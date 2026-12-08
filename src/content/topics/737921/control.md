@@ -1,5 +1,5 @@
 ---
-title: "מערכות בקרה ולוגיקה"
+title: "בקרה, לוגיקה ומערכות חשמל"
 exam: "737921"
 course: robotics
 order: 10
