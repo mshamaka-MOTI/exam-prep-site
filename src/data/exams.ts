@@ -14,7 +14,7 @@ export type Exam = {
   officialUrl?: string;
   officialName?: string; // שם המקור הרשמי; ברירת מחדל: מאגר בחינות הגמר של מה"ט
   rule?: string; // כלל הבחירה בשאלון המלא, למשל 'עונים על 10 מתוך 16'
-  sittings?: { id: string; label: string }[]; // מבחנים מלאים שהועברו לאתר
+  sittings?: { id: string; label: string; rule?: string }[]; // מבחנים מלאים שהועברו לאתר
 };
 
 export type TrackId = 'mahat' | 'college' | 'hv';
@@ -82,6 +82,7 @@ export const exams: Exam[] = [
       { id: '2025-summer-a', label: 'קיץ תשפ"ה (2025) מועד א׳' },
       { id: '2025-spring-b', label: 'אביב תשפ"ה (2025) מועד ב׳' },
       { id: '2025-spring-a', label: 'אביב תשפ"ה (2025) מועד א׳' },
+      { id: '2023-spring-b', label: 'אביב תשפ"ג (2023) מועד ב׳' },
     ],
     courses: [
       { id: 'method', name: 'שיטות אבחון ומדידות' },
@@ -110,6 +111,8 @@ export const exams: Exam[] = [
     ],
     sittings: [
       { id: '2026-spring', label: 'אביב תשפ"ו (2026)' },
+      { id: '2025-spring', label: 'אביב תשפ"ה (2025)' },
+      { id: '2024-spring', label: 'אביב תשפ"ד (2024)', rule: 'שלושה פרקים, 16 שאלות של 10 נקודות. אפשר לענות על כל השאלות, אך הציון המרבי הוא 100.' },
     ],
     courses: [
       { id: 'adas', name: 'הנדסת מערכות הרכב ו־ADAS' },
