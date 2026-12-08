@@ -13,6 +13,7 @@ const topics = defineCollection({
     order: z.number(),
     mustKnow: z.array(z.string()).default([]), // "מה צריך לדעת לבחינה"
     draft: z.boolean().default(false), // true = הסיכום עדיין טיוטה
+    quizFrom: z.array(z.string()).default([]), // נושאים נוספים שמהם בחינת ההתמצאות שואבת שאלות סגורות
   }),
 });
 

@@ -1,12 +1,15 @@
 // בחינת התמצאות לכל נושא: 10 שאלות סגורות שנבחרות באקראי מהמאגר של הנושא.
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
 export const QUIZ_SIZE = 10;
 
+// המאגר: השאלות הסגורות של הנושא, ועוד השאלות של נושאים קרובים (quizFrom בדף הנושא)
 export async function quizPool(topicId: string) {
-  return (await getCollection('questions', (q) => q.data.topic === topicId && q.data.kind === 'closed'))
+  const topic = await getEntry('topics', topicId);
+  const ids = new Set([topicId, ...(topic?.data.quizFrom ?? [])]);
+  return (await getCollection('questions', (q) => ids.has(q.data.topic) && q.data.kind === 'closed'))
     .filter((q) => q.data.options?.length && q.data.answer)
-    .sort((a, b) => a.data.order - b.data.order);
+    .sort((a, b) => Number(b.data.topic === topicId) - Number(a.data.topic === topicId) || a.data.order - b.data.order);
 }
 
 // מילות משוב לפי הציון

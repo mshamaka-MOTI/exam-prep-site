@@ -66,7 +66,7 @@ const split = (html: string) => {
     {pool.map((q) => {
       const { q: body, sol } = split(q.rendered?.html ?? '');
       return (
-        <li class="question qz" data-id={q.id} data-answer={q.data.answer} data-title={q.data.title}>
+        <li class="question qz" data-id={q.id} data-answer={q.data.answer} data-title={q.data.title} data-own={q.data.topic === topic.id ? '1' : undefined}>
           <header class="q-head">
             <h3><span class="qz-num"></span>{q.data.title}</h3>
             <p class="source">מקור: {q.data.source.label}</p>
@@ -123,13 +123,20 @@ const split = (html: string) => {
   const answered = () => cards().filter((c) => c.dataset.picked).length;
   const paintProgress = () => (progress.textContent = `ענית על ${answered()} מתוך ${size}`);
 
-  // בוחרים 10 שאלות שונות באקראי
-  const all = [...pool.querySelectorAll<HTMLElement>('.qz')];
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [all[i], all[j]] = [all[j], all[i]];
-  }
-  all.slice(0, size).forEach((c, i) => {
+  // בוחרים 10 שאלות שונות באקראי: עד 6 מהנושא עצמו, והשאר מנושאים קרובים
+  const shuffle = <T,>(a: T[]) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const items = [...pool.querySelectorAll<HTMLElement>('.qz')];
+  const own = shuffle(items.filter((c) => c.dataset.own));
+  const other = shuffle(items.filter((c) => !c.dataset.own));
+  const nOwn = other.length ? Math.min(own.length, Math.max(6, size - other.length)) : size;
+  const chosen = shuffle([...own.slice(0, nOwn), ...other.slice(0, size - nOwn)]);
+  chosen.slice(0, size).forEach((c, i) => {
     c.querySelector('.qz-num')!.textContent = `שאלה ${i + 1}: `;
     c.id = 'q' + (i + 1);
     list.appendChild(c);
