@@ -19,7 +19,7 @@ export type TrackId = 'mahat' | 'college' | 'hv';
 
 export const tracks: { id: TrackId; name: string; audience: string }[] = [
   { id: 'mahat', name: 'מה"ט – הנדסאי רכב', audience: 'סטודנטים במכללות מה"ט, בחינות גמר ממלכתיות' },
-  { id: 'college', name: 'מכללה (יד)', audience: 'תחבורה מתקדמת ואוטוטק, בחינות משרד החינוך' },
+  { id: 'college', name: 'מכללה – משרד החינוך, הנדסאים (יג–יד)', audience: 'תחבורה מתקדמת ואוטוטק, בחינות משרד החינוך' },
   { id: 'hv', name: 'רכב מתח גבוה', audience: 'הסמכה לעבודה על רכב חשמלי והיברידי (HVE03), עיוני ומעשי' },
 ];
 
