@@ -84,6 +84,7 @@ export const exams: Exam[] = [
       { id: '2025-spring-a', label: 'אביב תשפ"ה (2025) מועד א׳' },
       { id: '2023-spring-b', label: 'אביב תשפ"ג (2023) מועד ב׳' },
       { id: '2023-spring-a', label: 'אביב תשפ"ג (2023) מועד א׳' },
+      { id: '2022-summer-b', label: 'קיץ תשפ"ב (2022) מועד ב׳' },
     ],
     courses: [
       { id: 'method', name: 'שיטות אבחון ומדידות' },
