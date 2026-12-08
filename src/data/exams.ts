@@ -12,6 +12,8 @@ export type Exam = {
   structure?: { part: string; format: string; points: string }[];
   courses?: Course[];
   officialUrl?: string;
+  officialName?: string; // שם המקור הרשמי; ברירת מחדל: מאגר בחינות הגמר של מה"ט
+  rule?: string; // כלל הבחירה בשאלון המלא, למשל 'עונים על 10 מתוך 16'
   sittings?: { id: string; label: string }[]; // מבחנים מלאים שהועברו לאתר
 };
 
@@ -23,6 +25,7 @@ export const tracks: { id: TrackId; name: string; audience: string }[] = [
   { id: 'hv', name: 'רכב מתח גבוה', audience: 'הסמכה לעבודה על רכב חשמלי והיברידי (HVE03), עיוני ומעשי' },
 ];
 
+const OLD_SITE_737921 = 'https://sites.google.com/view/transp-exams/%D7%9E%D7%9B%D7%9C%D7%9C%D7%94/737921-%D7%94%D7%A0%D7%93%D7%A1%D7%AA-%D7%90%D7%95%D7%98%D7%95%D7%98%D7%A7-%D7%98';
 const MAHAT_BANK = 'https://data.labor.gov.il/Mahat/mahat_tests_search.aspx';
 
 export const exams: Exam[] = [
@@ -78,6 +81,7 @@ export const exams: Exam[] = [
       { id: '2026-spring-a', label: 'אביב תשפ"ו (2026) מועד א׳' },
       { id: '2025-summer-a', label: 'קיץ תשפ"ה (2025) מועד א׳' },
       { id: '2025-spring-b', label: 'אביב תשפ"ה (2025) מועד ב׳' },
+      { id: '2025-spring-a', label: 'אביב תשפ"ה (2025) מועד א׳' },
     ],
     courses: [
       { id: 'method', name: 'שיטות אבחון ומדידות' },
@@ -92,7 +96,28 @@ export const exams: Exam[] = [
   { code: '737003', name: 'תחבורה מתקדמת ה', track: 'college', active: false },
   { code: '737911', name: 'מערכות אוטוטק ט', track: 'college', active: false },
   { code: '737913', name: 'מערכות אוטוטק ה', track: 'college', active: false },
-  { code: '737921', name: 'הנדסת אוטוטק ט', track: 'college', active: false },
+  {
+    code: '737921',
+    name: 'הנדסת אוטוטק ט',
+    track: 'college',
+    active: true,
+    duration: '4 שעות',
+    officialUrl: OLD_SITE_737921,
+    officialName: 'השאלונים והמחוונים של משרד החינוך',
+    rule: 'ארבעה פרקים, 16 שאלות. עונים על שאלה אחת מכל פרק ועוד שש לבחירה: סך הכול 10 שאלות, 10 נקודות לכל שאלה.',
+    structure: [
+      { part: 'ארבעה פרקים', format: '16 שאלות, עונים על 10 (לפחות אחת מכל פרק)', points: '10 נק׳ לשאלה (100), שני סעיפים של 5' },
+    ],
+    sittings: [
+      { id: '2026-spring', label: 'אביב תשפ"ו (2026)' },
+    ],
+    courses: [
+      { id: 'adas', name: 'הנדסת מערכות הרכב ו־ADAS' },
+      { id: 'engines', name: 'מנועים ומערכות להעברת הכוח' },
+      { id: 'hybrid', name: 'רכב היברידי וחשמלי, תקשורת וסייבר' },
+      { id: 'robotics', name: 'רובוטיקה ברכב האוטונומי' },
+    ],
+  },
   { code: '737923', name: 'הנדסת אוטוטק ה', track: 'college', active: false },
 ];
 
