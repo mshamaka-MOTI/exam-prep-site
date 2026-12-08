@@ -53,6 +53,16 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
   )}
   {d.options && <p class="verdict" hidden></p>}
 
+  {d.kind === 'open' && (
+    <div class="my-answer">
+      <label>
+        <span class="my-answer-title">התשובה שלי</span>
+        <textarea rows="5" maxlength="8000" placeholder="כתבו כאן את התשובה, ורק אחר כך פתחו את הפתרון להשוואה."></textarea>
+      </label>
+      <p class="my-answer-note" aria-live="polite">נשמר אוטומטית במכשיר הזה בלבד.</p>
+    </div>
+  )}
+
   <div class="q-actions">
     {d.hints.length > 0 && (
       <button type="button" class="btn" data-action="hint">רמז ({d.hints.length})</button>
@@ -115,7 +125,31 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     const paint = () => {
       const v = localStorage.getItem(KEY + id);
       card.dataset.status = v ?? '';
-      // דיווח על טעות או הערה, נשלח למרצה עם מזהה השאלה
+      card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.mark === v)),
+      );
+    };
+    paint();
+
+    // התשובה של הסטודנט לשאלה פתוחה: נשמרת אוטומטית במכשיר
+    const ans = card.querySelector<HTMLTextAreaElement>('.my-answer textarea');
+    if (ans) {
+      const AKEY = KEY + 'ans:' + id;
+      const note = card.querySelector<HTMLElement>('.my-answer-note')!;
+      ans.value = localStorage.getItem(AKEY) ?? '';
+      let t: number | undefined;
+      ans.addEventListener('input', () => {
+        clearTimeout(t);
+        t = window.setTimeout(() => {
+          const v = ans.value.trim();
+          if (v) localStorage.setItem(AKEY, ans.value);
+          else localStorage.removeItem(AKEY);
+          note.textContent = v ? 'נשמר ✓ (במכשיר הזה בלבד)' : 'נשמר אוטומטית במכשיר הזה בלבד.';
+        }, 400);
+      });
+    }
+
+    // דיווח על טעות או הערה, נשלח למרצה עם מזהה השאלה
     const report = card.querySelector<HTMLFormElement>('form.report')!;
     const done = report.querySelector<HTMLElement>('.report-done')!;
     card.querySelector('[data-action="report"]')!.addEventListener('click', () => {
@@ -133,12 +167,6 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
       done.hidden = false;
       setTimeout(() => (report.hidden = true), 2500);
     });
-
-    card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
-        b.setAttribute('aria-pressed', String(b.dataset.mark === v)),
-      );
-    };
-    paint();
 
     card.querySelector('[data-action="hint"]')?.addEventListener('click', (e) => {
       const next = card.querySelector<HTMLElement>('[data-hint][hidden]');

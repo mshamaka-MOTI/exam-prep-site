@@ -29,7 +29,11 @@ function readOutbox(): Event[] {
   }
 }
 
+// בהרצה מקומית (שרת פיתוח) לא שולחים כלום לגיליון, כדי לא לזהם את הנתונים בבדיקות
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 export function send(kind: 'visit' | 'comment', data: Event = {}) {
+  if (LOCAL) return;
   const s = getStudent();
   const ev: Event = {
     kind,
