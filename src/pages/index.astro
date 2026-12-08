@@ -5,13 +5,31 @@ import { url } from '../lib/url';
 import { tracks, exams, OLD_SITE } from '../data/exams';
 import { owner } from '../data/site';
 import CarArt from '../components/CarArt.astro';
+import { quizPool, QUIZ_SIZE } from '../lib/quiz';
 const trackArt = { mahat: 'network', college: 'top', hv: 'battery' } as const;
 
 const questions = await getCollection('questions');
 const topics = await getCollection('topics', (t) => !t.data.draft);
 const closed = questions.filter((q) => q.data.kind === 'closed').length;
 const open = questions.length - closed;
-const initials = owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0] : ''))(owner.name.trim().split(/\s+/)) : '';
+// דוגמאות לארבעת הריבועים: נושא עם בחינת התמצאות ועם הכי הרבה שאלות עם רמזים
+const hinted = (tid: string) => questions.filter((q) => q.data.topic === tid && q.data.hints.length > 0);
+let showcase = topics[0];
+let best = -1;
+for (const t of topics) {
+  if ((await quizPool(t.id)).length < QUIZ_SIZE) continue;
+  const n = hinted(t.id).length;
+  if (n > best) { best = n; showcase = t; }
+}
+const hintQ = hinted(showcase.id).sort((a, b) => a.data.order - b.data.order)[0];
+const pilot = exams.find((e) => e.code === showcase.data.exam && e.sittings?.length) ?? exams.find((e) => e.sittings?.length)!;
+const featureLinks = {
+  topic: url(`/topic/${showcase.id}/`),
+  solution: url(`/exam/${pilot.code}/${pilot.sittings![0].id}/`),
+  hints: url(`/topic/${showcase.id}/`) + (hintQ ? `#q-${hintQ.id.replace(/\//g, '-')}` : ''),
+  quiz: url(`/quiz/${showcase.id}/`),
+};
+const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0] : ''))(owner.name.trim().split(/\s+/)) : '';
 ---
 
 <Base title="דף הבית">
@@ -33,22 +51,26 @@ const initials = owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][
   </section>
 
   <section class="features" aria-label="מה יש באתר">
-    <div class="feature">
+    <a class="feature" href={featureLinks.topic}>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" /></svg>
       <b>לפי נושא</b><span>מנוע, חשמל, שלדה, היברידי ו־ADAS</span>
-    </div>
-    <div class="feature">
+      <em class="go">לדוגמה: {showcase.data.title} ←</em>
+    </a>
+    <a class="feature" href={featureLinks.solution}>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
       <b>פתרון מלא</b><span>חישובים צעד אחר צעד עם נוסחאות</span>
-    </div>
-    <div class="feature">
+      <em class="go">לבחינה המלאה האחרונה ←</em>
+    </a>
+    <a class="feature" href={featureLinks.hints}>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" /></svg>
       <b>רמזים</b><span>עזרה הדרגתית לפני שמציצים בפתרון</span>
-    </div>
-    <div class="feature">
+      <em class="go">לשאלה עם רמזים ←</em>
+    </a>
+    <a class="feature" href={featureLinks.quiz}>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
       <b>מעקב והתמצאות</b><span>בחינת 10 שאלות בכל נושא, עם ציון ומשוב</span>
-    </div>
+      <em class="go">לבחינת התמצאות ←</em>
+    </a>
   </section>
 
   <section class="tracks" id="tracks" aria-label="השאלונים">
