@@ -8,8 +8,8 @@ export const owner = {
   about: 'חבר ועדת המקצוע תחבורה מתקדמת במשרד החינוך, ומעריך בכיר לבדיקת מבחני הנדסאים.',
 };
 
-// כתובת ה-Web App של Apps Script שכותב לגיליון "כניסות והערות". ריק = נשמר בתור מקומי עד שתוגדר.
+// כתובת ה-Web App של Apps Script שכותב לגיליון "כניסות והערות". גיליון: https://docs.google.com/spreadsheets/d/1Z7CoM7LocGFQ5K3rzAG48JZqoX0eKVYs4lfz7fls2nw
 export const feedback = {
-  endpoint: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbyWXJdRlgxJsM_aR6Vzg7c0_11eYDYpd_r0fCoM6YLGcgbI4hHD6-pvVS17PEhuZlZNug/exec',
   groups: [] as string[], // הצעות לשדה הכיתה; ריק = טקסט חופשי
 };
