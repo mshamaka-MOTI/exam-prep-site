@@ -20,7 +20,7 @@ export type TrackId = 'mahat' | 'college' | 'hv';
 export const tracks: { id: TrackId; name: string; audience: string }[] = [
   { id: 'mahat', name: 'מה"ט – הנדסאי רכב', audience: 'סטודנטים במכללות מה"ט, בחינות גמר ממלכתיות' },
   { id: 'college', name: 'מכללה (יד)', audience: 'תחבורה מתקדמת ואוטוטק, בחינות משרד החינוך' },
-  { id: 'hv', name: 'רכב מתח גבוה', audience: 'רכב חשמלי והיברידי, עיוני ומעשי (מה"ט 97010)' },
+  { id: 'hv', name: 'רכב מתח גבוה', audience: 'הסמכה לעבודה על רכב חשמלי והיברידי (HVE03), עיוני ומעשי' },
 ];
 
 const MAHAT_BANK = 'https://data.labor.gov.il/Mahat/mahat_tests_search.aspx';
@@ -85,7 +85,7 @@ export const exams: Exam[] = [
       { id: 'vehicle', name: 'אבחון מרכב ותמסורת' },
     ],
   },
-  { code: '97010', name: 'רכב מתח גבוה – עיוני ומעשי', track: 'hv', active: false, officialUrl: MAHAT_BANK },
+  { code: '737919', name: 'מבחן הסמכה ל־HVE03 – עיוני ומעשי', track: 'hv', active: false },
   { code: '773701', name: 'שאלון השלמה', track: 'college', active: false },
   { code: '737001', name: 'תחבורה מתקדמת ט', track: 'college', active: false },
   { code: '737003', name: 'תחבורה מתקדמת ה', track: 'college', active: false },
