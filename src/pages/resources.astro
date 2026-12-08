@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const doc = (f: string) => url('/docs/' + f);
+const drive = (id: string) => `https://drive.google.com/file/d/${id}/view`;
+const SOURCE = 'https://sites.google.com/view/transp-exams';
+
+const formulas = [
+  { file: 'formula-transport-engineering.pdf', name: 'נוסחאון בהנדסת תחבורה', note: 'הנוסחאון שמצורף לבחינות 737001, 737003, 737911, 737913 ו־773701. 14 עמודים.' },
+  { file: 'formula-physics.pdf', name: 'נוסחאון בפיזיקה', note: 'כיתות יג–יד. 9 עמודים.' },
+  { file: 'formula-thermodynamics.pdf', name: 'נוסחאון בתרמודינמיקה', note: 'כיתות יג–יד. 8 עמודים.' },
+  { file: 'formula-electricity.pdf', name: 'נוסחאון בחשמל', note: 'כיתות יג–יד. 3 עמודים.' },
+];
+
+const syllabi = [
+  { grade: 'כיתה יג', items: [
+    { file: 'syllabus-13-transport-science.pdf', name: 'מקצוע תשתית: מדעי התחבורה' },
+    { file: 'syllabus-13-autotech-applications.pdf', name: 'מקצוע התמחות: יישומי אוטוטק' },
+    { file: 'syllabus-13-autotech-lab.pdf', name: 'מעבדה: יישומי אוטוטק' },
+  ] },
+  { grade: 'כיתה יד', items: [
+    { file: 'syllabus-14-transport-science.pdf', name: 'מקצוע תשתית: מדעי התחבורה' },
+    { file: 'syllabus-14-autotech-applications.pdf', name: 'מקצוע התמחות: יישומי אוטוטק' },
+    { file: 'syllabus-14-autotech-lab.pdf', name: 'מעבדה: יישומי אוטוטק' },
+  ] },
+  { grade: 'מעבדה ופרויקט', items: [
+    { file: 'syllabus-737919-hybrid-lab.pdf', name: 'מבחן מעבדה 737919: רכב היברידי וחשמלי ותעודת מוסמך HEV 03' },
+    { file: 'syllabus-737918-projects.pdf', name: 'פרויקטים 737918' },
+  ] },
+];
+
+const books = [
+  { id: '1m5OBowHnop4FNH2AU3KuXFWmoNzpmUah', name: 'הנדסת מערכות אוטוטק', note: 'ספר הלימוד של אורט ישראל. 119 עמודים.' },
+  { id: '1_7Q1cFq-0aovm1vgkCyugLeiucS39EN1', name: 'רובוטיקה – ספר לימוד מלא', note: 'כיתה י: ניסויים ומדריך למורה; כיתה יא: פעילויות ומדריך למורה. 171 עמודים.' },
+];
+---
+
+<Base title="חומרי עזר" description="נוסחאונים, תכניות לימודים ומתווי בחינה, וספרי לימוד במגמה לתחבורה מתקדמת">
+  <h1>חומרי עזר</h1>
+  <p>הנוסחאונים, תכניות הלימודים וספרי הלימוד של המגמה לתחבורה מתקדמת, במקום אחד.</p>
+
+  <section class="card" id="formulas">
+    <h2>נוסחאונים</h2>
+    <p>כדאי לפתור עם הנוסחאון שמצורף לבחינה, כדי להתרגל למצוא בו את הנוסחה מהר.</p>
+    <ul class="res-list">
+      {formulas.map((f) => (
+        <li><a href={doc(f.file)} target="_blank" rel="noopener">{f.name} (PDF)</a> – {f.note}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="card" id="syllabi">
+    <h2>תכניות לימודים ומתווי בחינה</h2>
+    <p>מה נכלל בחומר לבחינה, לפי משרד החינוך (תשפ"ד).</p>
+    {syllabi.map((g) => (
+      <>
+        <h3>{g.grade}</h3>
+        <ul class="res-list">
+          {g.items.map((s) => <li><a href={doc(s.file)} target="_blank" rel="noopener">{s.name} (PDF)</a></li>)}
+        </ul>
+      </>
+    ))}
+  </section>
+
+  <section class="card" id="books">
+    <h2>ספרי לימוד</h2>
+    <p>הספרים נפתחים ב־Google Drive.</p>
+    <ul class="res-list">
+      {books.map((b) => (
+        <li><a href={drive(b.id)} target="_blank" rel="noopener">{b.name}</a> – {b.note}</li>
+      ))}
+    </ul>
+  </section>
+
+  <p class="muted">המקור: <a href={SOURCE} target="_blank" rel="noopener">האתר "בחינות חיצוניות ופתרונן"</a>.</p>
+</Base>
+
+<style>
+  .res-list { padding-inline-start: 1.2em; }
+  .res-list li { margin: 8px 0; line-height: 1.6; }
+  h3 { margin-bottom: 4px; }
+</style>
