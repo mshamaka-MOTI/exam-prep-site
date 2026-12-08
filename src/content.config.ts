@@ -44,6 +44,8 @@ const questions = defineCollection({
     // שיוך למבחן מלא: מזהה המועד (מתוך src/data/exams.ts) ומספר השאלה בשאלון
     sitting: z.string().optional(),
     number: z.number().int().optional(),
+    // פרק בשאלון (בשאלוני משרד החינוך), למשל 'פרק ראשון: מנועים'
+    part: z.string().optional(),
   }),
 });
 

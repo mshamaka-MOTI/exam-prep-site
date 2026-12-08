@@ -15,8 +15,29 @@ const { exam, sitting } = Astro.props;
 const questions = (
   await getCollection('questions', (q) => q.data.exam === exam.code && q.data.sitting === sitting.id)
 ).sort((a, b) => (a.data.number ?? 0) - (b.data.number ?? 0));
-const closed = questions.filter((q) => q.data.kind === 'closed');
-const open = questions.filter((q) => q.data.kind === 'open');
+
+// שאלוני משרד החינוך מחולקים לפרקים; שאלוני מה"ט לחלק סגור ולחלק פתוח
+type Group = { id: string; title: string; short: string; items: typeof questions };
+let groups: Group[];
+if (questions.some((q) => q.data.part)) {
+  const names = [...new Set(questions.map((q) => q.data.part ?? ''))];
+  groups = names.map((name, i) => ({
+    id: `part-${i + 1}`,
+    title: name,
+    short: name.split(':')[0],
+    items: questions.filter((q) => (q.data.part ?? '') === name),
+  }));
+} else {
+  const closed = questions.filter((q) => q.data.kind === 'closed');
+  const open = questions.filter((q) => q.data.kind === 'open');
+  groups = [
+    { id: 'part-a', title: 'חלק א׳ – שאלות סגורות', short: 'חלק א׳ – סגורות', items: closed },
+    { id: 'part-b', title: 'חלק ב׳ – שאלות פתוחות', short: 'חלק ב׳ – פתוחות', items: open },
+  ].filter((g) => g.items.length > 0);
+}
+const rule =
+  exam.rule ??
+  `חלק א׳: ${groups[0]?.items.length ?? 0} שאלות סגורות, עונים על 20. חלק ב׳: ${groups[1]?.items.length ?? 0} שאלות פתוחות, עונים על 4.`;
 ---
 
 <Base title={`${exam.code} ${sitting.label}`}>
@@ -27,21 +48,25 @@ const open = questions.filter((q) => q.data.kind === 'open');
   <section class="card">
     <p>
       השאלון המלא, לפי הסדר המקורי. {exam.duration && <>זמן בבחינה: {exam.duration}.</>} כדאי לפתור כמו בבחינה אמיתית:
-      עם שעון, עם הנוסחאון, ובלי לפתוח פתרונות עד הסוף.
+      עם שעון, עם חומר העזר המותר, ובלי לפתוח פתרונות עד הסוף.
     </p>
     <p class="muted">
-      חלק א׳: {closed.length} שאלות סגורות, עונים על 20. חלק ב׳: {open.length} שאלות פתוחות, עונים על 4. המקור:
-      <a href={exam.officialUrl} target="_blank" rel="noopener">מאגר בחינות הגמר של מה"ט</a>.
+      {rule} המקור:
+      <a href={exam.officialUrl} target="_blank" rel="noopener">{exam.officialName ?? 'מאגר בחינות הגמר של מה"ט'}</a>.
     </p>
     <p class="jump">
-      <a class="btn" href="#part-a">חלק א׳ – סגורות ({closed.length})</a>
-      <a class="btn btn-main" href="#part-b">חלק ב׳ – פתוחות ({open.length})</a>
+      {groups.map((g, i) => (
+        <a class={i === groups.length - 1 && groups.length === 2 ? 'btn btn-main' : 'btn'} href={`#${g.id}`}>
+          {g.short} ({g.items.length})
+        </a>
+      ))}
     </p>
   </section>
 
-  <h2 id="part-a">חלק א׳ – שאלות סגורות</h2>
-  {closed.map((q) => <Question q={q} numbered />)}
-
-  <h2 id="part-b">חלק ב׳ – שאלות פתוחות</h2>
-  {open.map((q) => <Question q={q} numbered />)}
+  {groups.map((g) => (
+    <>
+      <h2 id={g.id}>{g.title}</h2>
+      {g.items.map((q) => <Question q={q} numbered />)}
+    </>
+  ))}
 </Base>

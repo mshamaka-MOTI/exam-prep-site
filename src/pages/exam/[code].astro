@@ -44,7 +44,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
           </tbody>
         </table>
         <p class="muted">
-          משך: {exam.duration}. השאלונים המקוריים: <a href={exam.officialUrl}>מאגר בחינות הגמר של מה"ט</a> (חיפוש לפי סמל {exam.code}).
+          משך: {exam.duration}. השאלונים המקוריים: <a href={exam.officialUrl}>{exam.officialName ?? 'מאגר בחינות הגמר של מה"ט'}</a> (סמל {exam.code}).
         </p>
       </section>
 
@@ -56,7 +56,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
             {exam.sittings.map((s) => (
               <li>
                 <a href={url(`/exam/${exam.code}/${s.id}/`)}>{s.label}</a>
-                <span class="parts"><a href={url(`/exam/${exam.code}/${s.id}/#part-a`)}>סגורות</a> · <a href={url(`/exam/${exam.code}/${s.id}/#part-b`)}>פתוחות</a></span>
+                {exam.track === 'mahat' && <span class="parts"><a href={url(`/exam/${exam.code}/${s.id}/#part-a`)}>סגורות</a> · <a href={url(`/exam/${exam.code}/${s.id}/#part-b`)}>פתוחות</a></span>}
               </li>
             ))}
           </ul>
