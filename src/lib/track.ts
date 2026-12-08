@@ -2,14 +2,14 @@
 // כל אירוע נכנס קודם לתור מקומי ונשלח כשיש כתובת יעד; כך דבר לא הולך לאיבוד.
 import { feedback } from '../data/site';
 
-export type Student = { name: string; group: string };
+export type Student = { name: string; email: string; group: string };
 const STUDENT = 'rp:student';
 const OUTBOX = 'rp:outbox';
 
 export function getStudent(): Student | null {
   try {
     const s = JSON.parse(localStorage.getItem(STUDENT) || 'null');
-    return s && s.name && s.group ? s : null;
+    return s && s.name && s.email && s.group ? s : null;
   } catch {
     return null;
   }
@@ -35,6 +35,7 @@ export function send(kind: 'visit' | 'comment', data: Event = {}) {
     kind,
     time: new Date().toISOString(),
     name: s?.name ?? '',
+    email: s?.email ?? '',
     group: s?.group ?? '',
     page: location.pathname,
     title: document.title.split(' | ')[0],

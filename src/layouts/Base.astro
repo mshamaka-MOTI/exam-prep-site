@@ -79,16 +79,19 @@ const contact = [
     <dialog id="gate" class="gate">
       <form method="dialog" id="gate-form">
         <h2>ברוכים הבאים לתרגול</h2>
-        <p>כדי שהמרצה יוכל לעקוב אחרי ההתקדמות ולענות על הערות, הזינו שם וכיתה.</p>
+        <p>כדי שהמרצה יוכל לעקוב אחרי ההתקדמות ולענות על הערות, הזינו שם, מייל וכיתה.</p>
         <label>שם מלא
           <input name="name" required minlength="2" maxlength="60" autocomplete="name" />
+        </label>
+        <label>דוא"ל
+          <input name="email" type="email" required maxlength="100" autocomplete="email" dir="ltr" />
         </label>
         <label>כיתה / קבוצה
           <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: הנדסאי רכב שנה ב׳" />
           <datalist id="groups">{feedback.groups.map((g) => <option value={g} />)}</datalist>
         </label>
         <button class="btn btn-main" type="submit">כניסה לאתר</button>
-        <small>השם והכיתה נשמרים בדפדפן ונשלחים למרצה בלבד, יחד עם הדפים שנצפו וההערות שנשלחו.</small>
+        <small>הפרטים נשמרים בדפדפן ונשלחים למרצה בלבד, יחד עם הדפים שנצפו וההערות שנשלחו.</small>
       </form>
     </dialog>
 
@@ -106,6 +109,7 @@ const contact = [
       const openGate = () => {
         const s = getStudent();
         (form.elements.namedItem('name') as HTMLInputElement).value = s?.name ?? '';
+        (form.elements.namedItem('email') as HTMLInputElement).value = s?.email ?? '';
         (form.elements.namedItem('group') as HTMLInputElement).value = s?.group ?? '';
         gate.showModal();
       };
@@ -115,7 +119,11 @@ const contact = [
       form.addEventListener('submit', () => {
         const fd = new FormData(form);
         const first = !getStudent();
-        setStudent({ name: String(fd.get('name')).trim(), group: String(fd.get('group')).trim() });
+        setStudent({
+          name: String(fd.get('name')).trim(),
+          email: String(fd.get('email')).trim().toLowerCase(),
+          group: String(fd.get('group')).trim(),
+        });
         showWho();
         send('visit', { note: first ? 'כניסה ראשונה' : 'עדכון פרטים' });
       });
