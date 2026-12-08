@@ -99,9 +99,9 @@ export const exams: Exam[] = [
     ],
   },
   { code: '737919', name: 'מבחן הסמכה ל־HVE03 – עיוני ומעשי', track: 'hv', active: false },
-  { code: '773701', name: 'שאלון השלמה', track: 'college', active: false },
-  { code: '737001', name: 'תחבורה מתקדמת ט (כיתה יג)', track: 'college', active: false },
-  { code: '737003', name: 'תחבורה מתקדמת ה (כיתה יד)', track: 'college', active: false },
+  { code: '773701', name: 'מבחן מעבר (לסטודנטים שלא למדו במגמה בתיכון)', track: 'college', active: false },
+  { code: '737001', name: 'הנדסת תחבורה ט (כיתה יג)', track: 'college', active: false },
+  { code: '737003', name: 'הנדסת תחבורה ה (כיתה יד)', track: 'college', active: false },
   {
     code: '737911',
     name: 'מערכות אוטוטק ט (כיתה יג)',
