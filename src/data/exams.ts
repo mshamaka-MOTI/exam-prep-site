@@ -60,7 +60,27 @@ export const exams: Exam[] = [
       { id: 'electrical', name: 'מערכות חשמל ואלקטרוניקה ברכב' },
     ],
   },
-  { code: '97007', name: 'אבחון תקלות במנוע וברכב', track: 'mahat', active: false, officialUrl: MAHAT_BANK },
+  {
+    code: '97007',
+    name: 'אבחון תקלות במנוע וברכב',
+    track: 'mahat',
+    active: true,
+    duration: '4 שעות',
+    officialUrl: MAHAT_BANK,
+    structure: [
+      { part: 'שאלות סגורות', format: '25 שאלות, עונים על 20', points: '2 נק׳ לשאלה (40)' },
+      { part: 'שאלות פתוחות', format: '7 שאלות, עונים על 4', points: '15 נק׳ לשאלה (60)' },
+    ],
+    sittings: [
+      { id: '2026-summer-b', label: 'קיץ תשפ"ו (2026) מועד ב׳' },
+    ],
+    courses: [
+      { id: 'method', name: 'שיטות אבחון ומדידות' },
+      { id: 'engine', name: 'אבחון מנוע' },
+      { id: 'electrical', name: 'אבחון מערכות חשמל' },
+      { id: 'vehicle', name: 'אבחון מרכב ותמסורת' },
+    ],
+  },
   { code: '97010', name: 'רכב חשמלי – מעשי ועיוני', track: 'mahat', active: false, officialUrl: MAHAT_BANK },
   { code: '773701', name: 'שאלון השלמה', track: 'college', active: false },
   { code: '737001', name: 'תחבורה מתקדמת ט', track: 'college', active: false },
