@@ -99,7 +99,29 @@ export const exams: Exam[] = [
   { code: '737001', name: 'תחבורה מתקדמת ט', track: 'college', active: false },
   { code: '737003', name: 'תחבורה מתקדמת ה', track: 'college', active: false },
   { code: '737911', name: 'מערכות אוטוטק ט', track: 'college', active: false },
-  { code: '737913', name: 'מערכות אוטוטק ה', track: 'college', active: false },
+  {
+    code: '737913',
+    name: 'מערכות אוטוטק ה',
+    track: 'college',
+    active: true,
+    duration: '4 שעות',
+    officialUrl:
+      'https://sites.google.com/view/transp-exams/%D7%9E%D7%9B%D7%9C%D7%9C%D7%94/737913-%D7%9E%D7%A2%D7%A8%D7%9B%D7%95%D7%AA-%D7%90%D7%95%D7%98%D7%95%D7%98%D7%A7-%D7%94',
+    officialName: 'השאלונים ודגמי התשובות של משרד החינוך',
+    rule: 'ארבעה פרקים, 16 שאלות. עונים על שאלה אחת מכל פרק ועוד שש לבחירה: סך הכול 10 שאלות, 10 נקודות לכל שאלה. מצורפים נוסחאון ומילון מונחים.',
+    structure: [
+      { part: 'ארבעה פרקים', format: '16 שאלות, עונים על 10 (לפחות אחת מכל פרק)', points: '10 נק׳ לשאלה (100), שני סעיפים של 5' },
+    ],
+    sittings: [
+      { id: '2026-spring', label: 'אביב תשפ"ו (2026)' },
+    ],
+    courses: [
+      { id: 'systems', name: 'הנדסת מערכות הרכב ו־ADAS' },
+      { id: 'engines', name: 'מנועים ומערכות להעברת הכוח' },
+      { id: 'hybrid', name: 'רכב היברידי ורכב חשמלי' },
+      { id: 'comms', name: 'מערכות תקשורת וסייבר' },
+    ],
+  },
   {
     code: '737921',
     name: 'הנדסת אוטוטק ט',
