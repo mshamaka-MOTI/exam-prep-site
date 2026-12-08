@@ -5,6 +5,7 @@ import { url } from '../../lib/url';
 import Question from '../../components/Question.astro';
 import { exams } from '../../data/exams';
 import { quizPool, QUIZ_SIZE } from '../../lib/quiz';
+import { printable } from '../../lib/print';
 
 export async function getStaticPaths() {
   const topics = await getCollection('topics');
@@ -36,6 +37,9 @@ const picks = [
   </p>
   <h1>{topic.data.title}</h1>
   {topic.data.chapters && <p class="muted">פרקים <bdi dir="ltr">{topic.data.chapters}</bdi> בתכנית הלימודים</p>}
+  {printable(exam) && (
+    <p class="print-links"><a class="btn" href={url(`/print/topic/${topic.id}/`)}>🖨️ דף מידע להדפסה</a></p>
+  )}
 
   {nClosed > 0 && nOpen > 0 && (
     <nav class="practice-pick" aria-label="מה מתרגלים">

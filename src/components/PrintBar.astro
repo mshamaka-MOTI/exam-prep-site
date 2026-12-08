@@ -1,0 +1,42 @@
+---
+// סרגל ההדפסה: מופיע רק על המסך. בחירת מה להדפיס + כפתור הדפסה.
+// options: קבוצת בחירה אחת (radio). כל אפשרות מוסיפה מחלקה ל־.print-doc.
+interface Props {
+  back: string;
+  backLabel: string;
+  name?: string; // שם קבוצת הבחירה
+  options?: { id: string; label: string; checked?: boolean }[];
+}
+const { back, backLabel, name = 'mode', options = [] } = Astro.props;
+---
+
+<div class="print-bar no-print">
+  <a class="btn" href={back}>→ {backLabel}</a>
+  {options.length > 0 && (
+    <fieldset class="print-opts">
+      <legend>מה להדפיס?</legend>
+      {options.map((o) => (
+        <label>
+          <input type="radio" name={name} value={o.id} checked={o.checked} /> {o.label}
+        </label>
+      ))}
+    </fieldset>
+  )}
+  <button type="button" class="btn btn-main" data-print>הדפסה / שמירה כ־PDF</button>
+  <p class="muted print-tip">טיפ: בחלון ההדפסה אפשר לבחור "שמירה כ־PDF". כדאי לבטל "כותרות עליונות ותחתונות".</p>
+</div>
+
+<script>
+  const doc = document.querySelector<HTMLElement>('.print-doc');
+  const radios = document.querySelectorAll<HTMLInputElement>('.print-opts input[type=radio]');
+  const apply = () => {
+    if (!doc) return;
+    radios.forEach((r) => doc.classList.toggle('mode-' + r.value, r.checked));
+  };
+  radios.forEach((r) => r.addEventListener('change', apply));
+  // מצב התחלתי מהכתובת: ?mode=solutions
+  const want = new URLSearchParams(location.search).get('mode');
+  if (want) radios.forEach((r) => (r.checked = r.value === want));
+  apply();
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>

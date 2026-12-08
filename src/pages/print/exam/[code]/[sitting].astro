@@ -1,0 +1,50 @@
+---
+// מבחן מלא להדפסה: שאלון בלבד, שאלון ופתרונות, או פתרונות בלבד.
+import { getCollection } from 'astro:content';
+import Base from '../../../../layouts/Base.astro';
+import PrintBar from '../../../../components/PrintBar.astro';
+import PrintQuestion from '../../../../components/PrintQuestion.astro';
+import { url } from '../../../../lib/url';
+import { exams } from '../../../../data/exams';
+import { printable } from '../../../../lib/print';
+
+export function getStaticPaths() {
+  return exams
+    .filter(printable)
+    .flatMap((e) => (e.sittings ?? []).map((s) => ({ params: { code: e.code, sitting: s.id }, props: { exam: e, sitting: s } })));
+}
+
+const { exam, sitting } = Astro.props;
+const questions = (
+  await getCollection('questions', (q) => q.data.exam === exam.code && q.data.sitting === sitting.id)
+).sort((a, b) => (a.data.number ?? 0) - (b.data.number ?? 0));
+const names = [...new Set(questions.map((q) => q.data.part ?? ''))];
+const groups = names.map((name) => ({ title: name, items: questions.filter((q) => (q.data.part ?? '') === name) }));
+---
+
+<Base title={`${exam.code} ${sitting.label} – להדפסה`}>
+  <PrintBar
+    back={url(`/exam/${exam.code}/${sitting.id}/`)}
+    backLabel="חזרה למבחן"
+    options={[
+      { id: 'exam', label: 'שאלון בלבד' },
+      { id: 'both', label: 'שאלון + פתרונות', checked: true },
+      { id: 'solutions', label: 'פתרונות בלבד' },
+    ]}
+  />
+
+  <div class="print-doc mode-both">
+    <header class="print-head">
+      <p class="print-meta">{exam.code} · {exam.name}</p>
+      <h1>{sitting.label}</h1>
+      <p class="print-rule">{sitting.rule ?? exam.rule}</p>
+      <p class="print-note sol-only">פתרונות מלאים – הוכנו לתרגול, אינם המחוון הרשמי.</p>
+    </header>
+    {groups.map((g) => (
+      <section>
+        {g.title && <h2>{g.title}</h2>}
+        {g.items.map((q) => <PrintQuestion q={q} numbered />)}
+      </section>
+    ))}
+  </div>
+</Base>

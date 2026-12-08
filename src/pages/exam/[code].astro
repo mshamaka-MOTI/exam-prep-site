@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams, tracks, OLD_SITE } from '../../data/exams';
+import { printable } from '../../lib/print';
 
 export function getStaticPaths() {
   return exams.map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -56,6 +57,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
             {exam.sittings.map((s) => (
               <li>
                 <a href={url(`/exam/${exam.code}/${s.id}/`)}>{s.label}</a>
+                {printable(exam) && <span class="parts"><a href={url(`/print/exam/${exam.code}/${s.id}/?mode=both`)}>🖨️ להדפסה עם פתרונות</a></span>}
                 {exam.track === 'mahat' && <span class="parts"><a href={url(`/exam/${exam.code}/${s.id}/#part-a`)}>סגורות</a> · <a href={url(`/exam/${exam.code}/${s.id}/#part-b`)}>פתוחות</a></span>}
               </li>
             ))}
@@ -65,6 +67,9 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
 
       <section>
         <h2>מפת הנושאים</h2>
+        {printable(exam) && (
+          <p class="print-links"><a class="btn" href={url(`/print/exam/${exam.code}/`)}>🖨️ חוברת סיכומים להדפסה (כל הנושאים)</a></p>
+        )}
         <p class="legend">
           <span class="dot" data-level="good"></span> שולט
           <span class="dot" data-level="partial"></span> בתהליך

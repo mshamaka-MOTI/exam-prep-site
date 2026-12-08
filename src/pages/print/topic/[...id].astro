@@ -1,0 +1,73 @@
+---
+// דף מידע להדפסה לנושא: מה צריך לדעת + הסיכום, ואפשר להוסיף שאלות לתרגול ופתרונות.
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PrintBar from '../../../components/PrintBar.astro';
+import PrintQuestion from '../../../components/PrintQuestion.astro';
+import { url } from '../../../lib/url';
+import { exams } from '../../../data/exams';
+import { printable } from '../../../lib/print';
+
+export async function getStaticPaths() {
+  const topics = await getCollection('topics');
+  return topics
+    .filter((t) => {
+      const e = exams.find((x) => x.code === t.data.exam);
+      return e && printable(e);
+    })
+    .map((t) => ({ params: { id: t.id }, props: { topic: t } }));
+}
+
+const { topic } = Astro.props;
+const exam = exams.find((e) => e.code === topic.data.exam)!;
+const course = exam.courses?.find((c) => c.id === topic.data.course);
+const { Content } = await render(topic);
+const hasSummary = (topic.body ?? '').trim().length > 0;
+const questions = (await getCollection('questions', (q) => q.data.topic === topic.id)).sort(
+  (a, b) => a.data.difficulty - b.data.difficulty || a.data.order - b.data.order,
+);
+---
+
+<Base title={`דף מידע – ${topic.data.title}`}>
+  <PrintBar
+    back={url(`/topic/${topic.id}/`)}
+    backLabel="חזרה לנושא"
+    options={[
+      { id: 'summary', label: 'דף מידע בלבד', checked: true },
+      ...(questions.length
+        ? [
+            { id: 'questions', label: `דף מידע + ${questions.length} שאלות לתרגול` },
+            { id: 'full', label: 'דף מידע + שאלות + פתרונות' },
+          ]
+        : []),
+    ]}
+  />
+
+  <div class="print-doc mode-summary">
+    <article class="print-sheet">
+      <header class="print-head">
+        <p class="print-meta">{exam.code} · {exam.name}{course && <> · {course.name}</>}</p>
+        <h1>{topic.data.title}</h1>
+        {topic.data.draft && <p class="print-note">טיוטה – ממתין לבדיקת המורה</p>}
+      </header>
+
+      {topic.data.mustKnow.length > 0 && (
+        <section class="must-know print-box">
+          <h2>מה צריך לדעת לבחינה</h2>
+          <ul>{topic.data.mustKnow.map((m) => <li>{m}</li>)}</ul>
+        </section>
+      )}
+
+      <section class="summary">
+        {hasSummary ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+      </section>
+    </article>
+
+    {questions.length > 0 && (
+      <section class="print-questions">
+        <h2 class="print-break">שאלות לתרגול – {topic.data.title}</h2>
+        {questions.map((q) => <PrintQuestion q={q} />)}
+      </section>
+    )}
+  </div>
+</Base>

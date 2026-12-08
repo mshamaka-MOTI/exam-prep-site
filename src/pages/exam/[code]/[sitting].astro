@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import Question from '../../../components/Question.astro';
 import { url } from '../../../lib/url';
 import { exams } from '../../../data/exams';
+import { printable } from '../../../lib/print';
 
 export function getStaticPaths() {
   return exams.flatMap((e) =>
@@ -55,6 +56,13 @@ const rule =
       {rule} המקור:
       <a href={exam.officialUrl} target="_blank" rel="noopener">{exam.officialName ?? 'מאגר בחינות הגמר של מה"ט'}</a>.
     </p>
+    {printable(exam) && (
+      <p class="print-links">
+        <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=exam`)}>🖨️ הדפסת השאלון</a>
+        <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=both`)}>🖨️ שאלון + פתרונות</a>
+        <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=solutions`)}>🖨️ פתרונות בלבד</a>
+      </p>
+    )}
     <p class="jump">
       {groups.map((g, i) => (
         <a class={i === groups.length - 1 && groups.length === 2 ? 'btn btn-main' : 'btn'} href={`#${g.id}`}>

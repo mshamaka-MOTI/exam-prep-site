@@ -1,0 +1,67 @@
+---
+// חוברת סיכומים להדפסה: כל דפי המידע של השאלון, לפי מקצוע, כל נושא בעמוד חדש.
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PrintBar from '../../../components/PrintBar.astro';
+import { url } from '../../../lib/url';
+import { exams } from '../../../data/exams';
+import { printable } from '../../../lib/print';
+
+export function getStaticPaths() {
+  return exams.filter(printable).map((e) => ({ params: { code: e.code }, props: { exam: e } }));
+}
+
+const { exam } = Astro.props;
+const all = (await getCollection('topics', (t) => t.data.exam === exam.code)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const courses = (exam.courses ?? [{ id: '', name: '' }]).map((c) => ({
+  ...c,
+  topics: all.filter((t) => !c.id || t.data.course === c.id),
+}));
+const rendered = new Map(await Promise.all(all.map(async (t) => [t.id, (await render(t)).Content] as const)));
+const hasSummary = (t: (typeof all)[number]) => (t.body ?? '').trim().length > 0;
+---
+
+<Base title={`חוברת סיכומים – ${exam.code} ${exam.name}`}>
+  <PrintBar back={url(`/exam/${exam.code}/`)} backLabel="חזרה לשאלון" />
+
+  <div class="print-doc">
+    <header class="print-head print-cover">
+      <p class="print-meta">חוברת סיכומים</p>
+      <h1>{exam.code} · {exam.name}</h1>
+      <ol class="print-toc">
+        {courses.filter((c) => c.topics.length).map((c) => (
+          <li>
+            {c.name && <b>{c.name}</b>}
+            <ul>{c.topics.map((t) => <li>{t.data.title}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </header>
+
+    {courses.map((c) =>
+      c.topics.map((t) => {
+        const Content = rendered.get(t.id)!;
+        return (
+          <article class="print-sheet print-break">
+            <header class="print-head">
+              <p class="print-meta">{exam.code} · {exam.name}{c.name && <> · {c.name}</>}</p>
+              <h2 class="print-title">{t.data.title}</h2>
+              {t.data.draft && <p class="print-note">טיוטה – ממתין לבדיקת המורה</p>}
+            </header>
+            {t.data.mustKnow.length > 0 && (
+              <section class="must-know print-box">
+                <h3>מה צריך לדעת לבחינה</h3>
+                <ul>{t.data.mustKnow.map((m) => <li>{m}</li>)}</ul>
+              </section>
+            )}
+            <section class="summary">
+              {hasSummary(t) ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+            </section>
+          </article>
+        );
+      }),
+    )}
+  </div>
+</Base>

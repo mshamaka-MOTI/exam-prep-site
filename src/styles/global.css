@@ -311,3 +311,63 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
 
 /* דף הצהרת נגישות */
 .statement h2 { font-size: 1.15rem; }
+
+/* ---------- דפי הדפסה ---------- */
+.print-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin: 8px 0 20px; box-shadow: var(--shadow); }
+.print-opts { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.print-opts legend { float: right; font-weight: 700; margin-inline-end: 6px; padding: 0; }
+.print-opts label { cursor: pointer; white-space: nowrap; }
+.print-tip { flex-basis: 100%; margin: 0; font-size: 0.85rem; }
+.print-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.print-doc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px; }
+.print-head { border-bottom: 2px solid var(--navy); margin-bottom: 14px; padding-bottom: 6px; }
+.print-head h1, .print-head .print-title { margin: 2px 0 4px; }
+.print-meta { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.print-note { display: inline-block; margin: 4px 0; font-size: 0.8rem; color: #6b4e00; background: #fef3c7; border-radius: 4px; padding: 1px 8px; }
+.print-rule { margin: 4px 0; font-size: 0.9rem; }
+.print-box { border: 1px solid #c9dcf5; border-radius: 8px; padding: 6px 14px; margin: 10px 0 14px; }
+.print-box h2, .print-box h3 { margin: 4px 0; font-size: 1.05rem; }
+.print-box ul { margin: 4px 0; }
+.print-toc { margin-top: 12px; }
+.print-toc ul { columns: 2; column-gap: 28px; margin: 4px 0 10px; }
+.print-doc .print-sheet + .print-sheet { margin-top: 28px; }
+.pq { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 14px; }
+.pq-head { font-size: 1.05rem; margin: 0 0 6px; }
+.pq-title { font-weight: 400; color: var(--muted); }
+.pq-figure { margin: 8px 0; text-align: center; }
+.pq-figure img { max-width: 100%; max-height: 300px; }
+.pq-options { list-style: none; padding: 0; margin: 6px 0; }
+.pq-options li { margin: 3px 0; }
+.pq-source { font-size: 0.8rem; color: var(--muted); margin: 4px 0; }
+.pq-solution { border-inline-start: 3px solid var(--accent-2); padding-inline-start: 12px; margin: 8px 0 4px; }
+.pq-solution h4 { margin: 6px 0; font-size: 0.95rem; color: var(--navy-2); }
+.pq-model { border-top: 1px dashed var(--line); margin-top: 8px; }
+
+/* מה מודפס, לפי הבחירה בסרגל */
+.print-doc.mode-summary .print-questions,
+.print-doc.mode-questions .pq-solution,
+.print-doc.mode-exam .pq-solution,
+.print-doc:not(.mode-both):not(.mode-solutions) .sol-only,
+.print-doc.mode-solutions .pq-question { display: none; }
+.print-doc.mode-solutions .pq-solution { border: 0; padding: 0; }
+
+@page { size: A4; margin: 14mm 13mm; }
+@media print {
+  html, html[data-fs] { font-size: 10.5pt; }
+  body { background: #fff; color: #000; line-height: 1.45; }
+  .summary p, .pq p, .summary li, .pq li { margin-block: 0.35em; }
+  .site-header, .site-footer, .a11y-panel, .skip-link, dialog, .no-print { display: none !important; }
+  main.wrap { max-width: none; padding: 0; margin: 0; }
+  .print-doc { border: 0; padding: 0; border-radius: 0; }
+  .print-break { break-before: page; }
+  .print-doc .print-sheet + .print-sheet { margin-top: 0; }
+  .print-cover { border-bottom: 0; }
+  .pq-question, .pq-figure, .print-box, table, .katex-display { break-inside: avoid; }
+  .pq-head { break-after: avoid; }
+  .pq-solution, .summary p { orphans: 3; widows: 3; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  .pq-figure img, .summary img { max-height: 60mm; }
+  .summary .katex-display { overflow: visible; }
+  a { color: inherit; text-decoration: none; }
+  .print-note { border: 1px solid #b08900; background: none; }
+}

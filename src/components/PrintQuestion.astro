@@ -1,0 +1,52 @@
+---
+// שאלה בגרסת הדפסה: נוסח, איור ופתרון, בלי כפתורים ובלי שדות תשובה.
+// מה מודפס בפועל נקבע בדף לפי מחלקה על .print-doc (רק שאלות / שאלות ופתרונות / רק פתרונות).
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+
+interface Props {
+  q: CollectionEntry<'questions'>;
+  numbered?: boolean;
+}
+const { q, numbered = false } = Astro.props;
+const d = q.data;
+const letters = ['א', 'ב', 'ג', 'ד'];
+const heading = numbered && d.number ? `שאלה ${d.number}` : d.title;
+const html = q.rendered?.html ?? '';
+const [questionHtml, rest = ''] = html.split('<!-- solution -->');
+const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
+---
+
+<article class="pq">
+  <h3 class="pq-head">
+    {heading}
+    {numbered && <span class="pq-title"> – {d.title}</span>}
+  </h3>
+  <div class="pq-question">
+    <div set:html={questionHtml} />
+    {d.figure && (
+      <figure class="pq-figure">
+        <img src={url(`/figures/${d.figure}`)} alt={`איור ל${heading}`} />
+      </figure>
+    )}
+    {d.options && (
+      <ol class="pq-options">
+        {d.options.map((o, i) => <li><b>{letters[i]}.</b> {o}</li>)}
+      </ol>
+    )}
+    <p class="pq-source">מקור: {d.source.label}</p>
+  </div>
+  {(solutionHtml || d.answer) && (
+    <section class="pq-solution">
+      <h4>פתרון{numbered && d.number ? ` לשאלה ${d.number}` : ''}</h4>
+      {d.answer && <p><b>התשובה הנכונה: {letters[d.answer - 1]}</b></p>}
+      <div set:html={solutionHtml} />
+      {modelHtml.trim() && (
+        <div class="pq-model">
+          <h4>מה הבוחן מצפה לראות</h4>
+          <div set:html={modelHtml} />
+        </div>
+      )}
+    </section>
+  )}
+</article>
