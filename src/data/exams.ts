@@ -37,7 +37,10 @@ export const exams: Exam[] = [
       { part: 'שאלות סגורות', format: '25 שאלות, עונים על 20', points: '2 נק׳ לשאלה (40)' },
       { part: 'שאלות פתוחות', format: '7 שאלות, עונים על 4 (עד 2023: 5 שאלות)', points: '15 נק׳ לשאלה (60), סעיפים 3+3+4+5' },
     ],
-    sittings: [{ id: '2025-summer-b', label: 'קיץ תשפ"ה (2025) מועד ב׳' }],
+    sittings: [
+      { id: '2026-summer-b', label: 'קיץ תשפ"ו (2026) מועד ב׳' },
+      { id: '2025-summer-b', label: 'קיץ תשפ"ה (2025) מועד ב׳' },
+    ],
     courses: [
       { id: 'engine', name: 'תורת המנוע' },
       { id: 'vehicle', name: 'תורת הרכב' },
