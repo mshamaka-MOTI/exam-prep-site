@@ -1,15 +1,43 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/url';
 import { tracks, exams, OLD_SITE } from '../data/exams';
+import { owner } from '../data/site';
+
+const questions = await getCollection('questions');
+const topics = await getCollection('topics', (t) => !t.data.draft);
+const closed = questions.filter((q) => q.data.kind === 'closed').length;
+const open = questions.length - closed;
+const initials = owner.name ? owner.name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('') : '';
 ---
 
 <Base title="דף הבית">
   <section class="hero">
+    <svg class="hero-gear" viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+        <circle cx="32" cy="32" r="13" />
+        <path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7" />
+      </g>
+    </svg>
+    <span class="eyebrow">הנדסת רכב · מה"ט</span>
     <h1>לומדים לפי נושא. מתרגלים. נבחנים.</h1>
     <p>
-      שאלות מבחינות עבר, מסודרות לפי נושאים, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן, בלי הרשמה.
+      שאלות מבחינות עבר ומהמאגר הרשמי, מסודרות לפי נושאים, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן, בלי הרשמה.
     </p>
+    <div class="stats">
+      <div class="stat"><b>{questions.length}</b><span>שאלות עם פתרון</span></div>
+      <div class="stat"><b>{closed}</b><span>שאלות אמריקאיות</span></div>
+      <div class="stat"><b>{open}</b><span>שאלות פתוחות</span></div>
+      <div class="stat"><b>{topics.length}</b><span>נושאי לימוד</span></div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature"><span class="ico">⚙️</span><b>לפי נושא</b><span>מנוע, חשמל, שלדה והעברת כוח</span></div>
+    <div class="feature"><span class="ico">🧮</span><b>פתרון מלא</b><span>חישובים צעד אחר צעד עם נוסחאות</span></div>
+    <div class="feature"><span class="ico">💡</span><b>רמזים</b><span>עזרה הדרגתית לפני שמציצים בפתרון</span></div>
+    <div class="feature"><span class="ico">📈</span><b>מעקב התקדמות</b><span>סימון מה יודעים ומה צריך לחזור</span></div>
   </section>
 
   <section class="tracks">
@@ -37,6 +65,26 @@ import { tracks, exams, OLD_SITE } from '../data/exams';
       </div>
     ))}
   </section>
+
+  {owner.name && (
+    <section class="card about" id="about">
+      <div class="avatar" aria-hidden="true">{initials}</div>
+      <div>
+        <h2>{owner.name}</h2>
+        {(owner.role || owner.institution) && (
+          <p class="muted">{[owner.role, owner.institution].filter(Boolean).join(' · ')}</p>
+        )}
+        {owner.about && <p>{owner.about}</p>}
+        {(owner.email || owner.phone) && (
+          <p>
+            {owner.email && <a href={`mailto:${owner.email}`} dir="ltr">{owner.email}</a>}
+            {owner.email && owner.phone && ' · '}
+            {owner.phone && <a href={`tel:${owner.phone.replace(/[^\d+]/g, '')}`} dir="ltr">{owner.phone}</a>}
+          </p>
+        )}
+      </div>
+    </section>
+  )}
 
   <p class="muted center">
     הבחינות והפתרונות שעוד לא עברו לכאן נמצאים <a href={OLD_SITE}>באתר הקודם</a>.

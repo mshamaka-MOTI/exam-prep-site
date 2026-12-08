@@ -2,12 +2,17 @@
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { url } from '../lib/url';
+import { owner } from '../data/site';
 
 interface Props {
   title: string;
   description?: string;
 }
 const { title, description = 'הכנה לבחינות מה"ט ומשרד החינוך בהנדסת רכב ותחבורה' } = Astro.props;
+const contact = [
+  owner.email && { label: 'דוא"ל', text: owner.email, href: `mailto:${owner.email}` },
+  owner.phone && { label: 'טלפון', text: owner.phone, href: `tel:${owner.phone.replace(/[^\d+]/g, '')}` },
+].filter(Boolean) as { label: string; text: string; href: string }[];
 ---
 
 <!doctype html>
@@ -16,15 +21,33 @@ const { title, description = 'הכנה לבחינות מה"ט ומשרד החי�
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {owner.name && <meta name="author" content={owner.name} />}
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
     <title>{title} | מוכנים לבחינה – רכב</title>
   </head>
   <body>
     <header class="site-header">
       <div class="wrap header-row">
-        <a href={url("/")} class="brand">מוכנים לבחינה <span>רכב ותחבורה</span></a>
+        <a href={url('/')} class="brand">
+          <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+              <circle cx="32" cy="32" r="13" />
+              <path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7" />
+            </g>
+            <circle cx="32" cy="32" r="5" fill="#facc15" />
+          </svg>
+          <span class="brand-text">
+            <b>מוכנים לבחינה</b>
+            <small>הנדסת רכב ותחבורה</small>
+          </span>
+        </a>
         <nav>
-          <a href={url("/exam/97006/")}>מה"ט 97006</a>
-          <a href={url("/strategy/")}>איך מתכוננים</a>
+          <a href={url('/exam/97006/')}>מה"ט 97006</a>
+          <a href={url('/strategy/')}>איך מתכוננים</a>
+          {owner.name && <a href={url('/#about')}>אודות</a>}
         </nav>
       </div>
     </header>
@@ -32,8 +55,23 @@ const { title, description = 'הכנה לבחינות מה"ט ומשרד החי�
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap">
-        אתר הכנה עצמאי. השאלונים הרשמיים שייכים למה"ט ולמשרד החינוך, וכל שאלה מקשרת למקור.
+      <div class="wrap footer-grid">
+        {owner.name && (
+          <div class="footer-owner">
+            <b>{owner.name}</b>
+            {owner.role && <span>{owner.role}</span>}
+            {owner.institution && <span>{owner.institution}</span>}
+            {contact.map((c) => (
+              <span>
+                {c.label}: <a href={c.href} dir="ltr">{c.text}</a>
+              </span>
+            ))}
+          </div>
+        )}
+        <div class="footer-note">
+          אתר הכנה עצמאי. השאלונים הרשמיים שייכים למה"ט ולמשרד החינוך, וכל שאלה מקשרת למקור.
+          {owner.name && <span> © {new Date().getFullYear()} {owner.name}</span>}
+        </div>
       </div>
     </footer>
   </body>
