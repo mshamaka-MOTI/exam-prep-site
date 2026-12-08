@@ -2,7 +2,7 @@
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { url } from '../lib/url';
-import { owner } from '../data/site';
+import { owner, feedback } from '../data/site';
 
 interface Props {
   title: string;
@@ -48,6 +48,7 @@ const contact = [
           <a href={url('/exam/97006/')}>מה"ט 97006</a>
           <a href={url('/strategy/')}>איך מתכוננים</a>
           {owner.name && <a href={url('/#about')}>אודות</a>}
+          <button type="button" class="who" id="who" hidden></button>
         </nav>
       </div>
     </header>
@@ -74,5 +75,58 @@ const contact = [
         </div>
       </div>
     </footer>
+
+    <dialog id="gate" class="gate">
+      <form method="dialog" id="gate-form">
+        <h2>ברוכים הבאים לתרגול</h2>
+        <p>כדי שהמרצה יוכל לעקוב אחרי ההתקדמות ולענות על הערות, הזינו שם וכיתה.</p>
+        <label>שם מלא
+          <input name="name" required minlength="2" maxlength="60" autocomplete="name" />
+        </label>
+        <label>כיתה / קבוצה
+          <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: הנדסאי רכב שנה ב׳" />
+          <datalist id="groups">{feedback.groups.map((g) => <option value={g} />)}</datalist>
+        </label>
+        <button class="btn btn-main" type="submit">כניסה לאתר</button>
+        <small>השם והכיתה נשמרים בדפדפן ונשלחים למרצה בלבד, יחד עם הדפים שנצפו וההערות שנשלחו.</small>
+      </form>
+    </dialog>
+
+    <script>
+      import { getStudent, setStudent, send, flush } from '../lib/track';
+      const gate = document.getElementById('gate') as HTMLDialogElement;
+      const form = document.getElementById('gate-form') as HTMLFormElement;
+      const who = document.getElementById('who') as HTMLButtonElement;
+
+      const showWho = () => {
+        const s = getStudent();
+        who.hidden = !s;
+        if (s) who.textContent = s.name + ' · ' + s.group;
+      };
+      const openGate = () => {
+        const s = getStudent();
+        (form.elements.namedItem('name') as HTMLInputElement).value = s?.name ?? '';
+        (form.elements.namedItem('group') as HTMLInputElement).value = s?.group ?? '';
+        gate.showModal();
+      };
+
+      // אי אפשר לסגור בלי למלא
+      gate.addEventListener('cancel', (e) => { if (!getStudent()) e.preventDefault(); });
+      form.addEventListener('submit', () => {
+        const fd = new FormData(form);
+        const first = !getStudent();
+        setStudent({ name: String(fd.get('name')).trim(), group: String(fd.get('group')).trim() });
+        showWho();
+        send('visit', { note: first ? 'כניסה ראשונה' : 'עדכון פרטים' });
+      });
+      who.addEventListener('click', openGate);
+
+      showWho();
+      if (getStudent()) {
+        // כניסה אחת לכל דף בכל ביקור (לא בכל רענון)
+        const k = 'rp:seen:' + location.pathname;
+        if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); send('visit'); } else flush();
+      } else openGate();
+    </script>
   </body>
 </html>

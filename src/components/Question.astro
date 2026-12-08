@@ -59,7 +59,28 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     )}
     {solutionHtml && <button type="button" class="btn btn-main" data-action="solution">הצג פתרון</button>}
     {d.video && <a class="btn" href={d.video} target="_blank" rel="noopener">סרטון פתרון</a>}
+    <button type="button" class="btn btn-report" data-action="report">דיווח על טעות / הערה</button>
   </div>
+
+  <form class="report" hidden>
+    <label>סוג ההערה
+      <select name="type">
+        <option>טעות בתשובה הנכונה</option>
+        <option>טעות בפתרון או בחישוב</option>
+        <option>השאלה או האיור לא ברורים</option>
+        <option>שאלה למרצה</option>
+        <option>הערה אחרת</option>
+      </select>
+    </label>
+    <label>מה כדאי לתקן? (פרטו ככל האפשר)
+      <textarea name="text" rows="3" required maxlength="2000"></textarea>
+    </label>
+    <div class="report-row">
+      <button class="btn btn-main" type="submit">שליחה למרצה</button>
+      <button class="btn" type="button" data-action="report-cancel">ביטול</button>
+    </div>
+    <p class="report-done" hidden>תודה! ההערה נשלחה למרצה.</p>
+  </form>
 
   <ol class="hints">
     {d.hints.map((h, i) => <li hidden data-hint={i}>{h}</li>)}
@@ -87,13 +108,33 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 </article>
 
 <script>
+  import { send } from '../lib/track';
   const KEY = 'rp:';
   document.querySelectorAll<HTMLElement>('[data-q]').forEach((card) => {
     const id = card.dataset.q!;
     const paint = () => {
       const v = localStorage.getItem(KEY + id);
       card.dataset.status = v ?? '';
-      card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
+      // דיווח על טעות או הערה, נשלח למרצה עם מזהה השאלה
+    const report = card.querySelector<HTMLFormElement>('form.report')!;
+    const done = report.querySelector<HTMLElement>('.report-done')!;
+    card.querySelector('[data-action="report"]')!.addEventListener('click', () => {
+      report.hidden = !report.hidden;
+      done.hidden = true;
+      if (!report.hidden) report.querySelector('textarea')!.focus();
+    });
+    report.querySelector('[data-action="report-cancel"]')!.addEventListener('click', () => (report.hidden = true));
+    report.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(report);
+      const heading = card.querySelector('.q-head h3')?.textContent ?? '';
+      send('comment', { question: id, heading, type: String(fd.get('type')), text: String(fd.get('text')).trim() });
+      report.reset();
+      done.hidden = false;
+      setTimeout(() => (report.hidden = true), 2500);
+    });
+
+    card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
         b.setAttribute('aria-pressed', String(b.dataset.mark === v)),
       );
     };
