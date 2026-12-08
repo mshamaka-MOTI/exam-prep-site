@@ -115,6 +115,7 @@ export const exams: Exam[] = [
     courses: [
       { id: 'safety', name: 'בטיחות ונוהל 146' },
       { id: 'systems', name: 'מערכות המתח הגבוה ובדיקות' },
+      { id: 'tech', name: 'טכנולוגיית ההנעה החשמלית' },
     ],
   },
   {
