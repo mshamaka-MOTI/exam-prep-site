@@ -19,6 +19,13 @@ const hasSummary = (topic.body ?? '').trim().length > 0;
 const questions = (await getCollection('questions', (q) => q.data.topic === topic.id)).sort(
   (a, b) => a.data.difficulty - b.data.difficulty || a.data.order - b.data.order,
 );
+const nClosed = questions.filter((q) => q.data.kind === 'closed').length;
+const nOpen = questions.length - nClosed;
+const picks = [
+  { id: 'closed', label: 'שאלות סגורות', n: nClosed },
+  { id: 'open', label: 'שאלות פתוחות', n: nOpen },
+  { id: 'all', label: 'הכול', n: questions.length },
+];
 ---
 
 <Base title={topic.data.title}>
@@ -27,6 +34,15 @@ const questions = (await getCollection('questions', (q) => q.data.topic === topi
   </p>
   <h1>{topic.data.title}</h1>
   {topic.data.chapters && <p class="muted">פרקים <bdi dir="ltr">{topic.data.chapters}</bdi> בתכנית הלימודים</p>}
+
+  {questions.length > 0 && (
+    <nav class="practice-pick" aria-label="מה מתרגלים">
+      <span>מה מתרגלים?</span>
+      {picks.map((p) => (
+        <a class="btn" href="#questions" data-pick={p.id} aria-disabled={p.n === 0 ? 'true' : undefined}>{p.label} ({p.n})</a>
+      ))}
+    </nav>
+  )}
 
   {topic.data.mustKnow.length > 0 && (
     <section class="card must-know">
@@ -40,10 +56,39 @@ const questions = (await getCollection('questions', (q) => q.data.topic === topi
     {hasSummary ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
   </section>
 
-  <section>
+  <section id="questions">
     <h2>שאלות ({questions.length})</h2>
+    {questions.length > 0 && (
+      <div class="practice-pick" role="group" aria-label="סינון שאלות">
+        {picks.map((p) => (
+          <button type="button" class="btn" data-pick={p.id} disabled={p.n === 0}>{p.label} ({p.n})</button>
+        ))}
+      </div>
+    )}
     <p class="muted">קודם מנסים לפתור לבד. אם נתקעים, פותחים רמז אחד. את הפתרון פותחים רק בסוף.</p>
     {questions.length === 0 && <p class="muted">עוד אין שאלות לנושא הזה.</p>}
     {questions.map((q) => <Question q={q} />)}
   </section>
 </Base>
+
+<script>
+  // בחירה בין שאלות סגורות לפתוחות; נזכרת בין נושאים
+  const KEY = 'rp:pick';
+  const cards = document.querySelectorAll<HTMLElement>('#questions [data-kind]');
+  const apply = (pick: string) => {
+    cards.forEach((c) => (c.hidden = pick !== 'all' && c.dataset.kind !== pick));
+    document.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.pick === pick)),
+    );
+  };
+  document.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      localStorage.setItem(KEY, b.dataset.pick!);
+      apply(b.dataset.pick!);
+    }),
+  );
+  const saved = localStorage.getItem(KEY) || 'all';
+  const ok = document.querySelector('button[data-pick="' + saved + '"]:not([disabled])');
+  apply(ok ? saved : 'all');
+</script>

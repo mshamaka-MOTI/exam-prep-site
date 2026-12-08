@@ -1,16 +1,17 @@
 /**
  * מקבל כניסות והערות מאתר "מוכנים לבחינה" וכותב אותן לגיליון שאליו הסקריפט מחובר.
- * התקנה: Extensions → Apps Script בגיליון, להדביק קובץ זה, Deploy → New deployment →
- * Web app, Execute as: Me, Who has access: Anyone. את כתובת ה-/exec מעתיקים ל-src/data/site.ts.
+ * פרויקט Apps Script עצמאי שכותב לגיליון לפי SHEET_ID. Deploy → Web app, Execute as: Me, Who has access: Anyone.
+ * את כתובת ה-/exec מעתיקים ל-src/data/site.ts.
  */
 const SHEETS = {
   visit: { name: 'כניסות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'דף', 'כותרת', 'הערה'] },
   comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?'] },
 };
+const SHEET_ID = '1Z7CoM7LocGFQ5K3rzAG48JZqoX0eKVYs4lfz7fls2nw'; // הגיליון 'מוכנים לבחינה – כניסות והערות'
 const SITE = 'https://mshamaka-moti.github.io';
 
 function sheet_(kind) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   const def = SHEETS[kind];
   let sh = ss.getSheetByName(def.name);
   if (!sh) {
@@ -62,7 +63,7 @@ function doGet() {
 function setup() {
   sheet_('visit');
   sheet_('comment');
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let sum = ss.getSheetByName('סטודנטים');
   if (!sum) sum = ss.insertSheet('סטודנטים');
   sum.setRightToLeft(true);
