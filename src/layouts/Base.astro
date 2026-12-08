@@ -27,8 +27,18 @@ const contact = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet" />
     <title>{title} | מוכנים לבחינה – רכב</title>
+    <script is:inline>
+      // הגדרות נגישות נשמרות במכשיר ומוחלות לפני הציור, כדי שלא יהיה הבהוב
+      try {
+        const a = JSON.parse(localStorage.getItem('rp:a11y') || '{}');
+        const h = document.documentElement;
+        if (a.fs) h.dataset.fs = a.fs;
+        for (const k of ['contrast', 'links', 'motion', 'font']) if (a[k]) h.classList.add('a11y-' + k);
+      } catch {}
+    </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
     <header class="site-header">
       <div class="wrap header-row">
         <a href={url('/')} class="brand">
@@ -44,15 +54,35 @@ const contact = [
             <small>הנדסת רכב ותחבורה</small>
           </span>
         </a>
-        <nav>
-          <a href={url('/exam/97006/')}>מה"ט 97006</a>
-          <a href={url('/strategy/')}>איך מתכוננים</a>
+        <nav aria-label="ניווט ראשי">
+          <a href={url('/#tracks')}>כל השאלונים</a>
+          <a href={url('/strategy/')} aria-current={Astro.url.pathname.endsWith('/strategy/') ? 'page' : undefined}>איך מתכוננים</a>
           {owner.name && <a href={url('/#about')}>אודות</a>}
+          <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor" /><path d="M4 8l8 2 8-2M12 10v5M12 15l-4 6M12 15l4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            נגישות
+          </button>
           <button type="button" class="who" id="who" hidden></button>
         </nav>
       </div>
+      <div class="a11y-panel" id="a11y-panel" role="region" aria-label="הגדרות נגישות" hidden>
+        <div class="wrap a11y-grid">
+          <div class="a11y-group" role="group" aria-label="גודל טקסט">
+            <span>גודל טקסט:</span>
+            <button type="button" data-fs="" aria-pressed="false">רגיל</button>
+            <button type="button" data-fs="1" aria-pressed="false">גדול</button>
+            <button type="button" data-fs="2" aria-pressed="false">גדול מאוד</button>
+          </div>
+          <button type="button" data-toggle="contrast" aria-pressed="false">ניגודיות גבוהה</button>
+          <button type="button" data-toggle="links" aria-pressed="false">הדגשת קישורים</button>
+          <button type="button" data-toggle="font" aria-pressed="false">גופן קריא</button>
+          <button type="button" data-toggle="motion" aria-pressed="false">עצירת אנימציות</button>
+          <button type="button" data-reset>איפוס</button>
+          <a href={url('/accessibility/')}>הצהרת נגישות</a>
+        </div>
+      </div>
     </header>
-    <main class="wrap">
+    <main class="wrap" id="main" tabindex="-1">
       <slot />
     </main>
     <footer class="site-footer">
@@ -71,6 +101,7 @@ const contact = [
         )}
         <div class="footer-note">
           אתר הכנה עצמאי. השאלונים הרשמיים שייכים למה"ט ולמשרד החינוך, וכל שאלה מקשרת למקור.
+          <a href={url('/accessibility/')}>הצהרת נגישות</a>.
           {owner.name && <span> © {new Date().getFullYear()} {owner.name}</span>}
         </div>
       </div>
@@ -128,6 +159,43 @@ const contact = [
         send('visit', { note: first ? 'כניסה ראשונה' : 'עדכון פרטים' });
       });
       who.addEventListener('click', openGate);
+
+      // תפריט נגישות
+      const A11Y = 'rp:a11y';
+      const html = document.documentElement;
+      const abtn = document.getElementById('a11y-btn') as HTMLButtonElement;
+      const panel = document.getElementById('a11y-panel') as HTMLElement;
+      const readA = (): Record<string, string | boolean> => {
+        try { return JSON.parse(localStorage.getItem(A11Y) || '{}'); } catch { return {}; }
+      };
+      const paintA = () => {
+        const a = readA();
+        if (a.fs) html.dataset.fs = String(a.fs); else delete html.dataset.fs;
+        panel.querySelectorAll<HTMLButtonElement>('[data-fs]').forEach((b) => b.setAttribute('aria-pressed', String((a.fs || '') === b.dataset.fs)));
+        panel.querySelectorAll<HTMLButtonElement>('[data-toggle]').forEach((b) => {
+          const k = b.dataset.toggle!;
+          html.classList.toggle('a11y-' + k, !!a[k]);
+          b.setAttribute('aria-pressed', String(!!a[k]));
+        });
+      };
+      const saveA = (a: Record<string, string | boolean>) => { localStorage.setItem(A11Y, JSON.stringify(a)); paintA(); };
+      const closeA = () => { panel.hidden = true; abtn.setAttribute('aria-expanded', 'false'); };
+      abtn.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        abtn.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) panel.querySelector<HTMLButtonElement>('button')!.focus();
+      });
+      panel.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest('button');
+        if (!b) return;
+        const a = readA();
+        if (b.dataset.fs !== undefined) a.fs = b.dataset.fs;
+        else if (b.dataset.toggle) a[b.dataset.toggle] = !a[b.dataset.toggle];
+        else if (b.hasAttribute('data-reset')) { saveA({}); return; }
+        saveA(a);
+      });
+      panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeA(); abtn.focus(); } });
+      paintA();
 
       showWho();
       if (getStudent()) {

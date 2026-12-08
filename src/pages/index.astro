@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import { url } from '../lib/url';
 import { tracks, exams, OLD_SITE } from '../data/exams';
 import { owner } from '../data/site';
+import CarArt from '../components/CarArt.astro';
+const trackArt = { mahat: 'network', college: 'top', hv: 'battery' } as const;
 
 const questions = await getCollection('questions');
 const topics = await getCollection('topics', (t) => !t.data.draft);
@@ -14,35 +16,45 @@ const initials = owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][
 
 <Base title="דף הבית">
   <section class="hero">
-    <svg class="hero-gear" viewBox="0 0 64 64" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
-        <circle cx="32" cy="32" r="13" />
-        <path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7" />
-      </g>
-    </svg>
-    <span class="eyebrow">הנדסת רכב · מה"ט</span>
-    <h1>לומדים לפי נושא. מתרגלים. נבחנים.</h1>
-    <p>
-      שאלות מבחינות עבר ומהמאגר הרשמי, מסודרות לפי נושאים, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן.
-    </p>
-    <div class="stats">
-      <div class="stat"><b>{questions.length}</b><span>שאלות עם פתרון</span></div>
-      <div class="stat"><b>{closed}</b><span>שאלות אמריקאיות</span></div>
-      <div class="stat"><b>{open}</b><span>שאלות פתוחות</span></div>
-      <div class="stat"><b>{topics.length}</b><span>נושאי לימוד</span></div>
+    <div class="hero-text">
+      <span class="eyebrow">הנדסת רכב · מה"ט · משרד החינוך</span>
+      <h1>לומדים לפי נושא. מתרגלים. נבחנים.</h1>
+      <p>
+        שאלות מבחינות עבר ומהמאגר הרשמי, מסודרות לפי נושאים, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן.
+      </p>
+      <div class="stats">
+        <div class="stat"><b>{questions.length}</b><span>שאלות עם פתרון</span></div>
+        <div class="stat"><b>{closed}</b><span>שאלות אמריקאיות</span></div>
+        <div class="stat"><b>{open}</b><span>שאלות פתוחות</span></div>
+        <div class="stat"><b>{topics.length}</b><span>נושאי לימוד</span></div>
+      </div>
+    </div>
+    <CarArt kind="hero" class="hero-art" label="איור של רכב חשמלי אוטונומי עם חיישנים, לידאר וסוללה" />
+  </section>
+
+  <section class="features" aria-label="מה יש באתר">
+    <div class="feature">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" /></svg>
+      <b>לפי נושא</b><span>מנוע, חשמל, שלדה, היברידי ו־ADAS</span>
+    </div>
+    <div class="feature">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
+      <b>פתרון מלא</b><span>חישובים צעד אחר צעד עם נוסחאות</span>
+    </div>
+    <div class="feature">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" /></svg>
+      <b>רמזים</b><span>עזרה הדרגתית לפני שמציצים בפתרון</span>
+    </div>
+    <div class="feature">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+      <b>מעקב והתמצאות</b><span>בחינת 10 שאלות בכל נושא, עם ציון ומשוב</span>
     </div>
   </section>
 
-  <section class="features">
-    <div class="feature"><span class="ico">⚙️</span><b>לפי נושא</b><span>מנוע, חשמל, שלדה והעברת כוח</span></div>
-    <div class="feature"><span class="ico">🧮</span><b>פתרון מלא</b><span>חישובים צעד אחר צעד עם נוסחאות</span></div>
-    <div class="feature"><span class="ico">💡</span><b>רמזים</b><span>עזרה הדרגתית לפני שמציצים בפתרון</span></div>
-    <div class="feature"><span class="ico">📈</span><b>מעקב התקדמות</b><span>סימון מה יודעים ומה צריך לחזור</span></div>
-  </section>
-
-  <section class="tracks">
+  <section class="tracks" id="tracks" aria-label="השאלונים">
     {tracks.map((t) => (
       <div class="card track">
+        <CarArt kind={trackArt[t.id as keyof typeof trackArt] ?? 'top'} class="track-art" />
         <h2>{t.name}</h2>
         <p class="muted">{t.audience}</p>
         <ul class="exam-list">

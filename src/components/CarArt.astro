@@ -1,0 +1,149 @@
+---
+// איורים מקוריים של רכב חשמלי, אוטונומי וממוחשב. SVG בלבד, בלי קבצים חיצוניים.
+interface Props {
+  kind: 'hero' | 'top' | 'battery' | 'network';
+  class?: string;
+  label?: string;
+}
+const { kind, class: cls = '', label } = Astro.props;
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+const id = `ca-${kind}`;
+---
+
+{kind === 'hero' && (
+  <svg class={`car-art ${cls}`} viewBox="0 0 520 250" {...a11y}>
+    <defs>
+      <linearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="1" stop-color="#dfe6fb" />
+      </linearGradient>
+      <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3b4b7a" />
+        <stop offset="1" stop-color="#1f2a4d" />
+      </linearGradient>
+      <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5eead4" stop-opacity="0.55" />
+        <stop offset="1" stop-color="#5eead4" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <!-- כביש וצל -->
+    <ellipse cx="268" cy="214" rx="230" ry="12" fill="#1f2a4d" opacity="0.12" />
+    <path d="M10 226h500" stroke="#c7d2fe" stroke-width="2" stroke-dasharray="26 16" stroke-linecap="round" />
+    <!-- אלומת חיישן קדמית -->
+    <path class="beam" d="M492 160 L520 118 L520 206 Z" fill={`url(#${id}-beam)`} />
+    <g class="waves" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round">
+      <path d="M500 140a26 26 0 0 1 0 40" opacity="0.9" />
+      <path d="M508 128a42 42 0 0 1 0 64" opacity="0.6" />
+      <path d="M516 116a58 58 0 0 1 0 88" opacity="0.35" />
+    </g>
+    <!-- גוף הרכב -->
+    <path d="M36 184 C34 166 46 156 72 152 L150 142 C192 112 250 100 312 100 C374 100 424 116 462 140 L486 148 C500 154 506 166 504 182 L500 194 L40 194 Z"
+      fill={`url(#${id}-body)`} stroke="#4f6bed" stroke-width="3" stroke-linejoin="round" />
+    <!-- חלון פנורמי -->
+    <path d="M172 141 C212 117 258 109 312 109 C362 109 406 120 440 140 Z" fill={`url(#${id}-glass)`} />
+    <path d="M208 132 C234 120 262 115 292 114" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.35" />
+    
+    <!-- פס אור קדמי ואחורי -->
+    <path d="M470 150 L502 162" stroke="#2dd4bf" stroke-width="5" stroke-linecap="round" />
+    <path d="M40 164 L60 160" stroke="#fb7185" stroke-width="5" stroke-linecap="round" />
+    <!-- ידית ודלת -->
+    <path d="M300 142v46" stroke="#c3cdf3" stroke-width="2" />
+    <path d="M318 148h20" stroke="#4f6bed" stroke-width="3" stroke-linecap="round" />
+    <!-- סוללה בתחתית -->
+    <rect x="166" y="180" width="206" height="14" rx="5" fill="#e0fbf6" stroke="#14b8a6" stroke-width="2" />
+    <g stroke="#14b8a6" stroke-width="2">
+      <path d="M200 182v10M234 182v10M268 182v10M302 182v10M336 182v10" />
+    </g>
+    <path d="M276 183 l-6 6h5l-3 5 8-7h-5l3-4z" fill="#0d9488" />
+    <!-- לידאר על הגג וקווי מחשב -->
+    <rect x="294" y="93" width="36" height="8" rx="4" fill="#4f6bed" />
+    <g class="pulse" fill="none" stroke="#7c93f5" stroke-width="2">
+      <path d="M298 84a16 16 0 0 1 28 0" opacity="0.8" />
+      <path d="M288 74a30 30 0 0 1 48 0" opacity="0.45" />
+    </g>
+    <!-- גלגלים -->
+    <g>
+      <circle cx="134" cy="190" r="33" fill="#1f2a4d" />
+      <circle cx="134" cy="190" r="20" fill="#e8edff" />
+      <path d="M134 172v36M116 190h36M121 177l26 26M147 177l-26 26" stroke="#a5b4fc" stroke-width="3" />
+      <circle cx="134" cy="190" r="6" fill="#14b8a6" />
+      <circle cx="404" cy="190" r="33" fill="#1f2a4d" />
+      <circle cx="404" cy="190" r="20" fill="#e8edff" />
+      <path d="M404 172v36M386 190h36M391 177l26 26M417 177l-26 26" stroke="#a5b4fc" stroke-width="3" />
+      <circle cx="404" cy="190" r="6" fill="#14b8a6" />
+    </g>
+    <!-- נקודות חיישנים בגוף -->
+    <g fill="#2dd4bf">
+      <circle cx="490" cy="170" r="3.5" />
+      <circle cx="48" cy="174" r="3.5" />
+      <circle cx="446" cy="140" r="3" />
+    </g>
+  </svg>
+)}
+
+{kind === 'top' && (
+  <svg class={`car-art ${cls}`} viewBox="0 0 240 150" {...a11y}>
+    <g fill="none" stroke-linecap="round">
+      <path d="M186 40a52 52 0 0 1 0 70" stroke="#2dd4bf" stroke-width="3" opacity="0.9" />
+      <path d="M200 26a72 72 0 0 1 0 98" stroke="#2dd4bf" stroke-width="3" opacity="0.5" />
+      <path d="M214 14a90 90 0 0 1 0 122" stroke="#2dd4bf" stroke-width="3" opacity="0.25" />
+      <path d="M54 46a44 44 0 0 0 0 58" stroke="#7c93f5" stroke-width="3" opacity="0.7" />
+      <path d="M40 34a62 62 0 0 0 0 82" stroke="#7c93f5" stroke-width="3" opacity="0.35" />
+      <ellipse cx="120" cy="22" rx="44" ry="10" stroke="#c7d2fe" stroke-width="2" stroke-dasharray="5 6" />
+      <ellipse cx="120" cy="128" rx="44" ry="10" stroke="#c7d2fe" stroke-width="2" stroke-dasharray="5 6" />
+    </g>
+    <rect x="64" y="44" width="112" height="62" rx="26" fill="#ffffff" stroke="#4f6bed" stroke-width="3" />
+    <rect x="96" y="52" width="58" height="46" rx="14" fill="#2b3966" />
+    <path d="M104 60c10-4 24-4 34 0" stroke="#ffffff" stroke-width="2.5" opacity="0.35" fill="none" stroke-linecap="round" />
+    <rect x="76" y="40" width="20" height="7" rx="3" fill="#1f2a4d" />
+    <rect x="144" y="40" width="20" height="7" rx="3" fill="#1f2a4d" />
+    <rect x="76" y="103" width="20" height="7" rx="3" fill="#1f2a4d" />
+    <rect x="144" y="103" width="20" height="7" rx="3" fill="#1f2a4d" />
+    <circle cx="125" cy="75" r="7" fill="#4f6bed" />
+    <circle cx="125" cy="75" r="3" fill="#ffffff" />
+    <path d="M172 60v30" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" />
+    <path d="M68 62v26" stroke="#fb7185" stroke-width="4" stroke-linecap="round" />
+  </svg>
+)}
+
+{kind === 'battery' && (
+  <svg class={`car-art ${cls}`} viewBox="0 0 240 150" {...a11y}>
+    <ellipse cx="120" cy="128" rx="96" ry="8" fill="#1f2a4d" opacity="0.1" />
+    <rect x="34" y="58" width="172" height="50" rx="12" fill="#ffffff" stroke="#4f6bed" stroke-width="3" />
+    <g fill="#e0fbf6" stroke="#14b8a6" stroke-width="2">
+      <rect x="48" y="68" width="26" height="30" rx="4" />
+      <rect x="80" y="68" width="26" height="30" rx="4" />
+      <rect x="134" y="68" width="26" height="30" rx="4" />
+      <rect x="166" y="68" width="26" height="30" rx="4" />
+    </g>
+    <circle cx="120" cy="83" r="16" fill="#4f6bed" />
+    <path d="M123 71l-10 14h7l-3 11 11-15h-7z" fill="#facc15" />
+    <g>
+      <circle cx="54" cy="112" r="16" fill="#1f2a4d" /><circle cx="54" cy="112" r="7" fill="#e8edff" />
+      <circle cx="186" cy="112" r="16" fill="#1f2a4d" /><circle cx="186" cy="112" r="7" fill="#e8edff" />
+    </g>
+    <path d="M120 58V34h34" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="152" y="24" width="30" height="20" rx="6" fill="#fff7ed" stroke="#fb923c" stroke-width="3" />
+    <path d="M162 34h10" stroke="#fb923c" stroke-width="3" stroke-linecap="round" />
+    <text x="66" y="40" font-family="Heebo, Arial, sans-serif" font-size="15" font-weight="800" fill="#4f6bed">HV</text>
+  </svg>
+)}
+
+{kind === 'network' && (
+  <svg class={`car-art ${cls}`} viewBox="0 0 240 150" {...a11y}>
+    <path d="M30 112 C30 98 40 92 58 90 L82 86 C96 66 118 56 146 56 C176 56 196 70 208 86 L214 92 C222 96 224 104 222 112 Z" fill="#ffffff" stroke="#4f6bed" stroke-width="3" stroke-linejoin="round" />
+    <circle cx="74" cy="114" r="16" fill="#1f2a4d" /><circle cx="74" cy="114" r="7" fill="#e8edff" />
+    <circle cx="182" cy="114" r="16" fill="#1f2a4d" /><circle cx="182" cy="114" r="7" fill="#e8edff" />
+    <g stroke="#7c93f5" stroke-width="2" fill="none">
+      <path d="M120 22v28M120 50H64v40M120 50h70v36M120 50v40" />
+    </g>
+    <g fill="#ffffff" stroke="#14b8a6" stroke-width="2.5">
+      <rect x="106" y="10" width="28" height="24" rx="5" />
+      <circle cx="64" cy="92" r="7" />
+      <circle cx="120" cy="92" r="7" />
+      <circle cx="190" cy="88" r="7" />
+    </g>
+    <g stroke="#14b8a6" stroke-width="2"><path d="M112 6v4M120 6v4M128 6v4M112 34v4M120 34v4M128 34v4" /></g>
+    <rect x="113" y="17" width="14" height="10" rx="2" fill="#4f6bed" />
+  </svg>
+)}
