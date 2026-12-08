@@ -5,6 +5,7 @@
  */
 const SHEETS = {
   visit: { name: 'כניסות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'דף', 'כותרת', 'הערה'] },
+  quiz: { name: 'ציונים', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'ציון', 'נכונות', 'מתוך', 'שאלות שגויות'] },
   comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?'] },
 };
 const SHEET_ID = '1Z7CoM7LocGFQ5K3rzAG48JZqoX0eKVYs4lfz7fls2nw'; // הגיליון 'מוכנים לבחינה – כניסות והערות'
@@ -44,6 +45,11 @@ function doPost(e) {
           when, name, email, group, clip_(ev.question, 120), clip_(ev.heading, 120),
           clip_(ev.type, 60), clip_(ev.text, 2000), SITE + clip_(ev.page, 300), false,
         ]);
+      } else if (ev.kind === 'quiz') {
+        sheet_('quiz').appendRow([
+          when, name, email, group, clip_(ev.topic, 120), clip_(ev.title, 200),
+          Number(ev.score) || 0, Number(ev.right) || 0, Number(ev.total) || 0, clip_(ev.wrong, 1000),
+        ]);
       } else if (ev.kind === 'visit') {
         sheet_('visit').appendRow([when, name, email, group, clip_(ev.page, 300), clip_(ev.title, 200), clip_(ev.note, 60)]);
       }
@@ -63,6 +69,7 @@ function doGet() {
 function setup() {
   sheet_('visit');
   sheet_('comment');
+  sheet_('quiz');
   const ss = SpreadsheetApp.openById(SHEET_ID);
   let sum = ss.getSheetByName('סטודנטים');
   if (!sum) sum = ss.insertSheet('סטודנטים');

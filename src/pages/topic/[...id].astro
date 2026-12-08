@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import Question from '../../components/Question.astro';
 import { exams } from '../../data/exams';
+import { quizPool, QUIZ_SIZE } from '../../lib/quiz';
 
 export async function getStaticPaths() {
   const topics = await getCollection('topics');
@@ -21,6 +22,7 @@ const questions = (await getCollection('questions', (q) => q.data.topic === topi
 );
 const nClosed = questions.filter((q) => q.data.kind === 'closed').length;
 const nOpen = questions.length - nClosed;
+const quizN = (await quizPool(topic.id)).length;
 const picks = [
   { id: 'closed', label: 'שאלות סגורות', n: nClosed },
   { id: 'open', label: 'שאלות פתוחות', n: nOpen },
@@ -43,6 +45,17 @@ const picks = [
       ))}
     </nav>
   )}
+
+  <section class="card quiz-cta">
+    {quizN >= QUIZ_SIZE ? (
+      <>
+        <p><b>בחינת התמצאות:</b> {QUIZ_SIZE} שאלות אקראיות בנושא. מקבלים ציון ומשוב רק אחרי ההגשה. <span class="muted quiz-last" data-quiz={topic.id}></span></p>
+        <a class="btn btn-main" href={url(`/quiz/${topic.id}/`)}>להתחיל בחינה</a>
+      </>
+    ) : (
+      <p><b>בחינת התמצאות:</b> <span class="muted">בהכנה לנושא הזה.</span></p>
+    )}
+  </section>
 
   {topic.data.mustKnow.length > 0 && (
     <section class="card must-know">
@@ -88,6 +101,13 @@ const picks = [
       apply(b.dataset.pick!);
     }),
   );
+  // הציון האחרון בבחינת ההתמצאות
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((el) => {
+    try {
+      const h = JSON.parse(localStorage.getItem('rp:quiz:' + el.dataset.quiz) || '[]');
+      if (h.length) el.textContent = `(הציון האחרון שלך: ${h[h.length - 1].score}, הגבוה: ${Math.max(...h.map((a: { score: number }) => a.score))})`;
+    } catch {}
+  });
   const saved = localStorage.getItem(KEY) || 'all';
   const ok = document.querySelector('button[data-pick="' + saved + '"]:not([disabled])');
   apply(ok ? saved : 'all');

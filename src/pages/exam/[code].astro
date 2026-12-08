@@ -80,7 +80,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
                 .map((t) => {
                   const ids = qidsOf(t.id);
                   return (
-                    <a class="topic-tile" href={url(`/topic/${t.id}/`)} data-qids={ids.join(',')}>
+                    <a class="topic-tile" href={url(`/topic/${t.id}/`)} data-qids={ids.join(',')} data-topic={t.id}>
                       <span class="dot"></span>
                       <span class="t-name">{t.data.title}</span>
                       <span class="t-meta">{ids.length > 0 ? `${ids.length} שאלות` : 'בהכנה'}</span>
@@ -105,5 +105,9 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
     else if (marks.length === ids.length && marks.length > 0 && marks.every((m) => m === 'good')) level = 'good';
     else if (marks.length > 0) level = 'partial';
     tile.querySelector<HTMLElement>('.dot')!.dataset.level = level;
+    try {
+      const h = JSON.parse(localStorage.getItem('rp:quiz:' + tile.dataset.topic) || '[]');
+      if (h.length) tile.querySelector<HTMLElement>('.t-meta')!.append(` · בחינה: ${h[h.length - 1].score}`);
+    } catch {}
   });
 </script>

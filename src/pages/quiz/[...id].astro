@@ -1,0 +1,213 @@
+---
+// בחינת התמצאות: 10 שאלות אקראיות מהנושא. הציון והמשוב מוצגים רק אחרי ההגשה.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams } from '../../data/exams';
+import { quizPool, QUIZ_SIZE, bands } from '../../lib/quiz';
+
+export async function getStaticPaths() {
+  const topics = await getCollection('topics');
+  const out = [];
+  for (const t of topics) {
+    const pool = await quizPool(t.id);
+    if (pool.length >= QUIZ_SIZE) out.push({ params: { id: t.id }, props: { topic: t, pool } });
+  }
+  return out;
+}
+
+const { topic, pool } = Astro.props;
+const exam = exams.find((e) => e.code === topic.data.exam)!;
+const letters = ['א', 'ב', 'ג', 'ד'];
+const split = (html: string) => {
+  const [q, rest = ''] = html.split('<!-- solution -->');
+  const [sol] = rest.split('<!-- model-answer -->');
+  return { q, sol };
+};
+---
+
+<Base title={`בחינת התמצאות: ${topic.data.title}`}>
+  <p class="crumbs">
+    <a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> ›
+    <a href={url(`/topic/${topic.id}/`)}>{topic.data.title}</a>
+  </p>
+  <h1>בחינת התמצאות: {topic.data.title}</h1>
+
+  <section class="card quiz-intro">
+    <p>
+      <b>{QUIZ_SIZE} שאלות סגורות</b>, נבחרות באקראי מתוך {pool.length} שאלות בנושא. כל שאלה שווה {100 / QUIZ_SIZE} נקודות.
+      עונים על הכול, ורק בסוף לוחצים <b>הגשה</b>: אז מקבלים ציון, את התשובות הנכונות והסבר לכל שאלה.
+    </p>
+    <p class="muted quiz-history" hidden></p>
+  </section>
+
+  <section class="card quiz-result" hidden aria-live="polite">
+    <div class="score-ring"><span class="score-num"></span><small>מתוך 100</small></div>
+    <div>
+      <h2 class="band-title"></h2>
+      <p class="band-text"></p>
+      <p class="score-detail muted"></p>
+      <p class="wrong-list"></p>
+      <div class="report-row">
+        <button type="button" class="btn btn-main" data-action="again">בחינה חדשה</button>
+        <a class="btn" href={url(`/topic/${topic.id}/`)}>חזרה לנושא ולסיכום</a>
+      </div>
+    </div>
+  </section>
+
+  <ol class="quiz-list" id="quiz"></ol>
+
+  <div class="quiz-bar">
+    <span class="quiz-progress">ענית על 0 מתוך {QUIZ_SIZE}</span>
+    <button type="button" class="btn btn-main" data-action="submit">הגשה וקבלת ציון</button>
+  </div>
+
+  <div id="pool" hidden>
+    {pool.map((q) => {
+      const { q: body, sol } = split(q.rendered?.html ?? '');
+      return (
+        <li class="question qz" data-id={q.id} data-answer={q.data.answer} data-title={q.data.title}>
+          <header class="q-head">
+            <h3><span class="qz-num"></span>{q.data.title}</h3>
+            <p class="source">מקור: {q.data.source.label}</p>
+          </header>
+          <div class="q-body" set:html={body} />
+          {q.data.figure && (
+            <figure class="q-figure"><img src={url(`/figures/${q.data.figure}`)} alt={`איור ל${q.data.title}`} loading="lazy" /></figure>
+          )}
+          <ol class="options">
+            {q.data.options!.map((o, i) => (
+              <li><button type="button" class="option" data-choice={i + 1}><span class="opt-letter">{letters[i]}.</span> <span>{o}</span></button></li>
+            ))}
+          </ol>
+          <p class="verdict" hidden></p>
+          {sol && <section class="solution" hidden><h4>הסבר</h4><div set:html={sol} /></section>}
+        </li>
+      );
+    })}
+  </div>
+</Base>
+
+<script define:vars={{ topicId: topic.id, size: QUIZ_SIZE, bands }}>
+  window.__quiz = { topicId, size, bands };
+</script>
+
+<script>
+  import { send } from '../../lib/track';
+  const { topicId, size, bands } = (window as any).__quiz as {
+    topicId: string; size: number; bands: { min: number; title: string; text: string }[];
+  };
+  const HKEY = 'rp:quiz:' + topicId;
+  const list = document.getElementById('quiz')!;
+  const pool = document.getElementById('pool')!;
+  const progress = document.querySelector<HTMLElement>('.quiz-progress')!;
+  const submitBtn = document.querySelector<HTMLButtonElement>('[data-action="submit"]')!;
+  const result = document.querySelector<HTMLElement>('.quiz-result')!;
+  const history = document.querySelector<HTMLElement>('.quiz-history')!;
+  let done = false;
+
+  type Attempt = { t: number; score: number };
+  const readHist = (): Attempt[] => {
+    try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch { return []; }
+  };
+  const showHist = () => {
+    const h = readHist();
+    if (!h.length) return;
+    const best = Math.max(...h.map((a) => a.score));
+    const last = h[h.length - 1];
+    history.hidden = false;
+    history.textContent = `ניסיונות קודמים: ${h.length}. הציון האחרון: ${last.score}, הציון הגבוה: ${best}. (נשמר במכשיר הזה בלבד)`;
+  };
+
+  const cards = () => [...list.querySelectorAll<HTMLElement>('.qz')];
+  const answered = () => cards().filter((c) => c.dataset.picked).length;
+  const paintProgress = () => (progress.textContent = `ענית על ${answered()} מתוך ${size}`);
+
+  // בוחרים 10 שאלות שונות באקראי
+  const all = [...pool.querySelectorAll<HTMLElement>('.qz')];
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  all.slice(0, size).forEach((c, i) => {
+    c.querySelector('.qz-num')!.textContent = `שאלה ${i + 1}: `;
+    c.id = 'q' + (i + 1);
+    list.appendChild(c);
+  });
+  pool.remove();
+  showHist();
+  paintProgress();
+
+  list.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-choice]');
+    if (!b || done) return;
+    const card = b.closest<HTMLElement>('.qz')!;
+    card.dataset.picked = b.dataset.choice;
+    card.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((o) => {
+      o.dataset.state = o === b ? 'picked' : '';
+      o.setAttribute('aria-pressed', String(o === b));
+    });
+    paintProgress();
+  });
+
+  submitBtn.addEventListener('click', () => {
+    const missing = size - answered();
+    if (missing > 0 && !confirm(`לא ענית על ${missing} שאלות. שאלה בלי תשובה נחשבת טעות. להגיש בכל זאת?`)) return;
+    done = true;
+    let right = 0;
+    const wrong: { n: number; title: string; id: string }[] = [];
+    cards().forEach((c, i) => {
+      const ans = Number(c.dataset.answer);
+      const pick = Number(c.dataset.picked || 0);
+      const ok = pick === ans;
+      if (ok) right++;
+      else wrong.push({ n: i + 1, title: c.dataset.title ?? '', id: c.dataset.id! });
+      c.dataset.status = ok ? 'good' : 'bad';
+      c.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((o) => {
+        const k = Number(o.dataset.choice);
+        o.dataset.state = k === ans ? 'right' : k === pick ? 'wrong' : '';
+        o.disabled = true;
+      });
+      const v = c.querySelector<HTMLElement>('.verdict')!;
+      v.hidden = false;
+      v.dataset.ok = String(ok);
+      v.textContent = ok ? 'נכון ✓' : pick ? 'לא נכון. התשובה הנכונה מסומנת בירוק.' : 'לא ענית. התשובה הנכונה מסומנת בירוק.';
+      const sol = c.querySelector<HTMLElement>('.solution');
+      if (sol) sol.hidden = false;
+      localStorage.setItem('rp:' + c.dataset.id, ok ? 'good' : 'bad'); // מעדכן גם את מפת הנושאים
+    });
+    const score = Math.round((right / size) * 100);
+    const band = bands.find((b) => score >= b.min)!;
+    result.hidden = false;
+    result.dataset.band = String(band.min);
+    result.querySelector('.score-num')!.textContent = String(score);
+    result.querySelector('.band-title')!.textContent = band.title;
+    result.querySelector('.band-text')!.textContent = band.text;
+    result.querySelector('.score-detail')!.textContent = `${right} תשובות נכונות מתוך ${size}.`;
+    const wl = result.querySelector<HTMLElement>('.wrong-list')!;
+    wl.innerHTML = '';
+    if (wrong.length) {
+      wl.append('לחזור על: ');
+      wrong.forEach((w, i) => {
+        const a = document.createElement('a');
+        a.href = '#q' + w.n;
+        a.textContent = `שאלה ${w.n} (${w.title})`;
+        wl.append(a);
+        if (i < wrong.length - 1) wl.append(' · ');
+      });
+    }
+    const h = readHist();
+    h.push({ t: Date.now(), score });
+    localStorage.setItem(HKEY, JSON.stringify(h.slice(-30)));
+    showHist();
+    submitBtn.hidden = true;
+    progress.textContent = `הציון: ${score}`;
+    send('quiz', { topic: topicId, title: document.title.split(' | ')[0], score: String(score), right: String(right), total: String(size), wrong: wrong.map((w) => w.id).join(' ') });
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.querySelector('[data-action="again"]')!.addEventListener('click', () => {
+    window.scrollTo(0, 0);
+    location.reload();
+  });
+</script>
