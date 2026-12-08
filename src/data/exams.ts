@@ -99,7 +99,26 @@ export const exams: Exam[] = [
     ],
   },
   { code: '737919', name: 'מבחן הסמכה ל־HVE03 – עיוני ומעשי', track: 'hv', active: false },
-  { code: '773701', name: 'מבחן מעבר (לסטודנטים שלא למדו במגמה בתיכון)', track: 'college', active: false },
+  {
+    code: '773701',
+    name: 'מבחן מעבר (לסטודנטים שלא למדו במגמה בתיכון)',
+    track: 'college',
+    active: true,
+    duration: '3 שעות',
+    officialUrl: 'https://sites.google.com/view/transp-exams/%D7%9E%D7%9B%D7%9C%D7%9C%D7%94/773701-%D7%9E%D7%91%D7%97%D7%9F-%D7%94%D7%A9%D7%9C%D7%9E%D7%94',
+    officialName: 'השאלונים והמחוונים של משרד החינוך',
+    rule: 'שני פרקים. בפרק הראשון 12 שאלות סגורות של 4 נקודות, ואפשר לצבור בו עד 40 נקודות. בפרק השני עונים על 3 מתוך 6 שאלות פתוחות, 20 נקודות לכל אחת. מצורף נוסחאון בהנדסת תחבורה.',
+    structure: [
+      { part: 'פרק ראשון: שאלות סגורות', format: '12 שאלות, אפשר לענות על כולן', points: '4 נק׳ לשאלה, עד 40 נק׳' },
+      { part: 'פרק שני: שאלות פתוחות', format: '6 שאלות, עונים על 3', points: '20 נק׳ לשאלה (60), שני סעיפים של 10' },
+    ],
+    courses: [
+      { id: 'electrical', name: 'חשמל, חיישנים ובקרה' },
+      { id: 'engine', name: 'מנועים ותרמודינמיקה' },
+      { id: 'vehicle', name: 'מערכות הרכב ובטיחות' },
+      { id: 'hybrid', name: 'רכב היברידי וחשמלי' },
+    ],
+  },
   { code: '737001', name: 'הנדסת תחבורה ט (כיתה יג)', track: 'college', active: false },
   { code: '737003', name: 'הנדסת תחבורה ה (כיתה יד)', track: 'college', active: false },
   {
