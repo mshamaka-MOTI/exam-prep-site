@@ -39,7 +39,10 @@ export const exams: Exam[] = [
     ],
     sittings: [
       { id: '2026-summer-b', label: 'קיץ תשפ"ו (2026) מועד ב׳' },
+      { id: '2026-summer-a', label: 'קיץ תשפ"ו (2026) מועד א׳' },
+      { id: '2026-spring-a', label: 'אביב תשפ"ו (2026) מועד א׳' },
       { id: '2025-summer-b', label: 'קיץ תשפ"ה (2025) מועד ב׳' },
+      { id: '2025-summer-a', label: 'קיץ תשפ"ה (2025) מועד א׳' },
     ],
     courses: [
       { id: 'engine', name: 'תורת המנוע' },
