@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import Question from '../../components/Question.astro';
+import { exams } from '../../data/exams';
+
+export async function getStaticPaths() {
+  const topics = await getCollection('topics');
+  return topics.map((t) => ({ params: { id: t.id }, props: { topic: t } }));
+}
+
+const { topic } = Astro.props;
+const exam = exams.find((e) => e.code === topic.data.exam)!;
+const course = exam.courses?.find((c) => c.id === topic.data.course);
+const { Content } = await render(topic);
+const hasSummary = (topic.body ?? '').trim().length > 0;
+
+const questions = (await getCollection('questions', (q) => q.data.topic === topic.id)).sort(
+  (a, b) => a.data.difficulty - b.data.difficulty || a.data.order - b.data.order,
+);
+---
+
+<Base title={topic.data.title}>
+  <p class="crumbs">
+    <a href={url("/")}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › {course?.name}
+  </p>
+  <h1>{topic.data.title}</h1>
+  {topic.data.chapters && <p class="muted">פרקים <bdi dir="ltr">{topic.data.chapters}</bdi> בתכנית הלימודים</p>}
+
+  {topic.data.mustKnow.length > 0 && (
+    <section class="card must-know">
+      <h2>מה צריך לדעת לבחינה</h2>
+      <ul>{topic.data.mustKnow.map((m) => <li>{m}</li>)}</ul>
+    </section>
+  )}
+
+  <section class="summary">
+    {topic.data.draft && <p class="badge">טיוטה – ממתין לבדיקת המורה</p>}
+    {hasSummary ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+  </section>
+
+  <section>
+    <h2>שאלות ({questions.length})</h2>
+    <p class="muted">קודם מנסים לפתור לבד. אם נתקעים, פותחים רמז אחד. את הפתרון פותחים רק בסוף.</p>
+    {questions.length === 0 && <p class="muted">עוד אין שאלות לנושא הזה.</p>}
+    {questions.map((q) => <Question q={q} />)}
+  </section>
+</Base>

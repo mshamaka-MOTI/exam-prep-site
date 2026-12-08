@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams, tracks, OLD_SITE } from '../../data/exams';
+
+export function getStaticPaths() {
+  return exams.map((e) => ({ params: { code: e.code }, props: { exam: e } }));
+}
+
+const { exam } = Astro.props;
+const track = tracks.find((t) => t.id === exam.track)!;
+const topics = (await getCollection('topics', (t) => t.data.exam === exam.code)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const questions = await getCollection('questions', (q) => q.data.exam === exam.code);
+const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === topicId).map((q) => q.id);
+---
+
+<Base title={`${exam.code} ${exam.name}`}>
+  <p class="crumbs"><a href={url("/")}>בית</a> › {track.name}</p>
+  <h1>{exam.code} · {exam.name}</h1>
+
+  {!exam.active && (
+    <div class="card">
+      <p>השאלון הזה עדיין לא הועבר לאתר החדש.</p>
+      <p>
+        <a href={OLD_SITE}>לבחינות ולפתרונות באתר הקודם</a>
+        {exam.officialUrl && <> · <a href={exam.officialUrl}>למאגר הבחינות הרשמי</a></>}
+      </p>
+    </div>
+  )}
+
+  {exam.active && (
+    <>
+      <section class="card">
+        <h2>מבנה הבחינה</h2>
+        <table>
+          <thead><tr><th>חלק</th><th>מבנה</th><th>ניקוד</th></tr></thead>
+          <tbody>
+            {exam.structure?.map((s) => (
+              <tr><td>{s.part}</td><td>{s.format}</td><td>{s.points}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="muted">
+          משך: {exam.duration}. השאלונים המקוריים: <a href={exam.officialUrl}>מאגר בחינות הגמר של מה"ט</a> (חיפוש לפי סמל {exam.code}).
+        </p>
+      </section>
+
+      <section>
+        <h2>מפת הנושאים</h2>
+        <p class="legend">
+          <span class="dot" data-level="good"></span> שולט
+          <span class="dot" data-level="partial"></span> בתהליך
+          <span class="dot" data-level="bad"></span> לחזור על זה
+          <span class="dot" data-level=""></span> עוד לא תרגלת
+        </p>
+        {exam.courses?.map((c) => (
+          <div class="course">
+            <h3>{c.name}</h3>
+            <div class="topic-grid">
+              {topics
+                .filter((t) => t.data.course === c.id)
+                .map((t) => {
+                  const ids = qidsOf(t.id);
+                  return (
+                    <a class="topic-tile" href={url(`/topic/${t.id}/`)} data-qids={ids.join(',')}>
+                      <span class="dot"></span>
+                      <span class="t-name">{t.data.title}</span>
+                      <span class="t-meta">{ids.length > 0 ? `${ids.length} שאלות` : 'בהכנה'}</span>
+                    </a>
+                  );
+                })}
+            </div>
+          </div>
+        ))}
+      </section>
+    </>
+  )}
+</Base>
+
+<script>
+  // צביעת כל נושא לפי הסימונים שהתלמיד שמר בדפדפן
+  document.querySelectorAll<HTMLElement>('[data-qids]').forEach((tile) => {
+    const ids = (tile.dataset.qids ?? '').split(',').filter(Boolean);
+    const marks = ids.map((id) => localStorage.getItem('rp:' + id)).filter(Boolean);
+    let level = '';
+    if (marks.includes('bad')) level = 'bad';
+    else if (marks.length === ids.length && marks.length > 0 && marks.every((m) => m === 'good')) level = 'good';
+    else if (marks.length > 0) level = 'partial';
+    tile.querySelector<HTMLElement>('.dot')!.dataset.level = level;
+  });
+</script>

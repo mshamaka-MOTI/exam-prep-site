@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+import { tracks, exams, OLD_SITE } from '../data/exams';
+---
+
+<Base title="דף הבית">
+  <section class="hero">
+    <h1>לומדים לפי נושא. מתרגלים. נבחנים.</h1>
+    <p>
+      שאלות מבחינות עבר, מסודרות לפי נושאים, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן, בלי הרשמה.
+    </p>
+  </section>
+
+  <section class="tracks">
+    {tracks.map((t) => (
+      <div class="card track">
+        <h2>{t.name}</h2>
+        <p class="muted">{t.audience}</p>
+        <ul class="exam-list">
+          {exams
+            .filter((e) => e.track === t.id)
+            .map((e) => (
+              <li>
+                {e.active ? (
+                  <a href={url(`/exam/${e.code}/`)}>
+                    <b>{e.code}</b> {e.name}
+                  </a>
+                ) : (
+                  <span class="muted">
+                    <b>{e.code}</b> {e.name} · בקרוב
+                  </span>
+                )}
+              </li>
+            ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <p class="muted center">
+    הבחינות והפתרונות שעוד לא עברו לכאן נמצאים <a href={OLD_SITE}>באתר הקודם</a>.
+  </p>
+</Base>

@@ -1,0 +1,98 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { difficultyLabel } from '../data/exams';
+
+interface Props {
+  q: CollectionEntry<'questions'>;
+}
+const { q } = Astro.props;
+const d = q.data;
+
+// גוף הקובץ מחולק בעזרת הערות: <!-- solution --> ו- <!-- model-answer -->
+const html = q.rendered?.html ?? '';
+const [questionHtml, rest = ''] = html.split('<!-- solution -->');
+const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
+---
+
+<article class="question" data-q={q.id}>
+  <header class="q-head">
+    <h3>{d.title}</h3>
+    <div class="chips">
+      <span class="chip" title="רמת קושי">{difficultyLabel(d.difficulty)}</span>
+      <span class="chip">{d.type}</span>
+      <span class="chip">{d.kind === 'open' ? 'שאלה פתוחה' : 'שאלה סגורה'}</span>
+      {d.points && <span class="chip">{d.points} נק׳</span>}
+    </div>
+    <p class="source">
+      מקור: {d.source.url ? <a href={d.source.url} target="_blank" rel="noopener">{d.source.label}</a> : d.source.label}
+    </p>
+  </header>
+
+  <div class="q-body" set:html={questionHtml} />
+
+  <div class="q-actions">
+    {d.hints.length > 0 && (
+      <button type="button" class="btn" data-action="hint">רמז ({d.hints.length})</button>
+    )}
+    {solutionHtml && <button type="button" class="btn btn-main" data-action="solution">הצג פתרון</button>}
+    {d.video && <a class="btn" href={d.video} target="_blank" rel="noopener">סרטון פתרון</a>}
+  </div>
+
+  <ol class="hints">
+    {d.hints.map((h, i) => <li hidden data-hint={i}>{h}</li>)}
+  </ol>
+
+  {solutionHtml && (
+    <section class="solution" hidden>
+      <h4>פתרון מלא</h4>
+      <div set:html={solutionHtml} />
+      {modelHtml && (
+        <div class="model">
+          <h4>מה הבוחן מצפה לראות</h4>
+          <div set:html={modelHtml} />
+        </div>
+      )}
+    </section>
+  )}
+
+  <footer class="mark">
+    <span>איך הלך לך?</span>
+    <button type="button" data-mark="good">הצלחתי</button>
+    <button type="button" data-mark="partial">חלקית</button>
+    <button type="button" data-mark="bad">לא הצלחתי</button>
+  </footer>
+</article>
+
+<script>
+  const KEY = 'rp:';
+  document.querySelectorAll<HTMLElement>('[data-q]').forEach((card) => {
+    const id = card.dataset.q!;
+    const paint = () => {
+      const v = localStorage.getItem(KEY + id);
+      card.dataset.status = v ?? '';
+      card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.mark === v)),
+      );
+    };
+    paint();
+
+    card.querySelector('[data-action="hint"]')?.addEventListener('click', (e) => {
+      const next = card.querySelector<HTMLElement>('[data-hint][hidden]');
+      if (next) next.hidden = false;
+      if (!card.querySelector('[data-hint][hidden]')) (e.currentTarget as HTMLButtonElement).disabled = true;
+    });
+
+    card.querySelector('[data-action="solution"]')?.addEventListener('click', (e) => {
+      const sol = card.querySelector<HTMLElement>('.solution')!;
+      sol.hidden = !sol.hidden;
+      (e.currentTarget as HTMLButtonElement).textContent = sol.hidden ? 'הצג פתרון' : 'הסתר פתרון';
+    });
+
+    card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
+      b.addEventListener('click', () => {
+        localStorage.setItem(KEY + id, b.dataset.mark!);
+        paint();
+      }),
+    );
+  });
+</script>
