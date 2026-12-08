@@ -100,12 +100,34 @@ export const exams: Exam[] = [
   },
   { code: '737919', name: 'מבחן הסמכה ל־HVE03 – עיוני ומעשי', track: 'hv', active: false },
   { code: '773701', name: 'שאלון השלמה', track: 'college', active: false },
-  { code: '737001', name: 'תחבורה מתקדמת ט', track: 'college', active: false },
-  { code: '737003', name: 'תחבורה מתקדמת ה', track: 'college', active: false },
-  { code: '737911', name: 'מערכות אוטוטק ט', track: 'college', active: false },
+  { code: '737001', name: 'תחבורה מתקדמת ט (כיתה יג)', track: 'college', active: false },
+  { code: '737003', name: 'תחבורה מתקדמת ה (כיתה יד)', track: 'college', active: false },
+  {
+    code: '737911',
+    name: 'מערכות אוטוטק ט (כיתה יג)',
+    track: 'college',
+    active: true,
+    duration: '4 שעות',
+    officialUrl:
+      'https://sites.google.com/view/transp-exams/%D7%9E%D7%9B%D7%9C%D7%9C%D7%94/737911-%D7%9E%D7%A2%D7%A8%D7%9B%D7%95%D7%AA-%D7%90%D7%95%D7%98%D7%95%D7%98%D7%A7-%D7%98',
+    officialName: 'השאלונים והמחוונים של משרד החינוך',
+    rule: 'ארבעה פרקים, 16 שאלות. עונים על שאלה אחת מכל פרק ועוד שש לבחירה: סך הכול 10 שאלות, 10 נקודות לכל שאלה. מצורפים נוסחאון ומילון מונחים.',
+    structure: [
+      { part: 'ארבעה פרקים', format: '16 שאלות, עונים על 10 (לפחות אחת מכל פרק)', points: '10 נק׳ לשאלה (100), שני סעיפים של 5' },
+    ],
+    sittings: [
+      { id: '2026-spring', label: 'אביב תשפ"ו (2026)' },
+    ],
+    courses: [
+      { id: 'systems', name: 'הנדסת מערכות הרכב ו־ADAS' },
+      { id: 'engines', name: 'מנועים ומערכות רכב' },
+      { id: 'hybrid', name: 'רכב היברידי ורכב חשמלי' },
+      { id: 'comms', name: 'תקשורת, סייבר ומערכות חשמל ממוחשבות' },
+    ],
+  },
   {
     code: '737913',
-    name: 'מערכות אוטוטק ה',
+    name: 'מערכות אוטוטק ה (כיתה יד)',
     track: 'college',
     active: true,
     duration: '4 שעות',
@@ -136,7 +158,7 @@ export const exams: Exam[] = [
   },
   {
     code: '737921',
-    name: 'הנדסת אוטוטק ט',
+    name: 'הנדסת אוטוטק ט (כיתה יג)',
     track: 'college',
     active: true,
     duration: '4 שעות',
@@ -160,7 +182,7 @@ export const exams: Exam[] = [
   },
   {
     code: '737923',
-    name: 'הנדסת אוטוטק ה',
+    name: 'הנדסת אוטוטק ה (כיתה יד)',
     track: 'college',
     active: true,
     duration: '4 שעות',
