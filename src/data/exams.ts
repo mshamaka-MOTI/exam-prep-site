@@ -85,6 +85,7 @@ export const exams: Exam[] = [
       { id: '2023-spring-b', label: 'אביב תשפ"ג (2023) מועד ב׳' },
       { id: '2023-spring-a', label: 'אביב תשפ"ג (2023) מועד א׳' },
       { id: '2022-summer-b', label: 'קיץ תשפ"ב (2022) מועד ב׳' },
+      { id: '2022-spring-a', label: 'אביב תשפ"ב (2022) מועד א׳' },
     ],
     courses: [
       { id: 'method', name: 'שיטות אבחון ומדידות' },
@@ -123,7 +124,31 @@ export const exams: Exam[] = [
       { id: 'robotics', name: 'רובוטיקה ברכב האוטונומי' },
     ],
   },
-  { code: '737923', name: 'הנדסת אוטוטק ה', track: 'college', active: false },
+  {
+    code: '737923',
+    name: 'הנדסת אוטוטק ה',
+    track: 'college',
+    active: true,
+    duration: '4 שעות',
+    officialUrl:
+      'https://sites.google.com/view/transp-exams/%D7%9E%D7%9B%D7%9C%D7%9C%D7%94/737923-%D7%94%D7%A0%D7%93%D7%A1%D7%AA-%D7%90%D7%95%D7%98%D7%95%D7%98%D7%A7-%D7%94',
+    officialName: 'השאלונים והמחוונים של משרד החינוך',
+    rule: 'שלושה פרקים, 16 שאלות. עונים על שאלה אחת מכל פרק ועוד שבע לבחירה: סך הכול 10 שאלות, 10 נקודות לכל שאלה.',
+    structure: [
+      { part: 'שלושה פרקים', format: '16 שאלות, עונים על 10 (לפחות אחת מכל פרק)', points: '10 נק׳ לשאלה (100), שני סעיפים של 5' },
+    ],
+    sittings: [
+      { id: '2026-spring', label: 'אביב תשפ"ו (2026)' },
+      { id: '2025-spring', label: 'אביב תשפ"ה (2025)' },
+    ],
+    courses: [
+      { id: 'systems', name: 'הנדסת מערכות הרכב ו־ADAS' },
+      { id: 'engines', name: 'מנועים ומערכות להעברת הכוח' },
+      { id: 'hybrid', name: 'רכב היברידי וחשמלי' },
+      { id: 'comms', name: 'תקשורת וסייבר ברכב' },
+      { id: 'robotics', name: 'רובוטיקה ברכב האוטונומי' },
+    ],
+  },
 ];
 
 export const OLD_SITE = 'https://sites.google.com/view/transp-exams';
