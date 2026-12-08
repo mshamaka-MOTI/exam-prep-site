@@ -36,6 +36,14 @@ const questions = defineCollection({
     hints: z.array(z.string()).default([]),
     video: z.string().url().optional(),
     order: z.number().default(0),
+    // שאלה סגורה: ארבע תשובות, ומספר התשובה הנכונה (1–4)
+    options: z.array(z.string()).optional(),
+    answer: z.number().int().min(1).max(4).optional(),
+    // איור: נתיב בתוך public/figures, למשל "97006/2025-summer-b/q01.png"
+    figure: z.string().optional(),
+    // שיוך למבחן מלא: מזהה המועד (מתוך src/data/exams.ts) ומספר השאלה בשאלון
+    sitting: z.string().optional(),
+    number: z.number().int().optional(),
   }),
 });
 

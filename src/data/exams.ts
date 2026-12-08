@@ -12,6 +12,7 @@ export type Exam = {
   structure?: { part: string; format: string; points: string }[];
   courses?: Course[];
   officialUrl?: string;
+  sittings?: { id: string; label: string }[]; // מבחנים מלאים שהועברו לאתר
 };
 
 export type TrackId = 'mahat' | 'college' | 'school';
@@ -34,8 +35,9 @@ export const exams: Exam[] = [
     officialUrl: MAHAT_BANK,
     structure: [
       { part: 'שאלות סגורות', format: '25 שאלות, עונים על 20', points: '2 נק׳ לשאלה (40)' },
-      { part: 'שאלות פתוחות', format: '5 שאלות, עונים על 4', points: '15 נק׳ לשאלה (60)' },
+      { part: 'שאלות פתוחות', format: '7 שאלות, עונים על 4 (עד 2023: 5 שאלות)', points: '15 נק׳ לשאלה (60), סעיפים 3+3+4+5' },
     ],
+    sittings: [{ id: '2025-summer-b', label: 'קיץ תשפ"ה (2025) מועד ב׳' }],
     courses: [
       { id: 'engine', name: 'תורת המנוע' },
       { id: 'vehicle', name: 'תורת הרכב' },

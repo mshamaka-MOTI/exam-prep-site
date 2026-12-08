@@ -1,12 +1,16 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { difficultyLabel } from '../data/exams';
+import { url } from '../lib/url';
 
 interface Props {
   q: CollectionEntry<'questions'>;
+  numbered?: boolean; // בדף מבחן מלא: להציג "שאלה N" במקום כותרת הנושא
 }
-const { q } = Astro.props;
+const { q, numbered = false } = Astro.props;
 const d = q.data;
+const letters = ['א', 'ב', 'ג', 'ד'];
+const heading = numbered && d.number ? `שאלה ${d.number}` : d.title;
 
 // גוף הקובץ מחולק בעזרת הערות: <!-- solution --> ו- <!-- model-answer -->
 const html = q.rendered?.html ?? '';
@@ -16,7 +20,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 
 <article class="question" data-q={q.id}>
   <header class="q-head">
-    <h3>{d.title}</h3>
+    <h3>{heading}</h3>
     <div class="chips">
       <span class="chip" title="רמת קושי">{difficultyLabel(d.difficulty)}</span>
       <span class="chip">{d.type}</span>
@@ -29,6 +33,25 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
   </header>
 
   <div class="q-body" set:html={questionHtml} />
+
+  {d.figure && (
+    <figure class="q-figure">
+      <img src={url(`/figures/${d.figure}`)} alt={`איור ל${heading}`} loading="lazy" />
+    </figure>
+  )}
+
+  {d.options && (
+    <ol class="options" data-answer={d.answer}>
+      {d.options.map((o, i) => (
+        <li>
+          <button type="button" class="option" data-choice={i + 1}>
+            <span class="opt-letter">{letters[i]}.</span> <span>{o}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )}
+  {d.options && <p class="verdict" hidden></p>}
 
   <div class="q-actions">
     {d.hints.length > 0 && (
@@ -87,6 +110,26 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
       sol.hidden = !sol.hidden;
       (e.currentTarget as HTMLButtonElement).textContent = sol.hidden ? 'הצג פתרון' : 'הסתר פתרון';
     });
+
+    // שאלה סגורה: בחירה, בדיקה מיידית, וסימון אוטומטי במעקב
+    const list = card.querySelector<HTMLElement>('.options');
+    if (list) {
+      const answer = Number(list.dataset.answer);
+      const verdict = card.querySelector<HTMLElement>('.verdict')!;
+      list.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const ok = Number(b.dataset.choice) === answer;
+          list.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((o) => {
+            o.dataset.state = Number(o.dataset.choice) === answer ? 'right' : o === b ? 'wrong' : '';
+          });
+          verdict.hidden = false;
+          verdict.dataset.ok = String(ok);
+          verdict.textContent = ok ? 'נכון!' : 'לא נכון. התשובה הנכונה מסומנת בירוק.';
+          localStorage.setItem(KEY + id, ok ? 'good' : 'bad');
+          paint();
+        }),
+      );
+    }
 
     card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
       b.addEventListener('click', () => {

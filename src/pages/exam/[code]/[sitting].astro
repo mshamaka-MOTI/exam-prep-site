@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Question from '../../../components/Question.astro';
+import { url } from '../../../lib/url';
+import { exams } from '../../../data/exams';
+
+export function getStaticPaths() {
+  return exams.flatMap((e) =>
+    (e.sittings ?? []).map((s) => ({ params: { code: e.code, sitting: s.id }, props: { exam: e, sitting: s } })),
+  );
+}
+
+const { exam, sitting } = Astro.props;
+const questions = (
+  await getCollection('questions', (q) => q.data.exam === exam.code && q.data.sitting === sitting.id)
+).sort((a, b) => (a.data.number ?? 0) - (b.data.number ?? 0));
+const closed = questions.filter((q) => q.data.kind === 'closed');
+const open = questions.filter((q) => q.data.kind === 'open');
+---
+
+<Base title={`${exam.code} ${sitting.label}`}>
+  <p class="crumbs">
+    <a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › מבחן מלא
+  </p>
+  <h1>{sitting.label}</h1>
+  <section class="card">
+    <p>
+      השאלון המלא, לפי הסדר המקורי. {exam.duration && <>זמן בבחינה: {exam.duration}.</>} כדאי לפתור כמו בבחינה אמיתית:
+      עם שעון, עם הנוסחאון, ובלי לפתוח פתרונות עד הסוף.
+    </p>
+    <p class="muted">
+      חלק א׳: {closed.length} שאלות סגורות, עונים על 20. חלק ב׳: {open.length} שאלות פתוחות, עונים על 4. המקור:
+      <a href={exam.officialUrl} target="_blank" rel="noopener">מאגר בחינות הגמר של מה"ט</a>.
+    </p>
+  </section>
+
+  <h2>חלק א׳ – שאלות סגורות</h2>
+  {closed.map((q) => <Question q={q} numbered />)}
+
+  <h2>חלק ב׳ – שאלות פתוחות</h2>
+  {open.map((q) => <Question q={q} numbered />)}
+</Base>
