@@ -73,6 +73,7 @@ export const exams: Exam[] = [
     ],
     sittings: [
       { id: '2026-summer-b', label: 'קיץ תשפ"ו (2026) מועד ב׳' },
+      { id: '2026-summer-a', label: 'קיץ תשפ"ו (2026) מועד א׳' },
     ],
     courses: [
       { id: 'method', name: 'שיטות אבחון ומדידות' },
