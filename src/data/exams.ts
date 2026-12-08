@@ -118,6 +118,7 @@ export const exams: Exam[] = [
     sittings: [
       { id: '2026-spring', label: 'אביב תשפ"ו (2026)' },
       { id: '2025-spring', label: 'אביב תשפ"ה (2025)' },
+      { id: '2024-spring', label: 'אביב תשפ"ד (2024)', rule: 'במועד הזה עונים על 10 שאלות לבחירה חופשית מתוך 16, בלי חובה לענות מכל פרק.' },
     ],
     courses: [
       { id: 'systems', name: 'הנדסת מערכות הרכב ו־ADAS' },
