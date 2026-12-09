@@ -41,78 +41,187 @@ const picks = [
     <p class="print-links"><a class="btn" href={url(`/print/topic/${topic.id}/`)}>🖨️ דף מידע להדפסה</a></p>
   )}
 
-  {nClosed > 0 && nOpen > 0 && (
-    <nav class="practice-pick" aria-label="מה מתרגלים">
-      <span>מה מתרגלים?</span>
-      {picks.map((p) => (
-        <a class="btn" href="#questions" data-pick={p.id} aria-disabled={p.n === 0 ? 'true' : undefined}>{p.label} ({p.n})</a>
-      ))}
-    </nav>
-  )}
+  <nav class="tabs no-print" role="tablist" aria-label="חלקי הנושא" hidden>
+    <button type="button" role="tab" data-tab="learn">📖 לימוד</button>
+    <button type="button" role="tab" data-tab="practice">✏️ תרגול ({questions.length})</button>
+    <button type="button" role="tab" data-tab="exam">📝 בחינה</button>
+  </nav>
 
-  <section class="card quiz-cta">
-    {quizN >= QUIZ_SIZE ? (
-      <>
-        <p><b>בחינת התמצאות:</b> {QUIZ_SIZE} שאלות אקראיות בנושא. מקבלים ציון ומשוב רק אחרי ההגשה. <span class="muted quiz-last" data-quiz={topic.id}></span></p>
-        <a class="btn btn-main" href={url(`/quiz/${topic.id}/`)}>להתחיל בחינה</a>
-      </>
-    ) : (
-      <p><b>בחינת התמצאות:</b> <span class="muted">בהכנה לנושא הזה.</span></p>
-    )}
-  </section>
+  <div class="panel" data-panel="learn" id="learn">
+    <div class="learn-steps">
+      <section class="step-intro" data-step-title="מה נלמד בנושא">
+        {topic.data.draft && <p class="badge">טיוטה – ממתין לבדיקת המורה</p>}
+        {topic.data.mustKnow.length > 0 && (
+          <div class="card must-know">
+            <h2>מה נלמד בנושא, ומה צריך לדעת לבחינה</h2>
+            <ul>{topic.data.mustKnow.map((m) => <li>{m}</li>)}</ul>
+            <p class="muted step-hint">לומדים בשלבים קצרים: קוראים קטע אחד, ולוחצים "הבנתי, ממשיכים" כשמוכנים להמשיך.</p>
+          </div>
+        )}
+      </section>
+      <section class="summary">
+        {hasSummary ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+      </section>
+      <section class="card learn-end" data-step-title="סיום">
+        <h2>סיימתם את החומר 🎉</h2>
+        <p>עכשיו הזמן לבדוק שהחומר נקלט. מתחילים בתרגול, שאלה אחרי שאלה, ובסוף עושים בחינת התמצאות קצרה.</p>
+        <p class="report-row">
+          {questions.length > 0 && <a class="btn btn-main" href="#practice" data-goto="practice">לתרגול ({questions.length} שאלות)</a>}
+          {quizN >= QUIZ_SIZE && <a class="btn" href="#exam" data-goto="exam">לבחינת התמצאות</a>}
+        </p>
+      </section>
+    </div>
+  </div>
 
-  {topic.data.mustKnow.length > 0 && (
-    <section class="card must-know">
-      <h2>מה צריך לדעת לבחינה</h2>
-      <ul>{topic.data.mustKnow.map((m) => <li>{m}</li>)}</ul>
-    </section>
-  )}
-
-  <section class="summary">
-    {topic.data.draft && <p class="badge">טיוטה – ממתין לבדיקת המורה</p>}
-    {hasSummary ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
-  </section>
-
-  <section id="questions">
-    <h2>שאלות ({questions.length})</h2>
-    {nClosed > 0 && nOpen > 0 && (
-      <div class="practice-pick" role="group" aria-label="סינון שאלות">
-        {picks.map((p) => (
-          <button type="button" class="btn" data-pick={p.id} disabled={p.n === 0}>{p.label} ({p.n})</button>
-        ))}
+  <section class="panel" data-panel="practice" id="practice">
+    <div id="questions">
+      <h2 class="panel-title">תרגול ({questions.length} שאלות)</h2>
+      {nClosed > 0 && nOpen > 0 && (
+        <div class="practice-pick" role="group" aria-label="סינון שאלות">
+          <span>מה מתרגלים?</span>
+          {picks.map((p) => (
+            <button type="button" class="btn" data-pick={p.id} disabled={p.n === 0}>{p.label} ({p.n})</button>
+          ))}
+        </div>
+      )}
+      <p class="muted">קודם מנסים לפתור לבד. אם נתקעים, פותחים רמז אחד. את הפתרון פותחים רק בסוף.</p>
+      {questions.length === 0 && <p class="muted">עוד אין שאלות לנושא הזה.</p>}
+      <div class="q-steps">
+        {questions.map((q) => <Question q={q} />)}
       </div>
-    )}
-    <p class="muted">קודם מנסים לפתור לבד. אם נתקעים, פותחים רמז אחד. את הפתרון פותחים רק בסוף.</p>
-    {questions.length === 0 && <p class="muted">עוד אין שאלות לנושא הזה.</p>}
-    {questions.map((q) => <Question q={q} />)}
+    </div>
+  </section>
+
+  <section class="panel" data-panel="exam" id="exam">
+    <div class="card quiz-cta">
+      <h2 class="panel-title">בחינת התמצאות</h2>
+      {quizN >= QUIZ_SIZE ? (
+        <>
+          <p>{QUIZ_SIZE} שאלות אקראיות בנושא, שאלה אחת בכל מסך. מקבלים ציון ומשוב רק אחרי ההגשה. <span class="muted quiz-last" data-quiz={topic.id}></span></p>
+          <a class="btn btn-main" href={url(`/quiz/${topic.id}/`)}>להתחיל בחינה</a>
+        </>
+      ) : (
+        <p class="muted">בהכנה לנושא הזה.</p>
+      )}
+    </div>
   </section>
 </Base>
 
 <script>
-  // בחירה בין שאלות סגורות לפתוחות; נזכרת בין נושאים
+  import { stepper } from '../../lib/stepper';
+  const topicId = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
+
+  // ---- לימוד: כל כותרת ## בסיכום פותחת שלב חדש ----
+  const learnRoot = document.querySelector<HTMLElement>('.learn-steps')!;
+  const intro = learnRoot.querySelector<HTMLElement>('.step-intro')!;
+  const summary = learnRoot.querySelector<HTMLElement>('.summary')!;
+  const end = learnRoot.querySelector<HTMLElement>('.learn-end')!;
+  const steps: HTMLElement[] = [intro];
+  let cur: HTMLElement | null = null;
+  [...summary.children].forEach((node) => {
+    if (node.tagName === 'H2' || !cur) {
+      if (node.tagName !== 'H2' && !cur) {
+        intro.append(node); // מה שמופיע לפני הכותרת הראשונה שייך לפתיחה
+        return;
+      }
+      cur = document.createElement('section');
+      cur.className = 'summary step';
+      cur.dataset.stepTitle = node.textContent?.trim() ?? '';
+      steps.push(cur);
+    }
+    cur.append(node);
+  });
+  summary.replaceWith(...steps.slice(1));
+  if (!intro.children.length) steps.shift(), intro.remove();
+  steps.push(end);
+
+  const learn = stepper({
+    root: learnRoot,
+    items: () => steps,
+    title: (el) => el.dataset.stepTitle ?? '',
+    noun: 'שלב',
+    plural: 'שלבים',
+    next: 'הבנתי, ממשיכים ←',
+    key: 'rp:step:' + topicId,
+  });
+
+  // ---- תרגול: שאלה אחת בכל מסך ----
+  const qRoot = document.querySelector<HTMLElement>('.q-steps')!;
+  const cards = [...qRoot.querySelectorAll<HTMLElement>('[data-kind]')];
+  const hasQuiz = !!document.querySelector('.quiz-cta a.btn-main');
+  const practice = stepper({
+    root: qRoot,
+    items: () => cards.filter((c) => !c.hidden),
+    title: (el) => el.querySelector('.q-head h3')?.textContent?.trim() ?? '',
+    noun: 'שאלה',
+    plural: 'שאלות',
+    next: 'לשאלה הבאה ←',
+    last: hasQuiz ? 'סיימתי, לבחינת התמצאות ←' : undefined,
+    onLast: hasQuiz ? () => openTab('exam') : undefined,
+    key: 'rp:qstep:' + topicId,
+    status: (el) => el.dataset.status || undefined,
+  });
+  // הצבעים ברשימת השאלות מתעדכנים כשעונים
+  new MutationObserver(() => practice.refresh()).observe(qRoot, { subtree: true, attributeFilter: ['data-status'] });
+
+  // ---- לשוניות: לימוד / תרגול / בחינה (נשמרות בכתובת, כך שכפתור "אחורה" עובד) ----
+  const tabs = document.querySelector<HTMLElement>('.tabs')!;
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  tabs.hidden = false;
+  document.body.classList.add('has-tabs');
+  const openTab = (name: string, push = true) => {
+    const scroll = push;
+    panels.forEach((p) => (p.hidden = p.dataset.panel !== name));
+    tabs.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    if (push && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
+    if (scroll) tabs.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  tabs.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]');
+    if (t) openTab(t.dataset.tab!);
+  });
+  document.querySelectorAll<HTMLElement>('[data-goto]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      openTab(a.dataset.goto!);
+    }),
+  );
+  const fromHash = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith('q-')) {
+      openTab('practice', false);
+      practice.show(document.getElementById(h));
+    } else openTab(['practice', 'exam'].includes(h) ? h : 'learn', false);
+  };
+  window.addEventListener('popstate', fromHash);
+  fromHash();
+  if (!location.hash) window.scrollTo(0, 0);
+  void learn;
+
+  // ---- סינון שאלות סגורות / פתוחות; נזכר בין נושאים ----
   const KEY = 'rp:pick';
-  const cards = document.querySelectorAll<HTMLElement>('#questions [data-kind]');
   const apply = (pick: string) => {
     cards.forEach((c) => (c.hidden = pick !== 'all' && c.dataset.kind !== pick));
     document.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.dataset.pick === pick)),
     );
+    practice.refresh();
   };
   document.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) =>
     b.addEventListener('click', () => {
-      if (b.getAttribute('aria-disabled') === 'true') return;
       localStorage.setItem(KEY, b.dataset.pick!);
       apply(b.dataset.pick!);
     }),
   );
-  // הציון האחרון בבחינת ההתמצאות
+  const saved = localStorage.getItem(KEY) || 'all';
+  const ok = document.querySelector('button[data-pick="' + saved + '"]:not([disabled])');
+  apply(ok ? saved : 'all');
+
+  // ---- הציון האחרון בבחינת ההתמצאות ----
   document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((el) => {
     try {
       const h = JSON.parse(localStorage.getItem('rp:quiz:' + el.dataset.quiz) || '[]');
       if (h.length) el.textContent = `(הציון האחרון שלך: ${h[h.length - 1].score}, הגבוה: ${Math.max(...h.map((a: { score: number }) => a.score))})`;
     } catch {}
   });
-  const saved = localStorage.getItem(KEY) || 'all';
-  const ok = document.querySelector('button[data-pick="' + saved + '"]:not([disabled])');
-  apply(ok ? saved : 'all');
 </script>

@@ -1,0 +1,127 @@
+// תצוגה בשלבים: פריט אחד על המסך בכל פעם, עם מונה, פס התקדמות, "הקודם / הבא" ורשימת כל השלבים.
+// בלי JavaScript הכול מוצג ברצף כרגיל, ולכן זה רק שיפור לתצוגה.
+
+export type StepOpts = {
+  root: HTMLElement; // המיכל: הפס העליון נכנס בתחילתו והניווט בסופו
+  items: () => HTMLElement[]; // הפריטים שמשתתפים כרגע (אחרי סינון)
+  title: (el: HTMLElement, i: number) => string;
+  noun: string; // "שלב" / "שאלה"
+  plural: string; // "שלבים" / "שאלות"
+  next: string; // התווית של כפתור "הבא"
+  last?: string; // התווית בפריט האחרון, אם יש פעולת סיום
+  onLast?: () => void;
+  key?: string; // מפתח לשמירת המיקום במכשיר
+  status?: (el: HTMLElement) => string | undefined; // צבע בתוכן העניינים (good/partial/bad)
+};
+
+const FLOW = 'rp:flow'; // "all" = הכול ברצף, כל ערך אחר = בשלבים
+
+export function stepper(o: StepOpts) {
+  let cur = 0;
+  const top = document.createElement('div');
+  top.className = 'stepbar no-print';
+  top.innerHTML =
+    '<div class="stepbar-row"><span class="step-count" aria-live="polite"></span>' +
+    `<details class="step-toc"><summary>כל ה${o.plural}</summary><ol></ol></details>` +
+    '<button type="button" class="step-mode"></button></div>' +
+    '<div class="step-progress" aria-hidden="true"><span></span></div>';
+  const nav = document.createElement('nav');
+  nav.className = 'stepnav no-print';
+  nav.setAttribute('aria-label', `מעבר בין ה${o.plural}`);
+  nav.innerHTML =
+    '<button type="button" class="btn step-prev">→ הקודם</button>' +
+    '<button type="button" class="btn btn-main step-next"></button>';
+  o.root.prepend(top);
+  o.root.append(nav);
+
+  const count = top.querySelector<HTMLElement>('.step-count')!;
+  const toc = top.querySelector<HTMLDetailsElement>('.step-toc')!;
+  const tocList = toc.querySelector('ol')!;
+  const bar = top.querySelector<HTMLElement>('.step-progress span')!;
+  const mode = top.querySelector<HTMLButtonElement>('.step-mode')!;
+  const prev = nav.querySelector<HTMLButtonElement>('.step-prev')!;
+  const next = nav.querySelector<HTMLButtonElement>('.step-next')!;
+
+  const flowAll = () => localStorage.getItem(FLOW) === 'all';
+
+  const paint = () => {
+    const items = o.items();
+    const all = flowAll();
+    o.root.classList.toggle('stepping', !all);
+    mode.textContent = all ? 'תצוגה בשלבים' : 'הצג הכול ברצף';
+    if (!items.length) {
+      top.hidden = nav.hidden = true;
+      return;
+    }
+    top.hidden = false;
+    cur = Math.max(0, Math.min(cur, items.length - 1));
+    o.root.querySelectorAll('.step-off').forEach((e) => e.classList.remove('step-off'));
+    if (!all) items.forEach((el, i) => el.classList.toggle('step-off', i !== cur));
+    count.hidden = toc.hidden = all;
+    // "שאלה 26 · חלק ב׳" בדף מבחן: לא חוזרים פעמיים על "שאלה 26"
+    const t = o.title(items[cur], cur).replace(new RegExp(`^${o.noun} \\d+( · )?`), '');
+    count.textContent = `${o.noun} ${cur + 1} מתוך ${items.length}` + (t ? ` · ${t}` : '');
+    bar.style.width = `${((cur + 1) / items.length) * 100}%`;
+    top.querySelector<HTMLElement>('.step-progress')!.hidden = all;
+    nav.hidden = all;
+    prev.disabled = cur === 0;
+    const isLast = cur === items.length - 1;
+    next.hidden = isLast && !o.onLast;
+    next.textContent = isLast ? o.last ?? '' : o.next;
+    tocList.innerHTML = '';
+    items.forEach((el, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o.title(el, i);
+      if (i === cur) b.setAttribute('aria-current', 'step');
+      const s = o.status?.(el);
+      if (s) b.dataset.status = s;
+      b.addEventListener('click', () => {
+        toc.open = false;
+        go(i);
+      });
+      li.append(b);
+      tocList.append(li);
+    });
+    if (o.key) localStorage.setItem(o.key, String(cur));
+  };
+
+  const go = (i: number, focus = true) => {
+    cur = i;
+    paint();
+    if (!focus || flowAll()) return;
+    top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = o.items()[cur];
+    const h = el?.querySelector<HTMLElement>('h2, h3') ?? el;
+    if (h) {
+      h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: true });
+    }
+  };
+
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => (cur === o.items().length - 1 ? o.onLast?.() : go(cur + 1)));
+  mode.addEventListener('click', () => {
+    localStorage.setItem(FLOW, flowAll() ? 'steps' : 'all');
+    paint();
+  });
+
+  if (o.key) cur = Number(localStorage.getItem(o.key) || 0) || 0;
+  paint();
+
+  return {
+    refresh: paint,
+    // מעבר לפריט מסוים (למשל מקישור #q-...); בתצוגה ברצף רק גוללים אליו
+    show(el: Element | null) {
+      if (!el) return;
+      const i = o.items().findIndex((x) => x === el || x.contains(el));
+      if (i < 0) return;
+      if (flowAll()) el.scrollIntoView({ block: 'start' });
+      else go(i);
+    },
+    get index() {
+      return cur;
+    },
+  };
+}

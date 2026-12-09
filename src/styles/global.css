@@ -401,3 +401,53 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
 .option { font-size: 1.04rem; color: #111827; border-color: #cfd6e4; }
 .opt-letter { color: var(--accent); }
 .solution { color: #111827; }
+
+/* ---- תצוגה בשלבים: לשוניות, מונה, התקדמות וניווט ---- */
+.tabs { display: flex; gap: 6px; margin: 18px 0 8px; border-bottom: 2px solid var(--line); scroll-margin-top: 80px; }
+.tabs [role="tab"] { font: inherit; font-weight: 600; font-size: 1.02rem; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 10px 16px; color: var(--muted); cursor: pointer; border-radius: 8px 8px 0 0; }
+.tabs [role="tab"]:hover { color: var(--ink); background: var(--accent-soft); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.panel[hidden] { display: none; }
+.panel-title { margin-top: 8px; }
+
+.stepbar { position: sticky; top: 64px; z-index: 5; background: var(--bg); padding: 10px 0 8px; margin-bottom: 8px; scroll-margin-top: 130px; }
+.stepbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.step-count { font-weight: 600; color: var(--navy); flex: 1 1 260px; }
+.step-progress { height: 6px; background: var(--line); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+.step-progress span { display: block; height: 100%; background: var(--accent-2); border-radius: 99px; transition: width .25s ease; }
+.step-mode { font: inherit; font-size: 0.85rem; background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 4px; }
+.step-toc { position: relative; }
+.step-toc summary { cursor: pointer; font-size: 0.9rem; color: var(--accent); padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); list-style: none; }
+.step-toc summary::after { content: " ▾"; }
+.step-toc[open] summary::after { content: " ▴"; }
+.step-toc ol { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 6; width: min(420px, 86vw); max-height: 60vh; overflow: auto; margin: 0; padding: 8px; list-style: none; counter-reset: st; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 30px rgba(31, 42, 77, 0.18); }
+.step-toc li { counter-increment: st; }
+.step-toc li button { font: inherit; font-size: 0.92rem; width: 100%; text-align: start; background: none; border: 0; border-inline-start: 4px solid transparent; padding: 7px 10px; border-radius: 6px; cursor: pointer; color: var(--ink); }
+.step-toc li button::before { content: counter(st) ". "; color: var(--muted); }
+.step-toc li button:hover { background: var(--accent-soft); }
+.step-toc li button[aria-current] { background: var(--accent-soft); font-weight: 700; }
+.step-toc li button[data-status="good"] { border-inline-start-color: var(--good); }
+.step-toc li button[data-status="partial"] { border-inline-start-color: var(--partial); }
+.step-toc li button[data-status="bad"] { border-inline-start-color: var(--bad); }
+
+.stepping .step-off { display: none !important; }
+.stepping > .summary.step, .stepping > .step-intro { min-height: 40vh; }
+.stepping .summary.step > h2:first-child { margin-top: 4px; }
+.stepnav { display: flex; justify-content: space-between; gap: 12px; margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.stepnav .btn { font-size: 1.02rem; padding: 10px 20px; border-radius: 10px; }
+.stepnav .step-next { margin-inline-start: auto; }
+.learn-end { text-align: center; padding: 28px 22px; }
+.learn-end .report-row { justify-content: center; }
+.step-hint { margin-bottom: 0; }
+@media (max-width: 640px) {
+  .stepbar { top: 0; }
+  .tabs [role="tab"] { padding: 9px 10px; font-size: 0.95rem; flex: 1; }
+  .stepnav .btn { flex: 1; }
+}
+@media print {
+  .step-off { display: revert !important; }
+  .panel[hidden] { display: block !important; }
+}
+.stepping [tabindex="-1"]:focus { outline: none; }
+.stepping > h2[id^="part-"] { display: none; }
+.step-toc li button[data-status="answered"] { border-inline-start-color: var(--accent); }

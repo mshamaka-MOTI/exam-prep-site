@@ -72,10 +72,41 @@ const rule =
     </p>
   </section>
 
-  {groups.map((g) => (
-    <>
-      <h2 id={g.id}>{g.title}</h2>
-      {g.items.map((q) => <Question q={q} numbered />)}
-    </>
-  ))}
+  <div class="q-steps">
+    {groups.map((g) => (
+      <>
+        <h2 id={g.id}>{g.title}</h2>
+        {g.items.map((q) => <Question q={q} numbered />)}
+      </>
+    ))}
+  </div>
 </Base>
+
+<script>
+  import { stepper } from '../../../lib/stepper';
+  // שאלה אחת בכל מסך; קישורי "חלק א׳ / חלק ב׳" קופצים לשאלה הראשונה בחלק
+  const root = document.querySelector<HTMLElement>('.q-steps')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('.question')];
+  const partOf = (el: HTMLElement) => {
+    let p = el.previousElementSibling;
+    while (p && p.tagName !== 'H2') p = p.previousElementSibling;
+    return p?.textContent?.split(/[:–]/)[0].trim() ?? '';
+  };
+  const s = stepper({
+    root,
+    items: () => cards,
+    title: (el) => [el.querySelector('.q-head h3')?.textContent?.trim(), partOf(el)].filter(Boolean).join(' · '),
+    noun: 'שאלה',
+    plural: 'שאלות',
+    next: 'לשאלה הבאה ←',
+    key: 'rp:qstep:' + location.pathname,
+    status: (el) => el.dataset.status || undefined,
+  });
+  new MutationObserver(() => s.refresh()).observe(root, { subtree: true, attributeFilter: ['data-status'] });
+  const fromHash = () => {
+    const el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (el) s.show(el.tagName === 'H2' ? el.nextElementSibling : el);
+  };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+</script>

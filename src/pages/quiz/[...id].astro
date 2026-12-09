@@ -55,7 +55,9 @@ const split = (html: string) => {
     </div>
   </section>
 
-  <ol class="quiz-list" id="quiz"></ol>
+  <div class="quiz-steps">
+    <ol class="quiz-list" id="quiz"></ol>
+  </div>
 
   <div class="quiz-bar">
     <span class="quiz-progress">ענית על 0 מתוך {QUIZ_SIZE}</span>
@@ -94,6 +96,7 @@ const split = (html: string) => {
 
 <script>
   import { send } from '../../lib/track';
+  import { stepper } from '../../lib/stepper';
   const { topicId, size, bands } = (window as any).__quiz as {
     topicId: string; size: number; bands: { min: number; title: string; text: string }[];
   };
@@ -145,6 +148,20 @@ const split = (html: string) => {
   showHist();
   paintProgress();
 
+  // שאלה אחת בכל מסך; בשאלה האחרונה הכפתור מוביל להגשה
+  const steps = stepper({
+    root: document.querySelector<HTMLElement>('.quiz-steps')!,
+    items: cards,
+    title: (el) => el.dataset.title ?? '',
+    noun: 'שאלה',
+    plural: 'שאלות',
+    next: 'לשאלה הבאה ←',
+    last: 'סיימתי, להגשה ←',
+    onLast: () => submitBtn.click(),
+    status: (el) => el.dataset.status || (el.dataset.picked ? 'answered' : undefined),
+  });
+  window.addEventListener('hashchange', () => steps.show(document.getElementById(location.hash.slice(1))));
+
   list.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-choice]');
     if (!b || done) return;
@@ -155,6 +172,7 @@ const split = (html: string) => {
       o.setAttribute('aria-pressed', String(o === b));
     });
     paintProgress();
+    steps.refresh();
   });
 
   submitBtn.addEventListener('click', () => {
@@ -208,6 +226,7 @@ const split = (html: string) => {
     localStorage.setItem(HKEY, JSON.stringify(h.slice(-30)));
     showHist();
     submitBtn.hidden = true;
+    steps.refresh();
     progress.textContent = `הציון: ${score}`;
     send('quiz', { topic: topicId, title: document.title.split(' | ')[0], score: String(score), right: String(right), total: String(size), wrong: wrong.map((w) => w.id).join(' ') });
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });
