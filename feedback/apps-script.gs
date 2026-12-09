@@ -1,18 +1,28 @@
 /**
- * מקבל כניסות והערות מאתר "מוכנים לבחינה" וכותב אותן לגיליון שאליו הסקריפט מחובר.
- * פרויקט Apps Script עצמאי שכותב לגיליון לפי SHEET_ID. Deploy → Web app, Execute as: Me, Who has access: Anyone.
+ * מקבל כניסות, תרגול, התקדמות בלימוד, ציונים והערות מאתר "מוטיטק" וכותב אותם לגיליון לפי SHEET_ID.
+ * פרויקט Apps Script עצמאי. Deploy → Web app, Execute as: Me, Who has access: Anyone.
  * את כתובת ה-/exec מעתיקים ל-src/data/site.ts.
+ *
+ * אחרי עדכון הקוד:
+ * 1. Deploy → Manage deployments → ✏️ → Version: New version → Deploy (הכתובת נשארת אותה כתובת).
+ * 2. להריץ פעם אחת את setup מהעורך: יוצר את הלשוניות ומפעיל רענון אוטומטי של הדוחות כל 30 דקות.
  */
 const SHEETS = {
   visit: { name: 'כניסות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'דף', 'כותרת', 'הערה'] },
   quiz: { name: 'ציונים', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'ציון', 'נכונות', 'מתוך', 'שאלות שגויות'] },
   comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?'] },
+  practice: { name: 'תרגול', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'שאלה', 'כותרת השאלה', 'סוג שאלה', 'תוצאה', 'איך נבדק', 'ניסיון ראשון', 'דף'] },
+  lesson: { name: 'לימוד', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'שלב', 'מתוך'] },
 };
 const SHEET_ID = '1Z7CoM7LocGFQ5K3rzAG48JZqoX0eKVYs4lfz7fls2nw'; // הגיליון 'מוכנים לבחינה – כניסות והערות'
 const SITE = 'https://mshamaka-moti.github.io';
 
+function ss_() {
+  return SpreadsheetApp.openById(SHEET_ID);
+}
+
 function sheet_(kind) {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const ss = ss_();
   const def = SHEETS[kind];
   let sh = ss.getSheetByName(def.name);
   if (!sh) {
@@ -35,24 +45,25 @@ function doPost(e) {
   try {
     let events = JSON.parse(e.postData.contents);
     if (!Array.isArray(events)) events = [events];
-    events.slice(0, 200).forEach(function (ev) {
-      const when = new Date(ev.time || Date.now());
-      const name = clip_(ev.name, 60);
-      const email = clip_(ev.email, 100);
-      const group = clip_(ev.group, 60);
+    const rows = { visit: [], quiz: [], comment: [], practice: [], lesson: [] };
+    events.slice(0, 300).forEach(function (ev) {
+      const who = [new Date(ev.time || Date.now()), clip_(ev.name, 60), clip_(ev.email, 100), clip_(ev.group, 60)];
       if (ev.kind === 'comment') {
-        sheet_('comment').appendRow([
-          when, name, email, group, clip_(ev.question, 120), clip_(ev.heading, 120),
-          clip_(ev.type, 60), clip_(ev.text, 2000), SITE + clip_(ev.page, 300), false,
-        ]);
+        rows.comment.push(who.concat([clip_(ev.question, 120), clip_(ev.heading, 120), clip_(ev.type, 60), clip_(ev.text, 2000), SITE + clip_(ev.page, 300), false]));
       } else if (ev.kind === 'quiz') {
-        sheet_('quiz').appendRow([
-          when, name, email, group, clip_(ev.topic, 120), clip_(ev.title, 200),
-          Number(ev.score) || 0, Number(ev.right) || 0, Number(ev.total) || 0, clip_(ev.wrong, 1000),
-        ]);
+        rows.quiz.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.score) || 0, Number(ev.right) || 0, Number(ev.total) || 0, clip_(ev.wrong, 1000)]));
       } else if (ev.kind === 'visit') {
-        sheet_('visit').appendRow([when, name, email, group, clip_(ev.page, 300), clip_(ev.title, 200), clip_(ev.note, 60)]);
+        rows.visit.push(who.concat([clip_(ev.page, 300), clip_(ev.title, 200), clip_(ev.note, 60)]));
+      } else if (ev.kind === 'practice') {
+        rows.practice.push(who.concat([clip_(ev.topic, 120), clip_(ev.question, 160), clip_(ev.heading, 200), clip_(ev.qkind, 10), clip_(ev.result, 10), clip_(ev.how, 10), ev.first === '1', clip_(ev.page, 300)]));
+      } else if (ev.kind === 'lesson') {
+        rows.lesson.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.step) || 0, Number(ev.of) || 0]));
       }
+    });
+    Object.keys(rows).forEach(function (k) {
+      if (!rows[k].length) return;
+      const sh = sheet_(k);
+      sh.getRange(sh.getLastRow() + 1, 1, rows[k].length, rows[k][0].length).setValues(rows[k]);
     });
     return ContentService.createTextOutput('ok');
   } finally {
@@ -65,17 +76,204 @@ function doGet() {
   return ContentService.createTextOutput('ok');
 }
 
-// להריץ פעם אחת מהעורך: יוצר את הלשוניות ולשונית סיכום לפי סטודנט
+// להריץ פעם אחת מהעורך: יוצר את הלשוניות, בונה דוחות ומפעיל רענון אוטומטי כל 30 דקות
 function setup() {
-  sheet_('visit');
-  sheet_('comment');
-  sheet_('quiz');
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  let sum = ss.getSheetByName('סטודנטים');
-  if (!sum) sum = ss.insertSheet('סטודנטים');
-  sum.setRightToLeft(true);
-  sum.getRange('A1').setFormula(
-    "=QUERY('כניסות'!A:D, \"select B, C, D, count(A), min(A), max(A) where C <> '' group by B, C, D order by max(A) desc " +
-      "label count(A) 'צפיות בדפים', min(A) 'כניסה ראשונה', max(A) 'כניסה אחרונה'\", 1)"
-  );
+  Object.keys(SHEETS).forEach(sheet_);
+  ScriptApp.getProjectTriggers()
+    .filter(function (t) { return t.getHandlerFunction() === 'buildReports'; })
+    .forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('buildReports').timeBased().everyMinutes(30).create();
+  const old = ss_().getSheetByName('סטודנטים'); // הגרסה הקודמת של הסיכום, הוחלפה ב"דוח סטודנטים"
+  if (old) old.setName('סטודנטים (ישן)');
+  buildReports();
+}
+
+// ---------------- דוחות למרצה ----------------
+
+function rows_(kind) {
+  const sh = ss_().getSheetByName(SHEETS[kind].name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, SHEETS[kind].head.length).getValues();
+}
+
+// מזהה סטודנט: הדוא"ל, ואם אין – השם
+function key_(r) {
+  return String(r[2] || r[1] || '').trim().toLowerCase();
+}
+
+function writeTable_(name, head, data, opts) {
+  opts = opts || {};
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name, opts.index || 0);
+  const flt = sh.getFilter();
+  if (flt) flt.remove();
+  sh.clear();
+  sh.clearConditionalFormatRules();
+  sh.setRightToLeft(true);
+  const note = opts.note ? [[opts.note].concat(new Array(head.length - 1).fill(''))] : [];
+  const all = note.concat([head]).concat(data);
+  sh.getRange(1, 1, all.length, head.length).setValues(all);
+  const hr = note.length + 1;
+  if (note.length) sh.getRange(1, 1).setFontColor('#5a6579').setFontStyle('italic');
+  sh.getRange(hr, 1, 1, head.length).setFontWeight('bold').setBackground('#dbe8fb').setWrap(true).setVerticalAlignment('middle');
+  sh.setFrozenRows(hr);
+  if (opts.frozenCols) sh.setFrozenColumns(opts.frozenCols);
+  if (data.length && opts.scoreCols) {
+    const rules = opts.scoreCols.map(function (c) {
+      return SpreadsheetApp.newConditionalFormatRule()
+        .setGradientMinpointWithValue('#f8d7d7', SpreadsheetApp.InterpolationType.NUMBER, '40')
+        .setGradientMidpointWithValue('#fff4cc', SpreadsheetApp.InterpolationType.NUMBER, '70')
+        .setGradientMaxpointWithValue('#cdeccf', SpreadsheetApp.InterpolationType.NUMBER, '100')
+        .setRanges([sh.getRange(hr + 1, c, data.length, opts.scoreSpan || 1)])
+        .build();
+    });
+    sh.setConditionalFormatRules(rules);
+  }
+  if (data.length) sh.getRange(hr, 1, data.length + 1, head.length).createFilter();
+  sh.autoResizeColumns(1, head.length);
+  return sh;
+}
+
+function pct100_(x) {
+  return x == null ? "" : Math.round(x * 100);
+}
+
+function pct_(x) {
+  return x == null || isNaN(x) ? '' : Math.round(x);
+}
+
+function buildReports() {
+  const visits = rows_('visit');
+  const quizzes = rows_('quiz');
+  const practice = rows_('practice');
+  const lessons = rows_('lesson');
+  const tz = Session.getScriptTimeZone();
+  const day = function (d) { return Utilities.formatDate(new Date(d), tz, 'yyyy-MM-dd'); };
+
+  const students = {}; // key → פרטים ומונים
+  const S = function (r) {
+    const k = key_(r);
+    if (!k) return null;
+    if (!students[k]) students[k] = { name: r[1], email: r[2], group: r[3], last: null, days: {}, views: 0, lessons: {}, first: [], quiz: {}, quizN: 0, lastQuiz: null };
+    const s = students[k];
+    s.name = r[1] || s.name;
+    s.group = r[3] || s.group;
+    if (!s.last || r[0] > s.last) s.last = r[0];
+    s.days[day(r[0])] = 1;
+    return s;
+  };
+  const titles = {}; // נושא → כותרת
+  const topics = {}; // נושא → מונים
+  const T = function (id) {
+    if (!topics[id]) topics[id] = { started: {}, finished: {}, practiced: {}, first: [], quizBest: {}, quizN: 0 };
+    return topics[id];
+  };
+
+  visits.forEach(function (r) {
+    const s = S(r);
+    if (s) s.views++;
+  });
+
+  lessons.forEach(function (r) {
+    const s = S(r);
+    const id = r[4];
+    if (!s || !id) return;
+    titles[id] = titles[id] || r[5];
+    const l = s.lessons[id] || (s.lessons[id] = { step: 0, of: r[7] });
+    l.step = Math.max(l.step, r[6]);
+    l.of = r[7] || l.of;
+    const t = T(id);
+    t.started[key_(r)] = 1;
+    if (l.of && l.step >= l.of) t.finished[key_(r)] = 1;
+  });
+
+  const qstat = {}; // שאלה → ניסיונות ראשונים
+  practice.forEach(function (r) {
+    const s = S(r);
+    const id = r[4];
+    if (!s || !id) return;
+    T(id).practiced[key_(r)] = 1;
+    if (r[10] !== true) return; // רק ניסיון ראשון נכנס לאחוז ההצלחה
+    const v = r[8] === 'good' ? 1 : r[8] === 'partial' ? 0.5 : 0;
+    s.first.push(v);
+    T(id).first.push(v);
+    const q = qstat[r[5]] || (qstat[r[5]] = { title: r[6], topic: id, n: 0, wrong: 0 });
+    q.n++;
+    if (v < 1) q.wrong++;
+  });
+
+  quizzes.forEach(function (r) {
+    const s = S(r);
+    const id = r[4];
+    if (!s || !id) return;
+    titles[id] = titles[id] || String(r[5]).replace(/^בחינת התמצאות:\s*/, '');
+    const score = Number(r[6]) || 0;
+    s.quiz[id] = Math.max(s.quiz[id] == null ? -1 : s.quiz[id], score);
+    s.quizN++;
+    if (!s.lastQuiz || r[0] >= s.lastQuiz.t) s.lastQuiz = { t: r[0], score: score };
+    const t = T(id);
+    t.quizN++;
+    t.quizBest[key_(r)] = Math.max(t.quizBest[key_(r)] == null ? -1 : t.quizBest[key_(r)], score);
+  });
+
+  const avg = function (a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; };
+  const vals = function (o) { return Object.keys(o).map(function (k) { return o[k]; }); };
+  const titleOf = function (id) { return titles[id] || id; };
+  const keys = Object.keys(students).sort(function (a, b) { return students[b].last - students[a].last; });
+
+  // ---- דוח סטודנטים ----
+  const stuRows = keys.map(function (k) {
+    const s = students[k];
+    const ls = vals(s.lessons);
+    const done = ls.filter(function (l) { return l.of && l.step >= l.of; }).length;
+    const best = vals(s.quiz);
+    let weak = '';
+    Object.keys(s.quiz).forEach(function (id) { if (!weak || s.quiz[id] < s.quiz[weak]) weak = id; });
+    return [
+      s.name, s.email, s.group, s.last, Object.keys(s.days).length, s.views,
+      ls.length, done, s.first.length, pct100_(avg(s.first)),
+      s.quizN, pct_(avg(best)), s.lastQuiz ? s.lastQuiz.score : '', weak && s.quiz[weak] < 70 ? titleOf(weak) + ' (' + s.quiz[weak] + ')' : '',
+    ];
+  });
+  writeTable_('דוח סטודנטים',
+    ['שם', 'דוא"ל', 'כיתה', 'פעילות אחרונה', 'ימי פעילות', 'צפיות בדפים', 'נושאים שהתחילו ללמוד', 'נושאים שסיימו ללמוד', 'שאלות תרגול', 'הצלחה בתרגול %', 'בחינות שנעשו', 'ממוצע בחינות (הגבוה בכל נושא)', 'ציון אחרון', 'נושא לחיזוק (מתחת ל־70)'],
+    stuRows,
+    { index: 0, note: 'מתעדכן אוטומטית כל 30 דקות. עודכן: ' + Utilities.formatDate(new Date(), tz, 'dd/MM HH:mm') + '. הצלחה בתרגול = ניסיון ראשון בכל שאלה (חלקית = חצי).', frozenCols: 1, scoreCols: [10, 12, 13] });
+
+  // ---- דוח נושאים ----
+  const topRows = Object.keys(topics).sort().map(function (id) {
+    const t = topics[id];
+    const best = vals(t.quizBest);
+    return [id, titleOf(id), Object.keys(t.started).length, Object.keys(t.finished).length, Object.keys(t.practiced).length,
+      pct100_(avg(t.first)), best.length, pct_(avg(best)), t.quizN];
+  });
+  writeTable_('דוח נושאים',
+    ['נושא', 'כותרת', 'התחילו ללמוד', 'סיימו ללמוד', 'תרגלו', 'הצלחה בתרגול %', 'עשו בחינה', 'ממוצע בחינה (הגבוה לכל סטודנט)', 'מספר בחינות'],
+    topRows,
+    { index: 1, note: 'לפי נושא: כמה סטודנטים למדו, תרגלו ונבחנו, ואיך הלך להם.', scoreCols: [6, 8] });
+
+  // ---- מפת ציונים: סטודנט × נושא ----
+  const tids = Object.keys(topics).filter(function (id) { return vals(topics[id].quizBest).length || Object.keys(topics[id].started).length; }).sort();
+  const mapRows = keys.map(function (k) {
+    const s = students[k];
+    return [s.name, s.group].concat(tids.map(function (id) {
+      if (s.quiz[id] != null) return s.quiz[id];
+      const l = s.lessons[id];
+      return l ? '📖 ' + l.step + '/' + l.of : '';
+    }));
+  });
+  if (tids.length) {
+    writeTable_('מפת ציונים', ['שם', 'כיתה'].concat(tids.map(titleOf)), mapRows,
+      { index: 2, note: 'מספר = הציון הגבוה בבחינת ההתמצאות. 📖 = עדיין לומד (שלב מתוך סה"כ). ריק = לא התחיל.', frozenCols: 2, scoreCols: [3], scoreSpan: tids.length });
+  }
+
+  // ---- שאלות קשות ----
+  const hard = Object.keys(qstat)
+    .map(function (id) { const q = qstat[id]; return [titleOf(q.topic), q.title, id, q.n, pct_((q.wrong / q.n) * 100)]; })
+    .filter(function (r) { return r[3] >= 3; })
+    .sort(function (a, b) { return b[4] - a[4] || b[3] - a[3]; })
+    .slice(0, 60);
+  writeTable_('שאלות קשות', ['נושא', 'שאלה', 'מזהה', 'ניסיונות ראשונים', 'טעו %'], hard,
+    { index: 3, note: 'שאלות שלפחות 3 סטודנטים ניסו, לפי אחוז הטעויות בניסיון הראשון. שווה לחזור עליהן בכיתה.' });
 }

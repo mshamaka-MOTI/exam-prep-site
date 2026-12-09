@@ -32,7 +32,9 @@ function readOutbox(): Event[] {
 // בהרצה מקומית (שרת פיתוח) לא שולחים כלום לגיליון, כדי לא לזהם את הנתונים בבדיקות
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
-export function send(kind: 'visit' | 'comment' | 'quiz', data: Event = {}) {
+// visit/comment/quiz נשלחים מיד. practice/lesson (הרבה אירועים קטנים) נאספים ונשלחים בצרורות:
+// כשמצטברים 15, או כשהסטודנט עוזב את הדף.
+export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson', data: Event = {}) {
   if (LOCAL) return;
   const s = getStudent();
   const ev: Event = {
@@ -47,16 +49,22 @@ export function send(kind: 'visit' | 'comment' | 'quiz', data: Event = {}) {
   };
   const box = readOutbox();
   box.push(ev);
-  localStorage.setItem(OUTBOX, JSON.stringify(box.slice(-200)));
-  flush();
+  localStorage.setItem(OUTBOX, JSON.stringify(box.slice(-300)));
+  if ((kind !== 'practice' && kind !== 'lesson') || box.length >= 15) flush();
+}
+
+if (!LOCAL) {
+  addEventListener('pagehide', () => flush());
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
 }
 
 // Apps Script לא מחזיר CORS, לכן שולחים no-cors ולא קוראים את התשובה.
 export async function flush() {
   if (!feedback.endpoint) return;
-  const box = readOutbox();
-  if (!box.length) return;
-  localStorage.setItem(OUTBOX, '[]');
+  const all = readOutbox();
+  if (!all.length) return;
+  const box = all.slice(0, 100); // keepalive מוגבל ל־64KB
+  localStorage.setItem(OUTBOX, JSON.stringify(all.slice(100)));
   try {
     await fetch(feedback.endpoint, {
       method: 'POST',
@@ -66,6 +74,6 @@ export async function flush() {
       keepalive: true,
     });
   } catch {
-    localStorage.setItem(OUTBOX, JSON.stringify([...box, ...readOutbox()].slice(-200)));
+    localStorage.setItem(OUTBOX, JSON.stringify([...box, ...readOutbox()].slice(-300)));
   }
 }

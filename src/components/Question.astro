@@ -18,7 +18,7 @@ const [questionHtml, rest = ''] = html.split('<!-- solution -->');
 const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 ---
 
-<article class="question" id={'q-' + q.id.replace(/\//g, '-')} data-q={q.id} data-kind={d.kind}>
+<article class="question" id={'q-' + q.id.replace(/\//g, '-')} data-q={q.id} data-kind={d.kind} data-topic={d.topic}>
   <header class="q-head">
     <h3>{heading}</h3>
     <div class="chips">
@@ -122,6 +122,18 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
   const KEY = 'rp:';
   document.querySelectorAll<HTMLElement>('[data-q]').forEach((card) => {
     const id = card.dataset.q!;
+    const report = (result: string, how: string) => {
+      const first = localStorage.getItem(KEY + id) ? '' : '1';
+      send('practice', {
+        question: id,
+        topic: card.dataset.topic ?? '',
+        heading: card.querySelector('.q-head h3')?.textContent?.trim() ?? '',
+        qkind: card.dataset.kind ?? '',
+        result,
+        how,
+        first,
+      });
+    };
     const paint = () => {
       const v = localStorage.getItem(KEY + id);
       card.dataset.status = v ?? '';
@@ -150,22 +162,22 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     }
 
     // דיווח על טעות או הערה, נשלח למרצה עם מזהה השאלה
-    const report = card.querySelector<HTMLFormElement>('form.report')!;
-    const done = report.querySelector<HTMLElement>('.report-done')!;
+    const form = card.querySelector<HTMLFormElement>('form.report')!;
+    const done = form.querySelector<HTMLElement>('.report-done')!;
     card.querySelector('[data-action="report"]')!.addEventListener('click', () => {
-      report.hidden = !report.hidden;
+      form.hidden = !form.hidden;
       done.hidden = true;
-      if (!report.hidden) report.querySelector('textarea')!.focus();
+      if (!form.hidden) form.querySelector('textarea')!.focus();
     });
-    report.querySelector('[data-action="report-cancel"]')!.addEventListener('click', () => (report.hidden = true));
-    report.addEventListener('submit', (e) => {
+    form.querySelector('[data-action="report-cancel"]')!.addEventListener('click', () => (form.hidden = true));
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const fd = new FormData(report);
+      const fd = new FormData(form);
       const heading = card.querySelector('.q-head h3')?.textContent ?? '';
       send('comment', { question: id, heading, type: String(fd.get('type')), text: String(fd.get('text')).trim() });
-      report.reset();
+      form.reset();
       done.hidden = false;
-      setTimeout(() => (report.hidden = true), 2500);
+      setTimeout(() => (form.hidden = true), 2500);
     });
 
     card.querySelector('[data-action="hint"]')?.addEventListener('click', (e) => {
@@ -194,6 +206,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
           verdict.hidden = false;
           verdict.dataset.ok = String(ok);
           verdict.textContent = ok ? 'נכון!' : 'לא נכון. התשובה הנכונה מסומנת בירוק.';
+          report(ok ? 'good' : 'bad', 'auto');
           localStorage.setItem(KEY + id, ok ? 'good' : 'bad');
           paint();
         }),
@@ -202,6 +215,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 
     card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
       b.addEventListener('click', () => {
+        report(b.dataset.mark!, 'self');
         localStorage.setItem(KEY + id, b.dataset.mark!);
         paint();
       }),

@@ -12,6 +12,7 @@ export type StepOpts = {
   onLast?: () => void;
   key?: string; // מפתח לשמירת המיקום במכשיר
   status?: (el: HTMLElement) => string | undefined; // צבע בתוכן העניינים (good/partial/bad)
+  onShow?: (i: number, n: number) => void; // נקרא בכל הצגה של פריט
 };
 
 const FLOW = 'rp:flow'; // "all" = הכול ברצף, כל ערך אחר = בשלבים
@@ -85,6 +86,7 @@ export function stepper(o: StepOpts) {
       tocList.append(li);
     });
     if (o.key) localStorage.setItem(o.key, String(cur));
+    if (!all) o.onShow?.(cur, items.length);
   };
 
   const go = (i: number, focus = true) => {
