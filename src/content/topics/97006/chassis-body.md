@@ -18,6 +18,10 @@ mustKnow:
 
 ## שלדה נפרדת או מרכב אחוד
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=qfkTVYJIx8Q" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qfkTVYJIx8Q/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Chassis Frame Construction</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=c3CalfdYZYw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/c3CalfdYZYw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Basic Structure of an Automobile: Components &amp; Functions</span></a>
+
 ### תפקיד
 לשאת את כל העומסים: משקל, מנוע, מתלים, מטען וכוחות בתאונה.
 

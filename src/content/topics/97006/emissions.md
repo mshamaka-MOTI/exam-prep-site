@@ -41,6 +41,8 @@ $\lambda$ = כמות האוויר בפועל חלקי כמות האוויר הד
 
 ## טיפול בגזים – בנזין
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=AnbWDVQ9aCw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AnbWDVQ9aCw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Emission control systems (Gasoline engine), How they work?</span></a>
+
 ### ממיר תלת־כיווני
 - **תפקיד**: לטפל בשלושה מזהמים יחד.
 - **מבנה**: גוף קרמי בצורת **כוורת**, מצופה **מתכות יקרות** (פלטינה, פלדיום, רודיום).

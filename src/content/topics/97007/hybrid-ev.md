@@ -49,6 +49,8 @@ $$R_{min} = 100 \cdot 400 = 40\ k\Omega$$
 
 ## רכיבי המערכת
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=h5ysddrlXLw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/h5ysddrlXLw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid Electric Vehicle Technology and Types of Electric Vehicles Explained</span></a>
+
 ### מבנה ותפקיד
 
 | רכיב | תפקיד |

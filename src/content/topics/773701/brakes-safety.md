@@ -19,6 +19,10 @@ mustKnow:
 
 ## בלמים הידראוליים
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>The hydraulic brake system</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=KJ0koDXk6PY" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/KJ0koDXk6PY/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How car brakes work</span></a>
+
 ### מבנה
 **דוושה** ← **מגבר בלם** ← **משאבה ראשית** ← צינורות עם **נוזל בלמים** ← **צילינדרים / קליפרים** בגלגלים ← רפידות על דיסק (או נעלים בתוף).
 
@@ -39,6 +43,8 @@ mustKnow:
 | **EBD** | Electronic Brake-force Distribution | **מחלקת את כוח הבלימה** בין הגלגלים, ומתאימה את הבלימה האחורית למשקל שמועמס על החלק האחורי |
 | **ASR / TCS** | Traction Control | **מונעת החלקה של הגלגלים המניעים בזמן האצה** – בולמת גלגל או מקטינה את הספק המנוע |
 | **ESP / ESC** | Electronic Stability Program | **מונעת החלקה של הרכב** (סחרור) בפנייה – משפרת את היציבות ע"י בלימת גלגל בודד |
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Anti-lock Braking System (ABS)</span></a>
 
 ### אופן הפעולה של ABS
 **חיישני מהירות** בכל גלגל ← **מחשב** מזהה גלגל שעומד להינעל (מאט מהר מדי) ← **יחידה הידראולית** מורידה, מחזיקה ומעלה את הלחץ לגלגל הזה, כמה פעמים בשנייה.

@@ -36,6 +36,8 @@ mustKnow:
 
 ## ABS ובקרת יציבות (ESC)
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Anti-lock Braking System (ABS)</span></a>
+
 ### אופן פעולה
 - **ABS** מונע נעילת גלגל ע"י הורדה, החזקה והעלאה של הלחץ בכל גלגל בנפרד, כמה פעמים בשנייה.
 - **ESC** מוסיף **חיישן זווית הגה**, חיישן **סבסוב** ו**תאוצה רוחבית**, ובולם גלגל בודד כדי לתקן היגוי־יתר או תת־היגוי.
@@ -45,6 +47,10 @@ mustKnow:
 - אחרי כיוון גלגלים או החלפת הגה: **כיול חיישן זווית ההגה** בסורק.
 
 ## בלמים מכניים
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=MAuVDB-G-HQ" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/MAuVDB-G-HQ/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Disc Brakes Work – Part 1</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=ApuBEn2zct8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/ApuBEn2zct8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How do drum brakes work? (3D animation)</span></a>
 
 ### מבנה ואופן פעולה
 הדוושה דוחפת את **המשאבה הראשית** (עם מגבר), הלחץ עובר בצינורות ל**קליפרים**, והבוכנות לוחצות את **הרפידות** על **הדיסק**.

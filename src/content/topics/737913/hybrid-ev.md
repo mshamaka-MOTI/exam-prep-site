@@ -28,6 +28,8 @@ mustKnow:
 
 **Plug-in:** סוללה גדולה, **טעינה מהרשת**, ונסיעה חשמלית ארוכה. **היברידי רגיל:** הסוללה נטענת רק מהמנוע ומבלימה.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid vehicles introduction: Series, parallel</span></a>
+
 ## מחזור אטקינסון
 
 ### תפקיד
@@ -48,6 +50,8 @@ mustKnow:
 
 **בקרת הספק:** המהפך משנה את **התדר** (קובע את המהירות) ואת **הזרם / רוחב הפולס** (קובע את המומנט).
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Inverters, How do they work?</span></a>
+
 ## מנועי הנעה
 
 | | **סינכרוני** (מגנטים קבועים) | **אסינכרוני** (השראה) |
@@ -56,6 +60,8 @@ mustKnow:
 | אופן פעולה | הרוטור מסתובב **בדיוק** במהירות השדה של הסטטור | הרוטור מסתובב **קצת לאט** מהשדה (**החלקה**), וכך נוצר בו זרם מושרה |
 | יתרונות | נצילות גבוהה, קומפקטי | זול, בלי מגנטים נדירים, חזק בהספק גבוה |
 | מה צריך | **חיישן מיקום רוטור** (resolver), כדי שהמהפך ידע מתי להפעיל כל פאזה | – |
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Tesla Model 3's motor – The Brilliant Engineering behind it</span></a>
 
 ## הפעלת הסוללה – ממסרי SMR
 
@@ -92,3 +98,6 @@ $$E = m \cdot g \cdot h \cdot \eta$$
 
 ### ניהול (BMS)
 **מערכת ניהול הסוללה** מנטרת מתח וטמפרטורה **בכל תא**, מחשבת את מצב הטעינה, **מאזנת** בין התאים (שאף תא לא יהיה מלא או ריק מדי), ומפעילה את **הקירור**.
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
+

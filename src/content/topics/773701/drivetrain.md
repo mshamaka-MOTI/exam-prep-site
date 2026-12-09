@@ -19,6 +19,8 @@ mustKnow:
 
 ## מצמד
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=PmQnV1oxfe8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/PmQnV1oxfe8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Clutch – how does it work? (3D animation)</span></a>
+
 ### תפקיד ומיקום
 מותקן **בין המנוע לתיבת ההילוכים**. מאפשר **לנתק** את המנוע מהתיבה (להחלפת הילוך ולעמידה) ו**לחבר בהדרגה** כדי לצאת לדרך בלי זעזוע.
 

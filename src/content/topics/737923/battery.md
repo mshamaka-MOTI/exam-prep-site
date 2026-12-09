@@ -53,6 +53,10 @@ $$t = \frac{E}{P}$$
 
 ## איזון תאים
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=k1N2LyXtK-k" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k1N2LyXtK-k/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Electric vehicles, Episode 4 – Battery Management Systems</span></a>
+
 ### הבעיה
 התאים מחוברים **בטור**, והם אף פעם לא זהים לגמרי. הסוללה מוגבלת לפי **התא החלש**: בטעינה התא המלא ראשון עוצר את כולם, ובפריקה התא הריק ראשון עוצר את כולם.
 
@@ -65,6 +69,8 @@ $$t = \frac{E}{P}$$
 | **אקטיבי** | אנרגיה **מועברת** מתאים גבוהים לתאים נמוכים (קבלים, סלילים, ממירים) | יעיל, מנצל יותר קיבולת. מורכב ויקר |
 
 ## חום וקירור
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=R7xPSp9xf8o" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/R7xPSp9xf8o/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Thermal management in electric and hybrid vehicles</span></a>
 
 ### מקורות חום
 **התנגדות פנימית** של התאים (הפסד $I^2 R$) בטעינה מהירה ובתאוצה חזקה, וגם חום מהסביבה.

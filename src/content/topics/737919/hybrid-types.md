@@ -40,6 +40,12 @@ mustKnow:
 
 ## מבני ההנעה
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid vehicles introduction: Series, parallel</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=Jh7YZfOH7gk" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/Jh7YZfOH7gk/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What are the different types of hybrid vehicles?</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=h5ysddrlXLw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/h5ysddrlXLw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid Electric Vehicle Technology and Types of Electric Vehicles Explained</span></a>
+
 ### היברידי טורי (Series)
 
 מנוע הבעירה **לא מחובר לגלגלים**. הוא מסובב **גנרטור**, והחשמל מגיע לסוללה ולמנוע החשמלי שמניע את הגלגלים.

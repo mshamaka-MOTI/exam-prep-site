@@ -32,6 +32,8 @@ $$F_s = m \cdot g \cdot \sin\alpha$$
 
 **סך ההתנגדות** הוא הסכום שלהן.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Rolling Resistance</span></a>
+
 ## הספק
 
 הספק בגלגלים = כוח · מהירות. המנוע צריך לספק יותר, בגלל **הנצילות** של מערכת העברת הכוח:
@@ -79,6 +81,8 @@ $$M_b = F_b \cdot R$$
 **כוח הבלימה המרבי של כל הרכב** (ארבעה גלגלים):
 
 $$F_{b,total} = \mu \cdot m \cdot g$$
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=qdQMte5v_tc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qdQMte5v_tc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Principles of braking</span></a>
 
 ## ריאקציות סטטיות על הסרנים
 

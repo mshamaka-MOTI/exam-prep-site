@@ -21,6 +21,8 @@ mustKnow:
 
 **טיפ:** קודם קוראים את השאלות, אחר כך את הקטע. מחפשים בקטע את **המילה המרכזית** מההיגד (למשל temperature, mass, burn), וקוראים את המשפט כולו.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=an-quUaBqsg" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/an-quUaBqsg/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Parts of a Car in English – Names of Auto Parts</span></a>
+
 ## מערכת קירור
 
 | אנגלית | עברית | תפקיד |

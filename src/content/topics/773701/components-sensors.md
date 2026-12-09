@@ -44,6 +44,8 @@ mustKnow:
 
 ## דיודה
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=nJsRUju_dQc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/nJsRUju_dQc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work</span></a>
+
 ### תפקיד
 לאפשר זרימת **זרם בכיוון אחד בלבד**. מוליך למחצה עם שני קצוות: **אנודה** ו**קתודה**.
 

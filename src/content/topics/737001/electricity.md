@@ -26,6 +26,10 @@ $$V = I \cdot R \qquad P = V \cdot I$$
 
 **שני נגדים זהים במקביל:** ההתנגדות הכוללת יורדת **לחצי**, ולכן הזרם מהמקור **מוכפל**. המתח על כל נגד לא משתנה.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=HsLLq6Rm5tU" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/HsLLq6Rm5tU/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Ohm's Law Explained – The basics of circuit theory</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=vN9aR2wKv0U" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/vN9aR2wKv0U/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Difference between AC and DC Current Explained</span></a>
+
 ## רב־מודד (Multimeter)
 
 | מדידה | חוט אדום | חוט שחור | בורר | חיבור למעגל |

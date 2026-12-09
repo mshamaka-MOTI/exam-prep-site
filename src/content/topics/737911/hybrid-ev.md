@@ -43,6 +43,10 @@ mustKnow:
 
 ## מבנה ההנעה: טורי, מקבילי ומשולב
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid vehicles introduction: Series, parallel</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=Jh7YZfOH7gk" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/Jh7YZfOH7gk/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What are the different types of hybrid vehicles?</span></a>
+
 ### טורי
 - **מבנה:** מנוע בעירה → **גנרטור** → סוללה → **מנוע חשמלי** → גלגלים. אין חיבור מכני בין מנוע הבעירה לגלגלים.
 - **אופן פעולה:** רק המנוע החשמלי מניע. מנוע הבעירה מסובב גנרטור, ויכול לעבוד תמיד **בסל"ד היעיל** שלו. בהאצה האנרגיה מגיעה **מהסוללה ומהגנרטור יחד**.
@@ -75,6 +79,10 @@ mustKnow:
 4. ההתנגדות של הגנרטור **מאטה** את הרכב. כשצריך בלימה חזקה יותר, הבלמים ההידראוליים משלימים (מגבר חשמלי כמו iBooster מתאם ביניהם בלי שהנהג ירגיש).
 
 ## סוללות
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=VxMM4g2Sk8U" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/VxMM4g2Sk8U/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Lithium-ion battery, How does it work?</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
 
 ### מבנה
 **תא** → **מודול** (קבוצת תאים) → **מארז** (pack). במארז יש גם **מערכת ניהול סוללה (BMS)** שמודדת מתח וטמפרטורה של כל תא ומאזנת ביניהם, **מערכת קירור**, ממסרים ראשיים, נתיך ותקע שירות.

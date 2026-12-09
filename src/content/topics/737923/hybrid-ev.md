@@ -20,6 +20,10 @@ mustKnow:
 
 ## המהפך (Inverter)
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Inverters, How do they work?</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=iIqhAX0I7lI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/iIqhAX0I7lI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Power Inverters Explained – How do they work (IGBT)</span></a>
+
 ### תפקיד
 לשלוט במנוע החשמלי – **מהירות ומומנט** – ולהחזיר אנרגיה לסוללה בבלימה.
 

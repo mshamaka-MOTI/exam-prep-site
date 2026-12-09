@@ -41,6 +41,8 @@ $$h = B \cdot \frac{AR}{100} \qquad D = d \cdot 25.4 + 2h$$
 
 ## מבנה הצמיג
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Rolling Resistance</span></a>
+
 ### רכיבים
 - **סוליה** (Tread) – החלק שנוגע בכביש, עם **חריצים** שמפנים מים.
 - **חגורות** – שכבות פלדה מתחת לסוליה, שומרות על צורתה.

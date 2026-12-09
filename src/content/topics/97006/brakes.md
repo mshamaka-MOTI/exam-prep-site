@@ -26,6 +26,10 @@ $$\mu = \frac{F_{friction}}{N}$$
 - **חיכוך סטטי:** הכוח המרבי לפני שמתחילה החלקה.
 - **חיכוך דינמי:** הכוח בזמן החלקה. הוא קטן מהסטטי, ולכן **גלגל נעול בולם פחות טוב**, ו**אי אפשר לנווט**.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=mx7NYrUXDB0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/mx7NYrUXDB0/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Friction</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=qdQMte5v_tc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qdQMte5v_tc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Principles of braking</span></a>
+
 ## הנוסחאות שחוזרות
 
 | מה מחשבים | נוסחה |
@@ -43,6 +47,14 @@ $$\mu = \frac{F_{friction}}{N}$$
 
 ## המערכת ההידראולית
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>The hydraulic brake system</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=KJ0koDXk6PY" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/KJ0koDXk6PY/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How car brakes work</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=MAuVDB-G-HQ" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/MAuVDB-G-HQ/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Disc Brakes Work – Part 1</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=ApuBEn2zct8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/ApuBEn2zct8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How do drum brakes work? (3D animation)</span></a>
+
 ### תפקיד
 להעביר את כוח הרגל לארבעת הגלגלים, ולהגדיל אותו.
 
@@ -58,6 +70,8 @@ $$\mu = \frac{F_{friction}}{N}$$
 בוכנה בצד אחד, והאוכף מחליק על פינים ומושך את הרפידה השנייה. **פינים תקועים** = בלאי לא אחיד של הרפידות.
 
 ## ABS
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Anti-lock Braking System (ABS)</span></a>
 
 ### תפקיד
 למנוע **נעילת גלגלים** בבלימה חזקה, כדי שהנהג **יוכל לנווט** ושהגלגל יישאר ליד **שיא האחיזה**.

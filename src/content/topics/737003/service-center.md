@@ -25,6 +25,8 @@ mustKnow:
 
 **דוגמה:** 5 מחשבי רכב ב־30,000 ש"ח, 40 רפידות ב־10,000 ש"ח ו־100 מסננים ב־3,000 ש"ח. מחשבי הרכב הם כ־3% מהפריטים אבל כ־70% מהערך.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=EAynHZE-lK4" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/EAynHZE-lK4/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>The Pareto Principle – 80/20 Rule (animated)</span></a>
+
 ## FIFO ו־LIFO
 
 | שיטה | מה יוצא ראשון | לפי איזה מחיר מחשבים |

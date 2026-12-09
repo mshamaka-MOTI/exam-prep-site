@@ -48,6 +48,8 @@ $$F = B \cdot I \cdot L$$
 
 ## מנועי AC
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Tesla Model 3's motor – The Brilliant Engineering behind it</span></a>
+
 ### מבנה ואופן פעולה
 הסטטור מקבל **זרם חילופין תלת־פאזי** ויוצר **שדה מגנטי מסתובב**. הרוטור "נגרר" אחריו.
 

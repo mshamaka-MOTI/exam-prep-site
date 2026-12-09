@@ -36,6 +36,8 @@ mustKnow:
 | it is recommended | מומלץ |
 | never rely solely on | לעולם אל תסמכו רק על |
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=an-quUaBqsg" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/an-quUaBqsg/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Parts of a Car in English – Names of Auto Parts</span></a>
+
 ## תמסורת
 
 | אנגלית | עברית |

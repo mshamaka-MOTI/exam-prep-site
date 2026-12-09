@@ -33,6 +33,8 @@ mustKnow:
 
 רכיבים: **משאבת מים** (מזרימה), **חלוקים** (water jackets, מעברים סביב הצילינדרים), **תרמוסטט** (סגור כשהמנוע קר, נפתח כשהוא מתחמם), **מקרן**, **מאוורר** (מושך אוויר, בעיקר במהירות נמוכה) ו**מכל עודפים** (קולט את הנוזל שמתפשט בחום).
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=k0ovUHEOtyE" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k0ovUHEOtyE/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Engine cooling system – how does it work? (3D animation)</span></a>
+
 ## שמני מנוע
 
 **צמיגות** היא ההתנגדות של השמן לזרימה. כששמן מתחמם הוא נעשה **דליל** יותר.
@@ -43,6 +45,8 @@ mustKnow:
 **פענוח 10W-40:**
 - **10W:** דרגת הצמיגות **בקור** (W = Winter). מספר **נמוך** = זורם טוב יותר בהתנעה קרה.
 - **40:** דרגת הצמיגות **בטמפרטורת העבודה** (כ־100°C). מספר **גבוה** = שמן סמיך יותר בחום.
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Engine Oil Works</span></a>
 
 ## נוזל בלמים
 

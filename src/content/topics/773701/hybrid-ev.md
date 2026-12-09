@@ -19,6 +19,8 @@ mustKnow:
 
 ## סוללת המתח הגבוה
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=VxMM4g2Sk8U" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/VxMM4g2Sk8U/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Lithium-ion battery, How does it work?</span></a>
+
 ### תפקיד
 **לאגור אנרגייה חשמלית ולספק אותה בעת הצורך** – להנעת המנוע החשמלי, ולקלוט אנרגייה בבלימה.
 
@@ -33,6 +35,8 @@ mustKnow:
 סוללת המתח הגבוה **לא** מזינה ישירות את המערכות הרגילות. **סוללת ה־12 V** מספקת **מתח נמוך ויציב** ל**מחשבי הבקרה**, **תאורה**, **נעילה**, **מערכות בידור** ואלקטרוניקה שוטפת – והיא מה ש**מפעיל את הרכב** וסוגר את הממסרים של המתח הגבוה.
 
 ## המהפך (Inverter)
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Inverters, How do they work?</span></a>
 
 ### תפקיד
 **להמיר מתח ישר (DC) גבוה למתח חילופין (AC) גבוה, וההפך**.

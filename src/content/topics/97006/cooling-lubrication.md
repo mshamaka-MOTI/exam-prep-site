@@ -19,6 +19,8 @@ mustKnow:
 
 ## מערכת הקירור
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=k0ovUHEOtyE" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k0ovUHEOtyE/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Engine cooling system – how does it work? (3D animation)</span></a>
+
 ### תפקיד
 לפנות את עודף החום ולשמור על טמפרטורת עבודה (בערך 90°C). **רוב החום מפונה דרך נוזל הקירור**, ומהרדיאטור לאוויר.
 
@@ -39,6 +41,8 @@ mustKnow:
 **אף פעם לא פותחים מכסה לחץ כשהמנוע חם** – הנוזל ברתיחה ופורץ החוצה.
 
 ## שמן מנוע
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Engine Oil Works</span></a>
 
 ### תפקידים
 סיכה (הפחתת חיכוך), קירור, ניקוי, איטום (בין הטבעות לדופן) והגנה מפני קורוזיה.

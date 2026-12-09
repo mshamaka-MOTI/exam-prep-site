@@ -37,6 +37,8 @@ mustKnow:
 - **פעימת עבודה אחת בכל שני סיבובים** של גל הארכובה (720°).
 - **מהלכי הסרק**: יניקה, דחיסה ופליטה – הם צורכים עבודה, ולא מפיקים אותה. גלגל התנופה "מעביר" את המנוע דרכם.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=l7MUL3vtZ5o" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/l7MUL3vtZ5o/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Ford Duratec Engine – 3D Simulation</span></a>
+
 ## בנזין מול דיזל
 
 | | בנזין (אוטו) | דיזל |
@@ -46,6 +48,8 @@ mustKnow:
 | **יחס דחיסה** | כ־8:1 עד 11:1 (ובמנועים חדשים יותר) | כ־14:1 עד 22:1 |
 
 גם בדיזל, בזמן הדחיסה **הלחץ והטמפרטורה של האוויר עולים** – וזה מה שמצית את הסולר.
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=s2WGFELXPNg" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/s2WGFELXPNg/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Diesel Engines Work! (Animation)</span></a>
 
 ## נפח המנוע
 

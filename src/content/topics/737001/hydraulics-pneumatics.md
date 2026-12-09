@@ -21,6 +21,8 @@ mustKnow:
 
 **בבלמים:** הנהג לוחץ על הדוושה, ובמשאבה הראשית נוצר לחץ (למשל 50 bar). **אותו לחץ** מגיע לכל בוכנות הבלם, בלי קשר לגודל שלהן.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>The hydraulic brake system</span></a>
+
 ### כוח הבוכנה
 
 $$F = P \cdot A = P \cdot \frac{\pi D^2}{4}$$

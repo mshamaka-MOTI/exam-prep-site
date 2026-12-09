@@ -39,6 +39,8 @@ mustKnow:
 - **מבנה:** משאבת לחץ גבוה → **מסילה משותפת** (מצבר לחץ) → מזרקים בשליטת המחשב.
 - **אופן פעולה:** הלחץ במסילה **לא תלוי בסל"ד**, ולכן אפשר כמה הזרקות במחזור: **הזרקת פיילוט** (מקצרת את פיגור ההצתה ומפחיתה נקישות), הזרקה **ראשית**, והזרקה **מאוחרת** (לניקוי מסנן החלקיקים).
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Bosch Common-rail system with solenoid injectors</span></a>
+
 ## החזרת גזי פליטה (EGR)
 
 - **תפקיד:** להפחית **NOx** (תחמוצות חנקן), שנוצרות בטמפרטורת שריפה גבוהה.
@@ -58,6 +60,8 @@ mustKnow:
 - **אופן פעולה:** המחשב **משווה ביניהם** כל הזמן. אי־התאמה = קוד ו**מצב חירום** (הגבלת סל"ד) – כי טעות בדוושה מסוכנת (האצה לא רצויה).
 
 ## ממיר קטליטי
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=AnbWDVQ9aCw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AnbWDVQ9aCw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Emission control systems (Gasoline engine), How they work?</span></a>
 
 ### תפקיד
 להפוך את שלושת המזהמים העיקריים לגזים פחות מזיקים: **CO** ← CO₂, **HC** ← CO₂ ומים, **NOx** ← חנקן.
@@ -81,6 +85,8 @@ mustKnow:
 4. **בעירה מאוחרת:** שאריות נשרפות בתחילת ההתפשטות.
 
 **פיגור ארוך = נקישות חזקות.** מקצרים אותו בעזרת **הזרקת פיילוט**, **מספר צטן** גבוה (דלק שנדלק בקלות), ומנוע חם.
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=s2WGFELXPNg" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/s2WGFELXPNg/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Diesel Engines Work! (Animation)</span></a>
 
 ## איזון ואי־קציבות
 

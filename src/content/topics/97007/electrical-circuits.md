@@ -33,6 +33,8 @@ $$U = I \cdot R \qquad P = U \cdot I$$
 
 **המשמעות באבחון**: התנגדות מיותרת במעגל (מגע חלוד) "גונבת" מתח מהצרכן – הוא מקבל פחות מתח, ועובד חלש.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=HsLLq6Rm5tU" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/HsLLq6Rm5tU/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Ohm's Law Explained – The basics of circuit theory</span></a>
+
 ## מפל מתח – הבדיקה החשובה ביותר
 
 ### מה זה

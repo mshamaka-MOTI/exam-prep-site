@@ -32,6 +32,10 @@ mustKnow:
 
 ## שיטות חיבור
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid vehicles introduction: Series, parallel</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=Jh7YZfOH7gk" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/Jh7YZfOH7gk/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What are the different types of hybrid vehicles?</span></a>
+
 ### תפקיד
 לקבוע **איך** הכוח של שני המנועים מגיע לגלגלים.
 
@@ -59,6 +63,8 @@ mustKnow:
 ### BMS
 מנטר מתח וטמפרטורה **בכל תא**, מחשב **SOC** ו־**SOH**, **מאזן** בין התאים, מפעיל את הקירור, ומנתק את הסוללה בתקלה.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
+
 ## מודולים, SOH ו־SOC
 
 ### מספר מודולים
@@ -77,6 +83,10 @@ $$Q_{now} = Q_{nom} \cdot SOH \cdot SOC \qquad E = U \cdot Q_{now}$$
 **דוגמה**: סוללה של 50 Ah, SOH 80%, SOC 50% → זמינים 20 Ah. כפול המתח = אנרגיה בוואט־שעה.
 
 ## מנועים חשמליים
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Tesla Model 3's motor – The Brilliant Engineering behind it</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=B0CNZPenCb8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/B0CNZPenCb8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What is an Axial Flux motor? – Explainer Animation</span></a>
 
 ### תפקיד
 להפוך חשמל לתנועה בהנעה, ותנועה לחשמל בבלימה (**גנרטור**).

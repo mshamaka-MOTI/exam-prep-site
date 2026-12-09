@@ -26,7 +26,13 @@ mustKnow:
 | **התנגדות** | $R$ | אוהם (Ω) | עד כמה הרכיב מפריע לזרם |
 | **הספק** | $P$ | ואט (W) | קצב צריכת האנרגיה |
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=mc979OhitAg" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/mc979OhitAg/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How ELECTRICITY works – working principle</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=vN9aR2wKv0U" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/vN9aR2wKv0U/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Difference between AC and DC Current Explained</span></a>
+
 ## חוק אוהם
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=HsLLq6Rm5tU" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/HsLLq6Rm5tU/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Ohm's Law Explained – The basics of circuit theory</span></a>
 
 ### הקשר
 $$V = I \cdot R$$

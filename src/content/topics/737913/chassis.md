@@ -44,6 +44,8 @@ mustKnow:
 - **מבנה:** **חיישן מהירות** בכל גלגל, **יחידה הידראולית** (שסתומים ומשאבה), ו**מודול**.
 - **אופן פעולה:** כשגלגל מתחיל להאט מהר מדי (עומד להינעל), המודול **מחזיק** את הלחץ שלו, **מוריד** אותו, ושוב **מעלה** – כמה פעמים בשנייה. הנהג מרגיש רטט בדוושה.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Anti-lock Braking System (ABS)</span></a>
+
 ## בקרת יציבות (ESP)
 
 ### תפקיד

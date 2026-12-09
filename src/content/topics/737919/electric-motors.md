@@ -43,6 +43,14 @@ $$n_s = \frac{60 \cdot 200}{4} = 3000\ rpm$$
 
 במנוע **סינכרוני** הרוטור מסתובב **בדיוק** במהירות השדה. במנוע **אסינכרוני** הרוטור מסתובב **קצת לאט יותר** מהשדה (**החלקה**). רק ההפרש הזה משרה זרם ברוטור ויוצר מומנט.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Tesla Model 3's motor – The Brilliant Engineering behind it</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=fBnyzqFpliY" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/fBnyzqFpliY/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>ZF's New EV Motor – Autoline On The Road</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=B0CNZPenCb8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/B0CNZPenCb8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What is an Axial Flux motor? – Explainer Animation</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=jxlDt2NfP4Y" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/jxlDt2NfP4Y/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Why Axial Flux Motor is Considered the Best Solution for Electrification</span></a>
+
 ## מומנט, מהירות והספק
 
 $$P = \frac{M \cdot n}{9550}\quad [kW]$$
@@ -83,6 +91,10 @@ $$P = \frac{250 \cdot 3000}{9550} \approx 78.5\ kW$$
 **חיישני זרם**: המהפך מודד את הזרם **בכל שלוש הפאזות**. מבחינה חשמלית מספיקות שתיים (סכום הזרמים הוא אפס), אבל לפי בוש מודדים שלוש **מסיבות בטיחות**.
 
 **קירור**: המהפך והמנוע מקוררים בדרך כלל ב**נוזל קירור** במעגל נפרד ממנוע הבעירה. תקלה בקירור גורמת להגבלת הספק (Derating).
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Inverters, How do they work?</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=iIqhAX0I7lI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/iIqhAX0I7lI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Power Inverters Explained – How do they work (IGBT)</span></a>
 
 ## תקלות נפוצות ואבחון
 

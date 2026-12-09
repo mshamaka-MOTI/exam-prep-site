@@ -19,6 +19,8 @@ mustKnow:
 
 ## מערכת הקירור
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=k0ovUHEOtyE" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k0ovUHEOtyE/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Engine cooling system – how does it work? (3D animation)</span></a>
+
 ### מבנה ואופן פעולה
 **משאבת מים** מזרימה נוזל דרך המנוע. **תרמוסטט** סגור כשהמנוע קר ונפתח בחום – ואז הנוזל עובר ב**רדיאטור**. **מאוורר** עוזר בעמידה. **מכסה לחץ** מעלה את נקודת הרתיחה.
 
@@ -45,6 +47,8 @@ mustKnow:
 - **אוויר במערכת** גורם להתחממות מקומית ולחימום לא יציב. מנקזים לפי הוראות היצרן.
 
 ## מערכת הסיכה
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Engine Oil Works</span></a>
 
 ### מבנה
 **משאבת שמן**, **מסנן** עם שסתום עוקף, **שסתום ויסות לחץ**, ו**מתג או חיישן לחץ** שמדליק את הנורית בלחץ נמוך מאוד.

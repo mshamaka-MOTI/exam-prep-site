@@ -25,6 +25,8 @@ mustKnow:
 | **אטם ראש** | אוטם בין הגוש לראש: לחץ הבעירה, נוזל קירור ושמן |
 | **אגן שמן** | סוגר מלמטה ומחזיק את השמן |
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=l7MUL3vtZ5o" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/l7MUL3vtZ5o/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Ford Duratec Engine – 3D Simulation</span></a>
+
 ## מנגנון הארכובה
 
 ### תפקיד

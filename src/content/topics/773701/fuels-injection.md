@@ -45,6 +45,10 @@ $$\lambda = \frac{L}{L_0}$$
 
 ## הזרקת דיזל
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=qeGQgPQsJJI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qeGQgPQsJJI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How a Diesel Engine Works</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Bosch Common-rail system with solenoid injectors</span></a>
+
 ### מבנה
 **משאבת לחץ גבוה**, **צנרת לחץ גבוה** ו**מזרקים (מרססים)** בראש המנוע. ברכבים חדשים: מסילה משותפת (Common Rail) בשליטת מחשב.
 

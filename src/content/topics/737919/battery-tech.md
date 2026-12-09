@@ -57,6 +57,12 @@ $$E = 355 \cdot 120 \approx 42.6\ kWh$$
 
 **תאים להספק או לאנרגיה**: ברכב היברידי צריך **הספק** גבוה (טעינה ופריקה מהירות, סוללה קטנה). ברכב חשמלי צריך **אנרגיה** (טווח). לפי בוש: תאי הספק מגיעים לכ־5,000 W/kg, ותאי אנרגיה לכ־180 Wh/kg.
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=VxMM4g2Sk8U" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/VxMM4g2Sk8U/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Lithium-ion battery, How does it work?</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=l81K6o7o6z0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/l81K6o7o6z0/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Everything You Need To Know About Lithium-Ion Batteries</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=Aa647ghOjGw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/Aa647ghOjGw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Electric Car Batteries – Everything You Need To Know</span></a>
+
 ## איזון תאים
 
 התאים אף פעם לא זהים לגמרי. אחרי הרבה מחזורים חלק מהם מגיעים ל"מלא" או ל"ריק" לפני האחרים. **התא החלש קובע** לכל המחרוזת: כשהוא מלא, ה־BMS עוצר את הטעינה, גם אם האחרים לא מלאים.
@@ -65,6 +71,10 @@ $$E = 355 \cdot 120 \approx 42.6\ kWh$$
 
 - **איזון פסיבי**: פורקים את התאים ה"מלאים" מדי דרך **נגד** (האנרגיה הופכת לחום). פשוט וזול, והנפוץ ביותר.
 - **איזון אקטיבי**: **מעבירים** אנרגיה מתא מלא לתא ריק. יעיל יותר ויקר יותר.
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=k1N2LyXtK-k" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k1N2LyXtK-k/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Electric vehicles, Episode 4 – Battery Management Systems</span></a>
 
 ## טעינה: זרם קבוע ואחר כך מתח קבוע (CC-CV)
 
@@ -84,6 +94,8 @@ $$E = 355 \cdot 120 \approx 42.6\ kWh$$
 
 - **אוויר**: מאוורר שמזרים אוויר מתא הנוסעים. פשוט, מתאים לסוללה קטנה של היברידי. **לא חוסמים** את פתחי האוורור (בדרך כלל ליד המושב האחורי).
 - **נוזל**: נוזל קירור עובר בלוחות מתחת למודולים, ולעיתים מקורר דרך **מעגל המזגן** (Chiller). הנפוץ ברכבים חשמליים. **דליפת נוזל קירור בסוללה** היא סימן אזהרה.
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=R7xPSp9xf8o" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/R7xPSp9xf8o/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Thermal management in electric and hybrid vehicles</span></a>
 
 ## הזדקנות ו־SOH
 

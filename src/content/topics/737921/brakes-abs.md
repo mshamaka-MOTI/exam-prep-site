@@ -19,6 +19,8 @@ mustKnow:
 
 ## למה ABS
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Anti-lock Braking System (ABS)</span></a>
+
 ### תפקיד
 לשמור על **יכולת היגוי** ועל **אחיזה מרבית** בבלימה חזקה.
 

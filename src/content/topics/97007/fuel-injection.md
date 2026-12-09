@@ -67,6 +67,8 @@ mustKnow:
 
 ## דיזל – Common Rail
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Bosch Common-rail system with solenoid injectors</span></a>
+
 ### מבנה
 משאבת לחץ גבוה, **מסילה** משותפת עם חיישן לחץ, ומזרקים בשליטת המחשב (סולנואיד או פייזו).
 

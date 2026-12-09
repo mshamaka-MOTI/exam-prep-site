@@ -26,6 +26,8 @@ mustKnow:
 | **עלייה** | $F_s = m \cdot g \cdot \dfrac{P\%}{100}$ | משקל ושיפוע (בשיפוע קטן) |
 | **תאוצה** | $F_a = m \cdot a$ | רק כשמאיצים |
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Rolling Resistance</span></a>
+
 ### הספק נדרש
 ההספק שצריך כדי לנסוע במהירות קבועה: $P = F \cdot v$. ההתנגדות של האוויר גדלה בריבוע המהירות, ולכן ההספק שלה גדל **בחזקה שלישית**.
 

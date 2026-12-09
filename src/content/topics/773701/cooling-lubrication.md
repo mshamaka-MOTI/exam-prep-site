@@ -19,6 +19,8 @@ mustKnow:
 
 ## מערכת הקירור
 
+<a class="yt-link" href="https://www.youtube.com/watch?v=k0ovUHEOtyE" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k0ovUHEOtyE/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Engine cooling system – how does it work? (3D animation)</span></a>
+
 ### מבנה
 
 | רכיב | תפקיד |
@@ -60,6 +62,8 @@ mustKnow:
 - אטם ראש שרוף.
 
 ## מערכת הסיכה
+
+<a class="yt-link" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Engine Oil Works</span></a>
 
 ### תפקידי השמן
 1. **סיכה** – שכבה בין החלקים הנעים שמקטינה חיכוך ושחיקה.
