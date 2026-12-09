@@ -50,6 +50,23 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     <CarArt kind="hero" class="hero-art" label="איור של רכב חשמלי אוטונומי עם חיישנים, לידאר וסוללה" />
   </section>
 
+  <section class="card my-exams" id="my-exams" aria-label="השאלונים שלי" hidden>
+    <div class="my-exams-head">
+      <h2>השאלונים שלי</h2>
+      <button type="button" class="step-mode" data-change-path>שינוי מסלול</button>
+    </div>
+    <p class="muted my-exams-path"></p>
+    <div class="my-exams-list">
+      {exams.filter((e) => e.active).map((e) => (
+        <a class="my-exam" href={url(`/exam/${e.code}/`)} data-code={e.code} hidden>
+          <CarArt kind={trackArt[e.track as keyof typeof trackArt] ?? 'top'} class="my-exam-art" />
+          <span><b>{e.code}</b> {e.name}</span>
+          <em class="go">להתחיל ←</em>
+        </a>
+      ))}
+    </div>
+  </section>
+
   <section class="features" aria-label="מה יש באתר">
     <a class="feature" href={featureLinks.topic}>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" /></svg>
@@ -73,6 +90,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     </a>
   </section>
 
+  <h2 class="all-exams-title" hidden>כל השאלונים באתר</h2>
   <section class="tracks" id="tracks" aria-label="השאלונים">
     {tracks.map((t) => (
       <div class="card track">
@@ -127,3 +145,26 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     הבחינות והפתרונות שעוד לא עברו לכאן נמצאים <a href={OLD_SITE}>באתר הקודם</a>.
   </p>
 </Base>
+
+<script>
+  // "השאלונים שלי": לפי המסלול שהסטודנט בחר בכניסה
+  import { getStudent } from '../lib/track';
+  import { paths, myExams } from '../data/paths';
+  const box = document.getElementById('my-exams')!;
+  const paint = () => {
+    const s = getStudent();
+    const mine = myExams(s?.path, s?.hv);
+    box.hidden = !mine.length;
+    document.querySelector<HTMLElement>('.all-exams-title')!.hidden = !mine.length;
+    if (!mine.length) return;
+    box.querySelectorAll<HTMLElement>('[data-code]').forEach((a) => {
+      a.hidden = !mine.includes(a.dataset.code!);
+      a.style.order = String(mine.indexOf(a.dataset.code!));
+    });
+    const p = paths.find((x) => x.id === s!.path)!;
+    box.querySelector('.my-exams-path')!.textContent = 'המסלול שלך: ' + p.label + (s!.hv ? ' + מתח גבוה' : '');
+  };
+  box.querySelector('[data-change-path]')!.addEventListener('click', () => document.getElementById('who')?.click());
+  document.addEventListener('rp:path', paint);
+  paint();
+</script>

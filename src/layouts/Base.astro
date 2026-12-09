@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { url } from '../lib/url';
 import { owner, feedback } from '../data/site';
+import { paths, HV_EXAM } from '../data/paths';
 
 interface Props {
   title: string;
@@ -119,8 +120,21 @@ const contact = [
         <label>דוא"ל
           <input name="email" type="email" required maxlength="100" autocomplete="email" dir="ltr" />
         </label>
+        <fieldset class="gate-paths">
+          <legend>מה אני לומד/ת?</legend>
+          {paths.map((p, i) => (
+            <label class="gate-path">
+              <input type="radio" name="path" value={p.id} required={i === 0} />
+              <span><b>{p.label}</b><small>{p.hint}</small></span>
+            </label>
+          ))}
+        </fieldset>
+        <label class="gate-hv">
+          <input type="checkbox" name="hv" />
+          <span><b>⚡ גם מתח גבוה</b> <small>הסמכה לרכב חשמלי והיברידי (HVE03, {HV_EXAM})</small></span>
+        </label>
         <label>כיתה / קבוצה
-          <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: הנדסאי רכב שנה ב׳" />
+          <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: יד 2, או מכללת אורט שנה ב׳" />
           <datalist id="groups">{feedback.groups.map((g) => <option value={g} />)}</datalist>
         </label>
         <button class="btn btn-main" type="submit">כניסה לאתר</button>
@@ -130,6 +144,8 @@ const contact = [
 
     <script>
       import { getStudent, setStudent, send, flush } from '../lib/track';
+      import { paths, myExams } from '../data/paths';
+      import { url } from '../lib/url';
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
@@ -144,21 +160,37 @@ const contact = [
         (form.elements.namedItem('name') as HTMLInputElement).value = s?.name ?? '';
         (form.elements.namedItem('email') as HTMLInputElement).value = s?.email ?? '';
         (form.elements.namedItem('group') as HTMLInputElement).value = s?.group ?? '';
+        form.querySelectorAll<HTMLInputElement>('input[name="path"]').forEach((r) => (r.checked = r.value === s?.path));
+        (form.elements.namedItem('hv') as HTMLInputElement).checked = !!s?.hv;
         gate.showModal();
       };
 
       // אי אפשר לסגור בלי למלא
-      gate.addEventListener('cancel', (e) => { if (!getStudent()) e.preventDefault(); });
+      const ready = () => !!getStudent()?.path; // סטודנטים מלפני בחירת המסלול מתבקשים לבחור פעם אחת
+      gate.addEventListener('cancel', (e) => { if (!ready()) e.preventDefault(); });
       form.addEventListener('submit', () => {
         const fd = new FormData(form);
-        const first = !getStudent();
+        const before = getStudent();
+        const path = String(fd.get('path') || 'all');
+        const hv = fd.get('hv') === 'on';
         setStudent({
           name: String(fd.get('name')).trim(),
           email: String(fd.get('email')).trim().toLowerCase(),
           group: String(fd.get('group')).trim(),
+          path,
+          hv,
         });
         showWho();
-        send('visit', { note: first ? 'כניסה ראשונה' : 'עדכון פרטים' });
+        const p = paths.find((x) => x.id === path)!;
+        send('visit', { note: (before ? 'עדכון פרטים' : 'כניסה ראשונה') + ' · ' + p.label + (hv ? ' + מתח גבוה' : '') });
+        flush();
+        // מסלול חדש: מה"ט עוברים ישר לשאלון שלהם; יג/יד/מתח גבוה – לרשימת "השאלונים שלי" בדף הבית
+        if (before?.path === path && !!before?.hv === hv) return;
+        document.dispatchEvent(new CustomEvent('rp:path'));
+        const home = location.pathname === url('/') || location.pathname === url('/').replace(/\/$/, '');
+        if (!home) return; // מי שנכנס מקישור לנושא או לשאלה נשאר בדף שביקש
+        if (p.exams.length === 1) location.href = url('/exam/' + p.exams[0] + '/');
+        else if (myExams(path, hv).length) document.getElementById('my-exams')?.scrollIntoView({ behavior: 'smooth' });
       });
       who.addEventListener('click', openGate);
 
@@ -219,7 +251,7 @@ const contact = [
       });
 
       showWho();
-      if (getStudent()) {
+      if (ready()) {
         // כניסה אחת לכל דף בכל ביקור (לא בכל רענון)
         const k = 'rp:seen:' + location.pathname;
         if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); send('visit'); } else flush();

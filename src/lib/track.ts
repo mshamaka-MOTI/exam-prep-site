@@ -2,7 +2,7 @@
 // כל אירוע נכנס קודם לתור מקומי ונשלח כשיש כתובת יעד; כך דבר לא הולך לאיבוד.
 import { feedback } from '../data/site';
 
-export type Student = { name: string; email: string; group: string };
+export type Student = { name: string; email: string; group: string; path?: string; hv?: boolean };
 const STUDENT = 'rp:student';
 const OUTBOX = 'rp:outbox';
 
