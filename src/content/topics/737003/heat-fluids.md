@@ -33,7 +33,7 @@ mustKnow:
 
 רכיבים: **משאבת מים** (מזרימה), **חלוקים** (water jackets, מעברים סביב הצילינדרים), **תרמוסטט** (סגור כשהמנוע קר, נפתח כשהוא מתחמם), **מקרן**, **מאוורר** (מושך אוויר, בעיקר במהירות נמוכה) ו**מכל עודפים** (קולט את הנוזל שמתפשט בחום).
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=k0ovUHEOtyE" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k0ovUHEOtyE/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Engine cooling system – how does it work? (3D animation)</span></a>
+<div class="yt" data-yt="k0ovUHEOtyE"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Engine cooling system – how does it work? (3D animation)"><img src="https://i.ytimg.com/vi/k0ovUHEOtyE/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:51</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:51 דק׳ · באנגלית</span><span class="yt-title">Engine cooling system – how does it work? (3D animation)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי נוזל הקירור: מתי התרמוסטט סגור ומתי הוא נפתח למצנן.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=k0ovUHEOtyE" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## שמני מנוע
 
@@ -46,7 +46,7 @@ mustKnow:
 - **10W:** דרגת הצמיגות **בקור** (W = Winter). מספר **נמוך** = זורם טוב יותר בהתנעה קרה.
 - **40:** דרגת הצמיגות **בטמפרטורת העבודה** (כ־100°C). מספר **גבוה** = שמן סמיך יותר בחום.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Engine Oil Works</span></a>
+<div class="yt" data-yt="IGyuWI5Lga8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How Engine Oil Works"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">1:19</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 1:19 דק׳ · באנגלית</span><span class="yt-title">How Engine Oil Works</span><span class="yt-note"><b>על מה לשים לב:</b> סרטון קצר: שימו לב לתפקידי השמן מעבר לסיכה (קירור, ניקוי ואיטום).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## נוזל בלמים
 

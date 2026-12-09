@@ -41,7 +41,7 @@ $$h = B \cdot \frac{AR}{100} \qquad D = d \cdot 25.4 + 2h$$
 
 ## מבנה הצמיג
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Rolling Resistance</span></a>
+<div class="yt" data-yt="_S2lyaMgBQ8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Understanding Rolling Resistance"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:02</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:02 דק׳ · באנגלית</span><span class="yt-title">Understanding Rolling Resistance</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למה גורם להתנגדות הגלגול (עיוות הצמיג) ומה משפיע עליה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### רכיבים
 - **סוליה** (Tread) – החלק שנוגע בכביש, עם **חריצים** שמפנים מים.

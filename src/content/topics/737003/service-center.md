@@ -25,7 +25,7 @@ mustKnow:
 
 **דוגמה:** 5 מחשבי רכב ב־30,000 ש"ח, 40 רפידות ב־10,000 ש"ח ו־100 מסננים ב־3,000 ש"ח. מחשבי הרכב הם כ־3% מהפריטים אבל כ־70% מהערך.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=EAynHZE-lK4" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/EAynHZE-lK4/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>The Pareto Principle – 80/20 Rule (animated)</span></a>
+<div class="yt" data-yt="EAynHZE-lK4"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: The Pareto Principle – 80/20 Rule (animated)"><img src="https://i.ytimg.com/vi/EAynHZE-lK4/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:35</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:35 דק׳ · באנגלית</span><span class="yt-title">The Pareto Principle – 80/20 Rule (animated)</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב לדוגמאות לכלל 80/20, ונסו לחשוב על דוגמה מהמוסך (חלפים, לקוחות, תקלות).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=EAynHZE-lK4" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## FIFO ו־LIFO
 

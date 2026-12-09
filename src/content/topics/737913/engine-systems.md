@@ -39,7 +39,7 @@ mustKnow:
 - **מבנה:** משאבת לחץ גבוה → **מסילה משותפת** (מצבר לחץ) → מזרקים בשליטת המחשב.
 - **אופן פעולה:** הלחץ במסילה **לא תלוי בסל"ד**, ולכן אפשר כמה הזרקות במחזור: **הזרקת פיילוט** (מקצרת את פיגור ההצתה ומפחיתה נקישות), הזרקה **ראשית**, והזרקה **מאוחרת** (לניקוי מסנן החלקיקים).
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Bosch Common-rail system with solenoid injectors</span></a>
+<div class="yt" data-yt="AgJRIIMdIM0"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Bosch Common-rail system with solenoid injectors"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:06</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:06 דק׳ · באנגלית</span><span class="yt-title">Bosch Common-rail system with solenoid injectors</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי מסלול הדלק: משאבת לחץ גבוה, מסילה, מזרקים, ואיך המחשב שולט בהזרקה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## החזרת גזי פליטה (EGR)
 
@@ -61,7 +61,7 @@ mustKnow:
 
 ## ממיר קטליטי
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=AnbWDVQ9aCw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AnbWDVQ9aCw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Emission control systems (Gasoline engine), How they work?</span></a>
+<div class="yt" data-yt="AnbWDVQ9aCw"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Emission control systems (Gasoline engine), How they work?"><img src="https://i.ytimg.com/vi/AnbWDVQ9aCw/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">8:35</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 8:35 דק׳ · באנגלית</span><span class="yt-title">Emission control systems (Gasoline engine), How they work?</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב אילו גזים כל מערכת מטפלת בהם: ממיר קטליטי, EGR וחיישן למבדה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=AnbWDVQ9aCw" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
 להפוך את שלושת המזהמים העיקריים לגזים פחות מזיקים: **CO** ← CO₂, **HC** ← CO₂ ומים, **NOx** ← חנקן.
@@ -86,7 +86,7 @@ mustKnow:
 
 **פיגור ארוך = נקישות חזקות.** מקצרים אותו בעזרת **הזרקת פיילוט**, **מספר צטן** גבוה (דלק שנדלק בקלות), ומנוע חם.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=s2WGFELXPNg" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/s2WGFELXPNg/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Diesel Engines Work! (Animation)</span></a>
+<div class="yt" data-yt="s2WGFELXPNg"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How Diesel Engines Work! (Animation)"><img src="https://i.ytimg.com/vi/s2WGFELXPNg/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">2:23</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 2:23 דק׳ · באנגלית</span><span class="yt-title">How Diesel Engines Work! (Animation)</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב להבדל העיקרי מבנזין: הצתה מדחיסה, בלי מצת.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=s2WGFELXPNg" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## איזון ואי־קציבות
 

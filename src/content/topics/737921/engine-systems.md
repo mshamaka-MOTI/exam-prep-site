@@ -18,7 +18,7 @@ mustKnow:
 
 ## מערכת הסיכה
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Engine Oil Works</span></a>
+<div class="yt" data-yt="IGyuWI5Lga8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How Engine Oil Works"><img src="https://i.ytimg.com/vi/IGyuWI5Lga8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">1:19</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 1:19 דק׳ · באנגלית</span><span class="yt-title">How Engine Oil Works</span><span class="yt-note"><b>על מה לשים לב:</b> סרטון קצר: שימו לב לתפקידי השמן מעבר לסיכה (קירור, ניקוי ואיטום).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=IGyuWI5Lga8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
 **תפקידי השמן**: סיכה והפחתת חיכוך, **קירור**, ניקוי (נושא לכלוך למסנן), אטימה בין הטבעות לצילינדר, הגנה מקורוזיה.

@@ -48,7 +48,7 @@ $$F = B \cdot I \cdot L$$
 
 ## מנועי AC
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Tesla Model 3's motor – The Brilliant Engineering behind it</span></a>
+<div class="yt" data-yt="esUb7Zy5Oio"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Tesla Model 3's motor – The Brilliant Engineering behind it"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">12:08</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 12:08 דק׳ · באנגלית</span><span class="yt-title">Tesla Model 3's motor – The Brilliant Engineering behind it</span><span class="yt-note"><b>על מה לשים לב:</b> מנוע אמיתי מבפנים: שימו לב לסטטור עם שלוש הפאזות, למגנטים ברוטור, ולמה המנוע הזה יעיל במיוחד.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### מבנה ואופן פעולה
 הסטטור מקבל **זרם חילופין תלת־פאזי** ויוצר **שדה מגנטי מסתובב**. הרוטור "נגרר" אחריו.

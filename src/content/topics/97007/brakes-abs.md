@@ -36,7 +36,7 @@ mustKnow:
 
 ## ABS ובקרת יציבות (ESC)
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Anti-lock Braking System (ABS)</span></a>
+<div class="yt" data-yt="98DXe3uKwfc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Understanding Anti-lock Braking System (ABS)"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:48</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:48 דק׳ · באנגלית</span><span class="yt-title">Understanding Anti-lock Braking System (ABS)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי שלבי הלחץ: בנייה, החזקה ושחרור, ולמה ABS שומר על יכולת היגוי.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### אופן פעולה
 - **ABS** מונע נעילת גלגל ע"י הורדה, החזקה והעלאה של הלחץ בכל גלגל בנפרד, כמה פעמים בשנייה.
@@ -48,9 +48,9 @@ mustKnow:
 
 ## בלמים מכניים
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=MAuVDB-G-HQ" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/MAuVDB-G-HQ/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How Disc Brakes Work – Part 1</span></a>
+<div class="yt" data-yt="MAuVDB-G-HQ"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How Disc Brakes Work – Part 1"><img src="https://i.ytimg.com/vi/MAuVDB-G-HQ/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">4:48</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 4:48 דק׳ · באנגלית</span><span class="yt-title">How Disc Brakes Work – Part 1</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למבנה האוכף והרפידות, ולמה בלם דיסק מתקרר טוב יותר.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=MAuVDB-G-HQ" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=ApuBEn2zct8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/ApuBEn2zct8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How do drum brakes work? (3D animation)</span></a>
+<div class="yt" data-yt="ApuBEn2zct8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How do drum brakes work? (3D animation)"><img src="https://i.ytimg.com/vi/ApuBEn2zct8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">3:20</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 3:20 דק׳ · באנגלית</span><span class="yt-title">How do drum brakes work? (3D animation)</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב לנעליים, לקפיץ ההחזרה ולתוף, והשוו לבלם הדיסק.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=ApuBEn2zct8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### מבנה ואופן פעולה
 הדוושה דוחפת את **המשאבה הראשית** (עם מגבר), הלחץ עובר בצינורות ל**קליפרים**, והבוכנות לוחצות את **הרפידות** על **הדיסק**.

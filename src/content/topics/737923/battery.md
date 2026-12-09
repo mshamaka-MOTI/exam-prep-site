@@ -53,9 +53,9 @@ $$t = \frac{E}{P}$$
 
 ## איזון תאים
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
+<div class="yt" data-yt="tJ6gcgSoJbI"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How EV Battery Management Systems Work – BMS Explained"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:04</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:04 דק׳ · באנגלית</span><span class="yt-title">How EV Battery Management Systems Work – BMS Explained</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למה ה־BMS מודד (מתח, זרם, טמפרטורה) ואיך הוא מאזן בין התאים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=k1N2LyXtK-k" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/k1N2LyXtK-k/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Electric vehicles, Episode 4 – Battery Management Systems</span></a>
+<div class="yt" data-yt="k1N2LyXtK-k"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Electric vehicles, Episode 4 – Battery Management Systems"><img src="https://i.ytimg.com/vi/k1N2LyXtK-k/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">9:33</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 9:33 דק׳ · באנגלית</span><span class="yt-title">Electric vehicles, Episode 4 – Battery Management Systems</span><span class="yt-note"><b>על מה לשים לב:</b> התמקדו באיזון התאים: למה התא החלש קובע לכל המחרוזת, וההבדל בין איזון פסיבי לאקטיבי.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=k1N2LyXtK-k" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### הבעיה
 התאים מחוברים **בטור**, והם אף פעם לא זהים לגמרי. הסוללה מוגבלת לפי **התא החלש**: בטעינה התא המלא ראשון עוצר את כולם, ובפריקה התא הריק ראשון עוצר את כולם.
@@ -70,7 +70,7 @@ $$t = \frac{E}{P}$$
 
 ## חום וקירור
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=R7xPSp9xf8o" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/R7xPSp9xf8o/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Thermal management in electric and hybrid vehicles</span></a>
+<div class="yt" data-yt="R7xPSp9xf8o"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Thermal management in electric and hybrid vehicles"><img src="https://i.ytimg.com/vi/R7xPSp9xf8o/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">4:58</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 4:58 דק׳ · באנגלית</span><span class="yt-title">Thermal management in electric and hybrid vehicles</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב לטווח הטמפרטורה הרצוי, ולהבדל בין קירור באוויר לקירור בנוזל.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=R7xPSp9xf8o" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### מקורות חום
 **התנגדות פנימית** של התאים (הפסד $I^2 R$) בטעינה מהירה ובתאוצה חזקה, וגם חום מהסביבה.

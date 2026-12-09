@@ -28,7 +28,7 @@ mustKnow:
 
 **Plug-in:** סוללה גדולה, **טעינה מהרשת**, ונסיעה חשמלית ארוכה. **היברידי רגיל:** הסוללה נטענת רק מהמנוע ומבלימה.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid vehicles introduction: Series, parallel</span></a>
+<div class="yt" data-yt="i7Rq0bN8eig"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Hybrid vehicles introduction: Series, parallel"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">9:56</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 9:56 דק׳ · באנגלית</span><span class="yt-title">Hybrid vehicles introduction: Series, parallel</span><span class="yt-note"><b>על מה לשים לב:</b> השוו בין טורי למקבילי: מי מסובב את הגלגלים בכל מבנה, ואיפה נמצא הגנרטור.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## מחזור אטקינסון
 
@@ -50,7 +50,7 @@ mustKnow:
 
 **בקרת הספק:** המהפך משנה את **התדר** (קובע את המהירות) ואת **הזרם / רוחב הפולס** (קובע את המומנט).
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Inverters, How do they work?</span></a>
+<div class="yt" data-yt="qVeERT4nyz8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Inverters, How do they work?"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:56</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:56 דק׳ · באנגלית</span><span class="yt-title">Inverters, How do they work?</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך המתגים נפתחים ונסגרים לפי סדר, ואיך מתקבל מזה זרם חילופין, וכיצד PWM יוצר צורת סינוס.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## מנועי הנעה
 
@@ -61,7 +61,7 @@ mustKnow:
 | יתרונות | נצילות גבוהה, קומפקטי | זול, בלי מגנטים נדירים, חזק בהספק גבוה |
 | מה צריך | **חיישן מיקום רוטור** (resolver), כדי שהמהפך ידע מתי להפעיל כל פאזה | – |
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Tesla Model 3's motor – The Brilliant Engineering behind it</span></a>
+<div class="yt" data-yt="esUb7Zy5Oio"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Tesla Model 3's motor – The Brilliant Engineering behind it"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">12:08</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 12:08 דק׳ · באנגלית</span><span class="yt-title">Tesla Model 3's motor – The Brilliant Engineering behind it</span><span class="yt-note"><b>על מה לשים לב:</b> מנוע אמיתי מבפנים: שימו לב לסטטור עם שלוש הפאזות, למגנטים ברוטור, ולמה המנוע הזה יעיל במיוחד.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## הפעלת הסוללה – ממסרי SMR
 
@@ -99,5 +99,5 @@ $$E = m \cdot g \cdot h \cdot \eta$$
 ### ניהול (BMS)
 **מערכת ניהול הסוללה** מנטרת מתח וטמפרטורה **בכל תא**, מחשבת את מצב הטעינה, **מאזנת** בין התאים (שאף תא לא יהיה מלא או ריק מדי), ומפעילה את **הקירור**.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
+<div class="yt" data-yt="tJ6gcgSoJbI"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How EV Battery Management Systems Work – BMS Explained"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:04</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:04 דק׳ · באנגלית</span><span class="yt-title">How EV Battery Management Systems Work – BMS Explained</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למה ה־BMS מודד (מתח, זרם, טמפרטורה) ואיך הוא מאזן בין התאים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 

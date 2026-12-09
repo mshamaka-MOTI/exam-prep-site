@@ -49,7 +49,7 @@ $$R_{min} = 100 \cdot 400 = 40\ k\Omega$$
 
 ## רכיבי המערכת
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=h5ysddrlXLw" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/h5ysddrlXLw/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid Electric Vehicle Technology and Types of Electric Vehicles Explained</span></a>
+<div class="yt" data-yt="h5ysddrlXLw"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Hybrid Electric Vehicle Technology and Types of Electric Vehicles Explained"><img src="https://i.ytimg.com/vi/h5ysddrlXLw/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">14:40</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 14:40 דק׳ · באנגלית</span><span class="yt-title">Hybrid Electric Vehicle Technology and Types of Electric Vehicles Explained</span><span class="yt-note"><b>על מה לשים לב:</b> סרטון ארוך שעובר על כל סוגי הרכב החשמלי: שימו לב לרכיבים המשותפים לכולם (סוללה, מהפך, מנוע, ממיר DC/DC).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=h5ysddrlXLw" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### מבנה ותפקיד
 

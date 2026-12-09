@@ -44,7 +44,7 @@ mustKnow:
 
 ## דיודה
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=nJsRUju_dQc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/nJsRUju_dQc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work</span></a>
+<div class="yt" data-yt="nJsRUju_dQc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work"><img src="https://i.ytimg.com/vi/nJsRUju_dQc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:53</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:53 דק׳ · באנגלית</span><span class="yt-title">What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך סימום (Doping) יוצר אזור N ואזור P, ולמה הדיודה מעבירה זרם רק בכיוון אחד.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=nJsRUju_dQc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
 לאפשר זרימת **זרם בכיוון אחד בלבד**. מוליך למחצה עם שני קצוות: **אנודה** ו**קתודה**.

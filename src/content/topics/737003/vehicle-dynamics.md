@@ -32,7 +32,7 @@ $$F_s = m \cdot g \cdot \sin\alpha$$
 
 **סך ההתנגדות** הוא הסכום שלהן.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Rolling Resistance</span></a>
+<div class="yt" data-yt="_S2lyaMgBQ8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Understanding Rolling Resistance"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:02</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:02 דק׳ · באנגלית</span><span class="yt-title">Understanding Rolling Resistance</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למה גורם להתנגדות הגלגול (עיוות הצמיג) ומה משפיע עליה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## הספק
 
@@ -82,7 +82,7 @@ $$M_b = F_b \cdot R$$
 
 $$F_{b,total} = \mu \cdot m \cdot g$$
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=qdQMte5v_tc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qdQMte5v_tc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Principles of braking</span></a>
+<div class="yt" data-yt="qdQMte5v_tc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Principles of braking"><img src="https://i.ytimg.com/vi/qdQMte5v_tc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">3:13</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 3:13 דק׳ · באנגלית</span><span class="yt-title">Principles of braking</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב לאנרגיה: הבלמים הופכים את האנרגיה הקינטית לחום.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=qdQMte5v_tc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## ריאקציות סטטיות על הסרנים
 

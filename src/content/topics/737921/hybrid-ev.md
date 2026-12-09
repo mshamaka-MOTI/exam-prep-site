@@ -32,9 +32,9 @@ mustKnow:
 
 ## שיטות חיבור
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Hybrid vehicles introduction: Series, parallel</span></a>
+<div class="yt" data-yt="i7Rq0bN8eig"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Hybrid vehicles introduction: Series, parallel"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">9:56</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 9:56 דק׳ · באנגלית</span><span class="yt-title">Hybrid vehicles introduction: Series, parallel</span><span class="yt-note"><b>על מה לשים לב:</b> השוו בין טורי למקבילי: מי מסובב את הגלגלים בכל מבנה, ואיפה נמצא הגנרטור.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=Jh7YZfOH7gk" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/Jh7YZfOH7gk/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What are the different types of hybrid vehicles?</span></a>
+<div class="yt" data-yt="Jh7YZfOH7gk"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: What are the different types of hybrid vehicles?"><img src="https://i.ytimg.com/vi/Jh7YZfOH7gk/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">2:41</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 2:41 דק׳ · באנגלית</span><span class="yt-title">What are the different types of hybrid vehicles?</span><span class="yt-note"><b>על מה לשים לב:</b> סקירה קצרה של סוגי ההיברידי: נסו לסווג כל סוג לפי הטבלה בסיכום (מיקרו, מתון, מלא, נטען).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=Jh7YZfOH7gk" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
 לקבוע **איך** הכוח של שני המנועים מגיע לגלגלים.
@@ -63,7 +63,7 @@ mustKnow:
 ### BMS
 מנטר מתח וטמפרטורה **בכל תא**, מחשב **SOC** ו־**SOH**, **מאזן** בין התאים, מפעיל את הקירור, ומנתק את הסוללה בתקלה.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How EV Battery Management Systems Work – BMS Explained</span></a>
+<div class="yt" data-yt="tJ6gcgSoJbI"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How EV Battery Management Systems Work – BMS Explained"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:04</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:04 דק׳ · באנגלית</span><span class="yt-title">How EV Battery Management Systems Work – BMS Explained</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למה ה־BMS מודד (מתח, זרם, טמפרטורה) ואיך הוא מאזן בין התאים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## מודולים, SOH ו־SOC
 
@@ -84,9 +84,9 @@ $$Q_{now} = Q_{nom} \cdot SOH \cdot SOC \qquad E = U \cdot Q_{now}$$
 
 ## מנועים חשמליים
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Tesla Model 3's motor – The Brilliant Engineering behind it</span></a>
+<div class="yt" data-yt="esUb7Zy5Oio"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Tesla Model 3's motor – The Brilliant Engineering behind it"><img src="https://i.ytimg.com/vi/esUb7Zy5Oio/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">12:08</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 12:08 דק׳ · באנגלית</span><span class="yt-title">Tesla Model 3's motor – The Brilliant Engineering behind it</span><span class="yt-note"><b>על מה לשים לב:</b> מנוע אמיתי מבפנים: שימו לב לסטטור עם שלוש הפאזות, למגנטים ברוטור, ולמה המנוע הזה יעיל במיוחד.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=esUb7Zy5Oio" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=B0CNZPenCb8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/B0CNZPenCb8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What is an Axial Flux motor? – Explainer Animation</span></a>
+<div class="yt" data-yt="B0CNZPenCb8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: What is an Axial Flux motor? – Explainer Animation"><img src="https://i.ytimg.com/vi/B0CNZPenCb8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">3:47</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 3:47 דק׳ · באנגלית</span><span class="yt-title">What is an Axial Flux motor? – Explainer Animation</span><span class="yt-note"><b>על מה לשים לב:</b> מבנה אחר של מנוע חשמלי: השוו בין זרימת השטף המגנטי כאן לזרימה במנוע רגיל (רדיאלי).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=B0CNZPenCb8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
 להפוך חשמל לתנועה בהנעה, ותנועה לחשמל בבלימה (**גנרטור**).

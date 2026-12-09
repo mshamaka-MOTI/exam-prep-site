@@ -45,9 +45,9 @@ $$\lambda = \frac{L}{L_0}$$
 
 ## הזרקת דיזל
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=qeGQgPQsJJI" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qeGQgPQsJJI/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How a Diesel Engine Works</span></a>
+<div class="yt" data-yt="qeGQgPQsJJI"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How a Diesel Engine Works"><img src="https://i.ytimg.com/vi/qeGQgPQsJJI/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">1:57</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 1:57 דק׳ · באנגלית</span><span class="yt-title">How a Diesel Engine Works</span><span class="yt-note"><b>על מה לשים לב:</b> סרטון קצר: שימו לב לרגע ההזרקה בסוף מהלך הדחיסה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=qeGQgPQsJJI" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Bosch Common-rail system with solenoid injectors</span></a>
+<div class="yt" data-yt="AgJRIIMdIM0"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Bosch Common-rail system with solenoid injectors"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:06</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:06 דק׳ · באנגלית</span><span class="yt-title">Bosch Common-rail system with solenoid injectors</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי מסלול הדלק: משאבת לחץ גבוה, מסילה, מזרקים, ואיך המחשב שולט בהזרקה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### מבנה
 **משאבת לחץ גבוה**, **צנרת לחץ גבוה** ו**מזרקים (מרססים)** בראש המנוע. ברכבים חדשים: מסילה משותפת (Common Rail) בשליטת מחשב.

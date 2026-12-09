@@ -19,9 +19,9 @@ mustKnow:
 
 ## בלמים הידראוליים
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>The hydraulic brake system</span></a>
+<div class="yt" data-yt="_imyybhZV80"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: The hydraulic brake system"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:34</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:34 דק׳ · באנגלית</span><span class="yt-title">The hydraulic brake system</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך לחץ קטן במשאבה הראשית הופך לכוח גדול בבוכנות (חוק פסקל).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=KJ0koDXk6PY" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/KJ0koDXk6PY/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>How car brakes work</span></a>
+<div class="yt" data-yt="KJ0koDXk6PY"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How car brakes work"><img src="https://i.ytimg.com/vi/KJ0koDXk6PY/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">2:40</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 2:40 דק׳ · באנגלית</span><span class="yt-title">How car brakes work</span><span class="yt-note"><b>על מה לשים לב:</b> סקירה קצרה של כל המערכת, מהדוושה עד הגלגל.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=KJ0koDXk6PY" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### מבנה
 **דוושה** ← **מגבר בלם** ← **משאבה ראשית** ← צינורות עם **נוזל בלמים** ← **צילינדרים / קליפרים** בגלגלים ← רפידות על דיסק (או נעלים בתוף).
@@ -44,7 +44,7 @@ mustKnow:
 | **ASR / TCS** | Traction Control | **מונעת החלקה של הגלגלים המניעים בזמן האצה** – בולמת גלגל או מקטינה את הספק המנוע |
 | **ESP / ESC** | Electronic Stability Program | **מונעת החלקה של הרכב** (סחרור) בפנייה – משפרת את היציבות ע"י בלימת גלגל בודד |
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Understanding Anti-lock Braking System (ABS)</span></a>
+<div class="yt" data-yt="98DXe3uKwfc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Understanding Anti-lock Braking System (ABS)"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:48</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:48 דק׳ · באנגלית</span><span class="yt-title">Understanding Anti-lock Braking System (ABS)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי שלבי הלחץ: בנייה, החזקה ושחרור, ולמה ABS שומר על יכולת היגוי.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### אופן הפעולה של ABS
 **חיישני מהירות** בכל גלגל ← **מחשב** מזהה גלגל שעומד להינעל (מאט מהר מדי) ← **יחידה הידראולית** מורידה, מחזיקה ומעלה את הלחץ לגלגל הזה, כמה פעמים בשנייה.

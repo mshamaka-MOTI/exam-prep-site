@@ -21,7 +21,7 @@ mustKnow:
 
 **בבלמים:** הנהג לוחץ על הדוושה, ובמשאבה הראשית נוצר לחץ (למשל 50 bar). **אותו לחץ** מגיע לכל בוכנות הבלם, בלי קשר לגודל שלהן.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>The hydraulic brake system</span></a>
+<div class="yt" data-yt="_imyybhZV80"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: The hydraulic brake system"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:34</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:34 דק׳ · באנגלית</span><span class="yt-title">The hydraulic brake system</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך לחץ קטן במשאבה הראשית הופך לכוח גדול בבוכנות (חוק פסקל).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### כוח הבוכנה
 

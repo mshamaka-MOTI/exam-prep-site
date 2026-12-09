@@ -19,7 +19,7 @@ mustKnow:
 
 ## סוללת המתח הגבוה
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=VxMM4g2Sk8U" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/VxMM4g2Sk8U/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Lithium-ion battery, How does it work?</span></a>
+<div class="yt" data-yt="VxMM4g2Sk8U"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Lithium-ion battery, How does it work?"><img src="https://i.ytimg.com/vi/VxMM4g2Sk8U/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">10:38</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 10:38 דק׳ · באנגלית</span><span class="yt-title">Lithium-ion battery, How does it work?</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב לתנועת יוני הליתיום בין האנודה לקתודה, בטעינה ובפריקה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=VxMM4g2Sk8U" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
 **לאגור אנרגייה חשמלית ולספק אותה בעת הצורך** – להנעת המנוע החשמלי, ולקלוט אנרגייה בבלימה.
@@ -36,7 +36,7 @@ mustKnow:
 
 ## המהפך (Inverter)
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Inverters, How do they work?</span></a>
+<div class="yt" data-yt="qVeERT4nyz8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Inverters, How do they work?"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:56</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:56 דק׳ · באנגלית</span><span class="yt-title">Inverters, How do they work?</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך המתגים נפתחים ונסגרים לפי סדר, ואיך מתקבל מזה זרם חילופין, וכיצד PWM יוצר צורת סינוס.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
 **להמיר מתח ישר (DC) גבוה למתח חילופין (AC) גבוה, וההפך**.

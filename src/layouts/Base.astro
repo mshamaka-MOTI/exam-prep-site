@@ -199,6 +199,25 @@ const contact = [
       panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeA(); abtn.focus(); } });
       paintA();
 
+      // סרטון יוטיוב בתוך הדף: נטען רק אחרי לחיצה, עם כתוביות בעברית אם יש
+      document.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.yt-play');
+        if (!b) return;
+        const card = b.closest<HTMLElement>('.yt')!;
+        const id = card.dataset.yt!;
+        const box = document.createElement('div');
+        box.className = 'yt-frame';
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=he&hl=he`;
+        f.title = b.getAttribute('aria-label') || 'סרטון';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        box.append(f);
+        b.replaceWith(box);
+        card.classList.add('yt-open');
+        f.focus();
+      });
+
       showWho();
       if (getStudent()) {
         // כניסה אחת לכל דף בכל ביקור (לא בכל רענון)

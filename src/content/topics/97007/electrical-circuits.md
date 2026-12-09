@@ -33,7 +33,7 @@ $$U = I \cdot R \qquad P = U \cdot I$$
 
 **המשמעות באבחון**: התנגדות מיותרת במעגל (מגע חלוד) "גונבת" מתח מהצרכן – הוא מקבל פחות מתח, ועובד חלש.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=HsLLq6Rm5tU" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/HsLLq6Rm5tU/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Ohm's Law Explained – The basics of circuit theory</span></a>
+<div class="yt" data-yt="HsLLq6Rm5tU"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Ohm's Law Explained – The basics of circuit theory"><img src="https://i.ytimg.com/vi/HsLLq6Rm5tU/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">10:00</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 10:00 דק׳ · באנגלית</span><span class="yt-title">Ohm's Law Explained – The basics of circuit theory</span><span class="yt-note"><b>על מה לשים לב:</b> תרגלו יחד עם הסרטון את U = I·R: מה קורה לזרם כשההתנגדות גדלה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=HsLLq6Rm5tU" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## מפל מתח – הבדיקה החשובה ביותר
 

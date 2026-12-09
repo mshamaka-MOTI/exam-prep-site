@@ -31,7 +31,7 @@ mustKnow:
 | **LED** | אותו דבר | **פולטת אור** כשעובר בה זרם קדמי. תאורה וחיווי |
 | **זנר** | בכיוון הקדמי כמו רגילה | מחוברת **בכיוון אחורי** ומוליכה כשהמתח עובר **מתח סף** (מתח הזנר) |
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=nJsRUju_dQc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/nJsRUju_dQc/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work</span></a>
+<div class="yt" data-yt="nJsRUju_dQc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work"><img src="https://i.ytimg.com/vi/nJsRUju_dQc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:53</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:53 דק׳ · באנגלית</span><span class="yt-title">What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך סימום (Doping) יוצר אזור N ואזור P, ולמה הדיודה מעבירה זרם רק בכיוון אחד.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=nJsRUju_dQc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### ייצוב מתח בזנר
 כשהמתח עולה מעל **מתח הזנר**, הדיודה **מתחילה להוליך** ומעבירה את העודף. כך המתח עליה (ועל מה שמחובר אליה במקביל) **נשאר קבוע**. היא **מייצבת** ו**מגינה** על רכיבים רגישים.
@@ -48,7 +48,7 @@ mustKnow:
 
 **MOSFET** הוא הטרנזיסטור הנפוץ ביותר היום: כמעט לא צורך זרם שליטה, ומשמש במעגלים לוגיים ובמגברי הספק.
 
-<a class="yt-link" href="https://www.youtube.com/watch?v=7ukDKVHnac4" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/7ukDKVHnac4/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span><b>▶ סרטון ביוטיוב (באנגלית)</b>Transistors, How do they work?</span></a>
+<div class="yt" data-yt="7ukDKVHnac4"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Transistors, How do they work?"><img src="https://i.ytimg.com/vi/7ukDKVHnac4/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:52</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:52 דק׳ · באנגלית</span><span class="yt-title">Transistors, How do they work?</span><span class="yt-note"><b>על מה לשים לב:</b> התמקדו בטרנזיסטור כמתג: זרם קטן בבסיס שולט בזרם גדול בין הקולט לפולט.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=7ukDKVHnac4" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### טרנזיסטור כ"דרייבר" לממסר
 במחשב הרכב, טרנזיסטור **NPN** מחובר בין סליל הממסר להארקה. כשהמחשב נותן **פלוס לבסיס**, הטרנזיסטור **סוגר מינוס לסליל**, והממסר נדלק.
