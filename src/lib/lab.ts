@@ -31,6 +31,29 @@ export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { on
   const btnSpeak = $<HTMLButtonElement>('.lab-speak');
   root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
   root.classList.add('lab-on');
+  // פריסה בסגנון "מסך אחד": מימין האיור והמכשיר שמתחתיו, משמאל למעלה ההסבר, ומתחתיו המשימה והשאלה
+  const fig = root.querySelector('.lab-fig'), side = root.querySelector('.lab-side');
+  if (fig && side) {
+    const meter = side.querySelector(':scope > .meter');
+    if (meter) fig.append(meter);
+    const info = document.createElement('details');
+    info.className = 'lab-info';
+    info.open = !matchMedia('(max-width: 899px)').matches;
+    info.innerHTML = '<summary>הסבר ונוסחאות</summary>';
+    const meta = root.querySelector(':scope > .lab-meta'), cap = fig.querySelector('.lab-cap');
+    if (meta) info.append(meta);
+    if (cap) info.append(cap);
+    if (meta || cap) side.prepend(info);
+    info.querySelector('summary')!.addEventListener('click', () => (info.dataset.user = '1'));
+  }
+  // אם השאלה לא נכנסת בעמודה, מקפלים את ההסבר (כל עוד התלמיד לא פתח או סגר אותו בעצמו)
+  const fit = () => {
+    const info = root.querySelector<HTMLDetailsElement>('.lab-info'), col = root.querySelector<HTMLElement>('.lab-side');
+    if (!info || !col || info.dataset.user || !info.open) return;
+    if (col.scrollHeight > col.clientHeight + 4) info.open = false;
+  };
+  // המעבדה מוסתרת עד שמגיעים לשלב שלה: בודקים שוב כשהיא מקבלת גודל
+  if (side && 'ResizeObserver' in window) new ResizeObserver(() => fit()).observe(side);
 
   const KEY = (id: string) => `rp:lab:${lab}:${id}`;
   tasks.forEach((t, i) => {
@@ -52,7 +75,12 @@ export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { on
     if (ok || first) localStorage.setItem(KEY(t.id), ok ? 'good' : 'bad');
     paintDots();
   };
-  const feedback = (ok: boolean, html: string) => { fb.hidden = false; fb.dataset.ok = String(ok); fb.innerHTML = html; };
+  const feedback = (ok: boolean, html: string) => {
+    fb.hidden = false; fb.dataset.ok = String(ok); fb.innerHTML = html;
+    // במסך רחב העמודה השמאלית נגללת בפני עצמה: מוודאים שהמשוב נראה
+    const col = fb.closest<HTMLElement>('.lab-side');
+    if (col && col.scrollHeight > col.clientHeight) col.scrollTop = col.scrollHeight;
+  };
 
   svg.querySelectorAll<SVGElement>('.lab-hot').forEach((el) => {
     el.setAttribute('tabindex', '-1');
@@ -96,6 +124,7 @@ export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { on
     btnPrev.disabled = cur === 0;
     btnNext.hidden = cur === tasks.length - 1;
     paintDots();
+    requestAnimationFrame(fit);
   };
 
   btnCheck.addEventListener('click', () => {

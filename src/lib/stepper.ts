@@ -93,8 +93,10 @@ export function stepper(o: StepOpts) {
     cur = i;
     paint();
     if (!focus || flowAll()) return;
-    top.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const el = o.items()[cur];
+    // מעבדה במסך רחב: גוללים כך שכל המעבדה (איור ושאלה) תיכנס במסך, מתחת לסרגל השלבים
+    const lab = el?.matches('.lab-on') ? el : el?.querySelector('.lab-on');
+    (lab && matchMedia('(min-width: 900px)').matches ? lab : top).scrollIntoView({ behavior: 'smooth', block: 'start' });
     const h = el?.querySelector<HTMLElement>('h2, h3') ?? el;
     if (h) {
       h.setAttribute('tabindex', '-1');
