@@ -1,0 +1,249 @@
+---
+// מעבדה אינטראקטיבית: אוסצילוסקופ וירטואלי (M11).
+// מחולל אותות מקורי: חיישן השראתי, Hall, PWM בפיקוד הארקה, מזרק וחיישן חמצן. מכוונים V/div ו־Time/div וקוראים את התמונה.
+import '../../styles/labs.css';
+const VDIV = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
+const TDIV = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
+const grid = Array.from({ length: 11 }, (_, i) => i);
+---
+
+<section class="lab card" data-lab="scope" data-step-title="התנסות: סקופ וירטואלי">
+  <h2>התנסות: סקופ וירטואלי</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    בסוף תדעו לכוון וולט וזמן למשבצת, לחשב תדר ומחזור עבודה מתוך המסך, ולזהות אות תקין ואות של רכיב תקול.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 340" role="img" aria-labelledby="lab-s-t" class="scope">
+        <title id="lab-s-t">מסך אוסצילוסקופ: 10 משבצות זמן לרוחב, 8 משבצות מתח לגובה, ואות של חיישן</title>
+        <defs><clipPath id="scope-clip"><rect x="10" y="10" width="400" height="320" /></clipPath></defs>
+        <rect x="10" y="10" width="400" height="320" class="scope-bg" />
+        {grid.map((i) => <line x1={10 + i * 40} y1="10" x2={10 + i * 40} y2="330" class="scope-grid" />)}
+        {grid.slice(0, 9).map((i) => <line x1="10" y1={10 + i * 40} x2="410" y2={10 + i * 40} class="scope-grid" />)}
+        <line x1="10" y1="290" x2="410" y2="290" class="scope-zero" />
+        <text x="14" y="286" class="scope-t scope-zero-t">0 V</text>
+        <g clip-path="url(#scope-clip)"><polyline class="scope-trace" points="10,290 410,290" /></g>
+        <text x="404" y="26" text-anchor="end" class="scope-t scope-read"></text>
+      </svg>
+      <div class="scope-ctl" data-js-only hidden>
+        <label>וולט למשבצת <select class="s-vdiv">{VDIV.map((v) => <option value={v}>{v} V</option>)}</select></label>
+        <label>זמן למשבצת <select class="s-tdiv">{TDIV.map((t) => <option value={t}>{t} ms</option>)}</select></label>
+        <label class="s-rpm-l">סל"ד <input type="range" class="s-rpm" min="600" max="6000" step="100" value="800" /> <output dir="ltr" class="s-rpm-o"></output></label>
+        <label class="s-sig-l" hidden>אות <select class="s-sig">
+          <option value="hall">חיישן Hall</option><option value="ind">חיישן סל"ד השראתי</option><option value="pwm">שסתום PWM</option>
+          <option value="inj">מזרק</option><option value="o2">חיישן חמצן</option></select></label>
+        <label class="s-fault-l" hidden>תקלה <select class="s-fault"><option value="">אין</option><option value="on">יש</option></select></label>
+      </div>
+      <figcaption class="lab-cap">
+        <span>הציר האנכי הוא מתח, והאופקי הוא זמן. המסך רחב 10 משבצות וגבוה 8.</span>
+        <span>תדר: <bdi dir="ltr">f = 1 / T</bdi> · מחזור עבודה: <bdi dir="ltr">D = t<sub>on</sub> / T · 100%</bdi></span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, pick, near, fmt, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="scope"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const trace = q<SVGPolylineElement>('.scope-trace');
+    const readout = q<SVGTextElement>('.scope-read');
+    const vSel = q<HTMLSelectElement>('.s-vdiv'), tSel = q<HTMLSelectElement>('.s-tdiv');
+    const rpmIn = q<HTMLInputElement>('.s-rpm'), rpmOut = q<HTMLOutputElement>('.s-rpm-o');
+    const sigSel = q<HTMLSelectElement>('.s-sig'), faultSel = q<HTMLSelectElement>('.s-fault');
+    type Sig = 'hall' | 'ind' | 'pwm' | 'inj' | 'o2';
+    const st = { sig: 'hall' as Sig, vdiv: 1, tdiv: 2, rpm: 800, fault: false, pwmP: 8, pwmOn: 2 };
+
+    // ---- מחולל האותות: מתח בזמן t (מילישניות) ----
+    const HALL_N = 20, IND_N = 60;
+    const V = (t: number): number => {
+      switch (st.sig) {
+        case 'hall': {
+          const T = 60000 / (st.rpm * HALL_N);
+          return (t % T) < T / 2 ? 5 : 0.05;
+        }
+        case 'ind': {
+          const T = 60000 / (st.rpm * IND_N);
+          t += 50 * T; // המסך מתחיל כמה שיניים לפני החור, כדי שיראו אותו
+          const tooth = Math.floor(t / T) % IND_N;
+          if (tooth >= IND_N - 2) return 0; // שתי שיניים חסרות
+          const A = 0.4 + (st.rpm / 1000) * 1.6;
+          return A * Math.sin((2 * Math.PI * t) / T);
+        }
+        case 'pwm': {
+          const ph = t % st.pwmP;
+          return ph < st.pwmOn ? 0.2 : 12; // פעיל = בהארקה
+        }
+        case 'inj': {
+          const T = 120000 / st.rpm, ph = (t - 1 + T) % T, open = 3;
+          if (ph < open) return 0.3;
+          const after = ph - open;
+          if (!st.fault && after < 0.4) return 12 + 60 * Math.exp(-after / 0.08);
+          return 12;
+        }
+        case 'o2': {
+          if (st.fault) return 0.12 + 0.03 * Math.sin(t / 37) + 0.02 * Math.sin(t / 11);
+          const s = Math.sin((2 * Math.PI * t) / 1100);
+          return 0.5 + 0.4 * Math.tanh(4 * s);
+        }
+      }
+    };
+    const draw = () => {
+      // באות שעובר מתחת לאפס (חיישן השראתי) קו האפס באמצע המסך
+      const span = st.tdiv * 10, N = 1200, zero = st.sig === 'ind' ? 170 : 290, pts: string[] = [];
+      const zl = root.querySelector('.scope-zero')!;
+      zl.setAttribute('y1', String(zero)); zl.setAttribute('y2', String(zero));
+      root.querySelector('.scope-zero-t')!.setAttribute('y', String(zero - 4));
+      for (let i = 0; i <= N; i++) {
+        const t = (span * i) / N;
+        const y = zero - (V(t) / st.vdiv) * 40;
+        pts.push(`${(10 + (400 * i) / N).toFixed(1)},${Math.max(-50, Math.min(400, y)).toFixed(1)}`);
+      }
+      trace.setAttribute('points', pts.join(' '));
+      readout.textContent = `${st.vdiv} V/div · ${st.tdiv} ms/div`;
+      vSel.value = String(st.vdiv); tSel.value = String(st.tdiv);
+      rpmIn.value = String(st.rpm); rpmOut.textContent = `${st.rpm}`;
+    };
+    vSel.addEventListener('change', () => { st.vdiv = Number(vSel.value); draw(); });
+    tSel.addEventListener('change', () => { st.tdiv = Number(tSel.value); draw(); });
+    rpmIn.addEventListener('input', () => { st.rpm = Number(rpmIn.value); draw(); });
+    sigSel.addEventListener('change', () => { st.sig = sigSel.value as Sig; draw(); });
+    faultSel.addEventListener('change', () => { st.fault = faultSel.value === 'on'; draw(); });
+    const set = (s: Partial<typeof st>, rpm = false) => {
+      Object.assign(st, { fault: false }, s);
+      q<HTMLElement>('.s-rpm-l').hidden = !rpm;
+      draw();
+    };
+    const cycles = () => (st.tdiv * 10) / (60000 / (st.rpm * HALL_N));
+
+    const tasks: Task[] = [
+      {
+        id: 'vdiv', title: 'וולט למשבצת',
+        setup: () => set({ sig: 'hall', vdiv: 5, tdiv: 1, rpm: 800 }),
+        prompt: () => 'על המסך אות של חיישן Hall (0 עד 5 V), אבל הוא קטן מדי. בחרו <b>וולט למשבצת</b> כך שהאות ימלא בערך 3/4 מגובה המסך, ולחצו "בדיקה".',
+        check: () => {
+          const h = 5 / st.vdiv;
+          if (st.vdiv === 1) return [true, 'נכון! ב־1 V/div האות תופס 5 מתוך 8 משבצות: גדול וברור, ולא נחתך.'];
+          if (h > 7.5) return [false, `ב־${st.vdiv} V/div צריך ${fmt(h)} משבצות, ויש רק 8 (ומעל קו האפס רק 7). החלק העליון של האות נחתך.`];
+          return [false, `ב־${st.vdiv} V/div האות תופס רק ${fmt(h)} משבצות. הקטינו את הוולט למשבצת כדי להגדיל אותו.`];
+        },
+      },
+      {
+        id: 'tdiv', title: 'זמן למשבצת',
+        setup: () => set({ sig: 'hall', vdiv: 1, tdiv: 20, rpm: 800 }),
+        prompt: () => 'עכשיו האות נראה כמו "דשא" צפוף. בחרו <b>זמן למשבצת</b> כך שיראו <b>2 עד 4 מחזורים</b> על המסך, ולחצו "בדיקה".',
+        check: () => {
+          const c = cycles();
+          if (c >= 2 && c <= 4.5) return [true, `נכון! ב־${st.tdiv} ms/div רואים כ־${fmt(c)} מחזורים: אפשר למדוד זמן מחזור ולראות את צורת הגל.`];
+          if (c > 4.5) return [false, `רואים כ־${Math.round(c)} מחזורים: צפוף מדי. הקטינו את הזמן למשבצת.`];
+          return [false, `רואים רק ${fmt(c)} מחזורים: פחות מ־2. הגדילו את הזמן למשבצת.`];
+        },
+      },
+      {
+        id: 'freq', title: 'חישוב תדר', field: 'Hz',
+        setup: () => {
+          const tdiv = [1, 2, 5][pick(0, 2)], div = [4, 5][pick(0, 1)];
+          let on = pick(1, div - 1);
+          if (2 * on === div) on = 1; // לא 50%: אחרת ההשלמה ל־100% שווה לתשובה
+          set({ sig: 'pwm', vdiv: 5, tdiv, pwmP: div * tdiv, pwmOn: on * tdiv });
+        },
+        prompt: () => `על המסך אות PWM של שסתום, בכיוון <b>${st.tdiv} ms/div</b>. ספרו כמה משבצות נמשך מחזור אחד, וחשבו את <b>התדר</b>.`,
+        check: (x) => {
+          const ok = 1000 / st.pwmP;
+          if (near(x, ok, ok * 0.02)) return [true, `נכון! T = ${st.pwmP} ms, ולכן f = 1 ÷ ${st.pwmP / 1000} s = ${fmt(ok)} Hz.`];
+          if (near(x, st.pwmP, 0.01)) return [false, `${st.pwmP} ms הוא <b>זמן המחזור</b>. התדר הוא 1 חלקי זמן המחזור, בשניות.`];
+          if (near(x, 1 / st.pwmP, 0.001)) return [false, 'שכחתם להמיר מילישניות לשניות: 1 ms = 0.001 s.'];
+          return [false, 'רמז: מחזור = מספר המשבצות × ms/div. אחר כך f = 1 ÷ T (בשניות).'];
+        },
+      },
+      {
+        id: 'duty', title: 'מחזור עבודה', field: '%',
+        setup: () => { set({ sig: 'pwm', vdiv: 5, tdiv: st.tdiv, pwmP: st.pwmP, pwmOn: st.pwmOn }); },
+        prompt: () => 'השסתום מופעל <b>בהארקה</b> (Low side). מהו <b>מחזור העבודה</b> שלו?',
+        check: (x) => {
+          const ok = (st.pwmOn / st.pwmP) * 100;
+          if (near(x, ok, 1)) return [true, `נכון! השסתום פועל כשהאות למטה (0 V): ${st.pwmOn} ms מתוך ${st.pwmP} ms = ${fmt(ok)}%.`];
+          if (near(x, 100 - ok, 1)) return [false, `זה החלק <b>הגבוה</b> של האות. בפיקוד בהארקה השסתום פועל כשהאות למטה, ולכן התשובה היא ההשלמה ל־100%.`];
+          return [false, 'רמז: מודדים כמה משבצות האות למטה (t<sub>on</sub>), ומחלקים בזמן המחזור.'];
+        },
+      },
+      {
+        id: 'identify', title: 'איזה חיישן',
+        setup: () => set({ sig: 'ind', vdiv: 1, tdiv: 2, rpm: 800 }),
+        prompt: () => 'זהו את האות שעל המסך. מאיזה רכיב הוא מגיע?',
+        options: [
+          { t: 'חיישן סל"ד השראתי עם שיניים חסרות', ok: true, why: 'נכון! גל דמוי סינוס שעובר מעל ומתחת לאפס, ו"חור" במקום שתי השיניים החסרות שמסמן את נקודת הייחוס של גל הארכובה.' },
+          { t: 'חיישן Hall', why: 'חיישן Hall נותן גל <b>מרובע</b> בין 0 ל־5 V (או 12 V), ולא יורד מתחת לאפס.' },
+          { t: 'חיישן חמצן', why: 'חיישן חמצן משתנה לאט, בערך פעם בשנייה, בין 0.1 ל־0.9 V. כאן יש מאות מחזורים בשנייה.' },
+          { t: 'מזרק', why: 'במזרק רואים 12 V, ירידה ל־0 בזמן ההזרקה וקוץ גבוה בסגירה. זה לא גל סינוס.' },
+        ],
+      },
+      {
+        id: 'rpm', title: 'מה משתנה עם הסל"ד',
+        setup: () => set({ sig: 'ind', vdiv: 2, tdiv: 2, rpm: 800 }, true),
+        prompt: () => 'הזיזו את מחוון <b>הסל"ד</b> למעלה ולמטה, והסתכלו על הגל. מה קורה כשהסל"ד עולה?',
+        options: [
+          { t: 'גם המתח (הגובה) וגם התדר עולים', ok: true, why: 'נכון! בחיישן השראתי השיניים עוברות מהר יותר ליד המגנט: יותר מחזורים בשנייה, ומתח גבוה יותר. לכן בהתנעה איטית האות חלש.' },
+          { t: 'רק התדר עולה, הגובה קבוע', why: 'זה נכון לחיישן <b>Hall</b>, שהגובה שלו קבוע. בחיישן השראתי גם המתח עולה עם המהירות.' },
+          { t: 'רק המתח עולה, התדר קבוע', why: 'אם השיניים עוברות מהר יותר, יש יותר מחזורים בשנייה. התדר חייב לעלות.' },
+          { t: 'שום דבר לא משתנה', why: 'הזיזו את המחוון ותראו: הגלים מתקרבים ונעשים גבוהים יותר.' },
+        ],
+      },
+      {
+        id: 'inj', title: 'תקלה במזרק',
+        setup: () => set({ sig: 'inj', vdiv: 10, tdiv: 1, rpm: 800, fault: true }),
+        prompt: () => 'זה האות בצד ההארקה של מזרק (פיקוד בהארקה). במזרק תקין רואים קוץ של 60 עד 80 V בסגירה. מה התקלה?',
+        options: [
+          { t: 'סליל המזרק קצור (אין קוץ בסגירה)', ok: true, why: 'נכון! הקוץ נוצר מהשדה המגנטי של הסליל כשהזרם נקטע. סליל קצור כמעט לא אוגר אנרגיה, ולכן אין קוץ.' },
+          { t: 'המזרק תקין', why: 'בתמונה תקינה יש קוץ חד מעל 60 V מיד אחרי סוף ההזרקה. כאן האות חוזר ישר ל־12 V.' },
+          { t: 'אין הזנה למזרק', why: 'בלי הזנה לא היה 12 V לפני ההזרקה ואחריה. כאן ה־12 V תקין.' },
+          { t: 'המחשב לא מפעיל את המזרק', why: 'המחשב כן מפעיל: רואים את הירידה ל־0 V בזמן ההזרקה.' },
+        ],
+      },
+      {
+        id: 'o2', title: 'חיישן חמצן',
+        setup: () => set({ sig: 'o2', vdiv: 0.2, tdiv: 500, fault: true }),
+        prompt: () => 'זה אות של חיישן חמצן (זירקוניה) לפני הממיר, מנוע חם בסרק, במשך 5 שניות. מה אפשר להסיק?',
+        options: [
+          { t: 'האות תקוע נמוך: תערובת ענייה (למשל דליפת אוויר) או חיישן מת', ok: true, why: 'נכון! חיישן תקין מתנדנד בין כ־0.1 ל־0.9 V בערך פעם בשנייה. אות שתקוע סביב 0.1 V אומר "עני" כל הזמן. בודקים דליפת ואקום, ואם אין, את החיישן.' },
+          { t: 'התערובת עשירה', why: 'תערובת עשירה נותנת מתח <b>גבוה</b> (כ־0.8–0.9 V). כאן המתח נמוך.' },
+          { t: 'החיישן תקין', why: 'בחמש שניות היו אמורים להיות כמה מעברים בין 0.1 ל־0.9 V. כאן אין אף אחד.' },
+          { t: 'צריך להגדיל את הוולט למשבצת', why: 'הכיוון מתאים: 0.2 V/div מציג טווח של 0 עד 1.6 V. הבעיה באות עצמו.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'סקופ חופשי',
+        setup: () => set({ sig: 'hall', vdiv: 1, tdiv: 1, rpm: 800 }, true),
+        prompt: () => 'בחרו אות, כוונו את הסקופ, ונסו להפעיל תקלה. איזה כיוון מתאים לכל אות?',
+        explore: () => {},
+      },
+    ];
+    runLab(root, 'scope', tasks, {
+      onShow: (t) => {
+        const ex = t.id === 'explore';
+        q<HTMLElement>('.s-sig-l').hidden = !ex;
+        q<HTMLElement>('.s-fault-l').hidden = !ex;
+        if (ex) { sigSel.value = st.sig; faultSel.value = ''; }
+      },
+      speakFix: (s) => s.replace(/V\/div/g, 'וולט למשבצת').replace(/ms\/div/g, 'מילישניות למשבצת'),
+    });
+  }
+</script>
