@@ -113,7 +113,8 @@ const contact = [
     <dialog id="gate" class="gate">
       <form method="dialog" id="gate-form">
         <h2>ברוכים הבאים לתרגול</h2>
-        <p>כדי שהמרצה יוכל לעקוב אחרי ההתקדמות ולענות על הערות, הזינו שם, מייל וכיתה.</p>
+        <div class="gate-details">
+        <p>כדי שהמרצה יוכל לעקוב אחרי ההתקדמות ולענות על הערות, הזינו שם, מייל וכיתה. נשלח למייל קוד אימות.</p>
         <label>שם מלא
           <input name="name" required minlength="2" maxlength="60" autocomplete="name" />
         </label>
@@ -137,13 +138,23 @@ const contact = [
           <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: יד 2, או מכללת אורט שנה ב׳" />
           <datalist id="groups">{feedback.groups.map((g) => <option value={g} />)}</datalist>
         </label>
-        <button class="btn btn-main" type="submit">כניסה לאתר</button>
+        </div>
+        <div class="gate-code" hidden>
+          <p>שלחנו קוד בן 6 ספרות אל <bdi class="gate-mail" dir="ltr"></bdi>. הקוד תקף 10 דקות. אם הוא לא מגיע, בדקו גם בתיקיית הספאם.</p>
+          <label>קוד אימות
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" class="gate-code-in" />
+          </label>
+          <p class="gate-links"><button type="button" class="linklike" data-gate="resend">שליחת קוד חדש</button> · <button type="button" class="linklike" data-gate="back">שינוי פרטים</button></p>
+        </div>
+        <p class="gate-msg" role="alert" hidden></p>
+        <button class="btn btn-main gate-go" type="submit">שליחת קוד אימות</button>
+        <button type="button" class="btn gate-skip" hidden>המשך בינתיים בלי אימות</button>
         <small>הפרטים נשמרים בדפדפן ונשלחים למרצה בלבד, יחד עם הדפים שנצפו וההערות שנשלחו.</small>
       </form>
     </dialog>
 
     <script>
-      import { getStudent, setStudent, send, flush } from '../lib/track';
+      import { getStudent, setStudent, send, flush, auth, verified, type Student } from '../lib/track';
       import { paths, myExams } from '../data/paths';
       import { url } from '../lib/url';
       const gate = document.getElementById('gate') as HTMLDialogElement;
@@ -162,36 +173,96 @@ const contact = [
         (form.elements.namedItem('group') as HTMLInputElement).value = s?.group ?? '';
         form.querySelectorAll<HTMLInputElement>('input[name="path"]').forEach((r) => (r.checked = r.value === s?.path));
         (form.elements.namedItem('hv') as HTMLInputElement).checked = !!s?.hv;
+        stage('details');
         gate.showModal();
       };
 
       // אי אפשר לסגור בלי למלא
-      const ready = () => !!getStudent()?.path; // סטודנטים מלפני בחירת המסלול מתבקשים לבחור פעם אחת
+      // סטודנטים מלפני בחירת המסלול או מלפני אימות המייל מתבקשים להשלים פעם אחת
+      const ready = () => verified();
       gate.addEventListener('cancel', (e) => { if (!ready()) e.preventDefault(); });
-      form.addEventListener('submit', () => {
-        const fd = new FormData(form);
+
+      // ---- שני שלבים: פרטים, ואז קוד מהמייל ----
+      const $g = <T extends HTMLElement>(s: string) => gate.querySelector<T>(s)!;
+      const msg = (text = '') => { const m = $g('.gate-msg'); m.hidden = !text; m.textContent = text; };
+      let pending: Student | null = null;
+      let busy = false;
+      const stage = (s: 'details' | 'code') => {
+        $g('.gate-details').hidden = s !== 'details';
+        $g('.gate-code').hidden = s !== 'code';
+        $g<HTMLInputElement>('.gate-code-in').required = s === 'code';
+        form.querySelectorAll<HTMLInputElement>('.gate-details input').forEach((i) => (i.disabled = s !== 'details'));
+        $g('.gate-go').textContent = s === 'details' ? 'שליחת קוד אימות' : 'אימות וכניסה';
+        $g('.gate-skip').hidden = true;
+        msg();
+        if (s === 'code') { $g('.gate-mail').textContent = pending?.email ?? ''; $g<HTMLInputElement>('.gate-code-in').value = ''; $g<HTMLInputElement>('.gate-code-in').focus(); }
+      };
+      const ERR: Record<string, string> = {
+        email: 'כתובת המייל לא תקינה.',
+        'not-allowed': 'המייל הזה לא ברשימת המורשים. פנו למרצה.',
+        'too-many': 'נשלחו יותר מדי קודים. חכו חצי שעה ונסו שוב.',
+        quota: 'השרת לא יכול לשלוח עוד מיילים היום.',
+        network: 'אין חיבור לשרת האימות.',
+        wrong: 'הקוד לא נכון. בדקו ונסו שוב.',
+        expired: 'פג תוקף הקוד. בקשו קוד חדש.',
+      };
+      const sendCode = async () => {
+        if (!pending || busy) return;
+        busy = true; msg('שולחים קוד...');
+        const r = await auth({ a: 'send', email: pending.email, name: pending.name });
+        busy = false;
+        if (r.ok) return stage('code');
+        msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
+        // השרת לא זמין: אפשר להמשיך ללמוד, והרישום בגיליון יסומן כלא מאומת
+        if (r.err === 'quota' || r.err === 'network' || !r.err) $g('.gate-skip').hidden = false;
+      };
+      $g('[data-gate="resend"]').addEventListener('click', sendCode);
+      $g('[data-gate="back"]').addEventListener('click', () => stage('details'));
+      $g('.gate-skip').addEventListener('click', () => { if (pending) { enter({ ...pending, skipUntil: Date.now() + 864e5 }); gate.close(); } });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        if (!$g('.gate-details').hidden) {
+          const fd = new FormData(form);
+          const s0 = getStudent();
+          pending = {
+            name: String(fd.get('name')).trim(),
+            email: String(fd.get('email')).trim().toLowerCase(),
+            group: String(fd.get('group')).trim(),
+            path: String(fd.get('path') || 'all'),
+            hv: fd.get('hv') === 'on',
+          };
+          // אותו מייל שכבר אומת: רק מעדכנים פרטים, בלי קוד חדש
+          if (s0?.token && s0.email === pending.email) { enter({ ...pending, token: s0.token }); gate.close(); return; }
+          return sendCode();
+        }
+        const code = $g<HTMLInputElement>('.gate-code-in').value.trim();
+        if (!/^\d{6}$/.test(code)) return msg('הקוד הוא 6 ספרות.');
+        busy = true; msg('בודקים...');
+        const r = await auth({ a: 'verify', email: pending!.email, code });
+        busy = false;
+        if (!r.ok || !r.token) return msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
+        enter({ ...pending!, token: r.token });
+        gate.close();
+      });
+
+      const enter = (s: Student) => {
         const before = getStudent();
-        const path = String(fd.get('path') || 'all');
-        const hv = fd.get('hv') === 'on';
-        setStudent({
-          name: String(fd.get('name')).trim(),
-          email: String(fd.get('email')).trim().toLowerCase(),
-          group: String(fd.get('group')).trim(),
-          path,
-          hv,
-        });
+        const { path = 'all', hv = false } = s;
+        setStudent(s);
         showWho();
         const p = paths.find((x) => x.id === path)!;
-        send('visit', { note: (before ? 'עדכון פרטים' : 'כניסה ראשונה') + ' · ' + p.label + (hv ? ' + מתח גבוה' : '') });
+        send('visit', { note: (before?.token ? 'עדכון פרטים' : s.token ? 'כניסה מאומתת' : 'כניסה בלי אימות') + ' · ' + p.label + (hv ? ' + מתח גבוה' : '') });
         flush();
         // מסלול חדש: מה"ט עוברים ישר לשאלון שלהם; יג/יד/מתח גבוה – לרשימת "השאלונים שלי" בדף הבית
-        if (before?.path === path && !!before?.hv === hv) return;
+        if (before?.path === path && !!before?.hv === hv && verified(before)) return;
         document.dispatchEvent(new CustomEvent('rp:path'));
         const home = location.pathname === url('/') || location.pathname === url('/').replace(/\/$/, '');
         if (!home) return; // מי שנכנס מקישור לנושא או לשאלה נשאר בדף שביקש
         if (p.exams.length === 1) location.href = url('/exam/' + p.exams[0] + '/');
         else if (myExams(path, hv).length) document.getElementById('my-exams')?.scrollIntoView({ behavior: 'smooth' });
-      });
+      };
       who.addEventListener('click', openGate);
 
       // תפריט נגישות

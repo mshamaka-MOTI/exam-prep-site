@@ -8,11 +8,11 @@
  * 2. להריץ פעם אחת את setup מהעורך: יוצר את הלשוניות ומפעיל רענון אוטומטי של הדוחות כל 30 דקות.
  */
 const SHEETS = {
-  visit: { name: 'כניסות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'דף', 'כותרת', 'הערה'] },
-  quiz: { name: 'ציונים', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'ציון', 'נכונות', 'מתוך', 'שאלות שגויות'] },
-  comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?'] },
-  practice: { name: 'תרגול', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'שאלה', 'כותרת השאלה', 'סוג שאלה', 'תוצאה', 'איך נבדק', 'ניסיון ראשון', 'דף', 'ביטחון', 'דילג לפתרון'] },
-  lesson: { name: 'לימוד', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'שלב', 'מתוך'] },
+  visit: { name: 'כניסות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'דף', 'כותרת', 'הערה', 'מאומת'] },
+  quiz: { name: 'ציונים', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'ציון', 'נכונות', 'מתוך', 'שאלות שגויות', 'מאומת'] },
+  comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?', 'מאומת'] },
+  practice: { name: 'תרגול', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'שאלה', 'כותרת השאלה', 'סוג שאלה', 'תוצאה', 'איך נבדק', 'ניסיון ראשון', 'דף', 'ביטחון', 'דילג לפתרון', 'מאומת'] },
+  lesson: { name: 'לימוד', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'שלב', 'מתוך', 'מאומת'] },
 };
 const SHEET_ID = '1Z7CoM7LocGFQ5K3rzAG48JZqoX0eKVYs4lfz7fls2nw'; // הגיליון 'מוכנים לבחינה – כניסות והערות'
 const SITE = 'https://mshamaka-moti.github.io';
@@ -40,24 +40,32 @@ function clip_(v, n) {
 }
 
 function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  if (body && body.auth) return auth_(body.auth);
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    let events = JSON.parse(e.postData.contents);
+    let events = body;
     if (!Array.isArray(events)) events = [events];
+    const ok = {};
+    const verified = function (ev) {
+      const k = String(ev.email || '') + '|' + String(ev.token || '');
+      if (!(k in ok)) ok[k] = tokenOk_(ev.email, ev.token);
+      return ok[k];
+    };
     const rows = { visit: [], quiz: [], comment: [], practice: [], lesson: [] };
     events.slice(0, 300).forEach(function (ev) {
       const who = [new Date(ev.time || Date.now()), clip_(ev.name, 60), clip_(ev.email, 100), clip_(ev.group, 60)];
       if (ev.kind === 'comment') {
-        rows.comment.push(who.concat([clip_(ev.question, 120), clip_(ev.heading, 120), clip_(ev.type, 60), clip_(ev.text, 2000), SITE + clip_(ev.page, 300), false]));
+        rows.comment.push(who.concat([clip_(ev.question, 120), clip_(ev.heading, 120), clip_(ev.type, 60), clip_(ev.text, 2000), SITE + clip_(ev.page, 300), false, verified(ev)]));
       } else if (ev.kind === 'quiz') {
-        rows.quiz.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.score) || 0, Number(ev.right) || 0, Number(ev.total) || 0, clip_(ev.wrong, 1000)]));
+        rows.quiz.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.score) || 0, Number(ev.right) || 0, Number(ev.total) || 0, clip_(ev.wrong, 1000), verified(ev)]));
       } else if (ev.kind === 'visit') {
-        rows.visit.push(who.concat([clip_(ev.page, 300), clip_(ev.title, 200), clip_(ev.note, 60)]));
+        rows.visit.push(who.concat([clip_(ev.page, 300), clip_(ev.title, 200), clip_(ev.note, 60), verified(ev)]));
       } else if (ev.kind === 'practice') {
-        rows.practice.push(who.concat([clip_(ev.topic, 120), clip_(ev.question, 160), clip_(ev.heading, 200), clip_(ev.qkind, 10), clip_(ev.result, 10), clip_(ev.how, 10), ev.first === '1', clip_(ev.page, 300), clip_(ev.confidence, 10), ev.skipped === '1']));
+        rows.practice.push(who.concat([clip_(ev.topic, 120), clip_(ev.question, 160), clip_(ev.heading, 200), clip_(ev.qkind, 10), clip_(ev.result, 10), clip_(ev.how, 10), ev.first === '1', clip_(ev.page, 300), clip_(ev.confidence, 10), ev.skipped === '1', verified(ev)]));
       } else if (ev.kind === 'lesson') {
-        rows.lesson.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.step) || 0, Number(ev.of) || 0]));
+        rows.lesson.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.step) || 0, Number(ev.of) || 0, verified(ev)]));
       }
     });
     Object.keys(rows).forEach(function (k) {
@@ -71,6 +79,79 @@ function doPost(e) {
   }
 }
 
+// ---------------- אימות מייל ----------------
+// הסטודנט מקבל קוד בן 6 ספרות במייל (MailApp, מחשבון המרצה). אחרי אימות הקוד הוא מקבל אסימון חתום (HMAC)
+// שנשלח עם כל אירוע, ובגיליון העמודה "מאומת" מסמנת אם האסימון תקף. הסוד נוצר פעם אחת ב-Script Properties.
+const ALLOW = 'מורשים';
+const CODE_MIN = 10, TOKEN_DAYS = 180;
+
+function secret_() {
+  const p = PropertiesService.getScriptProperties();
+  let s = p.getProperty('AUTH_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('AUTH_SECRET', s); }
+  return s;
+}
+function sign_(text) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, secret_())).replace(/=+$/, '');
+}
+function norm_(email) {
+  return String(email || '').trim().toLowerCase();
+}
+function tokenOk_(email, token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || !(Number(parts[0]) > Date.now())) return false;
+  return parts[1] === sign_(norm_(email) + '|' + parts[0]);
+}
+function allowed_(email) {
+  const sh = ss_().getSheetByName(ALLOW);
+  if (!sh || sh.getLastRow() < 2) return true;
+  const list = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return norm_(r[0]); }).filter(String);
+  return !list.length || list.indexOf(email) >= 0;
+}
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function auth_(req) {
+  const email = norm_(req.email);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 100) return json_({ ok: false, err: 'email' });
+  const cache = CacheService.getScriptCache();
+  if (req.a === 'send') {
+    if (!allowed_(email)) return json_({ ok: false, err: 'not-allowed' });
+    const n = Number(cache.get('n:' + email) || 0);
+    if (n >= 3) return json_({ ok: false, err: 'too-many' });
+    if (MailApp.getRemainingDailyQuota() < 1) return json_({ ok: false, err: 'quota' });
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    cache.put('c:' + email, sign_(email + '|' + code), CODE_MIN * 60);
+    cache.put('t:' + email, '0', CODE_MIN * 60);
+    cache.put('n:' + email, String(n + 1), 30 * 60);
+    MailApp.sendEmail({
+      to: email,
+      name: 'מוטיטק',
+      subject: 'קוד אימות למוטיטק: ' + code,
+      body: 'הקוד שלך לכניסה לאתר מוטיטק: ' + code + '\nהקוד תקף ' + CODE_MIN + ' דקות.\nאם לא ביקשת קוד, אפשר להתעלם מהמייל.',
+      htmlBody: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px">' +
+        '<p>הקוד שלך לכניסה לאתר <b>מוטיטק – הדרך הבטוחה להצלחה</b>:</p>' +
+        '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;direction:ltr;text-align:right">' + code + '</p>' +
+        '<p>הקוד תקף ' + CODE_MIN + ' דקות. אם לא ביקשת קוד, אפשר להתעלם מהמייל.</p></div>',
+    });
+    return json_({ ok: true });
+  }
+  if (req.a === 'verify') {
+    const want = cache.get('c:' + email);
+    if (!want) return json_({ ok: false, err: 'expired' });
+    const tries = Number(cache.get('t:' + email) || 0);
+    if (tries >= 5) { cache.remove('c:' + email); return json_({ ok: false, err: 'too-many' }); }
+    if (sign_(email + '|' + String(req.code || '').trim()) !== want) {
+      cache.put('t:' + email, String(tries + 1), CODE_MIN * 60);
+      return json_({ ok: false, err: 'wrong' });
+    }
+    cache.remove('c:' + email);
+    const exp = Date.now() + TOKEN_DAYS * 864e5;
+    return json_({ ok: true, token: exp + '.' + sign_(email + '|' + exp) });
+  }
+  return json_({ ok: false, err: 'bad' });
+}
+
 // בדיקה מהדפדפן: פתיחת כתובת ה-/exec צריכה להחזיר "ok"
 function doGet() {
   return ContentService.createTextOutput('ok');
@@ -78,7 +159,16 @@ function doGet() {
 
 // להריץ פעם אחת מהעורך: יוצר את הלשוניות, בונה דוחות ומפעיל רענון אוטומטי כל 30 דקות
 function setup() {
-  Object.keys(SHEETS).forEach(sheet_);
+  Object.keys(SHEETS).forEach(function (k) {
+    const sh = sheet_(k), head = SHEETS[k].head;
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#dbe8fb');
+  });
+  if (!ss_().getSheetByName(ALLOW)) {
+    const sh = ss_().insertSheet(ALLOW);
+    sh.setRightToLeft(true);
+    sh.getRange(1, 1, 1, 2).setValues([['דוא"ל', 'הערה']]).setFontWeight('bold').setBackground('#dbe8fb');
+    sh.getRange(2, 2).setValue('ריק = כל אחד יכול לקבל קוד. כתובת אחת בכל שורה בעמודה A = רק הכתובות האלה.');
+  }
   ScriptApp.getProjectTriggers()
     .filter(function (t) { return t.getHandlerFunction() === 'buildReports'; })
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
