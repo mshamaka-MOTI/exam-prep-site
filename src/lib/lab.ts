@@ -138,5 +138,6 @@ export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { on
   }
 
   show(0);
-  return { show, current: () => tasks[cur] };
+  // משימות מותאמות (explore) מדווחות ומציגות משוב בעצמן
+  return { show, current: () => tasks[cur], report: (ok: boolean) => report(tasks[cur], ok), feedback };
 }
