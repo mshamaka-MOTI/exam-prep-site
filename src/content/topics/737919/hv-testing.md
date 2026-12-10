@@ -1,4 +1,5 @@
 ---
+labs: ["insulation"]
 title: "בדיקות בידוד, הארקה וחיבור מחדש"
 exam: "737919"
 course: systems
@@ -66,6 +67,8 @@ mustKnow:
 $$R = \frac{U}{I} = \frac{500}{5 \cdot 10^{-6}} = 100 \cdot 10^{6}\ \Omega = 100\ M\Omega$$
 
 אם היצרן דורש 10 MΩ ומעלה, הבידוד **תקין**.
+
+<div data-lab-slot="insulation"></div>
 
 ## בדיקת השוואת פוטנציאלים (רציפות הארקה)
 
