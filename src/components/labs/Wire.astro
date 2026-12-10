@@ -1,0 +1,15 @@
+---
+// חוט בתרשים חשמל, מצויר בצבע האמיתי שלו: קו מתאר דק, צבע בסיס, ופס בצבע השני (למשל rt/ws = אדום עם פס לבן).
+const COLORS: Record<string, string> = {
+  sw: '#111827', rt: '#dc2626', ws: '#f8fafc', br: '#92400e', bl: '#2563eb', gn: '#16a34a',
+  ge: '#eab308', gr: '#9ca3af', vi: '#7c3aed', rs: '#f472b6', or: '#f97316',
+};
+const { pts, code, thick = false } = Astro.props as { pts: string; code: string; thick?: boolean };
+const [base, stripe] = code.split('/');
+const w = thick ? 4 : 2.6;
+---
+<g class={thick ? "wd-wire wd-thick-w" : "wd-wire"} data-code={code}>
+  <polyline points={pts} fill="none" stroke="#334155" stroke-width={w + 1.4} stroke-linejoin="round" />
+  <polyline points={pts} fill="none" stroke={COLORS[base]} stroke-width={w} stroke-linejoin="round" />
+  {stripe && <polyline points={pts} fill="none" stroke={COLORS[stripe]} stroke-width={w * 0.45} stroke-dasharray="7 5" />}
+</g>

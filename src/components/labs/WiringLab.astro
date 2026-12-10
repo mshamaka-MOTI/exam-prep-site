@@ -3,11 +3,12 @@
 // תרשים מקורי (לא מיצרן): מעגל משאבת דלק עם ממסר בפיקוד הארקה, וחיישן לחץ אקטיבי בשלושה חוטים.
 // מודד וירטואלי: לוחצים על נקודה בתרשים כדי להניח בדק. המתחים מחושבים לפי מצב המצת, הפקודה והתקלה.
 import '../../styles/labs.css';
+import Wire from './Wire.astro';
 const pins: [string, number, number, string][] = [
   ['F12a', 80, 68, 'F12 כניסה'], ['F12b', 80, 102, 'F12 יציאה'], ['F3a', 200, 76, 'F3 כניסה'], ['F3b', 200, 108, 'F3 יציאה'],
   ['K30', 80, 140, 'K1/30'], ['K86', 200, 140, 'K1/86'], ['K87', 80, 200, 'K1/87'], ['K85', 200, 200, 'K1/85'],
   ['M1p', 80, 238, 'M1/1'], ['M1n', 80, 282, 'M1/2'], ['G3', 80, 316, 'הארקה G3'],
-  ['J18', 250, 240, 'J1/18'], ['J7', 250, 385, 'J1/7'], ['J22', 250, 405, 'J1/22'], ['J9', 250, 425, 'J1/9'],
+  ['J18', 250, 240, 'J1/A18'], ['J7', 250, 385, 'J1/B7'], ['J22', 250, 405, 'J1/B22'], ['J9', 250, 425, 'J1/B9'],
   ['B51', 140, 385, 'B5/1'], ['B52', 140, 405, 'B5/2'], ['B53', 140, 425, 'B5/3'], ['S1', 215, 425, 'צומת S1'],
 ];
 ---
@@ -28,18 +29,18 @@ const pins: [string, number, number, string][] = [
         <line x1="22" y1="58" x2="232" y2="58" class="wd-w" />
         <text x="4" y="62" class="wd-t wd-b">15</text>
         <!-- F12 -->
-        <line x1="80" y1="30" x2="80" y2="72" class="wd-w wd-thick" />
+        <Wire pts="80,30 80,72" code="rt" thick />
         <rect x="72" y="72" width="16" height="26" class="wd-fuse lab-hot" data-part="f12" />
         <line x1="72" y1="98" x2="88" y2="72" class="wd-w" />
         <text x="94" y="90" class="wd-t">F12 15A</text>
-        <line x1="80" y1="98" x2="80" y2="140" class="wd-w wd-thick" />
+        <Wire pts="80,98 80,140" code="rt" thick />
         <text x="86" y="125" class="wd-t wd-c">rt 4.0</text>
         <!-- F3 -->
-        <line x1="200" y1="58" x2="200" y2="80" class="wd-w" />
+        <Wire pts="200,58 200,80" code="sw/rt" />
         <rect x="192" y="80" width="16" height="24" class="wd-fuse lab-hot" data-part="f3" />
         <line x1="192" y1="104" x2="208" y2="80" class="wd-w" />
         <text x="214" y="96" class="wd-t">F3 5A</text>
-        <line x1="200" y1="104" x2="200" y2="140" class="wd-w" />
+        <Wire pts="200,104 200,140" code="sw/rt" />
         <text x="206" y="128" class="wd-t wd-c">sw/rt 1.0</text>
         <!-- K1 -->
         <rect x="60" y="140" width="170" height="60" class="wd-box wd-relay lab-hot" data-part="k1" />
@@ -54,40 +55,40 @@ const pins: [string, number, number, string][] = [
         <text x="214" y="153" class="wd-t wd-s">86</text><text x="214" y="196" class="wd-t wd-s">85</text>
         <text x="145" y="214" text-anchor="middle" class="wd-t wd-b">K1 ממסר משאבה</text>
         <!-- M1 -->
-        <line x1="80" y1="200" x2="80" y2="238" class="wd-w wd-thick" />
+        <Wire pts="80,200 80,238" code="rt/ws" thick />
         <text x="86" y="226" class="wd-t wd-c">rt/ws 2.5</text>
         <circle cx="80" cy="260" r="22" class="wd-box lab-hot" data-part="m1" />
         <text x="80" y="265" text-anchor="middle" class="wd-t wd-b">M</text>
         <text x="108" y="264" class="wd-t">M1 משאבת דלק</text>
-        <line x1="80" y1="282" x2="80" y2="316" class="wd-w wd-thick" />
+        <Wire pts="80,282 80,316" code="br" thick />
         <text x="86" y="303" class="wd-t wd-c">br 2.5</text>
         <g class="lab-hot" data-part="g3">
           <circle cx="80" cy="327" r="11" class="wd-gnd" />
           <text x="80" y="331" text-anchor="middle" class="wd-t wd-b">3</text>
         </g>
         <!-- פיקוד הממסר -->
-        <polyline points="200,200 200,240 250,240" class="wd-w" />
+        <Wire pts="200,200 200,240 250,240" code="gn/ge" />
         <text x="140" y="236" class="wd-t wd-c">gn/ge 0.35</text>
         <!-- J1 -->
         <rect x="250" y="150" width="95" height="295" class="wd-box lab-hot" data-part="j1" />
         <text x="297" y="178" text-anchor="middle" class="wd-t wd-b">J1</text>
         <text x="297" y="194" text-anchor="middle" class="wd-t">מחשב מנוע</text>
-        <text x="258" y="244" class="wd-t wd-s">18</text>
-        <text x="258" y="389" class="wd-t wd-s">7</text>
-        <text x="258" y="409" class="wd-t wd-s">22</text>
-        <text x="258" y="429" class="wd-t wd-s">9</text>
+        <text x="256" y="244" class="wd-t wd-s">A18</text>
+        <text x="256" y="389" class="wd-t wd-s">B7</text>
+        <text x="256" y="409" class="wd-t wd-s">B22</text>
+        <text x="256" y="429" class="wd-t wd-s">B9</text>
         <!-- B5 -->
         <rect x="30" y="370" width="110" height="70" class="wd-box lab-hot" data-part="b5" />
         <text x="80" y="398" text-anchor="middle" class="wd-t wd-b">B5</text>
         <text x="80" y="416" text-anchor="middle" class="wd-t wd-s">חיישן לחץ דלק</text>
         <text x="128" y="389" class="wd-t wd-s">1</text><text x="128" y="409" class="wd-t wd-s">2</text><text x="128" y="429" class="wd-t wd-s">3</text>
-        <line x1="140" y1="385" x2="250" y2="385" class="wd-w" />
+        <Wire pts="140,385 250,385" code="ge/sw" />
         <text x="148" y="381" class="wd-t wd-c">ge/sw 0.35</text>
-        <line x1="140" y1="405" x2="250" y2="405" class="wd-w" />
+        <Wire pts="140,405 250,405" code="bl/ws" />
         <text x="148" y="401" class="wd-t wd-c">bl/ws 0.35</text>
-        <line x1="140" y1="425" x2="250" y2="425" class="wd-w" />
+        <Wire pts="140,425 250,425" code="br/gr" />
         <text x="148" y="421" class="wd-t wd-c">br/gr 0.35</text>
-        <line x1="215" y1="425" x2="215" y2="450" class="wd-w" />
+        <Wire pts="215,425 215,450" code="br/gr" />
         <circle cx="215" cy="425" r="4.5" class="wd-splice lab-hot" data-part="s1" />
         <rect x="203" y="450" width="24" height="15" class="wd-ref lab-hot" data-part="ref" />
         <text x="215" y="461" text-anchor="middle" class="wd-t wd-b">4</text>
@@ -101,6 +102,7 @@ const pins: [string, number, number, string][] = [
       <figcaption class="lab-cap">
         <span><b>קריאת סימון חוט:</b> <bdi dir="ltr">rt/ws 2.5</bdi> = אדום עם פס לבן, חתך <bdi dir="ltr">2.5 mm²</bdi>.</span>
         <span><bdi>sw</bdi> שחור · <bdi>rt</bdi> אדום · <bdi>ws</bdi> לבן · <bdi>br</bdi> חום · <bdi>bl</bdi> כחול · <bdi>gn</bdi> ירוק · <bdi>ge</bdi> צהוב · <bdi>gr</bdi> אפור</span>
+        <span>כמו בתרשימי יצרן, כל חוט מצויר בצבע שלו: צבע הבסיס, ועליו פס בצבע השני.</span>
         <span><b>30</b> פלוס קבוע · <b>15</b> פלוס בהצתה · עיגול עם מספר = נקודת הארקה · נקודה שחורה = צומת · ריבוע עם מספר = המשך במקום אחר בתרשים. קווים שנחצים בלי נקודה לא מחוברים.</span>
       </figcaption>
     </figure>
@@ -246,7 +248,7 @@ const pins: [string, number, number, string][] = [
         id: 'low-side', title: 'פיקוד בהארקה',
         prompt: () => 'עקבו אחרי סליל הממסר K1 (הדקים 86 ו־85). איך מחשב המנוע מפעיל את הממסר?',
         options: [
-          { t: 'בהארקה: 86 מקבל פלוס בהצתה, והמחשב מאריק את 85 כשצריך', ok: true, why: 'נכון! זה פיקוד בצד ההארקה (Low side). הדק 85 מחובר לפין 18 של המחשב, והמחשב סוגר אותו להארקה.' },
+          { t: 'בהארקה: 86 מקבל פלוס בהצתה, והמחשב מאריק את 85 כשצריך', ok: true, why: 'נכון! זה פיקוד בצד ההארקה (Low side). הדק 85 מחובר לפין A18 של המחשב, והמחשב סוגר אותו להארקה.' },
           { t: 'בפלוס: המחשב שולח 12 V להדק 86', why: 'הדק 86 מגיע מ־F3 ומהדק 15, לא מהמחשב. המחשב מחובר ל־85, בצד ההארקה של הסליל.' },
           { t: 'המחשב מזין את המשאבה ישירות דרך הדק 87', why: 'הדק 87 הוא יציאת המגע של הממסר אל המשאבה. המחשב מפעיל רק את הסליל, בזרם קטן.' },
           { t: 'הממסר פועל כל הזמן שהמצת פועל', why: 'אם כך, המשאבה הייתה פועלת גם כשהמנוע כבוי ונוזל דלק היה עלול לדלוף בתאונה. בגלל זה המחשב שולט בה.' },
@@ -260,9 +262,9 @@ const pins: [string, number, number, string][] = [
           if (!st.ign) return [false, 'המצת כבוי, ולכן המחשב לא מוציא מתח ייחוס. הדליקו את המצת.'];
           if (probe.red === 'B51') return [true, `נכון! ${V('B51').toFixed(1)} V בפין 1 של החיישן. מדדנו בחיישן עצמו, ולכן בדקנו גם את המחשב וגם את החוט ge/sw.`];
           if (probe.red === 'J7') return [false, 'זה מתח הייחוס <b>במחשב</b>. כדי לבדוק גם את החוט, מודדים בקצה השני: בפין 1 של החיישן.'];
-          if (probe.red === 'B52') return [false, 'זה פין האות (bl/ws). מתח הייחוס יוצא מפין 7 של המחשב בחוט ge/sw.'];
-          if (probe.red === 'B53') return [false, 'זה פין הארקת החיישן. עקבו אחרי החוט ge/sw מפין 7 של המחשב.'];
-          return [false, 'הניחו את הבדק האדום על אחד הפינים של B5. איזה מהם מגיע מפין 7 של המחשב?'];
+          if (probe.red === 'B52') return [false, 'זה פין האות (bl/ws). מתח הייחוס יוצא מפין B7 של המחשב בחוט ge/sw.'];
+          if (probe.red === 'B53') return [false, 'זה פין הארקת החיישן. עקבו אחרי החוט ge/sw מפין B7 של המחשב.'];
+          return [false, 'הניחו את הבדק האדום על אחד הפינים של B5. איזה מהם מגיע מפין B7 של המחשב?'];
         },
       },
       {
