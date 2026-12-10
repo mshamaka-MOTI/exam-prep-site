@@ -1,0 +1,263 @@
+---
+// מעבדה אינטראקטיבית: לחיצת היד בטעינת AC, קווי CP ו־PP (M11).
+// מודל: העמדה שולחת ±12V דרך 1 kΩ. ברכב: דיודה, 2.74 kΩ קבוע, ו־S2 עם 1.3 kΩ. בתקע נגד PP שמגדיר את זרם הכבל.
+// I max = D · 0.6 (בטווח 10%–85%). הזרם בפועל = המינימום מבין העמדה, הכבל וה־OBC. איור מקורי.
+import '../../styles/labs.css';
+---
+
+<section class="lab card" data-lab="charging" data-step-title="התנסות: לחיצת היד בטעינה">
+  <h2>התנסות: העמדה והרכב "מדברים"</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בסוף תדעו לקרוא את אות ה־CP בסקופ, לזהות את מצבי הטעינה A, B ו־C, לחשב זרם ממחזור העבודה, ולמצוא תקלה בקו ה־CP.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 262" role="img" aria-labelledby="lab-ch-t" class="wd chg">
+        <title id="lab-ch-t">עמדת טעינה מחוברת בכבל לרכב. בעמדה: מקור PWM של ±12 וולט, נגד 1 קילו־אוהם ומגענים. בתקע: נגד PP. ברכב: דיודה, נגד 2.74 קילו־אוהם, מתג S2 עם נגד 1.3 קילו־אוהם, ומטען OBC. למטה: סקופ שמראה את אות ה־CP</title>
+        <rect x="8" y="16" width="112" height="152" rx="6" class="wd-box chg-evse" />
+        <text x="64" y="12" text-anchor="middle" class="wd-t wd-b">עמדת טעינה</text>
+        <rect x="226" y="16" width="126" height="152" rx="6" class="wd-box chg-car" />
+        <text x="289" y="12" text-anchor="middle" class="wd-t wd-b">רכב</text>
+        <!-- קווים -->
+        <line x1="70" y1="40" x2="250" y2="40" class="chg-l" />
+        <text x="160" y="35" text-anchor="middle" class="wd-t wd-s">L / N (230 V)</text>
+        <polyline points="96,78 246,78" class="chg-cp" />
+        <text x="160" y="73" text-anchor="middle" class="wd-t wd-s">CP</text>
+        <polyline points="190,120 236,120" class="wd-w" />
+        <text x="214" y="115" text-anchor="middle" class="wd-t wd-s">PP</text>
+        <line x1="14" y1="156" x2="346" y2="156" class="vd-body" />
+        <text x="160" y="151" text-anchor="middle" class="wd-t wd-s">PE (הארקה)</text>
+        <polyline points="290,78 290,90" class="wd-w" /><polyline points="268,90 318,90" class="wd-w" />
+        <polyline points="268,128 268,156" class="wd-w" /><polyline points="318,128 318,156" class="wd-w" />
+        <polyline points="190,134 190,156" class="wd-w" />
+        <!-- התקע -->
+        <rect x="144" y="62" width="36" height="104" rx="5" class="chg-plug" />
+        <text x="162" y="178" text-anchor="middle" class="wd-t wd-s chg-plug-t">תקע</text>
+        <!-- רכיבים -->
+        <g class="lab-hot" data-part="src"><rect x="16" y="66" width="48" height="26" rx="4" class="wd-box" /><text x="40" y="83" text-anchor="middle" class="wd-t wd-s" dir="ltr">±12V PWM</text></g>
+        <g class="lab-hot" data-part="r1"><rect x="70" y="70" width="26" height="16" rx="2" class="wd-box" /><text x="83" y="100" text-anchor="middle" class="wd-t wd-s" dir="ltr">1 kΩ</text></g>
+        <g class="lab-hot" data-part="k"><rect x="16" y="30" width="54" height="20" rx="4" class="wd-box chg-k" /><text x="43" y="44" text-anchor="middle" class="wd-t wd-s chg-k-t">מגענים</text></g>
+        <g class="lab-hot" data-part="pp"><rect x="182" y="120" width="16" height="22" rx="2" class="wd-box" /><text x="203" y="146" class="wd-t wd-s chg-pp-t" dir="ltr">220 Ω</text></g>
+        <g class="lab-hot" data-part="d"><polygon points="246,70 246,86 260,78" class="chg-diode" /><line x1="261" y1="70" x2="261" y2="86" class="wd-w" /><polyline points="261,78 290,78" class="wd-w" /></g>
+        <g class="lab-hot" data-part="r2"><rect x="260" y="98" width="16" height="30" rx="2" class="wd-box" /><text x="254" y="117" text-anchor="end" class="wd-t wd-s" dir="ltr">2.74k</text></g>
+        <g class="lab-hot" data-part="s2"><line x1="318" y1="90" x2="318" y2="96" class="wd-w" /><line class="chg-s2" x1="318" y1="96" x2="330" y2="106" /><rect x="310" y="108" width="16" height="20" rx="2" class="wd-box" /><text x="332" y="104" class="wd-t wd-s" dir="ltr">S2</text><text x="332" y="124" class="wd-t wd-s" dir="ltr">1.3k</text></g>
+        <g class="lab-hot" data-part="obc"><rect x="250" y="28" width="60" height="24" rx="4" class="wd-box" /><text x="280" y="44" text-anchor="middle" class="wd-t wd-s">OBC</text></g>
+        <text x="64" y="132" text-anchor="middle" class="wd-t wd-s chg-state"></text>
+        <!-- סקופ -->
+        <rect x="8" y="186" width="344" height="72" rx="5" class="chg-scope" />
+        <line x1="40" y1="222" x2="346" y2="222" class="chg-zero" />
+        <text x="36" y="198" text-anchor="end" class="wd-t chg-sl" dir="ltr">+12</text>
+        <text x="36" y="225" text-anchor="end" class="wd-t chg-sl">0</text>
+        <text x="36" y="254" text-anchor="end" class="wd-t chg-sl" dir="ltr">−12</text>
+        <polyline class="chg-trace" points="40,222 346,222" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>CP:</b> A = <bdi dir="ltr">+12 V</bdi> לא מחובר · B = <bdi dir="ltr">+9 V</bdi> מחובר · C = <bdi dir="ltr">+6 V</bdi> מבקש טעינה · E = <bdi dir="ltr">0 V</bdi> קצר.</span>
+        <span><b>זרם העמדה:</b> <bdi dir="ltr">I<sub>max</sub> = D · 0.6</bdi> (D באחוזים, 10%–85%).</span>
+        <span><b>PP:</b> <bdi dir="ltr">1.5 kΩ = 13 A · 680 Ω = 20 A · 220 Ω = 32 A · 100 Ω = 63 A</bdi>.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter chg-meter" aria-label="מצב הטעינה">
+        <output class="meter-read chg-read" dir="ltr" aria-live="polite"></output>
+        <p class="meter-hint chg-sub"></p>
+        <div class="meter-row">
+          <button type="button" class="btn chg-b-plug" aria-pressed="false">🔌 חיבור התקע</button>
+          <button type="button" class="btn chg-b-s2" aria-pressed="false">S2: הרכב מבקש טעינה</button>
+        </div>
+        <label class="br-foot">מחזור עבודה <input type="range" min="10" max="85" step="1" class="chg-s-d" /> <b dir="ltr" class="chg-v-d"></b></label>
+        <label class="br-foot">כבל (PP) <select class="chg-s-pp"><option value="1500">1.5 kΩ</option><option value="680">680 Ω</option><option value="220">220 Ω</option><option value="100">100 Ω</option></select></label>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, near, pick, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="charging"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const CABLE: Record<number, number> = { 1500: 13, 680: 20, 220: 32, 100: 63 };
+    const OBC = 32; // המטען ברכב במעבדה: תלת־פאזי 32 A
+    type Fault = null | 'short' | 'nodiode';
+    const st = { plug: false, s2: false, duty: 50, pp: 220, fault: null as Fault };
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const sd = $<HTMLInputElement>('.chg-s-d'), spp = $<HTMLSelectElement>('.chg-s-pp');
+    const bPlug = $<HTMLButtonElement>('.chg-b-plug'), bS2 = $<HTMLButtonElement>('.chg-b-s2');
+
+    const levels = () => {
+      if (!st.plug) return { hi: 12, lo: 12, pwm: false };
+      if (st.fault === 'short') return { hi: 0, lo: 0, pwm: false };
+      const hi = st.s2 ? 6 : 9;
+      return { hi, lo: st.fault === 'nodiode' ? -8.8 : -12, pwm: true };
+    };
+    const state = () => (!st.plug ? 'A' : st.fault === 'short' ? 'E' : st.s2 ? 'C' : 'B');
+    const evseA = () => Math.round(st.duty * 0.6 * 10) / 10;
+    const charging = () => state() === 'C' && st.fault !== 'nodiode';
+    const amps = () => (charging() ? Math.min(evseA(), CABLE[st.pp], OBC) : 0);
+
+    const Y = (v: number) => 222 - v * 2.35;
+    const paint = () => {
+      const l = levels();
+      let pts: string;
+      if (!l.pwm) pts = `40,${Y(l.hi)} 346,${Y(l.hi)}`;
+      else {
+        const per = 102, a: string[] = [];
+        for (let x0 = 40; x0 < 346; x0 += per) {
+          const xm = Math.min(346, x0 + (per * st.duty) / 100), xe = Math.min(346, x0 + per);
+          a.push(`${x0},${Y(l.hi)}`, `${xm},${Y(l.hi)}`, `${xm},${Y(l.lo)}`, `${xe},${Y(l.lo)}`);
+        }
+        pts = a.join(' ');
+      }
+      svg.querySelector('.chg-trace')!.setAttribute('points', pts);
+      const s = state();
+      $('.chg-read').textContent = l.pwm ? `CP  +${l.hi} V / ${l.lo} V · 1 kHz · ${st.duty}%` : `CP  ${l.hi > 0 ? '+' : ''}${l.hi} V  DC`;
+      const why = st.fault === 'nodiode' && s === 'C' ? ' · העמדה לא מזהה דיודה!' : '';
+      $('.chg-sub').textContent = `מצב ${s} · העמדה: ${evseA()} A · כבל: ${CABLE[st.pp]} A · OBC: ${OBC} A · זרם טעינה: ${amps()} A${why}`;
+      svg.querySelector('.chg-state')!.textContent = `מצב ${s}`;
+      svg.querySelector('.chg-pp-t')!.textContent = st.pp >= 1000 ? `${st.pp / 1000} kΩ` : `${st.pp} Ω`;
+      svg.querySelector('.chg-s2')!.setAttribute('x2', st.s2 ? '318' : '330');
+      svg.querySelector('.chg-s2')!.setAttribute('y2', st.s2 ? '108' : '106');
+      svg.querySelector('.chg-s2')!.setAttribute('x1', '318');
+      svg.querySelector('.chg-k-t')!.textContent = charging() ? 'מגענים ●' : 'מגענים ○';
+      svg.classList.toggle('chg-live', charging());
+      svg.classList.toggle('chg-unplug', !st.plug);
+      bPlug.setAttribute('aria-pressed', String(st.plug)); bPlug.textContent = st.plug ? '🔌 ניתוק התקע' : '🔌 חיבור התקע';
+      bS2.setAttribute('aria-pressed', String(st.s2)); bS2.disabled = !st.plug || locked;
+      sd.value = String(st.duty); spp.value = String(st.pp);
+      $('.chg-v-d').textContent = `${st.duty}%`;
+    };
+    let locked = false;
+    const lock = (on: boolean) => {
+      locked = on;
+      $('.chg-meter').classList.toggle('hf-locked', on);
+      [sd, spp, bPlug, bS2].forEach((x) => ((x as HTMLInputElement).disabled = on));
+    };
+    bPlug.addEventListener('click', () => { st.plug = !st.plug; if (!st.plug) st.s2 = false; paint(); });
+    bS2.addEventListener('click', () => { st.s2 = !st.s2; paint(); });
+    sd.addEventListener('input', () => { st.duty = Number(sd.value); paint(); });
+    spp.addEventListener('change', () => { st.pp = Number(spp.value); paint(); });
+    const scene = (s: Partial<typeof st>, lk = true) => { Object.assign(st, { plug: false, s2: false, duty: 50, pp: 220, fault: null }, s); lock(lk); paint(); };
+
+    let q = { d: 50 }, q2 = { a: 16 }, q3 = { d: 50, pp: 680 };
+    const tasks: Task[] = [
+      {
+        id: 'plug', title: 'מחברים את התקע',
+        setup: () => scene({}, false),
+        prompt: () => 'לחצו על "חיבור התקע" (בלי S2) והסתכלו בסקופ. מה קרה לאות?',
+        options: [
+          { t: 'המתח העליון ירד מ־12 V ל־9 V, והעמדה התחילה PWM: מצב B', ok: true, why: 'נכון! הנגד 2.74 kΩ ברכב יוצר מחלק מתח עם 1 kΩ שבעמדה, ולכן +12 V יורד ל־9 V. העמדה "יודעת" שמחובר רכב, אבל עוד לא נותנת מתח.' },
+          { t: 'המתח ירד ל־6 V והטעינה התחילה', why: '6 V זה מצב C, כשהרכב סוגר את S2. בחיבור בלבד יש 9 V.' },
+          { t: 'שום דבר לא השתנה', why: 'תסתכלו שוב בסקופ: המתח העליון ירד, והאות התחיל להחליף בין פלוס למינוס.' },
+          { t: 'המתח ירד ל־0 V', why: '0 V זה קצר בקו CP (מצב E).' },
+        ],
+      },
+      {
+        id: 'find-s2', title: 'מי מבקש טעינה',
+        setup: () => scene({ plug: true }),
+        prompt: () => 'הרכב מחובר (מצב B, 9 V). לחצו על הרכיב <b>ברכב</b> שגורם למתח לרדת ל־6 V כשהרכב מוכן לטעינה.',
+        find: {
+          s2: [true, 'נכון! הרכב סוגר את S2, ונגד 1.3 kΩ מתחבר במקביל ל־2.74 kΩ. ההתנגדות יורדת, המתח יורד ל־6 V (מצב C), ורק אז העמדה סוגרת מגענים. <b>הרכב</b> שולט בתהליך.'],
+          r2: [false, 'הנגד 2.74 kΩ מחובר תמיד. הוא מוריד ל־9 V (מצב B). מה מוסיף עוד נגד?'],
+          d: [false, 'הדיודה משאירה את החצי השלילי ב־−12 V, כדי שהעמדה תדע שמחובר רכב אמיתי.'],
+          pp: [false, 'נגד ה־PP בתקע אומר לרכב כמה זרם הכבל מסוגל להעביר. הוא לא על קו ה־CP.'],
+          obc: [false, 'זה המטען ברכב. הוא מקבל את ה־230 V אחרי שהמגענים נסגרים.'],
+          r1: [false, 'זה הנגד בעמדה. המשימה: רכיב ברכב.'],
+          src: [false, 'זה מקור ה־PWM בעמדה.'],
+          k: [false, 'אלה המגענים של העמדה. הם נסגרים רק אחרי שהרכב מבקש טעינה.'],
+        },
+      },
+      {
+        id: 'duty', title: 'מחזור עבודה ← זרם', field: 'A',
+        setup: () => { q.d = pick(16, 80); scene({ plug: true, s2: true, duty: q.d, pp: 100 }); },
+        prompt: () => `הרכב במצב C. הסקופ מראה מחזור עבודה של <bdi dir="ltr">${q.d}%</bdi>. מה הזרם המרבי שהעמדה מאשרת?`,
+        check: (x) => {
+          const want = q.d * 0.6;
+          if (near(x, want, 0.15)) return [true, `נכון! I = ${q.d} · 0.6 = ${Math.round(want * 10) / 10} A.`];
+          return [false, 'I<sub>max</sub> = D · 0.6, כש־D באחוזים.'];
+        },
+      },
+      {
+        id: 'set-duty', title: 'כוונו את העמדה', field: '%',
+        setup: () => { q2.a = [10, 16, 20, 24, 30, 32][pick(0, 5)]; scene({ plug: true, s2: true, duty: 50, pp: 100 }); },
+        prompt: () => `מתקין רוצה שהעמדה תגביל את הטעינה ל־<bdi dir="ltr">${q2.a} A</bdi> (בגלל החיבור החשמלי בבית). איזה מחזור עבודה היא צריכה לשלוח?`,
+        check: (x) => {
+          const want = q2.a / 0.6;
+          if (near(x, want, 0.6)) { st.duty = Math.round(want); paint(); return [true, `נכון! D = ${q2.a} / 0.6 ≈ ${Math.round(want * 10) / 10}%. תראו את האות בסקופ.`]; }
+          return [false, 'הופכים את הנוסחה: D = I / 0.6.'];
+        },
+      },
+      {
+        id: 'min', title: 'מי מגביל', field: 'A',
+        setup: () => { q3 = { d: [40, 50, 60, 80][pick(0, 3)], pp: [1500, 680][pick(0, 1)] }; scene({ plug: true, s2: true, duty: q3.d, pp: q3.pp }); $('.chg-sub').textContent = 'מצב C'; },
+        prompt: () => `העמדה שולחת <bdi dir="ltr">${q3.d}%</bdi>, ובתקע של הכבל נמדד נגד PP של <bdi dir="ltr">${q3.pp >= 1000 ? '1.5 kΩ' : q3.pp + ' Ω'}</bdi>. ה־OBC ברכב מסוגל ל־32 A. באיזה זרם הרכב יטען?`,
+        check: (x) => {
+          const want = Math.min(q3.d * 0.6, CABLE[q3.pp], OBC);
+          if (near(x, want, 0.15)) { paint(); return [true, `נכון! העמדה מאשרת ${q3.d * 0.6} A, הכבל ${CABLE[q3.pp]} A, ה־OBC ${OBC} A. הרכב טוען בנמוך מביניהם: ${want} A.`]; }
+          if (near(x, q3.d * 0.6, 0.15)) return [false, 'זה מה שהעמדה מאשרת. אבל גם הכבל מגביל: בדקו בטבלת ה־PP.'];
+          return [false, 'הרכב טוען בזרם <b>הנמוך</b> מבין שלושה: העמדה (D · 0.6), הכבל (לפי נגד ה־PP), וה־OBC.'];
+        },
+      },
+      {
+        id: 'short', title: 'תקלה (1)',
+        setup: () => scene({ plug: true, s2: true, fault: 'short' }),
+        prompt: () => 'לקוח מתלונן: "הרכב לא נטען בשום עמדה". בסקופ על קו ה־CP אתם רואים את זה. מה המסקנה?',
+        options: [
+          { t: 'מצב E: קו ה־CP מקוצר להארקה (למשל רטיבות או נזק בשקע הטעינה)', ok: true, why: 'נכון! 0 V קבוע, בלי PWM: העמדה רואה קצר ולא מתחילה טעינה. בודקים את שקע הטעינה ואת החיווט של ה־CP ברכב.' },
+          { t: 'מצב A: הכבל לא מחובר', why: 'במצב A המתח הוא +12 V. כאן 0 V.' },
+          { t: 'מצב C: הכול תקין, הטעינה פשוט איטית', why: 'במצב C יש PWM עם +6 V למעלה. כאן הקו שטוח על 0 V.' },
+          { t: 'הנגד PP פגום', why: 'נגד ה־PP נמצא על קו נפרד. 0 V על קו ה־CP אומר קצר.' },
+        ],
+      },
+      {
+        id: 'diode', title: 'תקלה (2)',
+        setup: () => scene({ plug: true, s2: true, fault: 'nodiode' }),
+        prompt: () => 'הרכב מבקש טעינה (+6 V), אבל העמדה לא סוגרת מגענים. הסתכלו על <b>החצי השלילי</b> של האות בסקופ. מה התקלה?',
+        options: [
+          { t: 'הדיודה ברכב פגומה: החצי השלילי לא מגיע ל־−12 V, והעמדה לא מזהה רכב אמיתי', ok: true, why: 'נכון! בלי הדיודה, הנגדים ברכב "מושכים" גם את החצי השלילי (כאן −8.8 V). העמדה מפרשת את זה כתקלה, ולא נותנת מתח.' },
+          { t: 'מחזור העבודה נמוך מדי', why: 'מחזור העבודה קובע את הזרם, לא אם הטעינה מתחילה. תסתכלו על החצי השלילי.' },
+          { t: 'S2 לא נסגר', why: 'S2 נסגר: המתח העליון ירד ל־6 V. הבעיה בחצי השלילי.' },
+          { t: 'הכבל קצר מדי', why: 'אורך הכבל לא משפיע. הבעיה בחצי השלילי של האות.' },
+        ],
+      },
+      {
+        id: 'contactor', title: 'מתי יש מתח בכבל',
+        setup: () => scene({ plug: true }),
+        prompt: () => 'טכנאי רוצה לדעת: מתי יש 230 V בפינים של התקע?',
+        options: [
+          { t: 'רק במצב C, אחרי שהרכב סגר את S2 והעמדה זיהתה דיודה', ok: true, why: 'נכון! במצב A ו־B הפינים "מתים". זה מה שמאפשר לגעת בתקע בבטחה. גם כשמנתקים: הרכב פותח את S2 קודם, והעמדה פותחת מגענים.' },
+          { t: 'מהרגע שמחברים את התקע', why: 'במצב B (מחובר בלבד) העמדה עוד לא סוגרת מגענים.' },
+          { t: 'כל הזמן, גם כשהתקע לא מחובר', why: 'לא. כשהתקע תלוי בעמדה (מצב A), אין בו מתח.' },
+          { t: 'רק כשמחזור העבודה 100%', why: 'מחזור העבודה קובע זרם. המגענים נסגרים במצב C.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => scene({}, false),
+        prompt: () => 'חברו, בקשו טעינה, הזיזו את מחזור העבודה והחליפו כבל. מצאו: מאיזה מחזור עבודה הכבל של 20 A מתחיל להגביל?',
+        explore: (box) => {
+          box.innerHTML = '<label class="lab-num">תקלה <select class="chg-s-f"><option value="">אין</option><option value="short">קצר CP להארקה</option><option value="nodiode">דיודה פגומה</option></select></label>';
+          box.querySelector('select')!.addEventListener('change', (e) => { st.fault = ((e.target as HTMLSelectElement).value || null) as Fault; paint(); });
+        },
+      },
+    ];
+    runLab(root, 'charging', tasks, {
+      speakFix: (s) => s.replace(/kΩ/g, ' קילו אוהם').replace(/Ω/g, ' אוהם').replace(/\bCP\b/g, 'סי פי').replace(/\bPP\b/g, 'פי פי'),
+    });
+  }
+</script>
