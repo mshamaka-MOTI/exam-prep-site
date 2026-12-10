@@ -1,0 +1,314 @@
+---
+// מעבדה אינטראקטיבית: מערכת בלמים הידראולית (M11).
+// שרשרת הכוח: רגל → מנוף הדוושה → מגבר → משאבה ראשית (לחץ) → בוכנת האוכף → חיכוך → מומנט בלימה.
+// איור מקורי. מהלך הדוושה מחושב מהנפח שהמשאבה צריכה לדחוף (ואוויר במערכת מוסיף מהלך).
+import '../../styles/labs.css';
+const rows: [string, string][] = [
+  ['foot', 'כוח רגל'], ['rod', 'כוח במוט (אחרי המנוף)'], ['mc', 'כוח על בוכנת המשאבה'], ['p', 'לחץ במערכת'],
+  ['clamp', 'כוח לחיצה באוכף'], ['fr', 'כוח חיכוך (2 רפידות)'], ['m', 'מומנט בלימה בגלגל'], ['travel', 'מהלך הדוושה'],
+];
+---
+
+<section class="lab card" data-lab="brakes" data-step-title="התנסות: בלמים הידראוליים">
+  <h2>התנסות: מהרגל עד הדיסק</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בסוף תדעו לחשב את כל שרשרת הכוח בבלם הידראולי, ולהסביר מה קורה כשהמגבר לא עובד, כשמחליפים משאבה, או כשיש אוויר במערכת.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 230" role="img" aria-labelledby="lab-br-t" class="wd br">
+        <title id="lab-br-t">מערכת בלמים הידראולית: דוושה על ציר, מוט דחיפה, מגבר ואקום, משאבה ראשית עם מכל נוזל, צינור עם מד לחץ, ואוכף עם בוכנה ושתי רפידות משני צידי הדיסק</title>
+        <defs>
+          <marker id="br-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb" /></marker>
+        </defs>
+        <!-- דוושה -->
+        <g class="lab-hot" data-part="pedal">
+          <g class="br-pedal">
+            <line x1="40" y1="34" x2="40" y2="160" class="br-lever" />
+            <rect x="26" y="156" width="28" height="10" rx="3" class="br-pad-foot" />
+          </g>
+          <circle cx="40" cy="34" r="5" class="br-pivot" />
+        </g>
+        <line x1="10" y1="161" x2="24" y2="161" class="br-force" marker-end="url(#br-arr)" />
+        <text x="8" y="182" class="wd-t wd-s">כוח רגל</text>
+        <text x="58" y="108" class="wd-t wd-s">מנוף</text>
+        <text x="58" y="120" class="wd-t wd-c br-ip">4:1</text>
+        <!-- מוט דחיפה -->
+        <line x1="40" y1="62" x2="82" y2="62" class="br-rod" />
+        <!-- מגבר -->
+        <g class="lab-hot" data-part="booster">
+          <circle cx="104" cy="62" r="24" class="wd-box br-booster" />
+          <text x="104" y="60" text-anchor="middle" class="wd-t wd-b">מגבר</text>
+          <text x="104" y="73" text-anchor="middle" class="wd-t wd-s br-bx">×4</text>
+        </g>
+        <line x1="104" y1="38" x2="104" y2="20" class="br-vac" />
+        <text x="110" y="20" class="wd-t wd-s br-vac-t">ואקום</text>
+        <!-- משאבה ראשית -->
+        <g class="lab-hot" data-part="mc">
+          <rect x="150" y="22" width="34" height="18" rx="2" class="br-res" />
+          <text x="167" y="34" text-anchor="middle" class="wd-t wd-s">מכל</text>
+          <rect x="128" y="48" width="76" height="28" rx="3" class="wd-box" />
+          <rect x="132" y="53" width="68" height="18" class="br-bore" />
+          <rect x="132" y="53" width="68" height="18" class="br-fluid br-mc-fluid" />
+          <rect x="132" y="53" width="10" height="18" class="br-piston br-mc-p" />
+        </g>
+        <line x1="128" y1="62" x2="132" y2="62" class="br-rod" />
+        <text x="166" y="92" text-anchor="middle" class="wd-t wd-b">משאבה ראשית</text>
+        <text x="166" y="104" text-anchor="middle" class="wd-t wd-c br-dmc">⌀ 22 mm</text>
+        <!-- צינור ומד לחץ -->
+        <polyline points="204,62 268,62" class="br-line" />
+        <line x1="232" y1="62" x2="232" y2="46" class="br-line" />
+        <g class="lab-hot" data-part="gauge">
+          <circle cx="232" cy="32" r="15" class="br-gauge" />
+          <text x="232" y="35" text-anchor="middle" class="wd-t wd-b br-bar">0</text>
+          <text x="232" y="12" text-anchor="middle" class="wd-t wd-s">bar</text>
+        </g>
+        <!-- דיסק ואוכף -->
+        <g class="lab-hot" data-part="disc">
+          <rect x="298" y="30" width="10" height="186" rx="3" class="br-disc" />
+          <rect x="290" y="108" width="26" height="30" rx="3" class="br-hub" />
+          <text x="340" y="127" text-anchor="middle" class="wd-t wd-s">דיסק</text>
+        </g>
+        <g class="lab-hot" data-part="caliper">
+          <path d="M268,42 H330 V92 H316 V50 H290 V92 H268 Z" class="br-cal" />
+          <rect x="272" y="53" width="12" height="27" class="br-piston br-cal-p" />
+          <rect x="288" y="52" width="8" height="30" class="br-pad br-pad-l" />
+          <rect x="310" y="52" width="8" height="30" class="br-pad" />
+        </g>
+        <text x="299" y="108" text-anchor="end" class="wd-t wd-b">אוכף</text>
+        <text x="270" y="188" text-anchor="end" class="wd-t wd-s">בוכנת אוכף</text>
+        <text x="270" y="200" text-anchor="end" class="wd-t wd-c br-dcal">⌀ 54 mm</text>
+        <text x="270" y="214" text-anchor="end" class="wd-t wd-s br-mu">μ = 0.4 · r = 0.11 m</text>
+        <circle cx="300" cy="196" r="9" class="br-air" />
+        <circle cx="286" cy="172" r="6" class="br-air" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>חוק פסקל:</b> הלחץ <b>זהה</b> בכל המערכת. הכוח בכל בוכנה = לחץ × שטח הבוכנה, ולכן בוכנה גדולה באוכף נותנת כוח גדול.</span>
+        <span>שטח בוכנה: <bdi dir="ltr">A = π·d² / 4</bdi>. יחידות: <bdi dir="ltr">1 N/mm² = 10 bar</bdi>.</span>
+        <span>מומנט בלימה: <bdi dir="ltr">M = 2·μ·F·r</bdi> (שתי רפידות, אחת מכל צד של הדיסק).</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter br-meter" aria-label="שרשרת הכוח">
+        <label class="br-foot">כוח רגל <input type="range" min="0" max="400" step="10" value="0" class="br-f" /> <b dir="ltr" class="br-fv">0 N</b></label>
+        <dl class="br-chain">
+          {rows.map(([k, t]) => (<div data-k={k}><dt>{t}</dt><dd dir="ltr">—</dd></div>))}
+        </dl>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, near, pick, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="brakes"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const $s = <T extends Element = SVGElement>(c: string) => svg.querySelector<T>(c)!;
+    const slider = root.querySelector<HTMLInputElement>('.br-f')!;
+    const DEF = { foot: 0, ip: 4, b: 4, dmc: 22, dcal: 54, mu: 0.4, r: 0.11, air: false };
+    const st = { ...DEF };
+    let hide = new Set<string>();
+
+    const area = (d: number) => (Math.PI * d * d) / 4;
+    const calc = () => {
+      const rod = st.foot * st.ip, mc = rod * st.b, p = mc / area(st.dmc); // N/mm²
+      const clamp = p * area(st.dcal), fr = 2 * st.mu * clamp, m = fr * st.r, bar = p * 10;
+      // נפח למילוי 4 אוכפים (מרווח 0.3 mm) + גמישות הצינורות; אוויר נדחס ומוסיף הרבה מהלך
+      const smc = st.foot ? (4 * area(st.dcal) * 0.3) / area(st.dmc) + 0.05 * bar + (st.air ? 0.25 * bar + 6 : 0) : 0;
+      return { rod, mc, p, bar, clamp, fr, m, travel: smc * st.ip, smc };
+    };
+    const n0 = (x: number) => Math.round(x).toLocaleString('en-US');
+    const paint = () => {
+      const c = calc();
+      const val: Record<string, string> = {
+        foot: `${n0(st.foot)} N`, rod: `${n0(c.rod)} N`, mc: `${n0(c.mc)} N`, p: `${c.bar.toFixed(1)} bar`,
+        clamp: `${n0(c.clamp)} N`, fr: `${n0(c.fr)} N`, m: `${n0(c.m)} Nm`, travel: `${Math.round(c.travel)} mm`,
+      };
+      root.querySelectorAll<HTMLElement>('.br-chain [data-k]').forEach((el) => {
+        const k = el.dataset.k!;
+        el.querySelector('dd')!.textContent = hide.has(k) ? '?' : val[k];
+        el.classList.toggle('br-hidden', hide.has(k));
+      });
+      slider.value = String(st.foot);
+      root.querySelector('.br-fv')!.textContent = `${st.foot} N`;
+      $s('.br-bar').textContent = hide.has('p') ? '?' : String(Math.round(c.bar));
+      $s('.br-ip').textContent = `${st.ip}:1`;
+      $s('.br-bx').textContent = st.b > 1 ? `×${st.b}` : '×1 ✗';
+      svg.classList.toggle('br-novac', st.b <= 1);
+      svg.classList.toggle('br-has-air', st.air);
+      $s('.br-dmc').textContent = `⌀ ${st.dmc} mm`;
+      $s('.br-dcal').textContent = `⌀ ${st.dcal} mm`;
+      $s('.br-mu').textContent = `μ = ${st.mu} · r = ${st.r} m`;
+      // תנועה: זווית הדוושה לפי המהלך, בוכנת המשאבה זזה, הנוזל "מתחמם" בצבע לפי הלחץ
+      const ang = Math.min(c.travel, 160) * 0.22;
+      $s('.br-pedal').setAttribute('transform', `rotate(${-ang} 40 34)`);
+      const rad = (ang * Math.PI) / 180;
+      const rx = 40 + 28 * Math.sin(rad), ry = 34 + 28 * Math.cos(rad);
+      const rod = $s('.br-rod');
+      rod.setAttribute('x1', rx.toFixed(1)); rod.setAttribute('y1', ry.toFixed(1));
+      const dx = Math.min(c.smc, 40) * 1.1;
+      $s('.br-mc-p').setAttribute('x', String(132 + dx));
+      $s('.br-mc-fluid').setAttribute('x', String(142 + dx));
+      $s('.br-mc-fluid').setAttribute('width', String(Math.max(0, 58 - dx)));
+      const hm = st.dmc * 0.75; $s('.br-mc-p').setAttribute('height', hm.toFixed(1)); $s('.br-mc-p').setAttribute('y', (62 - hm / 2).toFixed(1));
+      const hc = st.dcal * 0.5; const cp = $s('.br-cal-p'); cp.setAttribute('height', hc.toFixed(1)); cp.setAttribute('y', (67 - hc / 2).toFixed(1));
+      const squeeze = st.foot ? 1.5 : 0;
+      cp.setAttribute('x', String(272 + squeeze)); $s('.br-pad-l').setAttribute('x', String(288 + squeeze));
+      svg.style.setProperty('--br-p', Math.min(c.bar / 120, 1).toFixed(2));
+    };
+    slider.addEventListener('input', () => { st.foot = Number(slider.value); paint(); });
+    const reset = (s: Partial<typeof st> = {}, h: string[] = []) => {
+      Object.assign(st, DEF, s);
+      hide = new Set(h);
+      slider.disabled = h.length > 0; // במשימת חישוב הנתונים קבועים
+      paint();
+    };
+    const reveal = () => { hide.clear(); slider.disabled = false; paint(); };
+    const ok = (x: number, want: number, tol = 0.03) => near(x, want, Math.max(Math.abs(want) * tol, 0.5));
+
+    const tasks: Task[] = [
+      {
+        id: 'find-mc', title: 'המשאבה הראשית',
+        setup: () => reset({ foot: 200 }),
+        prompt: () => 'לחצו באיור על <b>המשאבה הראשית</b>: החלק שהופך את כוח הרגל ללחץ בנוזל.',
+        find: {
+          mc: [true, 'נכון! המוט דוחף את הבוכנה שבתוך המשאבה, והיא דוחסת את נוזל הבלמים. מעליה מכל הנוזל.'],
+          booster: [false, 'זה המגבר. הוא מגדיל את <b>הכוח</b> על המוט בעזרת ואקום, אבל עוד לא יוצר לחץ בנוזל.'],
+          caliper: [false, 'זה האוכף, בקצה השני: שם הלחץ הופך בחזרה לכוח שלוחץ את הרפידות.'],
+          gauge: [false, 'זה מד הלחץ על הצינור. הוא מראה את הלחץ שהמשאבה הראשית יוצרת.'],
+          pedal: [false, 'זו הדוושה: מנוף שמגדיל את כוח הרגל. המשאבה נמצאת אחרי המגבר.'],
+          disc: [false, 'זה הדיסק שמסתובב עם הגלגל. הרפידות לוחצות עליו.'],
+        },
+      },
+      {
+        id: 'pascal', title: 'איפה הלחץ גדול יותר',
+        setup: () => reset({ foot: 200 }),
+        prompt: () => 'הנהג לוחץ על הדוושה. איפה <b>הלחץ</b> בנוזל גדול יותר?',
+        options: [
+          { t: 'הלחץ שווה בכל המערכת: במשאבה, בצינור ובאוכף', ok: true, why: 'נכון! זה חוק פסקל. מה שונה הוא <b>הכוח</b>: בוכנת האוכף גדולה, ולכן אותו לחץ נותן עליה כוח גדול פי כמה.' },
+          { t: 'באוכף, כי שם הכוח הכי גדול', why: 'הכוח באוכף גדול כי הבוכנה שלו גדולה (F = p · A), לא כי הלחץ גדול יותר. הלחץ זהה בכל המערכת.' },
+          { t: 'במשאבה הראשית, והוא יורד לאורך הצינור', why: 'כשהנוזל עומד (הרפידות כבר לוחצות), אין ירידת לחץ בצינור. מד הלחץ היה מראה אותו מספר בכל נקודה.' },
+          { t: 'בצינור, כי הוא הכי צר', why: 'צינור צר לא מגדיל את הלחץ בנוזל עומד. הלחץ זהה בכל המערכת (חוק פסקל).' },
+        ],
+      },
+      {
+        id: 'mc-force', title: 'כוח על המשאבה', field: 'N',
+        setup: () => reset({ foot: pick(150, 300, 10), ip: [3, 3.5, 4, 4.5, 5][pick(0, 4)], b: pick(3, 5) }, ['rod', 'mc', 'p', 'clamp', 'fr', 'm', 'travel']),
+        prompt: () => `הנהג לוחץ ב־<bdi dir="ltr">${st.foot} N</bdi>. יחס המנוף של הדוושה <bdi dir="ltr">${st.ip}:1</bdi>, והמגבר מגדיל פי <b>${st.b}</b>. מה הכוח על בוכנת המשאבה הראשית?`,
+        check: (x) => {
+          const c = calc();
+          if (ok(x, c.mc)) { reveal(); return [true, `נכון! ${st.foot} · ${st.ip} · ${st.b} = ${n0(c.mc)} N. המנוף והמגבר <b>כופלים</b> את הכוח, אחד אחרי השני.`]; }
+          if (ok(x, c.rod)) return [false, `זה הכוח במוט אחרי המנוף (${n0(c.rod)} N). עכשיו המגבר מגדיל אותו פי ${st.b}.`];
+          return [false, 'כוח הרגל × יחס המנוף × הגברת המגבר.'];
+        },
+      },
+      {
+        id: 'pressure', title: 'הלחץ במערכת', field: 'bar',
+        setup: () => reset({ foot: pick(150, 250, 10), dmc: [19, 20.6, 22, 23.8, 25.4][pick(0, 4)] }, ['p', 'clamp', 'fr', 'm']),
+        prompt: () => `על בוכנת המשאבה הראשית פועל כוח של <bdi dir="ltr">${n0(calc().mc)} N</bdi>, וקוטר הבוכנה <bdi dir="ltr">${st.dmc} mm</bdi>. מה הלחץ במערכת, ב־bar?`,
+        check: (x) => {
+          const c = calc(), A = area(st.dmc);
+          if (ok(x, c.bar)) { reveal(); return [true, `נכון! A = π · ${st.dmc}² / 4 ≈ ${n0(A)} mm², ו־p = ${n0(c.mc)} / ${n0(A)} ≈ ${c.p.toFixed(2)} N/mm² = ${c.bar.toFixed(1)} bar. מד הלחץ מראה את זה עכשיו.`]; }
+          if (ok(x, c.p)) return [false, `זה הלחץ ב־N/mm² (${c.p.toFixed(2)}). כדי לקבל bar, כופלים ב־10.`];
+          if (ok(x, c.mc / ((Math.PI * st.dmc * st.dmc) / 2) * 10) || ok(x, c.mc / (Math.PI * st.dmc * st.dmc) * 10)) return [false, 'בדקו את שטח הבוכנה: A = π · d² / 4 (מחלקים ב־4).'];
+          return [false, 'קודם שטח: A = π · d² / 4 (ב־mm²). אחר כך p = F / A (ב־N/mm²), וכופלים ב־10 כדי לקבל bar.'];
+        },
+      },
+      {
+        id: 'clamp', title: 'הכוח באוכף', field: 'N',
+        setup: () => reset({ foot: pick(150, 250, 10), dcal: pick(40, 60, 2) }, ['clamp', 'fr', 'm']),
+        prompt: () => `הלחץ במערכת <bdi dir="ltr">${calc().bar.toFixed(1)} bar</bdi> (= <bdi dir="ltr">${calc().p.toFixed(2)} N/mm²</bdi>). קוטר בוכנת האוכף <bdi dir="ltr">${st.dcal} mm</bdi>. באיזה כוח הבוכנה לוחצת על הרפידה?`,
+        check: (x) => {
+          const c = calc(), A = area(st.dcal);
+          if (ok(x, c.clamp, 0.04)) { reveal(); return [true, `נכון! A = π · ${st.dcal}² / 4 ≈ ${n0(A)} mm², ו־F = ${c.p.toFixed(2)} · ${n0(A)} ≈ ${n0(c.clamp)} N. פי ${(A / area(st.dmc)).toFixed(1)} מהכוח על המשאבה: זו ההגברה ההידראולית.`]; }
+          if (ok(x, c.bar * A, 0.04)) return [false, 'השתמשתם בלחץ ב־bar. בנוסחה F = p · A עם A ב־mm², הלחץ צריך להיות ב־N/mm² (bar חלקי 10).'];
+          return [false, 'F = p · A: הלחץ ב־N/mm², כפול שטח בוכנת האוכף ב־mm².'];
+        },
+      },
+      {
+        id: 'torque', title: 'מומנט הבלימה', field: 'Nm',
+        setup: () => reset({ foot: pick(150, 250, 10), mu: [0.35, 0.4, 0.45][pick(0, 2)], r: [0.1, 0.11, 0.12, 0.13][pick(0, 3)] }, ['fr', 'm']),
+        prompt: () => `בוכנת האוכף לוחצת ב־<bdi dir="ltr">${n0(calc().clamp)} N</bdi>. מקדם החיכוך של הרפידות <bdi dir="ltr">μ = ${st.mu}</bdi>, והרדיוס האפקטיבי של הדיסק <bdi dir="ltr">${st.r} m</bdi>. מה מומנט הבלימה בגלגל?`,
+        check: (x) => {
+          const c = calc();
+          if (ok(x, c.m, 0.04)) { reveal(); return [true, `נכון! F<sub>חיכוך</sub> = 2 · ${st.mu} · ${n0(c.clamp)} ≈ ${n0(c.fr)} N, ו־M = ${n0(c.fr)} · ${st.r} ≈ ${n0(c.m)} Nm.`]; }
+          if (ok(x, c.m / 2, 0.04)) return [false, 'שכחתם שיש <b>שתי</b> רפידות, אחת מכל צד של הדיסק. כפלו ב־2.'];
+          if (ok(x, c.fr, 0.04)) return [false, `זה כוח החיכוך (${n0(c.fr)} N). מומנט = כוח × רדיוס.`];
+          return [false, 'כוח חיכוך: F = 2 · μ · F<sub>לחיצה</sub>. מומנט: M = F<sub>חיכוך</sub> · r.'];
+        },
+      },
+      {
+        id: 'no-vacuum', title: 'תקלה: דוושה קשה',
+        setup: () => reset({ foot: 200, b: 1 }),
+        prompt: () => 'צינור הוואקום של המגבר נקרע. הנהג לוחץ באותו כוח (200 N). השוו את שרשרת הכוח לפני ואחרי (המגבר עכשיו ×1), ובחרו מה נכון.',
+        options: [
+          { t: 'הבלמים עובדים, אבל הלחץ ומומנט הבלימה קטנים פי 4. כדי לעצור, צריך ללחוץ חזק פי 4', ok: true, why: 'נכון! המערכת ההידראולית שלמה, רק ההגברה נעלמה. הדוושה מרגישה "קשה כאבן". בודקים צינור ואקום ושסתום חד־כיווני.' },
+          { t: 'הבלמים לא עובדים בכלל', why: 'תסתכלו על מד הלחץ: יש לחץ, רק קטן יותר. המערכת ההידראולית עובדת גם בלי מגבר.' },
+          { t: 'הדוושה שוקעת עד הרצפה', why: 'דוושה ששוקעת = אוויר או דליפה. בלי מגבר הדוושה <b>קשה</b>, ולא שוקעת.' },
+          { t: 'רק המעגל האחורי מפסיק לבלום', why: 'המגבר נמצא לפני המשאבה הראשית, ולכן הוא משפיע על שני המעגלים באותה מידה.' },
+        ],
+      },
+      {
+        id: 'bigger-mc', title: 'משאבה גדולה יותר',
+        setup: () => reset({ foot: 200, dmc: 25.4 }),
+        prompt: () => { const old = (200 * 4 * 4) / area(22) * 10; return `המשאבה הראשית (⌀ 22 mm) הוחלפה במשאבה של <b>⌀ 25.4 mm</b>. עם 22 mm, ב־200 N היו ${old.toFixed(0)} bar. מה השתנה?`; },
+        options: [
+          { t: 'הלחץ והכוח בגלגלים קטנים, אבל מהלך הדוושה קצר יותר', ok: true, why: 'נכון! שטח גדול פי (25.4 / 22)² ≈ 1.33, ולכן הלחץ קטן פי 1.33. מצד שני, כל מילימטר של הבוכנה דוחף יותר נוזל, ולכן הדוושה זזה פחות. תמיד מחליפים במשאבה בקוטר המקורי.' },
+          { t: 'הלחץ גדל, כי המשאבה דוחפת יותר נוזל', why: 'יותר נוזל לכל מילימטר, אבל אותו כוח מתחלק על שטח גדול יותר: p = F / A קטן.' },
+          { t: 'שום דבר, כי הלחץ שווה בכל המערכת', why: 'הלחץ שווה בכל המערכת, אבל <b>גודלו</b> תלוי בשטח בוכנת המשאבה. הסתכלו על מד הלחץ.' },
+          { t: 'הכוח בגלגלים גדל ומהלך הדוושה ארוך יותר', why: 'הפוך: הלחץ קטן (שטח גדול), והמהלך קצר יותר (יותר נפח לכל מילימטר).' },
+        ],
+      },
+      {
+        id: 'air', title: 'תקלה: דוושה רכה',
+        setup: () => reset({ foot: 200, air: true }),
+        prompt: () => 'אחרי החלפת אוכף, הנהג מתלונן שהדוושה <b>רכה ושוקעת עמוק</b> לפני שהרכב בולם. הסתכלו על מהלך הדוושה, ובחרו מה התקלה.',
+        options: [
+          { t: 'אוויר במערכת: צריך לדמם (לנקז אוויר) את הבלמים', ok: true, why: 'נכון! אוויר נדחס ונוזל לא. חלק מהמהלך הולך על דחיסת בועות האוויר, ולכן הדוושה רכה ועמוקה. מדממים, מהגלגל הרחוק ביותר מהמשאבה.' },
+          { t: 'המגבר לא עובד', why: 'בלי מגבר הדוושה <b>קשה</b> ולא שוקעת. כאן היא רכה: זה סימן לאוויר.' },
+          { t: 'הרפידות שחוקות', why: 'רפידות שחוקות מגדילות קצת את המהלך, אבל הדוושה נשארת קשה. ואחרי החלפת אוכף, החשוד הראשון הוא אוויר.' },
+          { t: 'בוכנת האוכף החדש גדולה מדי', why: 'בוכנה גדולה מעט מאריכה את המהלך, אבל הדוושה לא נהיית רכה. "ספוגיות" היא סימן מובהק לאוויר.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => reset({ foot: 200 }),
+        prompt: () => 'שנו את הכוח ברגל, את קוטר המשאבה ואת קוטר האוכף, ועקבו אחרי שרשרת הכוח ואחרי מהלך הדוושה. מה מגדיל כוח, ומה עולה לכם במהלך?',
+        explore: (box) => {
+          const sel = (cls: string, label: string, vals: number[], cur: number, unit = '') =>
+            `<label class="lab-num">${label} <select class="${cls}">${vals.map((v) => `<option value="${v}"${v === cur ? ' selected' : ''}>${v}${unit}</option>`).join('')}</select></label>`;
+          box.innerHTML = `<div class="vd-ctl">
+            ${sel('br-s-ip', 'מנוף דוושה', [3, 3.5, 4, 4.5, 5], st.ip, ':1')}
+            ${sel('br-s-b', 'מגבר', [1, 2, 3, 4, 5], st.b, '×')}
+            ${sel('br-s-dmc', 'קוטר משאבה', [19, 20.6, 22, 23.8, 25.4], st.dmc, ' mm')}
+            ${sel('br-s-dcal', 'קוטר אוכף', [38, 42, 48, 54, 57, 60], st.dcal, ' mm')}
+            <label class="lab-num"><input type="checkbox" class="br-s-air"> אוויר במערכת</label>
+          </div>`;
+          const on = (c: string, k: 'ip' | 'b' | 'dmc' | 'dcal') => box.querySelector<HTMLSelectElement>(c)!.addEventListener('change', (e) => { st[k] = Number((e.target as HTMLSelectElement).value); paint(); });
+          on('.br-s-ip', 'ip'); on('.br-s-b', 'b'); on('.br-s-dmc', 'dmc'); on('.br-s-dcal', 'dcal');
+          box.querySelector<HTMLInputElement>('.br-s-air')!.addEventListener('change', (e) => { st.air = (e.target as HTMLInputElement).checked; paint(); });
+        },
+      },
+    ];
+    runLab(root, 'brakes', tasks, {
+      onShow: (t) => { if (!t.setup) paint(); },
+      speakFix: (s) => s.replace(/⌀/g, 'קוטר ').replace(/mm²/g, ' ממ"ר').replace(/\bmm\b/g, 'מילימטר').replace(/(\d) N\b/g, '$1 ניוטון').replace(/Nm/g, 'ניוטון מטר').replace(/μ/g, 'מיו'),
+    });
+  }
+</script>

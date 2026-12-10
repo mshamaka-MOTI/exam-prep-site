@@ -14,7 +14,7 @@ const topics = defineCollection({
     order: z.number(),
     mustKnow: z.array(z.string()).default([]), // "מה צריך לדעת לבחינה"
     draft: z.boolean().default(false), // true = הסיכום עדיין טיוטה
-    labs: z.array(z.enum(['compression-ratio', 'valve-timing', 'wiring', 'scope', 'voltage-drop'])).default([]), // מעבדות אינטראקטיביות (src/components/labs). מקום בסיכום: <div data-lab-slot="id"></div>
+    labs: z.array(z.enum(['compression-ratio', 'valve-timing', 'wiring', 'scope', 'voltage-drop', 'brakes'])).default([]), // מעבדות אינטראקטיביות (src/components/labs). מקום בסיכום: <div data-lab-slot="id"></div>
     quizFrom: z.array(z.string()).default([]), // נושאים נוספים שמהם בחינת ההתמצאות שואבת שאלות סגורות
   }),
 });
