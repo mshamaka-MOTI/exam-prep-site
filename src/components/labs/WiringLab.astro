@@ -1,0 +1,316 @@
+---
+// מעבדה אינטראקטיבית: קריאת תרשים חשמל ומדידה (M11).
+// תרשים מקורי (לא מיצרן): מעגל משאבת דלק עם ממסר בפיקוד הארקה, וחיישן לחץ אקטיבי בשלושה חוטים.
+// מודד וירטואלי: לוחצים על נקודה בתרשים כדי להניח בדק. המתחים מחושבים לפי מצב המצת, הפקודה והתקלה.
+import '../../styles/labs.css';
+const pins: [string, number, number, string][] = [
+  ['F12a', 80, 68, 'F12 כניסה'], ['F12b', 80, 102, 'F12 יציאה'], ['F3a', 200, 76, 'F3 כניסה'], ['F3b', 200, 108, 'F3 יציאה'],
+  ['K30', 80, 140, 'K1/30'], ['K86', 200, 140, 'K1/86'], ['K87', 80, 200, 'K1/87'], ['K85', 200, 200, 'K1/85'],
+  ['M1p', 80, 238, 'M1/1'], ['M1n', 80, 282, 'M1/2'], ['G3', 80, 316, 'הארקה G3'],
+  ['J18', 250, 240, 'J1/18'], ['J7', 250, 385, 'J1/7'], ['J22', 250, 405, 'J1/22'], ['J9', 250, 425, 'J1/9'],
+  ['B51', 140, 385, 'B5/1'], ['B52', 140, 405, 'B5/2'], ['B53', 140, 425, 'B5/3'], ['S1', 215, 425, 'צומת S1'],
+];
+---
+
+<section class="lab card" data-lab="wiring" data-step-title="התנסות: תרשים ומדידה">
+  <h2>התנסות: קוראים תרשים ומודדים</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    בסוף תדעו לזהות בתרשים נתיך, ממסר, צומת והארקה, לפענח סימון חוט, ולמצוא תקלה במדידה אחת או שתיים.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-w-t" class="wd">
+        <title id="lab-w-t">תרשים חשמל: מעגל משאבת דלק דרך נתיך F12 וממסר K1 שמופעל בהארקה על ידי מחשב המנוע J1, וחיישן לחץ דלק B5 עם מתח ייחוס, אות והארקת חיישן דרך צומת S1</title>
+        <!-- פסי הזנה -->
+        <line x1="22" y1="30" x2="130" y2="30" class="wd-w wd-thick" />
+        <text x="4" y="34" class="wd-t wd-b">30</text>
+        <line x1="22" y1="58" x2="232" y2="58" class="wd-w" />
+        <text x="4" y="62" class="wd-t wd-b">15</text>
+        <!-- F12 -->
+        <line x1="80" y1="30" x2="80" y2="72" class="wd-w wd-thick" />
+        <rect x="72" y="72" width="16" height="26" class="wd-fuse lab-hot" data-part="f12" />
+        <line x1="72" y1="98" x2="88" y2="72" class="wd-w" />
+        <text x="94" y="90" class="wd-t">F12 15A</text>
+        <line x1="80" y1="98" x2="80" y2="140" class="wd-w wd-thick" />
+        <text x="86" y="125" class="wd-t wd-c">rt 4.0</text>
+        <!-- F3 -->
+        <line x1="200" y1="58" x2="200" y2="80" class="wd-w" />
+        <rect x="192" y="80" width="16" height="24" class="wd-fuse lab-hot" data-part="f3" />
+        <line x1="192" y1="104" x2="208" y2="80" class="wd-w" />
+        <text x="214" y="96" class="wd-t">F3 5A</text>
+        <line x1="200" y1="104" x2="200" y2="140" class="wd-w" />
+        <text x="206" y="128" class="wd-t wd-c">sw/rt 1.0</text>
+        <!-- K1 -->
+        <rect x="60" y="140" width="170" height="60" class="wd-box wd-relay lab-hot" data-part="k1" />
+        <line x1="80" y1="140" x2="80" y2="160" class="wd-w" />
+        <line x1="80" y1="160" x2="94" y2="181" class="wd-w" />
+        <line x1="80" y1="186" x2="80" y2="200" class="wd-w" />
+        <line x1="96" y1="170" x2="190" y2="170" class="wd-link" />
+        <rect x="190" y="156" width="20" height="28" class="wd-coil" />
+        <line x1="200" y1="140" x2="200" y2="156" class="wd-w" />
+        <line x1="200" y1="184" x2="200" y2="200" class="wd-w" />
+        <text x="66" y="153" class="wd-t wd-s">30</text><text x="66" y="196" class="wd-t wd-s">87</text>
+        <text x="214" y="153" class="wd-t wd-s">86</text><text x="214" y="196" class="wd-t wd-s">85</text>
+        <text x="145" y="214" text-anchor="middle" class="wd-t wd-b">K1 ממסר משאבה</text>
+        <!-- M1 -->
+        <line x1="80" y1="200" x2="80" y2="238" class="wd-w wd-thick" />
+        <text x="86" y="226" class="wd-t wd-c">rt/ws 2.5</text>
+        <circle cx="80" cy="260" r="22" class="wd-box lab-hot" data-part="m1" />
+        <text x="80" y="265" text-anchor="middle" class="wd-t wd-b">M</text>
+        <text x="108" y="264" class="wd-t">M1 משאבת דלק</text>
+        <line x1="80" y1="282" x2="80" y2="316" class="wd-w wd-thick" />
+        <text x="86" y="303" class="wd-t wd-c">br 2.5</text>
+        <g class="lab-hot" data-part="g3">
+          <circle cx="80" cy="327" r="11" class="wd-gnd" />
+          <text x="80" y="331" text-anchor="middle" class="wd-t wd-b">3</text>
+        </g>
+        <!-- פיקוד הממסר -->
+        <polyline points="200,200 200,240 250,240" class="wd-w" />
+        <text x="140" y="236" class="wd-t wd-c">gn/ge 0.35</text>
+        <!-- J1 -->
+        <rect x="250" y="150" width="95" height="295" class="wd-box lab-hot" data-part="j1" />
+        <text x="297" y="178" text-anchor="middle" class="wd-t wd-b">J1</text>
+        <text x="297" y="194" text-anchor="middle" class="wd-t">מחשב מנוע</text>
+        <text x="258" y="244" class="wd-t wd-s">18</text>
+        <text x="258" y="389" class="wd-t wd-s">7</text>
+        <text x="258" y="409" class="wd-t wd-s">22</text>
+        <text x="258" y="429" class="wd-t wd-s">9</text>
+        <!-- B5 -->
+        <rect x="30" y="370" width="110" height="70" class="wd-box lab-hot" data-part="b5" />
+        <text x="80" y="398" text-anchor="middle" class="wd-t wd-b">B5</text>
+        <text x="80" y="416" text-anchor="middle" class="wd-t wd-s">חיישן לחץ דלק</text>
+        <text x="128" y="389" class="wd-t wd-s">1</text><text x="128" y="409" class="wd-t wd-s">2</text><text x="128" y="429" class="wd-t wd-s">3</text>
+        <line x1="140" y1="385" x2="250" y2="385" class="wd-w" />
+        <text x="148" y="381" class="wd-t wd-c">ge/sw 0.35</text>
+        <line x1="140" y1="405" x2="250" y2="405" class="wd-w" />
+        <text x="148" y="401" class="wd-t wd-c">bl/ws 0.35</text>
+        <line x1="140" y1="425" x2="250" y2="425" class="wd-w" />
+        <text x="148" y="421" class="wd-t wd-c">br/gr 0.35</text>
+        <line x1="215" y1="425" x2="215" y2="450" class="wd-w" />
+        <circle cx="215" cy="425" r="4.5" class="wd-splice lab-hot" data-part="s1" />
+        <rect x="203" y="450" width="24" height="15" class="wd-ref lab-hot" data-part="ref" />
+        <text x="215" y="461" text-anchor="middle" class="wd-t wd-b">4</text>
+        <!-- נקודות מדידה -->
+        {pins.map(([id, x, y, name]) => (
+          <circle class="wd-pin" data-pin={id} data-name={name} cx={x} cy={y} r="5"><title>{name}</title></circle>
+        ))}
+        <circle class="wd-probe" data-probe="red" r="8" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="black" r="8" cx="-20" cy="-20" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>קריאת סימון חוט:</b> <bdi dir="ltr">rt/ws 2.5</bdi> = אדום עם פס לבן, חתך <bdi dir="ltr">2.5 mm²</bdi>.</span>
+        <span><bdi>sw</bdi> שחור · <bdi>rt</bdi> אדום · <bdi>ws</bdi> לבן · <bdi>br</bdi> חום · <bdi>bl</bdi> כחול · <bdi>gn</bdi> ירוק · <bdi>ge</bdi> צהוב · <bdi>gr</bdi> אפור</span>
+        <span><b>30</b> פלוס קבוע · <b>15</b> פלוס בהצתה · עיגול עם מספר = נקודת הארקה · נקודה שחורה = צומת · ריבוע עם מספר = המשך במקום אחר בתרשים. קווים שנחצים בלי נקודה לא מחוברים.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter" aria-label="מודד">
+        <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
+        <p class="meter-hint">בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.</p>
+        <div class="meter-row">
+          <button type="button" class="btn meter-probe" data-use="red" aria-pressed="true">🔴 אדום: <span>לא מחובר</span></button>
+          <button type="button" class="btn meter-probe" data-use="black" aria-pressed="false">⚫ שחור: <span>גוף הרכב</span></button>
+        </div>
+        <div class="meter-row">
+          <button type="button" class="btn meter-sw" data-sw="ign" aria-pressed="false">מצת: <b>כבוי</b></button>
+          <button type="button" class="btn meter-sw" data-sw="pump" aria-pressed="false">פקודת משאבה: <b>כבויה</b></button>
+        </div>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, near, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="wiring"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const read = root.querySelector('.meter-read')!;
+    type Fault = null | 'g3' | 'fuse' | 'sgnd';
+    const st = { ign: false, pump: false, fault: null as Fault };
+    const probe: Record<'red' | 'black', string> = { red: '', black: 'gnd' };
+    let use: 'red' | 'black' = 'red';
+
+    // ---- מודל המתחים (וולט ביחס לגוף הרכב) ----
+    const V = (p: string): number => {
+      const relayOn = st.ign && st.pump;
+      const bat = relayOn && st.fault !== 'fuse' ? 12.2 : 12.6;
+      const f12 = st.fault === 'fuse' ? 0 : bat;
+      const running = relayOn && f12 > 0;
+      const t15 = st.ign ? bat : 0;
+      switch (p) {
+        case 'gnd': case 'G3': return 0;
+        case 'F12a': return bat;
+        case 'F12b': case 'K30': return f12;
+        case 'K87': return relayOn ? f12 : 0;
+        case 'M1p': return running ? f12 - 0.15 : 0;
+        case 'M1n': return running ? (st.fault === 'g3' ? 3.4 : 0.05) : 0;
+        case 'F3a': case 'F3b': case 'K86': return t15;
+        case 'K85': case 'J18': return !st.ign ? 0 : st.pump ? 0.1 : t15;
+        case 'J7': case 'B51': return st.ign ? 5.0 : 0;
+        case 'J22': case 'B52': return !st.ign ? 0 : st.fault === 'sgnd' ? 4.95 : 1.8;
+        case 'J9': case 'S1': return st.ign ? 0.02 : 0;
+        case 'B53': return !st.ign ? 0 : st.fault === 'sgnd' ? 4.9 : 0.02;
+      }
+      return 0;
+    };
+    const name = (p: string) => (p === 'gnd' ? 'גוף הרכב' : svg.querySelector<SVGElement>(`[data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר');
+    const paintMeter = () => {
+      read.textContent = probe.red && probe.black ? `${(V(probe.red) - V(probe.black)).toFixed(2)} V` : '--- V';
+      (['red', 'black'] as const).forEach((c) => {
+        const b = root.querySelector<HTMLElement>(`[data-use="${c}"]`)!;
+        b.setAttribute('aria-pressed', String(use === c));
+        b.querySelector('span')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
+        const dot = svg.querySelector(`[data-probe="${c}"]`)!;
+        const pin = svg.querySelector<SVGCircleElement>(`[data-pin="${probe[c]}"]`);
+        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
+        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+      });
+      const sw = (k: 'ign' | 'pump', on: string, off: string) => {
+        const b = root.querySelector<HTMLElement>(`[data-sw="${k}"]`)!;
+        b.setAttribute('aria-pressed', String(st[k]));
+        b.querySelector('b')!.textContent = st[k] ? on : off;
+      };
+      sw('ign', 'פועל', 'כבוי'); sw('pump', 'פועלת', 'כבויה');
+      svg.classList.toggle('wd-run', st.ign && st.pump && st.fault !== 'fuse');
+    };
+    root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paintMeter(); }));
+    root.querySelectorAll<HTMLElement>('[data-sw]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.sw as 'ign'; st[k] = !st[k]; paintMeter(); }));
+    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'נקודת מדידה ' + el.dataset.name);
+      const put = (e: Event) => {
+        if (lab.current().find) return; // במשימת "מצא" הלחיצה שייכת לחלק עצמו
+        e.stopPropagation();
+        probe[use] = el.dataset.pin!;
+        paintMeter();
+      };
+      el.addEventListener('click', put);
+      el.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); put(e); } });
+    });
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { ign: false, pump: false, fault: null }, s);
+      probe.red = ''; probe.black = 'gnd'; use = 'red';
+      paintMeter();
+    };
+
+    const tasks: Task[] = [
+      {
+        id: 'find-fuse', title: 'הנתיך של המשאבה',
+        prompt: () => 'לחצו בתרשים על <b>הנתיך שמגן על משאבת הדלק</b>.',
+        find: {
+          f12: [true, 'נכון! F12 (15A) מזין את מגע הממסר (הדק 30) ומשם את המשאבה. שימו לב לחוט העבה rt 4.0: זרם גדול.'],
+          f3: [false, 'F3 מזין את <b>סליל</b> הממסר מהדק 15. הוא קטן (5A), כי הסליל צורך זרם קטן. המשאבה עצמה מוזנת מנתיך אחר.'],
+          k1: [false, 'זה הממסר K1, לא נתיך. נתיך מסומן במלבן קטן עם קו אלכסוני.'],
+          m1: [false, 'זו המשאבה עצמה. עקבו אחורה מהמשאבה דרך הממסר עד הנתיך.'],
+        },
+      },
+      {
+        id: 'wire-code', title: 'סימון חוט',
+        prompt: () => 'מה פירוש הסימון <bdi dir="ltr">rt/ws 2.5</bdi> ליד החוט שיורד למשאבה?',
+        options: [
+          { t: 'חוט אדום עם פס לבן, חתך 2.5 mm²', ok: true, why: 'נכון! הצבע הראשון הוא צבע הבסיס, השני הוא הפס. המספר הוא שטח החתך ב־mm².' },
+          { t: 'חוט לבן עם פס אדום, חתך 2.5 mm²', why: 'הפוך: הצבע <b>הראשון</b> הוא צבע הבסיס. ws/rt היה לבן עם פס אדום.' },
+          { t: 'חוט אדום או לבן, באורך 2.5 מטר', why: 'הלוכסן לא אומר "או": זה חוט אחד בשני צבעים. והמספר הוא חתך, לא אורך.' },
+          { t: 'חוט אדום עם פס לבן, נתיך 2.5 A', why: 'המספר ליד החוט הוא חתך החוט ב־mm². הנתיך מסומן ליד הנתיך עצמו (F12 15A).' },
+        ],
+      },
+      {
+        id: 'find-splice', title: 'צומת',
+        prompt: () => 'לחצו בתרשים על <b>הצומת</b> שבו הארקת החיישן מתחברת לחיישנים נוספים.',
+        find: {
+          s1: [true, 'נכון! S1 הוא נקודה שחורה על הקו. מכאן ההארקה ממשיכה (ריבוע 4) לחיישנים נוספים. תקלה בצומת משפיעה על כולם.'],
+          ref: [false, 'זה ריבוע הפניה: המעגל ממשיך במקום אחר בתרשים. הצומת עצמו הוא הנקודה השחורה שממנה יוצא הקו לריבוע.'],
+          b5: [false, 'זה החיישן. הצומת נמצא על חוט ההארקה (br/gr), בין החיישן למחשב.'],
+          j1: [false, 'זה מחשב המנוע. הצומת נמצא על החוט, לפני המחשב.'],
+          g3: [false, 'זו נקודת הארקה בגוף הרכב (עיגול עם מספר). הצומת הוא נקודה שחורה קטנה על קו.'],
+        },
+      },
+      {
+        id: 'low-side', title: 'פיקוד בהארקה',
+        prompt: () => 'עקבו אחרי סליל הממסר K1 (הדקים 86 ו־85). איך מחשב המנוע מפעיל את הממסר?',
+        options: [
+          { t: 'בהארקה: 86 מקבל פלוס בהצתה, והמחשב מאריק את 85 כשצריך', ok: true, why: 'נכון! זה פיקוד בצד ההארקה (Low side). הדק 85 מחובר לפין 18 של המחשב, והמחשב סוגר אותו להארקה.' },
+          { t: 'בפלוס: המחשב שולח 12 V להדק 86', why: 'הדק 86 מגיע מ־F3 ומהדק 15, לא מהמחשב. המחשב מחובר ל־85, בצד ההארקה של הסליל.' },
+          { t: 'המחשב מזין את המשאבה ישירות דרך הדק 87', why: 'הדק 87 הוא יציאת המגע של הממסר אל המשאבה. המחשב מפעיל רק את הסליל, בזרם קטן.' },
+          { t: 'הממסר פועל כל הזמן שהמצת פועל', why: 'אם כך, המשאבה הייתה פועלת גם כשהמנוע כבוי ונוזל דלק היה עלול לדלוף בתאונה. בגלל זה המחשב שולט בה.' },
+        ],
+      },
+      {
+        id: 'measure-ref', title: 'מדידת מתח ייחוס',
+        setup: () => reset(),
+        prompt: () => 'מדדו את <b>מתח הייחוס בחיישן B5</b>: הדליקו מצת, הניחו את הבדק האדום על הנקודה הנכונה בחיישן (השחור על גוף הרכב), ולחצו "בדיקה".',
+        check: () => {
+          if (!st.ign) return [false, 'המצת כבוי, ולכן המחשב לא מוציא מתח ייחוס. הדליקו את המצת.'];
+          if (probe.red === 'B51') return [true, `נכון! ${V('B51').toFixed(1)} V בפין 1 של החיישן. מדדנו בחיישן עצמו, ולכן בדקנו גם את המחשב וגם את החוט ge/sw.`];
+          if (probe.red === 'J7') return [false, 'זה מתח הייחוס <b>במחשב</b>. כדי לבדוק גם את החוט, מודדים בקצה השני: בפין 1 של החיישן.'];
+          if (probe.red === 'B52') return [false, 'זה פין האות (bl/ws). מתח הייחוס יוצא מפין 7 של המחשב בחוט ge/sw.'];
+          if (probe.red === 'B53') return [false, 'זה פין הארקת החיישן. עקבו אחרי החוט ge/sw מפין 7 של המחשב.'];
+          return [false, 'הניחו את הבדק האדום על אחד הפינים של B5. איזה מהם מגיע מפין 7 של המחשב?'];
+        },
+      },
+      {
+        id: 'predict-85', title: 'מה תמדדו ב־85', field: 'V',
+        setup: () => reset({ ign: true }),
+        prompt: () => 'המצת פועל והמשאבה <b>כבויה</b>. כמה וולט תמדדו בהדק <b>85</b> של הממסר ביחס לגוף? (אפשר לבדוק במודד אחרי שעונים)',
+        check: (x) => {
+          if (near(x, 12.6, 0.8)) return [true, 'נכון! המחשב לא מאריק את 85, ולכן מתח המצבר עובר מ־86 דרך הסליל עד 85. כשהמחשב יפעיל את המשאבה, תמדדו שם כמעט 0.'];
+          if (near(x, 0, 0.5)) return [false, 'כמעט 0 תמדדו כשהמחשב <b>מפעיל</b> את הממסר ומאריק את 85. כשהוא כבוי, הפלוס מ־86 עובר דרך הסליל ונמדד ב־85.'];
+          return [false, 'רמז: 86 מקבל פלוס. אם 85 לא מוארק, אין זרם בסליל, ואין עליו נפילת מתח.'];
+        },
+      },
+      {
+        id: 'fault-g3', title: 'תקלה: משאבה חלשה',
+        setup: () => reset({ ign: true, pump: true, fault: 'g3' }),
+        prompt: () => 'המשאבה מסתובבת לאט ולחץ הדלק נמוך. המצת פועל והמשאבה מופעלת. מדדו, ובחרו מה התקלה.',
+        options: [
+          { t: 'הארקה פגומה ב־G3 (נפילת מתח בצד ההארקה של המשאבה)', ok: true, why: 'נכון! בפין 2 של המשאבה יש 3.4 V במקום כמעט 0. המשאבה מקבלת רק כ־8.6 V. מנקים ומהדקים את נקודת ההארקה 3.' },
+          { t: 'הנתיך F12 שרוף', why: 'אם F12 היה שרוף, המשאבה לא הייתה מסתובבת בכלל, ובהדק 30 של הממסר היה 0 V.' },
+          { t: 'הממסר K1 לא נסגר', why: 'אם הממסר לא נסגר, לא היה מתח בהדק 87 והמשאבה לא הייתה פועלת. מדדו בהדק 87 ותראו מתח מלא.' },
+          { t: 'המשאבה עצמה תקולה, צריך להחליף', why: 'לפני שמחליפים חלק יקר, מודדים. בדקו את המתח בשני הפינים של המשאבה: האם ההארקה שלה באמת קרובה ל־0?' },
+        ],
+      },
+      {
+        id: 'fault-sgnd', title: 'תקלה: אות גבוה',
+        setup: () => reset({ ign: true, fault: 'sgnd' }),
+        prompt: () => 'המחשב רושם קוד "אות גבוה" בחיישן B5. המצת פועל. מדדו בפינים של החיישן, ובחרו מה התקלה.',
+        options: [
+          { t: 'נתק בחוט ההארקה בין הצומת S1 לחיישן', ok: true, why: 'נכון! בפין 3 של החיישן יש כמעט 5 V במקום 0, אבל בצומת S1 יש 0. הנתק בין S1 לחיישן, ולכן רק החיישן הזה נפגע.' },
+          { t: 'נתק בחוט מתח הייחוס', why: 'נתק בחוט הייחוס היה נותן אות <b>נמוך</b> (קרוב ל־0). ובמדידה, בפין 1 יש 5 V תקינים.' },
+          { t: 'קצר של חוט האות להארקה', why: 'קצר להארקה היה מוריד את האות ל־0 V, ונותן קוד "אות נמוך".' },
+          { t: 'נתק בצומת S1 עצמו', why: 'אם S1 היה פגום, גם החיישנים האחרים שמחוברים דרכו (ריבוע 4) היו מקבלים קוד. בצומת מדדתם כמעט 0 V, כלומר הוא תקין.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'מדידה חופשית',
+        setup: () => reset(),
+        prompt: () => 'מדדו חופשי. נסו להניח את שני הבדקים על שני קצוות של חוט או נתיך (נפילת מתח). אפשר גם לבחור תקלה ולחפש אותה.',
+        explore: (box) => {
+          box.innerHTML = `<label class="lab-num">תקלה <select class="wd-fault">
+            <option value="">אין תקלה</option><option value="g3">תקלה א</option><option value="fuse">תקלה ב</option><option value="sgnd">תקלה ג</option></select></label>`;
+          box.querySelector('select')!.addEventListener('change', (e) => { st.fault = ((e.target as HTMLSelectElement).value || null) as Fault; paintMeter(); });
+        },
+      },
+    ];
+    const lab = runLab(root, 'wiring', tasks, {
+      onShow: (t) => { if (!t.setup) paintMeter(); },
+      speakFix: (s) => s.replace(/rt\/ws/g, 'אדום עם פס לבן'),
+    });
+  }
+</script>
