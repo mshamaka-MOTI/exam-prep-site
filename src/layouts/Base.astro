@@ -203,6 +203,7 @@ const contact = [
         'too-many': 'נשלחו יותר מדי קודים. חכו חצי שעה ונסו שוב.',
         quota: 'השרת לא יכול לשלוח עוד מיילים היום.',
         network: 'אין חיבור לשרת האימות.',
+        server: 'שרת האימות לא הצליח לשלוח קוד כרגע.',
         wrong: 'הקוד לא נכון. בדקו ונסו שוב.',
         expired: 'פג תוקף הקוד. בקשו קוד חדש.',
       };
@@ -214,7 +215,7 @@ const contact = [
         if (r.ok) return stage('code');
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
         // השרת לא זמין: אפשר להמשיך ללמוד, והרישום בגיליון יסומן כלא מאומת
-        if (r.err === 'quota' || r.err === 'network' || !r.err) $g('.gate-skip').hidden = false;
+        if (r.err === 'quota' || r.err === 'network' || r.err === 'server' || !r.err) $g('.gate-skip').hidden = false;
       };
       $g('[data-gate="resend"]').addEventListener('click', sendCode);
       $g('[data-gate="back"]').addEventListener('click', () => stage('details'));

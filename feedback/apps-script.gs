@@ -41,7 +41,12 @@ function clip_(v, n) {
 
 function doPost(e) {
   const body = JSON.parse(e.postData.contents);
-  if (body && body.auth) return auth_(body.auth);
+  if (body && body.auth) {
+    try { return auth_(body.auth); } catch (err) {
+      console.error('auth ' + (body.auth.a || '') + ': ' + err);
+      return json_({ ok: false, err: 'server', msg: String(err).slice(0, 200) });
+    }
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -150,6 +155,11 @@ function auth_(req) {
     return json_({ ok: true, token: exp + '.' + sign_(email + '|' + exp) });
   }
   return json_({ ok: false, err: 'bad' });
+}
+
+// בדיקה מהעורך: מראה כמה מיילים נשארו היום (לא שולח כלום)
+function checkMail() {
+  console.log('מיילים שנשארו היום: ' + MailApp.getRemainingDailyQuota());
 }
 
 // בדיקה מהדפדפן: פתיחת כתובת ה-/exec צריכה להחזיר "ok"
