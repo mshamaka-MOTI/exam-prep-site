@@ -1,0 +1,321 @@
+---
+// מעבדה אינטראקטיבית: המהפך ומנוע ההנעה (M11).
+// גשר B6: שישה מתגים (עליון/תחתון לכל פאזה). מצב ידני: סוגרים מתגים ורואים לאן מצביע השדה בסטטור.
+// מצב אוטומטי: תדר ← מהירות השדה n = 60·f/p, עוצמת הזרם ← מומנט, ובלימה רגנרטיבית. איור מקורי.
+import '../../styles/labs.css';
+const legs: [string, number][] = [['U', 112], ['V', 160], ['W', 208]];
+---
+
+<section class="lab card" data-lab="inverter" data-step-title="התנסות: המהפך והמנוע">
+  <h2>התנסות: המהפך מסובב את המנוע</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בסוף תדעו איך שישה מתגים יוצרים שדה מגנטי מסתובב, למה אסור לסגור שני מתגים באותה פאזה, ואיך המהפך שולט במהירות (תדר) ובמומנט (זרם).
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 272" role="img" aria-labelledby="lab-iv-t" class="wd inv">
+        <title id="lab-iv-t">סוללת מתח גבוה וקבל DC link מחוברים לגשר של שישה מתגים: עליון ותחתון לכל אחת מהפאזות U, V ו־W. היציאות מחוברות לסלילי הסטטור של המנוע. בתוך המנוע: חץ השדה המגנטי וחץ הרוטור. למטה: הזרמים בשלוש הפאזות</title>
+        <line x1="24" y1="26" x2="226" y2="26" class="inv-rail inv-rp" />
+        <line x1="24" y1="176" x2="226" y2="176" class="inv-rail inv-rn" />
+        <text x="232" y="30" class="wd-t wd-b">+</text><text x="232" y="180" class="wd-t wd-b">−</text>
+        <g class="lab-hot" data-part="bat"><rect x="10" y="66" width="30" height="70" rx="4" class="hv-pack" /><text x="25" y="106" text-anchor="middle" class="wd-t wd-s">HV</text></g>
+        <line x1="25" y1="26" x2="25" y2="66" class="wd-w" /><line x1="25" y1="136" x2="25" y2="176" class="wd-w" />
+        <g class="lab-hot" data-part="cap">
+          <line x1="66" y1="26" x2="66" y2="94" class="wd-w" /><line x1="54" y1="94" x2="78" y2="94" class="inv-cap" /><line x1="54" y1="104" x2="78" y2="104" class="inv-cap" /><line x1="66" y1="104" x2="66" y2="176" class="wd-w" />
+          <text x="66" y="124" text-anchor="middle" class="wd-t wd-s" dir="ltr">DC link</text>
+        </g>
+        {legs.map(([p, x]) => (
+          <g>
+            <line x1={x} y1="26" x2={x} y2="44" class="wd-w" /><line x1={x} y1="70" x2={x} y2="126" class="wd-w" /><line x1={x} y1="152" x2={x} y2="176" class="wd-w" />
+            <rect class="inv-sw" data-sw={`${p}+`} x={x - 14} y="44" width="28" height="26" rx="4"><title>{`מתג עליון ${p}`}</title></rect>
+            <text x={x} y="61" text-anchor="middle" class="wd-t wd-s inv-swt" dir="ltr">{`${p}↑`}</text>
+            <rect class="inv-sw" data-sw={`${p}-`} x={x - 14} y="126" width="28" height="26" rx="4"><title>{`מתג תחתון ${p}`}</title></rect>
+            <text x={x} y="143" text-anchor="middle" class="wd-t wd-s inv-swt" dir="ltr">{`${p}↓`}</text>
+            <circle cx={x} cy="98" r="3" class="inv-node" />
+          </g>
+        ))}
+        <!-- יציאות לפאזות (עם "גשר" לבן במעבר מעל רגליים אחרות) -->
+        <polyline points="112,98 112,88 268,88 276,72" class="inv-halo" /><polyline points="112,98 112,88 268,88 276,72" class="inv-out" data-ph="U" />
+        <polyline points="160,98 160,104 262,104" class="inv-halo" /><polyline points="160,98 160,104 262,104" class="inv-out" data-ph="V" />
+        <polyline points="208,98 208,116 268,116 276,130" class="inv-halo" /><polyline points="208,98 208,116 268,116 276,130" class="inv-out" data-ph="W" />
+        <text x="240" y="84" class="wd-t wd-s">U</text><text x="240" y="100" class="wd-t wd-s">V</text><text x="240" y="128" class="wd-t wd-s">W</text>
+        <!-- מנוע -->
+        <g class="lab-hot" data-part="motor">
+          <circle cx="306" cy="100" r="46" class="inv-stator" />
+          <circle cx="306" cy="100" r="30" class="inv-rotor-bg" />
+        </g>
+        <g class="inv-coils">
+          <rect x="299" y="50" width="14" height="10" rx="2" class="inv-coil" data-coil="U" />
+          <rect x="299" y="50" width="14" height="10" rx="2" class="inv-coil" data-coil="V" transform="rotate(120 306 100)" />
+          <rect x="299" y="50" width="14" height="10" rx="2" class="inv-coil" data-coil="W" transform="rotate(240 306 100)" />
+        </g>
+        <line class="inv-rotor" x1="306" y1="100" x2="306" y2="76" />
+        <line class="inv-field" x1="306" y1="100" x2="306" y2="58" />
+        <circle cx="306" cy="100" r="3" class="inv-node" />
+        <text x="306" y="160" text-anchor="middle" class="wd-t wd-b inv-n" dir="ltr"></text>
+        <text x="124" y="200" class="wd-t wd-b inv-warn"></text>
+        <!-- סקופ -->
+        <rect x="8" y="210" width="344" height="58" rx="5" class="chg-scope" />
+        <line x1="14" y1="239" x2="346" y2="239" class="chg-zero" />
+        <polyline class="inv-tr inv-tr-u" points="0,0" /><polyline class="inv-tr inv-tr-v" points="0,0" /><polyline class="inv-tr inv-tr-w" points="0,0" />
+        <text x="16" y="222" class="wd-t chg-sl inv-sc-l">I U · V · W</text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>גשר B6:</b> לכל פאזה מתג עליון (+) ומתג תחתון (−). <b>אסור</b> לסגור את שניהם יחד: קצר ישיר של הסוללה.</span>
+        <span><b>מהירות:</b> <bdi dir="ltr">n = 60 · f / p</bdi> (p = זוגות קטבים). <b>הספק:</b> <bdi dir="ltr">P = M · n / 9550</bdi> [kW].</span>
+        <span><span class="hf-key inv-key-f"></span> השדה המגנטי · <span class="hf-key inv-key-r"></span> הרוטור (מגנט קבוע)</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter inv-meter" aria-label="בקרת המהפך">
+        <output class="meter-read inv-read" dir="ltr" aria-live="polite"></output>
+        <p class="meter-hint inv-sub"></p>
+        <div class="meter-row">
+          <button type="button" class="btn inv-b-mode" aria-pressed="false">מצב: ידני</button>
+          <button type="button" class="btn inv-b-regen" aria-pressed="false">בלימה רגנרטיבית</button>
+          <button type="button" class="btn inv-b-off">פתיחת כל המתגים</button>
+        </div>
+        <label class="br-foot">תדר <input type="range" min="0" max="400" step="10" class="inv-s-f" /> <b dir="ltr" class="inv-v-f"></b></label>
+        <label class="br-foot">זרם (מומנט) <input type="range" min="0" max="100" step="5" class="inv-s-a" /> <b dir="ltr" class="inv-v-a"></b></label>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, near, pick, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="inverter"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const PH = ['U', 'V', 'W'] as const;
+    const ANG: Record<string, number> = { U: 90, V: -30, W: 210 }; // כיוון הסליל (מעלות, 0 = ימינה)
+    const st = { auto: false, regen: false, f: 100, amp: 60, p: 4, sw: new Set<string>(), th: 90 };
+    const sf = $<HTMLInputElement>('.inv-s-f'), sa = $<HTMLInputElement>('.inv-s-a');
+    const bMode = $<HTMLButtonElement>('.inv-b-mode'), bRegen = $<HTMLButtonElement>('.inv-b-regen'), bOff = $<HTMLButtonElement>('.inv-b-off');
+    const C = { x: 306, y: 100 };
+    const arrow = (sel: string, deg: number, len: number) => {
+      const r = (deg * Math.PI) / 180, el = svg.querySelector(sel)!;
+      el.setAttribute('x2', String(C.x + len * Math.cos(r)));
+      el.setAttribute('y2', String(C.y - len * Math.sin(r)));
+    };
+
+    // מצב ידני: מה הזרם בכל פאזה
+    const shoot = () => PH.filter((p) => st.sw.has(p + '+') && st.sw.has(p + '-'));
+    const manual = () => {
+      const v: Record<string, number | null> = {};
+      PH.forEach((p) => (v[p] = st.sw.has(p + '+') ? 1 : st.sw.has(p + '-') ? -1 : null));
+      const on = PH.filter((p) => v[p] !== null);
+      const mean = on.reduce((s, p) => s + (v[p] as number), 0) / (on.length || 1);
+      const i: Record<string, number> = { U: 0, V: 0, W: 0 };
+      if (on.length >= 2 && on.some((p) => v[p] === 1) && on.some((p) => v[p] === -1)) on.forEach((p) => (i[p] = (v[p] as number) - mean));
+      let fx = 0, fy = 0;
+      PH.forEach((p) => { const r = (ANG[p] * Math.PI) / 180; fx += i[p] * Math.cos(r); fy += i[p] * Math.sin(r); });
+      return { i, mag: Math.hypot(fx, fy), deg: (Math.atan2(fy, fx) * 180) / Math.PI };
+    };
+    const nOf = () => Math.round((60 * st.f) / st.p);
+    let rotor = 90;
+
+    const paint = () => {
+      PH.forEach((p) => ['+', '-'].forEach((s) => svg.querySelector(`[data-sw="${p}${s}"]`)!.classList.toggle('on', st.sw.has(p + s))));
+      const sh = shoot();
+      svg.classList.toggle('inv-short', sh.length > 0);
+      svg.querySelector('.inv-warn')!.textContent = sh.length ? `⚠ קצר! ${sh.join(', ')} עליון ותחתון סגורים יחד` : '';
+      let i: Record<string, number>;
+      if (!st.auto) {
+        const m = manual();
+        i = m.i;
+        const has = m.mag > 0.01 && !sh.length;
+        svg.classList.toggle('inv-nofield', !has);
+        if (has) { arrow('.inv-field', m.deg, 42); rotor = m.deg; }
+        arrow('.inv-rotor', rotor, 26);
+        $('.inv-read').textContent = sh.length ? 'SHORT CIRCUIT' : has ? `B → ${Math.round(((m.deg % 360) + 360) % 360)}°` : 'B = 0';
+        $('.inv-sub').textContent = has ? `זרם: ${PH.filter((p) => Math.abs(i[p]) > 0.01).map((p) => `${p} ${i[p] > 0 ? 'נכנס' : 'יוצא'}`).join(' · ')}` : sh.length ? 'הסוללה מקוצרת דרך שני המתגים!' : 'אין זרם בסלילים (צריך מתג עליון אחד ותחתון אחד בפאזות שונות).';
+        svg.querySelector('.inv-n')!.textContent = '';
+      } else {
+        svg.classList.remove('inv-nofield');
+        const a = st.amp / 100;
+        i = { U: a * Math.sin((st.th * Math.PI) / 180), V: a * Math.sin(((st.th - 120) * Math.PI) / 180), W: a * Math.sin(((st.th - 240) * Math.PI) / 180) };
+        const delta = st.f > 0 && a > 0 ? 25 * a : 0;
+        rotor = st.th + (st.regen ? delta : -delta);
+        arrow('.inv-field', st.th, a > 0 ? 18 + 24 * a : 0);
+        arrow('.inv-rotor', rotor, 26);
+        const torque = Math.round(3 * st.amp);
+        $('.inv-read').textContent = `f = ${st.f} Hz · n = ${nOf()} rpm`;
+        $('.inv-sub').textContent = st.regen ? `בלימה רגנרטיבית: הרוטור "מקדים" את השדה, המנוע מייצר והמהפך טוען את הסוללה (${torque} Nm בלימה).` : `נסיעה: השדה "גורר" את הרוטור · מומנט ≈ ${torque} Nm · p = ${st.p}`;
+        svg.querySelector('.inv-n')!.textContent = `${nOf()} rpm`;
+      }
+      PH.forEach((p) => svg.querySelector(`[data-coil="${p}"]`)!.setAttribute('data-i', Math.abs(i[p]) < 0.05 ? '0' : i[p] > 0 ? '+' : '-'));
+      // סקופ: שלושה סינוסים (אוטומטי) או רמות קבועות (ידני)
+      const tr = (k: number, ph: string) => {
+        const pts: string[] = [];
+        for (let x = 14; x <= 346; x += 4) {
+          const y = st.auto ? (st.amp / 100) * Math.sin(((x - 14) / 166) * 2 * Math.PI + (st.th * Math.PI) / 180 - (k * 2 * Math.PI) / 3) : i[ph] / 1.4;
+          pts.push(`${x},${239 - y * 24}`);
+        }
+        return pts.join(' ');
+      };
+      PH.forEach((p, k) => svg.querySelector(`.inv-tr-${p.toLowerCase()}`)!.setAttribute('points', tr(k, p)));
+      svg.classList.toggle('inv-regen', st.auto && st.regen);
+      bMode.textContent = st.auto ? 'מצב: אוטומטי (PWM)' : 'מצב: ידני';
+      bMode.setAttribute('aria-pressed', String(st.auto));
+      bRegen.setAttribute('aria-pressed', String(st.regen)); bRegen.disabled = !st.auto || locked;
+      bOff.disabled = st.auto || locked;
+      sf.disabled = sa.disabled = !st.auto || locked;
+      sf.value = String(st.f); sa.value = String(st.amp);
+      $('.inv-v-f').textContent = `${st.f} Hz`; $('.inv-v-a').textContent = `${st.amp}%`;
+    };
+    let locked = false;
+    const lock = (on: boolean) => { locked = on; bMode.disabled = on; $('.inv-meter').classList.toggle('hf-locked', on); };
+
+    svg.querySelectorAll<SVGElement>('[data-sw]').forEach((el) => {
+      el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'מתג ' + el.dataset.sw);
+      const tog = () => { if (st.auto || swLocked) return; const k = el.dataset.sw!; st.sw.has(k) ? st.sw.delete(k) : st.sw.add(k); paint(); };
+      el.addEventListener('click', tog);
+      el.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); tog(); } });
+    });
+    let swLocked = false;
+    bMode.addEventListener('click', () => { st.auto = !st.auto; st.sw.clear(); st.regen = false; paint(); });
+    bRegen.addEventListener('click', () => { st.regen = !st.regen; paint(); });
+    bOff.addEventListener('click', () => { st.sw.clear(); paint(); });
+    sf.addEventListener('input', () => { st.f = Number(sf.value); paint(); });
+    sa.addEventListener('input', () => { st.amp = Number(sa.value); paint(); });
+
+    // סיבוב השדה (מואט מאוד כדי שאפשר יהיה לראות)
+    setInterval(() => {
+      if (!st.auto || still() || !root.isConnected || st.f === 0) return;
+      st.th = (st.th + st.f * 0.06) % 360;
+      paint();
+    }, 60);
+
+    const scene = (s: Partial<Omit<typeof st, 'sw'>> & { sw?: string[] }, lk = true, swl = false) => {
+      Object.assign(st, { auto: false, regen: false, f: 100, amp: 60, p: 4, th: 90 }, s, { sw: new Set(s.sw ?? []) });
+      rotor = 90; swLocked = swl; lock(lk); paint();
+    };
+
+    let q = { f: 200, p: 4 }, q2 = { n: 3000, p: 4 }, q3 = { m: 250, n: 3000 };
+    const tasks: Task[] = [
+      {
+        id: 'find-cap', title: 'איפה האנרגיה נשארת',
+        setup: () => scene({}),
+        prompt: () => 'לחצו על הרכיב במהפך ש<b>אוגר אנרגיה מסוכנת</b> גם אחרי שמנתקים את הסוללה.',
+        find: {
+          cap: [true, 'נכון! קבל ה־DC link מייצב את המתח בכניסה למהפך. אחרי ניתוק הוא נשאר טעון, ולכן ממתינים ומודדים 0 V לפני עבודה. יש לו מעגל פריקה (לפי בוש: עד 5 שניות בתקלה).'],
+          bat: [false, 'זו הסוללה. כשתקע השירות שלוף, היא מנותקת. מה עוד נשאר טעון?'],
+          motor: [false, 'זה המנוע. כשהוא לא מסתובב, הוא לא מייצר מתח.'],
+        },
+      },
+      {
+        id: 'first-field', title: 'יוצרים שדה',
+        setup: () => scene({}, true),
+        prompt: () => 'מצב ידני. סגרו (לחיצה) את המתג <b>העליון של U</b> ואת המתג <b>התחתון של V</b>, ולחצו "בדיקה". לאן מצביע השדה?',
+        check: () => {
+          const ok = st.sw.size === 2 && st.sw.has('U+') && st.sw.has('V-');
+          if (ok) return [true, 'נכון! הזרם נכנס מ־+ דרך U, עובר בסלילים U ו־V, ויוצא דרך V ל־−. השדה (החץ הכחול) מצביע בין U לבין הכיוון ההפוך ל־V, והרוטור (המגנט) מסתובב אליו.'];
+          if (shoot().length) return [false, 'סגרתם עליון ותחתון באותה פאזה: קצר! פתחו אחד מהם.'];
+          return [false, 'צריך בדיוק שניים: U↑ (עליון של U) ו־V↓ (תחתון של V).'];
+        },
+      },
+      {
+        id: 'step', title: 'מסובבים צעד',
+        setup: () => scene({ sw: ['U+', 'V-'] }, true),
+        prompt: () => 'עכשיו U↑ ו־V↓ סגורים. כדי לסובב את השדה צעד אחד (60°) <b>עם כיוון השעון</b>, מחליפים מתג אחד. נסו: פתחו את V↓ וסגרו את W↓. מה קרה לשדה ולרוטור?',
+        options: [
+          { t: 'השדה זז 60°, והרוטור הלך אחריו', ok: true, why: 'נכון! כך עובד מהפך: הוא מחליף מתגים לפי סדר, השדה "מסתובב", והמגנט ברוטור נגרר אחריו. במהפך אמיתי זה קורה אלפי פעמים בשנייה, עם PWM שמחליק את הזרם לסינוס.' },
+          { t: 'השדה נעלם', why: 'עדיין יש עליון אחד ותחתון אחד בפאזות שונות, ולכן יש זרם ויש שדה. נסו שוב בשרטוט.' },
+          { t: 'נוצר קצר', why: 'קצר נוצר רק כשעליון ותחתון של <b>אותה</b> פאזה סגורים. U↑ ו־W↓ בפאזות שונות.' },
+          { t: 'שום דבר לא השתנה', why: 'נסו בשרטוט: לחצו על V↓ (פתיחה) ועל W↓ (סגירה), ותסתכלו על החץ.' },
+        ],
+      },
+      {
+        id: 'shoot', title: 'הטעות האסורה',
+        setup: () => scene({}, true),
+        prompt: () => 'נסו לסגור את U↑ ו־U↓ יחד. מה קורה במהפך אמיתי?',
+        options: [
+          { t: 'קצר ישיר של הסוללה דרך שני המתגים: זרם עצום שהורס אותם', ok: true, why: 'נכון! לכן בקר המהפך מכניס "זמן מת" (Dead time) בין פתיחת מתג אחד לסגירת השני באותה פאזה. תקלה כזו מופיעה כקוד תקלה של המהפך (Desaturation / Overcurrent), והמהפך מפסיק לעבוד.' },
+          { t: 'המנוע מסתובב מהר יותר', why: 'שני המתגים באותה פאזה מחברים את + ל־− ישירות, בלי לעבור במנוע. זה קצר.' },
+          { t: 'השדה מתחזק', why: 'הזרם בכלל לא עובר בסלילים: הוא עובר ישר מ־+ ל־− דרך שני המתגים.' },
+          { t: 'כלום, המתגים מגנים זה על זה', why: 'להפך: זה הקצר המסוכן ביותר במהפך.' },
+        ],
+      },
+      {
+        id: 'speed', title: 'תדר ← מהירות', field: 'rpm',
+        setup: () => { q = { f: [100, 150, 200, 250, 300, 400][pick(0, 5)], p: [2, 3, 4][pick(0, 2)] }; scene({ auto: true, f: q.f, p: q.p }); },
+        prompt: () => `המהפך מוציא <bdi dir="ltr">${q.f} Hz</bdi>, ולמנוע <bdi dir="ltr">${q.p}</bdi> זוגות קטבים. מה מהירות השדה (המהירות הסינכרונית)?`,
+        check: (x) => {
+          const want = (60 * q.f) / q.p;
+          if (near(x, want, 2)) return [true, `נכון! n = 60 · ${q.f} / ${q.p} = ${Math.round(want)} rpm.`];
+          if (near(x, 60 * q.f, 2)) return [false, 'שכחתם לחלק במספר זוגות הקטבים.'];
+          return [false, 'n = 60 · f / p.'];
+        },
+      },
+      {
+        id: 'freq', title: 'איזה תדר צריך', field: 'Hz',
+        setup: () => { q2 = [{ n: 3000, p: 4 }, { n: 4500, p: 4 }, { n: 6000, p: 4 }, { n: 6000, p: 2 }, { n: 9000, p: 2 }, { n: 12000, p: 2 }, { n: 7500, p: 3 }][pick(0, 6)]; scene({ auto: true, p: q2.p, f: 50 }, false); },
+        prompt: () => `הרכב צריך מנוע ב־<bdi dir="ltr">${q2.n} rpm</bdi>. למנוע <bdi dir="ltr">${q2.p}</bdi> זוגות קטבים. איזה תדר המהפך צריך להוציא?`,
+        check: (x) => {
+          const want = (q2.n * q2.p) / 60;
+          if (near(x, want, 1)) { st.f = Math.min(400, Math.round(want / 10) * 10); paint(); return [true, `נכון! f = n · p / 60 = ${q2.n} · ${q2.p} / 60 = ${Math.round(want)} Hz. במנועי רכב התדר מגיע לכמה מאות הרץ.`]; }
+          return [false, 'הופכים את הנוסחה: f = n · p / 60.'];
+        },
+      },
+      {
+        id: 'torque', title: 'מה קובע מומנט',
+        setup: () => scene({ auto: true, f: 100 }, false),
+        prompt: () => 'הזיזו את מחוון "זרם" ואחר כך את מחוון "תדר". הנהג לוחץ חזק יותר על הדוושה, אבל הרכב עדיין באותה מהירות (עלייה). מה המהפך משנה?',
+        options: [
+          { t: 'את עוצמת הזרם (רוחב פולסי ה־PWM), כדי לתת יותר מומנט', ok: true, why: 'נכון! התדר קובע את המהירות, ועוצמת הזרם קובעת את המומנט. המהפך משנה את רוחב הפולסים, והסינוס בסקופ גדל.' },
+          { t: 'את התדר, כדי לתת יותר מומנט', why: 'התדר קובע את <b>המהירות</b> של השדה. המומנט תלוי בעוצמת הזרם.' },
+          { t: 'את מתח הסוללה', why: 'מתח הסוללה קבוע בערך. המהפך שולט בזרם דרך PWM.' },
+          { t: 'את מספר זוגות הקטבים', why: 'מספר הקטבים קבוע במבנה המנוע.' },
+        ],
+      },
+      {
+        id: 'power', title: 'חישוב הספק', field: 'kW',
+        setup: () => { q3 = { m: [150, 200, 250, 300, 350][pick(0, 4)], n: [2000, 3000, 4000, 5000][pick(0, 3)] }; scene({ auto: true }); },
+        prompt: () => `המנוע נותן <bdi dir="ltr">${q3.m} Nm</bdi> ב־<bdi dir="ltr">${q3.n} rpm</bdi>. מה ההספק?`,
+        check: (x) => {
+          const want = (q3.m * q3.n) / 9550;
+          if (near(x, want, 0.6)) return [true, `נכון! P = ${q3.m} · ${q3.n} / 9550 ≈ ${Math.round(want * 10) / 10} kW.`];
+          return [false, 'P = M · n / 9550 (M ב־Nm, n ב־rpm, P ב־kW).'];
+        },
+      },
+      {
+        id: 'regen', title: 'בלימה רגנרטיבית',
+        setup: () => scene({ auto: true, f: 150, regen: true }),
+        prompt: () => 'לחצו על "בלימה רגנרטיבית" (כבר פעיל). הרוטור עכשיו <b>מקדים</b> את השדה. מה המהפך עושה?',
+        options: [
+          { t: 'מיישר את זרם החילופין שהמנוע מייצר ל־DC, וטוען את הסוללה', ok: true, why: 'נכון! המכונה עובדת כגנרטור, והאנרגיה זורמת דרך אותם שישה מתגים בכיוון ההפוך: מהמנוע לסוללה. הבלמים המכניים משלימים.' },
+          { t: 'מנתק את המנוע, והבלמים המכניים עושים הכול', why: 'בבלימה רגנרטיבית המנוע בולם, ומחזיר אנרגיה לסוללה.' },
+          { t: 'מסובב את המנוע לאחור', why: 'המנוע ממשיך להסתובב קדימה. הוא רק מייצר במקום לצרוך.' },
+          { t: 'פותח את כל המתגים', why: 'אם כל המתגים פתוחים, אין בלימה. המהפך ממשיך לשלוט בזרם, בכיוון ההפוך.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => scene({}, false),
+        prompt: () => 'במצב ידני: נסו לסובב את השדה סיבוב שלם ב־6 צעדים. במצב אוטומטי: שנו תדר וזרם, ונסו בלימה רגנרטיבית.',
+        explore: () => {},
+      },
+    ];
+    runLab(root, 'inverter', tasks, {
+      speakFix: (s) => s.replace(/rpm/g, 'סל"ד').replace(/Hz/g, ' הרץ').replace(/Nm/g, ' ניוטון מטר').replace(/kW/g, ' קילוואט'),
+    });
+  }
+</script>

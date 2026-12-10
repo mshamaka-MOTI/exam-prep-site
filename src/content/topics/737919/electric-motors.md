@@ -1,4 +1,5 @@
 ---
+labs: ["inverter"]
 title: "מנוע ההנעה החשמלי והמהפך"
 exam: "737919"
 course: tech
@@ -95,6 +96,8 @@ $$P = \frac{250 \cdot 3000}{9550} \approx 78.5\ kW$$
 <div class="yt" data-yt="qVeERT4nyz8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Inverters, How do they work?"><img src="https://i.ytimg.com/vi/qVeERT4nyz8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:56</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:56 דק׳ · באנגלית</span><span class="yt-title">Inverters, How do they work?</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך המתגים נפתחים ונסגרים לפי סדר, ואיך מתקבל מזה זרם חילופין, וכיצד PWM יוצר צורת סינוס.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=qVeERT4nyz8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 <div class="yt" data-yt="iIqhAX0I7lI"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Power Inverters Explained – How do they work (IGBT)"><img src="https://i.ytimg.com/vi/iIqhAX0I7lI/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">13:38</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 13:38 דק׳ · באנגלית</span><span class="yt-title">Power Inverters Explained – How do they work (IGBT)</span><span class="yt-note"><b>על מה לשים לב:</b> התמקדו בגשר של שישה מתגים (IGBT): איזה זוג מתגים פועל בכל רגע, וכיוון הזרם בסלילים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=iIqhAX0I7lI" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
+
+<div data-lab-slot="inverter"></div>
 
 ## תקלות נפוצות ואבחון
 
