@@ -1,0 +1,247 @@
+---
+// מעבדה אינטראקטיבית: זרימת אנרגיה בהיברידי מפצל הספק (M11).
+// ממסרה פלנטרית: שמש = MG1, נושא = מנוע הבעירה, טבעת = MG2 והגלגלים. k = Zטבעת / Zשמש = 2.6.
+// דיאגרמת מנוף: (1 + k)·n_c = n_s + k·n_r, ולכן שלוש הנקודות תמיד על קו ישר.
+// חיצים: מכני (אפור) וחשמלי (כתום), בכיוון זרימת האנרגיה. איור מקורי.
+import '../../styles/labs.css';
+const K = 2.6, XS = 124, XC = 204, XR = 204 + 80 / K;
+const flows: [string, string, string][] = [
+  ['eng', '84,44 112,44', 'mech'], ['mg1', '84,118 112,118', 'mech'], ['ring', '252,62 276,62', 'mech'],
+  ['whl', '313,84 313,106', 'mech'], ['i1', '150,200 150,184 48,184 48,140', 'elec'], ['i2', '200,200 200,184 344,184 344,84', 'elec'],
+  ['bat', '94,224 128,224', 'elec'],
+];
+---
+
+<section class="lab card" data-lab="hybrid-flow" data-step-title="התנסות: זרימת אנרגיה בהיברידי">
+  <h2>התנסות: לאן זורמת האנרגיה?</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בסוף תדעו לזהות את מצבי הנסיעה ברכב היברידי מפצל הספק לפי זרימת האנרגיה, ולחשב את מהירות MG1 מדיאגרמת המנוף של הממסרה הפלנטרית.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 260" role="img" aria-labelledby="lab-hf-t" class="wd hf">
+        <title id="lab-hf-t">היברידי מפצל הספק: מנוע בעירה ו־MG1 מחוברים לממסרה פלנטרית, הטבעת מחוברת ל־MG2 ולגלגלים, ושתי המכונות החשמליות מחוברות דרך המהפך לסוללת המתח הגבוה. חיצים מראים את כיוון זרימת האנרגיה</title>
+        <defs>
+          <marker id="hf-m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b" /></marker>
+          <marker id="hf-e" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c" /></marker>
+        </defs>
+        <!-- רכיבים -->
+        <g class="lab-hot" data-part="eng"><rect x="12" y="22" width="72" height="44" rx="5" class="wd-box hf-eng" /><text x="48" y="42" text-anchor="middle" class="wd-t wd-b">מנוע בעירה</text><text x="48" y="57" text-anchor="middle" class="wd-t wd-c hf-n-c">0 rpm</text></g>
+        <g class="lab-hot" data-part="mg1"><rect x="12" y="98" width="72" height="42" rx="5" class="wd-box hf-mg" /><text x="48" y="116" text-anchor="middle" class="wd-t wd-b">MG1</text><text x="48" y="131" text-anchor="middle" class="wd-t wd-c hf-n-s">0 rpm</text></g>
+        <g class="lab-hot" data-part="mg2"><rect x="276" y="40" width="74" height="44" rx="5" class="wd-box hf-mg" /><text x="313" y="59" text-anchor="middle" class="wd-t wd-b">MG2</text><text x="313" y="74" text-anchor="middle" class="wd-t wd-c hf-n-r">0 rpm</text></g>
+        <g class="lab-hot" data-part="whl"><circle cx="313" cy="128" r="21" class="hf-wheel" /><circle cx="313" cy="128" r="7" class="hf-hub" /><text x="313" y="162" text-anchor="middle" class="wd-t wd-s">גלגלים</text></g>
+        <g class="lab-hot" data-part="inv"><rect x="126" y="200" width="98" height="44" rx="5" class="wd-box" /><text x="175" y="226" text-anchor="middle" class="wd-t wd-b">מהפך</text></g>
+        <g class="lab-hot" data-part="bat"><rect x="12" y="200" width="82" height="48" rx="5" class="hv-pack" /><text x="53" y="221" text-anchor="middle" class="wd-t wd-b">סוללת HV</text><text x="53" y="237" text-anchor="middle" class="wd-t wd-s hf-soc">SOC 60%</text></g>
+        <!-- ממסרה פלנטרית: דיאגרמת מנוף -->
+        <g class="lab-hot" data-part="pg"><rect x="112" y="14" width="140" height="160" rx="8" class="hf-panel" /></g>
+        <text x="182" y="168" text-anchor="middle" class="wd-t wd-s">ממסרה פלנטרית (דיאגרמת מנוף)</text>
+        <line x1="116" y1="94" x2="248" y2="94" class="hf-zero" />
+        <text x="246" y="90" text-anchor="end" class="wd-t wd-s">0</text>
+        <line x1={XS} y1="26" x2={XS} y2="152" class="hf-axis" /><line x1={XC} y1="26" x2={XC} y2="152" class="hf-axis" /><line x1={XR} y1="26" x2={XR} y2="152" class="hf-axis" />
+        <text x={XS} y="24" text-anchor="middle" class="wd-t wd-s">שמש</text><text x={XC - 4} y="24" text-anchor="middle" class="wd-t wd-s">נושא</text><text x={XR + 4} y="24" text-anchor="middle" class="wd-t wd-s">טבעת</text>
+        <line class="hf-lever" x1={XS} y1="94" x2={XR} y2="94" />
+        <circle class="hf-dot hf-dot-s" cx={XS} cy="94" r="4.5" /><circle class="hf-dot hf-dot-c" cx={XC} cy="94" r="4.5" /><circle class="hf-dot hf-dot-r" cx={XR} cy="94" r="4.5" />
+        <!-- זרימת אנרגיה -->
+        {flows.map(([id, pts, kind]) => <polyline class={`hf-flow hf-${kind}`} data-flow={id} points={pts} />)}
+        <text x="352" y="252" text-anchor="end" class="wd-t wd-b hf-mode"></text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>שמש = MG1</b> · <b>נושא = מנוע הבעירה</b> · <b>טבעת = MG2 והגלגלים</b>. <bdi dir="ltr">k = Z<sub>ring</sub> / Z<sub>sun</sub> = 2.6</bdi></span>
+        <span><bdi dir="ltr">(1 + k)·n<sub>c</sub> = n<sub>s</sub> + k·n<sub>r</sub></bdi>: שלוש המהירויות תמיד על <b>קו ישר</b> בדיאגרמת המנוף.</span>
+        <span><span class="hf-key hf-key-m"></span> אנרגיה מכנית · <span class="hf-key hf-key-e"></span> אנרגיה חשמלית. החץ מראה לאן היא זורמת.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter hf-meter" aria-label="מצב הנסיעה">
+        <div class="hf-modes" role="group" aria-label="מצב נסיעה"></div>
+        <label class="br-foot">מנוע בעירה <input type="range" min="0" max="5000" step="100" class="hf-s-c" /> <b dir="ltr" class="hf-v-c"></b></label>
+        <label class="br-foot">טבעת (רכב) <input type="range" min="-1000" max="6000" step="100" class="hf-s-r" /> <b dir="ltr" class="hf-v-r"></b></label>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, near, pick, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="hybrid-flow"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const K = 2.6, Y0 = 94, SC = 58 / 6000;
+    type Mode = 'ev' | 'start' | 'cruise' | 'accel' | 'regen' | 'charge';
+    const MODES: Record<Mode, { t: string; c: number; r: number; f: Record<string, 1 | -1>; soc: number }> = {
+      ev: { t: 'נסיעה חשמלית', c: 0, r: 2000, f: { bat: 1, i2: 1, whl: 1 }, soc: -1 },
+      start: { t: 'התנעת המנוע', c: 800, r: 0, f: { bat: 1, i1: 1, mg1: 1, eng: -1 }, soc: -1 },
+      cruise: { t: 'שיוט', c: 2000, r: 2400, f: { eng: 1, mg1: -1, i1: -1, i2: 1, ring: 1, whl: 1 }, soc: 0 },
+      accel: { t: 'האצה חזקה', c: 4200, r: 4000, f: { eng: 1, mg1: -1, i1: -1, i2: 1, ring: 1, whl: 1, bat: 1 }, soc: -1 },
+      regen: { t: 'בלימה רגנרטיבית', c: 0, r: 2500, f: { whl: -1, i2: -1, bat: -1 }, soc: 1 },
+      charge: { t: 'טעינה בעמידה', c: 1200, r: 0, f: { eng: 1, mg1: -1, i1: -1, bat: -1 }, soc: 1 },
+    };
+    const st = { mode: 'cruise' as Mode, c: 2000, r: 2400, showName: true };
+    const ns = () => (1 + K) * st.c - K * st.r;
+    const y = (n: number) => Math.max(20, Math.min(160, Y0 - n * SC));
+    const rpm = (n: number) => `${Math.round(n).toLocaleString('en-US')} rpm`;
+    const sc = root.querySelector<HTMLInputElement>('.hf-s-c')!, sr = root.querySelector<HTMLInputElement>('.hf-s-r')!;
+
+    const modesBox = root.querySelector('.hf-modes')!;
+    modesBox.innerHTML = (Object.keys(MODES) as Mode[]).map((m) => `<button type="button" class="btn" data-mode="${m}" aria-pressed="false">${MODES[m].t}</button>`).join('');
+    modesBox.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
+
+    const paint = () => {
+      const m = MODES[st.mode], s = ns();
+      svg.querySelector('.hf-dot-s')!.setAttribute('cy', String(y(s)));
+      svg.querySelector('.hf-dot-c')!.setAttribute('cy', String(y(st.c)));
+      svg.querySelector('.hf-dot-r')!.setAttribute('cy', String(y(st.r)));
+      const lever = svg.querySelector('.hf-lever')!;
+      lever.setAttribute('y1', String(y(s))); lever.setAttribute('y2', String(y(st.r)));
+      svg.querySelector('.hf-n-s')!.textContent = rpm(s);
+      svg.querySelector('.hf-n-c')!.textContent = rpm(st.c);
+      svg.querySelector('.hf-n-r')!.textContent = rpm(st.r);
+      svg.querySelector('.hf-mode')!.textContent = st.showName ? m.t : 'מצב: ?';
+      svg.querySelector('.hf-soc')!.textContent = m.soc > 0 ? 'נטענת ▲' : m.soc < 0 ? 'נפרקת ▼' : 'SOC קבוע';
+      svg.querySelectorAll<SVGPolylineElement>('[data-flow]').forEach((el) => {
+        const d = m.f[el.dataset.flow!];
+        el.classList.toggle('on', !!d);
+        el.classList.toggle('rev', d === -1);
+        const mk = el.classList.contains('hf-elec') ? 'url(#hf-e)' : 'url(#hf-m)';
+        if (d === -1) { el.setAttribute('marker-start', mk); el.removeAttribute('marker-end'); }
+        else if (d === 1) { el.setAttribute('marker-end', mk); el.removeAttribute('marker-start'); }
+        else { el.removeAttribute('marker-end'); el.removeAttribute('marker-start'); }
+      });
+      svg.classList.toggle('hf-still', still());
+      sc.value = String(st.c); sr.value = String(st.r);
+      root.querySelector('.hf-v-c')!.textContent = rpm(st.c);
+      root.querySelector('.hf-v-r')!.textContent = rpm(st.r);
+      modesBox.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(st.showName && b.dataset.mode === st.mode)));
+    };
+    const setMode = (m: Mode, showName = true) => { st.mode = m; st.c = MODES[m].c; st.r = MODES[m].r; st.showName = showName; paint(); };
+    sc.addEventListener('input', () => { st.c = Number(sc.value); paint(); });
+    sr.addEventListener('input', () => { st.r = Number(sr.value); paint(); });
+    const lockCtl = (lock: boolean) => {
+      (root.querySelector('.hf-meter') as HTMLElement).classList.toggle('hf-locked', lock);
+      [sc, sr, ...modesBox.querySelectorAll<HTMLButtonElement>('button')].forEach((x) => ((x as HTMLInputElement).disabled = lock));
+    };
+    const scene = (m: Mode, showName: boolean, lock = true) => { setMode(m, showName); lockCtl(lock); };
+    let q = { c: 1800, r: 3000 };
+
+    const tasks: Task[] = [
+      {
+        id: 'find-mg1', title: 'איפה MG1',
+        setup: () => scene('cruise', true),
+        prompt: () => 'לחצו על המכונה החשמלית שמחוברת ל<b>גלגל השמש</b> של הממסרה הפלנטרית ומשמשת בעיקר <b>כגנרטור</b> ו<b>כמתנע</b>.',
+        find: {
+          mg1: [true, 'נכון! MG1 מחובר לשמש. הוא מייצר חשמל מחלק מהספק המנוע, מתניע את המנוע, ובעזרת המהירות שלו "מכוונים" את יחס ההעברה (e-CVT).'],
+          mg2: [false, 'זה MG2: המנוע החשמלי הראשי. הוא מחובר לטבעת ולגלגלים, ומשמש גם לבלימה רגנרטיבית.'],
+          eng: [false, 'זה מנוע הבעירה. הוא מחובר לנושא (Carrier) של הממסרה.'],
+          pg: [false, 'זו הממסרה הפלנטרית עצמה. MG1 מחובר לאחד הגלגלים שלה.'],
+          inv: [false, 'זה המהפך: הוא מחבר את שתי המכונות החשמליות לסוללה.'],
+          bat: [false, 'זו סוללת המתח הגבוה.'],
+          whl: [false, 'אלה הגלגלים, שמחוברים לטבעת ול־MG2.'],
+        },
+      },
+      {
+        id: 'id-regen', title: 'זהו את המצב (1)',
+        setup: () => scene('regen', false),
+        prompt: () => 'הסתכלו על החיצים ועל דיאגרמת המנוף. באיזה מצב הרכב נמצא?',
+        options: [
+          { t: 'בלימה רגנרטיבית', ok: true, why: 'נכון! הגלגלים מסובבים את MG2 כגנרטור, והחשמל עובר דרך המהפך לסוללה (הסוללה נטענת). מנוע הבעירה עומד (0 rpm).' },
+          { t: 'נסיעה חשמלית', why: 'בנסיעה חשמלית האנרגיה זורמת <b>מהסוללה</b> לגלגלים. כאן החיצים הפוכים: מהגלגלים לסוללה.' },
+          { t: 'טעינה בעמידה', why: 'בטעינה בעמידה מנוע הבעירה פועל והרכב עומד. כאן המנוע עומד והרכב נוסע.' },
+          { t: 'שיוט', why: 'בשיוט מנוע הבעירה נותן את האנרגיה. כאן הוא עומד.' },
+        ],
+      },
+      {
+        id: 'id-charge', title: 'זהו את המצב (2)',
+        setup: () => scene('charge', false),
+        prompt: () => 'ועכשיו? שימו לב למהירות הטבעת (הגלגלים) ולמנוע הבעירה.',
+        options: [
+          { t: 'טעינה בעמידה: המנוע מסובב את MG1 כגנרטור, והרכב עומד', ok: true, why: 'נכון! הטבעת עומדת (0 rpm), ולכן כל הספק המנוע עובר לשמש: MG1 מסתובב מהר (3.6 × 1200 = 4320 rpm) ומייצר חשמל לסוללה.' },
+          { t: 'בלימה רגנרטיבית', why: 'בבלימה רגנרטיבית האנרגיה באה מהגלגלים. כאן הגלגלים עומדים, והמנוע פועל.' },
+          { t: 'התנעת המנוע', why: 'בהתנעה MG1 <b>מסובב</b> את המנוע (אנרגיה מהסוללה). כאן המנוע מסובב את MG1, והסוללה נטענת.' },
+          { t: 'האצה חזקה', why: 'בהאצה הגלגלים מסתובבים והסוללה נותנת אנרגיה. כאן הגלגלים עומדים.' },
+        ],
+      },
+      {
+        id: 'ev-mg1', title: 'מה MG1 עושה בנסיעה חשמלית',
+        setup: () => scene('ev', true),
+        prompt: () => 'נסיעה חשמלית: מנוע הבעירה <b>עומד</b> והרכב נוסע. מה קורה ל־MG1? (הסתכלו על דיאגרמת המנוף)',
+        options: [
+          { t: 'הוא מסתובב לאחור, חופשי, בלי לייצר או לצרוך אנרגיה', ok: true, why: 'נכון! הנושא עומד (0), והטבעת מסתובבת קדימה, ולכן הקו "נוטה" והשמש מסתובבת לאחור: n<sub>s</sub> = −2.6 × 2000 = −5200 rpm. אין עליו חץ אנרגיה: הוא מסתובב בחופשיות.' },
+          { t: 'הוא עומד, כמו מנוע הבעירה', why: 'בממסרה פלנטרית שלוש המהירויות על קו ישר. אם הנושא עומד והטבעת זזה, השמש חייבת להסתובב.' },
+          { t: 'הוא מייצר חשמל וטוען את הסוללה', why: 'אין עליו חץ חשמלי. הוא מסתובב בחופשיות, בלי עומס.' },
+          { t: 'הוא מניע את הגלגלים יחד עם MG2', why: 'בנסיעה חשמלית רק MG2 מניע את הגלגלים. MG1 מסתובב בחופשיות לאחור.' },
+        ],
+      },
+      {
+        id: 'calc-mg1', title: 'חישוב מהירות MG1', field: 'rpm',
+        setup: () => { q = { c: pick(1000, 3000, 100), r: pick(0, 4000, 100) }; scene('cruise', true); st.c = q.c; st.r = q.r; svg.querySelector('.hf-n-s')!.textContent = '? rpm'; paint(); svg.querySelector('.hf-n-s')!.textContent = '? rpm'; svg.classList.add('hf-hide-s'); },
+        prompt: () => `מנוע הבעירה מסתובב ב־<bdi dir="ltr">${q.c} rpm</bdi>, והטבעת (הרכב) ב־<bdi dir="ltr">${q.r} rpm</bdi>. k = 2.6. מה מהירות MG1? (מהירות לאחור כותבים במינוס)`,
+        check: (x) => {
+          const want = (1 + K) * q.c - K * q.r;
+          if (near(x, want, 40)) { svg.classList.remove('hf-hide-s'); paint(); return [true, `נכון! n<sub>s</sub> = 3.6 · ${q.c} − 2.6 · ${q.r} = ${Math.round(want)} rpm. ${want < 0 ? 'מינוס: MG1 מסתובב לאחור.' : ''} תסתכלו על הקו בדיאגרמה.`]; }
+          if (near(x, -want, 40)) return [false, 'קיבלתם את הגודל הנכון אבל עם סימן הפוך. n<sub>s</sub> = (1 + k)·n<sub>c</sub> − k·n<sub>r</sub>.'];
+          return [false, 'מבודדים את השמש: n<sub>s</sub> = (1 + k)·n<sub>c</sub> − k·n<sub>r</sub> = 3.6·n<sub>c</sub> − 2.6·n<sub>r</sub>.'];
+        },
+      },
+      {
+        id: 'start', title: 'איך המנוע מותנע',
+        setup: () => scene('start', true),
+        prompt: () => 'ברכב מפצל הספק אין מתנע רגיל. איך מנוע הבעירה מותנע?',
+        options: [
+          { t: 'MG1 פועל כמנוע ומסובב את השמש, וזו מסובבת את הנושא ואת מנוע הבעירה', ok: true, why: 'נכון! האנרגיה באה מסוללת המתח הגבוה, דרך המהפך, ל־MG1. ההתנעה מהירה ושקטה, ויכולה לקרות גם בזמן נסיעה.' },
+          { t: 'מתנע 12V רגיל שמחובר לגלגל התנופה', why: 'במבנה מפצל הספק אין מתנע 12V. MG1 עושה את העבודה הזו.' },
+          { t: 'MG2 מסובב את המנוע דרך הגלגלים', why: 'MG2 מחובר לטבעת ולגלגלים. ההתנעה נעשית מצד השמש, על ידי MG1.' },
+          { t: 'המנוע מותנע רק בגרירה', why: 'לא. MG1 מתניע אותו, באנרגיה מהסוללה.' },
+        ],
+      },
+      {
+        id: 'accel', title: 'משיוט להאצה',
+        setup: () => scene('accel', true),
+        prompt: () => 'הנהג עבר משיוט ל<b>האצה חזקה</b> (לחצו על "שיוט" ואחר כך על "האצה חזקה" כדי להשוות). מה נוסף?',
+        options: [
+          { t: 'הסוללה מוסיפה אנרגיה ל־MG2, בנוסף למנוע הבעירה', ok: true, why: 'נכון! בשיוט הסוללה כמעט לא בשימוש (MG1 מייצר את מה ש־MG2 צורך). בהאצה הסוללה נותנת עוד הספק, ולכן ההספק הכולל גבוה מהספק מנוע הבעירה לבד.' },
+          { t: 'MG1 מתחיל להניע את הגלגלים', why: 'MG1 ממשיך לייצר חשמל. מי שמוסיף הוא הסוללה, דרך MG2.' },
+          { t: 'מנוע הבעירה כבה', why: 'בהאצה חזקה מנוע הבעירה עובד בסל"ד גבוה. מה שנוסף הוא חץ מהסוללה.' },
+          { t: 'שום דבר, רק הסל"ד עולה', why: 'השוו את החיצים: בהאצה מופיע חץ חשמלי מהסוללה למהפך.' },
+        ],
+        // לא נועלים כאן את הכפתורים, כדי שאפשר יהיה להשוות
+      },
+      {
+        id: 'ready', title: 'בטיחות: מצב READY',
+        setup: () => scene('charge', true),
+        prompt: () => 'הרכב במצב <b>READY</b>, מנוע הבעירה כבוי, והסוללה כמעט ריקה. טכנאי רוצה לבדוק רצועה בתא המנוע. מה הסכנה?',
+        options: [
+          { t: 'מנוע הבעירה עלול להתניע לבד כדי לטעון את הסוללה', ok: true, why: 'נכון! כמו במצב "טעינה בעמידה": המערכת מתניעה את המנוע בלי אזהרה. לכן מכבים את הרכב לגמרי ומרחיקים את המפתח לפני עבודה בתא המנוע.' },
+          { t: 'אין סכנה, כי המנוע כבוי', why: 'ב־READY המנוע "כבוי" רק עכשיו. המחשב יכול להתניע אותו בכל רגע (ראו את מצב הטעינה בעמידה).' },
+          { t: 'הרכב עלול לנסוע לבד', why: 'כשהרכב ב־P, הגלגלים נעולים. הסכנה בתא המנוע היא התנעה פתאומית של מנוע הבעירה.' },
+          { t: 'הסוללה עלולה להתפוצץ', why: 'סוללה ריקה לא מתפוצצת. הסכנה היא שהמנוע יתניע לבד כדי לטעון אותה.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => { scene('cruise', true, false); svg.classList.remove('hf-hide-s'); },
+        prompt: () => 'בחרו מצב, והזיזו את מהירות המנוע ואת מהירות הטבעת. נסו למצוא: באיזו מהירות רכב MG1 עומד (0 rpm) כשהמנוע ב־2000 rpm?',
+        explore: () => {},
+      },
+    ];
+    const lab = runLab(root, 'hybrid-flow', tasks, {
+      onShow: (t) => { if (t.id !== 'calc-mg1') svg.classList.remove('hf-hide-s'); if (t.id === 'accel') lockCtl(false); },
+      speakFix: (s) => s.replace(/MG1/g, 'אם ג׳י 1').replace(/MG2/g, 'אם ג׳י 2').replace(/rpm/g, 'סל"ד'),
+    });
+    void lab;
+  }
+</script>
