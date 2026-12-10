@@ -6,6 +6,8 @@ import Question from '../../components/Question.astro';
 import { exams } from '../../data/exams';
 import { quizPool, QUIZ_SIZE } from '../../lib/quiz';
 import { printable } from '../../lib/print';
+import CompressionLab from '../../components/labs/CompressionLab.astro';
+const LABS = { 'compression-ratio': CompressionLab } as const;
 
 export async function getStaticPaths() {
   const topics = await getCollection('topics');
@@ -61,6 +63,7 @@ const picks = [
       </section>
       <section class="summary">
         {hasSummary ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+        {topic.data.labs.map((id) => { const Lab = LABS[id]; return <Lab />; })}
       </section>
       <section class="card learn-end" data-step-title="סיום">
         <h2>סיימתם את החומר 🎉</h2>
@@ -117,9 +120,23 @@ const picks = [
   const intro = learnRoot.querySelector<HTMLElement>('.step-intro')!;
   const summary = learnRoot.querySelector<HTMLElement>('.summary')!;
   const end = learnRoot.querySelector<HTMLElement>('.learn-end')!;
+  // מעבדה עוברת למקום שסומן לה בסיכום (<div data-lab-slot="id">), ומקבלת שלב משלה
+  summary.querySelectorAll<HTMLElement>('[data-lab]').forEach((lab) => {
+    const slot = summary.querySelector(`[data-lab-slot="${lab.dataset.lab}"]`);
+    if (slot) slot.replaceWith(lab);
+  });
   const steps: HTMLElement[] = [intro];
   let cur: HTMLElement | null = null;
   [...summary.children].forEach((node) => {
+    if ((node as HTMLElement).dataset.lab) {
+      const s = document.createElement('section');
+      s.className = 'summary step lab-step';
+      s.dataset.stepTitle = (node as HTMLElement).dataset.stepTitle ?? '';
+      s.append(node);
+      steps.push(s);
+      cur = s; // טקסט שמופיע אחרי המעבדה ולפני הכותרת הבאה נשאר באותו שלב
+      return;
+    }
     if (node.tagName === 'H2' || !cur) {
       if (node.tagName !== 'H2' && !cur) {
         intro.append(node); // מה שמופיע לפני הכותרת הראשונה שייך לפתיחה

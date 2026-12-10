@@ -1,0 +1,478 @@
+---
+// מעבדה אינטראקטיבית: יחס דחיסה (M11, פיילוט).
+// איור SVG אחד ועליו משימות קצרות: מחוון, "מצא באיור", בחירה וחישוב.
+// בלי JavaScript ובהדפסה מוצג האיור במצב נמ"ת, עם מקרא.
+const CX = 130, CY = 290, R = 60, L = 125, PH = 25; // מרכז הארכובה, רדיוס, טלטל, גובה הבוכנה
+const TDC = CY - R - L - PH; // 80
+const BDC = CY + R - L - PH; // 200
+function geo(theta: number) {
+  const a = ((theta % 360) * Math.PI) / 180;
+  const px = CX + R * Math.sin(a), py = CY - R * Math.cos(a);
+  const wy = py - Math.sqrt(L * L - (px - CX) ** 2);
+  return { px, py, wy, top: wy - PH };
+}
+const g = geo(180);
+---
+
+<section class="lab card" data-lab="compression-ratio" data-step-title="התנסות: יחס דחיסה">
+  <h2>התנסות: יחס דחיסה</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־8 דקות</span>
+    בסוף תדעו לזהות נמ"ע ונמ"ת, להבחין בין <b class="c-vc">נפח תא השריפה (Vc)</b> ל<b class="c-vs">נפח המהלך (Vs)</b>, ולחשב יחס דחיסה בשני הכיוונים.
+  </p>
+  <div class="lab-grid">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 260 362" role="img" aria-labelledby="lab-cr-t">
+        <title id="lab-cr-t">צילינדר בחתך: תא השריפה באדום, נפח המהלך בכחול, הבוכנה, הטלטל וגל הארכובה</title>
+        <!-- ראש המנוע -->
+        <rect x="56" y="8" width="148" height="72" rx="6" class="lab-metal" />
+        <!-- נפח המהלך (מסגרת קבועה בין נמ"ע לנמ"ת) -->
+        <rect id="lab-vs" class="lab-vs lab-hot" data-part="vs" x="80" y={TDC} width="100" height={BDC - TDC} />
+        <!-- הגז מעל הבוכנה -->
+        <rect class="lab-gas" x="80" y={TDC} width="100" height={g.top - TDC} />
+        <!-- תא השריפה -->
+        <polygon id="lab-vc" class="lab-vc lab-hot" data-part="vc" points={`80,${TDC} 100,${TDC - 28} 160,${TDC - 28} 180,${TDC}`} />
+        <!-- שסתומים ומצת -->
+        <g class="lab-valve lab-hot" data-part="valve" data-valve="in">
+          <line x1="96" y1="10" x2="108" y2={TDC - 26} />
+          <ellipse cx="108" cy={TDC - 24} rx="11" ry="3" />
+        </g>
+        <g class="lab-valve" data-valve="ex">
+          <line x1="164" y1="10" x2="152" y2={TDC - 26} />
+          <ellipse cx="152" cy={TDC - 24} rx="11" ry="3" />
+        </g>
+        <rect x="126" y="0" width="8" height={TDC - 30} class="lab-plug" />
+        <circle class="lab-spark" cx="130" cy={TDC - 24} r="9" />
+        <!-- דפנות הצילינדר -->
+        <rect x="70" y={TDC} width="10" height="150" class="lab-metal" />
+        <rect x="180" y={TDC} width="10" height="150" class="lab-metal" />
+        <!-- קווי נמ"ע ונמ"ת -->
+        <line x1="34" y1={TDC} x2="226" y2={TDC} class="lab-dc" />
+        <line x1="34" y1={BDC} x2="226" y2={BDC} class="lab-dc" />
+        <text x="4" y={TDC + 4} class="lab-t">נמ"ע</text>
+        <text x="4" y={BDC + 4} class="lab-t">נמ"ת</text>
+        <!-- בוכנה, טלטל וארכובה -->
+        <circle cx={CX} cy={CY} r={R + 8} class="lab-crankcase" />
+        <line class="lab-rod" x1={CX} y1={g.wy} x2={g.px} y2={g.py} />
+        <g class="lab-piston lab-hot" data-part="piston" transform={`translate(0 ${g.top - TDC})`}>
+          <rect x="82" y={TDC} width="96" height={PH} rx="3" />
+          <line x1="82" y1={TDC + 6} x2="178" y2={TDC + 6} class="lab-ring" />
+          <line x1="82" y1={TDC + 11} x2="178" y2={TDC + 11} class="lab-ring" />
+        </g>
+        <circle class="lab-pin" cx={g.px} cy={g.py} r="6" />
+        <circle cx={CX} cy={CY} r="9" class="lab-metal" />
+        <!-- תוויות -->
+        <line x1="182" y1={TDC - 14} x2="214" y2={TDC - 30} class="lab-lead" />
+        <text x="216" y={TDC - 27} class="lab-t c-vc">Vc</text>
+        <line x1="182" y1={(TDC + BDC) / 2} x2="214" y2={(TDC + BDC) / 2} class="lab-lead" />
+        <text x="216" y={(TDC + BDC) / 2 + 4} class="lab-t c-vs">Vs</text>
+        <text class="lab-stroke" x="130" y="352" text-anchor="middle"></text>
+      </svg>
+      <div class="lab-controls" hidden>
+        <label>זווית גל הארכובה
+          <input type="range" class="lab-theta" min="0" max="718" step="2" value="180" aria-describedby="lab-cr-out" />
+        </label>
+        <output id="lab-cr-out" class="lab-theta-out" dir="ltr">180°</output>
+        <button type="button" class="btn lab-play" aria-pressed="false">▶ הפעלה</button>
+      </div>
+      <figcaption class="lab-cap">
+        <span><b class="c-vc">Vc – נפח תא השריפה:</b> הנפח מעל הבוכנה כשהיא בנמ"ע.</span>
+        <span><b class="c-vs">Vs – נפח המהלך:</b> הנפח שהבוכנה עוברת בין נמ"ע לנמ"ת.</span>
+        <span>יחס הדחיסה: <bdi dir="ltr">ε = (Vs + Vc) / Vc</bdi></span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" hidden>
+      <p class="lab-formula" dir="ltr">ε = ( <b class="c-vs">Vs</b> + <b class="c-vc">Vc</b> ) ÷ <b class="c-vc">Vc</b></p>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { send } from '../../lib/track';
+  const root = document.querySelector<HTMLElement>('[data-lab="compression-ratio"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const LAB = 'compression-ratio';
+    const topic = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const svg = $<SVGSVGElement>('svg');
+    const theta = $<HTMLInputElement>('.lab-theta');
+    const out = $<HTMLOutputElement>('.lab-theta-out');
+    const play = $<HTMLButtonElement>('.lab-play');
+    const prompt = $('.lab-prompt'), input = $('.lab-input'), fb = $('.lab-fb'), dots = $('.lab-dots');
+    const btnCheck = $<HTMLButtonElement>('.lab-check'), btnNext = $<HTMLButtonElement>('.lab-next');
+    const btnPrev = $<HTMLButtonElement>('.lab-prev'), btnNew = $<HTMLButtonElement>('.lab-new');
+    const btnSpeak = $<HTMLButtonElement>('.lab-speak');
+    $('.lab-controls').hidden = false;
+    $('.lab-side').hidden = false;
+    $('.lab-cap').classList.add('lab-cap-js');
+    root.classList.add('lab-on');
+
+    // ---- גאומטריה ----
+    const CX = 130, CY = 290, R = 60, L = 125, PH = 25, TDC = 80, BDC = 200;
+    const STROKES = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
+    const strokeOf = (t: number) => Math.floor((((t % 720) + 720) % 720) / 180);
+    const geo = (t: number) => {
+      const a = ((t % 360) * Math.PI) / 180;
+      const px = CX + R * Math.sin(a), py = CY - R * Math.cos(a);
+      const wy = py - Math.sqrt(L * L - (px - CX) ** 2);
+      return { px, py, wy, top: wy - PH };
+    };
+    let chamberH = 28; // גובה תא השריפה בציור (משתנה במצב החופשי)
+    let showStroke = false;
+    const draw = (t: number) => {
+      const g = geo(t);
+      svg.querySelector('.lab-piston')!.setAttribute('transform', `translate(0 ${g.top - TDC})`);
+      const rod = svg.querySelector('.lab-rod')!;
+      rod.setAttribute('y1', String(g.wy)); rod.setAttribute('x2', String(g.px)); rod.setAttribute('y2', String(g.py));
+      const pin = svg.querySelector('.lab-pin')!;
+      pin.setAttribute('cx', String(g.px)); pin.setAttribute('cy', String(g.py));
+      const gas = svg.querySelector('.lab-gas')!;
+      gas.setAttribute('height', String(Math.max(0, g.top - TDC)));
+      const s = strokeOf(t), c = ((t % 720) + 720) % 720;
+      gas.setAttribute('data-stroke', String(s));
+      const inOpen = c < 196, exOpen = c > 524;
+      svg.querySelector('[data-valve="in"]')!.setAttribute('transform', inOpen ? 'translate(0 7)' : '');
+      svg.querySelector('[data-valve="ex"]')!.setAttribute('transform', exOpen ? 'translate(0 7)' : '');
+      svg.querySelector('.lab-spark')!.classList.toggle('on', c > 352 && c < 392);
+      svg.querySelector('.lab-stroke')!.textContent = showStroke ? `מהלך ${STROKES[s]}` : '';
+      out.textContent = `${Math.round(c)}°`;
+    };
+    const setChamber = (h: number) => {
+      chamberH = h;
+      svg.querySelector('#lab-vc')!.setAttribute('points', `80,${TDC} 100,${TDC - h} 160,${TDC - h} 180,${TDC}`);
+    };
+    const setTheta = (t: number) => { theta.value = String(t); draw(t); };
+    theta.addEventListener('input', () => draw(Number(theta.value)));
+
+    // ---- הפעלה (אנימציה); נעצרת כשמבקשים פחות תנועה ----
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.textContent = '▶ הפעלה'; };
+    play.addEventListener('click', () => {
+      if (raf) return stop();
+      if (still()) { setTheta((Number(theta.value) + 90) % 720); return; } // בלי תנועה: קפיצה של רבע מהלך בכל לחיצה
+      play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
+      const step = () => { setTheta((Number(theta.value) + 3) % 720); raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    });
+
+    // ---- מספרים אקראיים לתרגילי החישוב ----
+    const pick = (a: number, b: number, st: number) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
+    const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
+    const num = () => Number((input.querySelector('input')?.value ?? '').replace(',', '.').trim());
+    const near = (x: number, y: number, tol: number) => Math.abs(x - y) <= tol;
+
+    type Task = {
+      id: string; title: string; prompt: () => string;
+      setup?: () => void; field?: string; // field = יחידות לשדה מספר
+      options?: { t: string; ok?: boolean; why: string }[];
+      check?: () => [boolean, string];
+      find?: Record<string, [boolean, string]>;
+      explore?: boolean;
+    };
+    let nums: Record<string, number> = {};
+    const tasks: Task[] = [
+      {
+        id: 'stroke', title: 'מהלך הדחיסה',
+        prompt: () => 'גררו את המחוון עד שהמנוע נמצא <b>במהלך הדחיסה</b>, ולחצו "בדיקה".',
+        setup: () => setTheta(60),
+        check: () => {
+          const s = strokeOf(Number(theta.value));
+          return [s === 1, [
+            'עדיין לא. זה <b>מהלך היניקה</b>: שסתום היניקה פתוח והבוכנה יורדת ושואבת תערובת.',
+            'נכון! שני השסתומים סגורים והבוכנה עולה ודוחסת את התערובת לתוך תא השריפה.',
+            'עדיין לא. זה <b>מהלך העבודה</b>: המצת הצית, הגזים הלוחצים דוחפים את הבוכנה למטה.',
+            'עדיין לא. זה <b>מהלך הפליטה</b>: שסתום הפליטה פתוח והבוכנה דוחפת את הגזים החוצה.',
+          ][s]];
+        },
+      },
+      {
+        id: 'tdc', title: 'נקודה מתה עליונה',
+        prompt: () => 'הביאו את הבוכנה ל<b>נקודה המתה העליונה (נמ"ע)</b>.',
+        setup: () => setTheta(120),
+        check: () => {
+          const top = geo(Number(theta.value)).top;
+          if (top - TDC <= 2) return [true, 'נכון! בנמ"ע הבוכנה בנקודה הגבוהה ביותר, ומעליה נשאר רק נפח תא השריפה (Vc).'];
+          return [false, top - TDC > 60 ? 'הבוכנה קרובה יותר לנמ"ת. נמ"ע היא הנקודה הגבוהה ביותר שהבוכנה מגיעה אליה.' : 'כמעט. הזיזו עוד קצת, עד שהבוכנה נוגעת בקו נמ"ע.'];
+        },
+      },
+      {
+        id: 'bdc', title: 'נקודה מתה תחתונה',
+        prompt: () => 'עכשיו הביאו את הבוכנה ל<b>נקודה המתה התחתונה (נמ"ת)</b>.',
+        check: () => {
+          const top = geo(Number(theta.value)).top;
+          if (BDC - top <= 2) return [true, 'נכון! בנמ"ת הנפח מעל הבוכנה הוא הגדול ביותר: נפח המהלך ועוד נפח תא השריפה.'];
+          return [false, BDC - top > 60 ? 'הבוכנה קרובה יותר לנמ"ע. נמ"ת היא הנקודה הנמוכה ביותר.' : 'כמעט. הזיזו עוד קצת, עד שהבוכנה מגיעה לקו נמ"ת.'];
+        },
+      },
+      {
+        id: 'find-vc', title: 'מצא את Vc',
+        prompt: () => 'לחצו באיור על <b>נפח תא השריפה</b>.',
+        setup: () => setTheta(180),
+        find: {
+          vc: [true, 'נכון! תא השריפה הוא החלל שנשאר מעל הבוכנה כשהיא בנמ"ע.'],
+          vs: [false, 'זה נפח המהלך: החלל שהבוכנה עוברת בין נמ"ע לנמ"ת. תא השריפה נמצא מעליו, בתוך ראש המנוע.'],
+          piston: [false, 'זו הבוכנה. תא השריפה הוא חלל, לא חלק.'],
+          valve: [false, 'זה שסתום היניקה. תא השריפה הוא החלל שמתחת לשסתומים.'],
+        },
+      },
+      {
+        id: 'meaning', title: 'מה אומר ε = 10',
+        prompt: () => 'למנוע יש יחס דחיסה 10. מה זה אומר?',
+        options: [
+          { t: 'הנפח הכולל (Vs + Vc) גדול פי 10 מנפח תא השריפה', ok: true, why: 'נכון! הנפח בנמ"ת נדחס לנפח קטן פי 10.' },
+          { t: 'נפח המהלך גדול פי 10 מנפח תא השריפה', why: 'כמעט: שכחתם להוסיף את Vc למונה. Vs לבדו גדול רק פי 9.' },
+          { t: 'נפח תא השריפה גדול פי 10 מנפח המהלך', why: 'הפוך: תא השריפה הוא החלק הקטן. אחרת לא הייתה דחיסה.' },
+          { t: 'הלחץ בסוף הדחיסה הוא 10 בר', why: 'יחס דחיסה הוא יחס בין נפחים, בלי יחידות. הלחץ בסוף הדחיסה גבוה יותר, כי גם הטמפרטורה עולה.' },
+        ],
+      },
+      {
+        id: 'calc-eps', title: 'חישוב ε', field: '',
+        setup: () => { nums = { vs: pick(300, 600, 10), vc: pick(30, 70, 5) }; setChamber(Math.max(10, Math.min(40, (120 * nums.vc) / nums.vs / 0.8))); },
+        prompt: () => `נפח המהלך <b class="c-vs">Vs = ${nums.vs} סמ"ק</b>, ונפח תא השריפה <b class="c-vc">Vc = ${nums.vc} סמ"ק</b>. חשבו את יחס הדחיסה.`,
+        check: () => {
+          const v = num(), ok = (nums.vs + nums.vc) / nums.vc;
+          if (near(v, ok, 0.05)) return [true, `נכון! ε = (${nums.vs} + ${nums.vc}) ÷ ${nums.vc} = ${fmt(ok)}`];
+          if (near(v, nums.vs / nums.vc, 0.05)) return [false, 'חישבתם Vs ÷ Vc. במונה צריך את <b>הנפח הכולל</b>: Vs + Vc.'];
+          return [false, `עדיין לא. הציבו בנוסחה: ε = (${nums.vs} + ${nums.vc}) ÷ ${nums.vc}`];
+        },
+      },
+      {
+        id: 'calc-vs', title: 'מציאת Vs', field: 'סמ"ק',
+        setup: () => { nums = { e: [8, 9, 9.5, 10, 10.5, 11, 12][pick(0, 6, 1)], vc: pick(35, 60, 5) }; },
+        prompt: () => `יחס הדחיסה <b>ε = ${nums.e}</b>, ונפח תא השריפה <b class="c-vc">Vc = ${nums.vc} סמ"ק</b>. מהו <b class="c-vs">נפח המהלך</b>?`,
+        check: () => {
+          const v = num(), ok = (nums.e - 1) * nums.vc;
+          if (near(v, ok, 1)) return [true, `נכון! Vs = (ε − 1) · Vc = (${nums.e} − 1) · ${nums.vc} = ${fmt(ok)} סמ"ק`];
+          if (near(v, nums.e * nums.vc, 1)) return [false, 'ε · Vc הוא <b>הנפח הכולל</b>. כדי לקבל את נפח המהלך, מחסירים ממנו את Vc.'];
+          return [false, 'רמז: ε · Vc = Vs + Vc. מבודדים את Vs.'];
+        },
+      },
+      {
+        id: 'calc-vc', title: 'מציאת Vc', field: 'סמ"ק',
+        setup: () => { nums = { e: [8, 9, 10, 11, 12][pick(0, 4, 1)], vs: pick(300, 550, 50) }; },
+        prompt: () => `יחס הדחיסה <b>ε = ${nums.e}</b>, ונפח המהלך <b class="c-vs">Vs = ${nums.vs} סמ"ק</b>. מהו <b class="c-vc">נפח תא השריפה</b>?`,
+        check: () => {
+          const v = num(), ok = nums.vs / (nums.e - 1);
+          if (near(v, ok, 0.5)) return [true, `נכון! Vc = Vs ÷ (ε − 1) = ${nums.vs} ÷ ${nums.e - 1} = ${fmt(ok)} סמ"ק`];
+          if (near(v, nums.vs / nums.e, 0.5)) return [false, 'חילקתם ב־ε. אבל ε · Vc = Vs + Vc, ולכן Vs = (ε − 1) · Vc. מחלקים ב־(ε − 1).'];
+          return [false, 'רמז: Vs = (ε − 1) · Vc. מבודדים את Vc.'];
+        },
+      },
+      { id: 'explore', title: 'מצב חופשי', explore: true, prompt: () => 'שחקו עם המספרים: שנו קדח, מהלך ונפח תא שריפה, וראו איך משתנים נפח המהלך ויחס הדחיסה. מה קורה ל־ε כשמקטינים את Vc?' },
+    ];
+
+    // ---- נקודות התקדמות ----
+    const KEY = (id: string) => `rp:lab:${LAB}:${id}`;
+    tasks.forEach((t, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = String(i + 1); b.title = t.title;
+      b.addEventListener('click', () => show(i));
+      li.append(b); dots.append(li);
+    });
+    const paintDots = () => dots.querySelectorAll('button').forEach((b, i) => {
+      b.dataset.state = localStorage.getItem(KEY(tasks[i].id)) ?? '';
+      b.setAttribute('aria-current', String(i === cur));
+    });
+
+    let cur = 0;
+    let chosen: string | null = null;
+    const report = (t: Task, ok: boolean) => {
+      const first = localStorage.getItem(KEY(t.id)) ? '' : '1';
+      send('practice', { question: `lab/${LAB}/${t.id}`, topic, heading: 'התנסות: ' + t.title, qkind: 'lab', result: ok ? 'good' : 'bad', how: 'auto', first });
+      if (ok || first) localStorage.setItem(KEY(t.id), ok ? 'good' : 'bad');
+      paintDots();
+    };
+    const feedback = (ok: boolean, html: string) => { fb.hidden = false; fb.dataset.ok = String(ok); fb.innerHTML = html; };
+
+    // ---- "מצא באיור" ----
+    svg.querySelectorAll<SVGElement>('.lab-hot').forEach((el) => {
+      el.setAttribute('tabindex', '-1');
+      const hit = () => {
+        const t = tasks[cur];
+        if (!t.find) return;
+        const [ok, why] = t.find[el.dataset.part!];
+        svg.querySelectorAll('.lab-hot').forEach((x) => x.classList.remove('picked'));
+        el.classList.add('picked');
+        feedback(ok, why);
+        report(t, ok);
+      };
+      el.addEventListener('click', hit);
+      el.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); hit(); } });
+    });
+
+    // ---- מצב חופשי ----
+    const explore = () => {
+      input.innerHTML = `
+        <div class="lab-explore">
+          <label>קדח D <input type="range" min="60" max="100" value="80" data-x="d"> <output dir="ltr"></output></label>
+          <label>מהלך S <input type="range" min="60" max="100" value="86" data-x="s"> <output dir="ltr"></output></label>
+          <label>נפח תא שריפה Vc <input type="range" min="25" max="80" value="50" data-x="vc"> <output dir="ltr"></output></label>
+          <p class="lab-result" dir="ltr"></p>
+        </div>`;
+      const calc = () => {
+        const v = (k: string) => Number(input.querySelector<HTMLInputElement>(`[data-x="${k}"]`)!.value);
+        const d = v('d'), s = v('s'), vc = v('vc');
+        const vs = (Math.PI * (d / 10) ** 2 / 4) * (s / 10);
+        input.querySelectorAll('output')[0].textContent = `${d} mm`;
+        input.querySelectorAll('output')[1].textContent = `${s} mm`;
+        input.querySelectorAll('output')[2].textContent = `${vc} cm³`;
+        input.querySelector('.lab-result')!.innerHTML =
+          `<b class="c-vs">Vs</b> = π·D²/4·S = ${fmt(vs)} cm³ &nbsp;·&nbsp; ε = (${fmt(vs)} + ${vc}) ÷ ${vc} = <b>${fmt((vs + vc) / vc)}</b>`;
+        setChamber(Math.max(6, Math.min(44, (120 * vc) / vs / 0.8)));
+      };
+      input.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
+      calc();
+    };
+
+    // ---- הצגת משימה ----
+    const show = (i: number) => {
+      stop();
+      cur = Math.max(0, Math.min(tasks.length - 1, i));
+      const t = tasks[cur];
+      chosen = null;
+      fb.hidden = true;
+      setChamber(28);
+      t.setup?.();
+      showStroke = !!t.explore || cur > 0; // במשימה הראשונה שם המהלך מוסתר
+      draw(Number(theta.value));
+      root.classList.toggle('lab-finding', !!t.find);
+      svg.querySelectorAll<SVGElement>('.lab-hot').forEach((x) => { x.classList.remove('picked'); x.setAttribute('tabindex', t.find ? '0' : '-1'); });
+      prompt.innerHTML = `<span class="lab-n">משימה ${cur + 1} מתוך ${tasks.length}:</span> ${t.prompt()}`;
+      input.innerHTML = '';
+      if (t.options) {
+        input.innerHTML = `<div class="lab-opts" role="radiogroup">${t.options.map((o, k) => `<button type="button" class="option" data-k="${k}">${o.t}</button>`).join('')}</div>`;
+        input.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => b.addEventListener('click', () => {
+          chosen = b.dataset.k!;
+          input.querySelectorAll<HTMLElement>('[data-k]').forEach((x) => (x.dataset.state = x === b ? 'picked' : ''));
+        }));
+      } else if (t.field !== undefined) {
+        input.innerHTML = `<label class="lab-num">התשובה שלי <input type="text" inputmode="decimal" dir="ltr" autocomplete="off"> <span>${t.field}</span></label>`;
+        input.querySelector('input')!.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnCheck.click(); });
+      } else if (t.explore) explore();
+      btnCheck.hidden = !!t.find || !!t.explore;
+      btnNew.hidden = t.field === undefined;
+      btnPrev.disabled = cur === 0;
+      btnNext.hidden = cur === tasks.length - 1;
+      paintDots();
+    };
+
+    btnCheck.addEventListener('click', () => {
+      const t = tasks[cur];
+      if (t.options) {
+        if (chosen === null) return feedback(false, 'בחרו קודם תשובה אחת.');
+        const o = t.options[Number(chosen)];
+        input.querySelectorAll<HTMLElement>('[data-k]').forEach((x) => {
+          const k = Number(x.dataset.k);
+          x.dataset.state = t.options![k].ok ? 'right' : x.dataset.k === chosen ? 'wrong' : '';
+        });
+        feedback(!!o.ok, o.why);
+        return report(t, !!o.ok);
+      }
+      if (t.field !== undefined && !(input.querySelector('input')?.value ?? '').trim()) return feedback(false, 'כתבו קודם מספר.');
+      const [ok, why] = t.check!();
+      feedback(ok, why);
+      report(t, ok);
+    });
+    btnNew.addEventListener('click', () => show(cur));
+    btnNext.addEventListener('click', () => show(cur + 1));
+    btnPrev.addEventListener('click', () => show(cur - 1));
+
+    // ---- הקראה בעברית (מנוע הדיבור של הדפדפן) ----
+    if ('speechSynthesis' in window) {
+      btnSpeak.hidden = false;
+      btnSpeak.addEventListener('click', () => {
+        if (speechSynthesis.speaking) { speechSynthesis.cancel(); btnSpeak.setAttribute('aria-pressed', 'false'); return; }
+        const text = [prompt.textContent, fb.hidden ? '' : fb.textContent].join('. ');
+        const u = new SpeechSynthesisUtterance(text.replace(/Vc/g, 'וי סי').replace(/Vs/g, 'וי אס').replace(/ε/g, 'אפסילון'));
+        u.lang = 'he-IL';
+        const he = speechSynthesis.getVoices().find((v) => v.lang.startsWith('he'));
+        if (he) u.voice = he;
+        u.rate = 0.95;
+        u.onend = () => btnSpeak.setAttribute('aria-pressed', 'false');
+        btnSpeak.setAttribute('aria-pressed', 'true');
+        speechSynthesis.speak(u);
+      });
+    }
+
+    show(0);
+  }
+</script>
+
+<style is:global>
+  .lab .lab-meta { margin: 4px 0 12px; }
+  .lab-grid { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 20px; align-items: start; }
+  .lab-fig { margin: 0; }
+  .lab-fig svg { width: 100%; height: auto; display: block; background: var(--surface); border-radius: 10px; direction: ltr; }
+  .lab-metal { fill: #9aa3b2; }
+  .lab-crankcase { fill: #eef0f4; stroke: #c9ced8; }
+  .lab-plug { fill: #6b7280; }
+  .lab-vs { fill: #2563eb; fill-opacity: 0.08; stroke: #2563eb; stroke-dasharray: 4 3; }
+  .lab-vc { fill: #dc2626; fill-opacity: 0.35; stroke: #dc2626; }
+  .lab-gas { fill: #60a5fa; fill-opacity: 0.35; }
+  .lab-gas[data-stroke="1"] { fill: #2563eb; fill-opacity: 0.45; }
+  .lab-gas[data-stroke="2"] { fill: #f97316; fill-opacity: 0.45; }
+  .lab-gas[data-stroke="3"] { fill: #6b7280; fill-opacity: 0.4; }
+  .lab-piston rect { fill: #cbd5e1; stroke: #64748b; }
+  .lab-ring { stroke: #64748b; }
+  .lab-rod { stroke: #64748b; stroke-width: 9; stroke-linecap: round; }
+  .lab-pin { fill: #475569; }
+  .lab-valve line { stroke: #475569; stroke-width: 4; }
+  .lab-valve ellipse { fill: #475569; }
+  .lab-spark { fill: #facc15; opacity: 0; }
+  .lab-spark.on { opacity: 0.95; }
+  .lab-dc { stroke: #334155; stroke-dasharray: 6 4; }
+  .lab-lead { stroke: #94a3b8; }
+  .lab-t { font: 600 12px Rubik, sans-serif; fill: #334155; }
+  .lab-stroke { font: 700 13px Rubik, sans-serif; fill: var(--navy, #1e293b); }
+  svg .c-vc { fill: #dc2626; } svg .c-vs { fill: #2563eb; }
+  b.c-vc, .lab .c-vc { color: #dc2626; } b.c-vs, .lab .c-vs { color: #2563eb; }
+  .lab-finding .lab-hot { cursor: pointer; }
+  .lab-finding .lab-hot:hover, .lab-finding .lab-hot:focus-visible { outline: none; filter: drop-shadow(0 0 3px var(--accent, #2563eb)); }
+  .lab-hot.picked { filter: drop-shadow(0 0 4px #111); }
+  .lab-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+  .lab-controls label { display: flex; align-items: center; gap: 8px; flex: 1 1 180px; }
+  .lab-theta { flex: 1; accent-color: var(--accent, #2563eb); min-height: 32px; }
+  .lab-cap { font-size: 0.9rem; margin-top: 8px; }
+  .lab-cap > span { display: block; }
+  .lab-formula { font-size: 1.1rem; text-align: center; background: var(--surface); border-radius: 8px; padding: 6px; margin: 0 0 10px; }
+  .lab-dots { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 10px; }
+  .lab-dots button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .lab-dots button[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); font-weight: 700; }
+  .lab-dots button[data-state="good"] { background: var(--good); color: #fff; border-color: var(--good); }
+  .lab-dots button[data-state="bad"] { background: color-mix(in srgb, var(--bad) 15%, var(--surface)); border-color: var(--bad); }
+  .lab-prompt { font-size: 1.05rem; min-height: 3em; }
+  .lab-n { color: var(--muted); font-size: 0.9rem; display: block; }
+  .lab-opts { display: grid; gap: 6px; }
+  .lab-opts .option { text-align: start; }
+  .lab-num { display: flex; align-items: center; gap: 8px; }
+  .lab-num input { width: 9em; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .lab-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .lab-fb { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border-inline-start: 4px solid; }
+  .lab-fb[data-ok="true"] { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface)); }
+  .lab-fb[data-ok="false"] { border-color: var(--partial); background: color-mix(in srgb, var(--partial) 12%, var(--surface)); }
+  .lab-explore { display: grid; gap: 8px; }
+  .lab-explore label { display: grid; grid-template-columns: 9.5em 1fr 4.5em; align-items: center; gap: 8px; }
+  .lab-result { background: var(--surface); padding: 8px; border-radius: 8px; margin: 4px 0 0; }
+  @media (max-width: 640px) {
+    .lab-grid { grid-template-columns: 1fr; }
+    .lab-fig svg { max-width: 260px; margin: 0 auto; }
+    .lab-explore label { grid-template-columns: 1fr; }
+  }
+  @media print { .lab-controls, .lab-side { display: none !important; } .lab-grid { grid-template-columns: 1fr; } .lab-fig svg { max-width: 220px; } }
+</style>
