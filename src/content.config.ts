@@ -1,6 +1,7 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { COMMAND_IDS } from './data/commands';
 
 // דף נושא: קובץ Markdown אחד לכל נושא. גוף הקובץ = הסיכום.
 const topics = defineCollection({
@@ -47,7 +48,28 @@ const questions = defineCollection({
     number: z.number().int().optional(),
     // פרק בשאלון (בשאלוני משרד החינוך), למשל 'פרק ראשון: מנועים'
     part: z.string().optional(),
+    // ---- שדות למידה (כולם אופציונליים, ראו README) ----
+    command: z.enum(COMMAND_IDS).optional(), // מילת ההוראה: מה השאלה דורשת (src/data/commands.ts)
+    optionNotes: z.array(z.string()).length(4).optional(), // שאלה סגורה: למה כל תשובה נכונה או שגויה, לפי הסדר א-ד
+    terms: z.array(reference('glossary')).default([]), // מונחים ממילון המונחים, למשל 97006/compression-ratio
+    hintAr: z.string().optional(), // רמז בערבית (טיוטה עד שהמרצה בודק)
   }),
 });
 
-export const collections = { topics, questions };
+// מילון מונחים: קובץ אחד לכל מונח, src/content/glossary/<סמל>/<id>.md
+// גוף הקובץ: הגדרה קצרה בעברית, ואחרי <!-- ar --> הסבר בערבית.
+const glossary = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/glossary' }),
+  schema: z.object({
+    he: z.string(),
+    ar: z.string().optional(),
+    en: z.string().optional(),
+    abbr: z.string().optional(), // קיצור מקובל באנגלית, למשל TDC
+    exampleEn: z.string().optional(), // משפט דוגמה מהמוסך (M9)
+    topics: z.array(z.string()).default([]),
+    figure: z.string().optional(),
+    reviewed: z.boolean().default(false), // false = נכתב בעזרת AI, מוצג עם "טרם נבדק"
+  }),
+});
+
+export const collections = { topics, questions, glossary };

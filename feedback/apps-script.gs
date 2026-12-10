@@ -11,7 +11,7 @@ const SHEETS = {
   visit: { name: 'כניסות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'דף', 'כותרת', 'הערה'] },
   quiz: { name: 'ציונים', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'ציון', 'נכונות', 'מתוך', 'שאלות שגויות'] },
   comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?'] },
-  practice: { name: 'תרגול', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'שאלה', 'כותרת השאלה', 'סוג שאלה', 'תוצאה', 'איך נבדק', 'ניסיון ראשון', 'דף'] },
+  practice: { name: 'תרגול', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'שאלה', 'כותרת השאלה', 'סוג שאלה', 'תוצאה', 'איך נבדק', 'ניסיון ראשון', 'דף', 'ביטחון', 'דילג לפתרון'] },
   lesson: { name: 'לימוד', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'שלב', 'מתוך'] },
 };
 const SHEET_ID = '1Z7CoM7LocGFQ5K3rzAG48JZqoX0eKVYs4lfz7fls2nw'; // הגיליון 'מוכנים לבחינה – כניסות והערות'
@@ -55,7 +55,7 @@ function doPost(e) {
       } else if (ev.kind === 'visit') {
         rows.visit.push(who.concat([clip_(ev.page, 300), clip_(ev.title, 200), clip_(ev.note, 60)]));
       } else if (ev.kind === 'practice') {
-        rows.practice.push(who.concat([clip_(ev.topic, 120), clip_(ev.question, 160), clip_(ev.heading, 200), clip_(ev.qkind, 10), clip_(ev.result, 10), clip_(ev.how, 10), ev.first === '1', clip_(ev.page, 300)]));
+        rows.practice.push(who.concat([clip_(ev.topic, 120), clip_(ev.question, 160), clip_(ev.heading, 200), clip_(ev.qkind, 10), clip_(ev.result, 10), clip_(ev.how, 10), ev.first === '1', clip_(ev.page, 300), clip_(ev.confidence, 10), ev.skipped === '1']));
       } else if (ev.kind === 'lesson') {
         rows.lesson.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.step) || 0, Number(ev.of) || 0]));
       }

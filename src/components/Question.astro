@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { difficultyLabel } from '../data/exams';
+import { CONFIDENCE, RETRIEVAL } from '../data/learning';
 import { url } from '../lib/url';
 
 interface Props {
@@ -18,7 +19,7 @@ const [questionHtml, rest = ''] = html.split('<!-- solution -->');
 const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 ---
 
-<article class="question" id={'q-' + q.id.replace(/\//g, '-')} data-q={q.id} data-kind={d.kind} data-topic={d.topic}>
+<article class="question" id={'q-' + q.id.replace(/\//g, '-')} data-q={q.id} data-kind={d.kind} data-topic={d.topic} data-min={RETRIEVAL.minChars}>
   <header class="q-head">
     <h3>{heading}</h3>
     <div class="chips">
@@ -52,6 +53,13 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     </ol>
   )}
   {d.options && <p class="verdict" hidden></p>}
+  {d.optionNotes && (
+    <div class="opt-notes" hidden>
+      {d.optionNotes.map((n, i) => (
+        <p data-note={i + 1} hidden><b>{i + 1 === d.answer ? `למה ${letters[i]} נכונה:` : `למה ${letters[i]} שגויה:`}</b> {n}</p>
+      ))}
+    </div>
+  )}
 
   {d.kind === 'open' && (
     <div class="my-answer">
@@ -63,14 +71,22 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     </div>
   )}
 
+  <!-- דירוג ביטחון: לפני הבדיקה (סגורה) או לפני הפתרון (פתוחה) -->
+  <div class="conf" role="group" aria-label="כמה אתם בטוחים בתשובה?" hidden>
+    <span class="conf-q">כמה אתם בטוחים בתשובה?</span>
+    {CONFIDENCE.map((c) => <button type="button" class="conf-btn" data-conf={c.id}>{c.label}</button>)}
+  </div>
+
   <div class="q-actions">
     {d.hints.length > 0 && (
       <button type="button" class="btn" data-action="hint">רמז ({d.hints.length})</button>
     )}
     {solutionHtml && <button type="button" class="btn btn-main" data-action="solution">הצג פתרון</button>}
+    {solutionHtml && <button type="button" class="skip-link" data-action="skip" hidden>דלג וראה פתרון</button>}
     {d.video && <a class="btn" href={d.video} target="_blank" rel="noopener">סרטון פתרון</a>}
     <button type="button" class="btn btn-report" data-action="report">דיווח על טעות / הערה</button>
   </div>
+  {solutionHtml && <p class="gate-note" hidden></p>}
 
   <form class="report" hidden>
     <label>סוג ההערה
@@ -122,6 +138,11 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
   const KEY = 'rp:';
   document.querySelectorAll<HTMLElement>('[data-q]').forEach((card) => {
     const id = card.dataset.q!;
+    const CKEY = KEY + 'conf:' + id; // דירוג הביטחון האחרון בשאלה
+    const isOpen = card.dataset.kind === 'open';
+    const minChars = Number(card.dataset.min) || 20;
+    let skipped = false; // הסטודנט דילג ישר לפתרון, בלי לנסות
+
     const report = (result: string, how: string) => {
       const first = localStorage.getItem(KEY + id) ? '' : '1';
       send('practice', {
@@ -132,6 +153,8 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
         result,
         how,
         first,
+        confidence: localStorage.getItem(CKEY) ?? '',
+        skipped: skipped ? '1' : '',
       });
     };
     const paint = () => {
@@ -143,14 +166,77 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     };
     paint();
 
-    // התשובה של הסטודנט לשאלה פתוחה: נשמרת אוטומטית במכשיר
+    // ---- דירוג ביטחון: שורת כפתורים שמופיעה לפני הבדיקה או לפני הפתרון ----
+    const conf = card.querySelector<HTMLElement>('.conf')!;
+    let afterConf: (() => void) | null = null;
+    const askConf = (question: string, then: () => void) => {
+      conf.querySelector('.conf-q')!.textContent = question;
+      conf.querySelectorAll('[data-conf]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      conf.hidden = false;
+      afterConf = then;
+      conf.querySelector<HTMLButtonElement>('[data-conf]')!.focus({ preventScroll: true });
+    };
+    conf.querySelectorAll<HTMLButtonElement>('[data-conf]').forEach((b) =>
+      b.addEventListener('click', () => {
+        localStorage.setItem(CKEY, b.dataset.conf!);
+        b.setAttribute('aria-pressed', 'true');
+        conf.hidden = true;
+        const go = afterConf;
+        afterConf = null;
+        go?.();
+      }),
+    );
+
+    // ---- שליפה לפני פתרון ----
+    const sol = card.querySelector<HTMLElement>('.solution');
+    const solBtn = card.querySelector<HTMLButtonElement>('[data-action="solution"]');
+    const skipBtn = card.querySelector<HTMLButtonElement>('[data-action="skip"]');
+    const gateNote = card.querySelector<HTMLElement>('.gate-note');
     const ans = card.querySelector<HTMLTextAreaElement>('.my-answer textarea');
+    const hintsLeft = () => !!card.querySelector('[data-hint][hidden]');
+    let checked = false; // שאלה סגורה: נבדקה בביקור הזה
+    const unlocked = () =>
+      !!localStorage.getItem(KEY + id) || // כבר תרגל את השאלה בעבר
+      (isOpen ? (ans?.value.trim().length ?? 0) >= minChars || (card.querySelector('[data-hint]') !== null && !hintsLeft()) : checked);
+    const gate = () => {
+      if (!sol || !solBtn) return;
+      const open = !sol.hidden;
+      const u = unlocked() || open;
+      if (isOpen) {
+        solBtn.disabled = !u;
+        skipBtn!.hidden = u;
+        gateNote!.hidden = u;
+        gateNote!.textContent = `נסו לענות קודם: הפתרון נפתח אחרי ${minChars} תווים ב"התשובה שלי"${card.querySelector('[data-hint]') ? ' או אחרי כל הרמזים' : ''}.`;
+      } else {
+        solBtn.hidden = !u; // שאלה סגורה: הפתרון מופיע אחרי בחירת תשובה
+      }
+    };
+    const showSolution = (show: boolean) => {
+      sol!.hidden = !show;
+      solBtn!.textContent = show ? 'הסתר פתרון' : 'הצג פתרון';
+      gate();
+    };
+    solBtn?.addEventListener('click', () => {
+      if (!sol!.hidden) return showSolution(false);
+      if (isOpen && !conf.hidden) return; // כבר מחכים לדירוג
+      if (isOpen && !skipped) askConf('לפני הפתרון: כמה אתם בטוחים בתשובה שלכם?', () => showSolution(true));
+      else showSolution(true);
+    });
+    skipBtn?.addEventListener('click', () => {
+      skipped = true;
+      conf.hidden = true;
+      afterConf = null;
+      showSolution(true);
+    });
+
+    // התשובה של הסטודנט לשאלה פתוחה: נשמרת אוטומטית במכשיר
     if (ans) {
       const AKEY = KEY + 'ans:' + id;
       const note = card.querySelector<HTMLElement>('.my-answer-note')!;
       ans.value = localStorage.getItem(AKEY) ?? '';
       let t: number | undefined;
       ans.addEventListener('input', () => {
+        gate();
         clearTimeout(t);
         t = window.setTimeout(() => {
           const v = ans.value.trim();
@@ -160,6 +246,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
         }, 400);
       });
     }
+    gate();
 
     // דיווח על טעות או הערה, נשלח למרצה עם מזהה השאלה
     const form = card.querySelector<HTMLFormElement>('form.report')!;
@@ -183,32 +270,49 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     card.querySelector('[data-action="hint"]')?.addEventListener('click', (e) => {
       const next = card.querySelector<HTMLElement>('[data-hint][hidden]');
       if (next) next.hidden = false;
-      if (!card.querySelector('[data-hint][hidden]')) (e.currentTarget as HTMLButtonElement).disabled = true;
+      if (!hintsLeft()) (e.currentTarget as HTMLButtonElement).disabled = true;
+      gate();
     });
 
-    card.querySelector('[data-action="solution"]')?.addEventListener('click', (e) => {
-      const sol = card.querySelector<HTMLElement>('.solution')!;
-      sol.hidden = !sol.hidden;
-      (e.currentTarget as HTMLButtonElement).textContent = sol.hidden ? 'הצג פתרון' : 'הסתר פתרון';
-    });
-
-    // שאלה סגורה: בחירה, בדיקה מיידית, וסימון אוטומטי במעקב
+    // ---- שאלה סגורה: בחירה, דירוג ביטחון, בדיקה, הסבר למסיחים וסימון אוטומטי ----
     const list = card.querySelector<HTMLElement>('.options');
     if (list) {
       const answer = Number(list.dataset.answer);
       const verdict = card.querySelector<HTMLElement>('.verdict')!;
-      list.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((b) =>
+      const notes = card.querySelector<HTMLElement>('.opt-notes');
+      const opts = [...list.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+      const check = (b: HTMLButtonElement) => {
+        const choice = Number(b.dataset.choice);
+        const ok = choice === answer;
+        opts.forEach((o) => {
+          o.dataset.state = Number(o.dataset.choice) === answer ? 'right' : o === b ? 'wrong' : '';
+        });
+        verdict.hidden = false;
+        verdict.dataset.ok = String(ok);
+        verdict.textContent = ok ? 'נכון!' : 'לא נכון. התשובה הנכונה מסומנת בירוק.';
+        if (notes) {
+          // קודם ההסבר לתשובה שנבחרה, ואחריו ההסבר לתשובה הנכונה
+          notes.querySelectorAll<HTMLElement>('[data-note]').forEach((p) => (p.hidden = true));
+          for (const n of ok ? [answer] : [choice, answer]) {
+            const p = notes.querySelector<HTMLElement>(`[data-note="${n}"]`)!;
+            p.hidden = false;
+            notes.append(p);
+          }
+          notes.hidden = false;
+        }
+        report(ok ? 'good' : 'bad', 'auto');
+        localStorage.setItem(KEY + id, ok ? 'good' : 'bad');
+        checked = true;
+        paint();
+        gate();
+      };
+      opts.forEach((b) =>
         b.addEventListener('click', () => {
-          const ok = Number(b.dataset.choice) === answer;
-          list.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((o) => {
-            o.dataset.state = Number(o.dataset.choice) === answer ? 'right' : o === b ? 'wrong' : '';
-          });
-          verdict.hidden = false;
-          verdict.dataset.ok = String(ok);
-          verdict.textContent = ok ? 'נכון!' : 'לא נכון. התשובה הנכונה מסומנת בירוק.';
-          report(ok ? 'good' : 'bad', 'auto');
-          localStorage.setItem(KEY + id, ok ? 'good' : 'bad');
-          paint();
+          // בחירה חדשה: מסמנים אותה, ושואלים כמה בטוחים לפני הבדיקה
+          opts.forEach((o) => (o.dataset.state = o === b ? 'picked' : ''));
+          verdict.hidden = true;
+          if (notes) notes.hidden = true;
+          askConf('כמה אתם בטוחים? הבחירה תיבדק אחרי שתסמנו', () => check(b));
         }),
       );
     }
@@ -218,6 +322,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
         report(b.dataset.mark!, 'self');
         localStorage.setItem(KEY + id, b.dataset.mark!);
         paint();
+        gate();
       }),
     );
   });
