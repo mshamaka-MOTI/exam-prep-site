@@ -1,0 +1,313 @@
+---
+// מעבדה אינטראקטיבית: נפילת מתח והתנגדות (M11).
+// מעגל מקורי: מאוורר רדיאטור (כ־19 A) דרך מתג, נתיך, חוט פלוס באורך 3 m, מחבר C1, חוט הארקה ונקודת הארקה G1.
+// מודד וירטואלי (שני בדקים חופשיים) וצבת זרם. המתחים מחושבים ממעגל טורי: I = E / ΣR.
+import '../../styles/labs.css';
+import Wire from './Wire.astro';
+const pins: [string, number, number, string][] = [
+  ['bp', 50, 142, 'B1 פלוס'], ['sw', 128, 40, 'אחרי המתג S1'], ['f1', 174, 40, 'אחרי הנתיך F1'],
+  ['c1a', 242, 40, 'C1 כניסה'], ['c1b', 284, 40, 'C1 יציאה'], ['lp', 310, 104, 'M1 פלוס'], ['ln', 310, 178, 'M1 הארקה'],
+  ['g', 230, 232, 'עין ההארקה G1'], ['body', 190, 272, 'גוף הרכב'], ['bn', 50, 218, 'B1 מינוס'],
+];
+---
+
+<section class="lab card" data-lab="voltage-drop" data-step-title="התנסות: נפילת מתח">
+  <h2>התנסות: מודדים נפילת מתח</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    בסוף תדעו למדוד נפילת מתח נכון (בעומס, על קטע אחד), לחשב ממנה התנגדות והספק, ולמצוא מגע או הארקה פגומים.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 300" role="img" aria-labelledby="lab-vd-t" class="wd vd">
+        <title id="lab-vd-t">מעגל מאוורר רדיאטור: מצבר B1, מתג S1, נתיך F1, חוט פלוס באורך 3 מטר, מחבר C1, מאוורר M1, חוט הארקה, נקודת הארקה G1 בגוף הרכב, ורצועת הארקה חזרה למינוס המצבר</title>
+        <!-- גוף הרכב -->
+        <line x1="30" y1="272" x2="340" y2="272" class="vd-body" />
+        <text x="338" y="292" text-anchor="end" class="wd-t wd-s">גוף הרכב (שלדה)</text>
+        <!-- מצבר -->
+        <rect x="26" y="150" width="48" height="56" rx="4" class="wd-box lab-hot" data-part="bat" />
+        <text x="50" y="176" text-anchor="middle" class="wd-t wd-b">B1</text>
+        <text x="50" y="192" text-anchor="middle" class="wd-t wd-s">12.6 V</text>
+        <text x="60" y="162" class="wd-t wd-b">+</text>
+        <text x="60" y="203" class="wd-t wd-b">−</text>
+        <!-- פלוס: מצבר → מתג → נתיך -->
+        <Wire pts="50,150 50,40 82,40" code="rt" thick />
+        <circle cx="82" cy="40" r="3" class="wd-splice" />
+        <circle cx="118" cy="40" r="3" class="wd-splice" />
+        <line x1="82" y1="40" x2="114" y2="26" class="wd-w wd-thick vd-lever" />
+        <text x="100" y="18" text-anchor="middle" class="wd-t wd-b">S1</text>
+        <Wire pts="118,40 140,40" code="rt" thick />
+        <rect x="140" y="32" width="26" height="16" class="wd-fuse lab-hot" data-part="f1" />
+        <line x1="140" y1="48" x2="166" y2="32" class="wd-w" />
+        <text x="153" y="24" text-anchor="middle" class="wd-t">F1 30A</text>
+        <!-- חוט הפלוס הארוך -->
+        <Wire pts="166,40 250,40" code="rt" thick />
+        <text x="208" y="60" text-anchor="middle" class="wd-t wd-c vd-sec">rt 4.0 · 3 m</text>
+        <g class="lab-hot" data-part="clamp">
+          <circle cx="208" cy="40" r="9" class="vd-clamp" />
+          <text x="208" y="25" text-anchor="middle" class="wd-t wd-s">A</text>
+        </g>
+        <!-- מחבר -->
+        <rect x="250" y="30" width="24" height="20" class="wd-box lab-hot" data-part="c1" />
+        <line x1="262" y1="30" x2="262" y2="50" class="wd-w" />
+        <text x="262" y="22" text-anchor="middle" class="wd-t wd-b">C1</text>
+        <Wire pts="274,40 310,40 310,116" code="rt" thick />
+        <!-- מאוורר -->
+        <circle cx="310" cy="140" r="24" class="wd-box lab-hot" data-part="m1" />
+        <g class="vd-fan">
+          <ellipse cx="310" cy="129" rx="4.5" ry="10" class="vd-blade" />
+          <ellipse cx="310" cy="129" rx="4.5" ry="10" class="vd-blade" transform="rotate(120 310 140)" />
+          <ellipse cx="310" cy="129" rx="4.5" ry="10" class="vd-blade" transform="rotate(240 310 140)" />
+          <circle cx="310" cy="140" r="3.5" class="wd-splice" />
+        </g>
+        <text x="280" y="138" text-anchor="end" class="wd-t wd-b">M1</text>
+        <text x="280" y="152" text-anchor="end" class="wd-t wd-s">מאוורר</text>
+        <!-- הארקה -->
+        <Wire pts="310,164 310,232 236,232" code="br" thick />
+        <text x="304" y="214" text-anchor="end" class="wd-t wd-c">br 2.5 · 1 m</text>
+        <circle cx="230" cy="232" r="6" class="vd-eye" />
+        <line x1="230" y1="238" x2="230" y2="272" class="vd-bolt" />
+        <g class="lab-hot" data-part="g1">
+          <circle cx="252" cy="256" r="10" class="wd-gnd" />
+          <text x="252" y="260" text-anchor="middle" class="wd-t wd-b">G1</text>
+        </g>
+        <!-- רצועת הארקה למצבר -->
+        <Wire pts="50,206 50,272" code="br" thick />
+        <text x="58" y="246" class="wd-t wd-s">רצועת הארקה</text>
+        <!-- נקודות מדידה -->
+        {pins.map(([id, x, y, name]) => (
+          <circle class="wd-pin" data-pin={id} data-name={name} cx={x} cy={y} r="5"><title>{name}</title></circle>
+        ))}
+        <circle class="wd-probe" data-probe="red" r="8" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="black" r="8" cx="-20" cy="-20" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>נפילת מתח</b> = המתח שהולך לאיבוד על קטע במעגל (חוט, מחבר, מתג, הארקה). מודדים אותה <b>בעומס</b>: הבדק האדום בתחילת הקטע, השחור בסופו.</span>
+        <span><b>כלל אצבע</b> (בזרם גבוה): עד <bdi dir="ltr">0.5 V</bdi> בכל צד הפלוס, עד <bdi dir="ltr">0.2 V</bdi> בצד ההארקה, ועד <bdi dir="ltr">0.1 V</bdi> על מחבר או מתג אחד.</span>
+        <span>העיגול הכתום על החוט הוא <b>צבת זרם</b>: מודדת את הזרם בלי לנתק את החוט.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter" aria-label="מודד">
+        <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
+        <p class="meter-hint">בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.</p>
+        <div class="meter-row">
+          <button type="button" class="btn meter-probe" data-use="red" aria-pressed="true">🔴 אדום: <span>לא מחובר</span></button>
+          <button type="button" class="btn meter-probe" data-use="black" aria-pressed="false">⚫ שחור: <span>B1 מינוס</span></button>
+        </div>
+        <div class="meter-row">
+          <button type="button" class="btn meter-sw" data-sw="on" aria-pressed="false">מתג S1: <b>כבוי</b></button>
+          <span class="vd-amp">צבת זרם: <b dir="ltr">0.0 A</b></span>
+        </div>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, near, pick, fmt, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="voltage-drop"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const read = root.querySelector('.meter-read')!;
+    const amp = root.querySelector('.vd-amp b')!;
+    const E = 12.6, RINT = 0.01, RHO = 0.0175, LEN = 3, LOAD = 0.62;
+    const OK_RC = 0.003, OK_RG = 0.001;
+    const st = { on: false, sec: 4, rc: OK_RC, rg: OK_RG };
+    const probe: Record<'red' | 'black', string> = { red: '', black: 'bn' };
+    let use: 'red' | 'black' = 'red';
+    let connR = 0; // התנגדות המגע שנבחרה במשימות המחבר
+
+    // ---- מודל המעגל: נקודות לפי הסדר, וההתנגדות בין כל נקודה לבאה אחריה ----
+    const ORDER = ['bp', 'sw', 'f1', 'c1a', 'c1b', 'lp', 'ln', 'g', 'body', 'bn'];
+    const seg = () => [st.on ? 0.002 : Infinity, 0.004, (RHO * LEN) / st.sec, st.rc, 0.003, LOAD, 0.007, st.rg, 0.002];
+    const I = () => (st.on ? E / (RINT + seg().reduce((a, b) => a + b, 0)) : 0);
+    const V = (p: string): number => {
+      if (p === 'bp') return E - I() * RINT;
+      const s = seg(), i = I();
+      let v = 0;
+      for (let k = ORDER.length - 1; k > ORDER.indexOf(p); k--) v += i * s[k - 1];
+      return v;
+    };
+    const drop = (a: string, b: string) => V(a) - V(b);
+    const r2 = (x: number) => Math.round(x * 100) / 100;
+    const r1 = (x: number) => Math.round(x * 10) / 10;
+
+    const name = (p: string) => svg.querySelector<SVGElement>(`[data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר';
+    const paint = () => {
+      read.textContent = probe.red && probe.black ? `${drop(probe.red, probe.black).toFixed(2)} V` : '--- V';
+      amp.textContent = `${I().toFixed(1)} A`;
+      (['red', 'black'] as const).forEach((c) => {
+        const b = root.querySelector<HTMLElement>(`[data-use="${c}"]`)!;
+        b.setAttribute('aria-pressed', String(use === c));
+        b.querySelector('span')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
+        const dot = svg.querySelector(`[data-probe="${c}"]`)!;
+        const pin = svg.querySelector<SVGCircleElement>(`[data-pin="${probe[c]}"]`);
+        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
+        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+      });
+      const sw = root.querySelector<HTMLElement>('[data-sw="on"]')!;
+      sw.setAttribute('aria-pressed', String(st.on));
+      sw.querySelector('b')!.textContent = st.on ? 'פועל' : 'כבוי';
+      const lever = svg.querySelector('.vd-lever')!;
+      lever.setAttribute('x2', st.on ? '118' : '114');
+      lever.setAttribute('y2', st.on ? '40' : '26');
+      svg.querySelector('.vd-sec')!.textContent = `rt ${st.sec.toFixed(1)} · 3 m`;
+      svg.classList.toggle('wd-run', st.on);
+      const vFan = drop('lp', 'ln');
+      svg.classList.toggle('vd-spin', st.on && !still());
+      (svg as SVGSVGElement).style.setProperty('--vd-t', `${(0.18 * 12 / Math.max(vFan, 1)).toFixed(3)}s`);
+    };
+    root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paint(); }));
+    root.querySelector<HTMLElement>('[data-sw="on"]')!.addEventListener('click', () => { st.on = !st.on; paint(); });
+    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'נקודת מדידה ' + el.dataset.name);
+      const put = (e: Event) => {
+        if (lab.current().find) return;
+        e.stopPropagation();
+        probe[use] = el.dataset.pin!;
+        paint();
+      };
+      el.addEventListener('click', put);
+      el.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); put(e); } });
+    });
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { on: false, sec: 4, rc: OK_RC, rg: OK_RG }, s);
+      probe.red = ''; probe.black = 'bn'; use = 'red';
+      paint();
+    };
+    const at = (a: string, b: string) => (probe.red === a && probe.black === b) || (probe.red === b && probe.black === a);
+    const shown = (a: string, b: string) => Math.abs(r2(drop(a, b)));
+    const connState = () => { if (!connR) connR = pick(3, 8) / 100; reset({ on: true, rc: connR }); };
+
+    // נתוני משימת החישוב
+    let calc = { L: 5, A: 1.5, I: 20 };
+
+    const tasks: Task[] = [
+      {
+        id: 'pos-side', title: 'נפילת מתח בצד הפלוס',
+        setup: () => reset(),
+        prompt: () => 'הפעילו את המתג S1, ומדדו את נפילת המתח <b>בכל צד הפלוס</b>: הבדק האדום על הפלוס של המצבר, והשחור על הפלוס של המאוורר. לחצו "בדיקה".',
+        check: () => {
+          if (at('bp', 'lp')) {
+            if (!st.on) return [false, 'המעגל כבוי, ולכן אין זרם ואין נפילת מתח (0 V). הפעילו את S1 ומדדו שוב: נפילת מתח מודדים רק <b>בעומס</b>.'];
+            return [true, `נכון! ${shown('bp', 'lp').toFixed(2)} V על כל צד הפלוס (מתג, נתיך, חוט ומחבר יחד), בזרם של ${I().toFixed(1)} A. זה פחות מ־0.5 V, ולכן צד הפלוס תקין.${probe.red === 'lp' ? ' (הבדקים הפוכים, ולכן המודד הראה מינוס.)' : ''}`];
+          }
+          if (at('bp', 'bn')) return [false, 'זה מתח המצבר, לא נפילת מתח. כדי למדוד נפילת מתח על קטע, שני הבדקים נמצאים <b>על אותו קטע</b>: אחד בתחילתו ואחד בסופו.'];
+          if (at('lp', 'bn')) return [false, 'זה המתח שמגיע למאוורר. מזה אפשר לנחש, אבל נפילת מתח מודדים ישירות: האדום על פלוס המצבר, השחור על פלוס המאוורר.'];
+          return [false, 'הניחו את האדום על "B1 פלוס" ואת השחור על "M1 פלוס". בחרו קודם את הבדק, ואז לחצו על הנקודה.'];
+        },
+      },
+      {
+        id: 'no-load', title: 'בלי עומס',
+        setup: () => { connR = pick(3, 8) / 100; reset({ rc: connR }); probe.red = 'c1a'; probe.black = 'c1b'; paint(); },
+        prompt: () => 'המאוורר <b>כבוי</b>. הבדקים מונחים על שני צידי המחבר C1, והמודד מראה 0.00 V. מה אפשר להסיק?',
+        options: [
+          { t: 'כלום עדיין: בלי זרם אין נפילת מתח. מפעילים את המאוורר ומודדים שוב', ok: true, why: 'נכון! U = I · R: כשהזרם 0, גם מגע חלוד מראה 0 V. הפעילו את S1 ותראו מה באמת קורה במחבר.' },
+          { t: 'המחבר תקין, כי אין עליו נפילת מתח', why: 'בלי זרם, גם מחבר חלוד מראה 0 V. הפעילו את S1 ותראו.' },
+          { t: 'המחבר מנותק לגמרי', why: 'אם המחבר היה מנותק, אחרי הפעלת המאוורר היינו מודדים עליו את כל מתח המצבר. בלי זרם, אי אפשר לדעת.' },
+          { t: 'עדיף לנתק את המחבר ולבדוק אותו באוהמטר', why: 'התנגדות מגע של כמה מאיות אוהם נראית באוהמטר כמו קצר תקין. וגם כמה גידים שלמים מעבירים את הזרם הקטן של האוהמטר. רק מדידה בעומס חושפת אותה.' },
+        ],
+      },
+      {
+        id: 'conn-v', title: 'נפילת מתח על המחבר', field: 'V',
+        setup: connState,
+        prompt: () => 'עכשיו המאוורר פועל. מדדו את נפילת המתח על המחבר <b>C1</b> (אדום בכניסה, שחור ביציאה), וכתבו אותה.',
+        check: (x) => {
+          const d = shown('c1a', 'c1b');
+          if (near(Math.abs(x), d, 0.02)) return [true, `נכון! ${d.toFixed(2)} V על מחבר אחד, כשהמותר הוא עד 0.1 V. המחבר פגום (מגע חלוד או רופף).`];
+          if (!at('c1a', 'c1b')) return [false, 'מדדו קודם: אדום על "C1 כניסה", שחור על "C1 יציאה", וקראו את המודד.'];
+          return [false, `המודד מראה ${d.toFixed(2)} V. כתבו את המספר שעל המסך.`];
+        },
+      },
+      {
+        id: 'conn-r', title: 'התנגדות המגע', field: 'Ω',
+        setup: () => { connState(); probe.red = 'c1a'; probe.black = 'c1b'; paint(); },
+        prompt: () => `על המחבר נמדדו <bdi dir="ltr">${shown('c1a', 'c1b').toFixed(2)} V</bdi>, וצבת הזרם מראה <bdi dir="ltr">${r1(I()).toFixed(1)} A</bdi>. חשבו את התנגדות המגע של C1.`,
+        check: (x) => {
+          const want = shown('c1a', 'c1b') / r1(I());
+          if (near(x, want, Math.max(0.003, want * 0.06))) return [true, `נכון! R = U / I = ${shown('c1a', 'c1b').toFixed(2)} / ${r1(I()).toFixed(1)} ≈ ${want.toFixed(3)} Ω. נראה מעט, אבל בזרם גבוה זה הרבה. מחבר תקין: כ־0.003 Ω.`];
+          if (near(x, shown('c1a', 'c1b') * r1(I()), 0.5)) return [false, 'כפלתם. לפי חוק אוהם R = U / I: מחלקים את המתח בזרם.'];
+          return [false, 'חוק אוהם: R = U / I. המתח הוא נפילת המתח על המחבר, והזרם הוא מה שהצבת מראה.'];
+        },
+      },
+      {
+        id: 'conn-p', title: 'החום במחבר', field: 'W',
+        setup: () => { connState(); probe.red = 'c1a'; probe.black = 'c1b'; paint(); },
+        prompt: () => `כמה הספק הופך <b>לחום</b> בתוך המחבר C1? (נפילת מתח <bdi dir="ltr">${shown('c1a', 'c1b').toFixed(2)} V</bdi>, זרם <bdi dir="ltr">${r1(I()).toFixed(1)} A</bdi>)`,
+        check: (x) => {
+          const want = shown('c1a', 'c1b') * r1(I());
+          if (near(x, want, Math.max(0.2, want * 0.06))) return [true, `נכון! P = U · I ≈ ${fmt(want)} W, כמו נורה קטנה, בתוך מחבר פלסטיק. ככה מחברים מתחממים ונמסים. מנקים או מחליפים את המחבר.`];
+          return [false, 'הספק: P = U · I. כופלים את נפילת המתח על המחבר בזרם במעגל.'];
+        },
+      },
+      {
+        id: 'gnd-fault', title: 'תקלה: מאוורר איטי',
+        setup: () => reset({ on: true, rg: 0.15 }),
+        prompt: () => 'לקוח מתלונן שהמנוע מתחמם בפקקים. המאוורר מסתובב, אבל <b>לאט</b>. S1 פועל. מדדו נפילות מתח בצד הפלוס ובצד ההארקה, ובחרו מה התקלה.',
+        options: [
+          { t: 'נקודת ההארקה G1 חלודה או רופפת', ok: true, why: 'נכון! בצד הפלוס נמדד פחות מ־0.5 V, אבל בצד ההארקה (ממינוס המאוורר למינוס המצבר) יש כ־2.5 V, וכמעט כולם בין עין ההארקה לגוף הרכב. מפרקים, מנקים ומהדקים את G1.' },
+          { t: 'חוט הפלוס דק מדי', why: 'אם החוט היה דק מדי, נפילת המתח הגבוהה הייתה בצד הפלוס. מדדו: בצד הפלוס הכול תקין.' },
+          { t: 'המחבר C1 חלוד', why: 'מדדו על C1: כמעט 0 V. הבעיה בצד השני של המאוורר.' },
+          { t: 'מנוע המאוורר שחוק, צריך להחליף', why: 'לפני שמחליפים חלק, בודקים שהוא מקבל את כל המתח. המאוורר מקבל רק כ־9.6 V, כי כ־2.5 V הולכים לאיבוד בהארקה.' },
+        ],
+      },
+      {
+        id: 'calc-wire', title: 'חישוב: נפילת מתח בחוט', field: 'V',
+        setup: () => { calc = { L: pick(2, 8), A: [1, 1.5, 2.5, 4][pick(0, 3)], I: pick(5, 25, 5) }; reset(); },
+        prompt: () => `חוט נחושת באורך <bdi dir="ltr">${calc.L} m</bdi> ובחתך <bdi dir="ltr">${calc.A} mm²</bdi> מוליך <bdi dir="ltr">${calc.I} A</bdi>. מה נפילת המתח על החוט? <span class="lab-n">(ρ = 0.0175 Ω·mm²/m)</span>`,
+        check: (x) => {
+          const R = (RHO * calc.L) / calc.A, want = R * calc.I;
+          if (near(x, want, Math.max(0.02, want * 0.04))) return [true, `נכון! R = 0.0175 · ${calc.L} / ${calc.A} ≈ ${R.toFixed(4)} Ω, ו־U = I · R ≈ ${want.toFixed(2)} V. ${want > 0.5 ? 'יותר מ־0.5 V: החוט דק מדי לזרם הזה.' : 'בגבול המותר.'}`];
+          if (near(x, R, R * 0.05)) return [false, `חישבתם את ההתנגדות (${R.toFixed(4)} Ω). עכשיו כפלו בזרם: U = I · R.`];
+          return [false, 'קודם התנגדות: R = ρ · L / A. אחר כך נפילת המתח: U = I · R.'];
+        },
+      },
+      {
+        id: 'thin-wire', title: 'תיקון רתמה בחוט דק',
+        setup: () => reset({ on: true, sec: 1.5 }),
+        prompt: () => 'בתיקון קודם מישהו החליף את חוט הפלוס (4 mm²) בחוט של <b>1.5 mm²</b>. S1 פועל. מדדו על החוט עצמו (מהנתיך F1 עד המחבר C1), ובחרו מה נכון.',
+        options: [
+          { t: 'נפילת המתח על החוט גדלה פי 2.7 בערך, והחוט מתחמם', ok: true, why: 'נכון! ההתנגדות הפוכה לחתך: 4 / 1.5 ≈ 2.7. על החוט נמדדים כ־0.64 V במקום כ־0.25 V, וההספק שהופך לחום בחוט גדל באותו יחס. לכן אסור לתקן בחוט דק מהמקורי.' },
+          { t: 'שום דבר לא משתנה, כי הנתיך שומר על המעגל', why: 'הנתיך מגן מקצר, לא מנפילת מתח. מדדו מ־F1 עד C1 בחוט הדק.' },
+          { t: 'המאוורר מקבל יותר מתח, כי החוט קצר יותר', why: 'אורך החוט לא השתנה. חוט דק יותר = יותר התנגדות = פחות מתח למאוורר.' },
+          { t: 'רק צד ההארקה מושפע', why: 'החוט הדק נמצא בצד הפלוס. מדדו עליו.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'מדידה חופשית',
+        setup: () => reset({ on: true }),
+        prompt: () => 'שנו את חתך החוט, את מצב המחבר ואת מצב ההארקה, ומדדו. שימו לב: כל תקלה בטור מורידה את הזרם ואת המתח של המאוורר.',
+        explore: (box) => {
+          box.innerHTML = `<div class="vd-ctl">
+            <label class="lab-num">חתך חוט הפלוס <select class="vd-s-sec">${[1, 1.5, 2.5, 4, 6].map((a) => `<option value="${a}"${a === st.sec ? ' selected' : ''}>${a} mm²</option>`).join('')}</select></label>
+            <label class="lab-num">מחבר C1 <select class="vd-s-rc"><option value="0.003">תקין</option><option value="0.04">חלוד</option><option value="0.15">חלוד מאוד</option></select></label>
+            <label class="lab-num">הארקה G1 <select class="vd-s-rg"><option value="0.001">תקינה</option><option value="0.05">רופפת</option><option value="0.15">חלודה</option></select></label>
+          </div>`;
+          const on = (c: string, k: 'sec' | 'rc' | 'rg') => box.querySelector<HTMLSelectElement>(c)!.addEventListener('change', (e) => { st[k] = Number((e.target as HTMLSelectElement).value); paint(); });
+          on('.vd-s-sec', 'sec'); on('.vd-s-rc', 'rc'); on('.vd-s-rg', 'rg');
+        },
+      },
+    ];
+    const lab = runLab(root, 'voltage-drop', tasks, {
+      onShow: (t) => { if (!t.setup) paint(); },
+      speakFix: (s) => s.replace(/Ω/g, ' אוהם').replace(/mm²/g, ' ממ"ר').replace(/(\d) V\b/g, '$1 וולט').replace(/(\d) A\b/g, '$1 אמפר').replace(/(\d) W\b/g, '$1 וואט'),
+    });
+  }
+</script>
