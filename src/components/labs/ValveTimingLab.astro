@@ -1,0 +1,258 @@
+---
+// מעבדה אינטראקטיבית: דיאגרמת תזמון שסתומים (M11).
+// דיאגרמה מעגלית: קשת יניקה (כחול), קשת פליטה (כתום), אזור החפיפה סביב נמ"ע, ומחוג ארכובה.
+// בלי JavaScript ובהדפסה: הדיאגרמה עם ערכים לדוגמה ומקרא.
+import '../../styles/labs.css';
+const C = 150, RI = 92, RE = 112, RO = 120;
+const P = (a: number, r: number) => [C + r * Math.sin((a * Math.PI) / 180), C - r * Math.cos((a * Math.PI) / 180)];
+const arc = (a1: number, a2: number, r: number) => {
+  const [x1, y1] = P(a1, r), [x2, y2] = P(a2, r);
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+};
+const wedge = (a1: number, a2: number, r: number) => `M${C} ${C} L${P(a1, r).map((n) => n.toFixed(1)).join(' ')} ${arc(a1, a2, r).replace(/^M[^A]+/, '')} Z`;
+const v = { io: 12, ic: 48, eo: 50, ec: 10 };
+const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
+---
+
+<section class="lab card" data-lab="valve-timing" data-step-title="התנסות: דיאגרמת תזמון">
+  <h2>התנסות: דיאגרמת תזמון שסתומים</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־8 דקות</span>
+    בסוף תדעו לקרוא דיאגרמת תזמון, לחשב את זווית הפתיחה של <b class="c-in">שסתום היניקה</b> ושל <b class="c-ex">שסתום הפליטה</b>, ולחשב את <b class="c-ov">החפיפה</b>.
+  </p>
+  <div class="lab-grid">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 300 300" role="img" aria-labelledby="lab-vt-t">
+        <title id="lab-vt-t">דיאגרמת תזמון שסתומים: נמ"ע למעלה, נמ"ת למטה, קשת היניקה בכחול, קשת הפליטה בכתום ואזור החפיפה בסגול</title>
+        <circle cx={C} cy={C} r="72" class="lab-crankcase" />
+        <path class="lab-ov lab-hot" data-part="ov" d={wedge(-v.io, v.ec, RO)} />
+        <line x1={C} y1="14" x2={C} y2="286" class="lab-dc" />
+        <path class="lab-arc-in lab-hot" data-part="in" d={arc(-v.io, 180 + v.ic, RI)} />
+        <path class="lab-arc-ex lab-hot" data-part="ex" d={arc(180 - v.eo, 360 + v.ec, RE)} />
+        <text x={C} y="11" text-anchor="middle" class="lab-t">נמ"ע</text>
+        <text x={C} y="298" text-anchor="middle" class="lab-t">נמ"ת</text>
+        <text class="lab-t c-in" data-l="io" x={lbl(-v.io, 132)[0]} y={lbl(-v.io, 132)[1]} text-anchor="end">IO {v.io}°</text>
+        <text class="lab-t c-ex" data-l="ec" x={lbl(v.ec, 132)[0]} y={lbl(v.ec, 132)[1]} text-anchor="start">EC {v.ec}°</text>
+        <text class="lab-t c-ex" data-l="eo" x={lbl(180 - v.eo, 128)[0]} y={lbl(180 - v.eo, 128)[1]} text-anchor="start">EO {v.eo}°</text>
+        <text class="lab-t c-in" data-l="ic" x={lbl(180 + v.ic, 128)[0]} y={lbl(180 + v.ic, 128)[1]} text-anchor="end">IC {v.ic}°</text>
+        <line class="lab-hand" x1={C} y1={C} x2={C} y2={C - 70} />
+        <circle cx={C} cy={C} r="7" class="lab-metal" />
+        <text class="lab-stroke" x={C} y={C + 34} text-anchor="middle"></text>
+      </svg>
+      <div class="lab-valves" data-js-only hidden>
+        <span class="lab-valve-chip" data-v="in">שסתום יניקה: <b>סגור</b></span>
+        <span class="lab-valve-chip" data-v="ex">שסתום פליטה: <b>סגור</b></span>
+      </div>
+      <div class="lab-controls" data-js-only hidden>
+        <label>זווית גל הארכובה
+          <input type="range" class="lab-theta" min="0" max="718" step="2" value="0" aria-describedby="lab-vt-out" />
+        </label>
+        <output id="lab-vt-out" class="lab-theta-out" dir="ltr">0°</output>
+        <button type="button" class="btn lab-play" aria-pressed="false">▶ הפעלה</button>
+      </div>
+      <figcaption class="lab-cap">
+        <span><b class="c-in">IO / IC:</b> פתיחה וסגירה של שסתום היניקה (לפני נמ"ע / אחרי נמ"ת).</span>
+        <span><b class="c-ex">EO / EC:</b> פתיחה וסגירה של שסתום הפליטה (לפני נמ"ת / אחרי נמ"ע).</span>
+        <span>זווית פתיחת היניקה: <bdi dir="ltr">IO + 180° + IC</bdi> · <b class="c-ov">חפיפה:</b> <bdi dir="ltr">IO + EC</bdi></span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, pick, near, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="valve-timing"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const theta = root.querySelector<HTMLInputElement>('.lab-theta')!;
+    const out = root.querySelector('.lab-theta-out')!;
+    const play = root.querySelector<HTMLButtonElement>('.lab-play')!;
+    const C = 150, RI = 92, RE = 112, RO = 120;
+    const P = (a: number, r: number) => [C + r * Math.sin((a * Math.PI) / 180), C - r * Math.cos((a * Math.PI) / 180)];
+    const arc = (a1: number, a2: number, r: number) => {
+      const [x1, y1] = P(a1, r), [x2, y2] = P(a2, r);
+      return `M${x1} ${y1} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+    };
+    const wedge = (a1: number, a2: number, r: number) => `M${C} ${C} L${P(a1, r).join(' ')} ${arc(a1, a2, r).replace(/^M[^A]+/, '')} Z`;
+    let v = { io: 12, ic: 48, eo: 50, ec: 10 };
+    let showLabels = true;
+    const label = (k: 'io' | 'ic' | 'eo' | 'ec', a: number, r: number) => {
+      const t = svg.querySelector<SVGTextElement>(`[data-l="${k}"]`)!;
+      const [x, y] = P(a, r);
+      t.setAttribute('x', String(x)); t.setAttribute('y', String(y));
+      t.textContent = showLabels ? `${k.toUpperCase()} ${v[k]}°` : k.toUpperCase();
+    };
+    const paint = () => {
+      svg.querySelector('.lab-arc-in')!.setAttribute('d', arc(-v.io, 180 + v.ic, RI));
+      svg.querySelector('.lab-arc-ex')!.setAttribute('d', arc(180 - v.eo, 360 + v.ec, RE));
+      svg.querySelector('.lab-ov')!.setAttribute('d', wedge(-v.io, v.ec, RO));
+      label('io', -v.io, 132); label('ec', v.ec, 132); label('eo', 180 - v.eo, 128); label('ic', 180 + v.ic, 128);
+      draw();
+    };
+
+    // ---- מחוג הארכובה: מחזור של 720°, מתחיל בנמ"ע של מהלך היניקה ----
+    const STROKES = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
+    const cyc = () => ((Number(theta.value) % 720) + 720) % 720;
+    const inOpen = (c: number) => c >= 720 - v.io || c <= 180 + v.ic;
+    const exOpen = (c: number) => c >= 540 - v.eo || c <= v.ec;
+    const draw = () => {
+      const c = cyc();
+      const [x, y] = P(c % 360, 70);
+      const hand = svg.querySelector('.lab-hand')!;
+      hand.setAttribute('x2', String(x)); hand.setAttribute('y2', String(y));
+      svg.querySelector('.lab-stroke')!.textContent = `מהלך ${STROKES[Math.floor(c / 180)]}`;
+      out.textContent = `${c}°`;
+      const chip = (k: string, open: boolean) => {
+        const el = root.querySelector<HTMLElement>(`[data-v="${k}"]`)!;
+        el.dataset.open = String(open);
+        el.querySelector('b')!.textContent = open ? 'פתוח' : 'סגור';
+      };
+      chip('in', inOpen(c)); chip('ex', exOpen(c));
+    };
+    const setTheta = (t: number) => { theta.value = String(t); draw(); };
+    theta.addEventListener('input', draw);
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.textContent = '▶ הפעלה'; };
+    play.addEventListener('click', () => {
+      if (raf) return stop();
+      if (still()) { setTheta((cyc() + 30) % 720); return; }
+      play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
+      const step = () => { setTheta((cyc() + 2) % 720); raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    });
+
+    const random = () => { v = { io: pick(8, 30, 2), ic: pick(36, 64, 2), eo: pick(40, 62, 2), ec: pick(6, 28, 2) }; paint(); };
+    const deg = '°';
+    const tasks: Task[] = [
+      {
+        id: 'find-ov', title: 'מצא את החפיפה',
+        prompt: () => 'לחצו בדיאגרמה על <b class="c-ov">אזור החפיפה</b>: הזמן שבו שני השסתומים פתוחים יחד.',
+        setup: () => { v = { io: 12, ic: 48, eo: 50, ec: 10 }; paint(); },
+        find: {
+          ov: [true, 'נכון! החפיפה נמצאת סביב נמ"ע שבסוף מהלך הפליטה: שסתום היניקה כבר נפתח (IO), ושסתום הפליטה עוד לא נסגר (EC).'],
+          in: [false, 'זו קשת שסתום היניקה: כל הזמן שבו הוא פתוח. החפיפה היא רק החלק שבו גם שסתום הפליטה פתוח.'],
+          ex: [false, 'זו קשת שסתום הפליטה. החפיפה היא רק החלק הקטן שבו גם שסתום היניקה כבר פתוח, סביב נמ"ע.'],
+        },
+      },
+      {
+        id: 'read-io', title: 'קריאת IO', field: deg,
+        setup: random,
+        prompt: () => 'כמה מעלות <b>לפני נמ"ע</b> נפתח שסתום היניקה? קראו מהדיאגרמה.',
+        check: (x) => {
+          if (x === v.io) return [true, `נכון! IO = ${v.io}°. שסתום היניקה נפתח עוד לפני שהבוכנה מגיעה לנמ"ע.`];
+          if (x === v.ec) return [false, 'זה EC: סגירת שסתום הפליטה. IO מסומן בכחול, משמאל לנמ"ע.'];
+          if (x === v.ic) return [false, 'זה IC: סגירת שסתום היניקה, אחרי נמ"ת. מחפשים את הפתיחה, ליד נמ"ע.'];
+          return [false, 'חפשו את התווית הכחולה IO ליד נמ"ע.'];
+        },
+      },
+      {
+        id: 'dur-in', title: 'זווית פתיחת היניקה', field: deg,
+        setup: random,
+        prompt: () => `לפי הדיאגרמה, כמה מעלות של גל הארכובה <b class="c-in">שסתום היניקה</b> פתוח?`,
+        check: (x) => {
+          const ok = v.io + 180 + v.ic;
+          if (x === ok) return [true, `נכון! IO + 180° + IC = ${v.io} + 180 + ${v.ic} = ${ok}°`];
+          if (x === v.io + v.ic) return [false, 'שכחתם את המהלך עצמו: בין נמ"ע לנמ"ת יש עוד 180°.'];
+          if (x === v.io + 360 + v.ic) return [false, 'מהלך אחד (מנמ"ע לנמ"ת) הוא 180°, לא 360°.'];
+          return [false, 'רמז: זווית הפתיחה = IO + 180° + IC.'];
+        },
+      },
+      {
+        id: 'dur-ex', title: 'זווית פתיחת הפליטה', field: deg,
+        setup: random,
+        prompt: () => 'כמה מעלות של גל הארכובה <b class="c-ex">שסתום הפליטה</b> פתוח?',
+        check: (x) => {
+          const ok = v.eo + 180 + v.ec;
+          if (x === ok) return [true, `נכון! EO + 180° + EC = ${v.eo} + 180 + ${v.ec} = ${ok}°`];
+          if (x === v.io + 180 + v.ic) return [false, 'זו זווית הפתיחה של שסתום <b>היניקה</b>. לפליטה משתמשים ב־EO וב־EC (בכתום).'];
+          if (x === v.eo + v.ec) return [false, 'שכחתם את המהלך עצמו: מנמ"ת לנמ"ע יש עוד 180°.'];
+          return [false, 'רמז: EO + 180° + EC.'];
+        },
+      },
+      {
+        id: 'overlap', title: 'חישוב החפיפה', field: deg,
+        setup: random,
+        prompt: () => 'מהי <b class="c-ov">זווית החפיפה</b> של השסתומים?',
+        check: (x) => {
+          const ok = v.io + v.ec;
+          if (x === ok) return [true, `נכון! חפיפה = IO + EC = ${v.io} + ${v.ec} = ${ok}°`];
+          if (x === v.ic + v.eo) return [false, 'IC ו־EO נמצאים סביב <b>נמ"ת</b>, ושם אין חפיפה. החפיפה היא סביב נמ"ע: IO + EC.'];
+          if (x === Math.abs(v.io - v.ec)) return [false, 'IO לפני נמ"ע ו־EC אחריו, ולכן מחברים ולא מחסירים.'];
+          return [false, 'רמז: החפיפה מתחילה ב־IO (לפני נמ"ע) ונגמרת ב־EC (אחרי נמ"ע).'];
+        },
+      },
+      {
+        id: 'turn-ov', title: 'סיבוב לחפיפה',
+        prompt: () => 'סובבו את גל הארכובה (מחוון או "הפעלה") לרגע שבו <b>שני השסתומים פתוחים</b>, ולחצו "בדיקה".',
+        setup: () => { v = { io: 20, ic: 50, eo: 50, ec: 20 }; paint(); setTheta(300); },
+        check: () => {
+          const c = cyc(), i = inOpen(c), e = exOpen(c);
+          if (i && e) return [true, 'נכון! זו החפיפה: סוף מהלך הפליטה ותחילת מהלך היניקה, סביב נמ"ע.'];
+          if (i) return [false, 'רק שסתום היניקה פתוח. החפיפה נמצאת ממש סביב נמ"ע, במעבר מפליטה ליניקה.'];
+          if (e) return [false, 'רק שסתום הפליטה פתוח. המשיכו לסובב עד קרוב לנמ"ע.'];
+          return [false, 'שני השסתומים סגורים: זה מהלך הדחיסה או העבודה. החפיפה היא בסוף הפליטה.'];
+        },
+      },
+      {
+        id: 'why-ic', title: 'למה IC אחרי נמ"ת',
+        prompt: () => 'למה שסתום היניקה נסגר רק <b>אחרי</b> נמ"ת, כשהבוכנה כבר עולה?',
+        options: [
+          { t: 'בגלל האינרציה של האוויר: הוא ממשיך לזרום פנימה ומגדיל את המילוי', ok: true, why: 'נכון! עמוד האוויר שזורם מהר ממשיך להיכנס גם כשהבוכנה מתחילה לעלות. כך נכנס יותר אוויר לצילינדר.' },
+          { t: 'כדי לשחרר לחץ ולהקל על מהלך הדחיסה', why: 'לא זו המטרה. אם האוויר יוצא חזרה, המילוי קטן. המטרה היא להכניס עוד אוויר.' },
+          { t: 'כדי שהגזים השרופים ייצאו דרך שסתום היניקה', why: 'גזים שרופים יוצאים דרך שסתום הפליטה. ליד נמ"ת בסוף היניקה הצילינדר מלא תערובת טרייה.' },
+          { t: 'כי גל הזיזים מסתובב לאט יותר מגל הארכובה', why: 'נכון שגל הזיזים מסתובב בחצי מהירות, אבל זה לא מסביר את הסגירה המאוחרת. הסיבה היא זרימת הגזים.' },
+        ],
+      },
+      {
+        id: 'big-ov', title: 'חפיפה גדולה',
+        prompt: () => 'לאיזה מנוע מתאימה <b class="c-ov">חפיפה גדולה</b>?',
+        options: [
+          { t: 'מנוע שעובד הרבה בסל"ד גבוה', ok: true, why: 'נכון! בסל"ד גבוה הגזים היוצאים "מושכים" אחריהם אוויר טרי, והמילוי משתפר.' },
+          { t: 'מנוע שצריך סרק שקט ויציב', why: 'הפוך: בסל"ד נמוך חפיפה גדולה מחזירה גזי פליטה לצילינדר, והסרק לא יציב.' },
+          { t: 'מנוע שצריך להפחית צריכת דלק בסרק', why: 'בסרק חפיפה גדולה פוגעת בבעירה. לכן מערכות תזמון משתנות מקטינות את החפיפה בסל"ד נמוך.' },
+          { t: 'כל מנוע: ככל שהחפיפה גדולה יותר, תמיד טוב יותר', why: 'אין תזמון אחד שמתאים לכל הסל"דים. בגלל זה יש מערכות שסתומים משתנים.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'מצב חופשי',
+        prompt: () => 'שנו את ארבע הזוויות וראו איך משתנים זווית הפתיחה והחפיפה. מה קורה לחפיפה כשמקדימים את IO?',
+        explore: (box) => {
+          box.innerHTML = `<div class="lab-explore">
+            ${(['io', 'ic', 'eo', 'ec'] as const).map((k) => `<label>${{ io: 'IO פתיחת יניקה', ic: 'IC סגירת יניקה', eo: 'EO פתיחת פליטה', ec: 'EC סגירת פליטה' }[k]} <input type="range" min="0" max="${k === 'io' || k === 'ec' ? 40 : 70}" value="${v[k]}" data-x="${k}"> <output dir="ltr"></output></label>`).join('')}
+            <p class="lab-result"></p></div>`;
+          const calc = () => {
+            box.querySelectorAll<HTMLInputElement>('[data-x]').forEach((i) => {
+              v[i.dataset.x as 'io'] = Number(i.value);
+              i.nextElementSibling!.textContent = `${i.value}°`;
+            });
+            paint();
+            box.querySelector('.lab-result')!.innerHTML =
+              `<span class="c-in">יניקה פתוח <bdi dir="ltr">${v.io + 180 + v.ic}°</bdi></span> · <span class="c-ex">פליטה פתוח <bdi dir="ltr">${v.eo + 180 + v.ec}°</bdi></span> · <b class="c-ov">חפיפה <bdi dir="ltr">${v.io + v.ec}°</bdi></b>`;
+          };
+          box.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
+          calc();
+        },
+      },
+    ];
+    runLab(root, 'valve-timing', tasks, {
+      onShow: (t) => { stop(); showLabels = t.id !== 'turn-ov'; if (t.id !== 'turn-ov') setTheta(0); paint(); },
+      speakFix: (s) => s.replace(/\bIO\b/g, 'איי או').replace(/\bIC\b/g, 'איי סי').replace(/\bEO\b/g, 'אי או').replace(/\bEC\b/g, 'אי סי'),
+    });
+  }
+</script>
