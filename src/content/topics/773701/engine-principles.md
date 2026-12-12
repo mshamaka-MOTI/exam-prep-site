@@ -27,6 +27,8 @@ mustKnow:
 
 ## ארבעת המהלכים
 
+<figure class="fig"><img src="../../../figures/lessons/four-stroke.svg" alt="מנוע ארבע פעימות: יניקה, דחיסה, עבודה ופליטה. הבוכנה, השסתומים וגל הארכובה זזים, והפעימה הנוכחית מודגשת. שתי סיבובי ארכובה לכל מחזור" width="680" height="420" loading="lazy"></figure>
+
 | מהלך | שסתומים | מה קורה |
 |---|---|---|
 | **יניקה** | יניקה פתוח | הבוכנה יורדת, אוויר (או תערובת) נכנס |
@@ -40,6 +42,8 @@ mustKnow:
 <div class="yt" data-yt="l7MUL3vtZ5o"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Ford Duratec Engine – 3D Simulation"><img src="https://i.ytimg.com/vi/l7MUL3vtZ5o/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:45</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:45 דק׳ · באנגלית</span><span class="yt-title">Ford Duratec Engine – 3D Simulation</span><span class="yt-note"><b>על מה לשים לב:</b> הדמיה של מנוע אמיתי: עקבו אחרי ארבעת המהלכים ואחרי פתיחת השסתומים ביחס לבוכנה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=l7MUL3vtZ5o" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## בנזין מול דיזל
+
+<figure class="fig"><img src="../../../figures/lessons/diesel-pv.svg" alt="מחזור דיזל בגרף לחץ־נפח: דחיסה אדיאבטית 1 ל־2, הוספת חום בלחץ קבוע 2 ל־3 (הזרקה ובעירה), התפשטות אדיאבטית 3 ל־4 ופליטת חום בנפח קבוע 4 ל־1. נקודה נעה על המחזור" width="680" height="400" loading="lazy"></figure>
 
 | | בנזין (אוטו) | דיזל |
 |---|---|---|

@@ -18,6 +18,8 @@ mustKnow:
 
 ## התנגדויות לתנועה
 
+<figure class="fig"><img src="../../../figures/lessons/driving-resistances.svg" alt="הכוחות על רכב שעולה בעלייה: כוח ההנעה בגלגלים קדימה, ונגדו ארבע התנגדויות: התנגדות האוויר, התנגדות הגלגול, התנגדות העלייה (רכיב המשקל במורד) והתנגדות התאוצה" width="720" height="400" loading="lazy"></figure>
+
 **התנגדות לגלגול:**
 
 $$F_r = \mu_r \cdot m \cdot g$$
