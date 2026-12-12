@@ -29,30 +29,47 @@ const featureLinks = {
   hints: url(`/topic/${showcase.id}/`) + (hintQ ? `#q-${hintQ.id.replace(/\//g, '-')}` : ''),
   quiz: url(`/quiz/${showcase.id}/`),
 };
+// נושאים לפי שאלון, ורשימה אחת לחיפוש
+const topicsOf = (code: string) => topics.filter((t) => t.data.exam === code).sort((a, b) => a.data.order - b.data.order);
+const examName = (code: string) => exams.find((e) => e.code === code)?.name ?? '';
+const activeCodes = new Set(exams.filter((e) => e.active).map((e) => e.code));
+const allTopics = topics.filter((t) => activeCodes.has(t.data.exam)).sort((a, b) => a.data.title.localeCompare(b.data.title, 'he'));
 const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0] : ''))(owner.name.trim().split(/\s+/)) : '';
 ---
 
 <Base title="דף הבית">
-  <section class="hero">
+  <section class="hero" aria-labelledby="hero-title">
     <div class="hero-text">
-      <span class="eyebrow">הנדסת רכב · מה"ט · משרד החינוך</span>
-      <h1>לומדים לפי נושא. מתרגלים. נבחנים.</h1>
-      <p>
-        שאלות מבחינות עבר ומהמאגר הרשמי, מסודרות לפי נושאים, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן.
+      <p class="eyebrow">הנדסת רכב · מה"ט · משרד החינוך</p>
+      <h1 id="hero-title">לומדים לפי נושא. מתרגלים. נבחנים.</h1>
+      <p class="hero-lead">
+        שאלות מבחינות עבר ומהמאגר הרשמי, מסודרות לפי שאלון ונושא, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן.
       </p>
-      <div class="stats">
-        <div class="stat"><b>{questions.length}</b><span>שאלות עם פתרון</span></div>
-        <div class="stat"><b>{closed}</b><span>שאלות אמריקאיות</span></div>
-        <div class="stat"><b>{open}</b><span>שאלות פתוחות</span></div>
-        <div class="stat"><b>{topics.length}</b><span>נושאי לימוד</span></div>
-      </div>
+      <form class="topic-search" role="search" aria-label="חיפוש נושא לימוד" data-topic-search>
+        <label for="topic-q">חיפוש נושא</label>
+        <div class="search-row">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <input id="topic-q" type="search" placeholder="למשל: מנוע, מצבר, ADAS" autocomplete="off" aria-describedby="topic-q-status" aria-controls="topic-results" />
+        </div>
+        <p id="topic-q-status" class="search-status" aria-live="polite"></p>
+        <ul id="topic-results" class="topic-results" aria-label="נושאים שנמצאו" hidden>
+          {allTopics.map((t) => (
+            <li data-text={`${t.data.title} ${t.data.exam} ${examName(t.data.exam)}`.toLowerCase()} hidden>
+              <a href={url(`/topic/${t.id}/`)}>
+                <span class="t-title">{t.data.title}</span>
+                <span class="t-exam">{t.data.exam} · {examName(t.data.exam)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </form>
     </div>
-    <CarArt kind="hero" class="hero-art" label="איור של רכב חשמלי אוטונומי עם חיישנים, לידאר וסוללה" />
+    <CarArt kind="hero" class="hero-art" />
   </section>
 
-  <section class="card my-exams" id="my-exams" aria-label="השאלונים שלי" hidden>
+  <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
     <div class="my-exams-head">
-      <h2>השאלונים שלי</h2>
+      <h2 id="my-exams-title">השאלונים שלי</h2>
       <button type="button" class="step-mode" data-change-path>שינוי מסלול</button>
     </div>
     <p class="muted my-exams-path"></p>
@@ -61,71 +78,106 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
         <a class="my-exam" href={url(`/exam/${e.code}/`)} data-code={e.code} hidden>
           <CarArt kind={trackArt[e.track as keyof typeof trackArt] ?? 'top'} class="my-exam-art" />
           <span><b>{e.code}</b> {e.name}</span>
-          <em class="go">להתחיל ←</em>
+          <span class="go">להתחיל <span aria-hidden="true">←</span></span>
         </a>
       ))}
     </div>
   </section>
 
-  <section class="features" aria-label="מה יש באתר">
-    <a class="feature" href={featureLinks.topic}>
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" /></svg>
-      <b>לפי נושא</b><span>מנוע, חשמל, שלדה, היברידי ו־ADAS</span>
-      <em class="go">לדוגמה: {showcase.data.title} ←</em>
-    </a>
-    <a class="feature" href={featureLinks.solution}>
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
-      <b>פתרון מלא</b><span>חישובים צעד אחר צעד עם נוסחאות</span>
-      <em class="go">לבחינה המלאה האחרונה ←</em>
-    </a>
-    <a class="feature" href={featureLinks.hints}>
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" /></svg>
-      <b>רמזים</b><span>עזרה הדרגתית לפני שמציצים בפתרון</span>
-      <em class="go">לשאלה עם רמזים ←</em>
-    </a>
-    <a class="feature" href={featureLinks.quiz}>
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
-      <b>מעקב והתמצאות</b><span>בחינת 10 שאלות בכל נושא, עם ציון ומשוב</span>
-      <em class="go">לבחינת התמצאות ←</em>
-    </a>
+  <section class="exams-section" id="tracks" aria-labelledby="tracks-title">
+    <div class="section-head">
+      <h2 id="tracks-title">שאלונים ונושאי לימוד</h2>
+      <p class="muted">בוחרים שאלון כדי לראות את מפת הנושאים והמבחנים המלאים, או פותחים את רשימת הנושאים וקופצים ישר לנושא.</p>
+    </div>
+    <div class="tracks">
+      {tracks.map((t) => (
+        <article class="card track" aria-labelledby={`track-${t.id}`}>
+          <div class="track-head">
+            <CarArt kind={trackArt[t.id as keyof typeof trackArt] ?? 'top'} class="track-art" />
+            <div>
+              <h3 id={`track-${t.id}`}>{t.name}</h3>
+              <p class="muted">{t.audience}</p>
+            </div>
+          </div>
+          {t.id === 'college' && (
+            <p class="track-note"><a href={url('/circular/')}>חוזר מפמ"ר תשפ"ז: הבחינות ומבנה הזכאות <span aria-hidden="true">←</span></a></p>
+          )}
+          <ul class="exam-list">
+            {exams
+              .filter((e) => e.track === t.id)
+              .map((e) => {
+                const ts = topicsOf(e.code);
+                const meta = [ts.length ? `${ts.length} נושאים` : '', e.sittings?.length ? `${e.sittings.length} מבחנים מלאים` : ''].filter(Boolean).join(' · ');
+                return (
+                  <li class="exam-item">
+                    {e.active ? (
+                      <a class="exam-link" href={url(`/exam/${e.code}/`)}>
+                        <span class="code">{e.code}</span>
+                        <span class="exam-name">{e.name}</span>
+                        {meta && <span class="exam-meta">{meta}</span>}
+                        <span class="chev" aria-hidden="true">←</span>
+                      </a>
+                    ) : (
+                      <div class="exam-link is-soon">
+                        <span class="code">{e.code}</span>
+                        <span class="exam-name">{e.name}</span>
+                        <span class="exam-meta">בקרוב</span>
+                      </div>
+                    )}
+                    {e.active && ts.length > 0 && (
+                      <details class="exam-topics">
+                        <summary>הנושאים בשאלון {e.code} <span class="count">({ts.length})</span></summary>
+                        <ul class="topic-chips">
+                          {ts.map((tp) => <li><a href={url(`/topic/${tp.id}/`)}>{tp.data.title}</a></li>)}
+                        </ul>
+                      </details>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        </article>
+      ))}
+    </div>
   </section>
 
-  <h2 class="all-exams-title" hidden>כל השאלונים באתר</h2>
-  <section class="tracks" id="tracks" aria-label="השאלונים">
-    {tracks.map((t) => (
-      <div class="card track">
-        <CarArt kind={trackArt[t.id as keyof typeof trackArt] ?? 'top'} class="track-art" />
-        <h2>{t.name}</h2>
-        <p class="muted">{t.audience}</p>
-        {t.id === 'college' && (
-          <p><a href={url('/circular/')}>חוזר מפמ"ר תשפ"ז: הבחינות ומבנה הזכאות ←</a></p>
-        )}
-        <ul class="exam-list">
-          {exams
-            .filter((e) => e.track === t.id)
-            .map((e) => (
-              <li>
-                {e.active ? (
-                  <a href={url(`/exam/${e.code}/`)}>
-                    <b>{e.code}</b> {e.name}
-                  </a>
-                ) : (
-                  <span class="muted">
-                    <b>{e.code}</b> {e.name} · בקרוב
-                  </span>
-                )}
-              </li>
-            ))}
-        </ul>
-      </div>
-    ))}
+  <section class="features-section" aria-labelledby="features-title">
+    <h2 id="features-title">מה יש באתר</h2>
+    <ul class="stats" aria-label="האתר במספרים">
+      <li class="stat"><b>{questions.length}</b><span>שאלות עם פתרון</span></li>
+      <li class="stat"><b>{closed}</b><span>שאלות אמריקאיות</span></li>
+      <li class="stat"><b>{open}</b><span>שאלות פתוחות</span></li>
+      <li class="stat"><b>{topics.length}</b><span>נושאי לימוד</span></li>
+    </ul>
+    <ul class="features">
+      <li><a class="feature" href={featureLinks.topic}>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" /></svg>
+        <h3>לפי נושא</h3><span class="desc">מנוע, חשמל, שלדה, היברידי ו־ADAS</span>
+        <span class="go">לדוגמה: {showcase.data.title} <span aria-hidden="true">←</span></span>
+      </a></li>
+      <li><a class="feature" href={featureLinks.solution}>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
+        <h3>פתרון מלא</h3><span class="desc">חישובים צעד אחר צעד עם נוסחאות</span>
+        <span class="go">לבחינה המלאה האחרונה <span aria-hidden="true">←</span></span>
+      </a></li>
+      <li><a class="feature" href={featureLinks.hints}>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" /></svg>
+        <h3>רמזים</h3><span class="desc">עזרה הדרגתית לפני שמציצים בפתרון</span>
+        <span class="go">לשאלה עם רמזים <span aria-hidden="true">←</span></span>
+      </a></li>
+      <li><a class="feature" href={featureLinks.quiz}>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+        <h3>מעקב והתמצאות</h3><span class="desc">בחינת 10 שאלות בכל נושא, עם ציון ומשוב</span>
+        <span class="go">לבחינת התמצאות <span aria-hidden="true">←</span></span>
+      </a></li>
+    </ul>
   </section>
 
   {owner.name && (
-    <section class="card about" id="about">
+    <section class="card about" id="about" aria-labelledby="about-title">
       <div class="avatar" aria-hidden="true">{initials}</div>
       <div>
-        <h2>{owner.name}</h2>
+        <h2 id="about-title">{owner.name}</h2>
         {(owner.role || owner.institution) && (
           <p class="muted">{[owner.role, owner.institution].filter(Boolean).join(' · ')}</p>
         )}
@@ -155,7 +207,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     const s = getStudent();
     const mine = myExams(s?.path, s?.hv);
     box.hidden = !mine.length;
-    document.querySelector<HTMLElement>('.all-exams-title')!.hidden = !mine.length;
+    document.getElementById('tracks-title')!.textContent = mine.length ? 'כל השאלונים ונושאי הלימוד' : 'שאלונים ונושאי לימוד';
     if (!mine.length) return;
     box.querySelectorAll<HTMLElement>('[data-code]').forEach((a) => {
       a.hidden = !mine.includes(a.dataset.code!);
@@ -167,4 +219,43 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   box.querySelector('[data-change-path]')!.addEventListener('click', () => document.getElementById('who')?.click());
   document.addEventListener('rp:path', paint);
   paint();
+
+  // חיפוש נושא: מסנן את רשימת הנושאים בזמן ההקלדה. חצים למעלה/למטה עוברים בין התוצאות, Esc מנקה.
+  const form = document.querySelector<HTMLFormElement>('[data-topic-search]')!;
+  const q = form.querySelector<HTMLInputElement>('#topic-q')!;
+  const list = form.querySelector<HTMLElement>('#topic-results')!;
+  const status = form.querySelector<HTMLElement>('#topic-q-status')!;
+  const items = [...list.querySelectorAll<HTMLLIElement>('li')];
+  const MAX = 12;
+  const shown = () => items.filter((li) => !li.hidden).map((li) => li.querySelector('a')!);
+  const filter = () => {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { list.hidden = true; status.textContent = ''; return; }
+    let n = 0;
+    for (const li of items) {
+      const hit = words.every((w) => li.dataset.text!.includes(w));
+      li.hidden = !hit || n >= MAX;
+      if (hit) n++;
+    }
+    list.hidden = n === 0;
+    status.textContent = n === 0 ? 'לא נמצאו נושאים' : n > MAX ? `נמצאו ${n} נושאים, מוצגים ${MAX} הראשונים` : n === 1 ? 'נמצא נושא אחד' : `נמצאו ${n} נושאים`;
+  };
+  q.addEventListener('input', filter);
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const first = shown()[0];
+    if (first && !list.hidden) location.href = first.href;
+  });
+  q.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { q.value = ''; filter(); }
+    if (ev.key === 'ArrowDown' && !list.hidden) { const a = shown()[0]; if (a) { ev.preventDefault(); a.focus(); } }
+  });
+  list.addEventListener('keydown', (ev) => {
+    const links = shown();
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (i < 0) return;
+    if (ev.key === 'ArrowDown' && i < links.length - 1) { ev.preventDefault(); links[i + 1].focus(); }
+    if (ev.key === 'ArrowUp') { ev.preventDefault(); (i === 0 ? q : links[i - 1]).focus(); }
+    if (ev.key === 'Escape') { ev.preventDefault(); q.focus(); }
+  });
 </script>
