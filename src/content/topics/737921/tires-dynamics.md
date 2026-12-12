@@ -31,6 +31,8 @@ mustKnow:
 | **90** | **מדד עומס** (לפי טבלה): 600 ק"ג לצמיג |
 | **H** | **מדד מהירות** (לפי טבלה): עד 210 קמ"ש |
 
+<figure class="fig"><img src="../../../figures/lessons/tire-sidewall.svg" alt="סימון על דופן הצמיג 205/55 R16 91V ו־DOT 2324: רוחב 205 מ&quot;מ, יחס חתך 55%, R רדיאלי, חישוק 16 אינץ', מדד עומס 91 (615 ק&quot;ג), קוד מהירות V (240 קמ&quot;ש), תאריך ייצור שבוע 23 שנת 2024" width="800" height="420" loading="lazy"></figure>
+
 ### חישוב מידות
 
 $$h = B \cdot \frac{AR}{100} \qquad D = d \cdot 25.4 + 2h$$
@@ -44,11 +46,12 @@ $$h = B \cdot \frac{AR}{100} \qquad D = d \cdot 25.4 + 2h$$
 <div class="yt" data-yt="_S2lyaMgBQ8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Understanding Rolling Resistance"><img src="https://i.ytimg.com/vi/_S2lyaMgBQ8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:02</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:02 דק׳ · באנגלית</span><span class="yt-title">Understanding Rolling Resistance</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למה גורם להתנגדות הגלגול (עיוות הצמיג) ומה משפיע עליה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=_S2lyaMgBQ8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### רכיבים
+<figure class="fig"><img src="../../../figures/lessons/tire-structure.svg" alt="חתך צמיג רדיאלי: סוליה עם חריצים, חגורות פלדה מתחתיה, שלד (קרקס) מחישוק לחישוק, שכבה פנימית אטומה, דופן, וחרוז (טבעת תיל) שנצמד לחישוק" width="800" height="400" loading="lazy"></figure>
 - **סוליה** (Tread) – החלק שנוגע בכביש, עם **חריצים** שמפנים מים.
 - **חגורות** – שכבות פלדה מתחת לסוליה, שומרות על צורתה.
 - **שלד (Carcass)** – שכבות חוטים שנותנות לצמיג את החוזק.
 - **דופן** – החלק הגמיש בצד.
-- **חישוק (Bead)** – טבעת פלדה שנועלת את הצמיג על הגלגל.
+- **חרוז (Bead)** – טבעת פלדה שנועלת את הצמיג על החישוק.
 
 ### רדיאלי מול אלכסוני
 
