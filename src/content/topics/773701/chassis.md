@@ -4,6 +4,7 @@ exam: "773701"
 course: vehicle
 order: 10
 draft: false
+quizFrom: ["97006/steering-tires-suspension", "97007/suspension", "97007/steering-alignment"]
 mustKnow:
   - "להסביר את תפקיד בולם הזעזועים ולזהות מתלה מקפרסון ורכיביו"
   - "לזהות את חלקי הגה מסרק ואת טרפז ההיגוי (עקרון אקרמן)"

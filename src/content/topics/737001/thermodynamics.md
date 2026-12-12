@@ -4,6 +4,7 @@ exam: "737001"
 course: science
 order: 5
 draft: false
+quizFrom: ["97006/thermodynamics", "97006/engine-calculations"]
 mustKnow:
   - "לזהות תהליך איזותרמי, איזוכורי, איזוברי ואדיאבטי בדיאגרמת P–V ולציין מה נשאר קבוע"
   - "לדעת באיזה תהליך העבודה, החום או שינוי האנרגייה הפנימית שווים לאפס"

@@ -4,6 +4,7 @@ exam: "737001"
 course: science
 order: 6
 draft: false
+quizFrom: ["97006/vehicle-dynamics", "97006/bearings-balance"]
 mustKnow:
   - "להגדיר כוח צנטריפוגלי וצנטריפטלי ולחשב את הכוח הצנטריפוגלי"
   - "לזהות בדיאגרמת מאמץ־מעוות את גבול הפרופורציונליות, האלסטיות, הכניעה והחוזק"

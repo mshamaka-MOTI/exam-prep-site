@@ -4,6 +4,7 @@ exam: "773701"
 course: electrical
 order: 1
 draft: false
+quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs"]
 mustKnow:
   - "לחשב מתח, זרם והתנגדות בחוק אוהם, ומתח כולל במעגל טורי"
   - "להסביר מה קורה לזרם ולמתח כשמוסיפים נגד במקביל (סגירת מתג)"

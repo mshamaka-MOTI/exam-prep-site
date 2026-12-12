@@ -4,6 +4,7 @@ exam: "773701"
 course: engine
 order: 6
 draft: false
+quizFrom: ["97006/fuel-systems", "97007/fuel-injection"]
 mustKnow:
   - "להגדיר מספר אוקטן, מספר צטן וערך קלורי"
   - "להגדיר מקדם עודף אוויר (λ) ולהסביר תערובת עשירה ודלה"

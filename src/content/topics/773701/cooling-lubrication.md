@@ -4,6 +4,7 @@ exam: "773701"
 course: engine
 order: 7
 draft: false
+quizFrom: ["97006/cooling-lubrication", "97007/cooling-lubrication"]
 mustKnow:
   - "להסביר את תפקיד התרמוסטט ואיך הוא מזרז את החימום"
   - "לתאר את רכיבי מערכת הקירור ואת בקרת המאוורר"

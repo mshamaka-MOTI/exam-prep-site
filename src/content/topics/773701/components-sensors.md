@@ -4,6 +4,7 @@ exam: "773701"
 course: electrical
 order: 2
 draft: false
+quizFrom: ["97007/engine-sensors", "97007/electrical-circuits"]
 mustKnow:
   - "לזהות את רגלי הממסר (85, 86, 30, 87) ולהסביר מגע NO ומגע NC"
   - "לבדוק סליל ממסר באוהמטר ולפרש התנגדות אינסופית"

@@ -4,6 +4,7 @@ exam: "737003"
 course: systems
 order: 7
 draft: false
+quizFrom: ["97006/drivetrain", "97007/drivetrain"]
 mustKnow:
   - "לחשב סל\"ד ומומנט בגלגלים מיחס ההילוך ויחס ההינע הסופי"
   - "להבחין בין מומנט וסל\"ד ביחסי העברה שונים ולהסביר נצילות מכנית"

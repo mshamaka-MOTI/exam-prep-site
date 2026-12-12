@@ -4,6 +4,7 @@ exam: "737003"
 course: systems
 order: 8
 draft: false
+quizFrom: ["97006/steering-tires-suspension", "97006/bearings-balance"]
 mustKnow:
   - "לחשב את זווית ההיגוי של הגלגל החיצוני לפי עקרון אקרמן"
   - "לשיים את זוויות ההיגוי שמחזירות את ההגה למרכז"

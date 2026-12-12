@@ -4,6 +4,7 @@ exam: "737001"
 course: science
 order: 7
 draft: false
+quizFrom: ["97006/emissions", "97007/emissions", "97006/fuel-systems"]
 mustKnow:
   - "לקרוא נוסחה כימית (H₂O, CO₂, C₈H₁₈) ולדעת מאיזה מקור מגיע כל אטום"
   - "לדעת כמה פרוטונים יש בחמצן (8) ומה מציין המספר הקטן בנוסחה"

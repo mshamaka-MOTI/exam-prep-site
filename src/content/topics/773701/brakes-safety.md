@@ -4,6 +4,7 @@ exam: "773701"
 course: vehicle
 order: 9
 draft: false
+quizFrom: ["97006/brakes", "97007/brakes-abs"]
 mustKnow:
   - "להסביר בלמים הידראוליים (חוק פסקל), מגבר בלם ולמה מחליפים נוזל בלמים"
   - "להסביר את תפקיד ABS, ‏EBD, ‏ASR/TCS ו־ESP ולהבחין ביניהן"

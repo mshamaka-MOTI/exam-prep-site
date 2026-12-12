@@ -4,6 +4,7 @@ exam: "773701"
 course: engine
 order: 5
 draft: false
+quizFrom: ["97006/thermodynamics", "97006/engine-calculations"]
 mustKnow:
   - "לחשב כמות חום ושינוי טמפרטורה בנוסחה Q = m·c·ΔT"
   - "לפתור תרגיל בחוק בויל־מריוט (טמפרטורה קבועה)"

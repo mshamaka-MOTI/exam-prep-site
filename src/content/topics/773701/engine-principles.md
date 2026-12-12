@@ -4,6 +4,7 @@ exam: "773701"
 course: engine
 order: 4
 draft: false
+quizFrom: ["97006/engine-structure", "97006/engine-calculations"]
 mustKnow:
   - "לתאר את ארבעת המהלכים, מה קורה ללחץ ולטמפרטורה בדחיסה, ומהם מהלכי הסרק"
   - "לחשב נפח מנוע מקוטר, מהלך ומספר צילינדרים"

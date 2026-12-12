@@ -4,6 +4,7 @@ exam: "737001"
 course: systems
 order: 10
 draft: false
+quizFrom: ["97006/intake-exhaust-valves", "97007/intake-turbo"]
 mustKnow:
   - "להסביר את תפקיד הטורבינה ואת תפקיד המדחס (המאיץ) במגדש טורבו"
   - "להשוות מגדש טורבו ומגדש־על לפי שיטת ההנעה"

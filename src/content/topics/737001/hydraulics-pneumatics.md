@@ -4,6 +4,7 @@ exam: "737001"
 course: systems
 order: 8
 draft: false
+quizFrom: ["97006/brakes"]
 mustKnow:
   - "להשתמש בחוק פסקל: הלחץ שווה בכל המערכת, והכוח תלוי בשטח הבוכנה"
   - "לחשב כוח בוכנה (F = P·A) והספק הידראולי (N = Q·P)"

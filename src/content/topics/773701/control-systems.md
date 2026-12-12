@@ -4,6 +4,7 @@ exam: "773701"
 course: electrical
 order: 3
 draft: false
+quizFrom: ["97006/engine-management"]
 mustKnow:
   - "להבחין בין בקרה בחוג פתוח לבקרה בחוג סגור, עם דוגמאות מהרכב"
   - "לשרטט תרשים מלבנים של מערכת בקרה ולסמן את המשתנים על החצים"

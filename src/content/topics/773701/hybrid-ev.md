@@ -4,6 +4,7 @@ exam: "773701"
 course: hybrid
 order: 11
 draft: false
+quizFrom: ["97006/electric-motors", "97007/hybrid-ev", "97006/batteries"]
 mustKnow:
   - "להסביר את תפקיד סוללת המתח הגבוה ואת תפקיד סוללת ה־12 V"
   - "להסביר מה עושה המהפך (Inverter) בנסיעה ובבלימה רגנרטיבית, ומה עושה ממיר DC/DC"

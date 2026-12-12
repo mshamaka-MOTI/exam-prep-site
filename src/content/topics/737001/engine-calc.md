@@ -4,6 +4,7 @@ exam: "737001"
 course: science
 order: 4
 draft: false
+quizFrom: ["97006/engine-calculations", "97006/thermodynamics"]
 mustKnow:
   - "לחשב תצרוכת דלק במסה, כמות חום והספק יעיל מנצילות וערך קלורי"
   - "לחשב מומנט וסל\"ד מהספק (9550), ולהשתמש בנצילות מכנית"

@@ -4,6 +4,7 @@ exam: "773701"
 course: vehicle
 order: 8
 draft: false
+quizFrom: ["97006/drivetrain", "97007/drivetrain"]
 mustKnow:
   - "להסביר את מיקום המצמד ותפקידו, ואת השפעת מקדם החיכוך וקפיצי הדיסקה"
   - "להסביר את תפקיד תיבת ההילוכים ואת תפקיד הסנכרון"

@@ -4,6 +4,7 @@ exam: "737003"
 course: science
 order: 6
 draft: false
+quizFrom: ["97006/cooling-lubrication", "97007/cooling-lubrication"]
 mustKnow:
   - "להגדיר מעבר חום ולהסביר הולכה, הסעה וקרינה"
   - "להסביר למה נוזל הקירור מכיל נוגד קיפאון ולמה המערכת עובדת בלחץ"

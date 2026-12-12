@@ -4,6 +4,7 @@ exam: "737001"
 course: systems
 order: 9
 draft: false
+quizFrom: ["97006/brakes", "97007/brakes-abs"]
 mustKnow:
   - "למנות את ארבעת המעגלים של שסתום הגנה 4 מעגלים"
   - "להסביר תא בלימה כפול: תא בלם שירות ותא מקסי (קפיץ)"

@@ -4,6 +4,7 @@ exam: "737001"
 course: systems
 order: 12
 draft: false
+quizFrom: ["97007/engine-sensors", "97007/electrical-circuits"]
 mustKnow:
   - "לציין קלט ופלט של NTC, PTC ופוטנציומטר, ודוגמה לשימוש ברכב"
   - "להשוות דיודה רגילה, LED ודיודת זנר, ולהסביר ייצוב מתח"
