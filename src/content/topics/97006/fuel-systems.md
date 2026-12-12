@@ -46,6 +46,8 @@ mustKnow:
 
 ## דיזל: מסילה משותפת
 
+<figure class="fig"><img src="../../../figures/lessons/common-rail.svg" alt="מסילה משותפת בדיזל: משאבת דלק מהמכל, משאבת לחץ גבוה ממלאת את המסילה עד 2,000 בר ויותר. חיישן לחץ המסילה מדווח למחשב, וסת הלחץ משחרר עודפים, והמחשב פותח כל מזרק בזמן ובמשך שהוא קובע – כולל הזרקה מקדימה, ראשית ומאוחרת" width="780" height="400" loading="lazy"></figure>
+
 <div class="yt" data-yt="AgJRIIMdIM0"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Bosch Common-rail system with solenoid injectors"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:06</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:06 דק׳ · באנגלית</span><span class="yt-title">Bosch Common-rail system with solenoid injectors</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי מסלול הדלק: משאבת לחץ גבוה, מסילה, מזרקים, ואיך המחשב שולט בהזרקה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
