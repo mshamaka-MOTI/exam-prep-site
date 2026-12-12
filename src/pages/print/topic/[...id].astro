@@ -70,4 +70,12 @@ const questions = (await getCollection('questions', (q) => q.data.topic === topi
       </section>
     )}
   </div>
+  <script is:inline>
+    // הסיכומים מפנים לאיורים בנתיב יחסי שנכתב לדף הנושא (/topic/<סמל>/<נושא>/).
+    // דף ההדפסה עמוק ברמה אחת יותר, ולכן מוסיפים עוד "../" כדי שהאיורים ייטענו.
+    document.querySelectorAll('.summary img[src^="../../../figures/"], .summary a[href^="../../../figures/"]').forEach((el) => {
+      const attr = el.tagName === 'A' ? 'href' : 'src';
+      el.setAttribute(attr, '../' + el.getAttribute(attr));
+    });
+  </script>
 </Base>
