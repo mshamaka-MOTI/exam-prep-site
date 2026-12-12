@@ -20,6 +20,8 @@ mustKnow:
 
 ## טעינת AC מול DC
 
+<figure class="fig"><img src="../../../figures/lessons/charging-ac-dc.svg" alt="טעינת AC מול טעינת DC: בטעינת AC זרם חילופין נכנס לרכב, והמטען שבתוך הרכב (OBC) הופך אותו לזרם ישר לסוללה, ולכן ההספק מוגבל. בטעינת DC ההמרה נעשית בעמדה, והזרם הישר נכנס ישר לסוללה, עוקף את המטען שברכב" width="720" height="400" loading="lazy"></figure>
+
 ### העיקרון
 הסוללה נטענת רק ב**מתח ישר (DC)**, ולכן השאלה היא **מי ממיר** מ־AC ל־DC.
 
@@ -43,6 +45,8 @@ $$t = \frac{E}{P}$$
 
 ## למה הטעינה מאטה מעל 80%
 
+<figure class="fig"><img src="../../../figures/lessons/cc-cv-charging.svg" alt="טעינה בזרם קבוע ואחר כך במתח קבוע (CC-CV): בשלב הראשון הזרם גבוה וקבוע והמתח עולה, וזה החלק המהיר. כשהתאים מגיעים למתח המרבי, בערך ב־80 אחוז, המתח נשמר קבוע והזרם יורד בהדרגה, ולכן הטעינה מאטה מאוד מעל 80 אחוז" width="780" height="340" loading="lazy"></figure>
+
 ### אופן פעולה – CC ואז CV
 - הטעינה מתחילה ב**זרם קבוע (CC)** – מהיר. מתח התאים עולה בהדרגה.
 - כשמתח התאים מתקרב למקסימום, ה־BMS עובר ל**מתח קבוע (CV)** – **הזרם יורד** בהדרגה.
@@ -52,6 +56,8 @@ $$t = \frac{E}{P}$$
 - לכן נתוני "טעינה מהירה" מוצגים לרוב **עד 80%**. ה־20% האחרונים יכולים לקחת כמעט כמו ה־80% הראשונים.
 
 ## איזון תאים
+
+<figure class="fig"><img src="../../../figures/lessons/cell-balancing.svg" alt="איזון תאים פסיבי: התא שמלא יותר מהאחרים נפרק דרך נגד, והעודף הופך לחום, עד שכל התאים באותו מצב טעינה. בלי איזון, התא המלא עוצר את הטעינה של כל המחרוזת, והתא הריק עוצר את הנסיעה" width="780" height="340" loading="lazy"></figure>
 
 <div class="yt" data-yt="tJ6gcgSoJbI"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How EV Battery Management Systems Work – BMS Explained"><img src="https://i.ytimg.com/vi/tJ6gcgSoJbI/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:04</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:04 דק׳ · באנגלית</span><span class="yt-title">How EV Battery Management Systems Work – BMS Explained</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב למה ה־BMS מודד (מתח, זרם, טמפרטורה) ואיך הוא מאזן בין התאים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=tJ6gcgSoJbI" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 

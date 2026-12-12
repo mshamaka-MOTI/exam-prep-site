@@ -48,6 +48,8 @@ $$E = 355 \cdot 50 = 17{,}750\ Wh \approx 17.8\ kWh$$
 
 ## חיבור בטור ובמקביל
 
+<figure class="fig"><img src="../../../figures/lessons/cells-series-parallel.svg" alt="חיבור תאים בטור ובמקביל, דוגמה 4s2p: ארבע קבוצות בטור, ובכל קבוצה שני תאים במקביל. בטור המתחים מתחברים: 4 כפול 3.7 וולט שווה 14.8 וולט. במקביל הקיבולות מתחברות: 2 כפול 60 אמפר־שעה שווה 120 אמפר־שעה. סוללת רכב 96s2p בנויה באותה שיטה" width="780" height="330" loading="lazy"></figure>
+
 - **בטור**: המתחים **מתחברים**, והקיבולת נשארת של תא אחד. כך מגיעים למתח של מאות וולטים.
 - **במקביל**: הקיבולות **מתחברות**, והמתח נשאר של תא אחד. כך מגדילים את האנרגיה בלי להעלות מתח.
 
@@ -77,6 +79,8 @@ $$E = 355 \cdot 120 \approx 42.6\ kWh$$
 
 ## איזון תאים
 
+<figure class="fig"><img src="../../../figures/lessons/cell-balancing.svg" alt="איזון תאים פסיבי: התא שמלא יותר מהאחרים נפרק דרך נגד, והעודף הופך לחום, עד שכל התאים באותו מצב טעינה. בלי איזון, התא המלא עוצר את הטעינה של כל המחרוזת, והתא הריק עוצר את הנסיעה" width="780" height="340" loading="lazy"></figure>
+
 התאים אף פעם לא זהים לגמרי. אחרי הרבה מחזורים חלק מהם מגיעים ל"מלא" או ל"ריק" לפני האחרים. **התא החלש קובע** לכל המחרוזת: כשהוא מלא, ה־BMS עוצר את הטעינה, גם אם האחרים לא מלאים.
 
 **איזון** (Balancing) משווה את מצב הטעינה של התאים:
@@ -89,6 +93,8 @@ $$E = 355 \cdot 120 \approx 42.6\ kWh$$
 <div class="yt" data-yt="k1N2LyXtK-k"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Electric vehicles, Episode 4 – Battery Management Systems"><img src="https://i.ytimg.com/vi/k1N2LyXtK-k/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">9:33</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 9:33 דק׳ · באנגלית</span><span class="yt-title">Electric vehicles, Episode 4 – Battery Management Systems</span><span class="yt-note"><b>על מה לשים לב:</b> התמקדו באיזון התאים: למה התא החלש קובע לכל המחרוזת, וההבדל בין איזון פסיבי לאקטיבי.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=k1N2LyXtK-k" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## טעינה: זרם קבוע ואחר כך מתח קבוע (CC-CV)
+
+<figure class="fig"><img src="../../../figures/lessons/cc-cv-charging.svg" alt="טעינה בזרם קבוע ואחר כך במתח קבוע (CC-CV): בשלב הראשון הזרם גבוה וקבוע והמתח עולה, וזה החלק המהיר. כשהתאים מגיעים למתח המרבי, בערך ב־80 אחוז, המתח נשמר קבוע והזרם יורד בהדרגה, ולכן הטעינה מאטה מאוד מעל 80 אחוז" width="780" height="340" loading="lazy"></figure>
 
 1. **זרם קבוע (CC)**: טוענים בזרם גבוה, והמתח עולה בהדרגה. כאן הטעינה הכי מהירה.
 2. **מתח קבוע (CV)**: כשהתאים מגיעים למתח המרבי, שומרים על המתח והזרם **יורד** בהדרגה.
