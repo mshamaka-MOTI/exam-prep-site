@@ -2,7 +2,7 @@
 title: "ממסרות: יחסי העברה, CVT, תמסורת פלנטרית, דיפרנציאל וגל הינע"
 exam: "737003"
 course: systems
-order: 4
+order: 7
 draft: false
 quizFrom: ["97006/drivetrain", "97007/drivetrain"]
 mustKnow:

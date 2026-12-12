@@ -2,7 +2,7 @@
 title: "אלקטרוניקה: חיישנים, דיודות, טרנזיסטורים ו־PWM"
 exam: "737001"
 course: systems
-order: 9
+order: 12
 draft: false
 quizFrom: ["97007/engine-sensors", "97007/electrical-circuits"]
 mustKnow:

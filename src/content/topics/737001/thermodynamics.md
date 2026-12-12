@@ -2,7 +2,7 @@
 title: "תרמודינמיקה: חוקי הגזים ותהליכים"
 exam: "737001"
 course: science
-order: 1
+order: 4
 draft: false
 quizFrom: ["97006/thermodynamics", "97006/engine-calculations"]
 mustKnow:

@@ -2,7 +2,7 @@
 title: "הידראוליקה ופנאומטיקה"
 exam: "737001"
 course: systems
-order: 6
+order: 9
 draft: false
 quizFrom: ["97006/brakes"]
 mustKnow:

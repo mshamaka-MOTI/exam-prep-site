@@ -2,7 +2,7 @@
 title: "חישובי ביצועי מנוע: הספק, מומנט ונצילות"
 exam: "737001"
 course: science
-order: 2
+order: 5
 draft: false
 quizFrom: ["97006/engine-calculations", "97006/thermodynamics"]
 mustKnow:

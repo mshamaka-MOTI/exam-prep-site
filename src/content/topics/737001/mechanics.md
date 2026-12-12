@@ -2,7 +2,7 @@
 title: "מכניקה וחוזק חומרים: כוחות, מאמצים ואיזון"
 exam: "737001"
 course: science
-order: 4
+order: 7
 draft: false
 quizFrom: ["97006/vehicle-dynamics", "97006/bearings-balance"]
 mustKnow:

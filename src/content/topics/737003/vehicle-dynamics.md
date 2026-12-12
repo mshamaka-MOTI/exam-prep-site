@@ -2,7 +2,7 @@
 title: "דינמיקת רכב: התנגדויות, הספק, בלימה, עומסי סרנים ועקומות"
 exam: "737003"
 course: science
-order: 2
+order: 5
 draft: false
 quizFrom: ["97006/vehicle-dynamics", "97006/motion-characteristics"]
 mustKnow:

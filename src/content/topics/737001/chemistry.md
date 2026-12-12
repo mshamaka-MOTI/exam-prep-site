@@ -2,7 +2,7 @@
 title: "כימיה של הבעירה: מולקולות, דלק וגזי פליטה"
 exam: "737001"
 course: science
-order: 3
+order: 6
 draft: false
 quizFrom: ["97006/emissions", "97007/emissions", "97006/fuel-systems"]
 mustKnow:
