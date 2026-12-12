@@ -96,6 +96,7 @@ export const exams: Exam[] = [
       { id: 'engine', name: 'אבחון מנוע' },
       { id: 'electrical', name: 'אבחון מערכות חשמל' },
       { id: 'vehicle', name: 'אבחון מרכב ותמסורת' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
@@ -225,6 +226,7 @@ export const exams: Exam[] = [
       { id: 'engines', name: 'מנועים ומערכות רכב' },
       { id: 'hybrid', name: 'רכב היברידי ורכב חשמלי' },
       { id: 'comms', name: 'תקשורת, סייבר ומערכות חשמל ממוחשבות' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
@@ -256,6 +258,7 @@ export const exams: Exam[] = [
       { id: 'engines', name: 'מנועים ומערכות להעברת הכוח' },
       { id: 'hybrid', name: 'רכב היברידי ורכב חשמלי' },
       { id: 'comms', name: 'מערכות תקשורת וסייבר' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
@@ -280,6 +283,7 @@ export const exams: Exam[] = [
       { id: 'engines', name: 'מנועים ומערכות להעברת הכוח' },
       { id: 'hybrid', name: 'רכב היברידי וחשמלי, תקשורת וסייבר' },
       { id: 'robotics', name: 'רובוטיקה ברכב האוטונומי' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
@@ -305,6 +309,7 @@ export const exams: Exam[] = [
       { id: 'hybrid', name: 'רכב היברידי וחשמלי' },
       { id: 'comms', name: 'תקשורת וסייבר ברכב' },
       { id: 'robotics', name: 'רובוטיקה ברכב האוטונומי' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
 ];
