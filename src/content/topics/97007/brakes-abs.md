@@ -36,6 +36,8 @@ mustKnow:
 
 ## ABS ובקרת יציבות (ESC)
 
+<figure class="fig"><img src="../../../figures/lessons/abs-cycle.svg" alt="מחזור ABS: מהירות הרכב יורדת בהדרגה. כשהגלגל מתחיל להינעל ומהירותו יורדת מתחת למהירות הרכב, המודולטור עובר בין שלושה מצבים כמה פעמים בשנייה: בניית לחץ, החזקת לחץ ושחרור לחץ, והגלגל חוזר להסתובב" width="780" height="400" loading="lazy"></figure>
+
 <div class="yt" data-yt="98DXe3uKwfc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Understanding Anti-lock Braking System (ABS)"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:48</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:48 דק׳ · באנגלית</span><span class="yt-title">Understanding Anti-lock Braking System (ABS)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי שלבי הלחץ: בנייה, החזקה ושחרור, ולמה ABS שומר על יכולת היגוי.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### אופן פעולה

@@ -19,6 +19,8 @@ mustKnow:
 
 ## מערכת הקירור
 
+<figure class="fig"><img src="../../../figures/lessons/cooling-system.svg" alt="מערכת הקירור: כשהמנוע קר התרמוסטט סגור, והמשאבה מסחררת את הנוזל רק בתוך המנוע כדי שיתחמם מהר. בטמפרטורת העבודה, בערך 90 מעלות, התרמוסטט נפתח והנוזל עובר גם ברדיאטור, שם האוויר לוקח את החום" width="780" height="400" loading="lazy"></figure>
+
 <div class="yt" data-yt="k0ovUHEOtyE"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Engine cooling system – how does it work? (3D animation)"><img src="https://i.ytimg.com/vi/k0ovUHEOtyE/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:51</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:51 דק׳ · באנגלית</span><span class="yt-title">Engine cooling system – how does it work? (3D animation)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי נוזל הקירור: מתי התרמוסטט סגור ומתי הוא נפתח למצנן.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=k0ovUHEOtyE" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### מבנה

@@ -93,6 +93,8 @@ $$\mu = \frac{F_{friction}}{N}$$
 
 ## המערכת ההידראולית
 
+<figure class="fig"><img src="../../../figures/lessons/brake-hydraulics.svg" alt="מערכת בלמים הידראולית: הרגל לוחצת על הדוושה, המגבר מוסיף כוח, ובוכנה קטנה במשאבה הראשית יוצרת לחץ. הלחץ זהה בכל המערכת (חוק פסקל), ולכן הבוכנה הגדולה באוכף מפעילה כוח גדול F = p · A ולוחצת את הרפידות על הדיסק" width="760" height="360" loading="lazy"></figure>
+
 <div class="yt" data-yt="_imyybhZV80"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: The hydraulic brake system"><img src="https://i.ytimg.com/vi/_imyybhZV80/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:34</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:34 דק׳ · באנגלית</span><span class="yt-title">The hydraulic brake system</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך לחץ קטן במשאבה הראשית הופך לכוח גדול בבוכנות (חוק פסקל).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=_imyybhZV80" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 <div class="yt" data-yt="KJ0koDXk6PY"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How car brakes work"><img src="https://i.ytimg.com/vi/KJ0koDXk6PY/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">2:40</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 2:40 דק׳ · באנגלית</span><span class="yt-title">How car brakes work</span><span class="yt-note"><b>על מה לשים לב:</b> סקירה קצרה של כל המערכת, מהדוושה עד הגלגל.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=KJ0koDXk6PY" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
@@ -225,6 +227,8 @@ $$P = p \cdot Q = 15 \cdot 10^6 \cdot 0.00025 \approx 3800\ W$$
 > **להעמקה** (בהולנדית): [Hydraulische cilinders](https://www.mvwautotechniek.nl/hydraulische-cilinders/) · [Hydropomp](https://www.mvwautotechniek.nl/hydropomp/)
 
 ## ABS
+
+<figure class="fig"><img src="../../../figures/lessons/abs-cycle.svg" alt="מחזור ABS: מהירות הרכב יורדת בהדרגה. כשהגלגל מתחיל להינעל ומהירותו יורדת מתחת למהירות הרכב, המודולטור עובר בין שלושה מצבים כמה פעמים בשנייה: בניית לחץ, החזקת לחץ ושחרור לחץ, והגלגל חוזר להסתובב" width="780" height="400" loading="lazy"></figure>
 
 <div class="yt" data-yt="98DXe3uKwfc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Understanding Anti-lock Braking System (ABS)"><img src="https://i.ytimg.com/vi/98DXe3uKwfc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:48</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:48 דק׳ · באנגלית</span><span class="yt-title">Understanding Anti-lock Braking System (ABS)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי שלבי הלחץ: בנייה, החזקה ושחרור, ולמה ABS שומר על יכולת היגוי.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=98DXe3uKwfc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
