@@ -4,7 +4,7 @@ title: "תקשורת ברכב ו־V2X"
 exam: "737923"
 course: comms
 order: 7
-draft: true
+draft: false
 mustKnow:
   - "להסביר LIN: Master-Slave ושדה הסינכרון"
   - "לדעת את פיני שקע OBD-II (4, 5, 6, 14, 16)"

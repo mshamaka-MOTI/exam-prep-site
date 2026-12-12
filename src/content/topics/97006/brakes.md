@@ -5,7 +5,7 @@ exam: "97006"
 course: vehicle
 chapters: "12, 15"
 order: 5
-draft: true
+draft: false
 labs: ["brakes"]
 mustKnow:
   - "להגדיר מקדם חיכוך ולהבחין בין חיכוך סטטי לדינמי"

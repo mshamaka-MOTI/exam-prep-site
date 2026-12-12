@@ -4,7 +4,7 @@ title: "מערכות חשמל ממוחשבות: טעינה, התנעה ותאו�
 exam: "737911"
 course: comms
 order: 9
-draft: true
+draft: false
 mustKnow:
   - "להסביר טעינה חכמה: PWM לשדה האלטרנטור, חיישן IBS ומצב חיסכון"
   - "להכיר מצבר AGM/EFB ו־CCA, ובודק מצברים אלקטרוני"

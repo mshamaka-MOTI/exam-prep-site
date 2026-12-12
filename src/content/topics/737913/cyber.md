@@ -4,7 +4,7 @@ title: "סייבר ברכב"
 exam: "737913"
 course: comms
 order: 9
-draft: true
+draft: false
 mustKnow:
   - "למנות נקודות כניסה לתקיפת רכב ואיומים עיקריים"
   - "להסביר את החולשה הבסיסית של CAN ומתקפת מניעת שירות (DoS)"

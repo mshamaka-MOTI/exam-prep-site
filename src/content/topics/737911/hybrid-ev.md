@@ -4,7 +4,7 @@ title: "רכב היברידי וחשמלי וסוללות"
 exam: "737911"
 course: hybrid
 order: 6
-draft: true
+draft: false
 mustKnow:
   - "להבחין בין Micro, Mild, Full (Strong) ו־Plug-in Hybrid"
   - "להבחין בין היברידי טורי, מקבילי ומשולב, ולתאר את זרימת האנרגיה"

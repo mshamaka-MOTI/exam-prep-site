@@ -4,7 +4,7 @@ title: "רכב היברידי ורכב חשמלי"
 exam: "737921"
 course: hybrid
 order: 7
-draft: true
+draft: false
 mustKnow:
   - "לסווג רכבים היברידיים לפי דרגת ההיברידיות ושיטת החיבור"
   - "להשוות סוללות NiMH ו־Li-ion"

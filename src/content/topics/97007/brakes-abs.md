@@ -3,7 +3,7 @@ title: "בלמים ו־ABS"
 exam: "97007"
 course: vehicle
 order: 14
-draft: true
+draft: false
 mustKnow:
   - "להבחין בין חיישן מהירות גלגל פסיבי לאקטיבי ולבדוק כל אחד"
   - "לאבחן קודי C של ABS: חיישן, טבעת מגנטית, מסבה"

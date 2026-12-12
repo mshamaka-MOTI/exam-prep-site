@@ -3,7 +3,7 @@ title: "רשתות תקשורת ברכב (CAN, LIN)"
 exam: "97007"
 course: electrical
 order: 11
-draft: true
+draft: false
 mustKnow:
   - "לתאר CAN: שני חוטים, מצב רצסיבי ודומיננטי ומתחים"
   - "למדוד 60 אוהם בין CAN-H ל־CAN-L ולפרש 120 אוהם או קצר"

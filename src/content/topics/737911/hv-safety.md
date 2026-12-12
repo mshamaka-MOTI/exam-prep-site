@@ -4,7 +4,7 @@ title: "בטיחות במתח גבוה"
 exam: "737911"
 course: hybrid
 order: 7
-draft: true
+draft: false
 mustKnow:
   - "להסביר את לולאת HVIL ואת פעולות הבטיחות כשהיא נקטעת"
   - "להבחין בין HVIL (אוטומטי) לבין תקע השירות (ניתוק ידני)"

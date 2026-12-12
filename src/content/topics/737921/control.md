@@ -3,7 +3,7 @@ title: "בקרה, לוגיקה ומערכות חשמל"
 exam: "737921"
 course: robotics
 order: 10
-draft: true
+draft: false
 mustKnow:
   - "להבחין בין חוג בקרה פתוח לסגור, עם דוגמאות מהרכב (למבדה, וסת מתח)"
   - "להסביר את רכיבי P, I ו־D בבקר PID"

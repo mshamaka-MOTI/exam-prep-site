@@ -4,7 +4,7 @@ title: "רובוטיקה ורכב אוטונומי"
 exam: "737921"
 course: robotics
 order: 11
-draft: true
+draft: false
 mustKnow:
   - "להסביר מפעילים: מנוע צעד, מנוע סרוו, ומערכות By-wire"
   - "להכיר חיישני מיקום: אנקודר, IMU, RTK GPS, ולהסביר SLAM"

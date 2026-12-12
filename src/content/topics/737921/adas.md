@@ -3,7 +3,7 @@ title: "מערכות סיוע לנהג (ADAS)"
 exam: "737921"
 course: adas
 order: 3
-draft: true
+draft: false
 mustKnow:
   - "להשוות מכ\"ם, מצלמה, לידאר ואולטרסוניק, ולהסביר מיזוג חיישנים"
   - "להסביר ACC, AEB, LDW/LKS, BSD ומערכות חניה, ולחשב זמן ומרחק האטה"

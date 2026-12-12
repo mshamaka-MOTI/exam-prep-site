@@ -3,7 +3,7 @@ title: "סימולציה, אימות ותיקוף"
 exam: "737923"
 course: robotics
 order: 10
-draft: true
+draft: false
 mustKnow:
   - "להסביר את מודל V ואת שלבי MIL, SIL ו־HIL"
   - "להבחין בין אימות (Verification) לתיקוף (Validation)"

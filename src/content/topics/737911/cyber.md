@@ -4,7 +4,7 @@ title: "סייבר ברכב"
 exam: "737911"
 course: comms
 order: 10
-draft: true
+draft: false
 mustKnow:
   - "להסביר למה רכב מחובר חשוף לתקיפות, ומאיפה תוקף נכנס"
   - "לתאר אמצעי הגנה: הצפנה, אימות, Gateway, IDS ו־OTA חתום"

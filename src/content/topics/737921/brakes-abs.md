@@ -4,7 +4,7 @@ title: "בלמים, ABS ובקרת יציבות"
 exam: "737921"
 course: adas
 order: 2
-draft: true
+draft: false
 mustKnow:
   - "להסביר את עקרון ABS: החלקה, מחזור הורדה־החזקה־העלאה של לחץ"
   - "לתאר תצורות ABS (מספר ערוצים וחיישנים)"

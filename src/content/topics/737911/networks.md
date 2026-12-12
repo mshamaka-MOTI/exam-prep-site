@@ -4,7 +4,7 @@ title: "רשתות תקשורת ברכב"
 exam: "737911"
 course: comms
 order: 8
-draft: true
+draft: false
 mustKnow:
   - "להשוות תצורות רשת: כוכב, טבעת ואפיק (Bus), ומה קורה בכשל"
   - "להכיר CAN, LIN, MOST, FlexRay ו־Ethernet ולמה כל אחת משמשת"

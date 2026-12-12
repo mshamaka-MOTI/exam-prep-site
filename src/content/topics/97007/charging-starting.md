@@ -3,7 +3,7 @@ title: "מצבר, טעינה והתנעה"
 exam: "97007"
 course: electrical
 order: 10
-draft: true
+draft: false
 mustKnow:
   - "להעריך מצב טעינה לפי מתח מנוחה ולבצע בדיקת עומס"
   - "לבדוק מערכת טעינה: מתח ויסות, זרם, אדוות AC ממיישרים"

@@ -3,7 +3,7 @@ title: "רכב היברידי וחשמלי"
 exam: "97007"
 course: electrical
 order: 13
-draft: true
+draft: false
 mustKnow:
   - "לבצע ניתוק בטוח של מערכת מתח גבוה ולוודא היעדר מתח"
   - "לבצע בדיקת בידוד במגר ולהשוות לסף המותר"

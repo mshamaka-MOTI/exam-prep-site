@@ -4,7 +4,7 @@ title: "חישובי מנוע"
 exam: "737923"
 course: engines
 order: 3
-draft: true
+draft: false
 mustKnow:
   - "לחשב נפח צילינדר ויחס דחיסה, והשפעת הגדלת קוטר"
   - "לחשב תחום גמישות ומומנט בהספק מרבי"

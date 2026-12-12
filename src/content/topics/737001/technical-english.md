@@ -3,7 +3,7 @@ title: "אנגלית טכנית: קריאת קטע ומונחים"
 exam: "737001"
 course: english
 order: 13
-draft: true
+draft: false
 mustKnow:
   - "לענות בעברית בלבד ורק לפי מה שכתוב בקטע, ולציין מספרי שורות כשמבקשים"
   - "לתרגם מונחי תמסורת: clutch, gearbox, gear ratio, CVT, torque converter, differential"

@@ -4,7 +4,7 @@ title: "תקשורת ברכב וסייבר"
 exam: "737921"
 course: hybrid
 order: 9
-draft: true
+draft: false
 mustKnow:
   - "להבחין בין סיבית לבית ובין תקשורת טורית למקבילית"
   - "להסביר אות CAN דיפרנציאלי ולמה הוא חסין לרעש"

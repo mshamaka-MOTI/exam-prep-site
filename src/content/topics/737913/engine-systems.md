@@ -4,7 +4,7 @@ title: "מערכות מנוע ובקרת פליטה"
 exam: "737913"
 course: engines
 order: 4
-draft: true
+draft: false
 mustKnow:
   - "להסביר בקרת הזרקה ישירה (GDI) ו־Common Rail, ואת תפקיד EGR"
   - "לפרש מתח חיישן MAP ושני אותות של חיישן דוושה (VPA / VPA2)"

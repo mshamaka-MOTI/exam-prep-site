@@ -4,7 +4,7 @@ title: "יניקה, גידוש וטורבו"
 exam: "97007"
 course: engine
 order: 8
-draft: true
+draft: false
 mustKnow:
   - "לאתר דליפת ואקום ודליפת לחץ גידוש (בדיקת עשן, תיקוני דלק)"
   - "לאבחן לחץ גידוש נמוך או גבוה (P0299) ותקלות wastegate ו־VGT"

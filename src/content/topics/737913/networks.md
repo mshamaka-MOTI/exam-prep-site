@@ -4,7 +4,7 @@ title: "רשתות תקשורת ברכב"
 exam: "737913"
 course: comms
 order: 8
-draft: true
+draft: false
 mustKnow:
   - "להסביר למה יש כמה רשתות ברכב ולהשוות CAN, LIN, FlexRay ו־MOST"
   - "להסביר תקשורת דיפרנציאלית, חוטים שזורים ונגדי סיום ב־CAN"

@@ -4,7 +4,7 @@ title: "שלדה, היגוי ובקרת יציבות"
 exam: "737923"
 course: systems
 order: 1
-draft: true
+draft: false
 mustKnow:
   - "להסביר ESP בהיגוי חסר ובהיגוי יתר"
   - "להסביר את חיישן זווית ההגה (SAS) ואת הכיול שלו"

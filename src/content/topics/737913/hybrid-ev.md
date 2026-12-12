@@ -4,7 +4,7 @@ title: "רכב היברידי וחשמלי"
 exam: "737913"
 course: hybrid
 order: 6
-draft: true
+draft: false
 mustKnow:
   - "להשוות היברידי טורי, מקבילי ומשולב, וכן היברידי רגיל ונטען (plug-in)"
   - "להבחין בין ממיר DC/DC למהפך (inverter), ובין מנוע סינכרוני לאסינכרוני"

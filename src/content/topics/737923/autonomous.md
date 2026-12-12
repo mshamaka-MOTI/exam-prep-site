@@ -4,7 +4,7 @@ title: "רכב אוטונומי: עיר, כלכלה ומשפט"
 exam: "737923"
 course: robotics
 order: 9
-draft: true
+draft: false
 mustKnow:
   - "לדעת את רמות SAE, מי נוהג ברמה 3 וברמה 4, ומהו ODD"
   - "לדון באחריות משפטית בתאונה ובפרטיות"

@@ -4,7 +4,7 @@ title: "סייבר ואבטחת מידע ברכב"
 exam: "737923"
 course: comms
 order: 8
-draft: true
+draft: false
 mustKnow:
   - "להסביר את ה־Gateway כחומת אש בין רשתות הרכב"
   - "להסביר מודול אבטחת חומרה (HSM) ומה הוא מגן"

@@ -3,7 +3,7 @@ title: "פליטה, ממיר קטליטי, DPF ו־EGR"
 exam: "97007"
 course: engine
 order: 7
-draft: true
+draft: false
 mustKnow:
   - "להסביר איך ה־OBD בודק ממיר קטליטי לפי שני חיישני חמצן"
   - "לאבחן P0420, P0401 ותקלות DPF לפי נתונים"

@@ -3,7 +3,7 @@ title: "ניהול תרמי ומשאבת חום ברכב חשמלי"
 exam: "737919"
 course: tech
 order: 11
-draft: true
+draft: false
 quizFrom: ["737919/battery-tech", "737919/electric-motors", "737919/charging", "737919/hv-system"]
 mustKnow:
   - "שלושת מעגלי החום: הסוללה, ההנעה (מנוע ומהפך) ותא הנוסעים, והטמפרטורה הרצויה בכל אחד"

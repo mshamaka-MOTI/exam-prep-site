@@ -3,7 +3,7 @@ title: "בלמים ומערכות בטיחות"
 exam: "773701"
 course: vehicle
 order: 9
-draft: true
+draft: false
 mustKnow:
   - "להסביר בלמים הידראוליים (חוק פסקל), מגבר בלם ולמה מחליפים נוזל בלמים"
   - "להסביר את תפקיד ABS, ‏EBD, ‏ASR/TCS ו־ESP ולהבחין ביניהן"

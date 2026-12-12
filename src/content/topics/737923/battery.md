@@ -4,7 +4,7 @@ title: "סוללות מתח גבוה: טעינה, קירור ואיזון"
 exam: "737923"
 course: hybrid
 order: 6
-draft: true
+draft: false
 mustKnow:
   - "להשוות טעינת AC ו־DC ולהסביר את תפקיד המטען המובנה (OBC)"
   - "להסביר למה הטעינה מאטה מעל כ־80% (CC ל־CV)"

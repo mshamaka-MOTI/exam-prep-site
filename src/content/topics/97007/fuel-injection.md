@@ -3,7 +3,7 @@ title: "מערכות דלק והזרקה"
 exam: "97007"
 course: engine
 order: 4
-draft: true
+draft: false
 mustKnow:
   - "למדוד לחץ דלק ונפח ספיקה ולפרש לחץ נמוך או נפילת לחץ"
   - "לפרש תיקוני דלק קצרי טווח וארוכי טווח (fuel trim)"
