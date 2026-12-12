@@ -1,0 +1,35 @@
+---
+// תבנית לנוסחאון שנכתב באתר (קובץ md בתיקייה src/pages/formulas).
+import Base from './Base.astro';
+import { url } from '../lib/url';
+
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <p class="crumbs"><a href={url('/resources/')}>חומרי עזר</a> › נוסחאונים</p>
+  <h1>{frontmatter.title}</h1>
+  <p>{frontmatter.lead}</p>
+  <div class="fs-bar no-print">
+    <button type="button" class="btn" onclick="window.print()">🖨 הדפסה או שמירה כ־PDF</button>
+    <span class="muted">{frontmatter.note}</span>
+  </div>
+  <article class="formula-sheet">
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .crumbs { font-size: 0.9rem; margin: 0 0 6px; }
+  .fs-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0 20px; }
+  .fs-bar .muted { font-size: 0.9rem; }
+  .formula-sheet :global(h2) { margin-top: 28px; padding-bottom: 4px; border-bottom: 2px solid var(--line); }
+  .formula-sheet :global(h3) { margin: 18px 0 6px; }
+  .formula-sheet :global(table) { margin-bottom: 10px; }
+  .formula-sheet :global(td:nth-child(2)) { white-space: nowrap; }
+  @media print {
+    .no-print, .crumbs { display: none !important; }
+    .formula-sheet :global(h2) { break-after: avoid; }
+    .formula-sheet :global(table) { break-inside: avoid; font-size: 10.5pt; }
+  }
+</style>
