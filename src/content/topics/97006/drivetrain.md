@@ -21,6 +21,8 @@ mustKnow:
 
 ## מצמד חיכוך
 
+<figure class="fig"><img src="../../../figures/lessons/clutch.svg" alt="מצמד חיכוך בחתך: קפיץ הצלחת לוחץ את לוחית הלחץ, שלוחצת את דיסקת המצמד אל גלגל התנופה, והמומנט עובר מהמנוע לתיבת ההילוכים. כשלוחצים על הדוושה מסב השחרור דוחף את קצות הקפיץ, לוחית הלחץ מתרחקת והדיסקה משתחררת" width="760" height="380" loading="lazy"></figure>
+
 <div class="yt" data-yt="PmQnV1oxfe8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Clutch – how does it work? (3D animation)"><img src="https://i.ytimg.com/vi/PmQnV1oxfe8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">7:31</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 7:31 דק׳ · באנגלית</span><span class="yt-title">Clutch – how does it work? (3D animation)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי לוחית הלחץ והקפיץ: מה קורה כשלוחצים על הדוושה ומה כשמשחררים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=PmQnV1oxfe8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
@@ -135,6 +137,9 @@ $$s = \frac{n_P - n_T}{n_P} \cdot 100\%$$
 - **מפרק CV** (מהירות קבועה) בהנעה קדמית: עובד בזוויות גדולות, עד כ־45°.
 
 ### דיפרנציאל
+
+<figure class="fig"><img src="../../../figures/lessons/differential.svg" alt="הדיפרנציאל: בנסיעה ישרה שני הגלגלים מסתובבים באותה מהירות והגלגלונים שבתוך הדיפרנציאל לא מסתובבים על הציר שלהם. בפנייה הגלגל החיצוני עובר דרך ארוכה יותר ומסתובב מהר יותר, הפנימי לאט יותר, והגלגלונים מסתובבים ומאפשרים את ההפרש" width="780" height="400" loading="lazy"></figure>
+
 - **תפקיד**: לאפשר לגלגל החיצוני להסתובב מהר יותר בפנייה, ולחלק את המומנט שווה.
 - **מבנה**: גלגל כתר, בית, גלגלי לוויין וגלגלי צד.
 - **החיסרון:** כשגלגל אחד מחליק, כל המומנט "בורח" אליו.

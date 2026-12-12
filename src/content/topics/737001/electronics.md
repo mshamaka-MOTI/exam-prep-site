@@ -51,6 +51,9 @@ mustKnow:
 <div class="yt" data-yt="7ukDKVHnac4"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Transistors, How do they work?"><img src="https://i.ytimg.com/vi/7ukDKVHnac4/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:52</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:52 דק׳ · באנגלית</span><span class="yt-title">Transistors, How do they work?</span><span class="yt-note"><b>על מה לשים לב:</b> התמקדו בטרנזיסטור כמתג: זרם קטן בבסיס שולט בזרם גדול בין הקולט לפולט.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=7ukDKVHnac4" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### טרנזיסטור כ"דרייבר" לממסר
+
+<figure class="fig"><img src="../../../figures/lessons/transistor-relay.svg" alt="טרנזיסטור NPN כדרייבר לממסר: כשהמחשב נותן פלוס לבסיס, הטרנזיסטור סוגר מינוס לסליל הממסר, הסליל מושך את המגע, והמגע מחבר את הצרכן הכבד (למשל המתנע) למצבר. דיודה על הסליל מגינה על הטרנזיסטור כשהזרם מתנתק" width="760" height="400" loading="lazy"></figure>
+
 במחשב הרכב, טרנזיסטור **NPN** מחובר בין סליל הממסר להארקה. כשהמחשב נותן **פלוס לבסיס**, הטרנזיסטור **סוגר מינוס לסליל**, והממסר נדלק.
 
 **דוגמה – מעגל התנעה:** הנהג מעביר את המתג ל־**Start** ← מתח מגיע לכניסת **Start sense** במחשב ← המחשב מפעיל את הטרנזיסטור ← הוא סוגר מינוס לסליל ממסר ההתנעה ← המגעים נסגרים ← הסולנואיד והמתנע פועלים. כשהמתג חוזר ל־Run, המחשב מנתק, והמתנע נעצר.
