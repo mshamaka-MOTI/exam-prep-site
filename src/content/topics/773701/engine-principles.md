@@ -2,7 +2,7 @@
 title: "עקרונות המנוע: ארבע פעימות, נפח ויחס דחיסה"
 exam: "773701"
 course: engine
-order: 4
+order: 1
 draft: false
 quizFrom: ["97006/engine-structure", "97006/engine-calculations"]
 mustKnow:

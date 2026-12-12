@@ -3,7 +3,7 @@ quizFrom: ["97006/engine-calculations","97006/thermodynamics","97006/engine-stru
 title: "חישובי מנוע"
 exam: "737913"
 course: engines
-order: 3
+order: 2
 draft: false
 mustKnow:
   - "לחשב נפח, יחס דחיסה ושינוי עובי אטם ראש"

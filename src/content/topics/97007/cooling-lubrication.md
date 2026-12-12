@@ -2,7 +2,7 @@
 title: "קירור וסיכה"
 exam: "97007"
 course: engine
-order: 9
+order: 12
 draft: false
 mustKnow:
   - "לבצע בדיקת לחץ למערכת הקירור ולמכסה, ובדיקת גזי שריפה בנוזל"

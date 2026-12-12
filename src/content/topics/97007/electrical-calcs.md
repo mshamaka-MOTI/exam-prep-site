@@ -2,7 +2,7 @@
 title: "חישובים חשמליים לאבחון: חוטים, מחלק מתח, גשר ויטסטון ו־PWM"
 exam: "97007"
 course: method
-order: 2.8
+order: 6
 quizFrom: ["97007/electrical-circuits", "97007/fault-cases", "97007/oscilloscope"]
 labs: ["voltage-drop"]
 mustKnow:

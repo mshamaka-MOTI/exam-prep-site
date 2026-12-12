@@ -2,7 +2,7 @@
 title: "חיישנים ומפעילים בניהול המנוע"
 exam: "97007"
 course: engine
-order: 6
+order: 10
 draft: false
 mustKnow:
   - "להבחין בין חיישן השראתי (AC) לחיישן הול (מרובע) ולבדוק כל אחד"

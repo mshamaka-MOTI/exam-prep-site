@@ -2,7 +2,7 @@
 title: "דיאגרמה אינדיקטורית של מנוע מציאותי"
 exam: "737911"
 course: engines
-order: 3.5
+order: 3
 quizFrom: ["97006/indicator-diagram"]
 mustKnow:
   - "לקרוא דיאגרמה אינדיקטורית מעשית: מהלכים, נקודות פתיחה וסגירה של השסתומים (IVO, IVC, EVO, EVC) ונקודת ההצתה"

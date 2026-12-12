@@ -2,7 +2,7 @@
 title: "מערכות סיוע לנהג (ADAS)"
 exam: "737921"
 course: adas
-order: 3
+order: 6
 draft: false
 mustKnow:
   - "להשוות מכ\"ם, מצלמה, לידאר ואולטרסוניק, ולהסביר מיזוג חיישנים"

@@ -2,7 +2,7 @@
 title: "קריאת תרשים חשמל של יצרן: צבעים, מחברים, הארקות והפניות"
 exam: "97007"
 course: method
-order: 2.2
+order: 3
 quizFrom: ["97007/electrical-circuits", "97007/oscilloscope", "97007/fault-cases"]
 mustKnow:
   - "לזהות בתרשים: קוד רכיב, צבע ועובי חוט, מספר מחבר ופין, נקודת הארקה והפניה לדף אחר"

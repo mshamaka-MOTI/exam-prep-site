@@ -2,7 +2,7 @@
 title: "מכלול המנוע: דחיסה, דליפה וצריכת שמן"
 exam: "97007"
 course: engine
-order: 3
+order: 7
 draft: false
 mustKnow:
   - "לבצע בדיקת דחיסה יבשה ורטובה ולפרש את התוצאות"

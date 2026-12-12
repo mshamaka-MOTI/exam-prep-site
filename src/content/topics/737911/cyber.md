@@ -3,7 +3,7 @@ quizFrom: ["737913/cyber"]
 title: "סייבר ברכב"
 exam: "737911"
 course: comms
-order: 10
+order: 9
 draft: false
 mustKnow:
   - "להסביר למה רכב מחובר חשוף לתקיפות, ומאיפה תוקף נכנס"

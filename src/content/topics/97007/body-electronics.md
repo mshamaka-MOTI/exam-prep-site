@@ -3,7 +3,7 @@ quizFrom: ["97006/lighting","97006/security-navigation"]
 title: "תאורה, נוחות ומערכות בטיחות"
 exam: "97007"
 course: electrical
-order: 12
+order: 19
 draft: false
 mustKnow:
   - "לאבחן מעגלי תאורה שמנוהלים ע\"י מודול (BCM): PWM, בדיקת נורה, קודי B"

@@ -2,7 +2,7 @@
 title: "היגוי, מתלים, מסבים ובורגי ראש מנוע"
 exam: "737003"
 course: systems
-order: 8
+order: 5
 draft: false
 quizFrom: ["97006/steering-tires-suspension", "97006/bearings-balance"]
 mustKnow:

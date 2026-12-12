@@ -3,7 +3,7 @@ quizFrom: ["737913/hv-safety"]
 title: "בטיחות במתח גבוה"
 exam: "737911"
 course: hybrid
-order: 7
+order: 11
 draft: false
 mustKnow:
   - "להסביר את לולאת HVIL ואת פעולות הבטיחות כשהיא נקטעת"

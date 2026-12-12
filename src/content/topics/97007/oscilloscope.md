@@ -2,7 +2,7 @@
 title: "אוסצילוסקופ וצבת זרם: כיוון, תבניות אות ואבחון"
 exam: "97007"
 course: method
-order: 2.4
+order: 4
 quizFrom: ["97007/electrical-circuits", "97007/wiring-diagrams", "97007/fault-cases"]
 mustKnow:
   - "לכוון סקופ: וולט למשבצת, זמן למשבצת, טריגר (רמה ושיפוע), צימוד DC או AC"

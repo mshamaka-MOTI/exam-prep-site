@@ -2,7 +2,7 @@
 title: "תחבורה חכמה: MaaS, V2V, רכב שיתופי וחניה חכמה"
 exam: "737001"
 course: infra
-order: 1
+order: 10
 draft: false
 mustKnow:
   - "להסביר מהי ניידות כשירות (MaaS) ולתת דוגמה למסלול שמשלב כמה אמצעי תחבורה"

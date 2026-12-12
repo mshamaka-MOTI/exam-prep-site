@@ -3,7 +3,7 @@ title: "מצברים"
 exam: "97006"
 course: electrical
 chapters: "1"
-order: 1
+order: 17
 mustKnow:
   - "להבין מבנה מצבר עופרת־חומצה וחיבור התאים"
   - "להגדיר קיבול (Ah), CCA, RC, SOC ו־SOH"

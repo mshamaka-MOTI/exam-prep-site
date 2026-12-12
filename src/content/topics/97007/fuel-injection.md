@@ -2,7 +2,7 @@
 title: "מערכות דלק והזרקה"
 exam: "97007"
 course: engine
-order: 4
+order: 8
 draft: false
 mustKnow:
   - "למדוד לחץ דלק ונפח ספיקה ולפרש לחץ נמוך או נפילת לחץ"

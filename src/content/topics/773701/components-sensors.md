@@ -2,7 +2,7 @@
 title: "רכיבים וחיישנים: ממסר, דיודה, זנר ותרמיסטור"
 exam: "773701"
 course: electrical
-order: 2
+order: 9
 draft: false
 quizFrom: ["97007/engine-sensors", "97007/electrical-circuits"]
 mustKnow:

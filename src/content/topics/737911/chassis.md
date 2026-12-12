@@ -3,7 +3,7 @@ quizFrom: ["97006/steering-tires-suspension","97006/vehicle-dynamics","97007/ste
 title: "שלדה, מתלים, צמיגים ודינמיקה"
 exam: "737911"
 course: systems
-order: 1
+order: 5
 draft: false
 mustKnow:
   - "לחשב ולהסביר סכנת התהפכות בפנייה: גובה מרכז הכובד מול רוחב העקבה"

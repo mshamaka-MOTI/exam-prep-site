@@ -3,7 +3,7 @@ quizFrom: ["97006/vehicle-dynamics","97006/steering-tires-suspension"]
 title: "צמיגים, גלגלים ודינמיקת הרכב"
 exam: "737921"
 course: adas
-order: 1
+order: 4
 draft: false
 mustKnow:
   - "לפענח סימון צמיג (רוחב, יחס חתך, מבנה, קוטר, עומס ומהירות)"

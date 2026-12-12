@@ -3,7 +3,7 @@ quizFrom: ["97006/drivetrain","97007/drivetrain"]
 title: "תיבות הילוכים והעברת כוח"
 exam: "737923"
 course: engines
-order: 4
+order: 2
 draft: false
 mustKnow:
   - "להסביר את התנאים לגל הינע קרדני ללא רעידות, ואת המאמצים בגל"

@@ -2,7 +2,7 @@
 title: "בלמים ומערכות בטיחות"
 exam: "773701"
 course: vehicle
-order: 9
+order: 6
 draft: false
 quizFrom: ["97006/brakes", "97007/brakes-abs"]
 mustKnow:

@@ -2,7 +2,7 @@
 title: "פליטה, ממיר קטליטי, DPF ו־EGR"
 exam: "97007"
 course: engine
-order: 7
+order: 13
 draft: false
 mustKnow:
   - "להסביר איך ה־OBD בודק ממיר קטליטי לפי שני חיישני חמצן"

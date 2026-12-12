@@ -2,7 +2,7 @@
 title: "מעגלים חשמליים: חוק אוהם, טורי ומקבילי, הספק"
 exam: "773701"
 course: electrical
-order: 1
+order: 8
 draft: false
 quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs"]
 mustKnow:

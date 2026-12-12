@@ -2,7 +2,7 @@
 title: "מערכות בקרה: חוג פתוח וחוג סגור"
 exam: "773701"
 course: electrical
-order: 3
+order: 10
 draft: false
 quizFrom: ["97006/engine-management"]
 mustKnow:

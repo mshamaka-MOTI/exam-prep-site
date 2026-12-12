@@ -3,7 +3,7 @@ title: "מיגון, איתור וניווט"
 exam: "97006"
 course: electrical
 chapters: "7"
-order: 7
+order: 23
 mustKnow:
   - "להסביר אימובילייזר, מפתח עם טרנספונדר וחיבור Cut Circuit"
   - "להכיר חיישנים במערכת אזעקה ומערכת איתור"

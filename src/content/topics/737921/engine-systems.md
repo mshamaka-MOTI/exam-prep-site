@@ -3,7 +3,7 @@ quizFrom: ["97006/cooling-lubrication","97006/engine-structure","97006/engine-ma
 title: "מערכות המנוע: סיכה, קירור ומכלולים"
 exam: "737921"
 course: engines
-order: 5
+order: 2
 draft: false
 mustKnow:
   - "לתאר מערכת סיכה ומשאבת גלגלי שיניים"

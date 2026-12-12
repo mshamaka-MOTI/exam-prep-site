@@ -2,7 +2,7 @@
 title: "מקרי אבחון חשמלי: חיישן, הארקה, צרכן נסתר ומפל מתח על נתיכים"
 exam: "97007"
 course: method
-order: 2.6
+order: 5
 quizFrom: ["97007/electrical-circuits", "97007/wiring-diagrams", "97007/oscilloscope"]
 mustKnow:
   - "לנתח מקרה של חיישן בשלושה חוטים לפי מדידות מתח ייחוס, אות והארקה"

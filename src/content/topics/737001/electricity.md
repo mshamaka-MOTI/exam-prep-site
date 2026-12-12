@@ -2,7 +2,7 @@
 title: "חשמל ברכב: מעגלים, מגנטיות וממסרים"
 exam: "737001"
 course: systems
-order: 11
+order: 8
 draft: false
 quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs", "97006/starting"]
 mustKnow:

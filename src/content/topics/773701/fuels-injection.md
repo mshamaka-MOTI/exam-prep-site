@@ -2,7 +2,7 @@
 title: "דלקים, תערובת והזרקת דיזל"
 exam: "773701"
 course: engine
-order: 6
+order: 3
 draft: false
 quizFrom: ["97006/fuel-systems", "97007/fuel-injection"]
 mustKnow:

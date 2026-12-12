@@ -2,7 +2,7 @@
 title: "מתלים, היגוי וצמיגים"
 exam: "773701"
 course: vehicle
-order: 10
+order: 7
 draft: false
 quizFrom: ["97006/steering-tires-suspension", "97007/suspension", "97007/steering-alignment"]
 mustKnow:

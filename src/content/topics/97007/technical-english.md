@@ -2,7 +2,7 @@
 title: "אנגלית טכנית באבחון: ספרי שירות, קודי תקלה ונתונים חיים"
 exam: "97007"
 course: english
-order: 18
+order: 22
 mustKnow:
   - "לקרוא הוראת אבחון באנגלית (Diagnostic procedure) ולבצע אותה לפי הסדר"
   - "לתרגם מונחי חשמל ואבחון: open circuit, short to ground, short to voltage, high resistance, voltage drop, continuity"

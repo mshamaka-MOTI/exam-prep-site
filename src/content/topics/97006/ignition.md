@@ -3,7 +3,7 @@ title: "מערכת ההצתה"
 exam: "97006"
 course: electrical
 chapters: "5"
-order: 5
+order: 21
 mustKnow:
   - "להסביר את סליל ההצתה כשנאי, ואת זמן הטעינה (Dwell)"
   - "לקרוא אוסילוגרמה של המעגל המשני"

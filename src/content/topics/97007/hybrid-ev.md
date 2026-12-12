@@ -2,7 +2,7 @@
 title: "רכב היברידי וחשמלי"
 exam: "97007"
 course: electrical
-order: 13
+order: 21
 draft: false
 mustKnow:
   - "לבצע ניתוק בטוח של מערכת מתח גבוה ולוודא היעדר מתח"

@@ -4,7 +4,7 @@ title: "מערכת הבלימה וחישובי בלמים"
 exam: "97006"
 course: vehicle
 chapters: "12, 15"
-order: 5
+order: 15
 draft: false
 labs: ["brakes"]
 mustKnow:

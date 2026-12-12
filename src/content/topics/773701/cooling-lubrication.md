@@ -2,7 +2,7 @@
 title: "קירור וסיכה"
 exam: "773701"
 course: engine
-order: 7
+order: 4
 draft: false
 quizFrom: ["97006/cooling-lubrication", "97007/cooling-lubrication"]
 mustKnow:

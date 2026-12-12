@@ -3,7 +3,7 @@ quizFrom: ["97006/intake-exhaust-valves"]
 title: "יניקה, גידוש וטורבו"
 exam: "97007"
 course: engine
-order: 8
+order: 11
 draft: false
 mustKnow:
   - "לאתר דליפת ואקום ודליפת לחץ גידוש (בדיקת עשן, תיקוני דלק)"

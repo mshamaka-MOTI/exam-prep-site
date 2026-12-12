@@ -3,7 +3,7 @@ title: "מנועים חשמליים AC ו-DC"
 exam: "97006"
 course: electrical
 chapters: "6"
-order: 6
+order: 22
 mustKnow:
   - "להשתמש בחוק יד ימין ובחוק יד שמאל"
   - "להכיר מנועי DC: טורי, מקבילי ומורכב, ואופיין המומנט"

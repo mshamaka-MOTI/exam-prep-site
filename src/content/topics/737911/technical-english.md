@@ -2,7 +2,7 @@
 title: "אנגלית טכנית: ADAS, רכב חשמלי ותקשורת"
 exam: "737911"
 course: english
-order: 11
+order: 12
 mustKnow:
   - "לקרוא הוראת כיול של מצלמה או מכ\"ם באנגלית ולזהות את התנאים המקדימים"
   - "לתרגם מונחי מתח גבוה: high voltage, service disconnect, contactor, insulation resistance, PPE"

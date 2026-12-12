@@ -2,7 +2,7 @@
 title: "העברת כוח: מצמד, תיבת הילוכים, ממיר מומנט ודיפרנציאל"
 exam: "773701"
 course: vehicle
-order: 8
+order: 5
 draft: false
 quizFrom: ["97006/drivetrain", "97007/drivetrain"]
 mustKnow:

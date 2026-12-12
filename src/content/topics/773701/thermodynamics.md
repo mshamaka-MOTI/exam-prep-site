@@ -2,7 +2,7 @@
 title: "תרמודינמיקה וחישובי מנוע: חום, גזים והספק"
 exam: "773701"
 course: engine
-order: 5
+order: 2
 draft: false
 quizFrom: ["97006/thermodynamics", "97006/engine-calculations"]
 mustKnow:

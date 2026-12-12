@@ -2,7 +2,7 @@
 title: "רשתות תקשורת ברכב (CAN, LIN)"
 exam: "97007"
 course: electrical
-order: 11
+order: 20
 draft: false
 mustKnow:
   - "לתאר CAN: שני חוטים, מצב רצסיבי ודומיננטי ומתחים"
