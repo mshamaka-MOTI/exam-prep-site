@@ -317,3 +317,6 @@ export const exams: Exam[] = [
 export const OLD_SITE = 'https://sites.google.com/view/transp-exams';
 
 export const difficultyLabel = (d: number) => '★'.repeat(d) + '☆'.repeat(3 - d);
+
+// שאלונים שיש להם ערכת בחינה (src/pages/guide)
+export const GUIDE_EXAMS = ['737911', '737913', '737921', '737923'];

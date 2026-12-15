@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
-import { exams, tracks, OLD_SITE } from '../../data/exams';
+import { exams, tracks, OLD_SITE, GUIDE_EXAMS } from '../../data/exams';
 import { printable } from '../../lib/print';
 
 export function getStaticPaths() {
@@ -42,6 +42,13 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
         </div>
         <button type="button" class="btn offline-go">שמירה לשימוש בלי אינטרנט</button>
       </div>
+
+      {GUIDE_EXAMS.includes(exam.code) && (
+        <a class="card guide-cta" href={url(`/guide/${exam.code}/`)}>
+          <b>🧾 ערכת בחינה להדפסה</b>
+          <span>מותר להכניס חומר מודפס לבחינה: מה חוזר בבחינות העבר, טכניקת בחינה, תבניות תשובה ודף עזר מרוכז לפי נושאים.</span>
+        </a>
+      )}
 
       <section class="card">
         <h2>מבנה הבחינה</h2>
@@ -125,3 +132,8 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
     } catch {}
   });
 </script>
+
+<style>
+  .guide-cta { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; border: 2px solid var(--accent, #f59e0b); margin-bottom: 16px; }
+  .guide-cta b { font-size: 1.1rem; color: var(--navy); }
+</style>

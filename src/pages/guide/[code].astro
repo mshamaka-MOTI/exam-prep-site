@@ -1,0 +1,195 @@
+---
+// ערכת בחינה לשאלוני ההתמחות במכללה (יג–יד): ניתוח בחינות עבר מתוך מאגר השאלות, טכניקת בחינה, ודף עזר להדפסה.
+// הניתוח מחושב מהשאלות שבאתר (sitting + topic). דף העזר נבנה מקטעי src/content/sheets.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams, GUIDE_EXAMS } from '../../data/exams';
+
+export function getStaticPaths() {
+  return exams.filter((e) => GUIDE_EXAMS.includes(e.code)).map((e) => ({ params: { code: e.code }, props: { exam: e } }));
+}
+
+const { exam } = Astro.props;
+const topics = (await getCollection('topics', (t) => t.data.exam === exam.code)).sort((a, b) => a.data.order - b.data.order);
+const past = (await getCollection('questions', (q) => q.data.exam === exam.code && !!q.data.sitting)).sort(
+  (a, b) => (b.data.sitting ?? '').localeCompare(a.data.sitting ?? '') || (a.data.number ?? 0) - (b.data.number ?? 0),
+);
+const sittings = (exam.sittings ?? []).filter((s) => past.some((q) => q.data.sitting === s.id));
+const year = (id: string) => id.slice(0, 4);
+
+// לכל נושא: כמה שאלות בכל מועד
+const rows = topics
+  .map((t) => {
+    const qs = past.filter((q) => q.data.topic === t.id);
+    const per = sittings.map((s) => qs.filter((q) => q.data.sitting === s.id).length);
+    return { t, qs, per, total: qs.length, hit: per.filter((n) => n > 0).length };
+  })
+  .filter((r) => r.total > 0)
+  .sort((a, b) => b.hit - a.hit || b.total - a.total);
+const courseName = (id: string) => exam.courses?.find((c) => c.id === id)?.name ?? '';
+
+const sheets = (await getCollection('sheets', (s) => s.data.exams.includes(exam.code))).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(sheets.map(async (s) => ({ s, Content: (await render(s)).Content })));
+
+const perQ = Math.round((4 * 60 - 20) / 10);
+---
+
+<Base title={`ערכת בחינה ${exam.code} – ${exam.name}`} description={`ניתוח בחינות עבר, טכניקת בחינה ודף עזר להדפסה לשאלון ${exam.code}`}>
+  <p class="crumbs no-print"><a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › ערכת בחינה</p>
+  <h1>ערכת בחינה: {exam.code} · {exam.name}</h1>
+  <p>
+    בבחינה הזו <b>מותר להכניס חומר מודפס</b>. הערכה בנויה כדי שתדפיסו אותה ותביאו אותה איתכם:
+    <b>מה חוזר בבחינות</b> (מחושב מכל {past.length} שאלות העבר שבאתר), <b>טכניקת בחינה</b>, ו<b>דף עזר</b> מרוכז לפי נושאים, עם נוסחאות, ערכים ותבניות תשובה.
+  </p>
+  <div class="g-bar no-print">
+    <button type="button" class="btn btn-main" onclick="window.print()">🖨 הדפסה או שמירה כ־PDF</button>
+    <a class="btn" href={url(`/print/exam/${exam.code}/`)}>🖨 חוברת הסיכומים המלאה</a>
+    <span class="muted">מומלץ להדפיס דו־צדדי. לפני הבחינה בדקו עם המרצה מה בדיוק מותר להכניס.</span>
+  </div>
+
+  <nav class="g-toc card">
+    <b>בערכה:</b>
+    <a href="#analysis">1. מה חוזר בבחינות</a>
+    <a href="#technique">2. טכניקת בחינה</a>
+    <a href="#templates">3. תבניות תשובה</a>
+    {rendered.map(({ s }, i) => <a href={`#${s.id}`}>{i + 4}. {s.data.title}</a>)}
+  </nav>
+
+  <section id="analysis" class="card g-sec">
+    <h2>1. מה חוזר בבחינות</h2>
+    <p>
+      {past.length} שאלות מ־{sittings.length} מועדים ({sittings.map((s) => year(s.id)).join(', ')}), לפי נושא.
+      המספר בכל תא הוא כמה שאלות היו מהנושא באותו מועד. הנושאים ממוינים לפי כמה מועדים הופיעו בהם.
+    </p>
+    <div class="table-scroll">
+      <table class="g-heat">
+        <thead>
+          <tr><th>נושא</th>{sittings.map((s) => <th class="l">{year(s.id)}</th>)}<th>מועדים</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td><a href={url(`/topic/${r.t.id}/`)}>{r.t.data.title}</a><span class="muted g-course">{courseName(r.t.data.course)}</span></td>
+              {r.per.map((n) => <td class="n" data-n={Math.min(n, 3)}>{n || '·'}</td>)}
+              <td class="n"><b>{r.hit}/{sittings.length}</b></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">
+      נושא שהופיע בכל המועדים כמעט בטוח יופיע שוב. אבל השאלון משתנה, ולכן לא מדלגים על נושא רק כי הופיע מעט. הניתוח מתעדכן מעצמו כשמוסיפים לאתר מועד חדש.
+    </p>
+
+    <h3>השאלות שהיו, לפי נושא</h3>
+    <p class="muted">כך אפשר לראות מה בדיוק שואלים בכל נושא. הספרה בסוגריים היא השנה ומספר השאלה.</p>
+    <div class="g-past">
+      {rows.map((r) => (
+        <div class="g-past-t">
+          <h4><a href={url(`/topic/${r.t.id}/`)}>{r.t.data.title}</a> <span class="muted">({r.total})</span></h4>
+          <ul>
+            {r.qs.map((q) => (
+              <li>{q.data.title} <span class="muted l">({year(q.data.sitting ?? '')}/{q.data.number})</span></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="technique" class="card g-sec">
+    <h2>2. טכניקת בחינה</h2>
+    <p><b>מבנה:</b> {exam.rule} <b>משך:</b> {exam.duration}.</p>
+    <p class="muted">בכמה מועדים הכלל היה שונה (למשל בחירה חופשית בלי חובה מכל פרק). הכלל המחייב הוא מה שכתוב בראש השאלון שלכם.</p>
+    <h3>חלוקת זמן</h3>
+    <ul>
+      <li><b>10 דקות ראשונות:</b> קוראים את כל השאלון. ליד כל שאלה מסמנים ✓ (יודע), ? (אולי), ✗ (לא).</li>
+      <li><b>בוחרים 10 שאלות</b> לפי הכלל: קודם אחת מכל פרק, מה־✓. אחר כך משלימים מה־✓ הנותרים, ורק אז מה־?.</li>
+      <li><b>כ־{perQ} דקות לשאלה</b> (10 שאלות, ועוד 20 דקות לקריאה ולבדיקה). שאלה שלקחה יותר מ־30 דקות: עוברים הלאה ומשאירים מקום לחזור.</li>
+      <li><b>מתחילים בשאלה הכי בטוחה.</b> הצלחה מוקדמת מרגיעה ומשאירה זמן לקשות.</li>
+      <li><b>15 דקות אחרונות:</b> בודקים שמספר השאלות נכון, שכל סעיף נענה, ושבכל תוצאה יש יחידות.</li>
+    </ul>
+    <h3>איך משתמשים בחומר המודפס בלי לבזבז זמן</h3>
+    <ul>
+      <li><b>מסדרים לפי פרקי השאלון</b>, ומדביקים מדבקות צבעוניות בצד הדף לכל פרק.</li>
+      <li><b>מכירים את החומר לפני הבחינה.</b> מי שמחפש בפעם הראשונה בבחינה מאבד זמן יקר. פותרים לפחות בחינת עבר אחת עם החומר המודפס ועם שעון.</li>
+      <li><b>החומר לא כותב את התשובה.</b> ממנו לוקחים נוסחה, ערך או סדר של תשובה, והתשובה עצמה נכתבת במילים שלכם ומותאמת לשאלה.</li>
+      <li>הנוסחאון ומילון המונחים <b>מצורפים לשאלון</b>. דף העזר כאן משלים אותם: יחידות, ערכים טיפוסיים, ותבניות תשובה.</li>
+    </ul>
+    <h3>שני סעיפים של 5 נקודות</h3>
+    <ul>
+      <li>כל שאלה בנויה בדרך כלל משני סעיפים. <b>סעיף שלא יודעים לא מבטל את השאלה</b>: כותבים את מה שיודעים, ונותנים לבודק לתת ניקוד חלקי.</li>
+      <li>מילת ההוראה קובעת מה כותבים: <b>פרט</b> = רשימה, <b>הסבר</b> = סיבה ותוצאה, <b>נמק</b> = תשובה ו"כי...", <b>השווה</b> = טבלה, <b>חשב</b> = נוסחה, הצבה, תוצאה ויחידות.</li>
+      <li>נשאלו "שניים"? כותבים בדיוק שניים, הכי חזקים. התשובה הנוספת לא מוסיפה ניקוד, ותשובה שגויה ביניהן עלולה להוריד.</li>
+      <li>שאלה עם איור או סכמה: <b>משתמשים בסימונים שבאיור</b> (מספרי רכיבים, צבעי חוטים, פינים).</li>
+    </ul>
+    <h3>טעויות שעולות נקודות</h3>
+    <ul>
+      <li>תוצאה בלי יחידות, או הצבה ביחידות לא נכונות (מ"מ במקום מ', סל"ד במקום רד/ש).</li>
+      <li>"הסבר" שהוא רק שם של רכיב, בלי לומר מה הוא עושה ולמה.</li>
+      <li>תשובה כללית ("המערכת משפרת בטיחות") במקום פירוט של חיישן, מחשב ומפעיל.</li>
+      <li>עונים על יותר שאלות ממה שנדרש, בלי לסמן אילו לבדוק. בודקים רק את מה שסימנתם.</li>
+    </ul>
+  </section>
+
+  <section id="templates" class="card g-sec print-break">
+    <h2>3. תבניות תשובה</h2>
+    <p>רוב השאלות בשאלונים האלה הן מכמה סוגים קבועים. לכל סוג יש סדר תשובה שהבודקים מחפשים:</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>סוג השאלה</th><th>סדר התשובה</th></tr></thead>
+        <tbody>
+          <tr><td><b>הסבר מערכת</b> ("הסבירו את פעולת...")</td><td><b>תפקיד</b> (מה היא עושה ולמה צריך אותה) ← <b>מבנה</b> (רכיבים עיקריים) ← <b>אופן פעולה</b> (שלב אחר שלב, סיבה ותוצאה).</td></tr>
+          <tr><td><b>מערכת סיוע / בקרה</b> (ADAS, ESP, AFS, טעינה חכמה)</td><td><b>חישה</b>: אילו חיישנים ומה מודדים ← <b>החלטה</b>: מה המחשב משווה ומחשב ← <b>ביצוע</b>: איזה מפעיל מקבל פקודה ומה הוא עושה. בסוף: מגבלות המערכת.</td></tr>
+          <tr><td><b>אבחון</b> (תסמין, קוד תקלה, טבלת מדידות)</td><td>מה <b>הערך התקין</b> ← מה <b>נמדד</b> ← מה ההבדל אומר (<b>היכן התקלה</b>) ← <b>בדיקה</b> שמאשרת ← <b>תיקון</b>, ואתחול או כיול אם צריך.</td></tr>
+          <tr><td><b>חישוב</b></td><td><b>נתונים</b> ביחידות אחידות ← <b>נוסחה</b> בסימנים ← <b>הצבה</b> ← <b>תוצאה עם יחידות</b> ← משפט אחד: האם הגיוני ומה המשמעות.</td></tr>
+          <tr><td><b>השוואה</b> ("השוו בין...")</td><td><b>טבלה</b>: שורה לכל קריטריון (מבנה, אופן פעולה, יתרון, חיסרון, שימוש), עמודה לכל מערכת. אותו קריטריון לשתיהן.</td></tr>
+          <tr><td><b>בטיחות מתח גבוה</b></td><td><b>הסכנה</b> (מתח, זרם בגוף, קשת) ← <b>אמצעי ההגנה</b> ברכב (HVIL, ממסרים, ניטור בידוד) ← <b>נוהל העבודה</b> (הסמכה, ציוד, ניתוק, המתנה, בדיקת היעדר מתח).</td></tr>
+          <tr><td><b>שרטוט / סכמה</b></td><td>שרטוט גדול ונקי, <b>כל רכיב מסומן בשם</b>, חיצים לכיוון הזרימה (זרם, שמן, אנרגיה, מידע), ומקרא קצר.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {rendered.map(({ s, Content }) => (
+    <section id={s.id} class="card g-sec g-sheet">
+      <h2>{rendered.findIndex((x) => x.s.id === s.id) + 4}. {s.data.title}</h2>
+      <Content />
+    </section>
+  ))}
+
+  <p class="muted">
+    דף העזר מרוכז מתוך שיעורי האתר. ערכים "טיפוסיים" הם להמחשה, ובשאלה תמיד משתמשים בנתונים שבשאלה ובנוסחאון שמצורף לשאלון.
+  </p>
+</Base>
+
+<style>
+  .crumbs { font-size: 0.9rem; margin: 0 0 6px; }
+  .g-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0 18px; }
+  .g-bar .muted { font-size: 0.9rem; }
+  .g-toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.95rem; }
+  .g-sec { margin-top: 18px; }
+  .g-sec :global(h3) { margin: 16px 0 6px; }
+  .g-course { display: block; font-size: 0.8rem; }
+  .g-heat td.n, .g-heat th { text-align: center; }
+  .g-heat td[data-n='1'] { background: #fef3c7; }
+  .g-heat td[data-n='2'] { background: #fdba74; }
+  .g-heat td[data-n='3'] { background: #f87171; color: #fff; font-weight: 700; }
+  .l { direction: ltr; unicode-bidi: isolate; }
+  .g-past { columns: 2 320px; column-gap: 24px; }
+  .g-past-t { break-inside: avoid; margin-bottom: 10px; }
+  .g-past-t h4 { margin: 6px 0 2px; font-size: 1rem; }
+  .g-past-t ul { margin: 0; padding-inline-start: 18px; font-size: 0.92rem; }
+  .g-sheet :global(table) { font-size: 0.95rem; }
+  .table-scroll { overflow-x: auto; }
+  @media print {
+    .g-toc { display: none; }
+    .g-sec { border: 0; padding: 0; break-before: page; }
+    .g-sec#analysis { break-before: auto; }
+    .g-heat td[data-n] { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .g-past { columns: 2; font-size: 9.5pt; }
+    .g-sheet :global(table) { break-inside: avoid; font-size: 9.5pt; }
+    .g-sheet :global(h3) { break-after: avoid; }
+  }
+</style>

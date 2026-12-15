@@ -73,4 +73,10 @@ const glossary = defineCollection({
   }),
 });
 
-export const collections = { topics, questions, glossary };
+// דף עזר לבחינות ההתמחות: קטע אחד לכל תחום, מוצג בערכת הבחינה (src/pages/guide) של כל שאלון שמופיע ב-exams
+const sheets = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/sheets' }),
+  schema: z.object({ title: z.string(), exams: z.array(z.string()), order: z.number() }),
+});
+
+export const collections = { topics, questions, glossary, sheets };
