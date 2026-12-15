@@ -2,7 +2,7 @@
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { url } from '../lib/url';
-import { owner, feedback } from '../data/site';
+import { owner, feedback, app } from '../data/site';
 import { paths, HV_EXAM } from '../data/paths';
 
 interface Props {
@@ -24,7 +24,7 @@ const contact = [
     <meta name="description" content={description} />
     {owner.name && <meta name="author" content={owner.name} />}
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
-    <link rel="manifest" href={url('/manifest.webmanifest')} />
+    {app.install && <link rel="manifest" href={url('/manifest.webmanifest')} />}
     <link rel="apple-touch-icon" href={url('/icons/apple-touch-icon.png')} />
     <meta name="theme-color" content="#0b1f3a" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -164,7 +164,8 @@ const contact = [
         </label>
         </div>
         <div class="gate-code" hidden>
-          <p>שלחנו קוד בן 6 ספרות אל <bdi class="gate-mail" dir="ltr"></bdi>. הקוד תקף 10 דקות. אם הוא לא מגיע, בדקו גם בתיקיית הספאם.</p>
+          <p>שלחנו קוד בן 6 ספרות אל <bdi class="gate-mail" dir="ltr"></bdi>. הקוד תקף 10 דקות. </p>
+          <p class="gate-spam"><b>לא הגיע תוך דקה?</b> חפשו בתיקיית <b>ספאם</b> (או "קידומי מכירות") מייל מ״מוטיטק״, וסמנו אותו <b>״לא ספאם״</b>. כך גם הקודים הבאים יגיעו לתיבה הראשית.</p>
           <label>קוד אימות
             <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" class="gate-code-in" />
           </label>
@@ -181,6 +182,7 @@ const contact = [
       import { getStudent, setStudent, send, flush, auth, verified, type Student } from '../lib/track';
       import { paths, myExams } from '../data/paths';
       import { url } from '../lib/url';
+      import { app } from '../data/site';
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
@@ -352,7 +354,7 @@ const contact = [
       const iosDlg = document.getElementById('ios-install') as HTMLDialogElement;
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       let installEvt: any = null;
-      if (!standalone) {
+      if (app.install && !standalone) {
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; appBtn.hidden = false; });
         if (isIOS) appBtn.hidden = false;
       }
@@ -369,7 +371,7 @@ const contact = [
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register(url('/sw.js'), { scope: url('/') }).catch(() => {});
 
-        const box = document.querySelector<HTMLElement>('.offline-save');
+        const box = app.offline ? document.querySelector<HTMLElement>('.offline-save') : null;
         if (box) {
           const key = 'rp:offline:' + box.dataset.key;
           const status = box.querySelector<HTMLElement>('.offline-status')!;
