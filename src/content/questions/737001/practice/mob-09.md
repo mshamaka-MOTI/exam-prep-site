@@ -10,7 +10,7 @@ difficulty: 2
 order: 709
 options:
   - "90 ₪"
-  - "**15 ₪**"
+  - "15 ₪"
   - "25 ₪"
   - "540 ₪"
 answer: 2

@@ -11,7 +11,7 @@ order: 955
 options:
   - "9.6 kbit/s"
   - "125 kbit/s"
-  - "**500 kbit/s**"
+  - "500 kbit/s"
   - "100 Mbit/s"
 answer: 3
 ---

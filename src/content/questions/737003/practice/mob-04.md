@@ -10,7 +10,7 @@ difficulty: 2
 order: 704
 options:
   - "2.3 kWh"
-  - "**6.9 kWh**"
+  - "6.9 kWh"
   - "69 kWh"
   - "0.69 kWh"
 answer: 2

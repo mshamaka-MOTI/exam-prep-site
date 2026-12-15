@@ -3,12 +3,13 @@ import type { CollectionEntry } from 'astro:content';
 import { difficultyLabel } from '../data/exams';
 import { CONFIDENCE, RETRIEVAL } from '../data/learning';
 import { url } from '../lib/url';
+import { inlineHtml } from '../lib/inline';
 
 interface Props {
   q: CollectionEntry<'questions'>;
   numbered?: boolean; // בדף מבחן מלא: להציג "שאלה N" במקום כותרת הנושא
 }
-const { q, numbered = false } = Astro.props;
+const { q, numbered = false, also = [] } = Astro.props as Props & { also?: string[] }; // also: אותה שאלה הופיעה גם במקורות האלה (src/lib/dedupe.ts)
 const d = q.data;
 const letters = ['א', 'ב', 'ג', 'ד'];
 const heading = numbered && d.number ? `שאלה ${d.number}` : d.title;
@@ -30,6 +31,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     </div>
     <p class="source">
       מקור: {d.source.url ? <a href={d.source.url} target="_blank" rel="noopener">{d.source.label}</a> : d.source.label}
+      {also.length > 0 && <><br />הופיעה גם ב: {also.join(' · ')}</>}
     </p>
   </header>
 
@@ -46,7 +48,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
       {d.options.map((o, i) => (
         <li>
           <button type="button" class="option" data-choice={i + 1}>
-            <span class="opt-letter">{letters[i]}.</span> <span>{o}</span>
+            <span class="opt-letter">{letters[i]}.</span> <span set:html={inlineHtml(o)} />
           </button>
         </li>
       ))}

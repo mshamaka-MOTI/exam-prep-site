@@ -3,6 +3,7 @@
 // מה מודפס בפועל נקבע בדף לפי מחלקה על .print-doc (רק שאלות / שאלות ופתרונות / רק פתרונות).
 import type { CollectionEntry } from 'astro:content';
 import { url } from '../lib/url';
+import { inlineHtml } from '../lib/inline';
 
 interface Props {
   q: CollectionEntry<'questions'>;
@@ -31,7 +32,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     )}
     {d.options && (
       <ol class="pq-options">
-        {d.options.map((o, i) => <li><b>{letters[i]}.</b> {o}</li>)}
+        {d.options.map((o, i) => <li><b>{letters[i]}.</b> <span set:html={inlineHtml(o)} /></li>)}
       </ol>
     )}
     <p class="pq-source">מקור: {d.source.label}</p>

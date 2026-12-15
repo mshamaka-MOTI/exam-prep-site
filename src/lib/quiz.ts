@@ -1,5 +1,6 @@
 // בחינת התמצאות לכל נושא: 10 שאלות סגורות שנבחרות באקראי מהמאגר של הנושא.
 import { getCollection, getEntry } from 'astro:content';
+import { dedupe } from './dedupe';
 
 export const QUIZ_SIZE = 10;
 
@@ -7,7 +8,7 @@ export const QUIZ_SIZE = 10;
 export async function quizPool(topicId: string) {
   const topic = await getEntry('topics', topicId);
   const ids = new Set([topicId, ...(topic?.data.quizFrom ?? [])]);
-  return (await getCollection('questions', (q) => ids.has(q.data.topic) && q.data.kind === 'closed'))
+  return dedupe(await getCollection('questions', (q) => ids.has(q.data.topic) && q.data.kind === 'closed')).list
     .filter((q) => q.data.options?.length && q.data.answer)
     .sort((a, b) => Number(b.data.topic === topicId) - Number(a.data.topic === topicId) || a.data.order - b.data.order);
 }

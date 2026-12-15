@@ -10,7 +10,7 @@ difficulty: 2
 order: 9279
 options:
   - "סרן חצי צף"
-  - "סרן **צף לגמרי** (Full-floating)"
+  - "סרן צף לגמרי (Full-floating)"
   - "סרן קדמי עם מתלה מקפרסון"
   - "בשום סרן"
 answer: 2
