@@ -247,9 +247,15 @@ function examDates_() {
   if (!sh || sh.getLastRow() < 2) return out;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   sh.getRange(2, 1, sh.getLastRow() - 1, DATES_HEAD.length).getValues().forEach(function (r) {
-    const code = String(r[0]).trim(), d = toDate_(r[3]);
-    if (!code || !d || d < today) return;
-    (out[code] = out[code] || []).push({ code: code, name: String(r[1]), body: String(r[2]), date: d, note: String(r[4] || '') });
+    // עמודה E: תאריך = מועד ב; טקסט אחר (למשל שעות הבחינה) = הערה
+    const code = String(r[0]).trim(), d = toDate_(r[3]), b = toDate_(r[4]);
+    if (!code) return;
+    const base = { code: code, name: String(r[1]), body: String(r[2]) };
+    const add = function (date, extra) { if (date && date >= today) (out[code] = out[code] || []).push(Object.assign({ date: date }, base, extra)); };
+    if (b) {
+      add(d, { note: 'מועד א', later: b >= today ? b : null });
+      add(b, { note: 'מועד ב' });
+    } else add(d, { note: '', time: String(r[4] || '').trim() });
   });
   Object.keys(out).forEach(function (k) { out[k].sort(function (a, b) { return a.date - b.date; }); });
   return out;
@@ -373,7 +379,8 @@ function feedbackMail_(s) {
     exam = '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;margin:14px 0">' +
       '<div style="font-size:14px;color:#1e3a8a">📅 הבחינה הקרובה שלך' + (n.body ? ' (' + esc_(n.body) + ')' : '') + '</div>' +
       '<div style="font-size:18px;font-weight:bold;margin:4px 0">' + esc_(n.name) + ' – שאלון ' + esc_(n.code) + (n.note ? ', ' + esc_(n.note) : '') + '</div>' +
-      '<div>' + when + ' · <b style="color:#b91c1c">' + left + '</b></div>' +
+      '<div>' + when + (n.time ? ', ' + esc_(n.time) : '') + ' · <b style="color:#b91c1c">' + left + '</b></div>' +
+      (n.later ? '<div style="font-size:14px;color:#475569">מועד ב: ' + Utilities.formatDate(n.later, 'Asia/Jerusalem', 'd.M.yyyy') + '</div>' : '') +
       '<div style="margin-top:6px;font-size:15px">' + push + '</div></div>';
     examText = 'הבחינה הקרובה שלך: ' + n.name + ' (שאלון ' + n.code + ') ב־' + when + ', ' + left + '\n';
   }
