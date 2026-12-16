@@ -1,0 +1,37 @@
+---
+// איור פתיחה: מסך סקופ עם אות חיישן גל ארכובה (CH1) ואות הצתה בצד המשני (CH2). SVG מקורי.
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const W = 520, H = 230, X0 = 20, Y0 = 20;
+const vlines = Array.from({ length: 9 }, (_, i) => X0 + (i + 1) * (W / 10));
+const hlines = Array.from({ length: 7 }, (_, i) => Y0 + (i + 1) * (H / 8));
+// גל מרובע של חיישן, עם "שן חסרה" אחת (מרווח ארוך) כמו בגלגל 60-2
+let d1 = `M${X0} 96`, x = X0, hi = false;
+const widths = [24, 18, 24, 18, 24, 18, 24, 18, 24, 18, 40, 18, 24, 18, 24, 18, 24, 18, 24, 18, 24, 18, 24, 18];
+for (const w of widths) {
+  hi = !hi;
+  x = Math.min(x + w, X0 + W);
+  d1 += `V${hi ? 56 : 96}H${x}`;
+  if (x >= X0 + W) break;
+}
+// הצתה: קו ניצוץ, קו בעירה, ואז תנודות דועכות
+const fire = (a: number) => `H${a}L${a + 3} 128L${a + 6} 196L${a + 9} 186H${a + 70}L${a + 74} 214L${a + 78} 196L${a + 82} 206L${a + 86} 200L${a + 90} 204L${a + 94} 202`;
+const d2 = `M${X0} 202${fire(80)}${fire(290)}H${X0 + W}`;
+---
+
+<svg class={`scope-art ${cls}`} viewBox="0 0 560 290" role="img" aria-label="מסך סקופ: אות חיישן גל ארכובה ואות הצתה בצד המשני">
+  <rect x={X0} y={Y0} width={W} height={H} class="sc-frame" />
+  <g class="sc-grid">
+    {vlines.map((v) => <path d={`M${v} ${Y0}V${Y0 + H}`} />)}
+    {hlines.map((h) => <path d={`M${X0} ${h}H${X0 + W}`} />)}
+  </g>
+  <path d={d1} class="sc-ch1" />
+  <path d={d2} class="sc-ch2" />
+  <path d="M190 20V250M296 20V250" class="sc-cursor" />
+  <text x="193" y="34" class="sc-m">t1</text>
+  <text x="299" y="34" class="sc-m">t2  Δ 4.2 ms</text>
+  <text x="530" y="47" class="sc-label">חיישן גל ארכובה</text>
+  <text x="530" y="160" class="sc-label">הצתה, צד משני</text>
+  <text x="20" y="274" class="sc-m">CH1 2 V/div   CH2 5 kV/div   1 ms/div</text>
+  <text x="540" y="274" class="sc-m" text-anchor="end">820 RPM</text>
+</svg>
