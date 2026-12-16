@@ -55,7 +55,11 @@ function doPost(e) {
     const ok = {};
     const verified = function (ev) {
       const k = String(ev.email || '') + '|' + String(ev.token || '');
-      if (!(k in ok)) ok[k] = tokenOk_(ev.email, ev.token);
+      if (!(k in ok)) {
+        ok[k] = tokenOk_(ev.email, ev.token);
+        // סטודנט שאומת לפני שהשרת התחיל לזכור מיילים מאומתים: נרשם עכשיו
+        if (ok[k] && !isVerified_(norm_(ev.email))) markVerified_(norm_(ev.email));
+      }
       return ok[k];
     };
     const rows = { visit: [], quiz: [], comment: [], practice: [], lesson: [] };
@@ -88,7 +92,19 @@ function doPost(e) {
 // הסטודנט מקבל קוד בן 6 ספרות במייל (MailApp, מחשבון המרצה). אחרי אימות הקוד הוא מקבל אסימון חתום (HMAC)
 // שנשלח עם כל אירוע, ובגיליון העמודה "מאומת" מסמנת אם האסימון תקף. הסוד נוצר פעם אחת ב-Script Properties.
 const ALLOW = 'מורשים';
-const CODE_MIN = 10, TOKEN_DAYS = 180;
+const CODE_MIN = 10, TOKEN_DAYS = 180, BLOCK_MIN = 10;
+
+// מייל שאומת פעם אחת נשמר ב-Script Properties (v:<email>), ובמכשיר חדש הוא מקבל אסימון בלי קוד
+function isVerified_(email) {
+  return PropertiesService.getScriptProperties().getProperty('v:' + email) !== null;
+}
+function markVerified_(email) {
+  PropertiesService.getScriptProperties().setProperty('v:' + email, String(Date.now()));
+}
+function token_(email) {
+  const exp = Date.now() + TOKEN_DAYS * 864e5;
+  return exp + '.' + sign_(email + '|' + exp);
+}
 
 function secret_() {
   const p = PropertiesService.getScriptProperties();
@@ -122,13 +138,15 @@ function auth_(req) {
   const cache = CacheService.getScriptCache();
   if (req.a === 'send') {
     if (!allowed_(email)) return json_({ ok: false, err: 'not-allowed' });
+    // כבר אומת בעבר (במכשיר אחר, או שהדפדפן מחק את הנתונים): נכנס בלי קוד
+    if (isVerified_(email)) return json_({ ok: true, token: token_(email), known: true });
     const n = Number(cache.get('n:' + email) || 0);
     if (n >= 3) return json_({ ok: false, err: 'too-many' });
     if (MailApp.getRemainingDailyQuota() < 1) return json_({ ok: false, err: 'quota' });
     const code = String(Math.floor(100000 + Math.random() * 900000));
     cache.put('c:' + email, sign_(email + '|' + code), CODE_MIN * 60);
     cache.put('t:' + email, '0', CODE_MIN * 60);
-    cache.put('n:' + email, String(n + 1), 30 * 60);
+    cache.put('n:' + email, String(n + 1), BLOCK_MIN * 60);
     MailApp.sendEmail({
       to: email,
       name: 'מוטיטק',
@@ -151,10 +169,30 @@ function auth_(req) {
       return json_({ ok: false, err: 'wrong' });
     }
     cache.remove('c:' + email);
-    const exp = Date.now() + TOKEN_DAYS * 864e5;
-    return json_({ ok: true, token: exp + '.' + sign_(email + '|' + exp) });
+    cache.remove('n:' + email);
+    markVerified_(email);
+    return json_({ ok: true, token: token_(email) });
   }
   return json_({ ok: false, err: 'bad' });
+}
+
+// להריץ פעם אחת מהעורך: רושם כמאומתים את כל המיילים שיש להם כניסה מאומתת בלשונית "כניסות"
+function backfillVerified() {
+  const sh = ss_().getSheetByName(SHEETS.visit.name);
+  if (!sh || sh.getLastRow() < 2) return console.log('אין כניסות');
+  const head = SHEETS.visit.head, iMail = head.indexOf('דוא"ל'), iOk = head.indexOf('מאומת');
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues();
+  const seen = {};
+  rows.forEach(function (r) { const m = norm_(r[iMail]); if (m && r[iOk] === true) seen[m] = 1; });
+  Object.keys(seen).forEach(function (m) { if (!isVerified_(m)) markVerified_(m); });
+  console.log('נרשמו כמאומתים: ' + Object.keys(seen).length);
+}
+
+// מוחק את רשימת המאומתים (למשל בתחילת שנה). אחרי זה כל סטודנט יתבקש שוב קוד פעם אחת
+function resetVerified() {
+  const p = PropertiesService.getScriptProperties();
+  Object.keys(p.getProperties()).filter(function (k) { return k.indexOf('v:') === 0; }).forEach(function (k) { p.deleteProperty(k); });
+  console.log('רשימת המאומתים נמחקה');
 }
 
 // בדיקה מהעורך: מראה כמה מיילים נשארו היום (לא שולח כלום)

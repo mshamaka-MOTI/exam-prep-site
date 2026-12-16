@@ -226,7 +226,7 @@ const contact = [
       const ERR: Record<string, string> = {
         email: 'כתובת המייל לא תקינה.',
         'not-allowed': 'המייל הזה לא ברשימת המורשים. פנו למרצה.',
-        'too-many': 'נשלחו יותר מדי קודים. חכו חצי שעה ונסו שוב.',
+        'too-many': 'יותר מדי ניסיונות. חכו 10 דקות ובקשו קוד חדש.',
         quota: 'השרת לא יכול לשלוח עוד מיילים היום.',
         network: 'אין חיבור לשרת האימות.',
         server: 'שרת האימות לא הצליח לשלוח קוד כרגע.',
@@ -238,6 +238,8 @@ const contact = [
         busy = true; msg('שולחים קוד...');
         const r = await auth({ a: 'send', email: pending.email, name: pending.name });
         busy = false;
+        // המייל כבר אומת בעבר: השרת מחזיר אסימון מיד, בלי קוד
+        if (r.ok && r.token) { enter({ ...pending, token: r.token }); gate.close(); return; }
         if (r.ok) return stage('code');
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
         // השרת לא זמין: אפשר להמשיך ללמוד, והרישום בגיליון יסומן כלא מאומת
