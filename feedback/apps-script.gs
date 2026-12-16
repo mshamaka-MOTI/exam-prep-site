@@ -202,6 +202,72 @@ function resetVerified() {
 const WEEK_MS = 7 * 864e5, ACTIVE_DAYS = 28, KEEP_FOR_CODES = 20;
 const SITE_HOME = SITE + '/exam-prep-site/';
 
+// לשונית "מועדי בחינות": המרצה ממלא תאריך לכל שאלון (אפשר כמה שורות לאותו שאלון, למשל מועד א ומועד ב).
+// המייל מציג לכל סטודנט את הבחינה הקרובה מבין השאלונים שהוא תרגל בהם, וכמה ימים נשארו.
+const DATES = 'מועדי בחינות';
+const DATES_HEAD = ['קוד שאלון', 'שם השאלון', 'גוף', 'תאריך הבחינה', 'הערה (למשל מועד א)'];
+const EXAM_LIST = [
+  ['97006', 'מדע וטכנולוגיה ברכב', 'מה"ט'],
+  ['97007', 'אבחון תקלות במנוע וברכב', 'מה"ט'],
+  ['773701', 'מבחן מעבר', 'משרד החינוך'],
+  ['737001', 'הנדסת תחבורה ט (יג)', 'משרד החינוך'],
+  ['737003', 'הנדסת תחבורה ה (יד)', 'משרד החינוך'],
+  ['737911', 'מערכות אוטוטק ט (יג)', 'משרד החינוך'],
+  ['737913', 'מערכות אוטוטק ה (יד)', 'משרד החינוך'],
+  ['737921', 'הנדסת אוטוטק ט (יג)', 'משרד החינוך'],
+  ['737923', 'הנדסת אוטוטק ה (יד)', 'משרד החינוך'],
+  ['737919', 'הסמכה ל־HVE03', ''],
+];
+
+// יוצר את הלשונית בפעם הראשונה, עם כל השאלונים ועמודת תאריך ריקה
+function ensureDatesSheet_() {
+  let sh = ss_().getSheetByName(DATES);
+  if (sh) return sh;
+  sh = ss_().insertSheet(DATES);
+  sh.setRightToLeft(true);
+  sh.getRange(1, 1, 1, DATES_HEAD.length).setValues([DATES_HEAD]).setFontWeight('bold').setBackground('#dbe8fb');
+  sh.getRange(2, 1, EXAM_LIST.length, 3).setValues(EXAM_LIST);
+  sh.getRange(2, 4, EXAM_LIST.length, 1).setNumberFormat('d.M.yyyy');
+  sh.setFrozenRows(1);
+  return sh;
+}
+
+function toDate_(v) {
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+  const m = String(v || '').trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+  if (!m) return null;
+  const y = Number(m[3]) < 100 ? 2000 + Number(m[3]) : Number(m[3]);
+  return new Date(y, Number(m[2]) - 1, Number(m[1]));
+}
+
+// קוד שאלון ← רשימת מועדים עתידיים, מהקרוב לרחוק
+function examDates_() {
+  const sh = ss_().getSheetByName(DATES);
+  const out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  sh.getRange(2, 1, sh.getLastRow() - 1, DATES_HEAD.length).getValues().forEach(function (r) {
+    const code = String(r[0]).trim(), d = toDate_(r[3]);
+    if (!code || !d || d < today) return;
+    (out[code] = out[code] || []).push({ code: code, name: String(r[1]), body: String(r[2]), date: d, note: String(r[4] || '') });
+  });
+  Object.keys(out).forEach(function (k) { out[k].sort(function (a, b) { return a.date - b.date; }); });
+  return out;
+}
+
+// הבחינה הקרובה מבין השאלונים שהסטודנט תרגל בהם
+function nextExam_(s, dates) {
+  let best = null;
+  Object.keys(s.exams).forEach(function (code) {
+    const d = (dates[code] || [])[0];
+    if (d && (!best || d.date < best.date)) best = d;
+  });
+  if (!best) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  best.days = Math.round((best.date - today) / 864e5);
+  return best;
+}
+
 function rowsOf_(kind) {
   const sh = ss_().getSheetByName(SHEETS[kind].name);
   if (!sh || sh.getLastRow() < 2) return [];
@@ -221,10 +287,12 @@ function collectFeedback_() {
   const titles = {}; // מזהה נושא ← שם הנושא (מתוך כותרות דפי הנושא בלשונית "לימוד")
   const S = {};
   const st = function (r) {
-    if (!S[r.email]) S[r.email] = { email: r.email, name: '', last: 0, q: 0, good: 0, partial: 0, bad: 0, prevQ: 0, quizzes: [], steps: 0, weak: {} };
+    if (!S[r.email]) S[r.email] = { email: r.email, name: '', last: 0, q: 0, good: 0, partial: 0, bad: 0, prevQ: 0, quizzes: [], steps: 0, weak: {}, exams: {} };
     const s = S[r.email];
     if (r['שם']) s.name = String(r['שם']);
     if (r.t > s.last) s.last = r.t;
+    const code = String(r['נושא'] || '').split('/')[0];
+    if (code) s.exams[code] = (s.exams[code] || 0) + 1;
     return s;
   };
   rowsOf_('lesson').forEach(function (r) {
@@ -254,7 +322,9 @@ function collectFeedback_() {
       if (score < 75) s.weak[r['נושא']] = (s.weak[r['נושא']] || 0) + 2;
     }
   });
+  const dates = examDates_();
   return Object.keys(S).map(function (k) { return S[k]; }).filter(function (s) { return s.last >= active; }).map(function (s) {
+    s.next = nextExam_(s, dates);
     s.weakList = Object.keys(s.weak).filter(String).sort(function (a, b) { return s.weak[b] - s.weak[a]; }).slice(0, 3)
       .map(function (id) { return { id: id, title: titles[id] || id }; });
     return s;
@@ -293,6 +363,20 @@ function feedbackMail_(s) {
       (s.steps ? row('שלבים בשיעורים', s.steps) : '') +
       '</table>';
   }
+  let exam = '', examText = '';
+  if (s.next) {
+    const n = s.next, when = Utilities.formatDate(n.date, 'Asia/Jerusalem', 'd.M.yyyy');
+    const left = n.days === 0 ? 'היום!' : n.days === 1 ? 'מחר!' : 'עוד ' + n.days + ' ימים';
+    const push = n.days <= 14 ? 'זה הזמן לחזרה ממוקדת: בחינה מלאה מהשנים הקודמות, ובדיקה מול הפתרון.'
+      : n.days <= 45 ? 'כדאי לבנות לוח זמנים: כמה נושאים בכל שבוע, ובחינה מלאה אחת לפני הסוף.'
+      : 'יש עוד זמן, וזה בדיוק היתרון: מי שמתרגל קצת כל שבוע מגיע רגוע.';
+    exam = '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;margin:14px 0">' +
+      '<div style="font-size:14px;color:#1e3a8a">📅 הבחינה הקרובה שלך' + (n.body ? ' (' + esc_(n.body) + ')' : '') + '</div>' +
+      '<div style="font-size:18px;font-weight:bold;margin:4px 0">' + esc_(n.name) + ' – שאלון ' + esc_(n.code) + (n.note ? ', ' + esc_(n.note) : '') + '</div>' +
+      '<div>' + when + ' · <b style="color:#b91c1c">' + left + '</b></div>' +
+      '<div style="margin-top:6px;font-size:15px">' + push + '</div></div>';
+    examText = 'הבחינה הקרובה שלך: ' + n.name + ' (שאלון ' + n.code + ') ב־' + when + ', ' + left + '\n';
+  }
   let weak = '';
   if (s.weakList.length) {
     weak = '<p style="margin:16px 0 6px"><b>נושאים שכדאי לחזק:</b></p><ul style="margin:0;padding-right:20px">' +
@@ -300,13 +384,15 @@ function feedbackMail_(s) {
   }
   const unsub = ScriptApp.getService().getUrl() + '?unsub=' + encodeURIComponent(s.email) + '&sig=' + sign_('unsub|' + s.email);
   const html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0f172a;max-width:560px">' +
-    '<p>היי ' + first + ',</p><p>' + opening + '</p>' + stats + weak +
+    '<p>היי ' + first + ',</p>' + exam + '<p>' + opening + '</p>' + stats + weak +
     '<p style="margin-top:16px">' + tip + '</p>' +
     '<p style="margin:20px 0"><a href="' + SITE_HOME + '" style="background:#1d4ed8;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold">להמשך התרגול באתר</a></p>' +
     '<p>בהצלחה! 💪<br>מוטיטק – הדרך הבטוחה להצלחה</p>' +
     '<p style="font-size:12px;color:#64748b;margin-top:24px">המייל נשלח פעם בשבוע לסטודנטים שמתרגלים באתר. <a href="' + unsub + '" style="color:#64748b">להפסקת המיילים</a></p></div>';
   const text = 'היי ' + first + ',\n' + opening + '\nשאלות השבוע: ' + s.q + '. ' + tip + '\n' + SITE_HOME + '\nלהפסקת המיילים: ' + unsub;
-  return { subject: s.q || s.quizzes.length ? 'המשוב השבועי שלך במוטיטק: ' + s.q + ' שאלות השבוע' : 'מתגעגעים אליך במוטיטק 👋', html: html, text: text };
+  let subject = s.q || s.quizzes.length ? 'המשוב השבועי שלך במוטיטק: ' + s.q + ' שאלות השבוע' : 'מתגעגעים אליך במוטיטק 👋';
+  if (s.next && s.next.days <= 60) subject += ' · ' + (s.next.days <= 1 ? 'הבחינה כבר כאן' : 'עוד ' + s.next.days + ' ימים לבחינה');
+  return { subject: subject, html: html, text: examText + text };
 }
 
 // הטריגר היומי
@@ -328,6 +414,7 @@ function weeklyFeedback() {
 
 // בדיקה מהעורך: שולח אליך (לבעל הסקריפט) דוגמה של המייל, לפי הנתונים של הסטודנט הפעיל ביותר השבוע. לא שולח לסטודנטים
 function testWeeklyFeedback() {
+  ensureDatesSheet_();
   const list = collectFeedback_().sort(function (a, b) { return b.q - a.q; });
   const me = Session.getEffectiveUser().getEmail();
   if (!list.length) return console.log('אין סטודנטים פעילים ב-' + ACTIVE_DAYS + ' הימים האחרונים');
@@ -338,6 +425,7 @@ function testWeeklyFeedback() {
 
 // להריץ פעם אחת מהעורך כדי להפעיל את המשוב השבועי (טריגר יומי ב-17:00). כדי לעצור: stopWeekly
 function setupWeekly() {
+  ensureDatesSheet_();
   stopWeekly();
   ScriptApp.newTrigger('weeklyFeedback').timeBased().everyDays(1).atHour(17).create();
   console.log('המשוב השבועי הופעל');
