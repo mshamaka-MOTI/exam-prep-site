@@ -97,6 +97,7 @@ const split = (html: string) => {
 <script>
   import { send } from '../../lib/track';
   import { stepper } from '../../lib/stepper';
+  import { mark } from '../../lib/progress';
   const { topicId, size, bands } = (window as any).__quiz as {
     topicId: string; size: number; bands: { min: number; title: string; text: string }[];
   };
@@ -199,7 +200,7 @@ const split = (html: string) => {
       v.textContent = ok ? 'נכון ✓' : pick ? 'לא נכון. התשובה הנכונה מסומנת בירוק.' : 'לא ענית. התשובה הנכונה מסומנת בירוק.';
       const sol = c.querySelector<HTMLElement>('.solution');
       if (sol) sol.hidden = false;
-      localStorage.setItem('rp:' + c.dataset.id, ok ? 'good' : 'bad'); // מעדכן גם את מפת הנושאים
+      mark(c.dataset.id!, ok ? 'good' : 'bad'); // מעדכן גם את מפת הנושאים ואת "המסלול שלי"
     });
     const score = Math.round((right / size) * 100);
     const band = bands.find((b) => score >= b.min)!;

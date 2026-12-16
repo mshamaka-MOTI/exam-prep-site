@@ -1,0 +1,44 @@
+---
+// המסלול שלי: מעבר לשאלון של הסטודנט, או בחירה כשיש לו כמה שאלונים
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams, EXAM_DATES } from '../../data/exams';
+
+const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.name, date: EXAM_DATES[e.code]?.[0]?.date ?? '' }));
+---
+
+<Base title="המסלול שלי">
+  <p class="crumbs"><a href={url('/')}>בית</a> › המסלול שלי</p>
+  <h1>המסלול שלי</h1>
+  <p>בחרו שאלון כדי לראות מה כבר עשיתם, מה נשאר, באילו נושאים אתם חזקים ומה כדאי לתרגל שוב.</p>
+  <ul class="my-pick" data-list={JSON.stringify(list)} data-base={url('/my/')}>
+    {list.map((e) => (
+      <li data-code={e.code}><a class="card" href={url(`/my/${e.code}/`)}><b>{e.code}</b> {e.name}<small class="muted my-when"></small></a></li>
+    ))}
+  </ul>
+</Base>
+
+<script>
+  import { getStudent } from '../../lib/track';
+  import { myExams } from '../../data/paths';
+  const ul = document.querySelector<HTMLElement>('.my-pick')!;
+  const s = getStudent();
+  const mine = myExams(s?.path, s?.hv);
+  const items = [...ul.querySelectorAll<HTMLElement>('li')];
+  if (mine.length) items.forEach((li) => (li.hidden = !mine.includes(li.dataset.code!)));
+  const visible = items.filter((li) => !li.hidden);
+  if (visible.length === 1) location.replace(ul.dataset.base + visible[0].dataset.code + '/');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (const e of JSON.parse(ul.dataset.list!) as { code: string; date: string }[]) {
+    if (!e.date) continue;
+    const days = Math.round((+new Date(e.date + 'T00:00:00') - +today) / 864e5);
+    const w = ul.querySelector(`[data-code="${e.code}"] .my-when`);
+    if (w && days >= 0) w.textContent = ` · עוד ${days} ימים לבחינה`;
+  }
+</script>
+
+<style>
+  .my-pick { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .my-pick a { display: block; text-decoration: none; color: inherit; }
+  .my-pick a:hover { border-color: var(--navy); }
+</style>

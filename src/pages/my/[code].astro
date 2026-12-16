@@ -1,0 +1,227 @@
+---
+// המסלול שלי: מעקב אישי לשאלון אחד. כל החישוב בדפדפן של הסטודנט, מתוך הסימונים שנשמרו בו.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams, EXAM_DATES } from '../../data/exams';
+import { dedupe } from '../../lib/dedupe';
+
+export function getStaticPaths() {
+  return exams.filter((e) => e.active).map((e) => ({ params: { code: e.code }, props: { exam: e } }));
+}
+
+const { exam } = Astro.props;
+const topics = (await getCollection('topics', (t) => t.data.exam === exam.code && !t.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const all = await getCollection('questions', (q) => q.data.exam === exam.code);
+const qs = dedupe(all).list;
+// כמה פעמים כל נושא הופיע בבחינות העבר (שאלות עם מועד)
+const past = new Map<string, number>();
+for (const q of all) if (q.data.sitting) past.set(q.data.topic, (past.get(q.data.topic) ?? 0) + 1);
+const maxPast = Math.max(1, ...past.values());
+const data = {
+  code: exam.code,
+  base: url('/'),
+  dates: EXAM_DATES[exam.code] ?? [],
+  hasSim: (exam.sittings?.length ?? 0) > 0,
+  topics: topics.map((t) => ({
+    id: t.id,
+    title: t.data.title,
+    weight: (past.get(t.id) ?? 0) / maxPast,
+    pastCount: past.get(t.id) ?? 0,
+    qids: qs.filter((q) => q.data.topic === t.id).map((q) => q.id),
+  })),
+  titles: Object.fromEntries(qs.map((q) => [q.id, q.data.title])),
+};
+---
+
+<Base title={`המסלול שלי: ${exam.code} ${exam.name}`}>
+  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url('/my/')}>המסלול שלי</a> › {exam.code}</p>
+  <h1>המסלול שלי · {exam.code} {exam.name}</h1>
+  <p class="muted my-note">ההתקדמות נשמרת בדפדפן הזה. במכשיר אחר תראו רק את מה שתרגלתם שם.</p>
+
+  <div class="my-top">
+    <section class="card my-count" hidden></section>
+    <section class="card my-pace"></section>
+  </div>
+
+  <section class="my-sum" aria-label="סיכום הנושאים"></section>
+
+  <section class="card">
+    <h2>מה ללמוד עכשיו</h2>
+    <ol class="my-next"></ol>
+  </section>
+
+  <section class="card">
+    <h2>כל הנושאים</h2>
+    <p class="muted">לפי הסימונים שלכם בשאלות ובבחינות ההתמצאות. "חוזר בבחינות" = כמה שאלות על הנושא היו בבחינות העבר שבאתר.</p>
+    <div class="table-wrap">
+      <table class="my-table">
+        <thead><tr><th>נושא</th><th>מצב</th><th>תרגלתם</th><th>הצלחה</th><th>בחינת התמצאות</th><th>חוזר בבחינות</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="my-two">
+    <section class="card">
+      <h2>מחברת הטעויות</h2>
+      <p class="muted">שאלות שסימנתם בהן "לא הצלחתי" או "חלקית" בפעם האחרונה. פתרו אותן שוב עד שיעברו לירוק.</p>
+      <ul class="my-wrong"></ul>
+    </section>
+    <section class="card">
+      <h2>מה עשיתם</h2>
+      <p class="muted">שאלות שתרגלתם בכל שבוע, בשמונת השבועות האחרונים.</p>
+      <div class="my-weeks" role="img"></div>
+    </section>
+  </div>
+
+  <p class="my-links">
+    <a class="btn" href={url(`/exam/${exam.code}/`)}>לדף השאלון</a>
+    {data.hasSim && <a class="btn btn-main" href={url(`/sim/${exam.code}/`)}>מחולל בחינות</a>}
+  </p>
+</Base>
+
+<script type="application/json" id="my-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { stampOld, readHist, topicState, recommend, weekly, STATUS_LABEL, REASON, type TopicInfo } from '../../lib/progress';
+  type D = { code: string; base: string; dates: { date: string; label?: string }[]; hasSim: boolean; topics: (TopicInfo & { pastCount: number })[]; titles: Record<string, string> };
+  const d: D = JSON.parse(document.getElementById('my-data')!.textContent!);
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const link = (href: string, text: string) => { const a = document.createElement('a'); a.href = href; a.textContent = text; return a; };
+  const topicUrl = (id: string) => d.base + 'topic/' + id + '/';
+  const allIds = d.topics.flatMap((t) => t.qids);
+  stampOld(allIds);
+  const hist = readHist();
+  const states = d.topics.map((t) => topicState(t, hist));
+  const day = 864e5;
+  localStorage.setItem('rp:my', d.code); // השאלון האחרון שנפתח, ל"המסלול שלי" בתפריט
+
+  // ספירה לאחור
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const next = d.dates.map((x) => ({ ...x, d: new Date(x.date + 'T00:00:00') })).find((x) => x.d >= today);
+  const days = next ? Math.round((+next.d - +today) / day) : null;
+  if (next && days !== null) {
+    const c = $('.my-count');
+    c.hidden = false;
+    c.append(el('div', 'my-days', days === 0 ? 'היום!' : String(days)));
+    c.append(el('div', '', days === 0 ? 'הבחינה היום. בהצלחה!' : 'ימים לבחינה'));
+    c.append(el('div', 'muted', next.d.toLocaleDateString('he-IL') + (next.label ? ' · ' + next.label : '')));
+  }
+
+  // קצב
+  const n = states.length;
+  const strong = states.filter((s) => s.status === 'strong').length;
+  const left = n - strong;
+  const touchedWeek = new Set(Object.entries(hist).filter(([id, [t]]) => Date.now() - t < 7 * day && allIds.includes(id)).map(([id]) => id));
+  const weekTopics = states.filter((s) => s.topic.qids.some((id) => touchedWeek.has(id))).length;
+  const pace = $('.my-pace');
+  pace.append(el('h2', '', 'הקצב שלכם'));
+  const bar = el('div', 'my-bar'); const fill = el('span'); fill.style.width = Math.round((strong / Math.max(1, n)) * 100) + '%'; bar.append(fill);
+  pace.append(bar);
+  pace.append(el('p', '', `${strong} מתוך ${n} נושאים במצב "שולט".`));
+  if (days !== null && days > 0 && left > 0) {
+    const weeks = Math.max(1, days / 7);
+    const per = left / weeks;
+    pace.append(el('p', '', `כדי להגיע לבחינה כשכל הנושאים בשליטה: בערך ${per < 1 ? 'נושא אחד כל ' + Math.round(1 / per) + ' שבועות' : Math.ceil(per) + ' נושאים בשבוע'}.`));
+  }
+  pace.append(el('p', 'muted', `השבוע תרגלתם ${touchedWeek.size} שאלות ב־${weekTopics} נושאים.`));
+
+  // סיכום לפי מצב
+  const sum = $('.my-sum');
+  for (const st of ['strong', 'progress', 'weak', 'review', 'none'] as const) {
+    const k = states.filter((s) => s.status === st).length;
+    const b = el('div', 'my-chipbox'); b.dataset.st = st;
+    b.append(el('b', '', String(k)), el('span', '', STATUS_LABEL[st]));
+    sum.append(b);
+  }
+
+  // מה ללמוד עכשיו
+  const rec = recommend(states);
+  const nx = $('.my-next');
+  if (!rec.length) nx.append(el('li', '', 'כל הנושאים במצב "שולט". זה הזמן לבחינה מלאה מהמחולל או מבחינות העבר.'));
+  rec.forEach((s) => {
+    const li = el('li');
+    li.append(link(topicUrl(s.topic.id), s.topic.title), ' ', el('span', 'my-chip', STATUS_LABEL[s.status]));
+    li.lastElementChild!.setAttribute('data-st', s.status);
+    li.append(el('p', 'muted', REASON[s.status] + (s.topic.weight >= 0.5 ? ' הנושא חוזר הרבה בבחינות.' : '')));
+    const go = el('p', 'my-go');
+    go.append(link(topicUrl(s.topic.id), 'לסיכום ולשאלות'), ' · ', link(d.base + 'quiz/' + s.topic.id + '/', 'בחינת התמצאות'));
+    li.append(go);
+    nx.append(li);
+  });
+
+  // טבלת נושאים
+  const ago = (t: number) => { if (!t) return ''; const x = Math.floor((Date.now() - t) / day); return x === 0 ? 'היום' : x === 1 ? 'אתמול' : `לפני ${x} ימים`; };
+  const tb = $('.my-table tbody');
+  states.forEach((s) => {
+    const tr = el('tr');
+    const td1 = el('td'); td1.append(link(topicUrl(s.topic.id), s.topic.title)); if (s.last) td1.append(el('small', 'muted my-ago', ago(s.last)));
+    const td2 = el('td'); const chip = el('span', 'my-chip', STATUS_LABEL[s.status]); chip.dataset.st = s.status; td2.append(chip);
+    const td3 = el('td'); const pb = el('div', 'my-bar my-bar-sm'); const pf = el('span'); pf.style.width = Math.round((s.done / Math.max(1, s.topic.qids.length)) * 100) + '%'; pb.append(pf); td3.append(pb, el('small', '', `${s.done}/${s.topic.qids.length}`));
+    tr.append(td1, td2, td3, el('td', '', s.acc === null ? '–' : Math.round(s.acc * 100) + '%'), el('td', '', s.quiz === null ? '–' : String(s.quiz)), el('td', '', String((s.topic as any).pastCount || '–')));
+    tb.append(tr);
+  });
+
+  // מחברת טעויות
+  const wl = $('.my-wrong');
+  const wrong = d.topics.flatMap((t) => t.qids.filter((id) => ['bad', 'partial'].includes(localStorage.getItem('rp:' + id) ?? '')).map((id) => ({ id, t })))
+    .sort((a, b) => (hist[b.id]?.[0] ?? 0) - (hist[a.id]?.[0] ?? 0));
+  if (!wrong.length) wl.append(el('li', 'muted', 'אין כרגע שאלות פתוחות במחברת. 👍'));
+  wrong.slice(0, 40).forEach(({ id, t }) => {
+    const li = el('li');
+    li.append(link(topicUrl(t.id) + '#q-' + id.replace(/\//g, '-'), d.titles[id] ?? id), el('small', 'muted', ' · ' + t.title));
+    wl.append(li);
+  });
+  if (wrong.length > 40) wl.append(el('li', 'muted', `ועוד ${wrong.length - 40} שאלות.`));
+
+  // פעילות שבועית
+  const wk = weekly(new Set(allIds), 8, hist);
+  const max = Math.max(1, ...wk);
+  const box = $('.my-weeks');
+  box.setAttribute('aria-label', 'שאלות בשבוע, מהישן לחדש: ' + wk.join(', '));
+  wk.forEach((v, i) => {
+    const col = el('div', 'my-wcol');
+    const b = el('span'); b.style.height = Math.round((v / max) * 100) + '%';
+    col.append(el('small', '', String(v)), b, el('small', 'muted', i === wk.length - 1 ? 'השבוע' : `-${wk.length - 1 - i}`));
+    box.append(col);
+  });
+</script>
+
+<style is:global>
+  .my-note { margin-top: -8px; }
+  .my-top { display: grid; grid-template-columns: auto 1fr; gap: 16px; }
+  .my-count { text-align: center; min-width: 150px; }
+  .my-days { font-size: 2.6rem; font-weight: 800; color: var(--navy); line-height: 1.1; }
+  .my-pace h2 { margin-top: 0; }
+  .my-bar { height: 12px; background: #e5e7eb; border-radius: 6px; overflow: hidden; }
+  .my-bar span { display: block; height: 100%; background: #16a34a; }
+  .my-bar-sm { height: 6px; width: 80px; display: inline-block; vertical-align: middle; margin-inline-end: 6px; }
+  .my-sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
+  .my-chipbox { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; text-align: center; background: #fff; border-top: 4px solid var(--c); }
+  .my-chipbox b { display: block; font-size: 1.6rem; }
+  :is(.my-chip, .my-chipbox)[data-st] { --c: #94a3b8; }
+  :is(.my-chip, .my-chipbox)[data-st='strong'] { --c: #16a34a; }
+  :is(.my-chip, .my-chipbox)[data-st='progress'] { --c: #eab308; }
+  :is(.my-chip, .my-chipbox)[data-st='weak'] { --c: #dc2626; }
+  :is(.my-chip, .my-chipbox)[data-st='review'] { --c: #7c3aed; }
+  .my-chip { display: inline-block; font-size: 0.85rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); white-space: nowrap; font-weight: 600; }
+  .my-next li { margin-bottom: 12px; }
+  .my-next p { margin: 2px 0; }
+  .my-go { font-size: 0.95rem; }
+  .my-ago { display: block; }
+  .table-wrap { overflow-x: auto; }
+  .my-table td, .my-table th { vertical-align: middle; }
+  .my-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .my-wrong { max-height: 420px; overflow: auto; padding-inline-start: 18px; }
+  .my-wrong li { margin-bottom: 4px; }
+  .my-weeks { display: flex; align-items: flex-end; gap: 8px; height: 160px; }
+  .my-wcol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
+  .my-wcol span { width: 100%; background: var(--navy, #1e3a8a); border-radius: 4px 4px 0 0; min-height: 2px; }
+  .my-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  @media (max-width: 700px) {
+    .my-top, .my-two { grid-template-columns: 1fr; }
+    .my-sum { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

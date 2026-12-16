@@ -43,6 +43,19 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
         <button type="button" class="btn offline-go">שמירה לשימוש בלי אינטרנט</button>
       </div>
 
+      <div class="my-cta">
+        <a class="card" href={url(`/my/${exam.code}/`)}>
+          <b>📈 המסלול שלי</b>
+          <span>מה כבר עשיתם, מה נשאר, איפה אתם חזקים ומה כדאי לתרגל שוב.</span>
+        </a>
+        {(exam.sittings?.length ?? 0) > 0 && (
+          <a class="card" href={url(`/sim/${exam.code}/`)}>
+            <b>📝 מחולל בחינות</b>
+            <span>בחינה חדשה בכל פעם, במבנה של הבחינה האמיתית, מתוך מאגר השאלות.</span>
+          </a>
+        )}
+      </div>
+
       {GUIDE_EXAMS.includes(exam.code) && (
         <a class="card guide-cta" href={url(`/guide/${exam.code}/`)}>
           <b>🧾 ערכת בחינה להדפסה</b>
@@ -136,4 +149,8 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
 <style>
   .guide-cta { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; border: 2px solid var(--accent, #f59e0b); margin-bottom: 16px; }
   .guide-cta b { font-size: 1.1rem; color: var(--navy); }
+  .my-cta { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .my-cta a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; margin: 0; }
+  .my-cta a:hover { border-color: var(--navy); }
+  .my-cta b { font-size: 1.1rem; color: var(--navy); }
 </style>

@@ -137,6 +137,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 
 <script>
   import { send } from '../lib/track';
+  import { mark, type Mark } from '../lib/progress';
   const KEY = 'rp:';
   document.querySelectorAll<HTMLElement>('[data-q]').forEach((card) => {
     const id = card.dataset.q!;
@@ -303,7 +304,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
           notes.hidden = false;
         }
         report(ok ? 'good' : 'bad', 'auto');
-        localStorage.setItem(KEY + id, ok ? 'good' : 'bad');
+        mark(id, ok ? 'good' : 'bad');
         checked = true;
         paint();
         gate();
@@ -322,7 +323,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     card.querySelectorAll<HTMLButtonElement>('[data-mark]').forEach((b) =>
       b.addEventListener('click', () => {
         report(b.dataset.mark!, 'self');
-        localStorage.setItem(KEY + id, b.dataset.mark!);
+        mark(id, b.dataset.mark as Mark);
         paint();
         gate();
       }),

@@ -1,0 +1,365 @@
+---
+// מחולל בחינות: בחינה חדשה בכל פעם, במבנה של הבחינה האחרונה שבאתר.
+// כל שאלה בבחינה האחרונה ("תבנית") מוחלפת בשאלה אקראית מאותו נושא ומאותו סוג (סגורה/פתוחה) מתוך המאגר.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams } from '../../data/exams';
+import { dedupe } from '../../lib/dedupe';
+import { sections, minutes } from '../../lib/sim';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const e of exams.filter((x) => x.active && x.sittings?.length)) {
+    const qs = await getCollection('questions', (q) => q.data.exam === e.code);
+    const sitting = e.sittings!.find((s) => qs.some((q) => q.data.sitting === s.id));
+    if (sitting) out.push({ params: { code: e.code }, props: { exam: e, sitting, qs } });
+  }
+  return out;
+}
+
+const { exam, sitting, qs } = Astro.props;
+const secs = sections(exam.structure);
+const secOf = (kind: string) => Math.max(0, secs.findIndex((s) => s.kind === kind || s.kind === 'any'));
+const template = qs
+  .filter((q) => q.data.sitting === sitting.id)
+  .sort((a, b) => (a.data.number ?? 0) - (b.data.number ?? 0))
+  .map((q) => ({ kind: q.data.kind, topic: q.data.topic, part: q.data.part ?? '', sec: secOf(q.data.kind) }));
+const topics = await getCollection('topics', (t) => t.data.exam === exam.code);
+const data = {
+  code: exam.code,
+  name: exam.name,
+  base: url('/'),
+  template,
+  secs,
+  rule: sitting.rule ?? exam.rule ?? '',
+  minutes: minutes(exam.duration),
+  index: dedupe(qs).list.map((q) => [q.id, q.data.topic, q.data.kind === 'closed' ? 1 : 0]),
+  topicTitles: Object.fromEntries(topics.map((t) => [t.id, t.data.title])),
+};
+---
+
+<Base title={`מחולל בחינות: ${exam.code} ${exam.name}`}>
+  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › מחולל בחינות</p>
+  <h1>מחולל בחינות · {exam.code}</h1>
+
+  <section class="card sim-setup">
+    <p>
+      בחינה חדשה בכל פעם, <b>באותו מבנה כמו הבחינה של {sitting.label}</b>: {template.length} שאלות, ובכל מקום שאלה אחרת מאותו נושא, מתוך מאגר השאלות של האתר.
+      שאלות שעוד לא פתרתם מקבלות עדיפות.
+    </p>
+    {data.rule && <p class="muted">{data.rule}</p>}
+    <fieldset>
+      <legend>איזו בחינה?</legend>
+      <label><input type="radio" name="mode" value="full" checked /> בחינה רגילה, כל הנושאים כמו בבחינה האמיתית</label>
+      <label><input type="radio" name="mode" value="personal" /> בחינה אישית: יותר שאלות מהנושאים שלכם "לחיזוק" ו"לחזרה"</label>
+    </fieldset>
+    <label><input type="checkbox" name="shuffle" checked /> ערבוב סדר התשובות בשאלות הסגורות</label>
+    {data.minutes && <label><input type="checkbox" name="timer" checked /> שעון: {exam.duration}, כמו בבחינה</label>}
+    <p><button type="button" class="btn btn-main" data-action="make">צור בחינה</button></p>
+    <p class="muted sim-last" hidden></p>
+  </section>
+
+  <p class="sim-loading muted" hidden>בונה את הבחינה…</p>
+
+  <div class="sim-bar" hidden>
+    <span class="sim-progress"></span>
+    <span class="sim-clock" aria-live="off"></span>
+    <button type="button" class="btn btn-main" data-action="submit">הגשה</button>
+  </div>
+
+  <section class="card sim-result" hidden aria-live="polite">
+    <div class="score-ring"><span class="score-num"></span><small>מתוך 100</small></div>
+    <div>
+      <h2>הציון שלכם</h2>
+      <p class="sim-detail"></p>
+      <p class="muted sim-open-note" hidden>בשאלות הפתוחות: השוו את התשובה שלכם לפתרון, וסמנו כמה הצלחתם. הציון מתעדכן מיד.</p>
+      <p class="sim-topics"></p>
+      <p class="report-row">
+        <button type="button" class="btn btn-main" data-action="again">בחינה חדשה</button>
+        <a class="btn" href={url(`/my/${exam.code}/`)}>למסלול שלי</a>
+      </p>
+    </div>
+  </section>
+
+  <div class="sim-exam"></div>
+</Base>
+
+<script type="application/json" id="sim-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { mark, readHist, topicState, type Mark } from '../../lib/progress';
+  import { send } from '../../lib/track';
+  type Sec = { part: string; kind: string; take: number | null; pts: number; cap: number | null };
+  type D = { code: string; name: string; base: string; template: { kind: string; topic: string; part: string; sec: number }[]; secs: Sec[]; rule: string; minutes: number | null; index: [string, string, number][]; topicTitles: Record<string, string> };
+  type QJ = { title: string; source: string; kind: string; body: string; sol: string; model: string; figure: string | null; options: string[] | null; answer: number | null; fixed: boolean };
+  type Item = { id: string; topic: string; sec: number; part: string; q: QJ; perm: number[]; picked?: number; self?: number };
+
+  const d: D = JSON.parse(document.getElementById('sim-data')!.textContent!);
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const L = ['א', 'ב', 'ג', 'ד'];
+  const HKEY = 'rp:sim:' + d.code;
+  const exam = $('.sim-exam');
+  let items: Item[] = [];
+  let done = false;
+  let timer = 0;
+
+  const rand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  const lastRun = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]') as { t: number; score: number }[]; } catch { return []; } };
+  const showLast = () => {
+    const h = lastRun();
+    if (!h.length) return;
+    const el = $('.sim-last');
+    el.hidden = false;
+    el.textContent = `בחינות קודמות במחולל: ${h.length}. הציון האחרון: ${h[h.length - 1].score}, הגבוה: ${Math.max(...h.map((x) => x.score))}.`;
+  };
+  showLast();
+
+  // ---- בחירת השאלות ----
+  function choose(personal: boolean): { id: string; topic: string; sec: number; part: string }[] {
+    const hist = readHist();
+    const seen = (id: string) => !!hist[id] || !!localStorage.getItem('rp:' + id);
+    const used = new Set<string>();
+    let weak: string[] = [];
+    if (personal) {
+      const byTopic = new Map<string, string[]>();
+      d.index.forEach(([id, t]) => byTopic.set(t, [...(byTopic.get(t) ?? []), id]));
+      weak = [...byTopic].map(([t, qids]) => topicState({ id: t, title: '', qids, weight: 0 }, hist)).filter((s) => s.status === 'weak' || s.status === 'review').map((s) => s.topic.id);
+    }
+    return d.template.map((slot) => {
+      const kind = slot.kind === 'closed' ? 1 : 0;
+      const ok = (t: string | null) => d.index.filter(([id, tt, k]) => k === kind && !used.has(id) && (t === null || tt === t));
+      let topic = slot.topic;
+      if (personal && weak.length && Math.random() < 0.5) {
+        const w = rand(weak);
+        if (ok(w).length) topic = w;
+      }
+      let pool = ok(topic);
+      if (!pool.length) pool = ok(null);
+      const fresh = pool.filter(([id]) => !seen(id));
+      const [id, t] = rand(fresh.length ? fresh : pool);
+      used.add(id);
+      return { id, topic: t, sec: slot.sec, part: slot.part };
+    });
+  }
+
+  // ---- הצגה ----
+  function render(shuffleOpts: boolean) {
+    exam.innerHTML = '';
+    let lastPart = '';
+    let list: HTMLOListElement | null = null;
+    items.forEach((it, i) => {
+      const partName = it.part || d.secs[it.sec]?.part || '';
+      if (partName !== lastPart || !list) {
+        lastPart = partName;
+        if (partName) { const h = document.createElement('h2'); h.className = 'sim-part'; h.textContent = partName; exam.append(h); }
+        list = document.createElement('ol');
+        list.className = 'sim-list';
+        list.start = i + 1;
+        exam.append(list);
+      }
+      const q = it.q;
+      it.perm = q.options ? q.options.map((_, k) => k + 1) : [];
+      if (q.options && shuffleOpts && !q.fixed) shuffle(it.perm);
+      const li = document.createElement('li');
+      li.className = 'question sim-q';
+      li.id = 'q' + (i + 1);
+      li.dataset.i = String(i);
+      li.innerHTML = `<header class="q-head"><h3>שאלה ${i + 1}: ${q.title.replace(/</g, '&lt;')}</h3><p class="source">${d.topicTitles[it.topic] ?? ''}</p></header><div class="q-body">${q.body}</div>`;
+      if (q.figure) {
+        const f = document.createElement('figure'); f.className = 'q-figure';
+        const img = document.createElement('img'); img.src = d.base + 'figures/' + q.figure; img.alt = 'איור לשאלה ' + (i + 1); img.loading = 'lazy';
+        f.append(img); li.append(f);
+      }
+      if (q.options) {
+        const ol = document.createElement('ol'); ol.className = 'options';
+        it.perm.forEach((orig, pos) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'option'; b.dataset.choice = String(orig);
+          b.innerHTML = `<span class="opt-letter">${L[pos]}.</span> <span>${q.options![orig - 1]}</span>`;
+          const oli = document.createElement('li'); oli.append(b); ol.append(oli);
+        });
+        li.append(ol);
+      } else {
+        const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'שאלה פתוחה: כתבו את התשובה על דף. אחרי ההגשה תראו את הפתרון ותסמנו כמה הצלחתם.';
+        li.append(p);
+      }
+      const v = document.createElement('p'); v.className = 'verdict'; v.hidden = true; li.append(v);
+      list!.append(li);
+    });
+  }
+
+  const answeredCount = () => items.filter((it) => it.picked).length;
+  const paintProgress = () => {
+    const nClosed = items.filter((it) => it.q.options).length;
+    $('.sim-progress').textContent = nClosed ? `ענית על ${answeredCount()} מתוך ${nClosed} שאלות סגורות` : `${items.length} שאלות`;
+  };
+
+  exam.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const b = t.closest<HTMLButtonElement>('[data-choice]');
+    const card = t.closest<HTMLElement>('.sim-q');
+    if (!card) return;
+    const it = items[Number(card.dataset.i)];
+    if (b && !done) {
+      it.picked = Number(b.dataset.choice);
+      card.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((o) => { o.dataset.state = o === b ? 'picked' : ''; o.setAttribute('aria-pressed', String(o === b)); });
+      paintProgress();
+    }
+    const s = t.closest<HTMLButtonElement>('[data-self]');
+    if (s && done) {
+      it.self = Number(s.dataset.self);
+      card.querySelectorAll<HTMLButtonElement>('[data-self]').forEach((o) => (o.dataset.state = o === s ? 'picked' : ''));
+      mark(it.id, (it.self === 1 ? 'good' : it.self === 0.5 ? 'partial' : 'bad') as Mark);
+      score();
+    }
+  });
+
+  // ---- ציון ----
+  function score(final = false) {
+    let total = 0, max = 0;
+    const parts: string[] = [];
+    d.secs.forEach((s, si) => {
+      const mine = items.filter((it) => it.sec === si);
+      if (!mine.length) return;
+      const got = mine.map((it) => (it.q.options ? (it.picked ? Number(it.picked === it.q.answer) : null) : it.self ?? null));
+      const take = s.take ?? mine.length;
+      const best = got.filter((x): x is number => x !== null).sort((a, b) => b - a).slice(0, take);
+      let pts = best.reduce((a, b) => a + b, 0) * s.pts;
+      let m = take * s.pts;
+      if (s.cap) { pts = Math.min(pts, s.cap); m = Math.min(m, s.cap); }
+      total += pts; max += m;
+      parts.push(`${s.part}: ${Math.round(pts * 10) / 10} מתוך ${m}`);
+    });
+    const sc = max ? Math.round((total / max) * 100) : 0;
+    $('.score-num').textContent = String(sc);
+    $('.sim-detail').textContent = parts.join(' · ') + '. נספרות התשובות הטובות ביותר עד מספר השאלות שצריך לענות עליהן.';
+    // נושאים לחיזוק מהבחינה הזאת
+    const bad = new Map<string, number>();
+    items.forEach((it) => {
+      const r = it.q.options ? (it.picked === it.q.answer ? 1 : 0) : it.self;
+      if (r !== undefined && r < 1) bad.set(it.topic, (bad.get(it.topic) ?? 0) + 1);
+    });
+    const tp = $('.sim-topics');
+    tp.innerHTML = '';
+    if (bad.size) {
+      tp.append('כדאי לחזור על: ');
+      [...bad].sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([t], i) => {
+        const a = document.createElement('a'); a.href = d.base + 'topic/' + t + '/'; a.textContent = d.topicTitles[t] ?? t;
+        if (i) tp.append(' · ');
+        tp.append(a);
+      });
+    }
+    if (final) {
+      const h = lastRun(); h.push({ t: Date.now(), score: sc });
+      localStorage.setItem(HKEY, JSON.stringify(h.slice(-30)));
+      send('visit', { note: `מחולל בחינות: ציון ${sc} (לפני סימון הפתוחות)` });
+    }
+    return sc;
+  }
+
+  function submit(force = false) {
+    if (done) return;
+    const nClosed = items.filter((it) => it.q.options).length;
+    const missing = nClosed - answeredCount();
+    if (!force && missing > 0 && !confirm(`לא ענית על ${missing} שאלות סגורות. להגיש בכל זאת?`)) return;
+    done = true;
+    clearInterval(timer);
+    let hasOpen = false;
+    items.forEach((it, i) => {
+      const card = exam.querySelector<HTMLElement>(`[data-i="${i}"]`)!;
+      const q = it.q;
+      const v = card.querySelector<HTMLElement>('.verdict')!;
+      if (q.options) {
+        const ok = it.picked === q.answer;
+        card.dataset.status = ok ? 'good' : 'bad';
+        card.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((o) => {
+          const k = Number(o.dataset.choice);
+          o.dataset.state = k === q.answer ? 'right' : k === it.picked ? 'wrong' : '';
+          o.disabled = true;
+        });
+        v.hidden = false; v.dataset.ok = String(ok);
+        v.textContent = ok ? 'נכון ✓' : it.picked ? 'לא נכון. התשובה הנכונה מסומנת בירוק.' : 'לא ענית. התשובה הנכונה מסומנת בירוק.';
+        if (it.picked) mark(it.id, ok ? 'good' : 'bad');
+      } else {
+        hasOpen = true;
+        const row = document.createElement('p');
+        row.className = 'sim-self';
+        row.innerHTML = 'כמה הצלחתם? <button type="button" class="btn" data-self="1">הצלחתי</button> <button type="button" class="btn" data-self="0.5">חלקית</button> <button type="button" class="btn" data-self="0">לא הצלחתי</button>';
+        card.append(row);
+      }
+      if (q.sol || q.model) {
+        // האות של התשובה הנכונה לפי הסדר החדש
+        const pos = q.answer ? it.perm.indexOf(q.answer) : -1;
+        const sol = pos >= 0 ? q.sol.replace(/(התשובה הנכונה:\s*)([אבגד])/, `$1${L[pos]}`) : q.sol;
+        const sec = document.createElement('section');
+        sec.className = 'solution';
+        sec.innerHTML = `<h4>פתרון</h4>${sol}${q.model ? '<h4>תשובת מודל</h4>' + q.model : ''}`;
+        card.append(sec);
+      }
+    });
+    $('.sim-open-note').hidden = !hasOpen;
+    $('.sim-result').hidden = false;
+    $<HTMLButtonElement>('[data-action="submit"]').hidden = true;
+    score(true);
+    $('.sim-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function startTimer(mins: number) {
+    const end = Date.now() + mins * 60e3;
+    const clock = $('.sim-clock');
+    const tick = () => {
+      const left = Math.max(0, end - Date.now());
+      const h = Math.floor(left / 3600e3), m = Math.floor((left % 3600e3) / 60e3), s = Math.floor((left % 60e3) / 1e3);
+      clock.textContent = `⏱ ${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      clock.dataset.low = String(left < 15 * 60e3);
+      if (!left) { alert('הזמן נגמר. הבחינה מוגשת.'); submit(true); }
+    };
+    tick();
+    timer = window.setInterval(tick, 1000);
+  }
+
+  $('[data-action="make"]').addEventListener('click', async () => {
+    const personal = $<HTMLInputElement>('input[name="mode"][value="personal"]').checked;
+    const shuffleOpts = $<HTMLInputElement>('input[name="shuffle"]').checked;
+    const useTimer = document.querySelector<HTMLInputElement>('input[name="timer"]')?.checked;
+    $('.sim-setup').hidden = true;
+    $('.sim-loading').hidden = false;
+    const picks = choose(personal);
+    try {
+      const qs = await Promise.all(picks.map((p) => fetch(d.base + 'qdata/' + p.id + '.json').then((r) => { if (!r.ok) throw new Error(p.id); return r.json() as Promise<QJ>; })));
+      items = picks.map((p, i) => ({ ...p, q: qs[i], perm: [] }));
+    } catch {
+      $('.sim-loading').textContent = 'לא הצלחנו לטעון את השאלות. בדקו את החיבור לאינטרנט ונסו שוב.';
+      $('.sim-setup').hidden = false;
+      return;
+    }
+    $('.sim-loading').hidden = true;
+    render(shuffleOpts);
+    $('.sim-bar').hidden = false;
+    paintProgress();
+    if (useTimer && d.minutes) startTimer(d.minutes);
+    window.scrollTo(0, 0);
+  });
+  $('[data-action="submit"]').addEventListener('click', () => submit());
+  $('[data-action="again"]').addEventListener('click', () => { window.scrollTo(0, 0); location.reload(); });
+  window.addEventListener('beforeunload', (e) => { if (items.length && !done) e.preventDefault(); });
+</script>
+
+<style is:global>
+  .sim-setup fieldset { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+  .sim-setup label { display: block; margin: 6px 0; }
+  .sim-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid #e5e7eb; padding: 8px 0; margin-bottom: 12px; flex-wrap: wrap; }
+  .sim-clock { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .sim-clock[data-low='true'] { color: #b91c1c; }
+  .sim-list { padding-inline-start: 0; list-style: none; }
+  .sim-q { margin-bottom: 18px; }
+  .sim-q[data-status='good'] { border-inline-start: 4px solid #16a34a; }
+  .sim-q[data-status='bad'] { border-inline-start: 4px solid #dc2626; }
+  .sim-part { margin-top: 24px; }
+  .sim-self .btn[data-state='picked'] { background: var(--navy, #1e3a8a); color: #fff; }
+  .sim-result { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .sim-bar[hidden], .sim-result[hidden] { display: none; }
+</style>
