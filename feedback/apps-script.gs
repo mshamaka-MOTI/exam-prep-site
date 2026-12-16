@@ -195,13 +195,175 @@ function resetVerified() {
   console.log('רשימת המאומתים נמחקה');
 }
 
+// ---------------- משוב שבועי במייל ----------------
+// רץ פעם ביום (טריגר מ-setupWeekly). כל סטודנט מקבל מייל לכל היותר פעם ב-7 ימים, ורק אם:
+// המייל שלו אומת, הוא היה פעיל באתר ב-28 הימים האחרונים, והוא לא ביקש להפסיק (קישור בסוף המייל).
+// שומרים 20 מיילים ביום לקודי אימות. מי שלא קיבל היום בגלל המכסה – יקבל מחר.
+const WEEK_MS = 7 * 864e5, ACTIVE_DAYS = 28, KEEP_FOR_CODES = 20;
+const SITE_HOME = SITE + '/exam-prep-site/';
+
+function rowsOf_(kind) {
+  const sh = ss_().getSheetByName(SHEETS[kind].name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const head = SHEETS[kind].head;
+  return sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues().map(function (r) {
+    const o = {};
+    head.forEach(function (h, i) { o[h] = r[i]; });
+    o.t = new Date(o['זמן']).getTime() || 0;
+    o.email = norm_(o['דוא"ל']);
+    return o;
+  });
+}
+
+// אוסף לכל סטודנט את הפעילות של השבוע האחרון ושל השבוע שלפניו
+function collectFeedback_() {
+  const now = Date.now(), weekAgo = now - WEEK_MS, twoWeeks = now - 2 * WEEK_MS, active = now - ACTIVE_DAYS * 864e5;
+  const titles = {}; // מזהה נושא ← שם הנושא (מתוך כותרות דפי הנושא בלשונית "לימוד")
+  const S = {};
+  const st = function (r) {
+    if (!S[r.email]) S[r.email] = { email: r.email, name: '', last: 0, q: 0, good: 0, partial: 0, bad: 0, prevQ: 0, quizzes: [], steps: 0, weak: {} };
+    const s = S[r.email];
+    if (r['שם']) s.name = String(r['שם']);
+    if (r.t > s.last) s.last = r.t;
+    return s;
+  };
+  rowsOf_('lesson').forEach(function (r) {
+    if (!r.email) return;
+    if (r['נושא'] && r['כותרת']) titles[r['נושא']] = String(r['כותרת']);
+    const s = st(r);
+    if (r.t >= weekAgo) s.steps++;
+  });
+  rowsOf_('practice').forEach(function (r) {
+    if (!r.email) return;
+    const s = st(r);
+    if (r.t >= weekAgo) {
+      s.q++;
+      const res = String(r['תוצאה']);
+      if (res === 'good') s.good++;
+      else if (res === 'partial') s.partial++;
+      else if (res === 'bad') s.bad++;
+      if (res === 'bad' || res === 'partial') s.weak[r['נושא']] = (s.weak[r['נושא']] || 0) + (res === 'bad' ? 2 : 1);
+    } else if (r.t >= twoWeeks) s.prevQ++;
+  });
+  rowsOf_('quiz').forEach(function (r) {
+    if (!r.email) return;
+    const s = st(r);
+    if (r.t >= weekAgo) {
+      const score = Number(r['ציון']) || 0;
+      s.quizzes.push({ topic: r['נושא'], score: score });
+      if (score < 75) s.weak[r['נושא']] = (s.weak[r['נושא']] || 0) + 2;
+    }
+  });
+  return Object.keys(S).map(function (k) { return S[k]; }).filter(function (s) { return s.last >= active; }).map(function (s) {
+    s.weakList = Object.keys(s.weak).filter(String).sort(function (a, b) { return s.weak[b] - s.weak[a]; }).slice(0, 3)
+      .map(function (id) { return { id: id, title: titles[id] || id }; });
+    return s;
+  });
+}
+
+function esc_(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// בונה את המייל לסטודנט אחד
+function feedbackMail_(s) {
+  const first = esc_((s.name || '').trim().split(/\s+/)[0] || 'שלום');
+  const pct = s.q ? Math.round((s.good / s.q) * 100) : 0;
+  const avgQuiz = s.quizzes.length ? Math.round(s.quizzes.reduce(function (a, b) { return a + b.score; }, 0) / s.quizzes.length) : 0;
+  let opening, tip;
+  if (!s.q && !s.quizzes.length && !s.steps) {
+    opening = 'השבוע לא תרגלת באתר. זה בסדר – כל אחד צריך הפסקה לפעמים. אבל הבחינות מתקרבות, ו־15 דקות ביום עושות הבדל גדול.';
+    tip = 'הצעה לשבוע הקרוב: בחרו נושא אחד, קראו את הסיכום ופתרו 5 שאלות. רק זה.';
+  } else if (s.q >= 40 || s.quizzes.length >= 3) {
+    opening = 'שבוע מצוין! תרגלת הרבה, וזה בדיוק מה שמביא להצלחה בבחינה.';
+    tip = 'כדי להפיק את המקסימום: חזרו על השאלות שסימנתם "לא הצלחתי", ונסו בחינת התמצאות בנושא שעוד לא ניסיתם.';
+  } else {
+    opening = 'יפה שתרגלת השבוע. כל שאלה שפתרת מקרבת אותך לבחינה.';
+    tip = 'הצעה לשבוע הקרוב: קצת כל יום עדיף על הרבה ביום אחד. נסו להגיע ל־10 שאלות ביום.';
+  }
+  let trend = '';
+  if (s.q && s.prevQ) trend = s.q > s.prevQ ? ' (יותר מהשבוע הקודם 👏)' : s.q < s.prevQ ? ' (פחות מהשבוע הקודם)' : '';
+  const row = function (label, value) { return '<tr><td style="padding:6px 10px;border-bottom:1px solid #e5e7eb">' + label + '</td><td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;font-weight:bold">' + value + '</td></tr>'; };
+  let stats = '';
+  if (s.q || s.quizzes.length || s.steps) {
+    stats = '<table style="border-collapse:collapse;margin:12px 0;font-size:15px">' +
+      row('שאלות שתרגלת', s.q + trend) +
+      (s.q ? row('הצלחתי / חלקית / לא הצלחתי', s.good + ' / ' + s.partial + ' / ' + s.bad + ' (' + pct + '% הצלחה)') : '') +
+      (s.quizzes.length ? row('בחינות התמצאות', s.quizzes.length + ', ציון ממוצע ' + avgQuiz) : '') +
+      (s.steps ? row('שלבים בשיעורים', s.steps) : '') +
+      '</table>';
+  }
+  let weak = '';
+  if (s.weakList.length) {
+    weak = '<p style="margin:16px 0 6px"><b>נושאים שכדאי לחזק:</b></p><ul style="margin:0;padding-right:20px">' +
+      s.weakList.map(function (w) { return '<li><a href="' + SITE_HOME + 'topic/' + encodeURI(w.id) + '/">' + esc_(w.title) + '</a></li>'; }).join('') + '</ul>';
+  }
+  const unsub = ScriptApp.getService().getUrl() + '?unsub=' + encodeURIComponent(s.email) + '&sig=' + sign_('unsub|' + s.email);
+  const html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0f172a;max-width:560px">' +
+    '<p>היי ' + first + ',</p><p>' + opening + '</p>' + stats + weak +
+    '<p style="margin-top:16px">' + tip + '</p>' +
+    '<p style="margin:20px 0"><a href="' + SITE_HOME + '" style="background:#1d4ed8;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold">להמשך התרגול באתר</a></p>' +
+    '<p>בהצלחה! 💪<br>מוטיטק – הדרך הבטוחה להצלחה</p>' +
+    '<p style="font-size:12px;color:#64748b;margin-top:24px">המייל נשלח פעם בשבוע לסטודנטים שמתרגלים באתר. <a href="' + unsub + '" style="color:#64748b">להפסקת המיילים</a></p></div>';
+  const text = 'היי ' + first + ',\n' + opening + '\nשאלות השבוע: ' + s.q + '. ' + tip + '\n' + SITE_HOME + '\nלהפסקת המיילים: ' + unsub;
+  return { subject: s.q || s.quizzes.length ? 'המשוב השבועי שלך במוטיטק: ' + s.q + ' שאלות השבוע' : 'מתגעגעים אליך במוטיטק 👋', html: html, text: text };
+}
+
+// הטריגר היומי
+function weeklyFeedback() {
+  const p = PropertiesService.getScriptProperties();
+  const now = Date.now();
+  let sent = 0, skipped = 0;
+  collectFeedback_().forEach(function (s) {
+    if (!isVerified_(s.email) || p.getProperty('u:' + s.email) !== null) return;
+    if (now - Number(p.getProperty('w:' + s.email) || 0) < WEEK_MS - 3600e3) return;
+    if (MailApp.getRemainingDailyQuota() <= KEEP_FOR_CODES) { skipped++; return; }
+    const m = feedbackMail_(s);
+    MailApp.sendEmail({ to: s.email, name: 'מוטיטק', subject: m.subject, body: m.text, htmlBody: m.html });
+    p.setProperty('w:' + s.email, String(now));
+    sent++;
+  });
+  console.log('נשלחו: ' + sent + (skipped ? ', נדחו למחר בגלל המכסה: ' + skipped : ''));
+}
+
+// בדיקה מהעורך: שולח אליך (לבעל הסקריפט) דוגמה של המייל, לפי הנתונים של הסטודנט הפעיל ביותר השבוע. לא שולח לסטודנטים
+function testWeeklyFeedback() {
+  const list = collectFeedback_().sort(function (a, b) { return b.q - a.q; });
+  const me = Session.getEffectiveUser().getEmail();
+  if (!list.length) return console.log('אין סטודנטים פעילים ב-' + ACTIVE_DAYS + ' הימים האחרונים');
+  const m = feedbackMail_(list[0]);
+  MailApp.sendEmail({ to: me, name: 'מוטיטק (בדיקה)', subject: '[בדיקה] ' + m.subject, body: m.text, htmlBody: m.html });
+  console.log('נשלחה דוגמה אל ' + me + '. סטודנטים שיקבלו מייל: ' + list.filter(function (s) { return isVerified_(s.email); }).length);
+}
+
+// להריץ פעם אחת מהעורך כדי להפעיל את המשוב השבועי (טריגר יומי ב-17:00). כדי לעצור: stopWeekly
+function setupWeekly() {
+  stopWeekly();
+  ScriptApp.newTrigger('weeklyFeedback').timeBased().everyDays(1).atHour(17).create();
+  console.log('המשוב השבועי הופעל');
+}
+function stopWeekly() {
+  ScriptApp.getProjectTriggers()
+    .filter(function (t) { return t.getHandlerFunction() === 'weeklyFeedback'; })
+    .forEach(function (t) { ScriptApp.deleteTrigger(t); });
+}
+
 // בדיקה מהעורך: מראה כמה מיילים נשארו היום (לא שולח כלום)
 function checkMail() {
   console.log('מיילים שנשארו היום: ' + MailApp.getRemainingDailyQuota());
 }
 
 // בדיקה מהדפדפן: פתיחת כתובת ה-/exec צריכה להחזיר "ok"
-function doGet() {
+// עם ?unsub=<email>&sig=<חתימה>: הסרה מהמשוב השבועי (הקישור בסוף כל מייל)
+function doGet(e) {
+  const q = (e && e.parameter) || {};
+  if (q.unsub) {
+    const email = norm_(q.unsub);
+    const ok = q.sig === sign_('unsub|' + email);
+    if (ok) PropertiesService.getScriptProperties().setProperty('u:' + email, String(Date.now()));
+    return HtmlService.createHtmlOutput('<div dir="rtl" style="font-family:Arial;font-size:18px;padding:24px">' +
+      (ok ? 'הוסרת מרשימת המשוב השבועי. אפשר להמשיך לתרגל באתר כרגיל.' : 'הקישור לא תקין.') + '</div>');
+  }
   return ContentService.createTextOutput('ok');
 }
 
