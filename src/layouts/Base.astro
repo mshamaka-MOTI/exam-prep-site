@@ -79,6 +79,7 @@ const contact = [
             התקנת האפליקציה
           </button>
           <button type="button" class="who" id="who" hidden></button>
+          <button type="button" class="logout" id="logout" hidden>התנתקות</button>
         </nav>
       </div>
       <div class="a11y-panel" id="a11y-panel" role="region" aria-label="הגדרות נגישות" hidden>
@@ -188,10 +189,12 @@ const contact = [
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
+      const logout = document.getElementById('logout') as HTMLButtonElement;
 
       const showWho = () => {
         const s = getStudent();
         who.hidden = !s;
+        logout.hidden = !s;
         if (s) who.textContent = s.name + ' · ' + s.group;
       };
       const openGate = () => {
@@ -295,6 +298,21 @@ const contact = [
         else if (myExams(path, hv).length) document.getElementById('my-exams')?.scrollIntoView({ behavior: 'smooth' });
       };
       who.addEventListener('click', openGate);
+
+      // התנתקות: למחשב משותף בכיתה. שולחים את מה שנשאר בתור, ואז מוחקים מהדפדפן את פרטי הסטודנט וההתקדמות שלו,
+      // כדי שהסטודנט הבא יתחיל נקי. הגדרות הנגישות ותור השליחה נשארים.
+      logout.addEventListener('click', () => {
+        const s = getStudent();
+        if (!s) return;
+        if (!confirm(`להתנתק מהחשבון של ${s.name}?
+ההתקדמות שנשמרה במחשב הזה תימחק ממנו, והסטודנט הבא יוכל להיכנס בשם שלו.`)) return;
+        send('visit', { note: 'התנתקות' });
+        flush();
+        const keep = new Set(['rp:a11y', 'rp:outbox']);
+        for (const k of Object.keys(localStorage)) if (k.startsWith('rp:') && !keep.has(k)) localStorage.removeItem(k);
+        for (const k of Object.keys(sessionStorage)) if (k.startsWith('rp:')) sessionStorage.removeItem(k);
+        location.href = url('/');
+      });
 
       // תפריט נגישות
       const A11Y = 'rp:a11y';
