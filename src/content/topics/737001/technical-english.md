@@ -92,3 +92,38 @@ mustKnow:
 | jack / jack stands / ramps | מגבה (ג'ק) / תומכים (חמורים) / רמפות |
 | warranty / liability | אחריות יצרן / אחריות משפטית |
 | manufacturer's instructions | הוראות היצרן |
+
+## קריאת מסמך טכני ושליפת מידע
+
+במוסך לא קוראים "טקסט", קוראים **מסמך עם מבנה קבוע**. ברגע שמזהים את סוג המסמך, יודעים איפה מחפשים כל נתון:
+
+| סוג המסמך | איפה המידע החשוב |
+|:-|:-|
+| **TSB** (Technical Service Bulletin), עלון שירות | **Applies to** (על אילו רכבים), **Condition** (התלונה), **Cause**, **Correction** |
+| **DTC page**, דף קוד תקלה | **Description**, **Enable conditions** (מתי נבדק), **Possible causes**, ואחריהם **Steps** |
+| **Data sheet / Specifications**, דף נתונים | טבלה: **Parameter** ו־**Value**, עם יחידות וסבולת (±) |
+| **Procedure**, נוהל עבודה | **WARNING / CAUTION** בהתחלה, ואחר כך שלבים ממוספרים לפי הסדר |
+| **Live data**, נתונים חיים | ערך שנמדד מול **Specification**: בתחום או מחוצה לו? |
+
+**שלושה כללים לשליפת מידע:**
+1. **מספרים ויחידות מעתיקים בדיוק**: 54–66 Ω, ‏0.6 h, ‏110 N·m. כל ספרה חשובה.
+2. **תנאים**: מילים כמו **only**, **before**, **above / below**, **at least**, **unless** משנות את התשובה. סמנו אותן.
+3. **עץ החלטה**: "If ... go to Step 3" אומר שהתשובה תלויה בתוצאת המדידה. קראו את התנאי ורק אז את הפעולה.
+
+**מילים שחוזרות במסמכים:**
+
+| אנגלית | עברית |
+|:-|:-|
+| applies to / affected vehicles | **חל על** / רכבים שנכללים |
+| condition / symptom / complaint | **תלונה**, תסמין |
+| cause / root cause | **סיבה** |
+| correction / repair procedure | **תיקון** |
+| enable conditions | **תנאי הפעלה** של בדיקת הקוד |
+| specification / tolerance | **ערך תקין** / **סבולת** |
+| at least / minimum / maximum | **לפחות** / **מינימום** / **מקסימום** |
+| approx. (approximately) | **בערך** |
+| labor operation / labor time | **זמן עבודה** (לחיוב) |
+| support charger | **מטען תומך** למצבר בזמן תכנות |
+| clear DTCs | **למחוק קודי תקלה** |
+
+בשאלות **"קריאה ושליפת מידע"** בסוף הפרק יש קטעים באורך של מסמך אמיתי. ענו בעברית, וציינו בכל תשובה את **מספר השורה**.
