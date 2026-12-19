@@ -233,7 +233,13 @@ html.a11y-contrast .exam-item, html.a11y-contrast .topic-chips a, html.a11y-cont
 /* topic page */
 .must-know { background: var(--accent-soft); border-color: #c9dcf5; }
 .must-know h2 { margin-top: 0; font-size: 1.1rem; }
-.summary .katex-display { overflow-x: auto; overflow-y: hidden; }
+/* נוסחה ארוכה גוללת בתוך עצמה ולא מרחיבה את הדף (בעיקר בטלפון, 375–390px) */
+.katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding-block: 2px; -webkit-overflow-scrolling: touch; }
+.katex-display > .katex { max-width: 100%; }
+@media (max-width: 480px) {
+  .q-body, .solution, .summary, .model-answer { overflow-wrap: anywhere; min-width: 0; }
+  .q-body .katex:not(.katex-display .katex), .solution .katex:not(.katex-display .katex) { white-space: normal; }
+}
 blockquote { margin: 1em 0; padding: 8px 16px; border-inline-start: 4px solid var(--partial); background: #fdf8ec; }
 
 /* question card */
@@ -347,6 +353,7 @@ h2[id^="part-"] { scroll-margin-top: 16px; }
 .quiz-bar { position: sticky; bottom: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; margin: 16px 0; box-shadow: 0 -4px 14px rgba(15, 28, 46, 0.08); }
 .quiz-progress { font-weight: 700; color: var(--navy-2); }
 .quiz-result { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; border-inline-start: 6px solid var(--accent); }
+.quiz-result[hidden] { display: none; } /* מוצג רק אחרי "הגשה וקבלת ציון" */
 .quiz-result[data-band="90"] { border-inline-start-color: var(--good); }
 .quiz-result[data-band="75"] { border-inline-start-color: var(--accent); }
 .quiz-result[data-band="55"] { border-inline-start-color: var(--partial); }
@@ -435,7 +442,7 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
   .pq-solution, .summary p { orphans: 3; widows: 3; }
   h1, h2, h3, h4 { break-after: avoid; }
   .pq-figure img, .summary img { max-height: 60mm; }
-  .summary .katex-display { overflow: visible; }
+  .katex-display { overflow: visible; }
   a { color: inherit; text-decoration: none; }
   .print-note { border: 1px solid #b08900; background: none; }
 }
@@ -552,6 +559,14 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
 .gate-note { font-size: 0.85rem; color: var(--muted); margin: 4px 0 0; }
 .q-actions .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 @media print { .conf, .skip-link, .gate-note { display: none !important; } .opt-notes, .opt-notes p { display: block !important; } }
+/* הדפסת מבחן מלא מהדף הרגיל: בלי ניווט, כפתורים ואזורי תרגול; שאלה לא נחתכת בין עמודים */
+@media print {
+  .crumbs, .print-links, .jump, .stepbar, .stepnav, .q-actions, .report, .mark, .my-answer, .offline-save, .app-btn, .btn, button:not(.option) { display: none !important; }
+  .stepping > h2[id^="part-"] { display: block !important; }
+  .question { break-inside: avoid-page; border: 0; box-shadow: none; padding: 0 0 12px; border-bottom: 1px solid #999; border-radius: 0; }
+  .option { border: 1px solid #999 !important; background: none !important; color: #000 !important; }
+  .card { box-shadow: none; border: 1px solid #999; }
+}
 
 /* אימות מייל בכניסה */
 .gate-details, .gate-code { display: grid; gap: 12px; }
@@ -560,6 +575,43 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
 .gate .gate-msg { color: var(--navy); background: var(--accent-soft, #e8f0fe); padding: 8px 10px; border-radius: 8px; }
 .gate .gate-spam { background: #fff7ed; border: 1px solid #fdba74; padding: 8px 10px; border-radius: 8px; font-size: .95em; }
 .gate .gate-links { font-size: 0.9rem; }
+.gate .gate-sent { color: var(--navy); font-weight: 700; font-size: 1.05rem; }
+.gate .gate-wait { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.gate .gate-wait[hidden] { display: none; }
+.gate-spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: gate-spin 0.9s linear infinite; flex: none; }
+@keyframes gate-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gate-spin { animation-duration: 3s; } }
+.gate-alt { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.gate-alt summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.gate-alt[open] { display: grid; gap: 10px; }
+
+/* כותרת החלון: נגישות וסגירה */
+.gate-head { display: flex; align-items: center; gap: 8px; }
+.gate-head h2 { flex: 1; font-size: 1.3rem; }
+.gate .gate-a11y { padding: 4px 10px; font-size: 0.85rem; }
+.gate-x { flex: none; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface, #fff); color: var(--navy); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.gate-x:hover, .gate-x:focus-visible { background: var(--accent-soft); color: var(--accent); outline: 2px solid var(--accent); }
+.gate .a11y-panel { border: 1px solid var(--line); border-radius: 8px; }
+.gate .a11y-panel .wrap { padding: 8px; }
+.gate .gate-why { color: var(--navy); font-weight: 600; background: #fffbea; border: 1px solid #fcd34d; padding: 8px 10px; border-radius: 8px; }
+.gate-cols, .gate-col { display: grid; gap: 12px; align-content: start; }
+.gate-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.gate-actions .btn { flex: 1 1 180px; }
+.gate-actions .btn[hidden] { display: none; }
+
+/* דסקטופ: שני טורים, כדי שכל הטופס וכפתור השליחה ייראו בלי גלילה בתוך החלון */
+@media (min-width: 860px) {
+  .gate { max-width: 860px; }
+  .gate form { gap: 10px; padding: 20px 24px; }
+  .gate-cols { grid-template-columns: 1fr 1.15fr; gap: 20px; }
+  .gate-paths { gap: 4px; }
+  .gate .gate-path, .gate .gate-hv { padding: 5px 10px; align-items: center; }
+  .gate-path input, .gate-hv input { margin-top: 0; }
+  .gate-path span, .gate-hv span { display: block; line-height: 1.35; }
+  .gate-path small, .gate-hv small { font-size: 0.78rem; }
+  .gate-path small::before { content: ' · '; }
+  .gate .gate-details > p { font-size: 0.9rem; }
+}
 .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 
 /* מקרא לנוסחה: מה כל אות ובאיזו יחידה מציבים */

@@ -118,7 +118,7 @@ const contact = [
           </div>
         )}
         <div class="footer-note">
-          אתר הכנה עצמאי. השאלונים הרשמיים שייכים למה"ט ולמשרד החינוך, וכל שאלה מקשרת למקור.
+          אתר הכנה עצמאי. השאלונים הרשמיים שייכים למה"ט ולמשרד החינוך, וכל שאלה מקשרת למקור.{' '}
           <a href={url('/accessibility/')}>הצהרת נגישות</a>.
           {owner.name && <span> © {new Date().getFullYear()} {owner.name}</span>}
         </div>
@@ -138,17 +138,33 @@ const contact = [
       </form>
     </dialog>
 
-    <dialog id="gate" class="gate">
+    <dialog id="gate" class="gate" aria-labelledby="gate-title">
       <form method="dialog" id="gate-form">
-        <h2>ברוכים הבאים לתרגול</h2>
+        <div class="gate-head">
+          <h2 id="gate-title">ברוכים הבאים לתרגול</h2>
+          <button type="button" class="a11y-btn gate-a11y" aria-expanded="false" aria-controls="a11y-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor" /><path d="M4 8l8 2 8-2M12 10v5M12 15l-4 6M12 15l4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            נגישות
+          </button>
+          <button type="button" class="gate-x" aria-label="סגירת חלון ההרשמה">✕</button>
+        </div>
+        <p class="gate-why" hidden></p>
         <div class="gate-details">
-        <p>כדי שהמרצה יוכל לעקוב אחרי ההתקדמות ולענות על הערות, הזינו שם, מייל וכיתה. נשלח למייל קוד אימות.</p>
+        <p>אפשר ללמוד ולתרגל גם בלי להירשם. ההרשמה שומרת את ההתקדמות והציונים ב"המסלול שלי", משייכת אתכם לכיתה ומאפשרת למרצה לעקוב ולענות על הערות. נשלח למייל קישור כניסה.</p>
+        <div class="gate-cols">
+        <div class="gate-col">
         <label>שם מלא
           <input name="name" required minlength="2" maxlength="60" autocomplete="name" />
         </label>
         <label>דוא"ל
           <input name="email" type="email" required maxlength="100" autocomplete="email" dir="ltr" />
         </label>
+        <label>כיתה / קבוצה
+          <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: יד 2, או מכללת אורט שנה ב׳" />
+          <datalist id="groups">{feedback.groups.map((g) => <option value={g} />)}</datalist>
+        </label>
+        </div>
+        <div class="gate-col">
         <fieldset class="gate-paths">
           <legend>מה אני לומד/ת?</legend>
           {paths.map((p, i) => (
@@ -162,22 +178,28 @@ const contact = [
           <input type="checkbox" name="hv" />
           <span><b>⚡ גם מתח גבוה</b> <small>הסמכה לרכב חשמלי והיברידי (HVE03, {HV_EXAM})</small></span>
         </label>
-        <label>כיתה / קבוצה
-          <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: יד 2, או מכללת אורט שנה ב׳" />
-          <datalist id="groups">{feedback.groups.map((g) => <option value={g} />)}</datalist>
-        </label>
+        </div>
+        </div>
         </div>
         <div class="gate-code" hidden>
-          <p>שלחנו קוד בן 6 ספרות אל <bdi class="gate-mail" dir="ltr"></bdi>. הקוד תקף 10 דקות. </p>
-          <p class="gate-spam"><b>לא הגיע תוך דקה?</b> חפשו בתיקיית <b>ספאם</b> (או "קידומי מכירות") מייל מ״מוטיטק״, וסמנו אותו <b>״לא ספאם״</b>. כך גם הקודים הבאים יגיעו לתיבה הראשית.</p>
-          <label>קוד אימות
-            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" class="gate-code-in" />
-          </label>
-          <p class="gate-links"><button type="button" class="linklike" data-gate="resend">שליחת קוד חדש</button> · <button type="button" class="linklike" data-gate="back">שינוי פרטים</button></p>
+          <p class="gate-sent"><span aria-hidden="true">📧</span> שלחנו קישור כניסה אל <bdi class="gate-mail" dir="ltr"></bdi></p>
+          <p>פתחו את המייל ולחצו על הכפתור <b>"כניסה לאתר"</b>. אפשר לפתוח אותו גם בטלפון: המסך הזה יתחבר לבד.</p>
+          <p class="gate-wait"><span class="gate-spin" aria-hidden="true"></span> מחכים לכניסה מהמייל...</p>
+          <p class="gate-spam"><b>לא הגיע תוך דקה?</b> חפשו בתיקיית <b>ספאם</b> (או "קידומי מכירות") מייל מ״מוטיטק״, וסמנו אותו <b>״לא ספאם״</b>. כך גם המיילים הבאים יגיעו לתיבה הראשית.</p>
+          <details class="gate-alt">
+            <summary>יש לי קוד מהמייל</summary>
+            <label>קוד אימות (6 ספרות)
+              <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" class="gate-code-in" />
+            </label>
+            <button class="btn gate-go-code" type="submit">אימות וכניסה</button>
+          </details>
+          <p class="gate-links"><button type="button" class="linklike" data-gate="resend">שליחת מייל חדש</button> · <button type="button" class="linklike" data-gate="back">שינוי פרטים</button></p>
         </div>
         <p class="gate-msg" role="alert" hidden></p>
-        <button class="btn btn-main gate-go" type="submit">שליחת קוד אימות</button>
-        <button type="button" class="btn gate-skip" hidden>המשך בינתיים בלי אימות</button>
+        <div class="gate-actions">
+          <button class="btn btn-main gate-go" type="submit">שליחת קישור כניסה</button>
+          <button type="button" class="btn gate-skip">המשך בינתיים בלי אימות</button>
+        </div>
         <small>הפרטים נשמרים בדפדפן ונשלחים למרצה בלבד, יחד עם הדפים שנצפו וההערות שנשלחו.</small>
       </form>
     </dialog>
@@ -192,13 +214,18 @@ const contact = [
       const who = document.getElementById('who') as HTMLButtonElement;
       const logout = document.getElementById('logout') as HTMLButtonElement;
 
+      // בלי הרשמה הכפתור מזמין להיכנס; אחריה הוא מציג את השם ופותח עריכת פרטים
       const showWho = () => {
         const s = getStudent();
-        who.hidden = !s;
+        who.hidden = false;
         logout.hidden = !s;
-        if (s) who.textContent = s.name + ' · ' + s.group;
+        who.textContent = s ? s.name + ' · ' + s.group + (s.token ? '' : ' (לא מאומת)') : 'כניסה / הרשמה';
       };
-      const openGate = () => {
+      // why: למה מבקשים להירשם עכשיו (למשל כדי לשמור ציון)
+      const openGate = (why = '') => {
+        const w = gate.querySelector<HTMLElement>('.gate-why')!;
+        w.hidden = !why;
+        w.textContent = why;
         const s = getStudent();
         (form.elements.namedItem('name') as HTMLInputElement).value = s?.name ?? '';
         (form.elements.namedItem('email') as HTMLInputElement).value = s?.email ?? '';
@@ -209,26 +236,72 @@ const contact = [
         gate.showModal();
       };
 
-      // אי אפשר לסגור בלי למלא
-      // סטודנטים מלפני בחירת המסלול או מלפני אימות המייל מתבקשים להשלים פעם אחת
+      // ההרשמה נדרשת רק לשמירת התקדמות אישית: "המסלול שלי", שמירת ציונים, הערות למרצה ושיוך לכיתה.
+      // את החלון אפשר תמיד לסגור (✕, Escape או "המשך בינתיים בלי אימות") ולהמשיך ללמוד.
       const ready = () => verified();
-      gate.addEventListener('cancel', (e) => { if (!ready()) e.preventDefault(); });
+      let afterLogin: (() => void) | null = null; // פעולה שחיכתה להרשמה (למשל שמירת ציון)
+      gate.addEventListener('close', () => { if (!ready()) afterLogin = null; });
+      // דף שרוצה לשמור משהו אישי: document.dispatchEvent(new CustomEvent('rp:need-login', { detail: { why, then } }))
+      document.addEventListener('rp:need-login', (e) => {
+        const d = ((e as CustomEvent).detail ?? {}) as { why?: string; then?: () => void };
+        afterLogin = d.then ?? null;
+        openGate(d.why);
+      });
 
-      // ---- שני שלבים: פרטים, ואז קוד מהמייל ----
+      // ---- שני שלבים: פרטים, ואז קישור כניסה מהמייל (או הקוד שבאותו מייל) ----
       const $g = <T extends HTMLElement>(s: string) => gate.querySelector<T>(s)!;
       const msg = (text = '') => { const m = $g('.gate-msg'); m.hidden = !text; m.textContent = text; };
       let pending: Student | null = null;
       let busy = false;
-      const stage = (s: 'details' | 'code') => {
+      let serverDown = false; // שרת האימות לא זמין: "המשך בלי אימות" שומר את הפרטים כלא מאומתים ל־24 שעות
+      // busy: פותחים קישור מהמייל, בלי טופס
+      const stage = (s: 'details' | 'link' | 'busy') => {
+        if (s !== 'link') stopPoll();
         $g('.gate-details').hidden = s !== 'details';
-        $g('.gate-code').hidden = s !== 'code';
-        $g<HTMLInputElement>('.gate-code-in').required = s === 'code';
+        $g('.gate-code').hidden = s !== 'link';
         form.querySelectorAll<HTMLInputElement>('.gate-details input').forEach((i) => (i.disabled = s !== 'details'));
-        $g('.gate-go').textContent = s === 'details' ? 'שליחת קוד אימות' : 'אימות וכניסה';
-        $g('.gate-skip').hidden = true;
+        $g('.gate-go').hidden = s !== 'details';
+        $g('.gate-skip').hidden = s === 'busy';
+        serverDown = false;
+        $g('.gate-wait').hidden = false;
         msg();
-        if (s === 'code') { $g('.gate-mail').textContent = pending?.email ?? ''; $g<HTMLInputElement>('.gate-code-in').value = ''; $g<HTMLInputElement>('.gate-code-in').focus(); }
+        if (s === 'link') {
+          $g('.gate-mail').textContent = pending?.email ?? '';
+          $g<HTMLInputElement>('.gate-code-in').value = '';
+          $g<HTMLDetailsElement>('.gate-alt').open = false;
+        }
       };
+
+      // הדפדפן הזה מחכה שהקישור ייפתח, גם אם פותחים אותו בטלפון או בלשונית אחרת
+      let pollId = '';
+      let pollTimer = 0;
+      const stopPoll = () => { pollId = ''; clearTimeout(pollTimer); };
+      const startPoll = (id: string) => {
+        stopPoll();
+        pollId = id;
+        const until = Date.now() + 15 * 60e3;
+        const tick = async () => {
+          if (pollId !== id) return;
+          if (Date.now() > until) { $g('.gate-wait').hidden = true; msg(ERR['link-expired']); return; }
+          if (document.visibilityState === 'visible') {
+            const r = await auth({ a: 'poll', p: id });
+            if (pollId !== id) return;
+            if (r.ok && r.token) { stopPoll(); enter({ ...pending!, token: r.token }); gate.close(); return; }
+            if (r.err === 'expired') { $g('.gate-wait').hidden = true; msg(ERR['link-expired']); return; }
+          }
+          pollTimer = window.setTimeout(tick, 4000);
+        };
+        pollTimer = window.setTimeout(tick, 4000);
+      };
+      gate.addEventListener('close', stopPoll);
+      // הקישור נפתח בלשונית אחרת באותו דפדפן: היא כבר שמרה את הסטודנט, כאן רק סוגרים את החלון
+      addEventListener('storage', (e) => {
+        if (e.key !== 'rp:student' || !gate.open || !verified()) return;
+        stopPoll();
+        gate.close();
+        showWho();
+        document.dispatchEvent(new CustomEvent('rp:path'));
+      });
       const ERR: Record<string, string> = {
         email: 'כתובת המייל לא תקינה.',
         'not-allowed': 'המייל הזה לא ברשימת המורשים. פנו למרצה.',
@@ -237,23 +310,29 @@ const contact = [
         network: 'אין חיבור לשרת האימות.',
         server: 'שרת האימות לא הצליח לשלוח קוד כרגע.',
         wrong: 'הקוד לא נכון. בדקו ונסו שוב.',
-        expired: 'פג תוקף הקוד. בקשו קוד חדש.',
+        expired: 'פג תוקף הקוד. בקשו מייל חדש.',
+        'link-expired': 'פג תוקף הקישור (15 דקות), או שכבר השתמשו בו. בקשו מייל חדש.',
       };
       const sendCode = async () => {
         if (!pending || busy) return;
-        busy = true; msg('שולחים קוד...');
-        const r = await auth({ a: 'send', email: pending.email, name: pending.name });
+        busy = true; msg('שולחים מייל...');
+        const { name, email, group, path = 'all', hv = false } = pending;
+        const r = await auth({ a: 'send', email, name, group, path, hv, back: location.origin + location.pathname });
         busy = false;
-        // המייל כבר אומת בעבר: השרת מחזיר אסימון מיד, בלי קוד
+        // המייל כבר אומת בעבר: השרת מחזיר אסימון מיד, בלי מייל
         if (r.ok && r.token) { enter({ ...pending, token: r.token }); gate.close(); return; }
-        if (r.ok) return stage('code');
+        if (r.ok) { stage('link'); if (r.poll) startPoll(r.poll); return; }
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
         // השרת לא זמין: אפשר להמשיך ללמוד, והרישום בגיליון יסומן כלא מאומת
-        if (r.err === 'quota' || r.err === 'network' || r.err === 'server' || !r.err) $g('.gate-skip').hidden = false;
+        if (r.err === 'quota' || r.err === 'network' || r.err === 'server' || !r.err) serverDown = true;
       };
       $g('[data-gate="resend"]').addEventListener('click', sendCode);
       $g('[data-gate="back"]').addEventListener('click', () => stage('details'));
-      $g('.gate-skip').addEventListener('click', () => { if (pending) { enter({ ...pending, skipUntil: Date.now() + 864e5 }); gate.close(); } });
+      $g('.gate-skip').addEventListener('click', () => {
+        if (serverDown && pending) enter({ ...pending, skipUntil: Date.now() + 864e5 });
+        gate.close();
+      });
+      $g('.gate-x').addEventListener('click', () => gate.close());
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -278,15 +357,34 @@ const contact = [
         const r = await auth({ a: 'verify', email: pending!.email, code });
         busy = false;
         if (!r.ok || !r.token) return msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
+        stopPoll();
         enter({ ...pending!, token: r.token });
         gate.close();
       });
+
+      // נכנסים מקישור במייל: <דף>#ml=<מזהה>. מוחקים את המזהה מהכתובת מיד, כדי שלא יישאר בהיסטוריה או בשיתוף
+      const openLink = async (t: string) => {
+        history.replaceState(null, '', location.pathname + location.search);
+        stage('busy');
+        $g('.gate-wait').hidden = true;
+        msg('מתחברים...');
+        if (!gate.open) gate.showModal();
+        const r = await auth({ a: 'link', t });
+        if (r.ok && r.token && r.student) {
+          gate.close();
+          enter({ ...r.student, token: r.token });
+          return;
+        }
+        openGate();
+        msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
+      };
 
       const enter = (s: Student) => {
         const before = getStudent();
         const { path = 'all', hv = false } = s;
         setStudent(s);
         showWho();
+        if (afterLogin && s.token) { const f = afterLogin; afterLogin = null; f(); }
         const p = paths.find((x) => x.id === path)!;
         send('visit', { note: (before?.token ? 'עדכון פרטים' : s.token ? 'כניסה מאומתת' : 'כניסה בלי אימות') + ' · ' + p.label + (hv ? ' + מתח גבוה' : '') });
         flush();
@@ -298,7 +396,7 @@ const contact = [
         if (p.exams.length === 1) location.href = url('/exam/' + p.exams[0] + '/');
         else if (myExams(path, hv).length) document.getElementById('my-exams')?.scrollIntoView({ behavior: 'smooth' });
       };
-      who.addEventListener('click', openGate);
+      who.addEventListener('click', () => openGate());
 
       // התנתקות: למחשב משותף בכיתה. שולחים את מה שנשאר בתור, ואז מוחקים מהדפדפן את פרטי הסטודנט וההתקדמות שלו,
       // כדי שהסטודנט הבא יתחיל נקי. הגדרות הנגישות ותור השליחה נשארים.
@@ -349,7 +447,29 @@ const contact = [
         else if (b.hasAttribute('data-reset')) { saveA({}); return; }
         saveA(a);
       });
-      panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeA(); abtn.focus(); } });
+      // בזמן שחלון ההרשמה פתוח כל מה שמאחוריו חסום, ולכן לחלון יש כפתור נגישות משלו:
+      // הוא מעביר את פאנל הנגישות לתוך החלון, ובסגירת החלון הפאנל חוזר למקומו מתחת לכותרת
+      const gA = gate.querySelector<HTMLButtonElement>('.gate-a11y')!;
+      const panelHome = panel.parentElement!;
+      const panelNext = panel.nextSibling;
+      const panelInGate = () => panel.parentElement === form;
+      const panelBack = () => {
+        if (!panelInGate()) return;
+        panel.hidden = true;
+        gA.setAttribute('aria-expanded', 'false');
+        panelHome.insertBefore(panel, panelNext);
+      };
+      gA.addEventListener('click', () => {
+        if (!panelInGate()) form.insertBefore(panel, form.querySelector('.gate-head')!.nextSibling);
+        panel.hidden = !panel.hidden;
+        gA.setAttribute('aria-expanded', String(!panel.hidden));
+      });
+      gate.addEventListener('close', panelBack);
+      panel.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (panelInGate()) { e.preventDefault(); panel.hidden = true; gA.setAttribute('aria-expanded', 'false'); gA.focus(); return; }
+        closeA(); abtn.focus();
+      });
       paintA();
 
       // סרטון יוטיוב בתוך הדף: נטען רק אחרי לחיצה, עם כתוביות בעברית אם יש
@@ -436,11 +556,15 @@ const contact = [
       }
 
       showWho();
-      if (ready()) {
+      const ml = /[#&]ml=([0-9a-f]{40})/.exec(location.hash)?.[1];
+      // החלון נפתח לבד רק ב"המסלול שלי", שאין בו תוכן בלי הרשמה. בדפי לימוד, מידע, חומרי עזר ונגישות לא.
+      const rel = '/' + location.pathname.slice(url('/').length);
+      if (ml) openLink(ml);
+      else if (ready()) {
         // כניסה אחת לכל דף בכל ביקור (לא בכל רענון)
         const k = 'rp:seen:' + location.pathname;
         if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); send('visit'); } else flush();
-      } else openGate();
+      } else if (/^\/my(\/|$)/.test(rel)) openGate('"המסלול שלי" שומר את ההתקדמות והציונים שלכם, ולכן צריך להירשם פעם אחת.');
     </script>
   </body>
 </html>

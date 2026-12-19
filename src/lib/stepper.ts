@@ -50,6 +50,7 @@ export function stepper(o: StepOpts) {
     const all = flowAll();
     o.root.classList.toggle('stepping', !all);
     mode.textContent = all ? 'תצוגה בשלבים' : 'הצג הכול ברצף';
+    mode.setAttribute('aria-label', all ? `מעבר לתצוגה של ${o.noun} אחת בכל פעם` : `הצגת כל ה${o.plural} ברצף בדף אחד`);
     if (!items.length) {
       top.hidden = nav.hidden = true;
       return;

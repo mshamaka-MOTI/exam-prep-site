@@ -95,7 +95,7 @@ const split = (html: string) => {
 </script>
 
 <script>
-  import { send } from '../../lib/track';
+  import { send, needLogin } from '../../lib/track';
   import { stepper } from '../../lib/stepper';
   import { mark } from '../../lib/progress';
   const { topicId, size, bands } = (window as any).__quiz as {
@@ -229,8 +229,10 @@ const split = (html: string) => {
     submitBtn.hidden = true;
     steps.refresh();
     progress.textContent = `הציון: ${score}`;
-    send('quiz', { topic: topicId, title: document.title.split(' | ')[0], score: String(score), right: String(right), total: String(size), wrong: wrong.map((w) => w.id).join(' ') });
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const ev = { topic: topicId, title: document.title.split(' | ')[0], score: String(score), right: String(right), total: String(size), wrong: wrong.map((w) => w.id).join(' ') };
+    // הציון מוצג לכולם; שמירה אצל המרצה וב"המסלול שלי" רק אחרי הרשמה
+    setTimeout(() => needLogin(`הציון שלך: ${score}. כדי לשמור אותו ב"המסלול שלי" ולשתף את המרצה, הירשמו פעם אחת (אפשר גם לדלג).`, () => send('quiz', ev)), 900);
   });
 
   document.querySelector('[data-action="again"]')!.addEventListener('click', () => {

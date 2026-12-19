@@ -89,7 +89,7 @@ function doPost(e) {
 }
 
 // ---------------- אימות מייל ----------------
-// הסטודנט מקבל קוד בן 6 ספרות במייל (MailApp, מחשבון המרצה). אחרי אימות הקוד הוא מקבל אסימון חתום (HMAC)
+// הסטודנט מקבל במייל (MailApp, מחשבון המרצה) קישור כניסה, ולגיבוי קוד בן 6 ספרות. אחרי האימות הוא מקבל אסימון חתום (HMAC)
 // שנשלח עם כל אירוע, ובגיליון העמודה "מאומת" מסמנת אם האסימון תקף. הסוד נוצר פעם אחת ב-Script Properties.
 const ALLOW = 'מורשים';
 const CODE_MIN = 10, TOKEN_DAYS = 180, BLOCK_MIN = 10;
@@ -132,7 +132,44 @@ function allowed_(email) {
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+// ---- קישור קסם: הדרך הראשית להיכנס ----
+// המייל כולל כפתור עם קישור חד־פעמי לדף שבו הסטודנט ביקש להיכנס (<דף>#ml=<מזהה>), ובנוסף את הקוד כגיבוי.
+// המזהה נמצא אחרי # ולכן לא נשלח לשום שרת, וסורקי קישורים במייל לא "משתמשים" בו. הקישור תקף LINK_MIN דקות.
+// הדפדפן שביקש את הקישור שואל כל כמה שניות (poll) אם הקישור נפתח, כך שאפשר לפתוח את המייל בטלפון ולהיכנס במחשב.
+const LINK_MIN = 15;
+function rand_() {
+  return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+}
+// מחזירים רק לדפים של האתר עצמו
+function safeBack_(u) {
+  u = String(u || '');
+  return u.indexOf(SITE_HOME) === 0 && /^[^\s"'<>#?\\]+$/.test(u) && u.length < 400 ? u : SITE_HOME;
+}
+function linkAuth_(req) {
+  const cache = CacheService.getScriptCache();
+  if (req.a === 'link') {
+    const t = String(req.t || '');
+    const raw = /^[0-9a-f]{40}$/.test(t) && cache.get('m:' + t);
+    if (!raw) return json_({ ok: false, err: 'link-expired' });
+    const who = JSON.parse(raw);
+    const token = token_(who.email);
+    markVerified_(who.email);
+    cache.put('p:' + who.poll, token, LINK_MIN * 60); // הדפדפן שביקש את הקישור ייכנס גם הוא
+    cache.remove('c:' + who.email);
+    cache.remove('n:' + who.email);
+    return json_({ ok: true, token: token, student: { name: who.name, email: who.email, group: who.group, path: who.path, hv: who.hv } });
+  }
+  // poll
+  const p = String(req.p || '');
+  const v = /^[0-9a-f]{40}$/.test(p) && cache.get('p:' + p);
+  if (!v) return json_({ ok: false, err: 'expired' });
+  if (v === '0') return json_({ ok: false, err: 'wait' });
+  cache.remove('p:' + p);
+  return json_({ ok: true, token: v });
+}
+
 function auth_(req) {
+  if (req.a === 'link' || req.a === 'poll') return linkAuth_(req);
   const email = norm_(req.email);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 100) return json_({ ok: false, err: 'email' });
   const cache = CacheService.getScriptCache();
@@ -147,17 +184,29 @@ function auth_(req) {
     cache.put('c:' + email, sign_(email + '|' + code), CODE_MIN * 60);
     cache.put('t:' + email, '0', CODE_MIN * 60);
     cache.put('n:' + email, String(n + 1), BLOCK_MIN * 60);
+    const nonce = rand_(), poll = rand_();
+    const who = { email: email, name: clip_(req.name, 60), group: clip_(req.group, 60), path: clip_(req.path, 20), hv: !!req.hv, poll: poll };
+    cache.put('m:' + nonce, JSON.stringify(who), LINK_MIN * 60);
+    cache.put('p:' + poll, '0', LINK_MIN * 60);
+    const link = safeBack_(req.back) + '#ml=' + nonce;
+    const hi = who.name ? 'שלום ' + who.name + ',' : 'שלום,';
     MailApp.sendEmail({
       to: email,
       name: 'מוטיטק',
-      subject: 'קוד אימות למוטיטק: ' + code,
-      body: 'הקוד שלך לכניסה לאתר מוטיטק: ' + code + '\nהקוד תקף ' + CODE_MIN + ' דקות.\nאם לא ביקשת קוד, אפשר להתעלם מהמייל.',
-      htmlBody: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px">' +
-        '<p>הקוד שלך לכניסה לאתר <b>מוטיטק – הדרך הבטוחה להצלחה</b>:</p>' +
-        '<p style="font-size:32px;font-weight:bold;letter-spacing:6px;direction:ltr;text-align:right">' + code + '</p>' +
-        '<p>הקוד תקף ' + CODE_MIN + ' דקות. אם לא ביקשת קוד, אפשר להתעלם מהמייל.</p></div>',
+      subject: 'כניסה למוטיטק – קישור וקוד ' + code,
+      body: hi + '\nלכניסה לאתר מוטיטק לחצו על הקישור (תקף ' + LINK_MIN + ' דקות):\n' + link +
+        '\n\nאו הקלידו באתר את הקוד: ' + code + ' (תקף ' + CODE_MIN + ' דקות).\nאם לא ביקשת להיכנס, אפשר להתעלם מהמייל.',
+      htmlBody: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5">' +
+        '<p>' + esc_(hi) + '</p>' +
+        '<p>לכניסה לאתר <b>מוטיטק – הדרך הבטוחה להצלחה</b> לחצו על הכפתור:</p>' +
+        '<p style="margin:24px 0"><a href="' + link + '" style="background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:14px 32px;border-radius:8px;display:inline-block">כניסה לאתר</a></p>' +
+        '<p style="color:#555;font-size:14px">הקישור תקף ' + LINK_MIN + ' דקות. אפשר לפתוח אותו גם בטלפון: המחשב שבו ביקשתם להיכנס יתחבר לבד.</p>' +
+        '<hr style="border:0;border-top:1px solid #ddd;margin:20px 0">' +
+        '<p style="color:#555;font-size:14px">הכפתור לא עובד? הקלידו באתר את הקוד:</p>' +
+        '<p style="font-size:26px;font-weight:bold;letter-spacing:6px;direction:ltr;text-align:right;margin:4px 0">' + code + '</p>' +
+        '<p style="color:#888;font-size:13px">אם לא ביקשת להיכנס, אפשר להתעלם מהמייל.</p></div>',
     });
-    return json_({ ok: true });
+    return json_({ ok: true, poll: poll });
   }
   if (req.a === 'verify') {
     const want = cache.get('c:' + email);

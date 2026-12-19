@@ -38,6 +38,7 @@ const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson', data: Event = {}) {
   if (LOCAL) return;
   const s = getStudent();
+  if (!s) return; // לומדים בלי הרשמה: לא נשלח כלום לגיליון
   const ev: Event = {
     kind,
     time: new Date().toISOString(),
@@ -80,13 +81,37 @@ export async function flush() {
   }
 }
 
-// ---- אימות מייל בקוד חד־פעמי (דרך אותו Apps Script) ----
-export type AuthReply = { ok: boolean; err?: string; token?: string };
-export async function auth(req: { a: 'send' | 'verify'; email: string; name?: string; code?: string }): Promise<AuthReply> {
+// ---- אימות מייל: קישור קסם (ראשי) או קוד חד־פעמי (גיבוי), דרך אותו Apps Script ----
+// send: שולח מייל עם קישור וקוד, ומחזיר poll. link: פתיחת הקישור (t). poll: האם הקישור כבר נפתח במכשיר אחר. verify: קוד.
+export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student };
+export type AuthReq =
+  | { a: 'send'; email: string; name: string; group: string; path: string; hv: boolean; back: string }
+  | { a: 'verify'; email: string; code: string }
+  | { a: 'link'; t: string }
+  | { a: 'poll'; p: string };
+const LOCAL_ML = 'rp:local-ml';
+export async function auth(req: AuthReq): Promise<AuthReply> {
   if (LOCAL) {
-    // בהרצה מקומית לא שולחים מיילים: הקוד תמיד 123456
+    // בהרצה מקומית לא שולחים מיילים: הקוד תמיד 123456, והקישור מודפס במסוף
     await new Promise((r) => setTimeout(r, 300));
-    if (req.a === 'send') { console.info('קוד בדיקה מקומי: 123456'); return { ok: true }; }
+    if (req.a === 'send') {
+      const { a, back, ...student } = req;
+      localStorage.setItem(LOCAL_ML, JSON.stringify({ student, used: false }));
+      console.info('קוד בדיקה מקומי: 123456 · קישור בדיקה: ' + back + '#ml=' + 'a'.repeat(40));
+      return { ok: true, poll: 'b'.repeat(40) };
+    }
+    const m = JSON.parse(localStorage.getItem(LOCAL_ML) || 'null');
+    if (req.a === 'link') {
+      if (!m || req.t !== 'a'.repeat(40)) return { ok: false, err: 'link-expired' };
+      localStorage.setItem(LOCAL_ML, JSON.stringify({ ...m, used: true }));
+      return { ok: true, token: 'local-test', student: m.student };
+    }
+    if (req.a === 'poll') {
+      if (!m) return { ok: false, err: 'expired' };
+      if (!m.used) return { ok: false, err: 'wait' };
+      localStorage.removeItem(LOCAL_ML);
+      return { ok: true, token: 'local-test' };
+    }
     return req.code === '123456' ? { ok: true, token: 'local-test' } : { ok: false, err: 'wrong' };
   }
   try {
@@ -104,4 +129,10 @@ export async function auth(req: { a: 'send' | 'verify'; email: string; name?: st
 // נכנס לאתר: פרטים מלאים, מסלול, ומייל מאומת (או דחייה זמנית כשהשרת לא היה זמין)
 export function verified(s = getStudent()): boolean {
   return !!s?.path && (!!s.token || (s.skipUntil ?? 0) > Date.now());
+}
+
+// פעולה שצריכה זהות (שמירת ציון, הערה למרצה): רשום מבצע מיד; אחרת נפתח חלון ההרשמה, והפעולה רצה אחרי הכניסה
+export function needLogin(why: string, then: () => void) {
+  if (verified()) return then();
+  document.dispatchEvent(new CustomEvent('rp:need-login', { detail: { why, then } }));
 }

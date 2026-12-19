@@ -53,16 +53,19 @@ const rule =
       עם שעון, עם חומר העזר המותר, ובלי לפתוח פתרונות עד הסוף.
     </p>
     <p class="muted">
-      {rule} המקור:
+      {rule} המקור:{' '}
       <a href={exam.officialUrl} target="_blank" rel="noopener">{exam.officialName ?? 'מאגר בחינות הגמר של מה"ט'}</a>.
     </p>
-    {printable(exam) && (
-      <p class="print-links">
-        <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=exam`)}>🖨️ הדפסת השאלון</a>
-        <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=both`)}>🖨️ שאלון + פתרונות</a>
-        <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=solutions`)}>🖨️ פתרונות בלבד</a>
-      </p>
-    )}
+    <p class="print-links">
+      <button type="button" class="btn btn-main" data-print aria-label="הדפסת המבחן המלא או שמירה כקובץ PDF">🖨️ הדפסה / שמירה כ־PDF</button>
+      {printable(exam) && (
+        <>
+          <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=exam`)}>גרסת הדפסה: שאלון</a>
+          <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=both`)}>שאלון + פתרונות</a>
+          <a class="btn" href={url(`/print/exam/${exam.code}/${sitting.id}/?mode=solutions`)}>פתרונות בלבד</a>
+        </>
+      )}
+    </p>
     <p class="jump">
       {groups.map((g, i) => (
         <a class={i === groups.length - 1 && groups.length === 2 ? 'btn btn-main' : 'btn'} href={`#${g.id}`}>
@@ -109,4 +112,8 @@ const rule =
   };
   window.addEventListener('hashchange', fromHash);
   fromHash();
+
+  // הדפסה / PDF מהדף עצמו: כל השאלות מודפסות ברצף (גם בתצוגה בשלבים), בלי תפריטים וכפתורים.
+  // תשובות סגורות שהסטודנט בדק ופתרונות שפתח יודפסו כפי שהם על המסך.
+  document.querySelector('[data-print]')!.addEventListener('click', () => window.print());
 </script>

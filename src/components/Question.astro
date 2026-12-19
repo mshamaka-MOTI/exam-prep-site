@@ -18,9 +18,10 @@ const heading = numbered && d.number ? `שאלה ${d.number}` : d.title;
 const html = q.rendered?.html ?? '';
 const [questionHtml, rest = ''] = html.split('<!-- solution -->');
 const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
+const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפתרון, הרמזים והדיווח (aria-controls)
 ---
 
-<article class="question" id={'q-' + q.id.replace(/\//g, '-')} data-q={q.id} data-kind={d.kind} data-topic={d.topic} data-min={RETRIEVAL.minChars}>
+<article class="question" id={qid} data-q={q.id} data-kind={d.kind} data-topic={d.topic} data-min={RETRIEVAL.minChars}>
   <header class="q-head">
     <h3>{heading}</h3>
     <div class="chips">
@@ -81,16 +82,16 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 
   <div class="q-actions">
     {d.hints.length > 0 && (
-      <button type="button" class="btn" data-action="hint">רמז ({d.hints.length})</button>
+      <button type="button" class="btn" data-action="hint" aria-controls={qid + '-hints'} aria-expanded="false" aria-label={`רמז (${d.hints.length} רמזים לשאלה)`}>רמז ({d.hints.length})</button>
     )}
-    {solutionHtml && <button type="button" class="btn btn-main" data-action="solution">הצג פתרון</button>}
+    {solutionHtml && <button type="button" class="btn btn-main" data-action="solution" aria-controls={qid + '-sol'} aria-expanded="false">הצג פתרון</button>}
     {solutionHtml && <button type="button" class="skip-link" data-action="skip" hidden>דלג וראה פתרון</button>}
     {d.video && <a class="btn" href={d.video} target="_blank" rel="noopener">סרטון פתרון</a>}
-    <button type="button" class="btn btn-report" data-action="report">דיווח על טעות / הערה</button>
+    <button type="button" class="btn btn-report" data-action="report" aria-controls={qid + '-report'} aria-expanded="false">דיווח על טעות / הערה</button>
   </div>
   {solutionHtml && <p class="gate-note" hidden></p>}
 
-  <form class="report" hidden>
+  <form class="report" id={qid + '-report'} aria-label="דיווח על טעות או הערה למרצה" hidden>
     <label>סוג ההערה
       <select name="type">
         <option>טעות בתשובה הנכונה</option>
@@ -110,12 +111,12 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     <p class="report-done" hidden>תודה! ההערה נשלחה למרצה.</p>
   </form>
 
-  <ol class="hints">
+  <ol class="hints" id={qid + '-hints'}>
     {d.hints.map((h, i) => <li hidden data-hint={i}>{h}</li>)}
   </ol>
 
   {solutionHtml && (
-    <section class="solution" hidden>
+    <section class="solution" id={qid + '-sol'} hidden>
       <h4>פתרון מלא</h4>
       <div set:html={solutionHtml} />
       {modelHtml && (
@@ -136,7 +137,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 </article>
 
 <script>
-  import { send } from '../lib/track';
+  import { send, needLogin, verified } from '../lib/track';
   import { mark, type Mark } from '../lib/progress';
   const KEY = 'rp:';
   document.querySelectorAll<HTMLElement>('[data-q]').forEach((card) => {
@@ -217,6 +218,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     const showSolution = (show: boolean) => {
       sol!.hidden = !show;
       solBtn!.textContent = show ? 'הסתר פתרון' : 'הצג פתרון';
+      solBtn!.setAttribute('aria-expanded', String(show));
       gate();
     };
     solBtn?.addEventListener('click', () => {
@@ -254,25 +256,31 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     // דיווח על טעות או הערה, נשלח למרצה עם מזהה השאלה
     const form = card.querySelector<HTMLFormElement>('form.report')!;
     const done = form.querySelector<HTMLElement>('.report-done')!;
-    card.querySelector('[data-action="report"]')!.addEventListener('click', () => {
-      form.hidden = !form.hidden;
+    const repBtn = card.querySelector<HTMLButtonElement>('[data-action="report"]')!;
+    const showReport = (show: boolean) => { form.hidden = !show; repBtn.setAttribute('aria-expanded', String(show)); };
+    repBtn.addEventListener('click', () => {
+      showReport(form.hidden);
       done.hidden = true;
       if (!form.hidden) form.querySelector('textarea')!.focus();
     });
-    form.querySelector('[data-action="report-cancel"]')!.addEventListener('click', () => (form.hidden = true));
+    form.querySelector('[data-action="report-cancel"]')!.addEventListener('click', () => { showReport(false); repBtn.focus(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(form);
       const heading = card.querySelector('.q-head h3')?.textContent ?? '';
-      send('comment', { question: id, heading, type: String(fd.get('type')), text: String(fd.get('text')).trim() });
+      const ev = { question: id, heading, type: String(fd.get('type')), text: String(fd.get('text')).trim() };
+      // המרצה עונה להערות לפי שם וכיתה, ולכן הערה נשלחת רק אחרי הרשמה
+      needLogin('כדי שהמרצה יקבל את ההערה ויוכל לענות לכם, הירשמו פעם אחת. ההערה תישלח מיד אחרי הכניסה.', () => send('comment', ev));
       form.reset();
+      done.textContent = verified() ? 'תודה! ההערה נשלחה למרצה.' : 'ההערה תישלח למרצה מיד אחרי ההרשמה.';
       done.hidden = false;
-      setTimeout(() => (form.hidden = true), 2500);
+      setTimeout(() => showReport(false), 2500);
     });
 
     card.querySelector('[data-action="hint"]')?.addEventListener('click', (e) => {
       const next = card.querySelector<HTMLElement>('[data-hint][hidden]');
       if (next) next.hidden = false;
+      (e.currentTarget as HTMLButtonElement).setAttribute('aria-expanded', 'true');
       if (!hintsLeft()) (e.currentTarget as HTMLButtonElement).disabled = true;
       gate();
     });
