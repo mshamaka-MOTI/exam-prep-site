@@ -1,0 +1,190 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { owner } from '../../data/site';
+import { COHORTS, COMMITMENT } from '../../data/project';
+---
+
+<Base title="לוח זמנים והתחייבות לפרויקט גמר" description="מחולל לוח זמנים לפרויקט גמר לפי מועד ההגנה החיצונית, וטופס התחייבות סטודנט להדפסה.">
+  <div class="no-print">
+    <p><a href={url('/project/')}>→ חזרה למדריך פרויקט הגמר</a></p>
+    <h1>לוח זמנים והתחייבות סטודנט</h1>
+    <p>
+      בוחרים מחזור או מזינים את תאריך ההגנה החיצונית. המחולל מחשב את אבני הדרך לאחור, לפי כללי מה"ט
+      (הספרים אצל הבוחנים 14 ימי עבודה לפני ההגנה) ולפי נוהל המגמה. אפשר לשנות כל תאריך ביד, ואז להדפיס טופס לחתימה.
+      שום פרט לא נשמר ולא נשלח.
+    </p>
+
+    <form class="card sc-form" id="sc-form" onsubmit="return false">
+      {COHORTS.length > 0 && (
+        <label>מחזור
+          <select id="sc-cohort">
+            <option value="">בחירה…</option>
+            {COHORTS.map((c) => <option value={c.id} data-name={c.name} data-defense={c.defense}>{c.name}</option>)}
+          </select>
+        </label>
+      )}
+      <label>שם המחזור / הכיתה <input id="sc-name" placeholder='למשל: רכב ערב תשפ"ז' /></label>
+      <label>תאריך ההגנה החיצונית <input id="sc-defense" type="date" required /></label>
+      <label>סוג הפרויקט
+        <select id="sc-type">
+          <option value="all">כל הסוגים</option>
+          <option value="theory">עיוני / עיוני עם דגם</option>
+          <option value="practicum">פרקטיקום</option>
+        </select>
+      </label>
+      <label>שם המכללה <input id="sc-college" placeholder="שם המכללה" /></label>
+      <label>ראש תחום הרכב <input id="sc-head" value={owner.name} /></label>
+      <label>אחראית/י המגמה <input id="sc-coord" placeholder="שם" /></label>
+      <label>תשלום על הנחיה חוזרת (₪) <input id="sc-fee" type="number" min="0" step="50" value={COMMITMENT.repeatFee} /></label>
+    </form>
+
+    <section class="card" id="sc-milestones" hidden>
+      <h2>אבני הדרך</h2>
+      <p class="muted">תאריך שנופל בשישי או בשבת מוקדם ליום חמישי. החגים לא מחושבים, אז כדאי לבדוק כל תאריך מול לוח השנה של המכללה. אפשר לתקן כל תאריך.</p>
+      <table class="sc-table"><thead><tr><th>שלב</th><th>תאריך</th></tr></thead><tbody id="sc-rows"></tbody></table>
+      <p><button type="button" class="btn" id="sc-print">🖨️ הדפסת טופס ההתחייבות</button></p>
+    </section>
+  </div>
+
+  <article id="sc-doc" class="sc-doc" hidden>
+    <p class="sc-date">תאריך: <span data-f="today"></span></p>
+    <p class="sc-to">לסטודנטים <span data-f="name"></span></p>
+    <h2>התחייבות סטודנט ולוח זמנים לפרויקט גמר</h2>
+    <p class="sc-sub">הנדסאי מכונות-רכב<span data-f="college-line"></span> · <span data-f="type"></span></p>
+    <p>להלן תהליך פרויקט הגמר עד להגנה החיצונית:</p>
+    <ol>
+      <li>הצעת הפרויקט נכתבת ומוגשת יחד עם המנחה שקבע ראש המגמה. את הטופס, חתום על ידי הסטודנט, המנחה וראש המגמה, מעבירים לאחראית המגמה. <b>הצעה לא חתומה לא תתקבל.</b></li>
+      <li>העבודה על הפרויקט מתחילה רק אחרי שההצעה אושרה.</li>
+      <li>כל שלב מוגש למנחה עד התאריך שבטבלה. המנחה מחזיר הערות, והסטודנט מתקן לפני השלב הבא.</li>
+    </ol>
+    <table class="sc-table"><thead><tr><th>עד תאריך</th><th>מה מגישים</th></tr></thead><tbody id="sc-doc-rows"></tbody></table>
+    <ul class="sc-terms">
+      <li><b>סטודנט שלא יעמוד בלוח הזמנים, או לא יגיש את הפרויקט, לא יוכל לגשת להגנה ולא יהיה זכאי לדיפלומה.</b></li>
+      <li>ידוע לי שאם לא אגיע למפגשי ההנחיה ולסדנה שקבעה המכללה, ואבקש הנחיה חוזרת או נוספת, אשלם <span data-f="fee"></span> ₪.</li>
+      <li>{COMMITMENT.refund}</li>
+      <li>הפרויקט הוא עבודה עצמית. העתקה מכל מקור מועברת לוועדת המשמעת של מה"ט.</li>
+    </ul>
+    <p>לשאלות: <span data-f="contacts"></span>.</p>
+    <div class="sc-sign">
+      <span>שם הסטודנט: ____________________</span>
+      <span>ת"ז: ____________________</span>
+      <span>חתימה: ____________________</span>
+    </div>
+    <p class="sc-bye">בהצלחה!</p>
+    <p data-f="signers"></p>
+  </article>
+</Base>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const DAY = 86400000;
+  const MS: { k: string; t: string; theory?: string; prac?: string; off?: number; college?: boolean }[] = [
+    { k: 'proposal', off: -120, t: 'הצעת פרויקט חתומה (סטודנט, מנחה וראש המגמה)', prac: 'הצעת פרויקט חתומה, כולל חונך מהתעשייה ואישור מעסיק' },
+    { k: 'p1', off: -91, t: '2 פרקים (פרויקט עיוני) או 2 מקרי תקלה (פרקטיקום)', theory: '2 פרקים ראשונים', prac: 'דו"ח קליטה ו־2 מקרי תקלה' },
+    { k: 'p2', off: -63, t: 'עוד 2 פרקים או 2 מקרי תקלה', theory: 'עוד 2 פרקים', prac: 'עוד 2 מקרי תקלה' },
+    { k: 'draft', off: -49, t: 'טיוטה מלאה של ספר הפרויקט לבדיקה פנימית', prac: 'טיוטה מלאה: 6 מקרים, סיכום ונספחים, לבדיקה פנימית' },
+    { k: 'internal', off: -35, t: 'הגנה פנימית במכללה' },
+    { k: 'final', t: 'ספר סופי חתום: קובץ Word ו־PDF ועותקים מודפסים בצבע' },
+    { k: 'ship', t: 'המכללה שולחת את הספרים לבוחני מה"ט', college: true },
+    { k: 'external', off: 0, t: 'הגנה חיצונית' },
+  ];
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const parse = (s: string) => new Date(s + 'T00:00:00Z');
+  const he = (s: string) => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+  const weekend = (d: Date) => d.getUTCDay() === 5 || d.getUTCDay() === 6;
+  const toThu = (d: Date) => { while (weekend(d)) d = new Date(+d - DAY); return d; };
+  const minusWorkdays = (d: Date, n: number) => { while (n > 0) { d = new Date(+d - DAY); if (!weekend(d)) n--; } return d; };
+
+  const f = { defense: $<HTMLInputElement>('sc-defense'), name: $<HTMLInputElement>('sc-name'), type: $<HTMLSelectElement>('sc-type'),
+    college: $<HTMLInputElement>('sc-college'), head: $<HTMLInputElement>('sc-head'), coord: $<HTMLInputElement>('sc-coord'), fee: $<HTMLInputElement>('sc-fee') };
+  const cohort = document.getElementById('sc-cohort') as HTMLSelectElement | null;
+  let dates: Record<string, string> = {};
+
+  function compute() {
+    const D = parse(f.defense.value);
+    const ship = minusWorkdays(D, 14);
+    dates = {};
+    for (const m of MS) {
+      if (m.k === 'ship') dates[m.k] = iso(ship);
+      else if (m.k === 'final') dates[m.k] = iso(toThu(new Date(+ship - 7 * DAY)));
+      else dates[m.k] = iso(m.off === 0 ? D : toThu(new Date(+D + m.off! * DAY)));
+    }
+  }
+  const label = (m: (typeof MS)[number]) => f.type.value === 'theory' ? (m.theory ?? m.t) : f.type.value === 'practicum' ? (m.prac ?? m.t) : m.t;
+
+  function renderRows() {
+    const rows = $('sc-rows');
+    rows.innerHTML = '';
+    for (const m of MS) {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td'); td1.textContent = label(m) + (m.college ? ' (לידיעה)' : '');
+      const td2 = document.createElement('td');
+      const inp = document.createElement('input'); inp.type = 'date'; inp.value = dates[m.k];
+      inp.addEventListener('input', () => { dates[m.k] = inp.value; renderDoc(); });
+      td2.append(inp); tr.append(td1, td2); rows.append(tr);
+    }
+  }
+  function set(k: string, v: string) { document.querySelectorAll<HTMLElement>(`[data-f="${k}"]`).forEach((e) => (e.textContent = v)); }
+  function renderDoc() {
+    const body = $('sc-doc-rows');
+    body.innerHTML = '';
+    for (const m of MS) {
+      if (m.college || !dates[m.k]) continue;
+      const tr = document.createElement('tr');
+      const a = document.createElement('td'); a.textContent = he(dates[m.k]);
+      const b = document.createElement('td'); b.textContent = label(m);
+      tr.append(a, b); body.append(tr);
+    }
+    const t = new Date();
+    set('today', `${String(t.getDate()).padStart(2, '0')}/${String(t.getMonth() + 1).padStart(2, '0')}/${t.getFullYear()}`);
+    set('name', f.name.value.trim() || '__________');
+    set('college-line', f.college.value.trim() ? ' · ' + f.college.value.trim() : '');
+    set('type', f.type.selectedOptions[0].text === 'כל הסוגים' ? 'פרויקט עיוני, עיוני עם דגם או פרקטיקום' : f.type.selectedOptions[0].text);
+    set('fee', Number(f.fee.value || 0).toLocaleString('he-IL'));
+    const who = [f.head.value.trim(), f.coord.value.trim()].filter(Boolean);
+    set('contacts', who.length ? who.join(' או ') : 'ראש המגמה או אחראית המגמה');
+    set('signers', [f.head.value.trim() && `${f.head.value.trim()}, ראש תחום הרכב`, f.coord.value.trim() && `${f.coord.value.trim()}, אחראית המגמה`].filter(Boolean).join(' · '));
+  }
+  function all() {
+    const ok = !!f.defense.value;
+    $('sc-milestones').hidden = !ok;
+    $('sc-doc').hidden = !ok;
+    if (!ok) return;
+    compute(); renderRows(); renderDoc();
+  }
+  cohort?.addEventListener('change', () => {
+    const o = cohort.selectedOptions[0];
+    if (o?.dataset.defense) { f.defense.value = o.dataset.defense; f.name.value = o.dataset.name ?? ''; }
+    all();
+  });
+  f.defense.addEventListener('change', all);
+  f.type.addEventListener('change', () => { if (f.defense.value) { renderRows(); renderDoc(); } });
+  [f.name, f.college, f.head, f.coord, f.fee].forEach((e) => e.addEventListener('input', () => f.defense.value && renderDoc()));
+  $('sc-print').addEventListener('click', () => print());
+  all();
+</script>
+
+<style>
+  .sc-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .sc-form label { display: grid; gap: 4px; font-weight: 600; }
+  .sc-form input, .sc-form select, .sc-table input { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: #fff; }
+  .sc-table { width: 100%; border-collapse: collapse; }
+  .sc-table th, .sc-table td { border: 1px solid var(--line, #e2e8f0); padding: 6px 10px; text-align: start; }
+  .sc-doc { background: #fff; border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 28px 32px; margin-top: 20px; line-height: 1.7; }
+  .sc-doc h2 { text-align: center; margin: 8px 0 2px; }
+  .sc-sub { text-align: center; margin-top: 0; color: #475569; }
+  .sc-date { text-align: left; margin: 0; }
+  .sc-terms li { margin: 6px 0; }
+  .sc-sign { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 28px 0 8px; }
+  .sc-bye { font-weight: 700; margin-bottom: 0; }
+  .sc-doc[hidden], #sc-milestones[hidden] { display: none; }
+</style>
+
+<style is:global>
+  @media print {
+    body:has(#sc-doc:not([hidden])) * { visibility: hidden; }
+    #sc-doc, #sc-doc * { visibility: visible; }
+    #sc-doc { position: absolute; inset: 0 0 auto 0; border: 0; margin: 0; padding: 0; }
+  }
+</style>
