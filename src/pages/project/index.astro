@@ -1,68 +1,61 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
-import { TYPES, STEPS, BOOK_FRONT, BOOK_BODY_THEORY, BOOK_BODY_PRACTICUM, FORMAT, TOPICS, DEFENSE, TEMPLATES, SOURCES, PRACTICUM_HOURS } from '../../data/project';
+import { TYPES, STEPS, BOOK_FRONT, BOOK_BODY_COLLEGE, BOOK_BODY_PRACTICUM, FORMAT, CASE_REPORT, PRACTICUM_TRACKS, RUBRIC, TOPICS, DEFENSE, TEMPLATES, PROCEDURE } from '../../data/project';
 
 const tpl = (f: string) => url('/docs/project/' + f);
 ---
 
-<Base title="פרויקט גמר" description="מדריך לפרויקט גמר להנדסאי מכונות-רכב: עיוני, עיוני עם דגם ופרקטיקום. תהליך, מבנה ספר הפרויקט, הכנה להגנה, טפסים ולוח זמנים.">
+<Base title="פרויקט גמר" description="מדריך לפרויקט גמר להנדסאי מכונות-רכב לפי נוהל מה&quot;ט: פרויקט במכללה עם דגם פעיל או פרקטיקום בתעשייה. שלבים, מבנה הספר, הגנה, טפסים ולוח זמנים.">
   <h1>פרויקט גמר להנדסאי מכונות-רכב</h1>
   <p>
-    פרויקט הגמר וההגנה עליו הם תנאי לדיפלומה. כאן תמצאו את שלושת סוגי הפרויקט, את הדרך מבחירת נושא ועד ההגנה,
-    את מבנה ספר הפרויקט, ואת הטפסים להורדה. הכללים לקוחים מחוזרי מנהל מה"ט שבתוקף מתשפ"ו.
+    פרויקט הגמר וההגנה עליו הם תנאי לדיפלומה. יש שני סוגי פרויקט: פרויקט במכללה עם דגם פעיל, או פרקטיקום בתעשייה.
+    כל מה שכתוב כאן לקוח מ<a href={tpl(PROCEDURE.file)} target="_blank" rel="noopener">נוהל מה"ט להנדסת רכב</a>.
   </p>
 
   <nav class="card pj-toc no-print" aria-label="בדף הזה">
     <a href="#types">סוגי פרויקט</a>
     <a href="#steps">השלבים</a>
     <a href="#book">ספר הפרויקט</a>
-    <a href="#topics">נושאים לדוגמה</a>
-    <a href="#defense">ההגנה</a>
+    <a href="#cases">מקרי בוחן</a>
+    <a href="#defense">ההגנה והציון</a>
     <a href="#templates">טפסים ותבניות</a>
     <a href={url('/project/schedule/')}><b>📅 לוח זמנים והתחייבות</b></a>
   </nav>
 
   <section id="types">
-    <h2>שלושה סוגי פרויקט</h2>
+    <h2>שני סוגי פרויקט</h2>
     <div class="pj-types">
       {TYPES.map((t) => (
         <article class="card pj-type">
           <h3><span aria-hidden="true">{t.icon}</span> {t.t}</h3>
           <p>{t.what}</p>
-          <dl>
-            <dt>איפה</dt><dd>{t.where}</dd>
-            <dt>כמה סטודנטים</dt><dd>{t.who}</dd>
-            <dt>הנחיה</dt><dd>{t.guide}</dd>
-            <dt>היקף הספר</dt><dd>{t.book}</dd>
-            {t.id === 'practicum' && <><dt>שעות</dt><dd>{PRACTICUM_HOURS} שעות עבודה בפועל להנדסאי, באישור מעסיק.</dd></>}
-          </dl>
-          <p class="pj-fits">מתאים {t.fits}</p>
+          <dl>{t.rows.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+          <p class="pj-fits">{t.fits}</p>
         </article>
       ))}
     </div>
   </section>
 
   <section id="steps" class="card">
-    <h2>עשרה שלבים, מנושא ועד הגנה</h2>
+    <h2>השלבים, מנושא ועד הגנה</h2>
     <ol class="pj-steps">
       {STEPS.map((s) => (
         <li><b>{s.t}.</b> {s.d}{s.who && <span class="muted"> ({s.who})</span>}</li>
       ))}
     </ol>
-    <p>את התאריכים לכל שלב מקבלים מהמגמה. <a href={url('/project/schedule/')}>למחולל לוח הזמנים והתחייבות הסטודנט</a>.</p>
+    <p>את התאריכים לכל שלב קובעת המגמה. <a href={url('/project/schedule/')}>למחולל לוח הזמנים והתחייבות הסטודנט</a>.</p>
   </section>
 
   <section id="book" class="card">
     <h2>מבנה ספר הפרויקט</h2>
-    <p>הסדר בעמודים הראשונים קבוע בחוזר 11-4-50, ובוחני מה"ט בודקים אותו. כדאי לסמן כל שורה כשהיא מוכנה.</p>
-    <h3>עמודי הפתיחה (בכל סוגי הפרויקט)</h3>
+    <p>הסדר קבוע בנוהל, והבוחנים בודקים אותו (10% מהציון על מבנה וצורת הגשה). כדאי לסמן כל שורה כשהיא מוכנה.</p>
+    <h3>עמודי הפתיחה (בשני הסוגים)</h3>
     <ul class="pj-check">{BOOK_FRONT.map((b) => <li><label><input type="checkbox" /> {b}</label></li>)}</ul>
     <div class="pj-two">
       <div>
-        <h3>גוף העבודה: עיוני ועיוני עם דגם</h3>
-        <ul class="pj-check">{BOOK_BODY_THEORY.map((b) => <li><label><input type="checkbox" /> {b}</label></li>)}</ul>
-        <p class="muted">בפרויקט עם דגם מוסיפים פרק: תכנון הדגם, רשימת חלקים, שלבי הבנייה, מדידות על הדגם, ובטיחות.</p>
+        <h3>גוף העבודה: פרויקט במכללה</h3>
+        <ul class="pj-check">{BOOK_BODY_COLLEGE.map((b) => <li><label><input type="checkbox" /> {b}</label></li>)}</ul>
       </div>
       <div>
         <h3>גוף העבודה: פרקטיקום</h3>
@@ -74,13 +67,18 @@ const tpl = (f: string) => url('/docs/project/' + f);
     <p class="pj-warn">⚠️ {DEFENSE.warn}</p>
   </section>
 
-  <section id="topics" class="card">
-    <h2>נושאים לדוגמה</h2>
-    <p>אפשר לבחור כל נושא מתחום הרכב שמופיע בתוכנית הלימודים. נושא אחר אפשרי באישור ראש המגמה. נושא טוב הוא ממוקד: "מערכת הקירור" עדיף על "המנוע".</p>
+  <section id="cases" class="card">
+    <h2>פרקטיקום: משימות ומקרי בוחן</h2>
+    <p><b>משימות קליטה (חובה לכולם):</b> היכרות עם המוסך והשירותים שלו, סקיצה של השטח, המבנה הארגוני, ועמדת העבודה עם הכלים, מאגרי המידע, הנהלים והבטיחות. מסכמים במסמך שנכנס לספר ולמצגת.</p>
+    <p><b>משימת התמחות (הנדסאי בוחר אחת), ובה שישה מקרי בוחן שונים במהותם:</b></p>
+    <ul class="pj-tracks">{PRACTICUM_TRACKS.map((t) => <li>{t}</li>)}</ul>
+    <h3>מבנה כל דו"ח תקלה / מקרה בוחן</h3>
+    <ol class="pj-steps">{CASE_REPORT.map((c) => <li><b>{c.t}.</b> {c.d}</li>)}</ol>
+    <h3>רעיונות לנושאים</h3>
     <div class="pj-topics">
       {TOPICS.map((g) => (
         <div>
-          <h3>{g.g}</h3>
+          <h4>{g.g}</h4>
           <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
         </div>
       ))}
@@ -89,33 +87,39 @@ const tpl = (f: string) => url('/docs/project/' + f);
   </section>
 
   <section id="defense" class="card">
-    <h2>ההגנה החיצונית</h2>
+    <h2>ההגנה החיצונית והציון</h2>
     <ul>{DEFENSE.facts.map((f) => <li>{f}</li>)}</ul>
-    <h3>שאלות שכדאי להתכונן אליהן</h3>
-    <ol>{DEFENSE.questions.map((q) => <li>{q}</li>)}</ol>
-    <h3>מבנה מומלץ ל־10 דקות הצגה</h3>
-    <ol>
-      <li>דקה: מי אני, מה הנושא, ולמה בחרתי בו.</li>
-      <li>שלוש דקות: איך המערכת עובדת (תרשים אחד ברור).</li>
-      <li>ארבע דקות: מה עשיתי. מדידות, חישובים, או שני מקרי תקלה מעניינים.</li>
-      <li>שתי דקות: מסקנות, ומה למדתי.</li>
-    </ol>
-    <p class="muted">שקף אחד לכל דקה בערך. מעט טקסט, הרבה תמונות ותרשימים שלך.</p>
+    <div class="pj-two">
+      <div>
+        <h3>מה במצגת: פרויקט במכללה</h3>
+        <ol>{DEFENSE.slides.college.map((s) => <li>{s}</li>)}</ol>
+      </div>
+      <div>
+        <h3>מה במצגת: פרקטיקום</h3>
+        <ol>{DEFENSE.slides.practicum.map((s) => <li>{s}</li>)}</ol>
+      </div>
+    </div>
+    <p class="muted">{DEFENSE.tips}</p>
+    <h3>על מה הבוחנים נותנים ציון</h3>
+    <div class="pj-two">
+      {([['פרויקט במכללה', RUBRIC.college], ['פרקטיקום', RUBRIC.practicum]] as [string, [string, number][]][]).map(([name, rows]) => (
+        <table class="pj-rubric">
+          <caption>{name}</caption>
+          <tbody>{rows.map(([k, v]) => <tr><td>{k}</td><td>{v}%</td></tr>)}</tbody>
+        </table>
+      ))}
+    </div>
+    <p class="muted">30% על הספר, שנבדק לפני ההגנה, ו־70% על ההגנה עצמה.</p>
   </section>
 
   <section id="templates" class="card">
     <h2>טפסים ותבניות להורדה</h2>
-    <p>קבצי Word ריקים, בלי פרטים אישיים. ממלאים יחד עם המנחה. אם המגמה נותנת טופס אחר, משתמשים בטופס של המגמה.</p>
+    <p>קבצי Word ריקים, בלי פרטים אישיים.</p>
     <ul class="pj-files">
       {TEMPLATES.map((t) => <li><a href={tpl(t.file)} download>{t.name} (Word)</a> – {t.note}</li>)}
+      <li><a href={tpl(PROCEDURE.file)} target="_blank" rel="noopener">{PROCEDURE.name} (PDF)</a></li>
     </ul>
     <p class="muted">פרויקטים לדוגמה של בוגרים יינתנו לסטודנטים הרשומים דרך Google Drive של המגמה.</p>
-  </section>
-
-  <section class="card">
-    <h2>המקורות</h2>
-    <ul>{SOURCES.map((s) => <li><a href={s.u} target="_blank" rel="noopener">{s.n}</a></li>)}</ul>
-    <p class="muted">עודכן בדצמבר 2026. מה שלא מופיע בחוזרים (עימוד, היקף ספר הפרקטיקום, הגנה פנימית) הוא נוהל המגמה. במקרה של סתירה, הנוהל של מה"ט והמכללה קובע.</p>
   </section>
 </Base>
 
@@ -132,6 +136,11 @@ const tpl = (f: string) => url('/docs/project/' + f);
   .pj-check li { margin: 6px 0; line-height: 1.5; }
   .pj-check input { margin-inline-end: 6px; }
   .pj-two, .pj-topics { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .pj-topics h3 { margin-bottom: 4px; }
+  .pj-tracks { columns: 2 220px; }
+  .pj-topics h4 { margin: 8px 0 4px; }
   .pj-warn { background: #fef3c7; border-radius: 8px; padding: 10px 12px; }
+  .pj-rubric { width: 100%; border-collapse: collapse; }
+  .pj-rubric caption { font-weight: 700; text-align: start; margin-bottom: 4px; }
+  .pj-rubric td { border: 1px solid var(--line, #e2e8f0); padding: 5px 10px; }
+  .pj-rubric td:last-child { width: 4em; text-align: center; font-weight: 600; }
 </style>
