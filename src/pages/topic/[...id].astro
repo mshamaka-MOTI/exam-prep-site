@@ -7,6 +7,7 @@ import { exams } from '../../data/exams';
 import { quizPool, QUIZ_SIZE } from '../../lib/quiz';
 import { printable } from '../../lib/print';
 import { dedupe } from '../../lib/dedupe';
+import { topicDbs } from '../../data/databases';
 import CompressionLab from '../../components/labs/CompressionLab.astro';
 import ValveTimingLab from '../../components/labs/ValveTimingLab.astro';
 import WiringLab from '../../components/labs/WiringLab.astro';
@@ -30,6 +31,7 @@ const exam = exams.find((e) => e.code === topic.data.exam)!;
 const course = exam.courses?.find((c) => c.id === topic.data.course);
 const { Content } = await render(topic);
 const hasSummary = (topic.body ?? '').trim().length > 0;
+const dbs = topicDbs(topic.id);
 
 // אותה שאלה שהופיעה במאגר ובבחינה, או בכמה מועדים, מוצגת פעם אחת (src/lib/dedupe.ts)
 const { list: questions, also } = dedupe(
@@ -86,6 +88,13 @@ const picks = [
           {questions.length > 0 && <a class="btn btn-main" href="#practice" data-goto="practice">לתרגול ({questions.length} שאלות)</a>}
           {quizN >= QUIZ_SIZE && <a class="btn" href="#exam" data-goto="exam">לבחינת התמצאות</a>}
         </p>
+        {dbs.length > 0 && (
+          <div class="topic-dbs">
+            <h3>🔎 מאגרי מידע לנושא</h3>
+            <ul>{dbs.map((d) => <li><a href={d.u} target="_blank" rel="noopener" dir="auto">{d.n}</a>: {d.d}</li>)}</ul>
+            <p><a href={url('/databases/')}>לכל מאגרי המידע לרכב ולתחבורה ←</a></p>
+          </div>
+        )}
       </section>
     </div>
   </div>

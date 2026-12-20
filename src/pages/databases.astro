@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import { CATS, DBS, NOTES } from '../data/databases';
+
+const COST = { free: 'חינם', part: 'חינם חלקית', paid: 'בתשלום' } as const;
+const brands = [...new Set(DBS.flatMap((d) => d.brands ?? []))].sort((a, b) => a.localeCompare(b));
+const hay = (d: (typeof DBS)[number]) =>
+  [d.n, d.d, d.k, ...(d.brands ?? []), CATS.find((c) => c.id === d.cat)?.t].join(' ').toLowerCase();
+---
+
+<Base title="מאגרי מידע לרכב ולתחבורה" description="קטלוגי חלקים לפי VIN, ספרי שירות ותרשימי חשמל, קודי תקלה, אותות סקופ, פורטלי יצרן, מאגרים ממשלתיים ורכב חשמלי">
+  <h1>מאגרי מידע לרכב ולתחבורה</h1>
+  <p>
+    כ־{DBS.length} אתרים, רובם באנגלית: איתור מק"ט לפי מספר שלדה, ספרי שירות ותרשימי חשמל, קודי תקלה, אותות סקופ,
+    פורטלי יצרן (כולל יצרנים סיניים), מאגרים ממשלתיים ורכב חשמלי. בוחרים מה צריך, ומקבלים רק את האתרים הרלוונטיים.
+  </p>
+
+  <details class="card db-notes">
+    <summary>⚠️ כדאי לדעת לפני שמשתמשים</summary>
+    <ul>{NOTES.map((n) => <li>{n}</li>)}</ul>
+  </details>
+
+  <div class="card db-controls no-print">
+    <label class="db-search">
+      <span>חיפוש</span>
+      <input type="search" id="db-q" placeholder="למשל: למבדה, CAN, BYD, ריקול" autocomplete="off" />
+    </label>
+
+    <div class="db-row" role="group" aria-label="מה צריך?">
+      <span class="db-lbl">מה צריך?</span>
+      <button type="button" class="db-chip" data-need="" aria-pressed="true">הכול</button>
+      {CATS.map((c) => <button type="button" class="db-chip" data-need={c.id} aria-pressed="false">{c.need}</button>)}
+    </div>
+
+    <div class="db-row">
+      <label>
+        <span class="db-lbl">יצרן</span>
+        <select id="db-brand">
+          <option value="">כל היצרנים</option>
+          {brands.map((b) => <option value={b}>{b}</option>)}
+        </select>
+      </label>
+      <label>
+        <span class="db-lbl">עלות</span>
+        <select id="db-cost">
+          <option value="">הכול</option>
+          <option value="free">רק חינם</option>
+          <option value="nopaid">חינם או חינם חלקית</option>
+          <option value="paid">רק בתשלום</option>
+        </select>
+      </label>
+      <label class="db-check"><input type="checkbox" id="db-vin" /> חיפוש לפי VIN</label>
+    </div>
+    <p class="muted db-count" aria-live="polite"></p>
+  </div>
+
+  {CATS.map((c) => (
+    <section class="db-cat" data-cat={c.id} id={c.id}>
+      <h2>{c.t}</h2>
+      <p class="muted">{c.intro}</p>
+      <ul class="db-grid">
+        {DBS.filter((d) => d.cat === c.id).map((d) => (
+          <li class="db-card" data-cost={d.cost} data-vin={d.vin ? '1' : ''} data-brands={(d.brands ?? []).join('|')} data-hay={hay(d)}>
+            <a href={d.u} target="_blank" rel="noopener" dir="auto">{d.n} <span aria-hidden="true">↗</span></a>
+            <p>{d.d}</p>
+            <p class="db-tags">
+              <span class={`db-tag db-${d.cost}`}>{COST[d.cost]}</span>
+              {d.vin && <span class="db-tag">VIN</span>}
+              {d.video && <span class="db-tag">וידאו</span>}
+              {d.gray && <span class="db-tag db-gray" title="מארח ספרי שירות של יצרנים בלי רישיון מוצהר">תחום אפור</span>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p class="muted db-empty" hidden>לא נמצאו אתרים. נסו לנקות חלק מהסינונים.</p>
+  <p class="muted">הרשימה עודכנה לדצמבר 2026. מצאתם קישור שבור או אתר שכדאי להוסיף? כתבו לנו בטופס ההערות.</p>
+</Base>
+
+<script>
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const q = $<HTMLInputElement>('#db-q');
+  const brand = $<HTMLSelectElement>('#db-brand');
+  const cost = $<HTMLSelectElement>('#db-cost');
+  const vin = $<HTMLInputElement>('#db-vin');
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.db-chip')];
+  const cats = [...document.querySelectorAll<HTMLElement>('.db-cat')];
+  let need = new URLSearchParams(location.search).get('need') ?? '';
+
+  function apply() {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.need === need)));
+    for (const sec of cats) {
+      let shown = 0;
+      const catOk = !need || sec.dataset.cat === need;
+      for (const card of sec.querySelectorAll<HTMLElement>('.db-card')) {
+        const d = card.dataset;
+        const ok = catOk
+          && words.every((w) => d.hay!.includes(w))
+          && (!brand.value || d.brands!.split('|').includes(brand.value))
+          && (!cost.value || (cost.value === 'nopaid' ? d.cost !== 'paid' : d.cost === cost.value))
+          && (!vin.checked || d.vin === '1');
+        card.hidden = !ok;
+        if (ok) shown++;
+      }
+      sec.hidden = shown === 0;
+      n += shown;
+    }
+    $<HTMLElement>('.db-count').textContent = `מוצגים ${n} אתרים`;
+    $<HTMLElement>('.db-empty').hidden = n > 0;
+    const u = new URL(location.href);
+    need ? u.searchParams.set('need', need) : u.searchParams.delete('need');
+    history.replaceState(null, '', u);
+  }
+  chips.forEach((c) => c.addEventListener('click', () => { need = c.dataset.need ?? ''; apply(); }));
+  [q, brand, cost, vin].forEach((el) => el.addEventListener('input', apply));
+  apply();
+</script>
+
+<style>
+  .db-notes summary { cursor: pointer; font-weight: 700; }
+  .db-notes ul { margin: 10px 0 0; padding-inline-start: 1.2em; line-height: 1.7; }
+  .db-controls { display: grid; gap: 12px; }
+  .db-search { display: grid; gap: 4px; }
+  .db-search input { font: inherit; padding: 8px 10px; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; }
+  .db-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .db-row label { display: inline-flex; gap: 6px; align-items: center; }
+  .db-row select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, #cbd5e1); background: #fff; }
+  .db-lbl { font-weight: 700; }
+  .db-chip { font: inherit; font-size: 0.9rem; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line, #cbd5e1); background: #fff; cursor: pointer; }
+  .db-chip[aria-pressed='true'] { background: var(--accent, #1d4ed8); border-color: var(--accent, #1d4ed8); color: #fff; }
+  .db-count { margin: 0; }
+  .db-cat { margin-top: 28px; }
+  .db-cat[hidden], .db-card[hidden], .db-empty[hidden] { display: none; }
+  .db-cat > p { margin-top: -4px; }
+  .db-grid { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .db-card { border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 12px 14px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+  .db-card a { font-weight: 700; text-decoration: none; }
+  .db-card a:hover { text-decoration: underline; }
+  .db-card p { margin: 0; line-height: 1.55; font-size: 0.95rem; }
+  .db-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto !important; padding-top: 4px; }
+  .db-tag { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+  .db-free { background: #dcfce7; color: #166534; }
+  .db-part { background: #fef9c3; color: #854d0e; }
+  .db-paid { background: #e0e7ff; color: #3730a3; }
+  .db-gray { background: #f3f4f6; color: #6b7280; border: 1px dashed #9ca3af; }
+</style>
