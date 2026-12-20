@@ -1,59 +1,33 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
-import { owner } from '../../data/site';
-import { COHORTS, COMMITMENT } from '../../data/project';
+import { COMMITMENT } from '../../data/project';
 ---
 
-<Base title="לוח זמנים והתחייבות לפרויקט גמר" description="מחולל לוח זמנים לפרויקט גמר, לאחור מתאריך הגשת הספר הסופי, וטופס התחייבות סטודנט להדפסה.">
+<Base title="לוח זמנים והתחייבות לפרויקט גמר" description="לוח הזמנים להגשת פרויקט הגמר לפי הקבוצה, וטופס התחייבות סטודנט להדפסה.">
   <div class="no-print">
     <p><a href={url('/project/')}>→ חזרה למדריך פרויקט הגמר</a></p>
     <h1>לוח זמנים והתחייבות סטודנט</h1>
-    <p>
-      מזינים את תאריך הגשת ספר הפרויקט הסופי, והמחולל מחשב לאחור את אבני הדרך עד אליו. ההגנה הפנימית וההגנה החיצונית
-      מגיעות אחרי ההגשה, ואת התאריכים שלהן מזינים ביד. אפשר לשנות כל תאריך ואז להדפיס טופס לחתימה. שום פרט לא נשמר ולא נשלח.
-    </p>
+    <p>בוחרים את הקבוצה שלכם ורואים עד מתי מגישים כל שלב. את התאריכים קובע ראש המגמה. בסוף אפשר להדפיס את טופס ההתחייבות ולחתום עליו.</p>
 
-    <form class="card sc-form" id="sc-form" onsubmit="return false">
-      {COHORTS.length > 0 && (
-        <label>מחזור
-          <select id="sc-cohort">
-            <option value="">בחירה…</option>
-            {COHORTS.map((c) => <option value={c.id} data-name={c.name} data-submit={c.submit}>{c.name}</option>)}
-          </select>
-        </label>
-      )}
-      <label>שם המחזור / הכיתה <input id="sc-name" placeholder='למשל: רכב ערב תשפ"ז' /></label>
-      <label>סוג הפרויקט
-        <select id="sc-type">
-          <option value="college">פרויקט במכללה (דגם פעיל)</option>
-          <option value="practicum">פרקטיקום בתעשייה</option>
-        </select>
+    <section class="card">
+      <label class="sc-pick">הקבוצה שלי
+        <select id="sc-group" disabled><option value="">טוען…</option></select>
       </label>
-      <label>תאריך הגשת הספר הסופי <input id="sc-submit" type="date" required /></label>
-      <label>הגנה פנימית (לא חובה) <input id="sc-internal" type="date" /></label>
-      <label>הגנה חיצונית (לא חובה) <input id="sc-external" type="date" /></label>
-      <label>שם המכללה <input id="sc-college" placeholder="שם המכללה" /></label>
-      <label>ראש תחום הרכב <input id="sc-head" value={owner.name} /></label>
-      <label>אחראית/י המגמה <input id="sc-coord" placeholder="שם" /></label>
-      <label>תשלום על הנחיה חוזרת (₪) <input id="sc-fee" type="number" min="0" step="50" value={COMMITMENT.repeatFee} /></label>
-    </form>
+      <p class="muted" id="sc-status" role="status"></p>
+    </section>
 
     <section class="card" id="sc-milestones" hidden>
-      <h2>אבני הדרך</h2>
-      <p class="muted">
-        המרווחים הם המלצה: בפרויקט במכללה כ־15 שבועות לתכנון הראשוני והמפורט (כמו בנוהל), ובפרקטיקום כ־300 שעות התנסות.
-        תאריך שנופל בשישי או בשבת מוקדם ליום חמישי. החגים לא מחושבים, אז כדאי לבדוק מול לוח השנה של המכללה.
-      </p>
-      <p class="sc-warn" id="sc-warn" hidden></p>
-      <table class="sc-table"><thead><tr><th>שלב</th><th>תאריך</th></tr></thead><tbody id="sc-rows"></tbody></table>
+      <h2>לוח הזמנים: <span data-f="group"></span></h2>
+      <p class="muted"><span data-f="type"></span>. כל שלב מגישים עד התאריך שבטבלה.</p>
+      <table class="sc-table"><thead><tr><th>עד תאריך</th><th>מה מגישים</th></tr></thead><tbody id="sc-rows"></tbody></table>
       <p><button type="button" class="btn" id="sc-print">🖨️ הדפסת טופס ההתחייבות</button></p>
     </section>
   </div>
 
   <article id="sc-doc" class="sc-doc" hidden>
     <p class="sc-date">תאריך: <span data-f="today"></span></p>
-    <p class="sc-to">לסטודנטים <span data-f="name"></span></p>
+    <p class="sc-to">לסטודנטים <span data-f="group"></span></p>
     <h2>התחייבות סטודנט ולוח זמנים לפרויקט גמר</h2>
     <p class="sc-sub">הנדסאי מכונות-רכב<span data-f="college-line"></span> · <span data-f="type"></span></p>
     <p>להלן תהליך פרויקט הגמר עד להגשת הספר הסופי ולהגנות:</p>
@@ -65,7 +39,7 @@ import { COHORTS, COMMITMENT } from '../../data/project';
     <table class="sc-table"><thead><tr><th>עד תאריך</th><th>מה מגישים</th></tr></thead><tbody id="sc-doc-rows"></tbody></table>
     <ul class="sc-terms">
       <li><b>סטודנט שלא יעמוד בלוח הזמנים, או לא יגיש את הפרויקט, לא יוכל לגשת להגנה ולא יהיה זכאי לדיפלומה.</b></li>
-      <li>ידוע לי שאם לא אגיע למפגשי ההנחיה ולסדנה שקבעה המכללה, ואבקש הנחיה חוזרת או נוספת, אשלם <span data-f="fee"></span> ₪.</li>
+      <li data-f="fee-line"></li>
       <li>{COMMITMENT.refund}</li>
       <li>הפרויקט הוא עבודה עצמית. העתקה מכל מקור עלולה להוביל לזימון לוועדת משמעת.</li>
     </ul>
@@ -81,128 +55,70 @@ import { COHORTS, COMMITMENT } from '../../data/project';
 </Base>
 
 <script>
+  import { publicGroups, timeline, he, TYPE_NAME, type PGroup } from '../../lib/projectplan';
+
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const DAY = 86400000;
-  type M = { k: string; t: string; off?: number; manual?: 'internal' | 'external'; college?: boolean };
-  // off = ימים לפני הגשת הספר הסופי
-  const PLAN: Record<string, M[]> = {
-    college: [
-      { k: 'proposal', off: -140, t: 'הצעת פרויקט חתומה' },
-      { k: 'initial', off: -105, t: 'תכנון ראשוני: הגדרת הצורך, סקר ספרות, מטרה, דרישות בטיחות ותרשים סכמטי של הדגם' },
-      { k: 'detail', off: -70, t: 'תכנון מפורט: רשימת ציוד ורכיבים, חישובים הנדסיים, ותחילת בניית הדגם' },
-      { k: 'model', off: -35, t: 'דגם פעיל עובד: מדידות, ניתוח תקלות ותרשים מלבנים' },
-      { k: 'draft', off: -21, t: 'טיוטה מלאה של ספר הפרויקט, מצגת וסרטון של הדגם פועל' },
-      { k: 'final', off: 0, t: 'ספר סופי חתום (הגשה סופית)' },
-    ],
-    practicum: [
-      { k: 'proposal', off: -140, t: 'הצעת פרויקט חתומה ואישור מעסיק' },
-      { k: 'intake', off: -105, t: 'משימות קליטה: המוסך, סקיצה, מבנה ארגוני, עמדת עבודה ובטיחות' },
-      { k: 'c12', off: -77, t: 'מקרי בוחן 1–2' },
-      { k: 'c34', off: -56, t: 'מקרי בוחן 3–4' },
-      { k: 'c56', off: -35, t: 'מקרי בוחן 5–6 ואישור מעסיק על השעות' },
-      { k: 'draft', off: -21, t: 'טיוטה מלאה של ספר הפרויקט ומצגת' },
-      { k: 'final', off: 0, t: 'ספר סופי חתום (הגשה סופית)' },
-    ],
-  };
-  const AFTER: M[] = [
-    { k: 'internal', manual: 'internal', t: 'הגנה פנימית במכללה' },
-    { k: 'ship', t: 'המכללה שולחת PDF לבוחנים (עד שבועיים לפני ההגנה)', college: true },
-    { k: 'external', manual: 'external', t: 'הגנה חיצונית' },
-  ];
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  const parse = (s: string) => new Date(s + 'T00:00:00Z');
-  const he = (s: string) => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
-  const toThu = (d: Date) => { while (d.getUTCDay() === 5 || d.getUTCDay() === 6) d = new Date(+d - DAY); return d; };
+  const KEY = 'rp:pgroup';
+  const sel = $<HTMLSelectElement>('sc-group');
+  let groups: PGroup[] = [];
 
-  const f = { submit: $<HTMLInputElement>('sc-submit'), internal: $<HTMLInputElement>('sc-internal'), external: $<HTMLInputElement>('sc-external'),
-    name: $<HTMLInputElement>('sc-name'), type: $<HTMLSelectElement>('sc-type'), college: $<HTMLInputElement>('sc-college'),
-    head: $<HTMLInputElement>('sc-head'), coord: $<HTMLInputElement>('sc-coord'), fee: $<HTMLInputElement>('sc-fee') };
-  const cohort = document.getElementById('sc-cohort') as HTMLSelectElement | null;
-  let dates: Record<string, string> = {};
-  const list = () => [...PLAN[f.type.value], ...AFTER];
-
-  function compute() {
-    const S = parse(f.submit.value);
-    dates = {};
-    for (const m of PLAN[f.type.value]) dates[m.k] = iso(m.off === 0 ? S : toThu(new Date(+S + m.off! * DAY)));
-    dates.internal = f.internal.value;
-    dates.external = f.external.value;
-    dates.ship = f.external.value ? iso(toThu(new Date(+parse(f.external.value) - 14 * DAY))) : '';
-  }
-  function check() {
-    const w: string[] = [];
-    const ordered = list().map((m) => dates[m.k]).filter(Boolean);
-    if (ordered.some((d, i) => i > 0 && d < ordered[i - 1])) w.push('יש תאריכים שלא לפי הסדר. בדקו את הטבלה.');
-    if (dates.internal && dates.internal <= dates.final) w.push('ההגנה הפנימית צריכה להיות אחרי הגשת הספר הסופי.');
-    if (dates.ship && dates.final > dates.ship) w.push('הספר הסופי מוגש אחרי המועד שבו המכללה צריכה לשלוח אותו לבוחנים.');
-    const el = $('sc-warn'); el.hidden = !w.length; el.textContent = w.length ? '⚠️ ' + w.join(' ') : '';
-  }
-  function renderRows() {
-    const rows = $('sc-rows');
-    rows.innerHTML = '';
-    for (const m of list()) {
-      const tr = document.createElement('tr');
-      const td1 = document.createElement('td'); td1.textContent = m.t + (m.college ? ' (לידיעה)' : '');
-      const td2 = document.createElement('td');
-      const inp = document.createElement('input'); inp.type = 'date'; inp.value = dates[m.k] || '';
-      inp.addEventListener('input', () => {
-        dates[m.k] = inp.value;
-        if (m.manual) { f[m.manual].value = inp.value; if (m.manual === 'external') { compute(); renderRows(); } }
-        check(); renderDoc();
-      });
-      td2.append(inp); tr.append(td1, td2); rows.append(tr);
-    }
-    check();
-  }
-  function set(k: string, v: string) { document.querySelectorAll<HTMLElement>(`[data-f="${k}"]`).forEach((e) => (e.textContent = v)); }
-  function renderDoc() {
-    const body = $('sc-doc-rows');
+  const set = (k: string, v: string) => document.querySelectorAll<HTMLElement>(`[data-f="${k}"]`).forEach((e) => (e.textContent = v));
+  function fill(body: HTMLElement, g: PGroup, withInfo: boolean) {
     body.innerHTML = '';
-    for (const m of list()) {
-      if (m.college || !dates[m.k]) continue;
+    for (const r of timeline(g)) {
+      if (!r.d || (r.info && !withInfo)) continue;
       const tr = document.createElement('tr');
-      const a = document.createElement('td'); a.textContent = he(dates[m.k]);
-      const b = document.createElement('td'); b.textContent = m.t;
+      if (r.info) tr.className = 'muted';
+      const a = document.createElement('td'); a.textContent = he(r.d);
+      const b = document.createElement('td'); b.textContent = r.t + (r.info ? ' (לידיעה)' : '');
       tr.append(a, b); body.append(tr);
     }
-    const prac = f.type.value === 'practicum';
+  }
+  function show(id: string) {
+    const g = groups.find((x) => x.id === id);
+    $('sc-milestones').hidden = !g;
+    $('sc-doc').hidden = !g;
+    if (!g) return;
+    localStorage.setItem(KEY, g.id);
+    fill($('sc-rows'), g, true);
+    fill($('sc-doc-rows'), g, false);
+    const prac = g.type === 'practicum';
     const t = new Date();
     set('today', `${String(t.getDate()).padStart(2, '0')}/${String(t.getMonth() + 1).padStart(2, '0')}/${t.getFullYear()}`);
-    set('name', f.name.value.trim() || '__________');
-    set('college-line', f.college.value.trim() ? ' · ' + f.college.value.trim() : '');
-    set('type', f.type.selectedOptions[0].text);
+    set('group', g.name);
+    set('type', TYPE_NAME[g.type]);
+    set('college-line', g.college ? ' · ' + g.college : '');
     set('prac-sign', prac ? ', ובפרקטיקום גם על ידי החונך מהתעשייה, בצירוף אישור מעסיק' : '');
     set('prac-report', prac ? ' בפרקטיקום מגישים דו"ח פעילות לפחות אחת לשבועיים.' : '');
-    set('fee', Number(f.fee.value || 0).toLocaleString('he-IL'));
-    const who = [f.head.value.trim(), f.coord.value.trim()].filter(Boolean);
+    const fee = document.querySelector<HTMLElement>('[data-f="fee-line"]')!;
+    fee.hidden = !g.fee;
+    fee.textContent = `ידוע לי שאם לא אגיע למפגשי ההנחיה ולסדנה שקבעה המכללה, ואבקש הנחיה חוזרת או נוספת, אשלם ${g.fee.toLocaleString('he-IL')} ₪.`;
+    const who = [g.head, g.coord].filter(Boolean);
     set('contacts', who.length ? who.join(' או ') : 'ראש המגמה או אחראית המגמה');
-    set('signers', [f.head.value.trim() && `${f.head.value.trim()}, ראש תחום הרכב`, f.coord.value.trim() && `${f.coord.value.trim()}, אחראית המגמה`].filter(Boolean).join(' · '));
+    set('signers', [g.head && `${g.head}, ראש תחום הרכב`, g.coord && `${g.coord}, אחראית המגמה`].filter(Boolean).join(' · '));
   }
-  function all() {
-    const ok = !!f.submit.value;
-    $('sc-milestones').hidden = !ok;
-    $('sc-doc').hidden = !ok;
-    if (!ok) return;
-    compute(); renderRows(); renderDoc();
-  }
-  cohort?.addEventListener('change', () => {
-    const o = cohort.selectedOptions[0];
-    if (o?.dataset.submit) { f.submit.value = o.dataset.submit; f.name.value = o.dataset.name ?? ''; }
-    all();
-  });
-  [f.submit, f.type, f.internal, f.external].forEach((e) => e.addEventListener('change', all));
-  [f.name, f.college, f.head, f.coord, f.fee].forEach((e) => e.addEventListener('input', () => f.submit.value && renderDoc()));
+
+  (async () => {
+    const list = await publicGroups();
+    sel.innerHTML = '';
+    if (!list) { $('sc-status').textContent = 'לא הצלחנו לטעון את הקבוצות. בדקו את החיבור לאינטרנט ונסו שוב.'; return; }
+    groups = list.sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    if (!groups.length) { $('sc-status').textContent = 'לוחות הזמנים עוד לא פורסמו. ראש המגמה יפרסם אותם כאן.'; return; }
+    sel.append(new Option('בחירת קבוצה…', ''), ...groups.map((g) => new Option(g.name, g.id)));
+    sel.disabled = false;
+    const last = localStorage.getItem(KEY);
+    if (last && groups.some((g) => g.id === last)) { sel.value = last; show(last); }
+  })();
+  sel.addEventListener('change', () => show(sel.value));
   $('sc-print').addEventListener('click', () => print());
-  all();
 </script>
 
 <style>
-  .sc-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .sc-form label { display: grid; gap: 4px; font-weight: 600; }
-  .sc-form input, .sc-form select, .sc-table input { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: #fff; }
+  .sc-pick { display: grid; gap: 6px; font-weight: 600; max-width: 360px; }
+  .sc-pick select { font: inherit; font-weight: 400; padding: 8px; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: #fff; }
   .sc-table { width: 100%; border-collapse: collapse; }
   .sc-table th, .sc-table td { border: 1px solid var(--line, #e2e8f0); padding: 6px 10px; text-align: start; }
-  .sc-warn { background: #fef3c7; border-radius: 8px; padding: 8px 12px; }
+  .sc-table td:first-child { white-space: nowrap; width: 7em; }
   .sc-doc { background: #fff; border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 28px 32px; margin-top: 20px; line-height: 1.7; }
   .sc-doc h2 { text-align: center; margin: 8px 0 2px; }
   .sc-sub { text-align: center; margin-top: 0; color: #475569; }
@@ -210,7 +126,7 @@ import { COHORTS, COMMITMENT } from '../../data/project';
   .sc-terms li { margin: 6px 0; }
   .sc-sign { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 28px 0 8px; }
   .sc-bye { font-weight: 700; margin-bottom: 0; }
-  .sc-doc[hidden], #sc-milestones[hidden], .sc-warn[hidden] { display: none; }
+  .sc-doc[hidden], #sc-milestones[hidden] { display: none; }
 </style>
 
 <style is:global>

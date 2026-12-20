@@ -154,10 +154,6 @@ export const TEMPLATES: TemplateFile[] = [
   { file: 'book-practicum.docx', name: 'שבלונה לספר פרקטיקום', note: 'כל הפרקים לפי סעיף 2.7 בנוהל, ושישה מקרי בוחן לפי טופס מה"ט.' },
 ];
 
-export type Cohort = { id: string; name: string; submit: string };
-// מחזורים קבועים (אופציונלי). submit = תאריך הגשת הספר הסופי, YYYY-MM-DD. ריק עד שיהיו תאריכים מאושרים.
-export const COHORTS: Cohort[] = [];
-
 export const COMMITMENT = {
   repeatFee: 2000,
   refund: 'החזר השתתפות בפרויקט: בהתאם להחלטת המכללה.',

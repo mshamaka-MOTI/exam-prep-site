@@ -43,6 +43,12 @@ function clip_(v, n) {
 
 function doPost(e) {
   const body = JSON.parse(e.postData.contents);
+  if (body && body.admin) {
+    try { return admin_(body.admin); } catch (err) {
+      console.error('admin ' + (body.admin.a || '') + ': ' + err);
+      return json_({ ok: false, err: 'server' });
+    }
+  }
   if (body && body.auth) {
     try { return auth_(body.auth); } catch (err) {
       console.error('auth ' + (body.auth.a || '') + ': ' + err);
@@ -540,6 +546,8 @@ function doGet(e) {
     });
     return json_({ ok: true, dates: out });
   }
+  // ?a=pgroups: קבוצות פרויקט הגמר שמוצגות לסטודנטים (לוח זמנים ותנאי ההתחייבות, בלי פרטים אישיים)
+  if (q.a === 'pgroups') return json_({ ok: true, groups: pgroups_(false) });
   // ?a=board&code=XXXX: טבלת כיתה. רק מי שהסכים בתוכנית האחרונה שלו: שם פרטי ושבועות שהושלמו, בלי מיילים ובלי ציונים
   if (q.a === 'board') {
     const code = String(q.code || '').trim();
@@ -889,4 +897,103 @@ function buildReports() {
 
   // ---- מעקב תוכניות ----
   planReport_(titleOf);
+}
+
+// ---------------- פרויקט גמר: קבוצות ולוחות זמנים ----------------
+// הלשונית "קבוצות פרויקט" נערכת מהמסך /admin/project/ באתר. סטודנטים קוראים ממנה (?a=pgroups) רק קבוצות שמסומנות "מוצג".
+// הכניסה למסך: קוד חד־פעמי שנשלח תמיד למייל של בעל הסקריפט (Session.getEffectiveUser), כך שאף מייל לא כתוב בקוד האתר.
+const PGROUPS = 'קבוצות פרויקט';
+const PGROUPS_HEAD = ['מזהה', 'שם הקבוצה', 'סוג', 'הגשה סופית', 'מוצג לסטודנטים', 'עודכן', 'נתונים'];
+const ADMIN_HOURS = 12;
+
+function owner_() {
+  return norm_(Session.getEffectiveUser().getEmail());
+}
+function pgSheet_() {
+  let sh = ss_().getSheetByName(PGROUPS);
+  if (sh) return sh;
+  sh = ss_().insertSheet(PGROUPS);
+  sh.setRightToLeft(true);
+  sh.getRange(1, 1, 1, PGROUPS_HEAD.length).setValues([PGROUPS_HEAD]).setFontWeight('bold').setBackground('#dbe8fb');
+  sh.setFrozenRows(1);
+  return sh;
+}
+function pgroups_(all) {
+  const sh = pgSheet_();
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, PGROUPS_HEAD.length).getValues()
+    .map(function (r) { try { return JSON.parse(r[6]); } catch (e) { return null; } })
+    .filter(function (g) { return g && g.id && (all || g.active); });
+}
+const ISO_ = /^\d{4}-\d{2}-\d{2}$/;
+function cleanGroup_(g) {
+  g = g || {};
+  const d = function (v) { v = String(v || ''); return ISO_.test(v) ? v : ''; };
+  return {
+    id: /^[a-z0-9]{6,40}$/.test(String(g.id || '')) ? String(g.id) : rand_().slice(0, 12),
+    name: clip_(g.name, 80) || 'קבוצה',
+    type: g.type === 'practicum' ? 'practicum' : 'college',
+    active: !!g.active,
+    college: clip_(g.college, 80), head: clip_(g.head, 60), coord: clip_(g.coord, 60),
+    fee: Math.max(0, Math.min(100000, Number(g.fee) || 0)),
+    milestones: (Array.isArray(g.milestones) ? g.milestones : []).slice(0, 25)
+      .map(function (m) { return { t: clip_(m && m.t, 200), d: d(m && m.d) }; })
+      .filter(function (m) { return m.t; }),
+    final: d(g.final), internal: d(g.internal), external: d(g.external),
+  };
+}
+function adminTokOk_(t) {
+  const parts = String(t || '').split('.');
+  if (parts.length !== 2 || !(Number(parts[0]) > Date.now())) return false;
+  return parts[1] === sign_('admin|' + owner_() + '|' + parts[0]);
+}
+function admin_(req) {
+  const cache = CacheService.getScriptCache();
+  if (req.a === 'send') {
+    const n = Number(cache.get('an') || 0);
+    if (n >= 5) return json_({ ok: false, err: 'too-many' });
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    cache.put('ac', sign_('admin|' + code), CODE_MIN * 60);
+    cache.put('at', '0', CODE_MIN * 60);
+    cache.put('an', String(n + 1), BLOCK_MIN * 60);
+    MailApp.sendEmail({ to: owner_(), name: 'מוטיטק', subject: 'כניסת מנהל למוטיטק – קוד ' + code,
+      body: 'קוד הכניסה למסך הניהול: ' + code + ' (תקף ' + CODE_MIN + ' דקות).\nאם לא ביקשת להיכנס, מישהו ניסה להיכנס למסך הניהול. אין צורך לעשות דבר.' });
+    return json_({ ok: true });
+  }
+  if (req.a === 'verify') {
+    const want = cache.get('ac');
+    if (!want) return json_({ ok: false, err: 'expired' });
+    const tries = Number(cache.get('at') || 0);
+    if (tries >= 5) { cache.remove('ac'); return json_({ ok: false, err: 'too-many' }); }
+    if (sign_('admin|' + String(req.code || '').trim()) !== want) {
+      cache.put('at', String(tries + 1), CODE_MIN * 60);
+      return json_({ ok: false, err: 'wrong' });
+    }
+    cache.remove('ac'); cache.remove('an');
+    const exp = Date.now() + ADMIN_HOURS * 36e5;
+    return json_({ ok: true, token: exp + '.' + sign_('admin|' + owner_() + '|' + exp) });
+  }
+  if (!adminTokOk_(req.token)) return json_({ ok: false, err: 'auth' });
+  if (req.a === 'list') return json_({ ok: true, groups: pgroups_(true) });
+  if (req.a === 'save' || req.a === 'delete') {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const sh = pgSheet_();
+      const ids = sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]); });
+      if (req.a === 'delete') {
+        const i = ids.indexOf(String(req.id || ''));
+        if (i >= 0) sh.deleteRow(i + 2);
+      } else {
+        const g = cleanGroup_(req.group);
+        const row = [g.id, g.name, g.type === 'practicum' ? 'פרקטיקום' : 'פרויקט במכללה', g.final, g.active, new Date(), JSON.stringify(g)];
+        const i = ids.indexOf(g.id);
+        sh.getRange(i >= 0 ? i + 2 : sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+      }
+    } finally {
+      lock.releaseLock();
+    }
+    return json_({ ok: true, groups: pgroups_(true) });
+  }
+  return json_({ ok: false, err: 'bad' });
 }

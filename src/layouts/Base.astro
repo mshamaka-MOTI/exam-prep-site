@@ -9,8 +9,9 @@ import PlanWizard from '../components/PlanWizard.astro';
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
-const { title, description = 'הכנה לבחינות מה"ט ומשרד החינוך בהנדסת רכב ותחבורה' } = Astro.props;
+const { title, description = 'הכנה לבחינות מה"ט ומשרד החינוך בהנדסת רכב ותחבורה', noindex = false } = Astro.props;
 const contact = [
   owner.email && { label: 'דוא"ל', text: owner.email, href: `mailto:${owner.email}` },
   owner.phone && { label: 'טלפון', text: owner.phone, href: `tel:${owner.phone.replace(/[^\d+]/g, '')}` },
@@ -23,6 +24,7 @@ const contact = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     {owner.name && <meta name="author" content={owner.name} />}
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     {app.install && <link rel="manifest" href={url('/manifest.webmanifest')} />}

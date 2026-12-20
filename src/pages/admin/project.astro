@@ -1,0 +1,222 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { owner } from '../../data/site';
+import { COMMITMENT } from '../../data/project';
+---
+
+<Base title="ניהול: קבוצות פרויקט גמר" noindex>
+  <div id="ad-root" data-head={owner.name} data-fee={COMMITMENT.repeatFee}>
+    <h1>ניהול קבוצות פרויקט גמר</h1>
+
+    <section class="card" id="ad-login">
+      <h2>כניסת מנהל</h2>
+      <p>הקוד נשלח למייל של בעל האתר בלבד. הכניסה תקפה 12 שעות במכשיר הזה.</p>
+      <p><button type="button" class="btn" id="ad-send">שליחת קוד למייל</button></p>
+      <form id="ad-verify" class="ad-row" hidden onsubmit="return false">
+        <label>קוד <input id="ad-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
+        <button type="submit" class="btn">כניסה</button>
+      </form>
+      <p class="ad-msg" id="ad-login-msg" role="status"></p>
+    </section>
+
+    <section id="ad-main" hidden>
+      <div class="card">
+        <div class="ad-row ad-between">
+          <h2>הקבוצות</h2>
+          <span>
+            <button type="button" class="btn" id="ad-new">➕ קבוצה חדשה</button>
+            <button type="button" class="btn" id="ad-logout">יציאה</button>
+          </span>
+        </div>
+        <p class="muted">סטודנטים רואים ב<a href={url('/project/schedule/')}>דף לוח הזמנים</a> רק קבוצות שמסומנות "מוצג לסטודנטים".</p>
+        <table class="ad-table">
+          <thead><tr><th>קבוצה</th><th>סוג</th><th>הגשה סופית</th><th>מוצג</th><th></th></tr></thead>
+          <tbody id="ad-list"></tbody>
+        </table>
+        <p class="muted" id="ad-empty" hidden>אין עדיין קבוצות.</p>
+      </div>
+
+      <form class="card" id="ad-edit" hidden onsubmit="return false">
+        <h2 id="ad-edit-title">קבוצה</h2>
+        <div class="ad-grid">
+          <label>שם הקבוצה <input id="f-name" required placeholder='למשל: רכב ערב תשפ"ז' /></label>
+          <label>סוג הפרויקט
+            <select id="f-type"><option value="college">פרויקט במכללה (דגם פעיל)</option><option value="practicum">פרקטיקום בתעשייה</option></select>
+          </label>
+          <label>הגשה סופית של הספר <input id="f-final" type="date" required /></label>
+          <label>הגנה פנימית <input id="f-internal" type="date" /></label>
+          <label>הגנה חיצונית <input id="f-external" type="date" /></label>
+          <label>שם המכללה <input id="f-college" /></label>
+          <label>ראש תחום הרכב <input id="f-head" /></label>
+          <label>אחראית/י המגמה <input id="f-coord" /></label>
+          <label>תשלום על הנחיה חוזרת (₪) <input id="f-fee" type="number" min="0" step="50" /></label>
+          <label class="ad-check"><input id="f-active" type="checkbox" /> מוצג לסטודנטים</label>
+        </div>
+
+        <h3>אבני הדרך עד ההגשה הסופית</h3>
+        <p class="muted">"הצעה לפי התאריך" ממלאת את השלבים לאחור מתאריך ההגשה הסופית (שישי ושבת מוקדמים לחמישי). אחר כך אפשר לשנות כל שורה.</p>
+        <p><button type="button" class="btn" id="ad-suggest">📅 הצעה לפי התאריך</button> <button type="button" class="btn" id="ad-add">➕ שורה</button></p>
+        <table class="ad-table"><thead><tr><th>מה מגישים</th><th>עד תאריך</th><th></th></tr></thead><tbody id="ad-ms"></tbody></table>
+        <p class="ad-warn" id="ad-warn" hidden></p>
+        <p class="ad-row">
+          <button type="submit" class="btn ad-primary" id="ad-save">💾 שמירה</button>
+          <button type="button" class="btn" id="ad-cancel">ביטול</button>
+          <span class="ad-msg" id="ad-save-msg" role="status"></span>
+        </p>
+      </form>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { adminCall, suggest, warnings, he, TYPE_NAME, type PGroup, type Milestone } from '../../lib/projectplan';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const KEY = 'rp:admin';
+  const root = $('ad-root');
+  const ERR: Record<string, string> = { wrong: 'הקוד שגוי.', expired: 'הקוד פג. שלחו קוד חדש.', 'too-many': 'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות.', network: 'אין חיבור לשרת.', server: 'שגיאה בשרת.', auth: 'הכניסה פגה. היכנסו שוב.', bad: 'השרת לא מכיר את הפעולה. צריך לפרסם גרסה חדשה של ה-Apps Script.' };
+
+  const tok = () => { try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); return t && t.exp > Date.now() ? (t.token as string) : ''; } catch { return ''; } };
+  let groups: PGroup[] = [];
+  let cur: PGroup | null = null;
+
+  function showMain(on: boolean) { $('ad-login').hidden = on; $('ad-main').hidden = !on; }
+  function fail(err: string | undefined, el: HTMLElement) {
+    if (err === 'auth') { localStorage.removeItem(KEY); showMain(false); }
+    el.textContent = ERR[err ?? ''] ?? 'משהו השתבש.';
+  }
+
+  $('ad-send').addEventListener('click', async () => {
+    const msg = $('ad-login-msg'); msg.textContent = 'שולח…';
+    const r = await adminCall({ a: 'send' });
+    if (!r.ok) return fail(r.err, msg);
+    msg.textContent = 'הקוד נשלח למייל. הוא תקף 10 דקות.';
+    $('ad-verify').hidden = false; $<HTMLInputElement>('ad-code').focus();
+  });
+  $('ad-verify').addEventListener('submit', async () => {
+    const msg = $('ad-login-msg'); msg.textContent = 'בודק…';
+    const r = await adminCall({ a: 'verify', code: $<HTMLInputElement>('ad-code').value });
+    if (!r.ok || !r.token) return fail(r.err, msg);
+    localStorage.setItem(KEY, JSON.stringify({ token: r.token, exp: Date.now() + 11.5 * 36e5 }));
+    msg.textContent = '';
+    load();
+  });
+  $('ad-logout').addEventListener('click', () => { localStorage.removeItem(KEY); showMain(false); });
+
+  async function load() {
+    const r = await adminCall({ a: 'list', token: tok() });
+    if (!r.ok) return fail(r.err, $('ad-login-msg'));
+    showMain(true);
+    groups = r.groups ?? [];
+    renderList();
+  }
+  function renderList() {
+    const body = $('ad-list'); body.innerHTML = '';
+    $('ad-empty').hidden = groups.length > 0;
+    for (const g of [...groups].sort((a, b) => (a.final || '').localeCompare(b.final || ''))) {
+      const tr = document.createElement('tr');
+      const cells = [g.name, TYPE_NAME[g.type], g.final ? he(g.final) : '—', g.active ? '✔️' : '—'];
+      for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); }
+      const td = document.createElement('td');
+      const e = document.createElement('button'); e.type = 'button'; e.className = 'btn'; e.textContent = 'עריכה';
+      e.addEventListener('click', () => edit(structuredClone(g)));
+      const d = document.createElement('button'); d.type = 'button'; d.className = 'btn'; d.textContent = 'מחיקה';
+      d.addEventListener('click', async () => {
+        if (!confirm(`למחוק את הקבוצה "${g.name}"? סטודנטים לא יראו יותר את לוח הזמנים שלה.`)) return;
+        const r = await adminCall({ a: 'delete', id: g.id, token: tok() });
+        if (!r.ok) return alert(ERR[r.err ?? ''] ?? 'המחיקה נכשלה.');
+        groups = r.groups ?? []; renderList();
+        if (cur?.id === g.id) $('ad-edit').hidden = true;
+      });
+      td.append(e, ' ', d); tr.append(td); body.append(tr);
+    }
+  }
+
+  const F = (id: string) => $<HTMLInputElement>('f-' + id);
+  function edit(g: PGroup) {
+    cur = g;
+    $('ad-edit-title').textContent = g.id ? 'עריכת קבוצה' : 'קבוצה חדשה';
+    F('name').value = g.name; ($<HTMLSelectElement>('f-type')).value = g.type;
+    F('final').value = g.final; F('internal').value = g.internal; F('external').value = g.external;
+    F('college').value = g.college; F('head').value = g.head; F('coord').value = g.coord; F('fee').value = String(g.fee);
+    F('active').checked = g.active;
+    $('ad-save-msg').textContent = '';
+    renderMs();
+    $('ad-edit').hidden = false;
+    $('ad-edit').scrollIntoView({ behavior: 'smooth' });
+  }
+  function read(): PGroup {
+    const g = cur!;
+    g.name = F('name').value.trim(); g.type = $<HTMLSelectElement>('f-type').value as PGroup['type'];
+    g.final = F('final').value; g.internal = F('internal').value; g.external = F('external').value;
+    g.college = F('college').value.trim(); g.head = F('head').value.trim(); g.coord = F('coord').value.trim();
+    g.fee = Number(F('fee').value) || 0; g.active = F('active').checked;
+    return g;
+  }
+  function check() {
+    const w = warnings(read());
+    const el = $('ad-warn'); el.hidden = !w.length; el.textContent = w.length ? '⚠️ ' + w.join(' ') : '';
+  }
+  function renderMs() {
+    const body = $('ad-ms'); body.innerHTML = '';
+    cur!.milestones.forEach((m: Milestone, i: number) => {
+      const tr = document.createElement('tr');
+      const t = document.createElement('input'); t.value = m.t; t.className = 'ad-wide'; t.setAttribute('aria-label', 'מה מגישים');
+      t.addEventListener('input', () => { m.t = t.value; });
+      const d = document.createElement('input'); d.type = 'date'; d.value = m.d; d.setAttribute('aria-label', 'עד תאריך');
+      d.addEventListener('input', () => { m.d = d.value; check(); });
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = '✕'; x.setAttribute('aria-label', 'מחיקת שורה');
+      x.addEventListener('click', () => { cur!.milestones.splice(i, 1); renderMs(); });
+      const tds = [t, d, x].map((el) => { const td = document.createElement('td'); td.append(el); return td; });
+      tr.append(...tds); body.append(tr);
+    });
+    check();
+  }
+
+  $('ad-new').addEventListener('click', () => edit({
+    id: '', name: '', type: 'college', active: false, college: '', head: root.dataset.head ?? '', coord: '',
+    fee: Number(root.dataset.fee) || 0, milestones: [], final: '', internal: '', external: '',
+  }));
+  $('ad-suggest').addEventListener('click', () => {
+    const g = read();
+    if (!g.final) { alert('קודם בוחרים תאריך הגשה סופית.'); F('final').focus(); return; }
+    if (g.milestones.length && !confirm('להחליף את השלבים הקיימים בהצעה חדשה?')) return;
+    g.milestones = suggest(g.type, g.final); renderMs();
+  });
+  $('ad-add').addEventListener('click', () => { read(); cur!.milestones.push({ t: '', d: '' }); renderMs(); });
+  ['final', 'internal', 'external'].forEach((k) => F(k).addEventListener('change', check));
+  $('ad-cancel').addEventListener('click', () => { $('ad-edit').hidden = true; cur = null; });
+  $('ad-edit').addEventListener('submit', async () => {
+    const g = read();
+    g.milestones = g.milestones.filter((m) => m.t.trim());
+    const msg = $('ad-save-msg');
+    if (!g.name || !g.final) { msg.textContent = 'חסרים שם קבוצה ותאריך הגשה סופית.'; return; }
+    msg.textContent = 'שומר…';
+    const r = await adminCall({ a: 'save', group: g, token: tok() });
+    if (!r.ok) return fail(r.err, msg);
+    groups = r.groups ?? [];
+    const saved = groups.find((x) => x.name === g.name && x.final === g.final && (!g.id || x.id === g.id));
+    if (saved) cur = structuredClone(saved);
+    renderList();
+    msg.textContent = '✔️ נשמר.';
+  });
+
+  if (tok()) load();
+</script>
+
+<style>
+  .ad-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ad-between { justify-content: space-between; }
+  .ad-between h2 { margin: 0; }
+  .ad-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .ad-grid label, .ad-row label { display: grid; gap: 4px; font-weight: 600; }
+  .ad-grid label.ad-check { display: flex; align-items: center; gap: 8px; }
+  #ad-root input:not([type=checkbox]), #ad-root select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: #fff; }
+  .ad-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .ad-table th, .ad-table td { border: 1px solid var(--line, #e2e8f0); padding: 6px 8px; text-align: start; vertical-align: middle; }
+  .ad-wide { width: 100%; box-sizing: border-box; }
+  .ad-warn { background: #fef3c7; border-radius: 8px; padding: 8px 12px; }
+  .ad-msg { min-height: 1.4em; }
+  .ad-primary { background: var(--accent, #1d4ed8); color: #fff; border-color: transparent; }
+</style>
