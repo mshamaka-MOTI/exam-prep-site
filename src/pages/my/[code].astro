@@ -39,6 +39,8 @@ const data = {
   <h1>המסלול שלי · {exam.code} {exam.name}</h1>
   <p class="muted my-note">ההתקדמות נשמרת בדפדפן הזה. במכשיר אחר תראו רק את מה שתרגלתם שם.</p>
 
+  <section class="card plan-card" id="today" aria-label="התוכנית שלי" tabindex="-1" hidden></section>
+
   <div class="my-top">
     <section class="card my-count" hidden></section>
     <section class="card my-pace"></section>
@@ -82,6 +84,14 @@ const data = {
 </Base>
 
 <script type="application/json" id="my-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { mountPlanCard, planReady } from '../../lib/plancard';
+  import { getPlan } from '../../lib/planstore';
+  // התוכנית האישית בראש הדף; מאומת בלי תוכנית מקבל את אשף "הבחינה שלי"
+  mountPlanCard(document.getElementById('today')!, 'full').then(() => { if (location.hash === '#today') document.getElementById('today')?.scrollIntoView(); });
+  if (planReady() && !getPlan()) setTimeout(() => document.dispatchEvent(new CustomEvent('rp:plan-open')), 300);
+</script>
 
 <script>
   import { stampOld, readHist, topicState, recommend, weekly, STATUS_LABEL, REASON, type TopicInfo } from '../../lib/progress';

@@ -2,6 +2,8 @@
 // rp:<מזהה שאלה>   = הסימון האחרון: good / partial / bad (כמו קודם)
 // rp:hist         = מתי סומנה כל שאלה: { [id]: [זמן, סימון] } (חדש; משמש ל"לחזרה" ולפעילות השבועית)
 // rp:quiz:<נושא>  = ציוני בחינות ההתמצאות בנושא
+// rp:days         = כמה סימונים בכל יום (שעון ישראל), לרצף וליעד השבועי של התוכנית
+import { PLAN } from '../data/learning.ts';
 export type Mark = 'good' | 'partial' | 'bad';
 const HIST = 'rp:hist';
 
@@ -17,6 +19,22 @@ export function mark(id: string, r: Mark, t = Date.now()) {
   const h = readHist();
   h[id] = [t, r];
   localStorage.setItem(HIST, JSON.stringify(h));
+  bumpDay(t);
+}
+
+// rp:days = כמה סימונים היו בכל יום, לפי שעון ישראל: { 'YYYY-MM-DD': מספר }.
+// rp:hist שומר רק את הסימון האחרון לשאלה, ולכן הרצף והיעד השבועי נספרים מכאן.
+const DAYS = 'rp:days';
+const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: PLAN.tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+export const dayKey = (t: number) => dayFmt.format(t);
+export function readDays(): Record<string, number> {
+  try { return JSON.parse(localStorage.getItem(DAYS) || '{}'); } catch { return {}; }
+}
+function bumpDay(t: number) {
+  const d = readDays();
+  const k = dayKey(t);
+  d[k] = (d[k] ?? 0) + 1;
+  localStorage.setItem(DAYS, JSON.stringify(d));
 }
 
 /** סימונים מלפני שהיה זמן: מקבלים את הזמן של עכשיו, פעם אחת */

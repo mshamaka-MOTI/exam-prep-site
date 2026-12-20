@@ -43,3 +43,27 @@ export const DAILY = {
   defaultGoal: 10,
   freeDaysPerWeek: 1,
 };
+
+// תוכנית תרגול אישית עד הבחינה (src/lib/plan.ts). המספרים כאן בלבד.
+// את behindRatio ו-inactiveDays יש לעדכן גם ב-feedback/apps-script.gs (PLAN_SERVER), שם נבנה "מעקב תוכניות".
+export const PLAN = {
+  intensity: { light: 10, regular: 15, intense: 20 }, // שאלות ביום, 6 ימים בשבוע (יום חופש אחד, כמו DAILY.freeDaysPerWeek)
+  practiceDays: 6, // ימי תרגול בשבוע לחישוב היעד השבועי
+  topicTarget: 8, // יעד שאלות מוצלחות לנושא; נושא עם weight גבוה מקבל עד פי 1.5
+  weightBoost: 1.5, // נושא שחוזר הכי הרבה בבחינות (weight = 1) מקבל יעד גבוה פי 1.5
+  phases: { build: 28, final: 14 }, // ימים לבחינה: מעל 28 בנייה, 28–15 חיזוק, 14–1 לפני הבחינה
+  mix: { weak: 0.6, review: 0.3, mixed: 0.1 }, // הרכב המשימה היומית
+  reviewGoodDays: 7, // "הצלחתי" חוזרת לחזרה אחרי 7 ימים (REVIEW.intervals[2]); טעות/חלקית לפי REVIEW
+  fullExamDone: 0.8, // מבחן מלא נחשב "נעשה" כשסומנו לפחות 80% מהשאלות שלו
+  fullExamEveryDays: 7, // בשלב "לפני הבחינה": מבחן מלא אחד בשבוע
+  readinessBaseWeight: 0.25, // משקל מינימלי לנושא במוכנות, גם אם לא הופיע בבחינות העבר
+  proficientMinDone: 3, // אבן הדרך "כל הנושאים בקיאים" סופרת נושא רק אחרי 3 שאלות לפחות
+  behindRatio: 0.6, // פחות מ-60% מהיעד השבועי = "מאחר"
+  inactiveDays: 7,
+  milestones: [25, 50, 75, 100], // אחוזי כיסוי
+  board: false, // טבלת כיתה כבויה עד שהמרצה מחליט
+  datesRefreshHours: 24, // רענון מועדי הבחינות מהגיליון
+  defaultHour: '18:00',
+  defaultDays: [0, 1, 2, 3, 4, 5], // א–ו; שבת יום חופש
+  tz: 'Asia/Jerusalem', // "היום" וגבולות השבוע לפי שעון ישראל; שבוע מתחיל ביום ראשון
+};

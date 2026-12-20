@@ -4,6 +4,7 @@ import '../styles/global.css';
 import { url } from '../lib/url';
 import { owner, feedback, app } from '../data/site';
 import { paths, HV_EXAM } from '../data/paths';
+import PlanWizard from '../components/PlanWizard.astro';
 
 interface Props {
   title: string;
@@ -204,11 +205,14 @@ const contact = [
       </form>
     </dialog>
 
+    <PlanWizard />
+
     <script>
       import { getStudent, setStudent, send, flush, auth, verified, type Student } from '../lib/track';
       import { paths, myExams } from '../data/paths';
       import { url } from '../lib/url';
       import { app } from '../data/site';
+      import { getPlan, adoptPlan } from '../lib/planstore';
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
@@ -286,7 +290,7 @@ const contact = [
           if (document.visibilityState === 'visible') {
             const r = await auth({ a: 'poll', p: id });
             if (pollId !== id) return;
-            if (r.ok && r.token) { stopPoll(); enter({ ...pending!, token: r.token }); gate.close(); return; }
+            if (r.ok && r.token) { stopPoll(); enter({ ...pending!, token: r.token }, r.plan); gate.close(); return; }
             if (r.err === 'expired') { $g('.gate-wait').hidden = true; msg(ERR['link-expired']); return; }
           }
           pollTimer = window.setTimeout(tick, 4000);
@@ -320,7 +324,7 @@ const contact = [
         const r = await auth({ a: 'send', email, name, group, path, hv, back: location.origin + location.pathname });
         busy = false;
         // המייל כבר אומת בעבר: השרת מחזיר אסימון מיד, בלי מייל
-        if (r.ok && r.token) { enter({ ...pending, token: r.token }); gate.close(); return; }
+        if (r.ok && r.token) { enter({ ...pending, token: r.token }, r.plan); gate.close(); return; }
         if (r.ok) { stage('link'); if (r.poll) startPoll(r.poll); return; }
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
         // השרת לא זמין: אפשר להמשיך ללמוד, והרישום בגיליון יסומן כלא מאומת
@@ -358,7 +362,7 @@ const contact = [
         busy = false;
         if (!r.ok || !r.token) return msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
         stopPoll();
-        enter({ ...pending!, token: r.token });
+        enter({ ...pending!, token: r.token }, r.plan);
         gate.close();
       });
 
@@ -372,25 +376,32 @@ const contact = [
         const r = await auth({ a: 'link', t });
         if (r.ok && r.token && r.student) {
           gate.close();
-          enter({ ...r.student, token: r.token });
+          enter({ ...r.student, token: r.token }, r.plan);
           return;
         }
         openGate();
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
       };
 
-      const enter = (s: Student) => {
+      // serverPlan: התוכנית שהשרת החזיר בכניסה (ממכשיר אחר), נשמרת לפני שבודקים אם צריך לבנות תוכנית
+      const enter = (s: Student, serverPlan?: unknown) => {
         const before = getStudent();
         const { path = 'all', hv = false } = s;
         setStudent(s);
         showWho();
+        if (s.token) adoptPlan(serverPlan);
+        const waited = !!afterLogin;
         if (afterLogin && s.token) { const f = afterLogin; afterLogin = null; f(); }
+        // אומת עכשיו בלחיצה על "כניסה / הרשמה" ואין לו תוכנית: אשף "הבחינה שלי" (לא קוטעים שמירת ציון או הערה)
+        const wantPlan = !!s.token && !before?.token && !waited && !getPlan();
         const p = paths.find((x) => x.id === path)!;
         send('visit', { note: (before?.token ? 'עדכון פרטים' : s.token ? 'כניסה מאומתת' : 'כניסה בלי אימות') + ' · ' + p.label + (hv ? ' + מתח גבוה' : '') });
         flush();
         // מסלול חדש: מה"ט עוברים ישר לשאלון שלהם; יג/יד/מתח גבוה – לרשימת "השאלונים שלי" בדף הבית
+        if (wantPlan) setTimeout(() => document.dispatchEvent(new CustomEvent('rp:plan-open')), 250);
         if (before?.path === path && !!before?.hv === hv && verified(before)) return;
         document.dispatchEvent(new CustomEvent('rp:path'));
+        if (wantPlan) return; // האשף מוביל בסוף למשימה של היום, בלי לעבור דף
         const home = location.pathname === url('/') || location.pathname === url('/').replace(/\/$/, '');
         if (!home) return; // מי שנכנס מקישור לנושא או לשאלה נשאר בדף שביקש
         if (p.exams.length === 1) location.href = url('/exam/' + p.exams[0] + '/');

@@ -35,7 +35,7 @@ const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
 // visit/comment/quiz נשלחים מיד. practice/lesson (הרבה אירועים קטנים) נאספים ונשלחים בצרורות:
 // כשמצטברים 15, או כשהסטודנט עוזב את הדף.
-export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson', data: Event = {}) {
+export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson' | 'plan', data: Event = {}) {
   if (LOCAL) return;
   const s = getStudent();
   if (!s) return; // לומדים בלי הרשמה: לא נשלח כלום לגיליון
@@ -83,7 +83,8 @@ export async function flush() {
 
 // ---- אימות מייל: קישור קסם (ראשי) או קוד חד־פעמי (גיבוי), דרך אותו Apps Script ----
 // send: שולח מייל עם קישור וקוד, ומחזיר poll. link: פתיחת הקישור (t). poll: האם הקישור כבר נפתח במכשיר אחר. verify: קוד.
-export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student };
+// plan: התוכנית האחרונה של הסטודנט מהגיליון (לשונית "תוכניות"), כדי שתעבור למכשיר חדש
+export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown };
 export type AuthReq =
   | { a: 'send'; email: string; name: string; group: string; path: string; hv: boolean; back: string }
   | { a: 'verify'; email: string; code: string }

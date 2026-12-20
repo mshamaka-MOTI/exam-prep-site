@@ -68,6 +68,8 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     <ScopeArt class="hero-art" />
   </section>
 
+  <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
+
   <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
     <div class="my-exams-head">
       <h2 id="my-exams-title">השאלונים שלי</h2>
@@ -203,6 +205,14 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   // "השאלונים שלי": לפי המסלול שהסטודנט בחר בכניסה
   import { getStudent } from '../lib/track';
   import { paths, myExams } from '../data/paths';
+  import { mountPlanCard } from '../lib/plancard';
+  import { getPlan } from '../lib/planstore';
+  // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבנות תוכנית מופיעה ב"המסלול שלי"
+  const pcBox = document.querySelector<HTMLElement>('[data-plan-card]')!;
+  let pcOn = false;
+  const drawPc = () => { if (pcOn) return; if (getPlan()) { pcOn = true; mountPlanCard(pcBox, 'short'); } else pcBox.hidden = true; };
+  drawPc();
+  document.addEventListener('rp:plan-changed', drawPc);
   const box = document.getElementById('my-exams')!;
   const paint = () => {
     const s = getStudent();

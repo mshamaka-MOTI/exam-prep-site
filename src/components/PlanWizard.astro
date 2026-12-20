@@ -1,0 +1,275 @@
+---
+// אשף "הבחינה שלי": שאלון ← מועד ← קצב ושעה ← "מתחילים". נפתח באירוע rp:plan-open
+// (אחרי אימות בחלון ההרשמה, ב"המסלול שלי" בלי תוכנית, ומהקישור "שינוי בחינה או קצב"). שינוי לא מוחק התקדמות.
+import { exams } from '../data/exams';
+import { PLAN } from '../data/learning';
+
+const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.name }));
+const levels = [
+  { id: 'light', label: 'קל' },
+  { id: 'regular', label: 'רגיל' },
+  { id: 'intense', label: 'מאומץ' },
+] as const;
+---
+
+<dialog id="plan-dlg" class="gate plan-dlg" aria-labelledby="plan-title" data-exams={JSON.stringify(list)}>
+  <form method="dialog" id="plan-form" novalidate>
+    <div class="gate-head">
+      <h2 id="plan-title">הבחינה שלי</h2>
+      <button type="button" class="gate-x" data-plan="close" aria-label="סגירת האשף">✕</button>
+    </div>
+    <p class="plan-stepno" aria-live="polite"></p>
+
+    <section data-step="1">
+      <p>נבנה לך תוכנית תרגול אישית עד יום הבחינה: משימה לכל יום, יעד שבועי ומעקב אחרי המוכנות.</p>
+      <fieldset class="plan-box">
+        <legend>על איזה שאלון את/ה נבחנ/ת?</legend>
+        <div class="plan-exams"></div>
+      </fieldset>
+    </section>
+
+    <section data-step="2" hidden>
+      <div class="plan-dates"></div>
+    </section>
+
+    <section data-step="3" hidden>
+      <fieldset class="plan-box">
+        <legend>באיזה קצב?</legend>
+        <div class="plan-levels">
+          {levels.map((l) => (
+            <label class="gate-path">
+              <input type="radio" name="intensity" value={l.id} />
+              <span><b>{l.label}</b><small>{PLAN.intensity[l.id] * PLAN.practiceDays} שאלות בשבוע (בערך {PLAN.intensity[l.id]} ביום)</small></span>
+            </label>
+          ))}
+        </div>
+        <small class="muted">רחוק מהבחינה, היעד מחושב גם לפי כמה נשאר ללמוד. הקצב מזיז אותו למעלה או למטה.</small>
+      </fieldset>
+      <fieldset class="plan-box">
+        <legend>מתי תתרגל?</legend>
+        <div class="plan-days" role="group" aria-label="ימי תרגול">
+          {['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'].map((d, i) => (
+            <label class="plan-day"><input type="checkbox" name="days" value={i} /><span aria-hidden="true">{'אבגדהוש'[i]}</span><span class="sr-only">{d}</span></label>
+          ))}
+        </div>
+        <label class="plan-hour">שעה
+          <input type="time" name="hour" />
+        </label>
+      </fieldset>
+      {PLAN.board && (
+        <label class="gate-hv">
+          <input type="checkbox" name="board" />
+          <span><b>טבלת הכיתה</b> <small>אפשר להציג את השם הפרטי שלי ואת מספר השבועות שהשלמתי. בלי ציונים ובלי מייל.</small></span>
+        </label>
+      )}
+    </section>
+
+    <section data-step="4" hidden>
+      <p class="plan-done-big"></p>
+      <p class="muted">התוכנית מתעדכנת לבד לפי מה שתרגלת. אפשר לשנות בחינה או קצב בכל רגע מ"המסלול שלי".</p>
+    </section>
+
+    <p class="gate-msg" role="alert" hidden></p>
+    <div class="gate-actions">
+      <button type="button" class="btn" data-plan="back">→ חזרה</button>
+      <button type="submit" class="btn btn-main" data-plan="next">המשך ←</button>
+      <a class="btn btn-main" data-plan="go" hidden>מתחילים ←</a>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  import { getStudent, verified } from '../lib/track';
+  import { myExams } from '../data/paths';
+  import { url } from '../lib/url';
+  import { PLAN } from '../data/learning';
+  import { getPlan, setPlan, loadDates, loadExams, readMarks, today, type ExamDate } from '../lib/planstore';
+  import { daysLeft, mainExam, weeklyGoal, type Plan, type PlanExam, type Intensity, type Sitting } from '../lib/plan';
+
+  const dlg = document.getElementById('plan-dlg') as HTMLDialogElement;
+  const form = document.getElementById('plan-form') as HTMLFormElement;
+  const all = JSON.parse(dlg.dataset.exams!) as { code: string; name: string }[];
+  const $ = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const msg = (t = '') => { const m = $('.gate-msg'); m.hidden = !t; m.textContent = t; };
+  let step = 1;
+  let dates: Record<string, ExamDate[]> = {};
+  let cur: Plan | null = null;
+  const fmt = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
+  const sittingOf = (label = '', i: number): Sitting => (/מועד ב/.test(label) ? 'ב' : /מועד א/.test(label) || i === 0 ? 'א' : 'ב');
+
+  const show = (n: number) => {
+    step = n;
+    form.querySelectorAll<HTMLElement>('[data-step]').forEach((s) => (s.hidden = s.dataset.step !== String(n)));
+    $('.plan-stepno').textContent = n <= 3 ? `שלב ${n} מתוך 3` : '';
+    $('[data-plan="back"]').hidden = n === 1 || n === 4;
+    $('[data-plan="next"]').hidden = n === 4;
+    $('[data-plan="next"]').textContent = n === 3 ? 'בניית התוכנית ←' : 'המשך ←';
+    $('[data-plan="go"]').hidden = n !== 4;
+    msg();
+    form.querySelector<HTMLElement>(`[data-step="${n}"] input, [data-step="${n}"] .plan-done-big`)?.focus();
+  };
+
+  // שלב א: השאלונים של המסלול (מתח גבוה מוסיף את 737919; מרצה/אחר רואה הכול)
+  const paintExams = () => {
+    const s = getStudent();
+    const mine = myExams(s?.path, s?.hv);
+    const opts = (mine.length ? all.filter((e) => mine.includes(e.code)) : all);
+    const chosen = new Set(cur?.exams.map((e) => e.code) ?? (opts.length === 1 ? [opts[0].code] : []));
+    const box = $('.plan-exams');
+    box.innerHTML = '';
+    for (const e of opts) {
+      const l = document.createElement('label');
+      l.className = 'gate-path';
+      const i = document.createElement('input');
+      i.type = 'checkbox'; i.name = 'exam'; i.value = e.code; i.checked = chosen.has(e.code);
+      const sp = document.createElement('span');
+      const b = document.createElement('b'); b.textContent = e.code;
+      const sm = document.createElement('small'); sm.textContent = e.name;
+      sp.append(b, sm); l.append(i, sp); box.append(l);
+    }
+  };
+  const pickedExams = () => [...form.querySelectorAll<HTMLInputElement>('input[name="exam"]:checked')].map((i) => i.value);
+
+  // שלב ב: מועד לכל שאלון (רק מועדים עתידיים) או תאריך אחר
+  const paintDates = () => {
+    const box = $('.plan-dates');
+    box.innerHTML = '';
+    const t = today();
+    for (const code of pickedExams()) {
+      const e = all.find((x) => x.code === code)!;
+      const old = cur?.exams.find((x) => x.code === code);
+      const fs = document.createElement('fieldset');
+      fs.className = 'plan-box';
+      fs.dataset.code = code;
+      const lg = document.createElement('legend'); lg.textContent = `מתי הבחינה ב־${code} ${e.name}?`; fs.append(lg);
+      const list = dates[code] ?? [];
+      let any = false;
+      list.forEach((d, i) => {
+        const l = document.createElement('label'); l.className = 'gate-path';
+        const r = document.createElement('input'); r.type = 'radio'; r.name = 'd-' + code; r.value = d.date; r.dataset.sitting = sittingOf(d.label, i);
+        r.checked = old ? old.date === d.date : !any;
+        any = any || r.checked;
+        const sp = document.createElement('span');
+        const b = document.createElement('b'); b.textContent = /מועד/.test(d.label ?? '') ? d.label! : i === 0 ? 'מועד א' : 'מועד ב';
+        const sm = document.createElement('small'); sm.textContent = fmt(d.date) + (d.label && !/מועד/.test(d.label) ? ' · ' + d.label : '');
+        sp.append(b, sm); l.append(r, sp); fs.append(l);
+      });
+      const l = document.createElement('label'); l.className = 'gate-path';
+      const r = document.createElement('input'); r.type = 'radio'; r.name = 'd-' + code; r.value = 'other'; r.dataset.sitting = 'אחר';
+      const otherOld = old && !list.some((d) => d.date === old.date) && old.date >= t;
+      r.checked = !!otherOld || !list.length;
+      const sp = document.createElement('span');
+      const b = document.createElement('b'); b.textContent = 'תאריך אחר';
+      const inp = document.createElement('input'); inp.type = 'date'; inp.min = t; inp.className = 'plan-other'; inp.value = otherOld ? old!.date : '';
+      inp.setAttribute('aria-label', `תאריך אחר לבחינה ב־${code}`);
+      inp.addEventListener('focus', () => (r.checked = true));
+      sp.append(b, inp); l.append(r, sp); fs.append(l);
+      if (!list.length) { const n = document.createElement('small'); n.className = 'muted'; n.textContent = 'עוד לא פורסם מועד לשאלון הזה. בחרו תאריך משוער, ואפשר לשנות אחר כך.'; fs.append(n); }
+      box.append(fs);
+    }
+  };
+  const pickedDates = (): PlanExam[] | string => {
+    const out: PlanExam[] = [];
+    for (const fs of form.querySelectorAll<HTMLElement>('.plan-dates fieldset')) {
+      const code = fs.dataset.code!;
+      const r = fs.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      if (!r) return `בחרו מועד לשאלון ${code}.`;
+      const date = r.value === 'other' ? fs.querySelector<HTMLInputElement>('.plan-other')!.value : r.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today()) return `בחרו תאריך עתידי לשאלון ${code}.`;
+      out.push({ code, date, sitting: r.dataset.sitting as Sitting });
+    }
+    return out;
+  };
+
+  // שלב ג: קצב, ימים ושעה
+  const paintPace = () => {
+    const lv = cur?.intensity ?? 'regular';
+    form.querySelectorAll<HTMLInputElement>('input[name="intensity"]').forEach((i) => (i.checked = i.value === lv));
+    const days = new Set(cur?.days ?? PLAN.defaultDays);
+    form.querySelectorAll<HTMLInputElement>('input[name="days"]').forEach((i) => (i.checked = days.has(Number(i.value))));
+    form.querySelector<HTMLInputElement>('input[name="hour"]')!.value = cur?.hour ?? PLAN.defaultHour;
+    const b = form.querySelector<HTMLInputElement>('input[name="board"]');
+    if (b) b.checked = !!cur?.board;
+  };
+
+  let examsPicked: PlanExam[] = [];
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (step === 1) {
+      if (!pickedExams().length) return msg('בחרו לפחות שאלון אחד.');
+      paintDates();
+      return show(2);
+    }
+    if (step === 2) {
+      const r = pickedDates();
+      if (typeof r === 'string') return msg(r);
+      examsPicked = r;
+      paintPace();
+      return show(3);
+    }
+    if (step === 3) {
+      const fd = new FormData(form);
+      const days = fd.getAll('days').map(Number).sort();
+      if (!days.length) return msg('בחרו לפחות יום אחד לתרגול.');
+      const p: Plan = {
+        v: 1,
+        main: examsPicked[0].code,
+        exams: examsPicked,
+        intensity: (String(fd.get('intensity') || 'regular')) as Intensity,
+        days,
+        hour: String(fd.get('hour') || PLAN.defaultHour),
+        board: PLAN.board && fd.get('board') === 'on',
+        created: cur?.created ?? Date.now(),
+        updated: Date.now(),
+      };
+      msg('בונים את התוכנית...');
+      const data = await loadExams(p.exams.map((x) => x.code));
+      const t = today();
+      const goal = weeklyGoal(p, data.flatMap((d) => d.topics), readMarks(data), t);
+      setPlan(p, goal.weekly);
+      document.dispatchEvent(new CustomEvent('rp:plan-changed'));
+      const left = daysLeft(p, t) ?? 0;
+      $('.plan-done-big').textContent = `עוד ${left} ימים לבחינה · היעד שלך השבוע: ${goal.weekly} שאלות`;
+      const main = mainExam(p, t)?.code ?? p.exams[0].code;
+      const go = $<HTMLAnchorElement>('[data-plan="go"]');
+      go.href = url(`/my/${main}/#today`);
+      return show(4);
+    }
+  });
+  $('[data-plan="back"]').addEventListener('click', () => show(Math.max(1, step - 1)));
+  $('[data-plan="close"]').addEventListener('click', () => dlg.close());
+  // כבר בדף של השאלון: סוגרים ומרעננים את הכרטיס במקום לטעון את הדף מחדש
+  $('[data-plan="go"]').addEventListener('click', (e) => {
+    const a = e.currentTarget as HTMLAnchorElement;
+    if (new URL(a.href).pathname === location.pathname) { e.preventDefault(); dlg.close(); location.hash = 'today'; document.getElementById('today')?.scrollIntoView({ behavior: 'smooth' }); }
+  });
+
+  const open = async () => {
+    if (!verified() || !getStudent()?.token) return; // התוכנית רק לנרשמים ומאומתים
+    cur = getPlan();
+    dates = await loadDates();
+    paintExams();
+    show(1);
+    if (!dlg.open) dlg.showModal();
+  };
+  document.addEventListener('rp:plan-open', open);
+</script>
+
+<style is:global>
+  .plan-dlg .plan-stepno { font-size: 0.85rem; color: var(--muted); margin-top: -6px; }
+  .plan-box { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .plan-box legend { font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .plan-exams, .plan-levels { display: grid; gap: 6px; }
+  .plan-dates { display: grid; gap: 16px; }
+  .plan-other { margin-top: 4px; font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; }
+  .plan-days { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plan-day { position: relative; }
+  .plan-day input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .plan-day span[aria-hidden] { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; font-weight: 700; color: var(--navy); }
+  .plan-day input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .plan-day input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .plan-hour { display: flex !important; align-items: center; gap: 8px; max-width: 220px; }
+  .plan-done-big { font-size: 1.25rem; font-weight: 700; color: var(--navy) !important; }
+  .plan-dlg .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 860px) { .plan-dlg { max-width: 560px; } }
+</style>

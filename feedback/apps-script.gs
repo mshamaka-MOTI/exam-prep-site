@@ -13,6 +13,8 @@ const SHEETS = {
   comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?', 'מאומת'] },
   practice: { name: 'תרגול', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'שאלה', 'כותרת השאלה', 'סוג שאלה', 'תוצאה', 'איך נבדק', 'ניסיון ראשון', 'דף', 'ביטחון', 'דילג לפתרון', 'מאומת'] },
   lesson: { name: 'לימוד', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'שלב', 'מתוך', 'מאומת'] },
+  // התוכנית האישית ("הבחינה שלי"). העמודה האחרונה שומרת את התוכנית המלאה, כדי שתעבור למכשיר חדש בכניסה
+  plan: { name: 'תוכניות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלון', 'מועד', 'תאריך בחינה', 'עוצמה', 'יעד שבועי', 'ימים ושעה', 'טבלת כיתה', 'מאומת', 'נתוני תוכנית'] },
 };
 const SHEET_ID = '1Z7CoM7LocGFQ5K3rzAG48JZqoX0eKVYs4lfz7fls2nw'; // הגיליון 'מוכנים לבחינה – כניסות והערות'
 const SITE = 'https://mshamaka-moti.github.io';
@@ -62,7 +64,7 @@ function doPost(e) {
       }
       return ok[k];
     };
-    const rows = { visit: [], quiz: [], comment: [], practice: [], lesson: [] };
+    const rows = { visit: [], quiz: [], comment: [], practice: [], lesson: [], plan: [] };
     events.slice(0, 300).forEach(function (ev) {
       const who = [new Date(ev.time || Date.now()), clip_(ev.name, 60), clip_(ev.email, 100), clip_(ev.group, 60)];
       if (ev.kind === 'comment') {
@@ -75,6 +77,8 @@ function doPost(e) {
         rows.practice.push(who.concat([clip_(ev.topic, 120), clip_(ev.question, 160), clip_(ev.heading, 200), clip_(ev.qkind, 10), clip_(ev.result, 10), clip_(ev.how, 10), ev.first === '1', clip_(ev.page, 300), clip_(ev.confidence, 10), ev.skipped === '1', verified(ev)]));
       } else if (ev.kind === 'lesson') {
         rows.lesson.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.step) || 0, Number(ev.of) || 0, verified(ev)]));
+      } else if (ev.kind === 'plan') {
+        rows.plan.push(who.concat([clip_(ev.exam, 120), clip_(ev.sitting, 60), clip_(ev.examDate, 120), clip_(ev.intensity, 20), Number(ev.weekly) || 0, clip_(ev.schedule, 60), clip_(ev.board, 10), verified(ev), clip_(ev.data, 2000)]));
       }
     });
     Object.keys(rows).forEach(function (k) {
@@ -155,9 +159,10 @@ function linkAuth_(req) {
     const token = token_(who.email);
     markVerified_(who.email);
     cache.put('p:' + who.poll, token, LINK_MIN * 60); // הדפדפן שביקש את הקישור ייכנס גם הוא
+    cache.put('pe:' + who.poll, who.email, LINK_MIN * 60);
     cache.remove('c:' + who.email);
     cache.remove('n:' + who.email);
-    return json_({ ok: true, token: token, student: { name: who.name, email: who.email, group: who.group, path: who.path, hv: who.hv } });
+    return json_({ ok: true, token: token, student: { name: who.name, email: who.email, group: who.group, path: who.path, hv: who.hv }, plan: lastPlan_(who.email) });
   }
   // poll
   const p = String(req.p || '');
@@ -165,7 +170,8 @@ function linkAuth_(req) {
   if (!v) return json_({ ok: false, err: 'expired' });
   if (v === '0') return json_({ ok: false, err: 'wait' });
   cache.remove('p:' + p);
-  return json_({ ok: true, token: v });
+  const em = cache.get('pe:' + p);
+  return json_({ ok: true, token: v, plan: em ? lastPlan_(em) : null });
 }
 
 function auth_(req) {
@@ -176,7 +182,7 @@ function auth_(req) {
   if (req.a === 'send') {
     if (!allowed_(email)) return json_({ ok: false, err: 'not-allowed' });
     // כבר אומת בעבר (במכשיר אחר, או שהדפדפן מחק את הנתונים): נכנס בלי קוד
-    if (isVerified_(email)) return json_({ ok: true, token: token_(email), known: true });
+    if (isVerified_(email)) return json_({ ok: true, token: token_(email), known: true, plan: lastPlan_(email) });
     const n = Number(cache.get('n:' + email) || 0);
     if (n >= 3) return json_({ ok: false, err: 'too-many' });
     if (MailApp.getRemainingDailyQuota() < 1) return json_({ ok: false, err: 'quota' });
@@ -220,7 +226,7 @@ function auth_(req) {
     cache.remove('c:' + email);
     cache.remove('n:' + email);
     markVerified_(email);
-    return json_({ ok: true, token: token_(email) });
+    return json_({ ok: true, token: token_(email), plan: lastPlan_(email) });
   }
   return json_({ ok: false, err: 'bad' });
 }
@@ -378,8 +384,16 @@ function collectFeedback_() {
     }
   });
   const dates = examDates_();
+  const plans = plansByEmail_();
   return Object.keys(S).map(function (k) { return S[k]; }).filter(function (s) { return s.last >= active; }).map(function (s) {
     s.next = nextExam_(s, dates);
+    // יש תוכנית: הבחינה במייל היא מהתוכנית, ומתווסף היעד השבועי
+    const pl = plans[s.email];
+    if (pl) {
+      const n = planNext_(pl.plan);
+      s.goal = Number(pl.row['יעד שבועי']) || 0;
+      if (n) s.next = { code: n.code, name: n.name, body: '', note: n.sitting && n.sitting !== 'אחר' ? 'מועד ' + n.sitting : '', date: new Date(n.date + 'T00:00:00'), days: n.days };
+    }
     s.weakList = Object.keys(s.weak).filter(String).sort(function (a, b) { return s.weak[b] - s.weak[a]; }).slice(0, 3)
       .map(function (id) { return { id: id, title: titles[id] || id }; });
     return s;
@@ -433,6 +447,14 @@ function feedbackMail_(s) {
       '<div style="margin-top:6px;font-size:15px">' + push + '</div></div>';
     examText = 'הבחינה הקרובה שלך: ' + n.name + ' (שאלון ' + n.code + ') ב־' + when + ', ' + left + '\n';
   }
+  let goalHtml = '', goalText = '';
+  if (s.goal) {
+    const daily = Math.ceil(s.goal / 6);
+    const nextWeek = s.q >= s.goal ? 'עמדת ביעד! בשבוע הבא אותו קצב: ' + s.goal + ' שאלות, בערך ' + daily + ' ביום.'
+      : 'בשבוע הבא היעד הוא ' + s.goal + ' שאלות, בערך ' + daily + ' ביום. המשימה של כל יום מחכה ב"המסלול שלי".';
+    goalHtml = '<p style="margin:12px 0 4px"><b>היעד השבועי: ' + s.q + ' מתוך ' + s.goal + '</b></p><p style="margin:0 0 12px">' + nextWeek + '</p>';
+    goalText = 'היעד השבועי: ' + s.q + ' מתוך ' + s.goal + '. ' + nextWeek + '\n';
+  }
   let weak = '';
   if (s.weakList.length) {
     weak = '<p style="margin:16px 0 6px"><b>נושאים שכדאי לחזק:</b></p><ul style="margin:0;padding-right:20px">' +
@@ -440,7 +462,7 @@ function feedbackMail_(s) {
   }
   const unsub = ScriptApp.getService().getUrl() + '?unsub=' + encodeURIComponent(s.email) + '&sig=' + sign_('unsub|' + s.email);
   const html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#0f172a;max-width:560px">' +
-    '<p>היי ' + first + ',</p>' + exam + '<p>' + opening + '</p>' + stats + weak +
+    '<p>היי ' + first + ',</p>' + exam + '<p>' + opening + '</p>' + goalHtml + stats + weak +
     '<p style="margin-top:16px">' + tip + '</p>' +
     '<p style="margin:20px 0"><a href="' + SITE_HOME + '" style="background:#1d4ed8;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold">להמשך התרגול באתר</a></p>' +
     '<p>בהצלחה! 💪<br>מוטיטק – הדרך הבטוחה להצלחה</p>' +
@@ -448,7 +470,7 @@ function feedbackMail_(s) {
   const text = 'היי ' + first + ',\n' + opening + '\nשאלות השבוע: ' + s.q + '. ' + tip + '\n' + SITE_HOME + '\nלהפסקת המיילים: ' + unsub;
   let subject = s.q || s.quizzes.length ? 'המשוב השבועי שלך במוטיטק: ' + s.q + ' שאלות השבוע' : 'מתגעגעים אליך במוטיטק 👋';
   if (s.next && s.next.days <= 60) subject += ' · ' + (s.next.days <= 1 ? 'הבחינה כבר כאן' : 'עוד ' + s.next.days + ' ימים לבחינה');
-  return { subject: subject, html: html, text: examText + text };
+  return { subject: subject, html: html, text: examText + goalText + text };
 }
 
 // הטריגר היומי
@@ -508,6 +530,23 @@ function doGet(e) {
     return HtmlService.createHtmlOutput('<div dir="rtl" style="font-family:Arial;font-size:18px;padding:24px">' +
       (ok ? 'הוסרת מרשימת המשוב השבועי. אפשר להמשיך לתרגל באתר כרגיל.' : 'הקישור לא תקין.') + '</div>');
   }
+  // ?a=dates: מועדי הבחינות מהלשונית "מועדי בחינות", לאתר (התוכנית האישית ואשף "הבחינה שלי")
+  if (q.a === 'dates') {
+    const all = examDates_(), out = {};
+    Object.keys(all).forEach(function (code) {
+      out[code] = all[code].map(function (d) {
+        return { date: Utilities.formatDate(d.date, 'Asia/Jerusalem', 'yyyy-MM-dd'), label: d.note || d.time || '', name: d.name };
+      });
+    });
+    return json_({ ok: true, dates: out });
+  }
+  // ?a=board&code=XXXX: טבלת כיתה. רק מי שהסכים בתוכנית האחרונה שלו: שם פרטי ושבועות שהושלמו, בלי מיילים ובלי ציונים
+  if (q.a === 'board') {
+    const code = String(q.code || '').trim();
+    const list = planStats_().filter(function (p) { return p.board && p.codes.indexOf(code) >= 0; })
+      .map(function (p) { return { name: String(p.name || '').trim().split(/\s+/)[0], weeks: p.weeksDone }; });
+    return json_({ ok: true, list: list });
+  }
   return ContentService.createTextOutput('ok');
 }
 
@@ -530,6 +569,133 @@ function setup() {
   const old = ss_().getSheetByName('סטודנטים'); // הגרסה הקודמת של הסיכום, הוחלפה ב"דוח סטודנטים"
   if (old) old.setName('סטודנטים (ישן)');
   buildReports();
+}
+
+// ---------------- תוכנית אישית ----------------
+// לעדכן יחד עם PLAN ב-src/data/learning.ts באתר
+const PLAN_SERVER = { behindRatio: 0.6, inactiveDays: 7 };
+const EXAM_NAME = {};
+EXAM_LIST.forEach(function (r) { EXAM_NAME[r[0]] = r[1]; });
+
+// התוכנית האחרונה של כל סטודנט: דוא"ל ← { row, plan }
+function plansByEmail_() {
+  const out = {};
+  rowsOf_('plan').forEach(function (r) {
+    if (!r.email) return;
+    let p = null;
+    try { p = JSON.parse(String(r['נתוני תוכנית'] || '')); } catch (e) { p = null; }
+    if (!p || !p.exams) return;
+    if (!out[r.email] || r.t >= out[r.email].row.t) out[r.email] = { row: r, plan: p };
+  });
+  return out;
+}
+function lastPlan_(email) {
+  const x = plansByEmail_()[norm_(email)];
+  return x ? x.plan : null;
+}
+const tzKey_ = function (t) { return Utilities.formatDate(new Date(t), 'Asia/Jerusalem', 'yyyy-MM-dd'); };
+// יום ראשון של השבוע (שעון ישראל) של היום
+function weekStartKey_(t) {
+  const k = tzKey_(t);
+  const d = new Date(k + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  return d.toISOString().slice(0, 10);
+}
+// הבחינה הקרובה מתוך התוכנית
+function planNext_(plan) {
+  const today = tzKey_(Date.now());
+  const list = (plan.exams || []).filter(function (e) { return e.date && e.date >= today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  if (!list.length) return null;
+  const e = list[0];
+  const days = Math.round((Date.parse(e.date + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 864e5);
+  return { code: e.code, name: EXAM_NAME[e.code] || e.code, date: e.date, sitting: e.sitting, days: days };
+}
+
+// לכל סטודנט עם תוכנית: התרגול השבוע, ב-7 הימים האחרונים, שבועות שעמד ביעד, הצלחה בניסיון ראשון, נושאים חלשים ומצב
+function planStats_() {
+  const plans = plansByEmail_();
+  const me = norm_(Session.getEffectiveUser().getEmail());
+  const now = Date.now(), weekKey = weekStartKey_(now), weekAgo = now - WEEK_MS;
+  const per = {}; // דוא"ל ← מונים
+  const P = function (email) { return per[email] || (per[email] = { byDay: {}, week: 0, last7: 0, first: [], weak: {}, last: 0 }); };
+  rowsOf_('practice').forEach(function (r) {
+    if (!plans[r.email]) return;
+    const x = P(r.email), k = tzKey_(r.t);
+    x.byDay[k] = (x.byDay[k] || 0) + 1;
+    if (k >= weekKey) x.week++;
+    if (r.t >= weekAgo) {
+      x.last7++;
+      const res = String(r['תוצאה']);
+      if (res === 'bad' || res === 'partial') x.weak[r['נושא']] = (x.weak[r['נושא']] || 0) + (res === 'bad' ? 2 : 1);
+    }
+    if (r['ניסיון ראשון'] === true) x.first.push(r['תוצאה'] === 'good' ? 1 : r['תוצאה'] === 'partial' ? 0.5 : 0);
+    if (r.t > x.last) x.last = r.t;
+  });
+  rowsOf_('quiz').forEach(function (r) {
+    if (!plans[r.email]) return;
+    const x = P(r.email);
+    if (r.t >= weekAgo && (Number(r['ציון']) || 0) < 75) x.weak[r['נושא']] = (x.weak[r['נושא']] || 0) + 2;
+    if (r.t > x.last) x.last = r.t;
+  });
+  rowsOf_('visit').forEach(function (r) {
+    if (!plans[r.email]) return;
+    const x = P(r.email);
+    if (r.t > x.last) x.last = r.t;
+  });
+  return Object.keys(plans).filter(function (e) { return e !== me; }).map(function (email) {
+    const pr = plans[email], x = P(email), goal = Number(pr.row['יעד שבועי']) || 0;
+    // שבועות מלאים מאז יצירת התוכנית שבהם עמד ביעד
+    let weeksDone = 0;
+    const start = new Date(weekStartKey_(pr.plan.created || pr.row.t) + 'T12:00:00Z');
+    for (let w = start; w.toISOString().slice(0, 10) < weekKey; w.setUTCDate(w.getUTCDate() + 7)) {
+      let sum = 0;
+      for (let i = 0; i < 7; i++) { const d = new Date(w); d.setUTCDate(d.getUTCDate() + i); sum += x.byDay[d.toISOString().slice(0, 10)] || 0; }
+      if (goal && sum >= goal) weeksDone++;
+    }
+    const inactive = !x.last || now - x.last > PLAN_SERVER.inactiveDays * 864e5;
+    const status = inactive ? 'לא פעיל' : x.last7 < PLAN_SERVER.behindRatio * goal ? 'מאחר' : 'במסלול';
+    const first = x.first.length ? x.first.reduce(function (a, b) { return a + b; }, 0) / x.first.length : null;
+    return {
+      email: email, name: pr.row['שם'], group: pr.row['כיתה'], plan: pr.plan, codes: (pr.plan.exams || []).map(function (e) { return e.code; }),
+      sitting: pr.row['מועד'], next: planNext_(pr.plan), goal: goal, week: x.week, last7: x.last7, weeksDone: weeksDone,
+      first: first, weak: Object.keys(x.weak).filter(String).sort(function (a, b) { return x.weak[b] - x.weak[a]; }).slice(0, 3),
+      last: x.last ? new Date(x.last) : '', status: status, board: !!pr.plan.board,
+    };
+  });
+}
+
+// לשונית "מעקב תוכניות" (נבנית מ-buildReports)
+function planReport_(titleOf) {
+  const order = { 'לא פעיל': 0, 'מאחר': 1, 'במסלול': 2 };
+  const list = planStats_().sort(function (a, b) { return order[a.status] - order[b.status] || (a.next ? a.next.days : 999) - (b.next ? b.next.days : 999); });
+  const rows = list.map(function (p) {
+    return [p.status, p.name, p.group, p.codes.join(', '), p.sitting, p.next ? p.next.days : 'עברה', p.week + ' / ' + p.goal, p.weeksDone,
+      pct100_(p.first), p.weak.map(titleOf).join(' · '), p.last];
+  });
+  const head = ['מצב', 'שם', 'כיתה', 'שאלון', 'מועד', 'ימים לבחינה', 'השבוע (נעשה / יעד)', 'שבועות שהושלמו', 'הצלחה בניסיון ראשון %', '3 נושאים חלשים', 'כניסה אחרונה'];
+  const sh = writeTable_('מעקב תוכניות', head, rows, {
+    index: 0, frozenCols: 2, scoreCols: [9],
+    note: 'סטודנטים עם תוכנית אישית. מאחר = ב־7 הימים האחרונים פחות מ־' + Math.round(PLAN_SERVER.behindRatio * 100) + '% מהיעד השבועי. לא פעיל = בלי פעילות ' + PLAN_SERVER.inactiveDays + ' ימים. עודכן: ' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM HH:mm'),
+  });
+  if (rows.length) {
+    const color = { 'לא פעיל': '#f3f4f6', 'מאחר': '#fde2e2', 'במסלול': '#dcfce7' };
+    sh.getRange(3, 1, rows.length, 1).setBackgrounds(rows.map(function (r) { return [color[r[0]]]; })).setFontWeight('bold');
+  }
+  // סיכום לכל שאלון
+  const by = {};
+  list.forEach(function (p) {
+    p.codes.forEach(function (c) {
+      const x = by[c] || (by[c] = { n: 0, ok: 0, behind: 0, off: 0 });
+      x.n++;
+      if (p.status === 'במסלול') x.ok++; else if (p.status === 'מאחר') x.behind++; else x.off++;
+    });
+  });
+  const sum = Object.keys(by).sort().map(function (c) { const x = by[c]; return [c, EXAM_NAME[c] || '', x.n, x.ok, x.behind, x.off]; });
+  if (sum.length) {
+    const r0 = rows.length + 4;
+    sh.getRange(r0, 1, 1, 6).setValues([['שאלון', 'שם', 'סטודנטים עם תוכנית', 'במסלול', 'מאחרים', 'לא פעילים']]).setFontWeight('bold').setBackground('#dbe8fb');
+    sh.getRange(r0 + 1, 1, sum.length, 6).setValues(sum);
+  }
 }
 
 // ---------------- דוחות למרצה ----------------
@@ -720,4 +886,7 @@ function buildReports() {
     .slice(0, 60);
   writeTable_('שאלות קשות', ['נושא', 'שאלה', 'מזהה', 'ניסיונות ראשונים', 'טעו %'], hard,
     { index: 3, note: 'שאלות שלפחות 3 סטודנטים ניסו, לפי אחוז הטעויות בניסיון הראשון. שווה לחזור עליהן בכיתה.' });
+
+  // ---- מעקב תוכניות ----
+  planReport_(titleOf);
 }
