@@ -12,6 +12,8 @@ interface Props {
   description?: string;
   noindex?: boolean;
 }
+// דפי ניהול: צבעים אחרים ופס 'מצב ניהול', כדי שלא יתבלבלו עם האתר של הסטודנטים
+const isAdmin = Astro.url.pathname.includes("/admin/") || Astro.url.pathname.endsWith("/admin");
 const { title, description = 'הכנה לבחינות מה"ט ומשרד החינוך בהנדסת רכב ותחבורה', noindex = false } = Astro.props;
 // הבחינות שאפשר לסמן בהרשמה (מתח גבוה בנפרד)
 const examChoices = exams.filter((e) => e.code !== HV_EXAM);
@@ -22,7 +24,7 @@ const contact = [
 ---
 
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" class={isAdmin ? 'mode-admin' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,11 +51,29 @@ const contact = [
         if (a.fs) h.dataset.fs = a.fs;
         for (const k of ['contrast', 'links', 'motion', 'font']) if (a[k]) h.classList.add('a11y-' + k);
       } catch {}
+      // מרצה מחובר: מצב מרצה (צבעים ופס עליון) כבר לפני הציור
+      try {
+        const s = JSON.parse(localStorage.getItem('rp:student') || 'null');
+        if (s && s.role === 'lecturer' && s.token) document.documentElement.classList.add('mode-lecturer');
+      } catch {}
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
     <header class="site-header">
+      {isAdmin ? (
+        <div class="mode-bar mode-bar-admin">
+          <div class="wrap"><span aria-hidden="true">🛠</span> <b>מצב ניהול</b>
+            <a href={url('/admin/')}>לוח ניהול</a><a href={url('/admin/lecturers/')}>מרצים</a><a href={url('/admin/classes/')}>כיתות</a><a href={url('/admin/project/')}>קבוצות פרויקט</a><a href={url('/')} class="mode-out">חזרה לאתר ←</a>
+          </div>
+        </div>
+      ) : (
+        <div class="mode-bar mode-bar-lect">
+          <div class="wrap"><span aria-hidden="true">📊</span> <b>מצב מרצה</b> <span class="mode-note">חומרי הלימוד מוצגים כמו שהסטודנטים רואים אותם.</span>
+            <a href={url('/teacher/')}>למסך המרצה: הכיתות והדוחות ←</a>
+          </div>
+        </div>
+      )}
       <div class="wrap header-row">
         <a href={url('/')} class="brand">
           <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
@@ -72,7 +92,7 @@ const contact = [
         </a>
         <nav aria-label="ניווט ראשי">
           <a href={url('/#tracks')}>כל השאלונים</a>
-          <a href={url('/my/')} aria-current={Astro.url.pathname.includes('/my/') ? 'page' : undefined}>המסלול שלי</a>
+          <a href={url('/my/')} class="nav-my" aria-current={Astro.url.pathname.includes('/my/') ? 'page' : undefined}>המסלול שלי</a>
           <a href={url('/strategy/')} aria-current={Astro.url.pathname.endsWith('/strategy/') ? 'page' : undefined}>איך מתכוננים</a>
           <a href={url('/circular/')} aria-current={Astro.url.pathname.endsWith('/circular/') ? 'page' : undefined}>חוזר מפמ"ר</a>
           <a href={url('/resources/')} aria-current={Astro.url.pathname.endsWith('/resources/') ? 'page' : undefined}>חומרי עזר</a>
@@ -286,6 +306,7 @@ const contact = [
         who.hidden = false;
         logout.hidden = !s;
         teachLink.hidden = !isLecturer(s);
+        document.documentElement.classList.toggle('mode-lecturer', isLecturer(s));
         who.textContent = !s ? 'כניסה / הרשמה' : isLecturer(s) ? s.name + ' · מרצה' : s.name + ' · ' + s.group + (s.token ? '' : ' (לא מאומת)');
       };
 

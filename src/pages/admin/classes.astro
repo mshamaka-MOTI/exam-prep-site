@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminLogin from '../../components/AdminLogin.astro';
+---
+
+<Base title="ניהול: כיתות" noindex>
+  <h1>כיתות וקודי כיתה</h1>
+  <AdminLogin />
+
+  <div id="cl-main" hidden>
+    <section class="card">
+      <h2>פתיחת כיתה חדשה</h2>
+      <p>הכיתה מקבלת קוד הרשמה, והמרצה שנבחר רואה אותה ב"מסך המרצה" שלו. הסטודנטים מקלידים את הקוד בהרשמה.</p>
+      <form id="cl-new" class="adm-row" onsubmit="return false">
+        <label>שם הכיתה <input id="cl-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
+        <label>מרצה <select id="cl-lect" required></select></label>
+        <button type="submit" class="btn btn-main">➕ פתיחת כיתה</button>
+      </form>
+      <p class="adm-msg" id="cl-msg" role="status"></p>
+      <p class="muted" id="cl-nolect" hidden>אין עדיין מרצים מאושרים. קודם מאשרים מרצה ב<a href="../lecturers/">ניהול מרצים</a>.</p>
+    </section>
+
+    <section class="card">
+      <div class="adm-row cl-between">
+        <h2>כל הכיתות</h2>
+        <label class="cl-check"><input type="checkbox" id="cl-off" /> להציג גם כיתות שבוטלו</label>
+      </div>
+      <div class="cl-scroll">
+        <table class="adm-table">
+          <thead><tr><th>קוד</th><th>כיתה</th><th>מרצה</th><th>סטודנטים</th><th>נפתחה</th><th>מצב</th><th></th></tr></thead>
+          <tbody id="cl-list"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="cl-empty" hidden>אין עדיין כיתות.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { adminCall, type AdminClass, type Lecturer } from '../../lib/projectplan';
+  import { adminTok, adminFail, onAdminReady } from '../../lib/adminauth';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  let classes: AdminClass[] = [];
+  let lects: Lecturer[] = [];
+  const msg = $('cl-msg');
+
+  const apply = (r: { classes?: AdminClass[]; lecturers?: Lecturer[] }) => {
+    classes = r.classes ?? [];
+    lects = r.lecturers ?? [];
+    const sel = $<HTMLSelectElement>('cl-lect');
+    const keep = sel.value;
+    sel.innerHTML = '';
+    for (const l of lects) sel.append(new Option(`${l.name} (${l.inst})`, l.email));
+    if (keep) sel.value = keep;
+    $('cl-nolect').hidden = lects.length > 0;
+    render();
+  };
+  const call = async (req: Record<string, unknown>, ok: string) => {
+    msg.textContent = 'שומר…';
+    const r = await adminCall({ ...req, token: adminTok() });
+    if (!r.ok) return adminFail(r.err, msg);
+    msg.textContent = ok;
+    apply(r);
+  };
+
+  function render() {
+    const body = $('cl-list'); body.innerHTML = '';
+    const all = $<HTMLInputElement>('cl-off').checked;
+    const list = classes.filter((c) => all || c.active).sort((a, b) => a.teacher.localeCompare(b.teacher, 'he') || a.name.localeCompare(b.name, 'he'));
+    $('cl-empty').hidden = list.length > 0;
+    for (const c of list) {
+      const tr = document.createElement('tr');
+      if (!c.active) tr.className = 'cl-off';
+      const td = (x: string | Node) => { const t = document.createElement('td'); t.append(x); tr.append(t); return t; };
+      const code = document.createElement('b'); code.className = 'cl-code'; code.textContent = c.code;
+      td(code);
+      td(c.name);
+      // שיוך למרצה: בחירה מהרשימה מעבירה את הכיתה מיד
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'מרצה של הכיתה ' + c.name);
+      if (!lects.some((l) => l.email === c.email)) sel.append(new Option(c.teacher + ' (לא מאושר)', c.email));
+      for (const l of lects) sel.append(new Option(l.name, l.email));
+      sel.value = c.email;
+      sel.addEventListener('change', () => {
+        const l = lects.find((x) => x.email === sel.value);
+        if (!l || !confirm(`להעביר את הכיתה "${c.name}" ל${l.name}? המרצה הקודם לא יראה אותה יותר.`)) { sel.value = c.email; return; }
+        call({ a: 'setclass', code: c.code, email: l.email }, `✓ הכיתה "${c.name}" שויכה ל${l.name}.`);
+      });
+      td(sel);
+      td(String(c.students));
+      td(c.created ? new Date(c.created).toLocaleDateString('he-IL') : '');
+      td(c.active ? 'פעילה' : 'בוטלה');
+      const acts = document.createElement('span'); acts.className = 'cl-acts';
+      const b = (label: string, f: () => void) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = label; x.addEventListener('click', f); acts.append(x); };
+      b('שינוי שם', () => {
+        const name = prompt('שם חדש לכיתה:', c.name)?.trim();
+        if (name && name !== c.name) call({ a: 'setclass', code: c.code, name }, '✓ השם עודכן.');
+      });
+      if (c.active) b('ביטול', () => { if (confirm(`לבטל את הקוד ${c.code}? סטודנטים חדשים לא יוכלו להצטרף, והמרצה לא יראה את הכיתה.`)) call({ a: 'setclass', code: c.code, active: false }, '✓ הכיתה בוטלה.'); });
+      else b('הפעלה מחדש', () => call({ a: 'setclass', code: c.code, active: true }, '✓ הכיתה הופעלה.'));
+      td(acts);
+      body.append(tr);
+    }
+  }
+
+  $('cl-off').addEventListener('change', render);
+  $('cl-new').addEventListener('submit', () => {
+    const name = $<HTMLInputElement>('cl-name').value.trim();
+    const email = $<HTMLSelectElement>('cl-lect').value;
+    if (!name) return $<HTMLInputElement>('cl-name').reportValidity();
+    if (!email) { msg.textContent = 'בחרו מרצה.'; return; }
+    call({ a: 'newclass', name, email }, `✓ הכיתה "${name}" נפתחה. הקוד מופיע בטבלה, והמרצה רואה אותה במסך שלו.`)
+      .then(() => { $<HTMLInputElement>('cl-name').value = ''; });
+  });
+
+  onAdminReady(async () => {
+    const r = await adminCall({ a: 'classes', token: adminTok() });
+    if (!r.ok) return adminFail(r.err, msg);
+    $('cl-main').hidden = false;
+    apply(r);
+  });
+</script>
+
+<style is:global>
+  .cl-between { justify-content: space-between; align-items: center; }
+  .cl-between h2 { margin: 0; }
+  .cl-check { display: flex !important; align-items: center; gap: 6px; font-weight: 400 !important; }
+  .cl-scroll { overflow-x: auto; }
+  .cl-code { font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.12em; direction: ltr; display: inline-block; }
+  .cl-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cl-acts .btn { padding: 4px 10px; font-size: 0.88rem; }
+  tr.cl-off td { color: var(--muted); background: #f8fafc; }
+</style>

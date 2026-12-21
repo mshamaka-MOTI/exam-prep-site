@@ -1201,6 +1201,40 @@ function admin_(req) {
     });
   };
   if (req.a === 'lecturers') return json_({ ok: true, lecturers: lects() });
+  // כיתות: המנהל פותח כיתה (קוד) ומשייך אותה למרצה מאושר, או מעביר כיתה קיימת למרצה אחר
+  const classes = function () {
+    const count = {};
+    tabRows_(STUDENTS, STUDENTS_HEAD).forEach(function (r) { const c = String(r[7]); if (c) count[c] = (count[c] || 0) + 1; });
+    return tabRows_(CODES, CODES_HEAD).map(function (r) {
+      return { code: String(r[0]), name: String(r[1]), email: norm_(r[2]), teacher: String(r[3]),
+        created: r[4] instanceof Date ? r[4].toISOString() : '', active: r[5] === true, students: count[String(r[0])] || 0 };
+    });
+  };
+  const approved = function () { return lects().filter(function (l) { return l.status === LECT_OK; }); };
+  if (req.a === 'classes') return json_({ ok: true, classes: classes(), lecturers: approved() });
+  if (req.a === 'newclass' || req.a === 'setclass') {
+    const email = norm_(req.email);
+    const lec = approved().filter(function (l) { return l.email === email; })[0];
+    if (req.email != null && !lec) return json_({ ok: false, err: 'bad' });
+    if (req.a === 'newclass') {
+      const cname = clip_(req.name, 60).trim();
+      if (!cname || !lec) return json_({ ok: false, err: 'bad' });
+      const all = tabRows_(CODES, CODES_HEAD).map(function (x) { return String(x[0]); });
+      let code = '';
+      do { code = ''; for (let i = 0; i < 6; i++) code += CODE_ABC.charAt(Math.floor(Math.random() * CODE_ABC.length)); } while (all.indexOf(code) >= 0);
+      tab_(CODES, CODES_HEAD).appendRow([code, cname, lec.email, lec.name, new Date(), true]);
+    } else {
+      const code = String(req.code || '');
+      if (!classes().some(function (c) { return c.code === code; })) return json_({ ok: false, err: 'bad' });
+      upsertRow_(CODES, CODES_HEAD, code, function (r) {
+        if (lec) { r[2] = lec.email; r[3] = lec.name; }
+        if (req.name != null && clip_(req.name, 60).trim()) r[1] = clip_(req.name, 60).trim();
+        if (req.active != null) r[5] = !!req.active;
+        return r;
+      });
+    }
+    return json_({ ok: true, classes: classes(), lecturers: approved() });
+  }
   if (req.a === 'setlect') {
     const email = norm_(req.email);
     const st = req.status === 'ok' ? LECT_OK : req.status === 'no' ? LECT_NO : LECT_WAIT;

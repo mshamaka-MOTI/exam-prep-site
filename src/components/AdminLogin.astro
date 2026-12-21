@@ -1,0 +1,53 @@
+---
+// כניסת מנהל משותפת לכל מסכי הניהול: קוד חד־פעמי למייל של בעל האתר, תקף 12 שעות במכשיר.
+// אחרי כניסה (או אם כבר מחוברים) רצות הפעולות שהדף רשם ב-onAdminReady, והדף מציג את התוכן שלו.
+---
+
+<section class="card adm-login" id="adm-login" hidden>
+  <h2>כניסת מנהל</h2>
+  <p>הקוד נשלח למייל של בעל האתר בלבד. הכניסה תקפה 12 שעות במכשיר הזה, לכל מסכי הניהול.</p>
+  <p><button type="button" class="btn" id="adm-send">שליחת קוד למייל</button></p>
+  <form id="adm-verify" class="adm-row" hidden onsubmit="return false">
+    <label>קוד <input id="adm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
+    <button type="submit" class="btn">כניסה</button>
+  </form>
+  <p class="adm-msg" id="adm-msg" role="status"></p>
+</section>
+
+<script>
+  import { adminCall } from '../lib/projectplan';
+  import { adminTok, setAdminTok, adminReady, ADMIN_ERR } from '../lib/adminauth';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const box = $('adm-login');
+  const ready = () => { box.hidden = true; adminReady(); };
+  // דף שקיבל err=auth מהשרת: מציגים שוב את הכניסה
+  document.addEventListener('rp:admin-out', () => { setAdminTok(''); box.hidden = false; });
+
+  $('adm-send').addEventListener('click', async () => {
+    $('adm-msg').textContent = 'שולח…';
+    const r = await adminCall({ a: 'send' });
+    if (!r.ok) { $('adm-msg').textContent = ADMIN_ERR[r.err ?? ''] ?? 'משהו השתבש.'; return; }
+    $('adm-msg').textContent = 'הקוד נשלח למייל. הוא תקף 10 דקות.';
+    $('adm-verify').hidden = false; $<HTMLInputElement>('adm-code').focus();
+  });
+  $('adm-verify').addEventListener('submit', async () => {
+    $('adm-msg').textContent = 'בודק…';
+    const r = await adminCall({ a: 'verify', code: $<HTMLInputElement>('adm-code').value });
+    if (!r.ok || !r.token) { $('adm-msg').textContent = ADMIN_ERR[r.err ?? ''] ?? 'משהו השתבש.'; return; }
+    setAdminTok(r.token);
+    $('adm-msg').textContent = '';
+    ready();
+  });
+  if (adminTok()) ready(); else box.hidden = false;
+</script>
+
+<style is:global>
+  .adm-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .adm-row label { display: grid; gap: 4px; font-weight: 600; }
+  .adm-msg { min-height: 1.4em; }
+  .mode-admin main input:not([type=checkbox]):not([type=radio]), .mode-admin main select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .adm-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .adm-table th, .adm-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: middle; }
+  .adm-table th { background: var(--accent-soft); }
+</style>

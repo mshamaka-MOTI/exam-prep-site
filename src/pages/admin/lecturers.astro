@@ -1,30 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { url } from '../../lib/url';
+import AdminLogin from '../../components/AdminLogin.astro';
 ---
 
 <Base title="ניהול: מרצים" noindex>
   <div id="lc-root">
     <h1>ניהול מרצים</h1>
-    <p><a href={url('/admin/project/')}>לניהול קבוצות פרויקט גמר ←</a></p>
-
-    <section class="card" id="lc-login">
-      <h2>כניסת מנהל</h2>
-      <p>הקוד נשלח למייל של בעל האתר בלבד. הכניסה תקפה 12 שעות במכשיר הזה (אותה כניסה כמו במסך קבוצות הפרויקט).</p>
-      <p><button type="button" class="btn" id="lc-send">שליחת קוד למייל</button></p>
-      <form id="lc-verify" class="lc-row" hidden onsubmit="return false">
-        <label>קוד <input id="lc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
-        <button type="submit" class="btn">כניסה</button>
-      </form>
-      <p class="lc-msg" id="lc-login-msg" role="status"></p>
-    </section>
+    <AdminLogin />
 
     <section class="card" id="lc-main" hidden>
       <div class="lc-row lc-between">
         <h2>בקשות ומרצים</h2>
         <span>
           <button type="button" class="btn" id="lc-reload">↻ רענון</button>
-          <button type="button" class="btn" id="lc-logout">יציאה</button>
         </span>
       </div>
       <p class="muted">מרצה נרשם בחלון הכניסה ("אני מרצה") ומאמת את המייל שלו. הבקשה מופיעה כאן כ"ממתין", ונשלח אליך מייל. אחרי אישור המרצה מקבל מייל ויכול להיכנס.</p>
@@ -40,33 +28,11 @@ import { url } from '../../lib/url';
 
 <script>
   import { adminCall, type Lecturer } from '../../lib/projectplan';
+  import { adminTok, adminFail, onAdminReady } from '../../lib/adminauth';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const KEY = 'rp:admin';
-  const ERR: Record<string, string> = { wrong: 'הקוד שגוי.', expired: 'הקוד פג. שלחו קוד חדש.', 'too-many': 'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות.', network: 'אין חיבור לשרת.', server: 'שגיאה בשרת.', auth: 'הכניסה פגה. היכנסו שוב.', bad: 'השרת לא מכיר את הפעולה. צריך לפרסם גרסה חדשה של ה-Apps Script.' };
-  const tok = () => { try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); return t && t.exp > Date.now() ? (t.token as string) : ''; } catch { return ''; } };
-  const showMain = (on: boolean) => { $('lc-login').hidden = on; $('lc-main').hidden = !on; };
-  const fail = (err: string | undefined, el: HTMLElement) => {
-    if (err === 'auth') { localStorage.removeItem(KEY); showMain(false); }
-    el.textContent = ERR[err ?? ''] ?? 'משהו השתבש.';
-  };
-
-  $('lc-send').addEventListener('click', async () => {
-    const msg = $('lc-login-msg'); msg.textContent = 'שולח…';
-    const r = await adminCall({ a: 'send' });
-    if (!r.ok) return fail(r.err, msg);
-    msg.textContent = 'הקוד נשלח למייל. הוא תקף 10 דקות.';
-    $('lc-verify').hidden = false; $<HTMLInputElement>('lc-code').focus();
-  });
-  $('lc-verify').addEventListener('submit', async () => {
-    const msg = $('lc-login-msg'); msg.textContent = 'בודק…';
-    const r = await adminCall({ a: 'verify', code: $<HTMLInputElement>('lc-code').value });
-    if (!r.ok || !r.token) return fail(r.err, msg);
-    localStorage.setItem(KEY, JSON.stringify({ token: r.token, exp: Date.now() + 11.5 * 36e5 }));
-    msg.textContent = '';
-    load();
-  });
-  $('lc-logout').addEventListener('click', () => { localStorage.removeItem(KEY); showMain(false); });
+  const tok = adminTok;
+  const fail = adminFail;
   $('lc-reload').addEventListener('click', () => load());
 
   const ORDER: Record<string, number> = { 'ממתין': 0, 'מאושר': 1, 'נדחה': 2 };
@@ -99,11 +65,11 @@ import { url } from '../../lib/url';
   }
   async function load() {
     const r = await adminCall({ a: 'lecturers', token: tok() });
-    if (!r.ok) return fail(r.err, $('lc-login-msg'));
-    showMain(true);
+    if (!r.ok) return fail(r.err, $('lc-msg'));
+    $('lc-main').hidden = false;
     render(r.lecturers ?? []);
   }
-  if (tok()) load();
+  onAdminReady(load);
 </script>
 
 <style is:global>

@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+const tiles = [
+  { href: url('/admin/lecturers/'), icon: '🧾', name: 'מרצים', note: 'בקשות של מרצים: אישור, דחייה וביטול הרשאה.' },
+  { href: url('/admin/classes/'), icon: '🏫', name: 'כיתות', note: 'פתיחת כיתה עם קוד הרשמה, ושיוך או העברה של כיתה למרצה.' },
+  { href: url('/admin/project/'), icon: '🎓', name: 'קבוצות פרויקט גמר', note: 'קבוצות הפרויקט ולוחות הזמנים שהסטודנטים רואים.' },
+];
+---
+
+<Base title="לוח ניהול" noindex>
+  <h1>לוח ניהול</h1>
+  <p>המסכים שרק בעל האתר רואה. הכניסה (קוד למייל) משותפת לכולם ותקפה 12 שעות.</p>
+  <div class="adm-tiles">
+    {tiles.map((t) => (
+      <a class="card adm-tile" href={t.href}>
+        <span class="adm-ico" aria-hidden="true">{t.icon}</span>
+        <b>{t.name}</b>
+        <span>{t.note}</span>
+      </a>
+    ))}
+  </div>
+  <p class="muted">הנתונים המלאים (כניסות, ציונים, תרגול ודוחות) נמצאים בגיליון Google של האתר.</p>
+</Base>
+
+<style>
+  .adm-tiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 16px 0; }
+  .adm-tile { display: grid; gap: 6px; text-decoration: none; color: var(--ink); border-top: 4px solid var(--accent); }
+  .adm-tile:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
+  .adm-tile b { font-size: 1.2rem; color: var(--navy); }
+  .adm-ico { font-size: 1.8rem; }
+</style>

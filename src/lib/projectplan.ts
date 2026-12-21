@@ -80,13 +80,24 @@ export async function publicGroups(): Promise<PGroup[] | null> {
 }
 
 export type Lecturer = { email: string; name: string; inst: string; status: string; asked: string; codes: number };
-export type AdminReply = { ok: boolean; err?: string; token?: string; groups?: PGroup[]; lecturers?: Lecturer[] };
+export type AdminClass = { code: string; name: string; email: string; teacher: string; created: string; active: boolean; students: number };
+export type AdminReply = { ok: boolean; err?: string; token?: string; groups?: PGroup[]; lecturers?: Lecturer[]; classes?: AdminClass[] };
 
 export async function adminCall(req: Record<string, unknown>): Promise<AdminReply> {
   if (LOCAL) {
     if (req.a === 'send') return { ok: true };
     if (req.a === 'verify') return req.code === '123456' ? { ok: true, token: 'local-admin' } : { ok: false, err: 'wrong' };
     if (req.token !== 'local-admin') return { ok: false, err: 'auth' };
+    if (req.a === 'classes' || req.a === 'newclass' || req.a === 'setclass') {
+      const ls = (JSON.parse(localStorage.getItem('rp:local-lects') || '[]') as Lecturer[]).filter((l) => l.status === 'מאושר');
+      if (!ls.length) ls.push({ email: 'teacher@example.com', name: 'יוסי מורה', inst: 'תיכון עמל', status: 'מאושר', asked: '', codes: 0 });
+      let cs: AdminClass[] = JSON.parse(localStorage.getItem('rp:local-classes') || '[]');
+      const lec = ls.find((l) => l.email === req.email);
+      if (req.a === 'newclass' && lec) cs.push({ code: Math.random().toString(36).slice(2, 8).toUpperCase(), name: String(req.name), email: lec.email, teacher: lec.name, created: new Date().toISOString(), active: true, students: 0 });
+      if (req.a === 'setclass') cs = cs.map((c) => c.code !== req.code ? c : { ...c, ...(lec ? { email: lec.email, teacher: lec.name } : {}), ...(req.name ? { name: String(req.name) } : {}), ...(req.active != null ? { active: !!req.active } : {}) });
+      localStorage.setItem('rp:local-classes', JSON.stringify(cs));
+      return { ok: true, classes: cs, lecturers: ls };
+    }
     if (req.a === 'lecturers' || req.a === 'setlect') {
       const K = 'rp:local-lects';
       let ls: Lecturer[] = JSON.parse(localStorage.getItem(K) || 'null') ?? [
