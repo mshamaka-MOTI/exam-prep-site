@@ -49,6 +49,12 @@ function doPost(e) {
       return json_({ ok: false, err: 'server' });
     }
   }
+  if (body && body.teacher) {
+    try { return teacher_(body.teacher); } catch (err) {
+      console.error('teacher ' + (body.teacher.a || '') + ': ' + err);
+      return json_({ ok: false, err: 'server' });
+    }
+  }
   if (body && body.auth) {
     try { return auth_(body.auth); } catch (err) {
       console.error('auth ' + (body.auth.a || '') + ': ' + err);
@@ -161,14 +167,11 @@ function linkAuth_(req) {
     const t = String(req.t || '');
     const raw = /^[0-9a-f]{40}$/.test(t) && cache.get('m:' + t);
     if (!raw) return json_({ ok: false, err: 'link-expired' });
+    cache.remove('m:' + t); // קישור חד־פעמי
     const who = JSON.parse(raw);
-    const token = token_(who.email);
-    markVerified_(who.email);
-    cache.put('p:' + who.poll, token, LINK_MIN * 60); // הדפדפן שביקש את הקישור ייכנס גם הוא
-    cache.put('pe:' + who.poll, who.email, LINK_MIN * 60);
-    cache.remove('c:' + who.email);
-    cache.remove('n:' + who.email);
-    return json_({ ok: true, token: token, student: { name: who.name, email: who.email, group: who.group, path: who.path, hv: who.hv }, plan: lastPlan_(who.email) });
+    const res = finishLogin_(who);
+    cache.put('p:' + who.poll, JSON.stringify(res), LINK_MIN * 60); // הדפדפן שביקש את הקישור ייכנס גם הוא
+    return json_(res);
   }
   // poll
   const p = String(req.p || '');
@@ -176,19 +179,65 @@ function linkAuth_(req) {
   if (!v) return json_({ ok: false, err: 'expired' });
   if (v === '0') return json_({ ok: false, err: 'wait' });
   cache.remove('p:' + p);
-  const em = cache.get('pe:' + p);
-  return json_({ ok: true, token: v, plan: em ? lastPlan_(em) : null });
+  return json_(JSON.parse(v));
+}
+
+// המייל אומת (קישור או קוד). סטודנט: נרשם בלשונית "סטודנטים" ומקבל אסימון.
+// מרצה: מקבל אסימון רק אם המנהל אישר אותו. בקשה חדשה נרשמת בלשונית "מרצים" ונשלחת למנהל במייל.
+function finishLogin_(who) {
+  const cache = CacheService.getScriptCache();
+  cache.remove('c:' + who.email);
+  cache.remove('n:' + who.email);
+  cache.remove('s:' + who.email);
+  markVerified_(who.email);
+  if (who.role === 'lecturer') {
+    const st = lectRequest_(who);
+    if (st !== LECT_OK) return { ok: false, err: st === LECT_NO ? 'lect-rejected' : 'lect-pending' };
+    return { ok: true, token: token_(who.email), student: studentOut_(who), plan: null };
+  }
+  upsertStudent_(who);
+  return { ok: true, token: token_(who.email), student: studentOut_(who), plan: lastPlan_(who.email) };
+}
+function studentOut_(w) {
+  return { name: w.name, email: w.email, group: w.group, path: w.path, hv: w.hv, role: w.role, fw: w.fw, year: w.year, exams: w.exams, cls: w.cls };
+}
+// פרטי ההרשמה מהטופס, מנוקים
+function profile_(req, email) {
+  const role = req.role === 'lecturer' ? 'lecturer' : 'student';
+  const exams = (Array.isArray(req.exams) ? req.exams : []).map(function (x) { return String(x); })
+    .filter(function (x) { return /^\d{5,6}$/.test(x); }).slice(0, 12);
+  return {
+    email: email, name: clip_(req.name, 60), group: clip_(req.group, 60), role: role,
+    path: role === 'lecturer' ? 'all' : clip_(req.path, 20), hv: !!req.hv,
+    fw: clip_(req.fw, 10), year: clip_(req.year, 10), exams: exams,
+    cls: String(req.cls || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8),
+    inst: clip_(req.inst, 80),
+  };
 }
 
 function auth_(req) {
   if (req.a === 'link' || req.a === 'poll') return linkAuth_(req);
+  if (req.a === 'cls') {
+    const c = classCode_(req.code);
+    return json_(c ? { ok: true, name: c.name, teacher: c.teacher } : { ok: false, err: 'bad-class' });
+  }
   const email = norm_(req.email);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 100) return json_({ ok: false, err: 'email' });
   const cache = CacheService.getScriptCache();
+  // סטודנט מחובר שעונה על שאלות ההרשמה החדשות או מעדכן פרטים: בלי מייל, עם האסימון שכבר יש לו
+  if (req.a === 'profile') {
+    if (!tokenOk_(email, req.token)) return json_({ ok: false, err: 'auth' });
+    const w = profile_(req, email);
+    if (w.role === 'lecturer') return json_({ ok: false, err: 'bad' });
+    if (w.cls && !classCode_(w.cls)) return json_({ ok: false, err: 'bad-class' });
+    upsertStudent_(w);
+    return json_({ ok: true, student: studentOut_(w) });
+  }
   if (req.a === 'send') {
-    if (!allowed_(email)) return json_({ ok: false, err: 'not-allowed' });
-    // כבר אומת בעבר (במכשיר אחר, או שהדפדפן מחק את הנתונים): נכנס בלי קוד
-    if (isVerified_(email)) return json_({ ok: true, token: token_(email), known: true, plan: lastPlan_(email) });
+    const who0 = profile_(req, email);
+    if (who0.role === 'student' && !allowed_(email)) return json_({ ok: false, err: 'not-allowed' });
+    if (who0.cls && !classCode_(who0.cls)) return json_({ ok: false, err: 'bad-class' });
+    // גם מייל שאומת בעבר מקבל קישור או קוד: אחרת כל מי שמכיר את המייל יכול היה להיכנס בשמו
     const n = Number(cache.get('n:' + email) || 0);
     if (n >= 3) return json_({ ok: false, err: 'too-many' });
     if (MailApp.getRemainingDailyQuota() < 1) return json_({ ok: false, err: 'quota' });
@@ -197,8 +246,9 @@ function auth_(req) {
     cache.put('t:' + email, '0', CODE_MIN * 60);
     cache.put('n:' + email, String(n + 1), BLOCK_MIN * 60);
     const nonce = rand_(), poll = rand_();
-    const who = { email: email, name: clip_(req.name, 60), group: clip_(req.group, 60), path: clip_(req.path, 20), hv: !!req.hv, poll: poll };
+    const who = Object.assign(who0, { poll: poll });
     cache.put('m:' + nonce, JSON.stringify(who), LINK_MIN * 60);
+    cache.put('s:' + email, JSON.stringify(who), CODE_MIN * 60); // לכניסה בקוד
     cache.put('p:' + poll, '0', LINK_MIN * 60);
     const link = safeBack_(req.back) + '#ml=' + nonce;
     const hi = who.name ? 'שלום ' + who.name + ',' : 'שלום,';
@@ -229,12 +279,180 @@ function auth_(req) {
       cache.put('t:' + email, String(tries + 1), CODE_MIN * 60);
       return json_({ ok: false, err: 'wrong' });
     }
-    cache.remove('c:' + email);
-    cache.remove('n:' + email);
-    markVerified_(email);
-    return json_({ ok: true, token: token_(email), plan: lastPlan_(email) });
+    const raw = cache.get('s:' + email);
+    if (!raw) return json_({ ok: false, err: 'expired' });
+    const who = JSON.parse(raw);
+    if (who.poll) cache.remove('p:' + who.poll);
+    return json_(finishLogin_(who));
   }
   return json_({ ok: false, err: 'bad' });
+}
+
+// ---------------- סטודנטים, מרצים וקודי כיתה ----------------
+const STUDENTS = 'רישום סטודנטים';
+const STUDENTS_HEAD = ['דוא"ל', 'שם', 'כיתה', 'מסגרת', 'שנה', 'שאלונים', 'מתח גבוה', 'קוד כיתה', 'נרשם', 'עודכן'];
+const LECTS = 'מרצים';
+const LECTS_HEAD = ['דוא"ל', 'שם', 'מוסד', 'סטטוס', 'ביקש', 'עודכן'];
+const LECT_OK = 'מאושר', LECT_WAIT = 'ממתין', LECT_NO = 'נדחה';
+const CODES = 'קודי כיתה';
+const CODES_HEAD = ['קוד', 'שם הכיתה', 'מרצה (דוא"ל)', 'שם המרצה', 'נוצר', 'פעיל'];
+
+function tab_(name, head) {
+  let sh = ss_().getSheetByName(name);
+  if (sh) return sh;
+  sh = ss_().insertSheet(name);
+  sh.setRightToLeft(true);
+  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#dbe8fb');
+  sh.setFrozenRows(1);
+  return sh;
+}
+function tabRows_(name, head) {
+  const sh = tab_(name, head);
+  return sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues();
+}
+// שורה לפי ערך בעמודה הראשונה: מעדכן אם קיימת, אחרת מוסיף. מחזיר את השורה הקודמת (או null)
+function upsertRow_(name, head, key, row) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = tab_(name, head);
+    const keys = sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim().toLowerCase(); });
+    const i = keys.indexOf(String(key).toLowerCase());
+    const old = i >= 0 ? sh.getRange(i + 2, 1, 1, head.length).getValues()[0] : null;
+    sh.getRange(i >= 0 ? i + 2 : sh.getLastRow() + 1, 1, 1, head.length).setValues([row(old)]);
+    return old;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function upsertStudent_(w) {
+  upsertRow_(STUDENTS, STUDENTS_HEAD, w.email, function (old) {
+    return [w.email, w.name, w.group, w.fw === 'mahat' ? 'מה"ט' : w.fw === 'moe' ? 'משרד החינוך' : 'אחר', w.year,
+      (w.exams || []).join(', '), !!w.hv, w.cls || '', old ? old[8] : new Date(), new Date()];
+  });
+}
+
+function lectStatus_(email) {
+  const r = tabRows_(LECTS, LECTS_HEAD).filter(function (x) { return norm_(x[0]) === email; })[0];
+  return r ? String(r[3]).trim() : '';
+}
+// מרצה שאימת את המייל: מאושר נכנס; חדש נרשם כ"ממתין" והמנהל מקבל מייל
+function lectRequest_(w) {
+  const st = lectStatus_(w.email);
+  if (st === LECT_OK || st === LECT_NO) return st;
+  upsertRow_(LECTS, LECTS_HEAD, w.email, function (old) {
+    return [w.email, w.name, w.inst || w.group, LECT_WAIT, old ? old[4] : new Date(), new Date()];
+  });
+  if (!st) try {
+    MailApp.sendEmail({ to: owner_(), name: 'מוטיטק', subject: 'בקשת מרצה חדשה: ' + w.name,
+      body: w.name + ' (' + w.email + '), ' + (w.inst || w.group) + ', ביקש/ה להיכנס למוטיטק כמרצה.\n' +
+        'לאישור או דחייה: ' + SITE_HOME + 'admin/lecturers/' });
+  } catch (e) { console.error('mail owner: ' + e); }
+  return LECT_WAIT;
+}
+function lectOk_(email, token) {
+  return tokenOk_(email, token) && lectStatus_(norm_(email)) === LECT_OK;
+}
+
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function classCode_(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!code) return null;
+  const r = tabRows_(CODES, CODES_HEAD).filter(function (x) { return String(x[0]) === code && x[5] === true; })[0];
+  return r ? { code: code, name: String(r[1]), email: norm_(r[2]), teacher: String(r[3]) } : null;
+}
+function codesOf_(email) {
+  return tabRows_(CODES, CODES_HEAD).filter(function (x) { return norm_(x[2]) === email && x[5] === true; })
+    .map(function (x) { return { code: String(x[0]), name: String(x[1]), created: x[4] instanceof Date ? x[4].toISOString() : '' }; });
+}
+
+// ---------------- מסך המרצה ----------------
+// כל בקשה: אסימון תקף של המייל, והמייל מאושר בלשונית "מרצים"
+function teacher_(req) {
+  const email = norm_(req.email);
+  if (!lectOk_(email, req.token)) return json_({ ok: false, err: 'auth' });
+  const name = (tabRows_(LECTS, LECTS_HEAD).filter(function (x) { return norm_(x[0]) === email; })[0] || [])[1] || '';
+  if (req.a === 'codes') return json_({ ok: true, codes: codesOf_(email) });
+  if (req.a === 'newcode') {
+    const cname = clip_(req.name, 60).trim();
+    if (!cname) return json_({ ok: false, err: 'bad' });
+    if (codesOf_(email).length >= 30) return json_({ ok: false, err: 'too-many' });
+    const all = tabRows_(CODES, CODES_HEAD).map(function (x) { return String(x[0]); });
+    let code = '';
+    do { code = ''; for (let i = 0; i < 6; i++) code += CODE_ABC.charAt(Math.floor(Math.random() * CODE_ABC.length)); } while (all.indexOf(code) >= 0);
+    tab_(CODES, CODES_HEAD).appendRow([code, cname, email, name, new Date(), true]);
+    return json_({ ok: true, codes: codesOf_(email) });
+  }
+  if (req.a === 'delcode') {
+    const code = String(req.code || '');
+    if (!codesOf_(email).some(function (c) { return c.code === code; })) return json_({ ok: false, err: 'bad' });
+    upsertRow_(CODES, CODES_HEAD, code, function (old) { old[5] = false; return old; });
+    return json_({ ok: true, codes: codesOf_(email) });
+  }
+  if (req.a === 'report') {
+    const code = String(req.code || '');
+    if (!codesOf_(email).some(function (c) { return c.code === code; })) return json_({ ok: false, err: 'bad' });
+    return json_(Object.assign({ ok: true }, classReport_(code)));
+  }
+  return json_({ ok: false, err: 'bad' });
+}
+
+// דוח כיתה: הסטודנטים שהקלידו את הקוד, הפעילות, הציונים, הנושאים החלשים וההערות שלהם
+function classReport_(code) {
+  const iso = function (d) { return d instanceof Date ? d.toISOString() : ''; };
+  const studs = {};
+  tabRows_(STUDENTS, STUDENTS_HEAD).forEach(function (r) {
+    if (String(r[7]) === code) studs[norm_(r[0])] = { name: String(r[1]), email: norm_(r[0]), group: String(r[2]), exams: String(r[5]), joined: iso(r[8]), last: null, days: {}, week: 0, practice: 0, first: [], quiz: {}, quizN: 0 };
+  });
+  const mine = function (r) { return studs[norm_(r[2])]; };
+  const weekAgo = Date.now() - 7 * 864e5;
+  const tz = Session.getScriptTimeZone();
+  const touch = function (s, t) { if (!(t instanceof Date)) return; if (!s.last || t > s.last) s.last = t; s.days[Utilities.formatDate(t, tz, 'yyyy-MM-dd')] = 1; };
+  const titles = {}, topics = {};
+  const T = function (id) { return topics[id] || (topics[id] = { first: [], best: {} }); };
+  rows_('visit').forEach(function (r) { const s = mine(r); if (s) touch(s, r[0]); });
+  rows_('lesson').forEach(function (r) { const s = mine(r); if (s) { touch(s, r[0]); if (r[4]) titles[r[4]] = titles[r[4]] || String(r[5]); } });
+  rows_('practice').forEach(function (r) {
+    const s = mine(r);
+    if (!s) return;
+    touch(s, r[0]);
+    s.practice++;
+    if (r[0] instanceof Date && r[0].getTime() > weekAgo) s.week++;
+    if (r[10] !== true || !r[4]) return;
+    const v = r[8] === 'good' ? 1 : r[8] === 'partial' ? 0.5 : 0;
+    s.first.push(v);
+    T(r[4]).first.push(v);
+  });
+  rows_('quiz').forEach(function (r) {
+    const s = mine(r);
+    if (!s || !r[4]) return;
+    touch(s, r[0]);
+    titles[r[4]] = titles[r[4]] || String(r[5]).replace(/^בחינת התמצאות:\s*/, '');
+    const sc = Number(r[6]) || 0;
+    s.quiz[r[4]] = Math.max(s.quiz[r[4]] == null ? -1 : s.quiz[r[4]], sc);
+    s.quizN++;
+    T(r[4]).best[s.email] = Math.max(T(r[4]).best[s.email] == null ? -1 : T(r[4]).best[s.email], sc);
+  });
+  const avg = function (a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; };
+  const students = Object.keys(studs).map(function (k) {
+    const s = studs[k];
+    const f = avg(s.first);
+    return { name: s.name, email: s.email, group: s.group, exams: s.exams, joined: s.joined, last: iso(s.last), days: Object.keys(s.days).length,
+      week: s.week, practice: s.practice, success: f == null ? null : Math.round(f * 100), quizN: s.quizN, quiz: s.quiz };
+  }).sort(function (a, b) { return (b.last || '').localeCompare(a.last || ''); });
+  const weak = Object.keys(topics).map(function (id) {
+    const t = topics[id];
+    const f = avg(t.first), q = avg(Object.keys(t.best).map(function (k) { return t.best[k]; }));
+    const score = f == null ? q : q == null ? f * 100 : (f * 100 + q) / 2;
+    return { topic: id, title: titles[id] || '', practice: f == null ? null : Math.round(f * 100), tries: t.first.length,
+      quiz: q == null ? null : Math.round(q), quizzed: Object.keys(t.best).length, score: score == null ? null : Math.round(score) };
+  }).filter(function (t) { return t.score != null && (t.tries >= 3 || t.quizzed >= 1); })
+    .sort(function (a, b) { return a.score - b.score; }).slice(0, 15);
+  const comments = rows_('comment').filter(function (r) { return mine(r); }).map(function (r) {
+    return { time: iso(r[0]), name: String(r[1]), heading: String(r[5]), type: String(r[6]), text: String(r[7]), link: String(r[8]), done: r[9] === true };
+  }).sort(function (a, b) { return b.time.localeCompare(a.time); }).slice(0, 60);
+  return { students: students, weak: weak, titles: titles, comments: comments };
 }
 
 // להריץ פעם אחת מהעורך: רושם כמאומתים את כל המיילים שיש להם כניסה מאומתת בלשונית "כניסות"
@@ -975,6 +1193,29 @@ function admin_(req) {
   }
   if (!adminTokOk_(req.token)) return json_({ ok: false, err: 'auth' });
   if (req.a === 'list') return json_({ ok: true, groups: pgroups_(true) });
+  // מרצים: רשימת הבקשות, ואישור או דחייה. מרצה שאושר מקבל מייל
+  const lects = function () {
+    return tabRows_(LECTS, LECTS_HEAD).map(function (r) {
+      return { email: norm_(r[0]), name: String(r[1]), inst: String(r[2]), status: String(r[3]),
+        asked: r[4] instanceof Date ? r[4].toISOString() : '', codes: codesOf_(norm_(r[0])).length };
+    });
+  };
+  if (req.a === 'lecturers') return json_({ ok: true, lecturers: lects() });
+  if (req.a === 'setlect') {
+    const email = norm_(req.email);
+    const st = req.status === 'ok' ? LECT_OK : req.status === 'no' ? LECT_NO : LECT_WAIT;
+    const old = lectStatus_(email);
+    if (!old) return json_({ ok: false, err: 'bad' });
+    upsertRow_(LECTS, LECTS_HEAD, email, function (r) { r[3] = st; r[5] = new Date(); return r; });
+    if (st === LECT_OK && old !== LECT_OK) {
+      try {
+        MailApp.sendEmail({ to: email, name: 'מוטיטק', subject: 'אושרת כמרצה במוטיטק',
+          body: 'שלום,\nהבקשה שלך להיכנס למוטיטק כמרצה אושרה.\nלכניסה: ' + SITE_HOME + ' ← בחלון הכניסה בוחרים "מרצה" ומקלידים את המייל הזה.\n' +
+            'אחרי הכניסה, בכפתור עם השם שלך למעלה יש "מסך המרצה": שם יוצרים קוד לכל כיתה ומעבירים אותו לסטודנטים.' });
+      } catch (e) { console.error('mail lecturer: ' + e); }
+    }
+    return json_({ ok: true, lecturers: lects() });
+  }
   if (req.a === 'save' || req.a === 'delete') {
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);

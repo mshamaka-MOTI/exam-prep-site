@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+---
+
+<Base title="ניהול: מרצים" noindex>
+  <div id="lc-root">
+    <h1>ניהול מרצים</h1>
+    <p><a href={url('/admin/project/')}>לניהול קבוצות פרויקט גמר ←</a></p>
+
+    <section class="card" id="lc-login">
+      <h2>כניסת מנהל</h2>
+      <p>הקוד נשלח למייל של בעל האתר בלבד. הכניסה תקפה 12 שעות במכשיר הזה (אותה כניסה כמו במסך קבוצות הפרויקט).</p>
+      <p><button type="button" class="btn" id="lc-send">שליחת קוד למייל</button></p>
+      <form id="lc-verify" class="lc-row" hidden onsubmit="return false">
+        <label>קוד <input id="lc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
+        <button type="submit" class="btn">כניסה</button>
+      </form>
+      <p class="lc-msg" id="lc-login-msg" role="status"></p>
+    </section>
+
+    <section class="card" id="lc-main" hidden>
+      <div class="lc-row lc-between">
+        <h2>בקשות ומרצים</h2>
+        <span>
+          <button type="button" class="btn" id="lc-reload">↻ רענון</button>
+          <button type="button" class="btn" id="lc-logout">יציאה</button>
+        </span>
+      </div>
+      <p class="muted">מרצה נרשם בחלון הכניסה ("אני מרצה") ומאמת את המייל שלו. הבקשה מופיעה כאן כ"ממתין", ונשלח אליך מייל. אחרי אישור המרצה מקבל מייל ויכול להיכנס.</p>
+      <p class="lc-msg" id="lc-msg" role="status"></p>
+      <table class="lc-table">
+        <thead><tr><th>שם</th><th>דוא"ל</th><th>מוסד</th><th>סטטוס</th><th>ביקש</th><th>קודי כיתה</th><th></th></tr></thead>
+        <tbody id="lc-list"></tbody>
+      </table>
+      <p class="muted" id="lc-empty" hidden>אין עדיין בקשות.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { adminCall, type Lecturer } from '../../lib/projectplan';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const KEY = 'rp:admin';
+  const ERR: Record<string, string> = { wrong: 'הקוד שגוי.', expired: 'הקוד פג. שלחו קוד חדש.', 'too-many': 'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות.', network: 'אין חיבור לשרת.', server: 'שגיאה בשרת.', auth: 'הכניסה פגה. היכנסו שוב.', bad: 'השרת לא מכיר את הפעולה. צריך לפרסם גרסה חדשה של ה-Apps Script.' };
+  const tok = () => { try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); return t && t.exp > Date.now() ? (t.token as string) : ''; } catch { return ''; } };
+  const showMain = (on: boolean) => { $('lc-login').hidden = on; $('lc-main').hidden = !on; };
+  const fail = (err: string | undefined, el: HTMLElement) => {
+    if (err === 'auth') { localStorage.removeItem(KEY); showMain(false); }
+    el.textContent = ERR[err ?? ''] ?? 'משהו השתבש.';
+  };
+
+  $('lc-send').addEventListener('click', async () => {
+    const msg = $('lc-login-msg'); msg.textContent = 'שולח…';
+    const r = await adminCall({ a: 'send' });
+    if (!r.ok) return fail(r.err, msg);
+    msg.textContent = 'הקוד נשלח למייל. הוא תקף 10 דקות.';
+    $('lc-verify').hidden = false; $<HTMLInputElement>('lc-code').focus();
+  });
+  $('lc-verify').addEventListener('submit', async () => {
+    const msg = $('lc-login-msg'); msg.textContent = 'בודק…';
+    const r = await adminCall({ a: 'verify', code: $<HTMLInputElement>('lc-code').value });
+    if (!r.ok || !r.token) return fail(r.err, msg);
+    localStorage.setItem(KEY, JSON.stringify({ token: r.token, exp: Date.now() + 11.5 * 36e5 }));
+    msg.textContent = '';
+    load();
+  });
+  $('lc-logout').addEventListener('click', () => { localStorage.removeItem(KEY); showMain(false); });
+  $('lc-reload').addEventListener('click', () => load());
+
+  const ORDER: Record<string, number> = { 'ממתין': 0, 'מאושר': 1, 'נדחה': 2 };
+  function render(ls: Lecturer[]) {
+    const body = $('lc-list'); body.innerHTML = '';
+    $('lc-empty').hidden = ls.length > 0;
+    for (const l of [...ls].sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || b.asked.localeCompare(a.asked))) {
+      const tr = document.createElement('tr');
+      const st = document.createElement('span'); st.className = 'lc-st'; st.dataset.st = l.status; st.textContent = l.status;
+      const cells: (string | Node)[] = [l.name, l.email, l.inst, st, l.asked ? new Date(l.asked).toLocaleDateString('he-IL') : '', String(l.codes)];
+      for (const c of cells) { const td = document.createElement('td'); td.append(c); tr.append(td); }
+      const td = document.createElement('td');
+      const btn = (label: string, status: string, ask?: string) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label;
+        b.addEventListener('click', async () => {
+          if (ask && !confirm(ask)) return;
+          $('lc-msg').textContent = 'שומר…';
+          const r = await adminCall({ a: 'setlect', email: l.email, status, token: tok() });
+          if (!r.ok) return fail(r.err, $('lc-msg'));
+          $('lc-msg').textContent = status === 'ok' ? `✓ ${l.name} אושר/ה. נשלח מייל.` : '✓ עודכן.';
+          render(r.lecturers ?? []);
+        });
+        return b;
+      };
+      if (l.status !== 'מאושר') td.append(btn('✓ אישור', 'ok'), ' ');
+      if (l.status !== 'נדחה') td.append(btn(l.status === 'מאושר' ? 'ביטול הרשאה' : '✕ דחייה', 'no', l.status === 'מאושר' ? `לבטל את ההרשאה של ${l.name}? הוא/היא לא יוכל/תוכל יותר לראות את דוחות הכיתות.` : undefined));
+      tr.append(td);
+      body.append(tr);
+    }
+  }
+  async function load() {
+    const r = await adminCall({ a: 'lecturers', token: tok() });
+    if (!r.ok) return fail(r.err, $('lc-login-msg'));
+    showMain(true);
+    render(r.lecturers ?? []);
+  }
+  if (tok()) load();
+</script>
+
+<style is:global>
+  .lc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .lc-between { justify-content: space-between; }
+  .lc-between h2 { margin: 0; }
+  .lc-row label { display: grid; gap: 4px; font-weight: 600; }
+  #lc-root input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .lc-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .lc-table th, .lc-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: middle; }
+  .lc-msg { min-height: 1.4em; }
+  .lc-st { border-radius: 6px; padding: 1px 8px; }
+  .lc-st[data-st='ממתין'] { background: #fff4cc; }
+  .lc-st[data-st='מאושר'] { background: #cdeccf; }
+  .lc-st[data-st='נדחה'] { background: #f8d7d7; }
+</style>

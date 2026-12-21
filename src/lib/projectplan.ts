@@ -79,13 +79,24 @@ export async function publicGroups(): Promise<PGroup[] | null> {
   }
 }
 
-export type AdminReply = { ok: boolean; err?: string; token?: string; groups?: PGroup[] };
+export type Lecturer = { email: string; name: string; inst: string; status: string; asked: string; codes: number };
+export type AdminReply = { ok: boolean; err?: string; token?: string; groups?: PGroup[]; lecturers?: Lecturer[] };
 
 export async function adminCall(req: Record<string, unknown>): Promise<AdminReply> {
   if (LOCAL) {
     if (req.a === 'send') return { ok: true };
     if (req.a === 'verify') return req.code === '123456' ? { ok: true, token: 'local-admin' } : { ok: false, err: 'wrong' };
     if (req.token !== 'local-admin') return { ok: false, err: 'auth' };
+    if (req.a === 'lecturers' || req.a === 'setlect') {
+      const K = 'rp:local-lects';
+      let ls: Lecturer[] = JSON.parse(localStorage.getItem(K) || 'null') ?? [
+        { email: 'pending@example.com', name: 'דנה מרצה', inst: 'מכללת אורט', status: 'ממתין', asked: new Date().toISOString(), codes: 0 },
+        { email: 'teacher@example.com', name: 'יוסי מורה', inst: 'תיכון עמל', status: 'מאושר', asked: new Date(Date.now() - 9e8).toISOString(), codes: 2 },
+      ];
+      if (req.a === 'setlect') ls = ls.map((l) => (l.email === req.email ? { ...l, status: req.status === 'ok' ? 'מאושר' : req.status === 'no' ? 'נדחה' : 'ממתין' } : l));
+      localStorage.setItem(K, JSON.stringify(ls));
+      return { ok: true, lecturers: ls };
+    }
     let all = mock();
     if (req.a === 'save') { const g = req.group as PGroup; if (!g.id) g.id = Math.random().toString(36).slice(2, 14); all = all.filter((x) => x.id !== g.id).concat(g); }
     if (req.a === 'delete') all = all.filter((x) => x.id !== req.id);
