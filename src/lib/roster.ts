@@ -84,11 +84,14 @@ export function mountRoster(root: HTMLElement, code: string, call: Call) {
     if (!n) { msg.textContent = members.length ? 'כל מי שברשימה כבר נרשם או קיבל הזמנה.' : 'הרשימה ריקה. הדביקו את המיילים בתיבה למעלה.'; return; }
     if (!confirm(`לשלוח מייל הזמנה ל־${n} סטודנטים שעוד לא נרשמו ולא הוזמנו?`)) return;
     invite.disabled = true;
-    msg.textContent = 'שולח הזמנות...';
-    const r = await call({ a: 'invite', code });
+    msg.textContent = 'שולח הזמנות... (כשנייה לכל מייל)';
+    // שליחה ארוכה: אחרי 2 דקות מסבירים במקום להשאיר "שולח" בלי סוף
+    const slow = new Promise<Reply>((res) => setTimeout(() => res({ ok: false, err: 'slow' }), 120e3));
+    const r = await Promise.race([call({ a: 'invite', code }), slow]);
+    if (r.err === 'slow') { invite.disabled = false; msg.textContent = 'השליחה לוקחת זמן. היא ממשיכה ברקע: רעננו את הדף בעוד כמה דקות כדי לראות מי הוזמן.'; return; }
     invite.disabled = false;
     if (!r.ok) return fail(r.err);
-    msg.textContent = `✓ נשלחו ${r.sent} הזמנות.` + (r.left ? ` ${r.left} עוד לא נשלחו בגלל מכסת המיילים היומית של Google. הם יישלחו אוטומטית מחר בבוקר (ובימים הבאים, עד שכולם יוזמנו).` : '');
+    msg.textContent = `✓ נשלחו ${r.sent} הזמנות.` + (r.left ? ` ${r.left} עוד לא נשלחו בגלל מכסת המיילים היומית של Google. הם יישלחו אוטומטית בבוקר, עד שכולם יוזמנו.` : '');
     paint(r.members ?? []);
   });
 

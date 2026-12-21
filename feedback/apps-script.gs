@@ -537,29 +537,31 @@ function invite_(c) {
       sent++;
     } catch (e) { console.error('invite: ' + e); }
   });
-  if (todo.length - sent > 0) ensureInviteTrigger_();
   return { sent: sent, left: todo.length - sent };
 }
-// מה שלא נשלח בגלל המכסה היומית יוצא לבד בבוקר: הפעלה יומית ב־7:00, שנמחקת כשכולם הוזמנו.
-// רק כיתות שלחצו בהן "שליחת הזמנה" (או שכבר יש בהן הזמנה)
-function ensureInviteTrigger_() {
-  if (ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'inviteDaily'; })) return;
+// הזמנות אוטומטיות: כל בוקר ב־7:00 נשלחות הזמנות לכל מי שברשימת כיתה פעילה ועוד לא נרשם ולא הוזמן,
+// כמה שהמכסה היומית מאפשרת. מפעילים פעם אחת מהעורך: setupInvites (שולח מיד את מה שאפשר היום, ומתזמן את הבקרים)
+function setupInvites() {
+  stopInvites();
   ScriptApp.newTrigger('inviteDaily').timeBased().everyDays(1).atHour(7).create();
+  console.log('השליחה האוטומטית של ההזמנות הופעלה (כל בוקר ב־7:00).');
+  inviteDaily();
 }
-function inviteDaily() {
-  const started = {};
-  memberRows_().forEach(function (r) { if (r[5]) started[String(r[0])] = 1; });
-  const props = PropertiesService.getScriptProperties().getKeys();
-  props.forEach(function (k) { if (k.indexOf('inv:') === 0) started[k.slice(4)] = 1; });
-  let left = 0;
-  allClasses_().filter(function (c) { return c.active && started[c.code]; }).forEach(function (c) {
-    const res = invite_(c);
-    left += res.left;
-    if (res.sent) console.log('הזמנות ' + c.name + ': נשלחו ' + res.sent + ', נשארו ' + res.left);
-  });
-  if (!left) ScriptApp.getProjectTriggers()
+function stopInvites() {
+  ScriptApp.getProjectTriggers()
     .filter(function (t) { return t.getHandlerFunction() === 'inviteDaily'; })
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
+}
+function inviteDaily() {
+  const withList = {};
+  memberRows_().forEach(function (r) { withList[String(r[0])] = 1; });
+  let sent = 0, left = 0;
+  allClasses_().filter(function (c) { return c.active && withList[c.code]; }).forEach(function (c) {
+    const res = invite_(c);
+    sent += res.sent; left += res.left;
+    if (res.sent || res.left) console.log(c.name + ': נשלחו ' + res.sent + ', ממתינים ' + res.left);
+  });
+  console.log('סה"כ נשלחו ' + sent + ' הזמנות. ממתינים למחר: ' + left + '. מכסה שנשארה היום: ' + MailApp.getRemainingDailyQuota());
 }
 
 // פעולות על כיתה אחת, אחרי שבדקו שהמבקש רשאי (המרצה שלה או המנהל). by: מי הוסיף לרשימה
@@ -570,7 +572,7 @@ function classOps_(req, c, by) {
     return { ok: true, added: r.added, bad: r.bad, members: membersOf_(c.code) };
   }
   if (req.a === 'delmember') { delMember_(c.code, norm_(req.member)); return { ok: true, members: membersOf_(c.code) }; }
-  if (req.a === 'invite') { PropertiesService.getScriptProperties().setProperty('inv:' + c.code, '1'); const r = invite_(c); return { ok: true, sent: r.sent, left: r.left, members: membersOf_(c.code) }; }
+  if (req.a === 'invite') { const r = invite_(c); return { ok: true, sent: r.sent, left: r.left, members: membersOf_(c.code) }; }
   if (req.a === 'report') return Object.assign({ ok: true }, classReport_(c.code));
   return null;
 }
