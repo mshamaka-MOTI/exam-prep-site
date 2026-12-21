@@ -1,21 +1,22 @@
 // מסך המרצה: קודי כיתה ודוח כיתה, דרך אותו Apps Script ({ teacher: ... }).
 // כל בקשה נושאת את המייל והאסימון של המרצה; השרת בודק שהמייל מאושר בלשונית "מרצים".
 import { feedback } from '../data/site';
-import { getStudent, LOCAL_CODES } from './track';
+import { getStudent } from './track';
+import { lClasses, lNewClass, lSetClass, lClassOps, lCount, lMembersOf } from './localdb';
 
-export type ClassCode = { code: string; name: string; created: string };
+export type ClassCode = { code: string; name: string; created: string; fw?: string; year?: string; exams?: string[]; hv?: boolean; members?: number };
 export type StudentRow = {
   name: string; email: string; group: string; exams: string; joined: string; last: string; days: number;
   week: number; practice: number; success: number | null; quizN: number; quiz: Record<string, number>;
 };
 export type WeakTopic = { topic: string; title: string; practice: number | null; tries: number; quiz: number | null; quizzed: number; score: number };
 export type Comment = { time: string; name: string; heading: string; type: string; text: string; link: string; done: boolean };
-export type Report = { students: StudentRow[]; weak: WeakTopic[]; titles: Record<string, string>; comments: Comment[] };
-export type TeacherReply = { ok: boolean; err?: string; codes?: ClassCode[] } & Partial<Report>;
+export type Report = { students: StudentRow[]; waiting?: { email: string; name: string; invited: string }[]; weak: WeakTopic[]; titles: Record<string, string>; comments: Comment[] };
+export type TeacherReply = { ok: boolean; err?: string; codes?: ClassCode[] } & Partial<Report> & Record<string, any>;
 
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
-export async function teacherCall(req: { a: 'codes' } | { a: 'newcode'; name: string } | { a: 'delcode'; code: string } | { a: 'report'; code: string }): Promise<TeacherReply> {
+export async function teacherCall(req: { a: string } & Record<string, unknown>): Promise<TeacherReply> {
   const s = getStudent();
   if (!s?.token || s.role !== 'lecturer') return { ok: false, err: 'auth' };
   if (LOCAL) return local(req);
@@ -34,19 +35,19 @@ export async function teacherCall(req: { a: 'codes' } | { a: 'newcode'; name: st
 // בהרצה מקומית: קודים נשמרים בדפדפן, והדוח מדומה
 async function local(req: Parameters<typeof teacherCall>[0]): Promise<TeacherReply> {
   await new Promise((r) => setTimeout(r, 250));
-  let codes: ClassCode[] = JSON.parse(localStorage.getItem(LOCAL_CODES) || '[]');
-  if (req.a === 'newcode') {
-    const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-    const code = Array.from({ length: 6 }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
-    codes = [...codes, { code, name: req.name, created: new Date().toISOString() }];
-  }
-  if (req.a === 'delcode') codes = codes.filter((c) => c.code !== req.code);
-  localStorage.setItem(LOCAL_CODES, JSON.stringify(codes));
+  const me = getStudent()!;
+  const mine = () => lClasses().filter((c) => c.email === me.email && c.active).map((c) => ({ ...c, members: lCount(c.code) }));
+  if (req.a === 'newcode') lNewClass(String(req.name), me.email, me.name, req as never);
+  if (req.a === 'delcode') lSetClass(String(req.code), { active: false });
+  if (req.a === 'setcode') lSetClass(String(req.code), req);
+  if (['members', 'addmembers', 'delmember', 'invite'].includes(req.a)) return lClassOps(req, me.name);
+  const codes = mine();
   if (req.a !== 'report') return { ok: true, codes };
   const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
   return {
     ok: true,
     titles: { '737923/networks': 'רשתות תקשורת ברכב', '737923/simulation': 'סימולציה ובדיקות', '737913/brakes': 'מערכות בלימה' },
+    waiting: lMembersOf(String(req.code)).filter((m) => !m.registered).map((m) => ({ email: m.email, name: m.name, invited: m.invited })),
     students: [
       { name: 'נועה כהן', email: 'noa@example.com', group: 'יד 2', exams: '737913, 737923', joined: day(20), last: day(0), days: 9, week: 34, practice: 120, success: 82, quizN: 4, quiz: { '737923/networks': 88, '737913/brakes': 92 } },
       { name: 'איתי לוי', email: 'itay@example.com', group: 'יד 2', exams: '737923', joined: day(18), last: day(3), days: 4, week: 6, practice: 41, success: 55, quizN: 2, quiz: { '737923/networks': 48, '737923/simulation': 61 } },

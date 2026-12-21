@@ -1,13 +1,17 @@
 // זיהוי סטודנט ושליחת כניסות והערות לגיליון Google של המרצה (דרך Apps Script).
 // כל אירוע נכנס קודם לתור מקומי ונשלח כשיש כתובת יעד; כך דבר לא הולך לאיבוד.
 import { feedback } from '../data/site';
+import { lClasses, lClassesOf, lAddMembers, lRegister } from './localdb';
 
 // token: אישור מהשרת שהמייל אומת בקוד. skipUntil: כניסה זמנית בלי אימות כשהשרת לא זמין (מסומנת בגיליון כלא מאומתת).
 // role: סטודנט (ברירת מחדל) או מרצה מאושר. fw/year/exams: התשובות לשאלות ההרשמה. cls: קוד כיתה שקיבל מהמרצה (רשות).
 export type Student = {
   name: string; email: string; group: string; path?: string; hv?: boolean; token?: string; skipUntil?: number;
   role?: 'student' | 'lecturer'; fw?: string; year?: string; exams?: string[]; cls?: string; inst?: string;
+  classes?: SClass[]; seen?: string[]; // הכיתות שהסטודנט משויך אליהן; seen: כיתות שהבחינות שלהן כבר נוספו לו
 };
+// כיתה של סטודנט (מרשימת הכיתה או מקוד), עם ההגדרות שממלאות לו מראש את הבחינות
+export type SClass = { code: string; name: string; teacher: string; fw: string; year: string; exams: string[]; hv: boolean };
 const STUDENT = 'rp:student';
 const OUTBOX = 'rp:outbox';
 
@@ -88,25 +92,32 @@ export async function flush() {
 // ---- אימות מייל: קישור קסם (ראשי) או קוד חד־פעמי (גיבוי), דרך אותו Apps Script ----
 // send: שולח מייל עם קישור וקוד, ומחזיר poll. link: פתיחת הקישור (t). poll: האם הקישור כבר נפתח במכשיר אחר. verify: קוד.
 // plan: התוכנית האחרונה של הסטודנט מהגיליון (לשונית "תוכניות"), כדי שתעבור למכשיר חדש
-export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown; name?: string; teacher?: string };
-type Profile = Omit<Student, 'token' | 'skipUntil'>;
+export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown; name?: string; teacher?: string; classes?: SClass[] };
+type Profile = Omit<Student, 'token' | 'skipUntil' | 'classes' | 'seen'>;
 export type AuthReq =
   | ({ a: 'send'; back: string } & Profile)
   | ({ a: 'profile'; token: string } & Profile)
   | { a: 'cls'; code: string }
   | { a: 'verify'; email: string; code: string }
   | { a: 'link'; t: string }
-  | { a: 'poll'; p: string };
+  | { a: 'poll'; p: string }
+  | { a: 'me'; email: string; token: string };
 const LOCAL_ML = 'rp:local-ml';
 export const LOCAL_CODES = 'rp:local-codes';
 // בהרצה מקומית: מרצה שהמייל שלו מתחיל ב-pending ממתין לאישור, ב-reject נדחה, וכל השאר מאושרים
 function localResult(st: Student): AuthReply {
   if (st.role === 'lecturer' && /^pending/.test(st.email)) return { ok: false, err: 'lect-pending' };
   if (st.role === 'lecturer' && /^reject/.test(st.email)) return { ok: false, err: 'lect-rejected' };
-  return { ok: true, token: 'local-test', student: st };
+  if (st.role !== 'lecturer') {
+    if (st.cls && localClass(st.cls).ok) lAddMembers(st.cls, [{ email: st.email, name: st.name }], 'קוד');
+    lRegister(st.email);
+  }
+  return { ok: true, token: 'local-test', student: st, classes: st.role === 'lecturer' ? [] : lClassesOf(st.email) };
 }
 function localClass(code: string): AuthReply {
   const all: { code: string; name: string }[] = JSON.parse(localStorage.getItem(LOCAL_CODES) || '[]');
+  const n = lClasses().find((x) => x.code === code && x.active);
+  if (n) return { ok: true, name: n.name, teacher: n.teacher };
   const c = code === 'TEST22' ? { code, name: 'כיתת בדיקה' } : all.find((x) => x.code === code);
   return c ? { ok: true, name: c.name, teacher: 'מרצה לדוגמה' } : { ok: false, err: 'bad-class' };
 }
@@ -115,10 +126,12 @@ export async function auth(req: AuthReq): Promise<AuthReply> {
     // בהרצה מקומית לא שולחים מיילים: הקוד תמיד 123456, והקישור מודפס במסוף
     await new Promise((r) => setTimeout(r, 300));
     if (req.a === 'cls') return localClass(req.code.toUpperCase());
+    if (req.a === 'me') return { ok: true, classes: lClassesOf(req.email) };
     if (req.a === 'profile') {
       const { a, token, ...student } = req;
       if (student.cls && !localClass(student.cls).ok) return { ok: false, err: 'bad-class' };
-      return { ok: true, student };
+      if (student.cls) lAddMembers(student.cls, [{ email: student.email, name: student.name }], 'קוד');
+      return { ok: true, student, classes: lClassesOf(student.email) };
     }
     if (req.a === 'send') {
       const { a, back, ...student } = req;
@@ -168,3 +181,26 @@ export function needLogin(why: string, then: () => void) {
   if (verified()) return then();
   document.dispatchEvent(new CustomEvent('rp:need-login', { detail: { why, then } }));
 }
+
+// כיתות מהשרת: שומרים אותן אצל הסטודנט, ומוסיפים לו את הבחינות של כיתה שעוד לא ראה (איחוד של כל הכיתות).
+// changed: הבחינות השתנו, וצריך לשמור אותן גם בשרת
+export function applyClasses(s: Student, classes: SClass[] | undefined): { s: Student; changed: boolean } {
+  if (!classes) return { s, changed: false };
+  const seen = new Set(s.seen ?? []);
+  const fresh = classes.filter((c) => !seen.has(c.code));
+  const out: Student = { ...s, classes, seen: [...new Set([...(s.seen ?? []), ...classes.map((c) => c.code)])] };
+  if (!s.fw) return { s: { ...out, seen: s.seen }, changed: false }; // עוד לא ענה על השאלות: הכיתות ימלאו אותן מראש
+  const exams = [...new Set([...(s.exams ?? []), ...fresh.flatMap((c) => c.exams)])];
+  const hv = !!s.hv || fresh.some((c) => c.hv);
+  const changed = exams.length !== (s.exams ?? []).length || hv !== !!s.hv;
+  return { s: { ...out, exams, hv }, changed };
+}
+// מילוי מראש של שאלות ההרשמה לפי הכיתות: המסגרת והשנה של הכיתה הראשונה שהוגדרו לה, ואיחוד הבחינות
+export function classPreset(classes: SClass[] | undefined) {
+  const list = classes ?? [];
+  const first = list.find((c) => c.fw);
+  const exams = [...new Set(list.flatMap((c) => c.exams))];
+  if (!first && !exams.length) return null;
+  return { fw: first?.fw ?? '', year: first?.year ?? '', exams, hv: list.some((c) => c.hv) };
+}
+export const classesText = (cs: SClass[] | undefined) => (cs ?? []).map((c) => c.name + (c.teacher ? ' · ' + c.teacher : '')).join(', ');

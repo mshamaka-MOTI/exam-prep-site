@@ -18,17 +18,37 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     <div id="t-main" hidden>
       <section class="card">
         <h2>הכיתות שלי</h2>
-        <p>לכל כיתה יוצרים קוד ומעבירים אותו לסטודנטים. בהרשמה לאתר הם מקלידים את הקוד, ואז הם מופיעים כאן בדוח הכיתה. מי שכבר רשום מוסיף את הקוד בכפתור עם השם שלו למעלה.</p>
-        <form id="t-new" class="t-row" onsubmit="return false">
-          <label>שם הכיתה <input id="t-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
-          <button type="submit" class="btn btn-main">➕ יצירת קוד</button>
+        <p>פותחים כיתה, ואז יש שתי דרכים לצרף סטודנטים: <b>להדביק את רשימת המיילים שלהם</b> (מאקסל), או להעביר להם את <b>קוד הכיתה</b>. סטודנט שהמייל שלו ברשימה משויך לכיתה לבד כשהוא נכנס לאתר, והבחינות של הכיתה מסומנות לו מראש.</p>
+        <form id="t-new" onsubmit="return false">
+          <div class="t-row">
+            <label>שם הכיתה <input id="t-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
+            <button type="submit" class="btn btn-main">➕ פתיחת כיתה</button>
+          </div>
+          <details class="t-set">
+            <summary>המסגרת והבחינות של הכיתה (מומלץ: ימולאו מראש לסטודנטים)</summary>
+            <div id="t-new-set"></div>
+          </details>
         </form>
         <p class="t-msg" id="t-msg" role="status"></p>
         <table class="t-table" id="t-codes-t" hidden>
-          <thead><tr><th>קוד</th><th>כיתה</th><th>נוצר</th><th></th></tr></thead>
+          <thead><tr><th>קוד</th><th>כיתה</th><th>סטודנטים ברשימה</th><th>בחינות הכיתה</th><th></th></tr></thead>
           <tbody id="t-codes"></tbody>
         </table>
-        <p class="muted" id="t-none" hidden>עדיין אין קודים. צרו קוד לכיתה הראשונה.</p>
+        <p class="muted" id="t-none" hidden>עדיין אין כיתות. פתחו את הכיתה הראשונה.</p>
+      </section>
+
+      <section class="card" id="t-manage" hidden>
+        <div class="t-row t-between">
+          <h2 id="t-mtitle">ניהול כיתה</h2>
+          <button type="button" class="btn" id="t-mclose">סגירה</button>
+        </div>
+        <details class="t-set">
+          <summary>המסגרת והבחינות של הכיתה</summary>
+          <div id="t-mset"></div>
+          <button type="button" class="btn btn-main" id="t-msave">שמירת ההגדרות</button>
+          <span class="t-msg" id="t-msmsg" role="status"></span>
+        </details>
+        <div id="t-roster"></div>
       </section>
 
       <section class="card" id="t-report" hidden>
@@ -39,6 +59,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
         <p class="t-msg" id="t-rmsg" role="status"></p>
         <div id="t-body" hidden>
           <div class="t-stats" id="t-stats"></div>
+          <p class="t-wait" id="t-wait" hidden></p>
 
           <h3>סטודנטים ופעילות</h3>
           <div class="t-scroll"><table class="t-table">
@@ -71,6 +92,8 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
 <script>
   import { teacherCall, type ClassCode, type Report } from '../../lib/teacher';
   import { isLecturer } from '../../lib/track';
+  import { classSettingsForm, settingsText } from '../../lib/classform';
+  import { mountRoster } from '../../lib/roster';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const root = $('t-root');
@@ -94,6 +117,31 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
 
   let codes: ClassCode[] = [];
   let current: ClassCode | null = null;
+  const newSet = classSettingsForm($('t-new-set'));
+  let mSet: (() => ReturnType<typeof newSet>) | null = null;
+  let managing: ClassCode | null = null;
+
+  // ניהול כיתה: רשימת הסטודנטים (הדבקה מאקסל, הזמנות) והגדרות הכיתה
+  function manage(c: ClassCode) {
+    managing = c;
+    $('t-manage').hidden = false;
+    $('t-mtitle').textContent = `ניהול כיתה: ${c.name} (${c.code})`;
+    $('t-msmsg').textContent = '';
+    mSet = classSettingsForm($('t-mset'), c);
+    mountRoster($('t-roster'), c.code, (req) => teacherCall(req as { a: string }));
+    $('t-manage').scrollIntoView({ behavior: 'smooth' });
+  }
+  $('t-mclose').addEventListener('click', () => { $('t-manage').hidden = true; managing = null; loadCodes(); });
+  $('t-msave').addEventListener('click', async () => {
+    if (!managing || !mSet) return;
+    $('t-msmsg').textContent = 'שומר...';
+    const r = await teacherCall({ a: 'setcode', code: managing.code, ...mSet() });
+    if (!r.ok) { $('t-msmsg').textContent = err(r.err); return; }
+    codes = r.codes ?? codes;
+    managing = codes.find((x) => x.code === managing!.code) ?? managing;
+    $('t-msmsg').textContent = '✓ נשמר. סטודנטים חדשים ברשימה יקבלו את הבחינות האלה מסומנות מראש.';
+    renderCodes();
+  });
 
   function renderCodes() {
     const body = $('t-codes'); body.innerHTML = '';
@@ -101,6 +149,8 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     $('t-none').hidden = codes.length > 0;
     for (const c of codes) {
       const code = el('b', c.code, 't-code');
+      const man = el('button', '👥 רשימת סטודנטים', 'btn btn-main'); man.type = 'button';
+      man.addEventListener('click', () => manage(c));
       const rep = el('button', 'דוח הכיתה', 'btn'); rep.type = 'button';
       rep.addEventListener('click', () => report(c));
       const copy = el('button', 'העתקת הודעה לסטודנטים', 'btn'); copy.type = 'button';
@@ -118,8 +168,8 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
         if (current?.code === c.code) $('t-report').hidden = true;
         renderCodes();
       });
-      const acts = el('span', '', 't-acts'); acts.append(rep, copy, del);
-      body.append(row([code, c.name, c.created ? new Date(c.created).toLocaleDateString('he-IL') : '', acts]));
+      const acts = el('span', '', 't-acts'); acts.append(man, rep, copy, del);
+      body.append(row([code, c.name, String(c.members ?? 0), settingsText(c), acts]));
     }
   }
 
@@ -136,13 +186,14 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     const name = $<HTMLInputElement>('t-name').value.trim();
     if (!name) return $<HTMLInputElement>('t-name').reportValidity();
     $('t-msg').textContent = 'יוצר קוד...';
-    const r = await teacherCall({ a: 'newcode', name });
+    const r = await teacherCall({ a: 'newcode', name, ...newSet() });
     if (!r.ok) { $('t-msg').textContent = err(r.err); return; }
     codes = r.codes ?? [];
-    const made = codes.find((c) => c.name === name);
-    $('t-msg').textContent = made ? `✓ נוצר הקוד ${made.code} לכיתה "${name}". העבירו אותו לסטודנטים.` : '✓ נוצר.';
+    const made = codes.filter((c) => c.name === name).pop();
+    $('t-msg').textContent = made ? `✓ הכיתה "${name}" נפתחה (קוד ${made.code}). עכשיו מדביקים את רשימת הסטודנטים.` : '✓ נוצר.';
     $<HTMLInputElement>('t-name').value = '';
     renderCodes();
+    if (made) manage(made);
   });
 
   async function report(c: ClassCode) {
@@ -154,9 +205,9 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     $('t-report').scrollIntoView({ behavior: 'smooth' });
     const r = await teacherCall({ a: 'report', code: c.code });
     if (!r.ok) { $('t-rmsg').textContent = err(r.err); return; }
-    $('t-rmsg').textContent = r.students?.length ? '' : 'עדיין אף סטודנט לא נרשם עם הקוד הזה.';
+    $('t-rmsg').textContent = r.students?.length ? '' : 'עדיין אף סטודנט מהכיתה לא נרשם לאתר.';
     paint(r as Report);
-    $('t-body').hidden = !r.students?.length;
+    $('t-body').hidden = !r.students?.length && !r.waiting?.length;
   }
   $('t-refresh').addEventListener('click', () => current && report(current));
 
@@ -168,6 +219,11 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     for (const [n, l] of [[String(st.length), 'סטודנטים'], [String(active), 'תרגלו השבוע'], [succ.length ? Math.round(succ.reduce((a, b) => a + b, 0) / succ.length) + '%' : '—', 'הצלחה ממוצעת בתרגול']]) {
       const b = el('div', '', 't-stat'); b.append(el('b', n), el('span', l)); stats.append(b);
     }
+
+    // ברשימה ועוד לא נכנסו לאתר: כדי לדעת את מי להזכיר
+    const wait = r.waiting ?? [];
+    $('t-wait').hidden = !wait.length;
+    $('t-wait').textContent = wait.length ? `⏳ ${wait.length} ברשימה ועוד לא נכנסו לאתר: ` + wait.map((w) => w.name || w.email).join(', ') : '';
 
     const avgQ = (q: Record<string, number>) => { const v = Object.values(q); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
     const stu = $('t-stu'); stu.innerHTML = '';
@@ -217,6 +273,9 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   .t-row label { display: grid; gap: 4px; font-weight: 600; flex: 1 1 240px; }
   #t-root input:not([type=checkbox]):not([type=radio]) { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
   .t-msg { min-height: 1.4em; }
+  .t-set { margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .t-set summary { cursor: pointer; font-weight: 600; }
+  .t-wait { background: #fffbea; border: 1px solid #fcd34d; border-radius: 8px; padding: 8px 10px; }
   .t-scroll { overflow-x: auto; }
   .t-table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 0.95rem; }
   .t-table th, .t-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: middle; }

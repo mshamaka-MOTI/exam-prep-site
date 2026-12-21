@@ -1,6 +1,7 @@
 // קבוצות פרויקט גמר: לוח זמנים שראש המגמה קובע לכל קבוצה (מסך /admin/project/), וסטודנטים בוחרים קבוצה ב-/project/schedule/.
 // הנתונים נשמרים בלשונית "קבוצות פרויקט" בגיליון, דרך ה-Apps Script (feedback/apps-script.gs).
 import { feedback } from '../data/site';
+import { lClasses, lNewClass, lSetClass, lClassOps, lCount } from './localdb';
 
 export type Milestone = { t: string; d: string };
 export type PGroup = {
@@ -80,23 +81,22 @@ export async function publicGroups(): Promise<PGroup[] | null> {
 }
 
 export type Lecturer = { email: string; name: string; inst: string; status: string; asked: string; codes: number };
-export type AdminClass = { code: string; name: string; email: string; teacher: string; created: string; active: boolean; students: number };
-export type AdminReply = { ok: boolean; err?: string; token?: string; groups?: PGroup[]; lecturers?: Lecturer[]; classes?: AdminClass[] };
+export type AdminClass = { code: string; name: string; email: string; teacher: string; created: string; active: boolean; students: number; fw: string; year: string; exams: string[]; hv: boolean };
+export type AdminReply = { ok: boolean; err?: string; token?: string; groups?: PGroup[]; lecturers?: Lecturer[]; classes?: AdminClass[] } & Record<string, any>;
 
 export async function adminCall(req: Record<string, unknown>): Promise<AdminReply> {
   if (LOCAL) {
     if (req.a === 'send') return { ok: true };
     if (req.a === 'verify') return req.code === '123456' ? { ok: true, token: 'local-admin' } : { ok: false, err: 'wrong' };
     if (req.token !== 'local-admin') return { ok: false, err: 'auth' };
-    if (req.a === 'classes' || req.a === 'newclass' || req.a === 'setclass') {
+    if (['classes', 'newclass', 'setclass', 'members', 'addmembers', 'delmember', 'invite', 'report'].includes(String(req.a))) {
       const ls = (JSON.parse(localStorage.getItem('rp:local-lects') || '[]') as Lecturer[]).filter((l) => l.status === 'מאושר');
       if (!ls.length) ls.push({ email: 'teacher@example.com', name: 'יוסי מורה', inst: 'תיכון עמל', status: 'מאושר', asked: '', codes: 0 });
-      let cs: AdminClass[] = JSON.parse(localStorage.getItem('rp:local-classes') || '[]');
       const lec = ls.find((l) => l.email === req.email);
-      if (req.a === 'newclass' && lec) cs.push({ code: Math.random().toString(36).slice(2, 8).toUpperCase(), name: String(req.name), email: lec.email, teacher: lec.name, created: new Date().toISOString(), active: true, students: 0 });
-      if (req.a === 'setclass') cs = cs.map((c) => c.code !== req.code ? c : { ...c, ...(lec ? { email: lec.email, teacher: lec.name } : {}), ...(req.name ? { name: String(req.name) } : {}), ...(req.active != null ? { active: !!req.active } : {}) });
-      localStorage.setItem('rp:local-classes', JSON.stringify(cs));
-      return { ok: true, classes: cs, lecturers: ls };
+      if (req.a === 'newclass' && lec) lNewClass(String(req.name), lec.email, lec.name, req as never);
+      else if (req.a === 'setclass') lSetClass(String(req.code), req, lec);
+      else if (req.a !== 'classes' && req.a !== 'newclass') return lClassOps(req, 'מנהל') as AdminReply;
+      return { ok: true, classes: lClasses().map((c) => ({ ...c, students: lCount(c.code) })), lecturers: ls };
     }
     if (req.a === 'lecturers' || req.a === 'setlect') {
       const K = 'rp:local-lects';

@@ -289,7 +289,7 @@ const contact = [
     <PlanWizard />
 
     <script>
-      import { getStudent, setStudent, send, flush, auth, verified, isLecturer, needsProfile, type Student, type AuthReply } from '../lib/track';
+      import { getStudent, setStudent, send, flush, auth, verified, isLecturer, needsProfile, applyClasses, classPreset, classesText, type Student, type AuthReply } from '../lib/track';
       import { paths, myExams, pathOf } from '../data/paths';
       import { url } from '../lib/url';
       import { app } from '../data/site';
@@ -366,7 +366,11 @@ const contact = [
 
       // ---- שאלות הסטודנט ----
       const fw = () => pick('fw');
-      const order = () => (fw() === 'other' ? [1, 3, 4] : [1, 2, 3, 4]);
+      // new: נרשם חדש – קודם שם ומייל (שלב 4) ואימות, והשאלות אחרי האימות, ממולאות מראש לפי הכיתות שלו.
+      // profile: אומת ועוד לא ענה על השאלות. edit: סטודנט רשום שמעדכן פרטים
+      let mode: 'new' | 'profile' | 'edit' = 'new';
+      const order = () => mode === 'new' ? [4] : mode === 'profile' ? (fw() === 'other' ? [1, 3] : [1, 2, 3]) : (fw() === 'other' ? [1, 3, 4] : [1, 2, 3, 4]);
+      const last = () => { const o = order(); return o[o.length - 1]; };
       let presetFor = ''; // המסלול שלפיו סומנו הבחינות; מסלול חדש = סימון מחדש
       const showStep = (n: number) => {
         step = n;
@@ -386,7 +390,8 @@ const contact = [
         const o = order();
         $g('.gate-sn').textContent = String(o.indexOf(n) + 1);
         $g('.gate-st').textContent = String(o.length);
-        goBtn.textContent = n === 4 ? (sameUser() ? 'שמירה וכניסה' : 'שליחת קישור כניסה') : 'הבא';
+        $g('.gate-stepn').hidden = o.length < 2;
+        goBtn.textContent = n === last() ? (sameUser() ? 'שמירה וכניסה' : 'שליחת קישור כניסה') : 'הבא';
         const first = [...gate.querySelectorAll<HTMLInputElement>(`[data-step="${n}"] input`)].find((i) => !i.closest('[hidden]'));
         if (gate.open && first && n !== 4) first.focus({ preventScroll: true });
       };
@@ -395,7 +400,7 @@ const contact = [
         const s0 = getStudent();
         return !!s0?.token && s0.role !== 'lecturer' && s0.email === F('email').value.trim().toLowerCase();
       };
-      F('email').addEventListener('input', () => { if (step === 4) goBtn.textContent = sameUser() ? 'שמירה וכניסה' : 'שליחת קישור כניסה'; });
+      F('email').addEventListener('input', () => { if (step === last()) goBtn.textContent = sameUser() ? 'שמירה וכניסה' : 'שליחת קישור כניסה'; });
 
       // קוד כיתה: בודקים מול השרת ומציגים את שם הכיתה והמרצה
       let clsChecked = '';
@@ -425,19 +430,23 @@ const contact = [
         if (step === 2 && !pick('year')) return msg('בחרו שנה.');
         if (step === 3 && fw() !== 'other' && !radios('exam').some((c) => c.checked) && !F('hv').checked) return msg('סמנו לפחות בחינה אחת.');
         msg();
-        if (step < 4) { const o = order(); return showStep(o[o.indexOf(step) + 1]); }
-        for (const n of ['name', 'email', 'group']) if (!F(n).reportValidity()) return;
-        if (!(await checkCls())) return msg('קוד הכיתה לא קיים. תקנו או השאירו ריק.');
-        const f = fw(), year = f === 'other' ? '' : pick('year');
+        if (step !== last()) { const o = order(); return showStep(o[o.indexOf(step) + 1]); }
+        if (mode !== 'profile') {
+          for (const n of ['name', 'email', 'group']) if (!F(n).reportValidity()) return;
+          if (!(await checkCls())) return msg('קוד הכיתה לא קיים. תקנו או השאירו ריק.');
+        }
+        // נרשם חדש: השאלות נשאלות אחרי האימות (כך אפשר למלא אותן מראש לפי רשימת הכיתה)
+        const f = mode === 'new' ? '' : fw(), year = f === 'other' || !f ? '' : pick('year');
         pending = {
           role: 'student',
           name: F('name').value.trim(),
           email: F('email').value.trim().toLowerCase(),
           group: F('group').value.trim(),
           fw: f, year, path: pathOf(f, year), hv: F('hv').checked,
-          exams: radios('exam').filter((c) => c.checked).map((c) => c.value),
+          exams: f ? radios('exam').filter((c) => c.checked).map((c) => c.value) : [],
           cls: F('cls').value,
         };
+        if (!f) pending.hv = false;
         if (sameUser()) {
           const s0 = getStudent()!;
           busy = true; msg('שומרים...');
@@ -446,7 +455,9 @@ const contact = [
           busy = false;
           if (r.err === 'bad-class') return msg(ERR['bad-class']);
           if (r.err === 'auth') return sendCode(); // האסימון פג: מאמתים שוב
-          enter({ ...pending, token: s0.token }); // גם אם השרת לא זמין, הפרטים נשמרים במכשיר
+          // הכיתות שכבר מולאו מראש נחשבות "נראו": הבחינות שלהן לא יתווספו שוב אם הסטודנט הוריד אותן
+          const classes = r.classes ?? s0.classes;
+          enter({ ...pending, token: s0.token, classes, seen: [...new Set([...(s0.seen ?? []), ...(classes ?? []).map((c) => c.code)])] }); // גם אם השרת לא זמין, הפרטים נשמרים במכשיר
           gate.close();
           return;
         }
@@ -512,9 +523,24 @@ const contact = [
       };
       // תשובת השרת אחרי אימות (קישור, קוד או המתנה לקישור)
       const done = (r: AuthReply) => {
-        if (r.ok && r.token) { enter({ ...(pending ?? {}), ...(r.student ?? {}), token: r.token } as Student, r.plan); gate.close(); return; }
+        if (r.ok && r.token) {
+          const base = { ...(pending ?? {}), ...(r.student ?? {}), token: r.token } as Student;
+          const { s: st, changed } = base.role === 'lecturer' ? { s: base, changed: false } : applyClasses(base, r.classes);
+          enter(st, r.plan);
+          if (changed) saveProfile(st);
+          // נרשם חדש: עכשיו השאלות על המסגרת והבחינות, ממולאות מראש לפי הכיתות
+          if (needsProfile()) return openGate();
+          gate.close();
+          return;
+        }
         if (r.err && PEND[r.err]) { stage('pend'); $g('.gate-pend').textContent = PEND[r.err]; return; }
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
+      };
+      // שמירת הבחינות בשרת אחרי שנוספו בחינות של כיתה חדשה (בלי לחכות לתשובה)
+      const saveProfile = (st: Student) => {
+        if (!st.token) return;
+        const { token, skipUntil, classes, seen, ...prof } = st;
+        auth({ a: 'profile', token, ...prof });
       };
       const sendCode = async () => {
         if (!pending || busy) return;
@@ -534,13 +560,14 @@ const contact = [
       $g('[data-gate="resend"]').addEventListener('click', sendCode);
       backBtn.addEventListener('click', () => {
         if (busy) return;
-        if (cur === 'stu' && step > 1) { const o = order(); return showStep(o[o.indexOf(step) - 1]); }
+        if (cur === 'stu' && order().indexOf(step) > 0) { const o = order(); return showStep(o[o.indexOf(step) - 1]); }
+        if (cur === 'stu' && mode === 'profile') return; // אחרי האימות אין לאן לחזור
         if (cur === 'link') return stage(from);
         stage('role');
       });
       gate.querySelectorAll<HTMLButtonElement>('.gate-rolebtn').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.role === 'lecturer') stage('lect');
-        else { step = 1; stage('stu'); }
+        else { mode = 'new'; step = 4; stage('stu'); }
       }));
       $g('.gate-skip').addEventListener('click', () => {
         if (!serverDown || !pending) return;
@@ -581,12 +608,30 @@ const contact = [
         radios('exam').forEach((c) => (c.checked = !!stu?.exams?.includes(c.value)));
         presetFor = stu?.fw ? pathOf(stu.fw, stu.year) : '';
         F('hv').checked = !!stu?.hv;
+        mode = stu && verified(stu) ? (needsProfile(stu) ? 'profile' : 'edit') : 'new';
+        step = mode === 'new' ? 4 : 1;
+        // משויך לכיתות ועוד לא ענה: ממלאים מראש לפי הכיתה ומתחילים מהבחינות (אפשר לחזור ולשנות)
+        const pre = mode === 'profile' ? classPreset(stu?.classes) : null;
+        if (pre) {
+          radios('fw').forEach((r) => (r.checked = r.value === pre.fw));
+          radios('year').forEach((r) => (r.checked = r.value === pre.year));
+          radios('exam').forEach((c) => (c.checked = pre.exams.includes(c.value)));
+          F('hv').checked = pre.hv;
+          presetFor = pathOf(pre.fw, pre.year);
+          if (pre.fw && (pre.year || pre.fw === 'other')) step = 3;
+        }
+        if (mode !== 'new' && stu?.classes?.length) {
+          w.hidden = false;
+          w.textContent = (pre ? '👋 נמצאת ברשימה של ' : 'הכיתות שלך: ') + classesText(stu.classes) + (pre ? '. סימנו לך מראש את הבחינות של הכיתה. אפשר להוסיף או להוריד, ואז "שמירה וכניסה".' : '') + (why && !pre ? ' · ' + why : '');
+        } else if (mode === 'profile' && !why) {
+          w.hidden = false;
+          w.textContent = 'עוד שלב קצר: איפה אתם לומדים ולאילו בחינות, כדי שהאתר יציג קודם את החומר שלכם.';
+        }
         const lec = s?.role === 'lecturer' ? s : null;
         F('lname').value = lec?.name ?? '';
         F('lemail').value = lec?.email ?? '';
         F('inst').value = lec?.inst ?? '';
-        step = 1;
-        stage(stu && verified(stu) ? 'stu' : 'role');
+        stage(mode === 'new' ? 'role' : 'stu');
         if (!gate.open) gate.showModal();
       };
 
@@ -624,7 +669,7 @@ const contact = [
         const waited = !!afterLogin;
         if (afterLogin && s.token) { const f = afterLogin; afterLogin = null; f(); }
         // אומת עכשיו ואין לו תוכנית: אשף "הבחינה שלי" (לא קוטעים שמירת ציון או הערה)
-        const wantPlan = !!s.token && !before?.token && !waited && !getPlan();
+        const wantPlan = !!s.token && !!s.fw && (!before?.token || !before?.fw) && !waited && !getPlan();
         const p = paths.find((x) => x.id === path)!;
         const mine = myExams(path, hv, s.exams);
         send('visit', { note: (before?.token ? 'עדכון פרטים' : s.token ? 'כניסה מאומתת' : 'כניסה בלי אימות') + ' · ' + p.label + (mine.length ? ' · ' + mine.join(', ') : '') + (s.cls ? ' · קוד ' + s.cls : '') });
@@ -808,7 +853,18 @@ const contact = [
         // כניסה אחת לכל דף בכל ביקור (לא בכל רענון)
         const k = 'rp:seen:' + location.pathname;
         if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); send('visit'); } else flush();
-      } else if (needsProfile()) openGate('עדכון חד־פעמי: ספרו לנו איפה אתם לומדים ולאילו בחינות, כדי שהאתר יציג קודם את החומר שלכם. אין צורך לאמת שוב את המייל.');
+        // פעם בביקור: הכיתות העדכניות (מרצה הוסיף את הסטודנט לרשימה אחרי שנרשם)
+        const s = getStudent()!;
+        if (s.token && !isLecturer(s) && !sessionStorage.getItem('rp:me')) {
+          sessionStorage.setItem('rp:me', '1');
+          auth({ a: 'me', email: s.email, token: s.token }).then((r) => {
+            if (!r.ok || !r.classes) return;
+            const { s: st, changed } = applyClasses(getStudent()!, r.classes);
+            setStudent(st);
+            if (changed) { saveProfile(st); document.dispatchEvent(new CustomEvent('rp:path')); }
+          });
+        }
+      } else if (needsProfile()) openGate(getStudent()?.classes?.length ? '' : 'עדכון חד־פעמי: ספרו לנו איפה אתם לומדים ולאילו בחינות, כדי שהאתר יציג קודם את החומר שלכם. אין צורך לאמת שוב את המייל.');
       else openGate();
     </script>
   </body>

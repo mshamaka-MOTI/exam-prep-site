@@ -10,11 +10,17 @@ import AdminLogin from '../../components/AdminLogin.astro';
   <div id="cl-main" hidden>
     <section class="card">
       <h2>פתיחת כיתה חדשה</h2>
-      <p>הכיתה מקבלת קוד הרשמה, והמרצה שנבחר רואה אותה ב"מסך המרצה" שלו. הסטודנטים מקלידים את הקוד בהרשמה.</p>
-      <form id="cl-new" class="adm-row" onsubmit="return false">
-        <label>שם הכיתה <input id="cl-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
-        <label>מרצה <select id="cl-lect" required></select></label>
-        <button type="submit" class="btn btn-main">➕ פתיחת כיתה</button>
+      <p>הכיתה מקבלת קוד הרשמה, והמרצה שנבחר רואה אותה ב"מסך המרצה" שלו. אחרי הפתיחה מדביקים את רשימת המיילים של הסטודנטים: מי שברשימה משויך לכיתה לבד כשהוא נכנס, והבחינות של הכיתה מסומנות לו מראש.</p>
+      <form id="cl-new" onsubmit="return false">
+        <div class="adm-row">
+          <label>שם הכיתה <input id="cl-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
+          <label>מרצה <select id="cl-lect" required></select></label>
+          <button type="submit" class="btn btn-main">➕ פתיחת כיתה</button>
+        </div>
+        <details class="cl-set">
+          <summary>המסגרת והבחינות של הכיתה (ימולאו מראש לסטודנטים)</summary>
+          <div id="cl-new-set"></div>
+        </details>
       </form>
       <p class="adm-msg" id="cl-msg" role="status"></p>
       <p class="muted" id="cl-nolect" hidden>אין עדיין מרצים מאושרים. קודם מאשרים מרצה ב<a href="../lecturers/">ניהול מרצים</a>.</p>
@@ -27,11 +33,24 @@ import AdminLogin from '../../components/AdminLogin.astro';
       </div>
       <div class="cl-scroll">
         <table class="adm-table">
-          <thead><tr><th>קוד</th><th>כיתה</th><th>מרצה</th><th>סטודנטים</th><th>נפתחה</th><th>מצב</th><th></th></tr></thead>
+          <thead><tr><th>קוד</th><th>כיתה</th><th>מרצה</th><th>סטודנטים</th><th>בחינות</th><th>מצב</th><th></th></tr></thead>
           <tbody id="cl-list"></tbody>
         </table>
       </div>
       <p class="muted" id="cl-empty" hidden>אין עדיין כיתות.</p>
+    </section>
+
+    <section class="card" id="cl-manage" hidden>
+      <div class="adm-row cl-between">
+        <h2 id="cl-mtitle">ניהול כיתה</h2>
+        <button type="button" class="btn" id="cl-mclose">סגירה</button>
+      </div>
+      <details class="cl-set">
+        <summary>המסגרת והבחינות של הכיתה</summary>
+        <div id="cl-mset"></div>
+        <button type="button" class="btn btn-main" id="cl-msave">שמירת ההגדרות</button>
+      </details>
+      <div id="cl-roster"></div>
     </section>
   </div>
 </Base>
@@ -39,11 +58,31 @@ import AdminLogin from '../../components/AdminLogin.astro';
 <script>
   import { adminCall, type AdminClass, type Lecturer } from '../../lib/projectplan';
   import { adminTok, adminFail, onAdminReady } from '../../lib/adminauth';
+  import { classSettingsForm, settingsText } from '../../lib/classform';
+  import { mountRoster } from '../../lib/roster';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   let classes: AdminClass[] = [];
   let lects: Lecturer[] = [];
   const msg = $('cl-msg');
+  const newSet = classSettingsForm($('cl-new-set'));
+  let mSet: (() => ReturnType<typeof newSet>) | null = null;
+  let managing = '';
+  // ניהול כיתה: רשימת הסטודנטים והגדרות הכיתה
+  function manage(c: AdminClass) {
+    managing = c.code;
+    $('cl-manage').hidden = false;
+    $('cl-mtitle').textContent = `ניהול כיתה: ${c.name} (${c.code}) · ${c.teacher}`;
+    mSet = classSettingsForm($('cl-mset'), c);
+    mountRoster($('cl-roster'), c.code, async (req) => {
+      const r = await adminCall({ ...req, token: adminTok() });
+      if (r.err === 'auth') adminFail(r.err, msg);
+      return r;
+    });
+    $('cl-manage').scrollIntoView({ behavior: 'smooth' });
+  }
+  $('cl-mclose').addEventListener('click', () => { $('cl-manage').hidden = true; managing = ''; call({ a: 'classes' }, ''); });
+  $('cl-msave').addEventListener('click', () => { if (managing && mSet) call({ a: 'setclass', code: managing, ...mSet() }, '✓ ההגדרות של הכיתה נשמרו.'); });
 
   const apply = (r: { classes?: AdminClass[]; lecturers?: Lecturer[] }) => {
     classes = r.classes ?? [];
@@ -89,10 +128,11 @@ import AdminLogin from '../../components/AdminLogin.astro';
       });
       td(sel);
       td(String(c.students));
-      td(c.created ? new Date(c.created).toLocaleDateString('he-IL') : '');
+      td(settingsText(c));
       td(c.active ? 'פעילה' : 'בוטלה');
       const acts = document.createElement('span'); acts.className = 'cl-acts';
       const b = (label: string, f: () => void) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn'; x.textContent = label; x.addEventListener('click', f); acts.append(x); };
+      if (c.active) b('👥 רשימת סטודנטים', () => manage(c));
       b('שינוי שם', () => {
         const name = prompt('שם חדש לכיתה:', c.name)?.trim();
         if (name && name !== c.name) call({ a: 'setclass', code: c.code, name }, '✓ השם עודכן.');
@@ -110,8 +150,12 @@ import AdminLogin from '../../components/AdminLogin.astro';
     const email = $<HTMLSelectElement>('cl-lect').value;
     if (!name) return $<HTMLInputElement>('cl-name').reportValidity();
     if (!email) { msg.textContent = 'בחרו מרצה.'; return; }
-    call({ a: 'newclass', name, email }, `✓ הכיתה "${name}" נפתחה. הקוד מופיע בטבלה, והמרצה רואה אותה במסך שלו.`)
-      .then(() => { $<HTMLInputElement>('cl-name').value = ''; });
+    call({ a: 'newclass', name, email, ...newSet() }, `✓ הכיתה "${name}" נפתחה. עכשיו מדביקים את רשימת הסטודנטים.`)
+      .then(() => {
+        $<HTMLInputElement>('cl-name').value = '';
+        const made = classes.filter((c) => c.name === name && c.email === email).pop();
+        if (made) manage(made);
+      });
   });
 
   onAdminReady(async () => {
@@ -127,6 +171,8 @@ import AdminLogin from '../../components/AdminLogin.astro';
   .cl-between h2 { margin: 0; }
   .cl-check { display: flex !important; align-items: center; gap: 6px; font-weight: 400 !important; }
   .cl-scroll { overflow-x: auto; }
+  .cl-set { margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .cl-set summary { cursor: pointer; font-weight: 600; }
   .cl-code { font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.12em; direction: ltr; display: inline-block; }
   .cl-acts { display: flex; flex-wrap: wrap; gap: 6px; }
   .cl-acts .btn { padding: 4px 10px; font-size: 0.88rem; }

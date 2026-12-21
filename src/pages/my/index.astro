@@ -10,6 +10,7 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
 <Base title="המסלול שלי">
   <p class="crumbs"><a href={url('/')}>בית</a> › המסלול שלי</p>
   <h1>המסלול שלי</h1>
+  <p class="my-classes" id="my-classes" hidden></p>
   <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
   <p>בחרו שאלון כדי לראות מה כבר עשיתם, מה נשאר, באילו נושאים אתם חזקים ומה כדאי לתרגל שוב.</p>
   <ul class="my-pick" data-list={JSON.stringify(list)} data-base={url('/my/')}>
@@ -20,7 +21,7 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
 </Base>
 
 <script>
-  import { getStudent } from '../../lib/track';
+  import { getStudent, classesText } from '../../lib/track';
   import { myExams } from '../../data/paths';
   import { mountPlanCard, planReady } from '../../lib/plancard';
   import { getPlan } from '../../lib/planstore';
@@ -31,6 +32,9 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
   const ul = document.querySelector<HTMLElement>('.my-pick')!;
   const s = getStudent();
   const mine = myExams(s?.path, s?.hv, s?.exams);
+  // הכיתות שהסטודנט משויך אליהן (המרצה רואה את ההתקדמות שלו)
+  const cl = document.getElementById('my-classes')!;
+  if (s?.classes?.length) { cl.hidden = false; cl.textContent = '👥 הכיתות שלי: ' + classesText(s.classes) + '. המרצה של כל כיתה רואה את ההתקדמות והציונים שלך.'; }
   const items = [...ul.querySelectorAll<HTMLElement>('li')];
   if (mine.length) items.forEach((li) => (li.hidden = !mine.includes(li.dataset.code!)));
   const visible = items.filter((li) => !li.hidden);
