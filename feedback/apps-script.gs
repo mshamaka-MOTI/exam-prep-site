@@ -541,7 +541,7 @@ function invite_(c) {
   return { sent: sent, left: todo.length - sent };
 }
 // מה שלא נשלח בגלל המכסה היומית יוצא לבד בבוקר: הפעלה יומית ב־7:00, שנמחקת כשכולם הוזמנו.
-// רק כיתות שכבר לחצו בהן "שליחת הזמנה" (יש בהן לפחות הזמנה אחת)
+// רק כיתות שלחצו בהן "שליחת הזמנה" (או שכבר יש בהן הזמנה)
 function ensureInviteTrigger_() {
   if (ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'inviteDaily'; })) return;
   ScriptApp.newTrigger('inviteDaily').timeBased().everyDays(1).atHour(7).create();
@@ -549,6 +549,8 @@ function ensureInviteTrigger_() {
 function inviteDaily() {
   const started = {};
   memberRows_().forEach(function (r) { if (r[5]) started[String(r[0])] = 1; });
+  const props = PropertiesService.getScriptProperties().getKeys();
+  props.forEach(function (k) { if (k.indexOf('inv:') === 0) started[k.slice(4)] = 1; });
   let left = 0;
   allClasses_().filter(function (c) { return c.active && started[c.code]; }).forEach(function (c) {
     const res = invite_(c);
@@ -568,7 +570,7 @@ function classOps_(req, c, by) {
     return { ok: true, added: r.added, bad: r.bad, members: membersOf_(c.code) };
   }
   if (req.a === 'delmember') { delMember_(c.code, norm_(req.member)); return { ok: true, members: membersOf_(c.code) }; }
-  if (req.a === 'invite') { const r = invite_(c); return { ok: true, sent: r.sent, left: r.left, members: membersOf_(c.code) }; }
+  if (req.a === 'invite') { PropertiesService.getScriptProperties().setProperty('inv:' + c.code, '1'); const r = invite_(c); return { ok: true, sent: r.sent, left: r.left, members: membersOf_(c.code) }; }
   if (req.a === 'report') return Object.assign({ ok: true }, classReport_(c.code));
   return null;
 }
