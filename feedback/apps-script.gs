@@ -537,7 +537,27 @@ function invite_(c) {
       sent++;
     } catch (e) { console.error('invite: ' + e); }
   });
+  if (todo.length - sent > 0) ensureInviteTrigger_();
   return { sent: sent, left: todo.length - sent };
+}
+// מה שלא נשלח בגלל המכסה היומית יוצא לבד בבוקר: הפעלה יומית ב־7:00, שנמחקת כשכולם הוזמנו.
+// רק כיתות שכבר לחצו בהן "שליחת הזמנה" (יש בהן לפחות הזמנה אחת)
+function ensureInviteTrigger_() {
+  if (ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'inviteDaily'; })) return;
+  ScriptApp.newTrigger('inviteDaily').timeBased().everyDays(1).atHour(7).create();
+}
+function inviteDaily() {
+  const started = {};
+  memberRows_().forEach(function (r) { if (r[5]) started[String(r[0])] = 1; });
+  let left = 0;
+  allClasses_().filter(function (c) { return c.active && started[c.code]; }).forEach(function (c) {
+    const res = invite_(c);
+    left += res.left;
+    if (res.sent) console.log('הזמנות ' + c.name + ': נשלחו ' + res.sent + ', נשארו ' + res.left);
+  });
+  if (!left) ScriptApp.getProjectTriggers()
+    .filter(function (t) { return t.getHandlerFunction() === 'inviteDaily'; })
+    .forEach(function (t) { ScriptApp.deleteTrigger(t); });
 }
 
 // פעולות על כיתה אחת, אחרי שבדקו שהמבקש רשאי (המרצה שלה או המנהל). by: מי הוסיף לרשימה

@@ -88,7 +88,7 @@ export function mountRoster(root: HTMLElement, code: string, call: Call) {
     const r = await call({ a: 'invite', code });
     invite.disabled = false;
     if (!r.ok) return fail(r.err);
-    msg.textContent = `✓ נשלחו ${r.sent} הזמנות.` + (r.left ? ` ${r.left} לא נשלחו היום בגלל מכסת המיילים היומית של Google. לחצו שוב מחר.` : '');
+    msg.textContent = `✓ נשלחו ${r.sent} הזמנות.` + (r.left ? ` ${r.left} עוד לא נשלחו בגלל מכסת המיילים היומית של Google. הם יישלחו אוטומטית מחר בבוקר (ובימים הבאים, עד שכולם יוזמנו).` : '');
     paint(r.members ?? []);
   });
 
