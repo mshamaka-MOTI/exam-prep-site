@@ -62,21 +62,26 @@ export function mountRoster(root: HTMLElement, code: string, call: Call) {
       `נמצאו ${parsed.list.length} מיילים: ${fresh} חדשים` + (parsed.list.length - fresh ? `, ${parsed.list.length - fresh} כבר ברשימה` : '') +
       (parsed.bad.length ? `. ⚠️ ${parsed.bad.length} שורות בלי מייל תקין: ${parsed.bad.slice(0, 3).join(' | ')}${parsed.bad.length > 3 ? ' ...' : ''}` : '.');
   });
-  add.addEventListener('click', async () => {
+  // שומר ברשימה את המיילים שהודבקו ועוד לא נוספו. מחזיר false אם השמירה נכשלה
+  const addPasted = async (): Promise<boolean> => {
     const have = new Set(members.map((m) => m.email));
     const list = parsed.list.filter((m) => !have.has(m.email));
-    if (!list.length) return;
+    if (!list.length) return true;
     add.disabled = true;
-    msg.textContent = 'מוסיף...';
+    msg.textContent = 'שומר את הרשימה...';
     const r = await call({ a: 'addmembers', code, list });
-    if (!r.ok) { add.disabled = false; return fail(r.err); }
+    if (!r.ok) { add.disabled = false; fail(r.err); return false; }
     msg.textContent = `✓ נוספו ${r.added ?? list.length} סטודנטים. מי שכבר רשום באתר שויך לכיתה מיד; השאר ישויכו כשייכנסו.`;
-    ta.value = ''; preview.textContent = '';
+    ta.value = ''; preview.textContent = ''; parsed = parsePaste('');
     paint(r.members ?? []);
-  });
+    return true;
+  };
+  add.addEventListener('click', addPasted);
   invite.addEventListener('click', async () => {
+    // הודבקו מיילים ולא לחצו "הוספה": קודם שומרים אותם, ואז מזמינים
+    if (!(await addPasted())) return;
     const n = members.filter((m) => !m.registered && !m.invited).length;
-    if (!n) { msg.textContent = 'כל מי שברשימה כבר נרשם או קיבל הזמנה.'; return; }
+    if (!n) { msg.textContent = members.length ? 'כל מי שברשימה כבר נרשם או קיבל הזמנה.' : 'הרשימה ריקה. הדביקו את המיילים בתיבה למעלה.'; return; }
     if (!confirm(`לשלוח מייל הזמנה ל־${n} סטודנטים שעוד לא נרשמו ולא הוזמנו?`)) return;
     invite.disabled = true;
     msg.textContent = 'שולח הזמנות...';
