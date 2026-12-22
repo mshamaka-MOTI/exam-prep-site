@@ -135,6 +135,7 @@ export async function auth(req: AuthReq): Promise<AuthReply> {
     }
     if (req.a === 'send') {
       const { a, back, ...student } = req;
+      if (/^quota/.test(student.email)) return { ok: false, err: 'quota' }; // בדיקה מקומית: מכסת מיילים נגמרה
       if (student.cls && !localClass(student.cls).ok) return { ok: false, err: 'bad-class' };
       localStorage.setItem(LOCAL_ML, JSON.stringify({ student, used: false }));
       console.info('קוד בדיקה מקומי: 123456 · קישור בדיקה: ' + back + '#ml=' + 'a'.repeat(40));

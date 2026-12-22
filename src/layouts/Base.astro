@@ -391,7 +391,7 @@ const contact = [
         $g('.gate-sn').textContent = String(o.indexOf(n) + 1);
         $g('.gate-st').textContent = String(o.length);
         $g('.gate-stepn').hidden = o.length < 2;
-        goBtn.textContent = n === last() ? (sameUser() ? 'שמירה וכניסה' : 'שליחת קישור כניסה') : 'הבא';
+        goBtn.textContent = n === last() ? (sameUser() || (mode === 'profile' && !getStudent()?.token) ? 'שמירה וכניסה' : 'שליחת קישור כניסה') : 'הבא';
         const first = [...gate.querySelectorAll<HTMLInputElement>(`[data-step="${n}"] input`)].find((i) => !i.closest('[hidden]'));
         if (gate.open && first && n !== 4) first.focus({ preventScroll: true });
       };
@@ -447,6 +447,13 @@ const contact = [
           cls: F('cls').value,
         };
         if (!f) pending.hv = false;
+        // נכנס בלי אימות (השרת לא יכול לשלוח מייל): השאלות נשמרות במכשיר בלבד, בלי לנסות לשלוח מייל שוב
+        const s1 = getStudent();
+        if (mode === 'profile' && s1 && !s1.token) {
+          enter({ ...pending, skipUntil: s1.skipUntil });
+          gate.close();
+          return;
+        }
         if (sameUser()) {
           const s0 = getStudent()!;
           busy = true; msg('שומרים...');
@@ -572,6 +579,8 @@ const contact = [
       $g('.gate-skip').addEventListener('click', () => {
         if (!serverDown || !pending) return;
         enter({ ...pending, skipUntil: Date.now() + 864e5 });
+        // נרשם חדש: עונים עכשיו על השאלות (נשמרות במכשיר), בלי לנסות שוב לשלוח מייל
+        if (needsProfile()) return openGate('אין כרגע אפשרות לשלוח מייל אימות. אפשר ללמוד כבר עכשיו; נבקש לאמת את המייל בכניסה הבאה.');
         gate.close();
       });
       $g('.gate-x').addEventListener('click', () => { if (canClose()) gate.close(); });
