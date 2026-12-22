@@ -887,6 +887,20 @@ const contact = [
         if (m) {
           document.addEventListener('click', (e) => { if (m.open && !m.contains(e.target as Node)) m.open = false; });
           document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary')?.focus(); } });
+          // on narrow screens the nav scrolls sideways, so the menu is fixed and placed under its button
+          const menu = m.querySelector('.nav-more-menu') as HTMLElement;
+          const place = () => {
+            if (!m.open || getComputedStyle(menu).position !== 'fixed') { menu.style.top = menu.style.left = menu.style.right = ''; return; }
+            const r = m.querySelector('summary')!.getBoundingClientRect();
+            const w = menu.offsetWidth, vw = document.documentElement.clientWidth;
+            menu.style.top = Math.round(r.bottom + 6) + 'px';
+            menu.style.right = 'auto';
+            menu.style.left = Math.round(Math.min(Math.max(8, r.right - w), vw - w - 8)) + 'px';
+          };
+          m.addEventListener('toggle', place);
+          window.addEventListener('resize', place);
+          window.addEventListener('scroll', () => { if (m.open && menu.style.top) m.open = false; }, { passive: true });
+          m.closest('nav')?.addEventListener('scroll', () => { if (m.open) m.open = false; }, { passive: true });
         }
       }
     </script>
