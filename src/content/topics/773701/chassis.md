@@ -5,7 +5,7 @@ course: vehicle
 order: 7
 draft: false
 quizFrom: ["97006/steering-tires-suspension", "97007/suspension", "97007/steering-alignment"]
-labs: ["suspension"]
+labs: ["alignment", "suspension"]
 mustKnow:
   - "להסביר את תפקיד בולם הזעזועים ולזהות מתלה מקפרסון ורכיביו"
   - "לזהות את חלקי הגה מסרק ואת טרפז ההיגוי (עקרון אקרמן)"
@@ -58,6 +58,8 @@ mustKnow:
 | **קדם אופן (קסטור)** | מהצד | הטיית ציר ההיגוי קדימה או אחורה | יציבות וחזרת ההגה למרכז |
 
 **שימו לב למונחים**: במחוון של משרד החינוך (2025) "זווית צידוד" היא ההטייה של **ציר יד הסרן**, ולא הטיית הגלגל עצמו.
+
+<div data-lab-slot="alignment"></div>
 
 ## צמיגים
 

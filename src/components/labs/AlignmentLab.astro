@@ -1,0 +1,417 @@
+---
+// מעבדה אינטראקטיבית: זוויות כיוון גלגלים (קמבר, קסטר, סטייה ו־KPI) והשפעתן על בלאי, משיכה לצד וחזרת ההגה.
+// איור מקורי. החישובים והרכבים לתרגול: src/lib/alignment.ts. מבט לאורך הרכב מאחור, כדי ששמאל וימין יתאימו לנהג.
+import '../../styles/labs.css';
+const ws = [{ s: 'l', cx: 92, out: 34, kx: 154, t: 'שמאל' }, { s: 'r', cx: 328, out: 386, kx: 266, t: 'ימין' }];
+const tops: [string, number][] = [['l', 166], ['r', 254]];
+---
+
+<section class="lab card" data-lab="alignment" data-step-title="התנסות: כיוון גלגלים">
+  <h2>התנסות: כיוון גלגלים</h2>
+  <div class="lab-meta">
+    <p><span class="chip">כ־10 דקות</span> מזיזים את הזוויות ורואים מיד מה קורה ל<b>צמיג</b>, ל<b>כיוון הנסיעה</b> ול<b>הגה</b>. אחר כך מכוונים רכב לפי דו"ח, כמו בבחינה.</p>
+    <ul class="sus-info">
+      <li><b class="al-c1">קמבר</b> (שפיעה, Camber): הטיית הגלגל מהאנך. חיובי = למעלה החוצה.</li>
+      <li><b class="al-c2">קסטר</b> (קדם־אופן, Caster): הטיית ציר ההיגוי במבט מהצד. חיובי = למעלה לאחור.</li>
+      <li><b class="al-c3">סטייה</b> (התכנסות, Toe): הגלגלים "מסתכלים" פנימה (+) או החוצה (−), במבט מלמעלה.</li>
+      <li><b class="al-c4">KPI</b> (צידוד, SAI, Kingpin): הטיית ציר ההיגוי פנימה. ברוב הרכבים לא מכוונים אותה.</li>
+    </ul>
+    <details class="sus-formula">
+      <summary>הזווית המאוחדת, והסדר הנכון לכיוון</summary>
+      <p class="lab-formula">זווית מאוחדת = KPI + קמבר</p>
+      <ul>
+        <li>הזווית המאוחדת נקבעת בצורת החלק (יד הסרן או רגל המתלה). לכן כשהקמבר גדל, ה־KPI קטן באותה מידה. אם <b>הסכום</b> השתנה, כנראה שחלק עקום.</li>
+        <li><b>סדר הכיוון:</b> קודם הסרן האחורי, ואז קסטר, קמבר, ובסוף הסטייה הקדמית. שינוי בקסטר ובקמבר משנה גם את הסטייה.</li>
+        <li><b>מעלה אחת = 60 דקות.</b> למשל <bdi dir="ltr">0°30′</bdi> הוא חצי מעלה.</li>
+      </ul>
+    </details>
+    <p class="muted">באיור הזוויות מוגדלות כדי שיראו אותן; הערך האמיתי כתוב ליד כל זווית. המבט הוא מאחורי הרכב, כמו שהנהג יושב: שמאל משמאל. זה רכב לדוגמה. ברכב אמיתי עובדים לפי נתוני היצרן.</p>
+  </div>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 372" role="img" aria-labelledby="lab-al-t" class="al">
+        <title id="lab-al-t">ארבעה מבטים על הסרן הקדמי: לאורך הרכב (קמבר ו־KPI), מהצד (קסטר), מלמעלה (סטייה), ורכב נוסע בכביש שמראה אם הוא נמשך לצד</title>
+        <defs>
+          <clipPath id="al-cl-a"><rect x="2" y="20" width="416" height="138" rx="8" /></clipPath>
+          <clipPath id="al-cl-d"><rect x="284" y="182" width="134" height="186" rx="8" /></clipPath>
+          {ws.map((w) => <clipPath id={`al-cl-${w.s}`}><rect x={w.cx - 18} y="44" width="36" height="88" rx="8" /></clipPath>)}
+        </defs>
+        <text x="418" y="14" text-anchor="start" direction="rtl" class="al-h">קמבר ו־KPI: מבט לאורך הרכב</text>
+        <rect x="2" y="20" width="416" height="138" rx="8" class="sus-bg" />
+        <g clip-path="url(#al-cl-a)">
+          <rect x="2" y="132" width="416" height="30" class="al-ground" />
+          <path d="M150 112 V82 Q152 74 164 72 L176 58 Q178 54 184 54 H236 Q242 54 244 58 L256 72 Q268 74 270 82 V112 Z" class="al-car" />
+          <text x="210" y="93" text-anchor="middle" direction="rtl" class="al-lbl">מאחור</text>
+          <line x1="106" x2="314" y1="106" y2="106" class="al-axle" />
+          {ws.map((w) => (
+            <g data-w={w.s}>
+              <text x={w.cx} y="150" text-anchor="middle" direction="rtl" class="al-side">{w.t}</text>
+              <line x1={w.cx} x2={w.cx} y1="26" y2="132" class="al-v" />
+              <g class="al-wheel">
+                <rect x={w.cx - 18} y="44" width="36" height="88" rx="8" class="sus-tire" />
+                <g clip-path={`url(#al-cl-${w.s})`}>
+                  {[-6, 6].map((d) => <line x1={w.cx + d} x2={w.cx + d} y1="44" y2="132" class="al-groove" />)}
+                  <rect class="al-w-l" x={w.cx - 18} y="44" width="12" height="88" /><rect class="al-w-r" x={w.cx + 6} y="44" width="12" height="88" />
+                  <g class="al-feather">{Array.from({ length: 12 }, (_, i) => <path d={`M${w.cx - 18} ${46 + i * 8} l12 -5 v5 l12 -5 v5 l12 -5`} />)}</g>
+                </g>
+                <rect x={w.cx - 18} y="44" width="36" height="88" rx="8" class="al-sel" />
+              </g>
+              <g class="lab-hot" data-part="camber">
+                <path class="al-hit" d={`M${w.cx - 20} 22 h40 v24 h-40 z M${w.out - 30} 58 h60 v36 h-60 z`} />
+                <line class="al-l1" x1={w.cx} x2={w.cx} y1="88" y2="28" /><path class="al-l1 al-arc al-arc1" d="" />
+                <text x={w.out} y="72" text-anchor="middle" direction="rtl" class="al-c1 al-n">קמבר</text><text x={w.out} y="87" text-anchor="middle" class="al-c1 al-val al-v-camber"></text>
+              </g>
+              <g class="lab-hot" data-part="kpi">
+                <path class="al-hit" d={`M${w.kx - 26} 22 h52 v30 h-52 z`} />
+                <line class="al-l4" x1={w.cx} x2={w.cx} y1="32" y2="132" />
+                <text x={w.kx} y="34" text-anchor="middle" class="al-c4 al-n">KPI</text><text x={w.kx} y="48" text-anchor="middle" class="al-c4 al-val al-v-kpi"></text>
+              </g>
+            </g>
+          ))}
+        </g>
+
+        <text x="136" y="176" text-anchor="start" direction="rtl" class="al-h">קסטר: מהצד</text>
+        <rect x="2" y="182" width="134" height="186" rx="8" class="sus-bg" />
+        <rect x="3" y="276" width="132" height="6" class="al-ground" />
+        <circle cx="72" cy="240" r="36" class="sus-tire" /><circle cx="72" cy="240" r="24" class="sus-rim" />
+        <g class="al-spin sus-spin">{[0, 72, 144, 216, 288].map((a) => <line x1="72" y1="240" x2={(72 + 21 * Math.sin((a * Math.PI) / 180)).toFixed(1)} y2={(240 - 21 * Math.cos((a * Math.PI) / 180)).toFixed(1)} />)}</g>
+        <g class="lab-hot" data-part="caster">
+          <rect class="al-hit" x="4" y="184" width="130" height="92" />
+          <line x1="72" x2="72" y1="188" y2="276" class="al-v" />
+          <line class="al-l2 al-cast" x1="72" x2="72" y1="190" y2="276" /><path class="al-l2 al-arc al-arc2" d="" /><line class="al-trail" x1="72" x2="72" y1="279" y2="279" />
+          <text x="32" y="197" text-anchor="middle" class="al-c2 al-val al-v-caster"></text>
+        </g>
+        <text x="4" y="296" text-anchor="end" direction="rtl" class="al-lbl">חזית ←</text>
+        <g class="al-sw">
+          <circle cx="72" cy="326" r="24" class="al-rim" /><path d="M50 322 H94 M72 326 V348" class="al-spoke" /><circle cx="72" cy="326" r="6" class="al-hubc" /><rect x="69" y="299" width="6" height="7" class="al-top" />
+        </g>
+        <text x="116" y="348" text-anchor="middle" direction="rtl" class="al-lbl">הגה</text>
+
+        <text x="277" y="176" text-anchor="start" direction="rtl" class="al-h">סטייה: מלמעלה</text>
+        <rect x="143" y="182" width="134" height="186" rx="8" class="sus-bg" />
+        <path d="M184 300 V214 Q186 196 210 194 Q234 196 236 214 V300" class="al-car" />
+        <line x1="166" x2="254" y1="250" y2="250" class="al-axle" />
+        <path d="M210 232 v-20 m-5 7 l5 -8 l5 8" class="al-dir" />
+        <g class="lab-hot" data-part="toe">
+          <rect class="al-hit" x="145" y="184" width="130" height="146" />
+          {tops.map(([s, x]) => (
+            <g data-t={s}>
+              <line x1={x} x2={x} y1="196" y2="300" class="al-v" />
+              <g class="al-tw"><rect x={x - 8} y="224" width="16" height="52" rx="5" class="sus-tire" /><line x1={x} x2={x} y1="192" y2="286" class="al-l3" /></g>
+              <text x={x + (s === 'l' ? 8 : -8)} y="316" text-anchor="middle" class="al-c3 al-val al-v-toe"></text>
+            </g>
+          ))}
+        </g>
+        <text x="210" y="344" text-anchor="middle" direction="rtl" class="al-c3 al-n al-toe-t"></text>
+        <text x="210" y="360" text-anchor="middle" direction="rtl" class="al-lbl al-toe-s"></text>
+
+        <text x="418" y="176" text-anchor="start" direction="rtl" class="al-h">הנסיעה</text>
+        <rect x="284" y="182" width="134" height="186" rx="8" class="sus-bg" />
+        <g clip-path="url(#al-cl-d)">
+          <rect x="300" y="182" width="102" height="186" class="al-road" />
+          <line x1="306" x2="306" y1="182" y2="368" class="al-edge" /><line x1="396" x2="396" y1="182" y2="368" class="al-edge" />
+          <line x1="351" x2="351" y1="160" y2="390" class="al-dash" />
+          <g class="al-drive">
+            <path class="al-path" d="" />
+            <g class="al-mini"><rect x="339" y="232" width="24" height="46" rx="7" /><path d="M342 246 q9 -5 18 0 v7 h-18 z M343 270 h16" /></g>
+            <rect x="290" y="345" width="122" height="19" rx="5" class="al-tag" /><text x="351" y="359" text-anchor="middle" direction="rtl" class="al-n al-pull"></text>
+          </g>
+        </g>
+      </svg>
+      <div class="meter al-meter" data-js-only hidden>
+        <dl class="al-stat">
+          <div><dt>בלאי</dt><dd class="al-s-wear"></dd></div>
+          <div><dt>נסיעה</dt><dd class="al-s-pull"></dd></div>
+          <div><dt>הגה</dt><dd class="al-s-ret"></dd></div>
+        </dl>
+        <div class="sus-row">
+          <button type="button" class="btn al-turn">↻ סובבו ושחררו את ההגה</button>
+          <button type="button" class="btn sus-play" aria-pressed="true">⏸ עצירה</button>
+        </div>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, still, pick, near, type Task } from '../../lib/lab';
+  import { FAULTS, FRICTION, MAX_DIFF, SPEC, STEP, aligned, bad, diffBad, dm, faulty, flag, good, kpi, offCenter, pull, residual, returnRate, wear, type Car, type Key, type Side } from '../../lib/alignment';
+  const root = document.querySelector<HTMLElement>('[data-lab="alignment"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = SVGElement>(s: string) => root.querySelector<T>(s)!;
+    const SIDES: Side[] = ['l', 'r'], HE = { l: 'שמאל', r: 'ימין' };
+    const NAME: Record<Key, string> = { caster: 'קסטר', camber: 'קמבר', toe: 'סטייה' };
+    let car: Car = good();
+    let sel: Side[] = ['l', 'r'];
+    let playing = true, seen = false, t = 0, steer = 0, hold = 0;
+    const ltr = (s: string) => `<bdi dir="ltr">${s}</bdi>`;
+    const rad = (d: number) => (d * Math.PI) / 180;
+    // קשת בין האנך לקו הנטוי
+    const arc = (cx: number, cy: number, r: number, deg: number) =>
+      Math.abs(deg) < 1.5 ? '' : `M${cx} ${cy - r} A${r} ${r} 0 0 ${deg > 0 ? 1 : 0} ${(cx + r * Math.sin(rad(deg))).toFixed(1)} ${(cy - r * Math.cos(rad(deg))).toFixed(1)}`;
+
+    // ---- ציור הזוויות (מוגדלות) ----
+    const paint = () => {
+      for (const s of SIDES) {
+        const w = car[s], g = $(`[data-w="${s}"]`), cx = s === 'l' ? 92 : 328, out = s === 'l' ? -1 : 1;
+        const q = (c: string) => g.querySelector<SVGElement>(c)!;
+        const tilt = out * (w.camber / 60) * 4;
+        q('.al-wheel').setAttribute('transform', `rotate(${tilt.toFixed(1)} ${cx} 88)`);
+        q('line.al-l1').setAttribute('transform', `rotate(${tilt.toFixed(1)} ${cx} 88)`);
+        q('.al-arc1').setAttribute('d', arc(cx, 88, 57, tilt));
+        // ציר ההיגוי עובר דרך צד הגלגל הפנימי, ונוטה פנימה
+        const px = cx - out * 14, k = Math.tan(rad(kpi(w) / 60)), l4 = q('.al-l4');
+        l4.setAttribute('x1', (px - out * 56 * k).toFixed(1));
+        l4.setAttribute('x2', (px + out * 44 * k).toFixed(1));
+        const we = wear(car, s), L = s === 'l' ? we.out : we.in, R = s === 'l' ? we.in : we.out;
+        q('.al-w-l').style.opacity = (L * 0.9).toFixed(2);
+        q('.al-w-r').style.opacity = (R * 0.9).toFixed(2);
+        q('.al-feather').style.opacity = we.feather.toFixed(2);
+        q('.al-v-camber').textContent = dm(w.camber);
+        q('.al-v-kpi').textContent = dm(kpi(w), false);
+        $(`[data-t="${s}"] .al-v-toe`).textContent = dm(w.toe);
+        g.classList.toggle('al-on', sel.length === 1 && sel[0] === s);
+      }
+      const c = car[sel[0]].caster, a = (c / 60) * 2, x = 72 - 36 * Math.tan(rad(a)), cl = $('.al-cast');
+      cl.setAttribute('x1', (72 + 50 * Math.tan(rad(a))).toFixed(1));
+      cl.setAttribute('x2', x.toFixed(1));
+      $('.al-arc2').setAttribute('d', arc(72, 240, 45, a));
+      $('.al-trail').setAttribute('x2', x.toFixed(1));
+      $('.al-v-caster').textContent = dm(c);
+      const tot = car.l.toe + car.r.toe;
+      $('.al-toe-t').textContent = tot > 0 ? 'התכנסות (פנימה)' : tot < 0 ? 'התבדרות (החוצה)' : 'מקבילים';
+      $('.al-toe-s').textContent = `סה"כ ⁦${dm(tot)}⁩`;
+      status();
+      move();
+    };
+    const status = () => {
+      const set = (c: string, txt: string, isBad: boolean) => { const e = $<HTMLElement>(c); e.textContent = txt; e.classList.toggle('sus-bad', isBad); };
+      const parts: string[] = [];
+      const wl = wear(car, 'l'), wr = wear(car, 'r');
+      if (wl.feather > 0) parts.push('"נוצות" בשני הצמיגים');
+      else for (const s of SIDES) {
+        const w = s === 'l' ? wl : wr;
+        if (w.out > 0.05) parts.push(`${HE[s]}: צד חיצוני`);
+        if (w.in > 0.05) parts.push(`${HE[s]}: צד פנימי`);
+      }
+      set('.al-s-wear', parts.join(', ') || 'אחיד', parts.length > 0);
+      const p = pull(car), txt = p > 0 ? 'נמשך ימינה' : p < 0 ? 'נמשך שמאלה' : 'נוסע ישר';
+      set('.al-s-pull', txt, p !== 0);
+      const pt = $('.al-pull');
+      pt.textContent = txt;
+      pt.classList.toggle('al-badt', p !== 0);
+      const rs = residual(car), crooked = Math.abs(offCenter(car)) >= 2;
+      set('.al-s-ret', (rs ? 'לא חוזר עד הסוף' : 'חוזר למרכז') + (crooked ? ', עקום בנסיעה ישרה' : ''), rs > 0 || crooked);
+    };
+
+    // ---- תנועה: נסיעה, גלגלים והגה ----
+    const move = () => {
+      const p = pull(car);
+      // סוטה לאט לצד, נשאר רגע, וחוזר להתחלה
+      const cyc = still() ? 0.7 : (t % 6) / 6, k = cyc < 0.6 ? cyc / 0.6 : 1;
+      const dx = Math.sign(p) * Math.min(32, 14 + 9 * Math.abs(p)) * k * k;
+      const mini = $('.al-mini');
+      mini.setAttribute('transform', `translate(${dx.toFixed(1)} 0) rotate(${(Math.sign(p) * (k < 1 ? 7 * k : 0)).toFixed(1)} 351 255)`);
+      mini.style.opacity = p && cyc > 0.9 ? (1 - (cyc - 0.9) * 10).toFixed(2) : '1';
+      $('.al-path').setAttribute('d', p ? `M351 344 Q351 305 ${(351 + dx).toFixed(1)} 280` : 'M351 344 V280');
+      $('.al-dash').style.strokeDashoffset = String(-((t * 70) % 26));
+      $('.al-spin').setAttribute('transform', `rotate(${(-(t * 110) % 360).toFixed(1)} 72 240)`);
+      $('.al-sw').setAttribute('transform', `rotate(${(steer + offCenter(car)).toFixed(1)} 72 326)`);
+      for (const s of SIDES) {
+        const x = s === 'l' ? 166 : 254, toe = (s === 'l' ? 1 : -1) * (car[s].toe / 60) * 14;
+        $(`[data-t="${s}"] .al-tw`).setAttribute('transform', `rotate(${(toe + steer / 5).toFixed(1)} ${x} 250)`);
+      }
+    };
+    const turnBtn = $<HTMLButtonElement>('.al-turn'), play = $<HTMLButtonElement>('.sus-play');
+    let raf = 0, last = 0;
+    // סיבוב ושחרור: ההגה חוזר בקצב שנקבע מהקסטר וה־KPI, ונעצר כשהחיכוך חזק ממנו
+    const steerStep = (dt: number) => {
+      if (hold > 0) { hold -= dt; steer = 100 * Math.min(1, (0.9 - Math.max(hold, 0)) / 0.5); return; }
+      const v = returnRate(car) * steer - FRICTION;
+      if (v > 0.5) steer -= v * dt;
+      else if (!residual(car)) steer = Math.max(0, steer - 6 * dt);
+    };
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      if (playing) t += dt;
+      steerStep(dt);
+      move();
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = seen && !document.hidden && !still();
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.hidden = still();
+      play.textContent = playing ? '⏸ עצירה' : '▶ הפעלה';
+      play.setAttribute('aria-pressed', String(playing));
+    };
+    play.addEventListener('click', () => { playing = !playing; sync(); });
+    turnBtn.addEventListener('click', () => { if (still()) { steer = residual(car); move(); } else hold = 0.9; });
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('svg'));
+    document.addEventListener('visibilitychange', sync);
+
+    const load = (c: Car, side: Side[] = ['l', 'r'], quiz = false) => {
+      car = c; sel = side; steer = 0; hold = 0;
+      root.classList.toggle('al-quiz', quiz); // בשאלת משיכה: התוצאה מוסתרת עד הבדיקה
+      paint(); sync();
+    };
+
+    // ---- תרגיל: כיוון לפי דו"ח ----
+    let fi = -1;
+    const nextFault = () => { let n; do n = pick(0, FAULTS.length - 1); while (n === fi); fi = n; };
+    const alignBox = (box: HTMLElement) => {
+      const f = FAULTS[fi], before = faulty(f);
+      let solved = false;
+      const rows: Key[] = ['caster', 'camber', 'toe'];
+      const cell = (k: Key, s: Side) => `<td data-k="${k}" data-s="${s}"><span class="al-adj" dir="ltr"><button type="button" class="btn" data-d="-1" aria-label="${NAME[k]} ${HE[s]}: להקטין">−</button><b></b><button type="button" class="btn" data-d="1" aria-label="${NAME[k]} ${HE[s]}: להגדיל">+</button></span></td>`;
+      const spec = (k: Key) => `${ltr(dm(SPEC[k][0]))} עד ${ltr(dm(SPEC[k][1]))}`;
+      box.innerHTML = `<table class="al-rep"><caption>דו"ח כיוון, סרן קדמי</caption>
+        <thead><tr><td></td><th scope="col">שמאל</th><th scope="col">ימין</th><th scope="col">נתון יצרן</th></tr></thead>
+        <tbody>${rows.map((k) => `<tr><th scope="row">${NAME[k]}</th>${cell(k, 'l')}${cell(k, 'r')}<td class="al-spec">${spec(k)}</td></tr>`).join('')}</tbody></table>
+        <p class="al-note muted">בקסטר ובקמבר מותר הפרש של עד ${ltr(dm(MAX_DIFF, false))} בין הצדדים. אדום = חורג.</p>
+        <div class="lab-btns"><button type="button" class="btn btn-main al-done">סיימתי, לבדיקה</button><button type="button" class="btn al-again">רכב אחר</button></div>`;
+      const show = () => box.querySelectorAll<HTMLElement>('[data-k]').forEach((td) => {
+        const k = td.dataset.k as Key, s = td.dataset.s as Side;
+        td.querySelector('b')!.textContent = dm(car[s][k]);
+        td.classList.toggle('al-out', flag(car, k, s));
+      });
+      const LIM: Record<Key, [number, number]> = { camber: [-210, 210], caster: [0, 660], toe: [-60, 60] };
+      box.querySelectorAll<HTMLButtonElement>('[data-d]').forEach((b) => b.addEventListener('click', () => {
+        const td = b.closest<HTMLElement>('[data-k]')!, k = td.dataset.k as Key, s = td.dataset.s as Side;
+        car[s][k] = Math.max(LIM[k][0], Math.min(LIM[k][1], car[s][k] + Number(b.dataset.d) * STEP[k]));
+        sel = [s];
+        show(); paint();
+      }));
+      box.querySelector('.al-done')!.addEventListener('click', () => {
+        if (aligned(car)) {
+          lab.feedback(true, `נכון, הרכב מכוון! ${f.why}`);
+          if (!solved) lab.report(true);
+          solved = true;
+          return;
+        }
+        const left = rows.filter((k) => bad(car, k, 'l') || bad(car, k, 'r') || diffBad(car, k)).map((k) => NAME[k]);
+        const same = rows.every((k) => SIDES.every((s) => car[s][k] === before[s][k]));
+        lab.feedback(false, same
+          ? 'עוד לא שיניתם כלום. חפשו בדו"ח את הערך שחורג מנתון היצרן (באדום), והזיזו אותו עם + ו־−.'
+          : `עוד לא. עדיין חורג: <b>${left.join(', ')}</b>. בדקו גם את התחום וגם את ההפרש בין שמאל לימין.`);
+      });
+      box.querySelector('.al-again')!.addEventListener('click', () => { nextFault(); lab.show(1); });
+      show();
+    };
+
+    // ---- ניסוי חופשי ----
+    const TXT: Record<string, (v: number) => string> = {
+      '': () => 'כרגע הרכב מכוון: נוסע ישר, הצמיגים נשחקים באופן אחיד, וההגה חוזר למרכז.',
+      camber: (v) => v > 15 ? '<b>קמבר חיובי:</b> הגלגל נוטה למעלה החוצה, והצד <b>החיצוני</b> של הצמיג נשחק.'
+        : v < -75 ? '<b>קמבר שלילי גדול:</b> הגלגל נוטה למעלה פנימה, והצד <b>הפנימי</b> נשחק. קמבר שלילי קטן דווקא עוזר לאחיזה בפנייה.'
+        : '<b>קמבר קרוב לאפס:</b> הצמיג יושב כמעט שטוח, והבלאי אחיד.',
+      caster: (v) => v < 300 ? '<b>קסטר קטן:</b> ציר ההיגוי פוגע בכביש קרוב למגע הצמיג, ואין מספיק כוח שמחזיר את הגלגל למרכז. לחצו על "סובבו ושחררו את ההגה".'
+        : v > 540 ? '<b>קסטר גדול:</b> יציבות טובה וחזרה חזקה של ההגה, אבל ההיגוי כבד יותר.'
+        : '<b>קסטר תקין:</b> הציר פוגע בכביש <b>לפני</b> מגע הצמיג (הקו הירוק העבה). הצמיג נגרר מאחוריו, כמו גלגל של עגלת קניות, ולכן ההגה חוזר למרכז.',
+      toe: (v) => v > 12 ? '<b>התכנסות גדולה:</b> הצמיגים נגררים הצידה. בלאי מהיר בצורת "נוצות", בעיקר בצד החיצוני.'
+        : v < -12 ? '<b>התבדרות גדולה:</b> הצמיגים נגררים הצידה. "נוצות", בעיקר בצד הפנימי, ונסיעה פחות יציבה.'
+        : '<b>סטייה קרובה לאפס:</b> הגלגלים כמעט מקבילים ומתגלגלים בלי גרירה.',
+      kpi: () => '<b>KPI:</b> כשמסובבים את ההגה הרכב מתרומם מעט, והמשקל מחזיר את ההגה למרכז. לא מכוונים אותה: שינוי בה מעיד בדרך כלל על <b>חלק עקום</b>.',
+    };
+    const exploreBox = (box: HTMLElement) => {
+      const ex: [string, string, number, number, number][] = [['camber', 'קמבר', -180, 180, 15], ['caster', 'קסטר', 0, 660, 30], ['toe', 'סטייה', -45, 45, 5], ['kpi', 'KPI', 480, 960, 15]];
+      box.innerHTML = `<div class="al-pick" role="group" aria-label="איזה גלגל משנים">${[['lr', 'שני הגלגלים'], ['l', 'רק שמאל'], ['r', 'רק ימין']].map(([v, n]) => `<button type="button" class="btn" data-side="${v}">${n}</button>`).join('')}</div>
+        <div class="lab-explore">${ex.map(([k, n, a, b, st]) => `<label><span class="al-c-${k}"><b>${n}</b></span><input type="range" data-p="${k}" min="${a}" max="${b}" step="${st}"><b dir="ltr" class="al-out-v"></b></label>`).join('')}</div>
+        <div class="sus-why al-why" aria-live="polite"></div><button type="button" class="btn al-reset">חזרה לרכב מכוון</button>`;
+      const why = box.querySelector('.sus-why')!;
+      const val = (k: string, s: Side) => (k === 'kpi' ? kpi(car[s]) : car[s][k as Key]);
+      let lastK = '';
+      const show = () => {
+        box.querySelectorAll<HTMLButtonElement>('[data-side]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === sel.join(''))));
+        box.querySelectorAll<HTMLInputElement>('[data-p]').forEach((i) => {
+          const v = val(i.dataset.p!, sel[0]);
+          i.value = String(v);
+          i.parentElement!.querySelector('.al-out-v')!.textContent = dm(v, i.dataset.p !== 'kpi');
+        });
+        const v = lastK === 'toe' ? (car.l.toe + car.r.toe) / 2 : lastK ? val(lastK, sel[0]) : 0;
+        const p = pull(car);
+        why.innerHTML = `<p>${TXT[lastK](v)}</p>`
+          + (p ? `<p><b>יש הבדל בין הצדדים:</b> הרכב נמשך ${p > 0 ? 'ימינה' : 'שמאלה'}, לצד שבו הקמבר חיובי יותר או הקסטר חיובי פחות.</p>` : '')
+          + (Math.abs(offCenter(car)) >= 2 ? '<p><b>הסטייה לא מתחלקת שווה:</b> מודדים כשההגה ישר, אבל בנסיעה הגלגלים מתיישרים וההגה מסתובב. לכן ההגה עקום בנסיעה ישרה.</p>' : '');
+      };
+      box.querySelectorAll<HTMLButtonElement>('[data-side]').forEach((b) => b.addEventListener('click', () => { sel = b.dataset.side!.split('') as Side[]; show(); paint(); }));
+      box.querySelectorAll<HTMLInputElement>('[data-p]').forEach((i) => i.addEventListener('input', () => {
+        lastK = i.dataset.p!;
+        for (const s of sel) if (lastK === 'kpi') car[s].inc = Number(i.value) + car[s].camber; else car[s][lastK as Key] = Number(i.value);
+        show(); paint();
+      }));
+      box.querySelector('.al-reset')!.addEventListener('click', () => { lastK = ''; load(good()); show(); });
+      show();
+    };
+
+    const tasks: Task[] = [
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => load(good()),
+        prompt: () => 'הזיזו זווית אחת בכל פעם, וראו מה משתנה באיור ובשורות שמתחתיו. כדי לראות <b>משיכה לצד</b>, שנו רק גלגל אחד.',
+        explore: exploreBox,
+      },
+      {
+        id: 'align', title: 'כוונו את הרכב',
+        setup: () => { if (fi < 0) nextFault(); load(faulty(FAULTS[fi])); },
+        prompt: () => `<b>תלונת הלקוח:</b> ${FAULTS[fi].say}<br>מצאו בדו"ח מה חורג, וכוונו עם + ו־− עד שהכול בתחום.`,
+        explore: alignBox,
+      },
+      {
+        id: 'find-caster', title: 'איזו זווית מחזירה את ההגה',
+        setup: () => { const c = good(); c.l.caster = c.r.caster = 210; load(c); },
+        prompt: () => 'ההגה לא חוזר למרכז אחרי פנייה, והצמיגים נשחקים באופן אחיד. לחצו באיור על <b>הזווית שהכי סביר שחורגת</b>.',
+        find: {
+          caster: [true, 'נכון! <b>קסטר</b> קטן מדי. כשהקסטר חיובי, ציר ההיגוי פוגע בכביש לפני מגע הצמיג, והצמיג נגרר מאחוריו ומתיישר. קסטר כמעט לא משפיע על בלאי.'],
+          camber: [false, 'קמבר משפיע בעיקר על <b>בלאי בצד אחד</b> ועל משיכה לצד. כאן הבלאי אחיד. חפשו את הזווית שרואים מהצד.'],
+          toe: [false, 'סטייה לא תקינה גורמת קודם כול ל<b>בלאי מהיר</b> בצורת "נוצות". כאן הבלאי אחיד.'],
+          kpi: [false, 'כיוון נכון: גם KPI עוזרת להחזיר את ההגה. אבל היא נקבעת בצורת החלק וכמעט לא משתנה. בודקים קודם את הזווית שרואים <b>מהצד</b>.'],
+        },
+      },
+      {
+        id: 'pull', title: 'לאן הרכב נמשך',
+        setup: () => { const c = good(); c.l.camber = 45; c.r.camber = -60; load(c, ['l', 'r'], true); },
+        prompt: () => `בדו"ח: קמבר שמאל ${ltr(dm(45))}, קמבר ימין ${ltr(dm(-60))}. הקסטר שווה בשני הצדדים. לאן הרכב נמשך?`,
+        options: [
+          { t: 'ימינה, כי שם הקמבר שלילי', why: 'הפוך. גלגל שנוטה החוצה "רוצה" להתגלגל לכיוון שאליו הוא נוטה. לכן הרכב נמשך לצד שבו הקמבר <b>חיובי יותר</b>: שמאלה.' },
+          { t: 'שמאלה, לצד שבו הקמבר חיובי יותר', ok: true, why: `נכון! ההפרש הוא ${ltr(dm(105, false))}, הרבה מעל ${ltr(dm(MAX_DIFF, false))} המותרים. ראו באיור: הרכב סוטה שמאלה, והצמיג השמאלי נשחק בצד החיצוני.` },
+          { t: 'הוא ייסע ישר, כי הסטייה תקינה', why: 'סטייה תקינה לא מבטלת הפרש בקמבר. כשיש הבדל בקמבר בין הצדדים, הרכב נמשך לצד שבו הקמבר חיובי יותר.' },
+        ],
+      },
+      {
+        id: 'included', title: 'הזווית המאוחדת', field: 'מעלות',
+        setup: () => {
+          const c = good(), inc = pick(22, 28) * 30, cam = [-60, -30, 30, 60][pick(0, 3)];
+          for (const s of SIDES) { c[s].camber = cam; c[s].inc = inc; }
+          load(c);
+        },
+        prompt: () => `בדו"ח: KPI ${ltr(dm(kpi(car.l), false))}, קמבר ${ltr(dm(car.l.camber))}. מהי <b>הזווית המאוחדת</b>? כתבו במעלות (חצי מעלה = 0.5).`,
+        check: (x) => {
+          const k = kpi(car.l) / 60, c = car.l.camber / 60;
+          if (near(x, k + c, 0.02)) return [true, `נכון! זווית מאוחדת = KPI + קמבר = ${ltr(dm(car.l.inc, false))}. היא קבועה לחלק, ולכן אם הסכום לא תואם ליצרן, כנראה שיד הסרן או רגל המתלה עקומות.`];
+          if (near(x, k - c, 0.02)) return [false, 'הסימן של הקמבר התהפך. מחברים אותו <b>עם הסימן שלו</b>: קמבר שלילי מקטין את הסכום, וחיובי מגדיל.'];
+          return [false, 'זווית מאוחדת = KPI + קמבר (עם הסימן). זכרו: <bdi dir="ltr">30′</bdi> הם חצי מעלה, כלומר 0.5.'];
+        },
+      },
+    ];
+    const lab = runLab(root, 'alignment', tasks, { speakFix: (s) => s.replace(/KPI/g, 'קיי פי איי').replace(/−(?=\d)/g, 'מינוס ').replace(/°/g, ' מעלות ').replace(/′/g, ' דקות') });
+  }
+</script>
