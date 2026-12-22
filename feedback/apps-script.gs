@@ -152,7 +152,29 @@ function json_(o) {
 // המייל כולל כפתור עם קישור חד־פעמי לדף שבו הסטודנט ביקש להיכנס (<דף>#ml=<מזהה>), ובנוסף את הקוד כגיבוי.
 // המזהה נמצא אחרי # ולכן לא נשלח לשום שרת, וסורקי קישורים במייל לא "משתמשים" בו. הקישור תקף LINK_MIN דקות.
 // הדפדפן שביקש את הקישור שואל כל כמה שניות (poll) אם הקישור נפתח, כך שאפשר לפתוח את המייל בטלפון ולהיכנס במחשב.
-const LINK_MIN = 15;
+const LINK_MIN = 15; // כמה זמן הדפדפן שביקש את הקישור מחכה שייפתח (בטלפון או בלשונית אחרת)
+// קישור הכניסה במייל: תקף שבוע, לכניסה אחת. נשמר ב־Script Properties (המטמון מחזיק עד 6 שעות בלבד)
+const LINK_DAYS = 7;
+function linkPut_(nonce, who) {
+  PropertiesService.getScriptProperties().setProperty('ml:' + nonce, JSON.stringify({ who: who, exp: Date.now() + LINK_DAYS * 864e5 }));
+}
+function linkTake_(nonce) {
+  const props = PropertiesService.getScriptProperties();
+  const raw = props.getProperty('ml:' + nonce);
+  if (!raw) return null;
+  props.deleteProperty('ml:' + nonce); // קישור חד־פעמי
+  const v = JSON.parse(raw);
+  return v.exp > Date.now() ? v.who : null;
+}
+// ניקוי קישורים שפג תוקפם (רץ עם ההזמנות, כל שעה)
+function linkCleanup_() {
+  const props = PropertiesService.getScriptProperties();
+  const all = props.getProperties();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('ml:') !== 0) return;
+    try { if (JSON.parse(all[k]).exp < Date.now()) props.deleteProperty(k); } catch (e) { props.deleteProperty(k); }
+  });
+}
 function rand_() {
   return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
 }
@@ -165,10 +187,8 @@ function linkAuth_(req) {
   const cache = CacheService.getScriptCache();
   if (req.a === 'link') {
     const t = String(req.t || '');
-    const raw = /^[0-9a-f]{40}$/.test(t) && cache.get('m:' + t);
-    if (!raw) return json_({ ok: false, err: 'link-expired' });
-    cache.remove('m:' + t); // קישור חד־פעמי
-    const who = JSON.parse(raw);
+    const who = /^[0-9a-f]{40}$/.test(t) && linkTake_(t);
+    if (!who) return json_({ ok: false, err: 'link-expired' });
     const res = finishLogin_(who);
     cache.put('p:' + who.poll, JSON.stringify(res), LINK_MIN * 60); // הדפדפן שביקש את הקישור ייכנס גם הוא
     return json_(res);
@@ -255,7 +275,7 @@ function auth_(req) {
     cache.put('n:' + email, String(n + 1), BLOCK_MIN * 60);
     const nonce = rand_(), poll = rand_();
     const who = Object.assign(who0, { poll: poll });
-    cache.put('m:' + nonce, JSON.stringify(who), LINK_MIN * 60);
+    linkPut_(nonce, who);
     cache.put('s:' + email, JSON.stringify(who), CODE_MIN * 60); // לכניסה בקוד
     cache.put('p:' + poll, '0', LINK_MIN * 60);
     const link = safeBack_(req.back) + '#ml=' + nonce;
@@ -264,13 +284,13 @@ function auth_(req) {
       to: email,
       name: 'מוטיטק',
       subject: 'כניסה למוטיטק – קישור וקוד ' + code,
-      body: hi + '\nלכניסה לאתר מוטיטק לחצו על הקישור (תקף ' + LINK_MIN + ' דקות):\n' + link +
+      body: hi + '\nלכניסה לאתר מוטיטק לחצו על הקישור (תקף ' + LINK_DAYS + ' ימים, לכניסה אחת):\n' + link +
         '\n\nאו הקלידו באתר את הקוד: ' + code + ' (תקף ' + CODE_MIN + ' דקות).\nאם לא ביקשת להיכנס, אפשר להתעלם מהמייל.',
       htmlBody: '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5">' +
         '<p>' + esc_(hi) + '</p>' +
         '<p>לכניסה לאתר <b>מוטיטק – הדרך הבטוחה להצלחה</b> לחצו על הכפתור:</p>' +
         '<p style="margin:24px 0"><a href="' + link + '" style="background:#1d4ed8;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:14px 32px;border-radius:8px;display:inline-block">כניסה לאתר</a></p>' +
-        '<p style="color:#555;font-size:14px">הקישור תקף ' + LINK_MIN + ' דקות. אפשר לפתוח אותו גם בטלפון: המחשב שבו ביקשתם להיכנס יתחבר לבד.</p>' +
+        '<p style="color:#555;font-size:14px">הכפתור תקף ' + LINK_DAYS + ' ימים, לכניסה אחת. אפשר לפתוח אותו גם בטלפון. אם תפתחו אותו ב־' + LINK_MIN + ' הדקות הקרובות, גם המחשב שבו ביקשתם להיכנס יתחבר לבד.</p>' +
         '<hr style="border:0;border-top:1px solid #ddd;margin:20px 0">' +
         '<p style="color:#555;font-size:14px">הכפתור לא עובד? הקלידו באתר את הקוד:</p>' +
         '<p style="font-size:26px;font-weight:bold;letter-spacing:6px;direction:ltr;text-align:right;margin:4px 0">' + code + '</p>' +
@@ -556,6 +576,7 @@ function stopInvites() {
     .forEach(function (t) { ScriptApp.deleteTrigger(t); });
 }
 function inviteDaily() {
+  try { linkCleanup_(); } catch (e) { console.error('link cleanup: ' + e); }
   const withList = {};
   memberRows_().forEach(function (r) { withList[String(r[0])] = 1; });
   let sent = 0, left = 0;
