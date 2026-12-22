@@ -518,7 +518,7 @@ function invite_(c) {
   const rows = memberRows_();
   const todo = [];
   rows.forEach(function (r, i) { if (String(r[0]) === c.code && !(norm_(r[1]) in reg) && !r[5]) todo.push(i); });
-  const room = Math.max(0, MailApp.getRemainingDailyQuota() - KEEP_FOR_CODES);
+  const room = Math.max(0, MailApp.getRemainingDailyQuota() - INVITE_KEEP);
   let sent = 0;
   todo.slice(0, room).forEach(function (i) {
     const r = rows[i];
@@ -539,12 +539,15 @@ function invite_(c) {
   });
   return { sent: sent, left: todo.length - sent };
 }
-// הזמנות אוטומטיות: כל בוקר ב־7:00 נשלחות הזמנות לכל מי שברשימת כיתה פעילה ועוד לא נרשם ולא הוזמן,
-// כמה שהמכסה היומית מאפשרת. מפעילים פעם אחת מהעורך: setupInvites (שולח מיד את מה שאפשר היום, ומתזמן את הבקרים)
+// הזמנות אוטומטיות: כל שעה נשלחות הזמנות לכל מי שברשימת כיתה פעילה ועוד לא נרשם ולא הוזמן.
+// מכסת Gmail מתחדשת בהדרגה (24 שעות אחרי כל מייל), ולכן בודקים כל שעה ולא פעם ביום.
+// תמיד נשארים INVITE_KEEP מיילים פנויים למיילי הכניסה של הסטודנטים (חשוב יותר מהזמנות).
+// מפעילים פעם אחת מהעורך: setupInvites
+const INVITE_KEEP = 40;
 function setupInvites() {
   stopInvites();
-  ScriptApp.newTrigger('inviteDaily').timeBased().everyDays(1).atHour(7).create();
-  console.log('השליחה האוטומטית של ההזמנות הופעלה (כל בוקר ב־7:00).');
+  ScriptApp.newTrigger('inviteDaily').timeBased().everyHours(1).create();
+  console.log('השליחה האוטומטית של ההזמנות הופעלה (בדיקה כל שעה).');
   inviteDaily();
 }
 function stopInvites() {

@@ -91,7 +91,7 @@ export function mountRoster(root: HTMLElement, code: string, call: Call) {
     if (r.err === 'slow') { invite.disabled = false; msg.textContent = 'השליחה לוקחת זמן. היא ממשיכה ברקע: רעננו את הדף בעוד כמה דקות כדי לראות מי הוזמן.'; return; }
     invite.disabled = false;
     if (!r.ok) return fail(r.err);
-    msg.textContent = `✓ נשלחו ${r.sent} הזמנות.` + (r.left ? ` ${r.left} עוד לא נשלחו בגלל מכסת המיילים היומית של Google. הם יישלחו אוטומטית בבוקר, עד שכולם יוזמנו.` : '');
+    msg.textContent = `✓ נשלחו ${r.sent} הזמנות.` + (r.left ? ` ${r.left} עוד לא נשלחו בגלל מכסת המיילים היומית של Google. הם יישלחו אוטומטית במהלך היום והימים הבאים, עד שכולם יוזמנו.` : '');
     paint(r.members ?? []);
   });
 
