@@ -37,7 +37,7 @@ const data = {
 <Base title={`המסלול שלי: ${exam.code} ${exam.name}`}>
   <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url('/my/')}>המסלול שלי</a> › {exam.code}</p>
   <h1>המסלול שלי · {exam.code} {exam.name}</h1>
-  <p class="muted my-note">ההתקדמות נשמרת בדפדפן הזה. במכשיר אחר תראו רק את מה שתרגלתם שם.</p>
+  <p class="muted my-note">ההתקדמות נשמרת בדפדפן הזה. במכשיר אחר תראו רק את מה שתרגלתם שם. <a href={url('/my/#settings')}>שינוי שאלונים או קוד כיתה</a></p>
 
   <section class="card plan-card" id="today" aria-label="התוכנית שלי" tabindex="-1" hidden></section>
 
@@ -86,11 +86,9 @@ const data = {
 <script type="application/json" id="my-data" set:html={JSON.stringify(data)} />
 
 <script>
-  import { mountPlanCard, planReady } from '../../lib/plancard';
-  import { getPlan } from '../../lib/planstore';
-  // התוכנית האישית בראש הדף; מאומת בלי תוכנית מקבל את אשף "הבחינה שלי"
+  import { mountPlanCard } from '../../lib/plancard';
+  // התוכנית האישית בראש הדף, או הזמנה לבחור מועד וקצב
   mountPlanCard(document.getElementById('today')!, 'full').then(() => { if (location.hash === '#today') document.getElementById('today')?.scrollIntoView(); });
-  if (planReady() && !getPlan()) setTimeout(() => document.dispatchEvent(new CustomEvent('rp:plan-open')), 300);
 </script>
 
 <script>

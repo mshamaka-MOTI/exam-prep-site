@@ -103,8 +103,8 @@ export async function renderPlanCard(box: HTMLElement, mode: 'full' | 'short') {
   const plan = getPlan();
   if (!plan) {
     box.hidden = false;
-    box.append(el('h2', '', 'תוכנית תרגול אישית'), el('p', '', 'בוחרים שאלון ומועד, ומקבלים משימה לכל יום ויעד שבועי עד הבחינה.'));
-    const b = el('button', 'btn btn-main', 'בונים תוכנית') as HTMLButtonElement;
+    box.append(el('h2', '', 'מתי הבחינה, ובאיזה קצב?'), el('p', '', 'לא חובה. בוחרים מועד וקצב לימוד, ומקבלים משימה לכל יום ויעד שבועי עד הבחינה.'));
+    const b = el('button', 'btn btn-main', 'בחירת מועד וקצב') as HTMLButtonElement;
     b.type = 'button'; b.addEventListener('click', openWizard);
     box.append(b);
     return;

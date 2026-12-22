@@ -73,7 +73,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
     <div class="my-exams-head">
       <h2 id="my-exams-title">השאלונים שלי</h2>
-      <button type="button" class="step-mode" data-change-path>שינוי מסלול</button>
+      <a class="step-mode" href={url('/my/#settings')}>שינוי שאלונים</a>
     </div>
     <p class="muted my-exams-path"></p>
     <div class="my-exams-list">
@@ -207,7 +207,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   import { paths, myExams } from '../data/paths';
   import { mountPlanCard } from '../lib/plancard';
   import { getPlan } from '../lib/planstore';
-  // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבנות תוכנית מופיעה ב"המסלול שלי"
+  // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבחור מועד וקצב מופיעה ב"המסלול שלי"
   const pcBox = document.querySelector<HTMLElement>('[data-plan-card]')!;
   let pcOn = false;
   const drawPc = () => { if (pcOn) return; if (getPlan()) { pcOn = true; mountPlanCard(pcBox, 'short'); } else pcBox.hidden = true; };
@@ -227,7 +227,6 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     const p = paths.find((x) => x.id === s!.path)!;
     box.querySelector('.my-exams-path')!.textContent = 'המסלול שלך: ' + p.label + (s!.hv ? ' + מתח גבוה' : '');
   };
-  box.querySelector('[data-change-path]')!.addEventListener('click', () => document.getElementById('who')?.click());
   document.addEventListener('rp:path', paint);
   paint();
 

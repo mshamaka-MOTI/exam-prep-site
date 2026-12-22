@@ -18,27 +18,90 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
       <li data-code={e.code}><a class="card" href={url(`/my/${e.code}/`)}><b>{e.code}</b> {e.name}<small class="muted my-when"></small></a></li>
     ))}
   </ul>
+
+  <section class="card my-set" id="settings" aria-labelledby="set-title" tabindex="-1" hidden>
+    <h2 id="set-title">השאלונים והכיתה שלי</h2>
+    <p class="my-place"><span></span> <button type="button" class="linklike" data-place>שינוי מסגרת או כיתה</button></p>
+    <form id="set-form" novalidate>
+      <fieldset>
+        <legend>השאלונים שלי</legend>
+        <p class="muted">שיבצנו לכם שאלונים לפי הכיתה. אפשר להוסיף או להוריד.</p>
+        <div class="set-exams">
+          {list.map((e) => (
+            <label><input type="checkbox" name="exam" value={e.code} /> <span><b>{e.code}</b> {e.name}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <label class="set-cls">קוד כיתה מהמרצה <small class="muted">(לא חובה)</small>
+        <input name="cls" maxlength="8" autocomplete="off" dir="ltr" class="gate-cls" placeholder="למשל: K7M2QX" />
+      </label>
+      <p class="set-msg" role="status"></p>
+      <button type="submit" class="btn btn-main">שמירה</button>
+    </form>
+  </section>
 </Base>
 
 <script>
-  import { getStudent, classesText } from '../../lib/track';
-  import { myExams } from '../../data/paths';
-  import { mountPlanCard, planReady } from '../../lib/plancard';
-  import { getPlan } from '../../lib/planstore';
+  import { getStudent, setStudent, saveStudent, applyClasses, classesText, isLecturer, verified } from '../../lib/track';
+  import { myExams, HV_EXAM, FRAMEWORKS, YEARS } from '../../data/paths';
+  import { mountPlanCard } from '../../lib/plancard';
   mountPlanCard(document.querySelector<HTMLElement>('[data-plan-card]')!, 'short');
-  // מאומת בלי תוכנית: אשף "הבחינה שלי" במקום מעבר אוטומטי לשאלון
-  const needPlan = planReady() && !getPlan();
-  if (needPlan) setTimeout(() => document.dispatchEvent(new CustomEvent('rp:plan-open')), 300);
   const ul = document.querySelector<HTMLElement>('.my-pick')!;
-  const s = getStudent();
-  const mine = myExams(s?.path, s?.hv, s?.exams);
-  // הכיתות שהסטודנט משויך אליהן (המרצה רואה את ההתקדמות שלו)
-  const cl = document.getElementById('my-classes')!;
-  if (s?.classes?.length) { cl.hidden = false; cl.textContent = '👥 הכיתות שלי: ' + classesText(s.classes) + '. המרצה של כל כיתה רואה את ההתקדמות והציונים שלך.'; }
   const items = [...ul.querySelectorAll<HTMLElement>('li')];
-  if (mine.length) items.forEach((li) => (li.hidden = !mine.includes(li.dataset.code!)));
+  const cl = document.getElementById('my-classes')!;
+  const set = document.getElementById('settings')!;
+  const form = document.getElementById('set-form') as HTMLFormElement;
+  const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="exam"]')];
+  const clsIn = form.querySelector<HTMLInputElement>('input[name="cls"]')!;
+  const say = (t: string) => { form.querySelector('.set-msg')!.textContent = t; };
+  const paint = () => {
+    const s = getStudent();
+    const mine = myExams(s?.path, s?.hv, s?.exams);
+    items.forEach((li) => (li.hidden = !!mine.length && !mine.includes(li.dataset.code!)));
+    // הכיתות שהסטודנט משויך אליהן (המרצה רואה את ההתקדמות שלו)
+    cl.hidden = !s?.classes?.length;
+    if (s?.classes?.length) cl.textContent = '👥 הכיתות שלי: ' + classesText(s.classes) + '. המרצה של כל כיתה רואה את ההתקדמות והציונים שלך.';
+    set.hidden = !s || !verified(s) || isLecturer(s);
+    if (!s) return;
+    const f = FRAMEWORKS.find((x) => x.id === s.fw);
+    const y = YEARS[s.fw ?? '']?.find((x) => x.id === s.year)?.label;
+    set.querySelector('.my-place span')!.textContent = f ? (f.id === 'other' ? 'לימוד עצמאי' : f.short + (y ? ' · ' + y : '')) : '';
+    boxes.forEach((b) => (b.checked = !mine.length || mine.includes(b.value)));
+    clsIn.value = s.cls ?? '';
+  };
+  paint();
+  document.addEventListener('rp:path', paint);
+  // שאלון אחד: ישר אליו, חוץ ממי שבא לשנות הגדרות
   const visible = items.filter((li) => !li.hidden);
-  if (visible.length === 1 && !needPlan) location.replace(ul.dataset.base + visible[0].dataset.code + '/');
+  if (location.hash === '#settings') setTimeout(() => { set.scrollIntoView(); set.focus({ preventScroll: true }); }, 50);
+  else if (visible.length === 1) location.replace(ul.dataset.base + visible[0].dataset.code + '/');
+  set.querySelector('[data-place]')!.addEventListener('click', () => document.getElementById('who')?.click());
+
+  let busy = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const s = getStudent();
+    if (busy || !s) return;
+    const codes = boxes.filter((b) => b.checked).map((b) => b.value);
+    if (!codes.length) return say('סמנו לפחות שאלון אחד.');
+    const cls = clsIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const newCls = !!cls && cls !== s.cls;
+    // מתח גבוה נשמר בנפרד. מי שסימן רק אותו: הרשימה חייבת להכיל משהו, אחרת היא נקראת "לפי הכיתה"
+    const base = codes.filter((c) => c !== HV_EXAM);
+    const next = { ...s, exams: base.length ? base : [HV_EXAM], hv: codes.includes(HV_EXAM), cls };
+    busy = true; say('שומרים...');
+    const r = await saveStudent(next, newCls);
+    busy = false;
+    if (r.err === 'bad-class') return say('✗ קוד הכיתה לא קיים. בדקו מול המרצה, או השאירו ריק.');
+    // השרת לא זמין: השאלונים נשמרים במכשיר, אבל אי אפשר להצטרף לכיתה
+    const st = r.ok ? applyClasses(next, r.classes) : { s: { ...next, cls: s.cls }, changed: false };
+    setStudent(st.s);
+    if (st.changed) saveStudent(st.s);
+    document.dispatchEvent(new CustomEvent('rp:path'));
+    const joined = r.classes?.find((c) => c.code === cls);
+    say(r.ok ? '✓ נשמר.' + (newCls && joined ? ' הצטרפת לכיתה: ' + joined.name + (joined.teacher ? ' · ' + joined.teacher : '') : '')
+      : 'השאלונים נשמרו במכשיר הזה בלבד: השרת לא זמין או שהכניסה פגה.' + (newCls ? ' לכיתה עוד לא הצטרפת. נסו שוב מאוחר יותר.' : ''));
+  });
   const today = new Date(); today.setHours(0, 0, 0, 0);
   for (const e of JSON.parse(ul.dataset.list!) as { code: string; date: string }[]) {
     if (!e.date) continue;
@@ -49,6 +112,19 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
 </script>
 
 <style>
+  .my-set { margin-top: 24px; }
+  .my-set h2 { margin-top: 0; }
+  .my-set form { display: grid; gap: 14px; justify-items: start; }
+  .my-set fieldset { border: 0; padding: 0; margin: 0; width: 100%; }
+  .my-set legend { font-weight: 700; color: var(--navy); }
+  .set-exams { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .set-exams label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+  .set-exams label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .set-exams input { margin-top: 5px; accent-color: var(--accent); }
+  .set-cls { display: grid; gap: 4px; font-weight: 600; }
+  .set-cls input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; max-width: 220px; }
+  .set-msg { margin: 0; font-weight: 600; color: var(--navy); }
+  .set-msg:empty { display: none; }
   .my-pick { list-style: none; padding: 0; display: grid; gap: 10px; }
   .my-pick a { display: block; text-decoration: none; color: inherit; }
   .my-pick a:hover { border-color: var(--navy); }

@@ -1,6 +1,7 @@
 // זיהוי סטודנט ושליחת כניסות והערות לגיליון Google של המרצה (דרך Apps Script).
 // כל אירוע נכנס קודם לתור מקומי ונשלח כשיש כתובת יעד; כך דבר לא הולך לאיבוד.
 import { feedback } from '../data/site';
+import { pathOf } from '../data/paths';
 import { lClasses, lClassesOf, lAddMembers, lRegister } from './localdb';
 
 // token: אישור מהשרת שהמייל אומת בקוד. skipUntil: כניסה זמנית בלי אימות כשהשרת לא זמין (מסומנת בגיליון כלא מאומתת).
@@ -105,12 +106,26 @@ export type AuthReq =
 const LOCAL_ML = 'rp:local-ml';
 export const LOCAL_CODES = 'rp:local-codes';
 // בהרצה מקומית: מרצה שהמייל שלו מתחיל ב-pending ממתין לאישור, ב-reject נדחה, וכל השאר מאושרים
+// סטודנטים רשומים (כמו לשונית הרישום בגיליון): נשמרים גם אחרי התנתקות, כדי לבדוק כניסה חוזרת
+const LOCAL_STUDS = 'rptest:students';
+const localStuds = (): Record<string, Student> => JSON.parse(localStorage.getItem(LOCAL_STUDS) || '{}');
+const localSave = (s: Student) => localStorage.setItem(LOCAL_STUDS, JSON.stringify({ ...localStuds(), [s.email]: s }));
+function localMerge(w: Student): Student {
+  const old = localStuds()[w.email];
+  if (!old) return w;
+  const out = { ...w };
+  for (const k of ['name', 'group', 'fw', 'year', 'cls'] as const) if (!out[k]) out[k] = old[k]!;
+  if (!out.exams?.length) { out.exams = old.exams; if (!w.fw) out.hv = old.hv; }
+  return { ...out, path: pathOf(out.fw, out.year) };
+}
 function localResult(st: Student): AuthReply {
   if (st.role === 'lecturer' && /^pending/.test(st.email)) return { ok: false, err: 'lect-pending' };
   if (st.role === 'lecturer' && /^reject/.test(st.email)) return { ok: false, err: 'lect-rejected' };
   if (st.role !== 'lecturer') {
     if (st.cls && localClass(st.cls).ok) lAddMembers(st.cls, [{ email: st.email, name: st.name }], 'קוד');
     lRegister(st.email);
+    st = localMerge(st);
+    localSave(st);
   }
   return { ok: true, token: 'local-test', student: st, classes: st.role === 'lecturer' ? [] : lClassesOf(st.email) };
 }
@@ -131,6 +146,7 @@ export async function auth(req: AuthReq): Promise<AuthReply> {
       const { a, token, ...student } = req;
       if (student.cls && !localClass(student.cls).ok) return { ok: false, err: 'bad-class' };
       if (student.cls) lAddMembers(student.cls, [{ email: student.email, name: student.name }], 'קוד');
+      localSave(student);
       return { ok: true, student, classes: lClassesOf(student.email) };
     }
     if (req.a === 'send') {
@@ -162,6 +178,7 @@ export async function auth(req: AuthReq): Promise<AuthReply> {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ auth: req }),
+      keepalive: req.a === 'profile', // שמירת פרטים לא נקטעת כשעוברים מיד לדף אחר
     });
     return (await r.json()) as AuthReply;
   } catch {
@@ -169,12 +186,21 @@ export async function auth(req: AuthReq): Promise<AuthReply> {
   }
 }
 
+// שומר את פרטי הסטודנט בשרת, עם האסימון שלו. קוד כיתה ישן שבוטל לא חוסם את השמירה: שומרים בלעדיו.
+// newCls: הסטודנט הקליד עכשיו קוד, ואז קוד שגוי הוא שגיאה שצריך להציג
+export async function saveStudent(st: Student, newCls = false): Promise<AuthReply> {
+  const { token, skipUntil, classes, seen, ...prof } = st;
+  if (!token) return { ok: false, err: 'auth' };
+  const r = await auth({ a: 'profile', token, ...prof });
+  return r.err === 'bad-class' && !newCls && prof.cls ? auth({ a: 'profile', token, ...prof, cls: '' }) : r;
+}
+
 // נכנס לאתר: פרטים מלאים, מסלול, ומייל מאומת (או דחייה זמנית כשהשרת לא היה זמין)
 export function verified(s = getStudent()): boolean {
   return !!s?.path && (!!s.token || (s.skipUntil ?? 0) > Date.now());
 }
 export const isLecturer = (s = getStudent()) => s?.role === 'lecturer' && !!s.token;
-// סטודנט שנרשם לפני שאלות המסגרת והשנה: עונה עליהן פעם אחת, בלי לאמת שוב את המייל
+// מאומת בלי מסגרת וכיתה (רישום ישן, או כניסה במייל בלבד בלי רישום): בוחר פעם אחת, בלי לאמת שוב את המייל
 export const needsProfile = (s = getStudent()) => !!s && verified(s) && s.role !== 'lecturer' && !s.fw;
 
 // פעולה שצריכה זהות (שמירת ציון, הערה למרצה): רשום מבצע מיד; אחרת נפתח חלון ההרשמה, והפעולה רצה אחרי הכניסה
@@ -196,7 +222,7 @@ export function applyClasses(s: Student, classes: SClass[] | undefined): { s: St
   const changed = exams.length !== (s.exams ?? []).length || hv !== !!s.hv;
   return { s: { ...out, exams, hv }, changed };
 }
-// מילוי מראש של שאלות ההרשמה לפי הכיתות: המסגרת והשנה של הכיתה הראשונה שהוגדרו לה, ואיחוד הבחינות
+// מילוי מראש של המסגרת והכיתה בחלון הכניסה לפי הכיתות של המרצים: המסגרת והשנה של הכיתה הראשונה שהוגדרו לה, ואיחוד הבחינות
 export function classPreset(classes: SClass[] | undefined) {
   const list = classes ?? [];
   const first = list.find((c) => c.fw);

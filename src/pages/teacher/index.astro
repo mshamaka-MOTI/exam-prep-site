@@ -18,7 +18,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     <div id="t-main" hidden>
       <section class="card">
         <h2>הכיתות שלי</h2>
-        <p>פותחים כיתה, ואז יש שתי דרכים לצרף סטודנטים: <b>להדביק את רשימת המיילים שלהם</b> (מאקסל), או להעביר להם את <b>קוד הכיתה</b>. סטודנט שהמייל שלו ברשימה משויך לכיתה לבד כשהוא נכנס לאתר, והבחינות של הכיתה מסומנות לו מראש.</p>
+        <p>פותחים כיתה, ואז יש שתי דרכים לצרף סטודנטים: <b>להדביק את רשימת המיילים שלהם</b> (מאקסל), או להעביר להם את <b>קוד הכיתה</b>. סטודנט שהמייל שלו ברשימה משויך לכיתה לבד כשהוא נכנס לאתר, והבחינות של הכיתה מתווספות לו. את הקוד מקלידים אחרי הכניסה, ב"המסלול שלי".</p>
         <form id="t-new" onsubmit="return false">
           <div class="t-row">
             <label>שם הכיתה <input id="t-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
@@ -155,7 +155,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
       rep.addEventListener('click', () => report(c));
       const copy = el('button', 'העתקת הודעה לסטודנטים', 'btn'); copy.type = 'button';
       copy.addEventListener('click', async () => {
-        const text = `שלום לכולם, אנחנו מתרגלים לבחינה באתר מוטיטק: ${new URL(root.dataset.home!, location.href).href}\nבהרשמה לאתר הקלידו את קוד הכיתה: ${c.code}\nמי שכבר רשום: לוחצים על השם שלכם למעלה ומוסיפים את הקוד.`;
+        const text = `שלום לכולם, אנחנו מתרגלים לבחינה באתר מוטיטק: ${new URL(root.dataset.home!, location.href).href}\nאחרי הכניסה פתחו את "המסלול שלי" ← "השאלונים והכיתה שלי", והקלידו את קוד הכיתה: ${c.code}`;
         try { await navigator.clipboard.writeText(text); copy.textContent = '✓ הועתק'; } catch { prompt('העתיקו את ההודעה:', text); }
         setTimeout(() => (copy.textContent = 'העתקת הודעה לסטודנטים'), 2000);
       });

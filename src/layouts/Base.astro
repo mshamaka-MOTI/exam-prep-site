@@ -3,8 +3,7 @@ import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { url } from '../lib/url';
 import { owner, feedback, app } from '../data/site';
-import { HV_EXAM, FRAMEWORKS, YEARS } from '../data/paths';
-import { exams } from '../data/exams';
+import { FRAMEWORKS, YEARS } from '../data/paths';
 import PlanWizard from '../components/PlanWizard.astro';
 
 interface Props {
@@ -15,8 +14,6 @@ interface Props {
 // דפי ניהול: צבעים אחרים ופס 'מצב ניהול', כדי שלא יתבלבלו עם האתר של הסטודנטים
 const isAdmin = Astro.url.pathname.includes("/admin/") || Astro.url.pathname.endsWith("/admin");
 const { title, description = 'הכנה לבחינות מה"ט ומשרד החינוך בהנדסת רכב ותחבורה', noindex = false } = Astro.props;
-// הבחינות שאפשר לסמן בהרשמה (מתח גבוה בנפרד)
-const examChoices = exams.filter((e) => e.code !== HV_EXAM);
 const contact = [
   owner.email && { label: 'דוא"ל', text: owner.email, href: `mailto:${owner.email}` },
   owner.phone && { label: 'טלפון', text: owner.phone, href: `tel:${owner.phone.replace(/[^\d+]/g, '')}` },
@@ -182,72 +179,49 @@ const contact = [
           </button>
           <button type="button" class="gate-x" aria-label="סגירת חלון ההרשמה">✕</button>
         </div>
+        <div class="gate-tabs" role="group" aria-label="מי נכנס?">
+          <button type="button" class="gate-tab" data-role="student" aria-pressed="true">אני סטודנט/ית</button>
+          <button type="button" class="gate-tab" data-role="lecturer" aria-pressed="false">אני מרצה</button>
+        </div>
         <p class="gate-why" hidden></p>
 
-        <div class="gate-stage" data-stage="role">
-          <p>כדי להשתמש באתר נרשמים פעם אחת. ההרשמה שומרת את ההתקדמות והציונים ומתאימה את האתר לבחינות שלכם.</p>
-          <div class="gate-roles">
-            <button type="button" class="gate-rolebtn" data-role="student">
-              <span class="gate-ico" aria-hidden="true">🎓</span><b>אני סטודנט/ית</b><small>לומד/ת לבחינה במכללה או בבית הספר</small>
-            </button>
-            <button type="button" class="gate-rolebtn" data-role="lecturer">
-              <span class="gate-ico" aria-hidden="true">📊</span><b>אני מרצה</b><small>מעקב אחרי הכיתות שלי</small>
-            </button>
-          </div>
-        </div>
-
         <div class="gate-stage" data-stage="stu" hidden>
-          <p class="gate-stepn" aria-live="polite">שלב <span class="gate-sn">1</span> מתוך <span class="gate-st">4</span></p>
-          <fieldset class="gate-step gate-paths" data-step="1">
-            <legend>איפה אני לומד/ת?</legend>
-            {FRAMEWORKS.map((f) => (
-              <label class="gate-path">
-                <input type="radio" name="fw" value={f.id} />
-                <span><b>{f.label}</b><small>{f.hint}</small></span>
+          <div class="gate-stage gate-place">
+            <fieldset class="gate-paths">
+              <legend>איפה אני לומד/ת?</legend>
+              <div class="gate-fws">
+                {FRAMEWORKS.filter((f) => f.id !== 'other').map((f) => (
+                  <label class="gate-path">
+                    <input type="radio" name="fw" value={f.id} />
+                    <span><b>{f.short}</b><small>{f.hint}</small></span>
+                  </label>
+                ))}
+              </div>
+              <label class="gate-other">
+                <input type="radio" name="fw" value="other" />
+                <span>לא לומד/ת באף אחת מהן (לימוד עצמאי)</span>
               </label>
-            ))}
-          </fieldset>
-          <fieldset class="gate-step gate-paths" data-step="2" hidden>
-            <legend>באיזו שנה?</legend>
-            {Object.entries(YEARS).flatMap(([fw, ys]) => ys.map((y) => (
-              <label class="gate-path" data-fw={fw}>
-                <input type="radio" name="year" value={y.id} />
-                <span><b>{y.label}</b></span>
-              </label>
-            )))}
-          </fieldset>
-          <fieldset class="gate-step gate-paths" data-step="3" hidden>
-            <legend>לאילו בחינות אני מתכונן/ת?</legend>
-            <p class="gate-hint">סימנו לכם את הבחינות של השנה שבחרתם. אפשר להוסיף או להוריד. הבחינות שתסמנו יופיעו ראשונות בדף הבית, ושאר האתר נשאר פתוח.</p>
-            <div class="gate-exams">
-              {examChoices.map((e) => (
-                <label class="gate-ex">
-                  <input type="checkbox" name="exam" value={e.code} />
-                  <span><b>{e.name}</b> <small>{e.code}{e.track === 'mahat' ? ' · מה"ט' : ' · משרד החינוך'}</small></span>
-                </label>
-              ))}
-            </div>
-            <label class="gate-hv">
-              <input type="checkbox" name="hv" />
-              <span><b>⚡ גם מתח גבוה</b> <small>הסמכה לרכב חשמלי והיברידי (HVE03, {HV_EXAM})</small></span>
-            </label>
-          </fieldset>
-          <div class="gate-step gate-cols" data-step="4" hidden>
-            <label>שם מלא
-              <input name="name" required minlength="2" maxlength="60" autocomplete="name" />
-            </label>
-            <label>דוא"ל
-              <input name="email" type="email" required maxlength="100" autocomplete="email" dir="ltr" />
-            </label>
-            <label>כיתה / קבוצה
-              <input name="group" required minlength="1" maxlength="60" list="groups" placeholder="למשל: יד 2, או מכללת אורט שנה ב׳" />
-              <datalist id="groups">{feedback.groups.map((g) => <option value={g} />)}</datalist>
-            </label>
-            <label>קוד כיתה מהמרצה <small>(לא חובה)</small>
-              <input name="cls" maxlength="8" autocomplete="off" dir="ltr" class="gate-cls" placeholder="למשל: K7M2QX" />
-            </label>
-            <p class="gate-cls-ok" hidden></p>
+            </fieldset>
+            <fieldset class="gate-paths gate-years" hidden>
+              <legend>באיזו כיתה?</legend>
+              <div class="gate-yrs">
+                {Object.entries(YEARS).flatMap(([fw, ys]) => ys.map((y) => (
+                  <label class="gate-path" data-fw={fw}>
+                    <input type="radio" name="year" value={y.id} />
+                    <span><b>{y.label}</b></span>
+                  </label>
+                )))}
+              </div>
+            </fieldset>
+            <p class="gate-mine" aria-live="polite" hidden></p>
           </div>
+          <label class="gate-name">שם מלא
+            <input name="name" required minlength="2" maxlength="60" autocomplete="name" />
+          </label>
+          <label class="gate-email">דוא"ל
+            <input name="email" type="email" required maxlength="100" autocomplete="email" dir="ltr" />
+          </label>
+          <p class="gate-links"><button type="button" class="linklike" data-gate="back-mode"></button></p>
         </div>
 
         <div class="gate-stage gate-cols" data-stage="lect" hidden>
@@ -294,11 +268,11 @@ const contact = [
     <PlanWizard />
 
     <script>
-      import { getStudent, setStudent, send, flush, auth, verified, isLecturer, needsProfile, applyClasses, classPreset, classesText, type Student, type AuthReply } from '../lib/track';
-      import { paths, myExams, pathOf } from '../data/paths';
+      import { getStudent, setStudent, send, flush, auth, saveStudent, verified, isLecturer, needsProfile, applyClasses, classPreset, classesText, type Student, type AuthReply } from '../lib/track';
+      import { paths, myExams, pathOf, defaultExams, groupLabel, placeStudent, NO_GROUP } from '../data/paths';
       import { url } from '../lib/url';
       import { app } from '../data/site';
-      import { getPlan, adoptPlan } from '../lib/planstore';
+      import { adoptPlan } from '../lib/planstore';
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
@@ -318,7 +292,7 @@ const contact = [
       // דפי הניהול של בעל האתר נפתחים בלי ההרשמה הכללית (יש להם כניסה משלהם)
       const rel = '/' + location.pathname.slice(url('/').length);
       const adminPage = /^\/admin(\/|$)/.test(rel);
-      // ההרשמה חובה: בלי משתמש מחובר (ובלי תשובות לשאלות ההרשמה) אי אפשר לסגור את החלון
+      // ההרשמה חובה: בלי משתמש מחובר (ובלי מסגרת וכיתה) אי אפשר לסגור את החלון
       const ready = () => verified() && !needsProfile();
       const canClose = () => ready() || adminPage;
       let afterLogin: (() => void) | null = null; // פעולה שחיכתה להרשמה (למשל שמירת ציון)
@@ -339,11 +313,10 @@ const contact = [
       const pick = (n: string) => radios(n).find((r) => r.checked)?.value ?? '';
       const msg = (text = '') => { const m = $g('.gate-msg'); m.hidden = !text; m.textContent = text; };
 
-      // ---- שלבי החלון: role (סטודנט או מרצה) → stu (4 שאלות) או lect → link (קישור מהמייל) / pend (מרצה ממתין לאישור) ----
-      type Stage = 'role' | 'stu' | 'lect' | 'link' | 'pend' | 'busy';
-      let cur: Stage = 'role';
+      // ---- שלבי החלון: stu (מסך אחד: מסגרת, כיתה, שם ומייל) או lect → link (קישור מהמייל) / pend (מרצה ממתין לאישור) ----
+      type Stage = 'stu' | 'lect' | 'link' | 'pend' | 'busy';
+      let cur: Stage = 'stu';
       let from: 'stu' | 'lect' = 'stu'; // מאיזה טופס הגענו לשלב הקישור
-      let step = 1;
       let pending: Student | null = null;
       let busy = false;
       let serverDown = false; // שרת האימות לא זמין: "המשך בלי אימות" שומר את הפרטים כלא מאומתים ל־24 שעות
@@ -352,16 +325,19 @@ const contact = [
       const stage = (s: Stage) => {
         if (s !== 'link') stopPoll();
         cur = s;
-        gate.querySelectorAll<HTMLElement>('.gate-stage').forEach((el) => (el.hidden = el.dataset.stage !== s));
+        gate.querySelectorAll<HTMLElement>('[data-stage]').forEach((el) => (el.hidden = el.dataset.stage !== s));
+        // מרצה או סטודנט: רק לפני הכניסה, לא בעדכון פרטים
+        $g('.gate-tabs').hidden = !(s === 'lect' || (s === 'stu' && (mode === 'new' || mode === 'back')));
+        gate.querySelectorAll<HTMLElement>('.gate-tab').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.role === 'lecturer') === (s === 'lect'))));
         goBtn.hidden = !(s === 'stu' || s === 'lect');
-        backBtn.hidden = s === 'role' || s === 'busy';
+        backBtn.hidden = !(s === 'link' || s === 'pend');
         $g('.gate-skip').hidden = true;
         $g('.gate-x').hidden = !canClose();
         serverDown = false;
         $g('.gate-wait').hidden = false;
         msg();
         if (s === 'lect') goBtn.textContent = 'שליחת קישור כניסה';
-        if (s === 'stu') showStep(step);
+        if (s === 'stu') paintStu();
         if (s === 'link') {
           $g('.gate-mail').textContent = pending?.email ?? '';
           $g<HTMLInputElement>('.gate-code-in').value = '';
@@ -369,111 +345,90 @@ const contact = [
         }
       };
 
-      // ---- שאלות הסטודנט ----
+      // ---- הטופס של הסטודנט ----
       const fw = () => pick('fw');
-      // new: נרשם חדש – קודם שם ומייל (שלב 4) ואימות, והשאלות אחרי האימות, ממולאות מראש לפי הכיתות שלו.
-      // profile: אומת ועוד לא ענה על השאלות. edit: סטודנט רשום שמעדכן פרטים
-      let mode: 'new' | 'profile' | 'edit' = 'new';
-      const order = () => mode === 'new' ? [4] : mode === 'profile' ? (fw() === 'other' ? [1, 3] : [1, 2, 3]) : (fw() === 'other' ? [1, 3, 4] : [1, 2, 3, 4]);
-      const last = () => { const o = order(); return o[o.length - 1]; };
-      let presetFor = ''; // המסלול שלפיו סומנו הבחינות; מסלול חדש = סימון מחדש
-      const showStep = (n: number) => {
-        step = n;
-        gate.querySelectorAll<HTMLElement>('[data-stage="stu"] .gate-step').forEach((el) => (el.hidden = Number(el.dataset.step) !== n));
-        if (n === 2) gate.querySelectorAll<HTMLElement>('[data-step="2"] [data-fw]').forEach((el) => {
-          el.hidden = el.dataset.fw !== fw();
-          if (el.hidden) el.querySelector('input')!.checked = false;
-        });
-        if (n === 3) {
-          const p = pathOf(fw(), pick('year'));
-          if (presetFor !== p) {
-            presetFor = p;
-            const want = paths.find((x) => x.id === p)?.exams ?? [];
-            radios('exam').forEach((c) => (c.checked = want.includes(c.value)));
-          }
-        }
-        const o = order();
-        $g('.gate-sn').textContent = String(o.indexOf(n) + 1);
-        $g('.gate-st').textContent = String(o.length);
-        $g('.gate-stepn').hidden = o.length < 2;
-        goBtn.textContent = n === last() ? (sameUser() || (mode === 'profile' && !getStudent()?.token) ? 'שמירה וכניסה' : 'שליחת קישור כניסה') : 'הבא';
-        const first = [...gate.querySelectorAll<HTMLInputElement>(`[data-step="${n}"] input`)].find((i) => !i.closest('[hidden]'));
-        if (gate.open && first && n !== 4) first.focus({ preventScroll: true });
-      };
+      const year = () => (fw() && fw() !== 'other' ? pick('year') : '');
+      // new: נרשם חדש. back: כבר נרשם בעבר, מייל בלבד. profile: אומת, ועוד לא בחר מסגרת וכיתה. edit: סטודנט רשום שמעדכן פרטים
+      let mode: 'new' | 'back' | 'profile' | 'edit' = 'new';
       // אותו מייל שכבר אומת במכשיר הזה: עדכון פרטים בלי מייל חדש
       const sameUser = () => {
         const s0 = getStudent();
         return !!s0?.token && s0.role !== 'lecturer' && s0.email === F('email').value.trim().toLowerCase();
       };
-      F('email').addEventListener('input', () => { if (step === last()) goBtn.textContent = sameUser() ? 'שמירה וכניסה' : 'שליחת קישור כניסה'; });
-
-      // קוד כיתה: בודקים מול השרת ומציגים את שם הכיתה והמרצה
-      let clsChecked = '';
-      const clsBox = $g('.gate-cls-ok');
-      const checkCls = async (): Promise<boolean> => {
-        const code = F('cls').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        F('cls').value = code;
-        clsBox.hidden = !code;
-        if (!code) { clsChecked = ''; return true; }
-        if (code === clsChecked) return true;
-        clsBox.textContent = 'בודקים את הקוד...';
-        const r = await auth({ a: 'cls', code });
-        if (r.ok) {
-          clsChecked = code;
-          clsBox.textContent = '✓ כיתה: ' + r.name + (r.teacher ? ' · המרצה: ' + r.teacher : '');
-          if (!F('group').value.trim()) F('group').value = r.name ?? '';
-          return true;
-        }
-        if (r.err === 'network' || r.err === 'server' || r.err === 'bad') { clsBox.textContent = 'לא הצלחנו לבדוק את הקוד כרגע. נבדוק אותו בשליחה.'; return true; }
-        clsBox.textContent = '✗ הקוד הזה לא קיים. בדקו מול המרצה, או השאירו ריק.';
-        return false;
+      const samePlace = (s: Student | null) => !!s?.fw && s.fw === fw() && (s.year ?? '') === year();
+      const paintStu = () => {
+        $g('.gate-place').hidden = mode === 'back';
+        $g('.gate-name').hidden = mode === 'back';
+        $g('.gate-email').hidden = mode === 'profile';
+        const f = fw();
+        $g('.gate-years').hidden = !f || f === 'other';
+        $g('.gate-years legend').textContent = f === 'mahat' ? 'באיזו שנה?' : 'באיזו כיתה?';
+        gate.querySelectorAll<HTMLElement>('.gate-years [data-fw]').forEach((el) => {
+          el.hidden = el.dataset.fw !== f;
+          if (el.hidden) el.querySelector('input')!.checked = false;
+        });
+        // מה הסטודנט יקבל לפי הבחירה, כדי שיראה שהשיבוץ נעשה בשבילו
+        const s0 = getStudent();
+        const mine = $g('.gate-mine');
+        // בלי שאלונים משובצים (לימוד עצמאי) הכול פתוח; אחרת מוסיפים את השאלונים של כיתת המרצה
+        const own = defaultExams(f, year());
+        const codes = samePlace(s0) ? myExams(s0!.path, s0!.hv, s0!.exams) : own.length && mode === 'profile' ? [...new Set([...own, ...(classPreset(s0?.classes)?.exams ?? [])])] : own;
+        mine.hidden = !(f === 'other' || (f && year()));
+        mine.textContent = codes.length ? '✓ ' + (codes.length > 1 ? 'השאלונים שלך: ' : 'השאלון שלך: ') + codes.join(', ') : '✓ כל השאלונים באתר פתוחים לך.';
+        const t = $g('[data-gate="back-mode"]');
+        t.hidden = mode === 'profile' || mode === 'edit';
+        t.textContent = mode === 'back' ? 'עוד לא נרשמתי' : 'כבר נרשמתי בעבר: כניסה עם מייל בלבד';
+        goBtn.textContent = mode === 'profile' || sameUser() ? 'שמירה וכניסה' : 'שליחת קישור כניסה';
       };
-      F('cls').addEventListener('change', checkCls);
+      form.addEventListener('change', (e) => { if (/^(fw|year)$/.test((e.target as HTMLInputElement).name)) { msg(); paintStu(); } });
+      F('email').addEventListener('input', () => { if (cur === 'stu') paintStu(); });
+      $g('[data-gate="back-mode"]').addEventListener('click', () => { mode = mode === 'back' ? 'new' : 'back'; stage('stu'); F('email').focus(); });
 
       const stuNext = async () => {
-        if (step === 1 && !fw()) return msg('בחרו איפה אתם לומדים.');
-        if (step === 2 && !pick('year')) return msg('בחרו שנה.');
-        if (step === 3 && fw() !== 'other' && !radios('exam').some((c) => c.checked) && !F('hv').checked) return msg('סמנו לפחות בחינה אחת.');
-        msg();
-        if (step !== last()) { const o = order(); return showStep(o[o.indexOf(step) + 1]); }
-        if (mode !== 'profile') {
-          for (const n of ['name', 'email', 'group']) if (!F(n).reportValidity()) return;
-          if (!(await checkCls())) return msg('קוד הכיתה לא קיים. תקנו או השאירו ריק.');
+        if (mode !== 'back') {
+          if (!fw()) return msg('בחרו איפה אתם לומדים.');
+          if (fw() !== 'other' && !year()) return msg(fw() === 'mahat' ? 'בחרו שנה.' : 'בחרו כיתה.');
+          if (!F('name').reportValidity()) return;
         }
-        // נרשם חדש: השאלות נשאלות אחרי האימות (כך אפשר למלא אותן מראש לפי רשימת הכיתה)
-        const f = mode === 'new' ? '' : fw(), year = f === 'other' || !f ? '' : pick('year');
+        if (mode !== 'profile' && !F('email').reportValidity()) return;
+        msg();
+        const name = F('name').value.trim(), email = F('email').value.trim().toLowerCase();
+        const label = groupLabel(fw(), year());
+        from = 'stu';
+        // לפני האימות: הבחירה עוברת בשדה הכיתה בלבד. כך סטודנט שכבר רשום (מכשיר חדש) לא מוחק בשרת את הבחינות שבחר,
+        // ו־placeStudent מוסיף את המסגרת והשאלונים אחרי האימות
+        if (mode === 'new' || mode === 'back') {
+          const known = mode === 'back';
+          pending = { role: 'student', name: known ? '' : name, email, group: known ? '' : label, fw: '', year: '', path: 'all', hv: false, exams: [], cls: '' };
+          return sendCode();
+        }
+        const s0 = getStudent()!;
+        const same = samePlace(s0);
         pending = {
-          role: 'student',
-          name: F('name').value.trim(),
-          email: F('email').value.trim().toLowerCase(),
-          group: F('group').value.trim(),
-          fw: f, year, path: pathOf(f, year), hv: F('hv').checked,
-          exams: f ? radios('exam').filter((c) => c.checked).map((c) => c.value) : [],
-          cls: F('cls').value,
+          role: 'student', name, email,
+          group: s0.group && s0.group !== NO_GROUP && (same || !s0.fw) ? s0.group : label,
+          fw: fw(), year: year(), path: pathOf(fw(), year()), hv: !!s0.hv,
+          exams: same ? s0.exams ?? [] : defaultExams(fw(), year()),
+          cls: s0.cls ?? '',
         };
-        if (!f) pending.hv = false;
-        // נכנס בלי אימות (השרת לא יכול לשלוח מייל): השאלות נשמרות במכשיר בלבד, בלי לנסות לשלוח מייל שוב
-        const s1 = getStudent();
-        if (mode === 'profile' && s1 && !s1.token) {
-          enter({ ...pending, skipUntil: s1.skipUntil });
+        // נכנס בלי אימות (השרת לא יכול לשלוח מייל): הפרטים נשמרים במכשיר בלבד, בלי לנסות לשלוח מייל שוב
+        if (mode === 'profile' && !s0.token) {
+          enter({ ...pending, skipUntil: s0.skipUntil });
           gate.close();
           return;
         }
         if (sameUser()) {
-          const s0 = getStudent()!;
           busy = true; msg('שומרים...');
-          const { token, skipUntil, ...prof } = { ...pending, token: s0.token! };
-          const r = await auth({ a: 'profile', token: s0.token!, ...prof });
+          const r = await saveStudent({ ...pending, token: s0.token });
           busy = false;
-          if (r.err === 'bad-class') return msg(ERR['bad-class']);
           if (r.err === 'auth') return sendCode(); // האסימון פג: מאמתים שוב
-          // הכיתות שכבר מולאו מראש נחשבות "נראו": הבחינות שלהן לא יתווספו שוב אם הסטודנט הוריד אותן
-          const classes = r.classes ?? s0.classes;
-          enter({ ...pending, token: s0.token, classes, seen: [...new Set([...(s0.seen ?? []), ...(classes ?? []).map((c) => c.code)])] }); // גם אם השרת לא זמין, הפרטים נשמרים במכשיר
+          // כיתה או מסגרת חדשה: הבחינות של כיתות המרצה מתווספות שוב. אחרת הן לא חוזרות אם הסטודנט הוריד אותן
+          const { s: st, changed } = applyClasses({ ...pending, token: s0.token, classes: s0.classes, seen: same ? s0.seen : [] }, r.classes ?? s0.classes);
+          if (changed) saveStudent(st);
+          enter(st); // גם אם השרת לא זמין, הפרטים נשמרים במכשיר
           gate.close();
           return;
         }
-        from = 'stu';
         sendCode();
       };
 
@@ -527,32 +482,30 @@ const contact = [
         wrong: 'הקוד לא נכון. בדקו ונסו שוב.',
         expired: 'פג תוקף הקוד. בקשו מייל חדש.',
         'link-expired': 'הקישור כבר שימש לכניסה או שעבר שבוע מאז שנשלח. בקשו מייל חדש.',
-        'bad-class': 'קוד הכיתה לא קיים. בדקו מול המרצה, או השאירו את השדה ריק.',
+        'bad-class': 'קוד הכיתה השמור לא קיים יותר. מעדכנים אותו ב"המסלול שלי".',
       };
       const PEND: Record<string, string> = {
-        'lect-pending': '✅ המייל אומת, והבקשה שלך להיכנס כמרצה נשלחה למנהל האתר. כשהיא תאושר תקבל/י מייל, ואז נכנסים שוב בחלון הזה ובוחרים "מרצה". בינתיים אפשר לחזור ולהיכנס כסטודנט/ית.',
+        'lect-pending': '✅ המייל אומת, והבקשה שלך להיכנס כמרצה נשלחה למנהל האתר. כשהיא תאושר תקבל/י מייל, ואז נכנסים שוב בחלון הזה ובוחרים "אני מרצה". בינתיים אפשר לחזור ולהיכנס כסטודנט/ית.',
         'lect-rejected': 'הבקשה להיכנס כמרצה לא אושרה. לבירור פנו למנהל האתר. אפשר לחזור ולהיכנס כסטודנט/ית.',
       };
       // תשובת השרת אחרי אימות (קישור, קוד או המתנה לקישור)
       const done = (r: AuthReply) => {
         if (r.ok && r.token) {
-          const base = { ...(pending ?? {}), ...(r.student ?? {}), token: r.token } as Student;
-          const { s: st, changed } = base.role === 'lecturer' ? { s: base, changed: false } : applyClasses(base, r.classes);
+          let st = { ...(pending ?? {}), ...(r.student ?? {}), token: r.token } as Student;
+          if (st.role !== 'lecturer') {
+            const placed = placeStudent(st);
+            const cl = applyClasses(placed.s, r.classes);
+            st = { ...cl.s, name: cl.s.name || cl.s.email.split('@')[0], group: cl.s.group || NO_GROUP };
+            if (placed.changed || cl.changed) saveStudent(st); // לפני enter, שיכול לעבור לדף אחר
+          }
           enter(st, r.plan);
-          if (changed) saveProfile(st);
-          // נרשם חדש: עכשיו השאלות על המסגרת והבחינות, ממולאות מראש לפי הכיתות
+          // נכנס במייל בלבד ועוד אין לו מסגרת וכיתה: משלים עכשיו
           if (needsProfile()) return openGate();
           gate.close();
           return;
         }
         if (r.err && PEND[r.err]) { stage('pend'); $g('.gate-pend').textContent = PEND[r.err]; return; }
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
-      };
-      // שמירת הבחינות בשרת אחרי שנוספו בחינות של כיתה חדשה (בלי לחכות לתשובה)
-      const saveProfile = (st: Student) => {
-        if (!st.token) return;
-        const { token, skipUntil, classes, seen, ...prof } = st;
-        auth({ a: 'profile', token, ...prof });
       };
       const sendCode = async () => {
         if (!pending || busy) return;
@@ -565,6 +518,8 @@ const contact = [
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
         // השרת לא זמין: סטודנט יכול להמשיך ללמוד יום אחד, והרישום בגיליון יסומן כלא מאומת
         if ((r.err === 'quota' || r.err === 'network' || r.err === 'server' || !r.err) && pending.role !== 'lecturer') {
+          // בלי אימות אי אפשר לשלוף את הרישום הקודם: מי שנכנס במייל בלבד ממלא את הפרטים וממשיך
+          if (mode === 'back') { mode = 'new'; stage('stu'); return msg('אין כרגע אפשרות לשלוח מייל. מלאו את הפרטים ולחצו שוב, ואפשר יהיה להמשיך בלי אימות.'); }
           serverDown = true;
           $g('.gate-skip').hidden = false;
         }
@@ -572,20 +527,14 @@ const contact = [
       $g('[data-gate="resend"]').addEventListener('click', sendCode);
       backBtn.addEventListener('click', () => {
         if (busy) return;
-        if (cur === 'stu' && order().indexOf(step) > 0) { const o = order(); return showStep(o[o.indexOf(step) - 1]); }
-        if (cur === 'stu' && mode === 'profile') return; // אחרי האימות אין לאן לחזור
-        if (cur === 'link') return stage(from);
-        stage('role');
+        stage(cur === 'link' ? from : 'stu');
       });
-      gate.querySelectorAll<HTMLButtonElement>('.gate-rolebtn').forEach((b) => b.addEventListener('click', () => {
-        if (b.dataset.role === 'lecturer') stage('lect');
-        else { mode = 'new'; step = 4; stage('stu'); }
+      gate.querySelectorAll<HTMLButtonElement>('.gate-tab').forEach((b) => b.addEventListener('click', () => {
+        if (!busy) stage(b.dataset.role === 'lecturer' ? 'lect' : 'stu');
       }));
       $g('.gate-skip').addEventListener('click', () => {
         if (!serverDown || !pending) return;
-        enter({ ...pending, skipUntil: Date.now() + 864e5 });
-        // נרשם חדש: עונים עכשיו על השאלות (נשמרות במכשיר), בלי לנסות שוב לשלוח מייל
-        if (needsProfile()) return openGate('אין כרגע אפשרות לשלוח מייל אימות. אפשר ללמוד כבר עכשיו; נבקש לאמת את המייל בכניסה הבאה.');
+        enter({ ...placeStudent(pending).s, skipUntil: Date.now() + 864e5 });
         gate.close();
       });
       $g('.gate-x').addEventListener('click', () => { if (canClose()) gate.close(); });
@@ -605,48 +554,32 @@ const contact = [
         done(r);
       });
 
-      // why: למה מבקשים להירשם עכשיו. profile: סטודנט רשום שעונה פעם אחת על השאלות החדשות
+      // why: למה מבקשים להירשם עכשיו
       const openGate = (why = '') => {
         const w = $g('.gate-why');
         w.hidden = !why;
         w.textContent = why;
         const s = getStudent();
         const stu = s && s.role !== 'lecturer' ? s : null;
-        F('name').value = stu?.name ?? '';
-        F('email').value = stu?.email ?? '';
-        F('group').value = stu?.group ?? '';
-        F('cls').value = stu?.cls ?? '';
-        clsChecked = stu?.cls ?? ''; clsBox.hidden = true;
-        radios('fw').forEach((r) => (r.checked = r.value === stu?.fw));
-        radios('year').forEach((r) => (r.checked = r.value === stu?.year));
-        radios('exam').forEach((c) => (c.checked = !!stu?.exams?.includes(c.value)));
-        presetFor = stu?.fw ? pathOf(stu.fw, stu.year) : '';
-        F('hv').checked = !!stu?.hv;
         mode = stu && verified(stu) ? (needsProfile(stu) ? 'profile' : 'edit') : 'new';
-        step = mode === 'new' ? 4 : 1;
-        // משויך לכיתות ועוד לא ענה: ממלאים מראש לפי הכיתה ומתחילים מהבחינות (אפשר לחזור ולשנות)
+        // נכנס במייל בלבד ועוד אין לו רישום: השם הזמני הוא תחילת המייל, ומבקשים את השם האמיתי
+        F('name').value = stu && stu.name !== stu.email.split('@')[0] ? stu.name : '';
+        F('email').value = stu?.email ?? '';
+        // משויך לכיתה של מרצה ועוד לא בחר: ממלאים מראש לפי הכיתה
         const pre = mode === 'profile' ? classPreset(stu?.classes) : null;
-        if (pre) {
-          radios('fw').forEach((r) => (r.checked = r.value === pre.fw));
-          radios('year').forEach((r) => (r.checked = r.value === pre.year));
-          radios('exam').forEach((c) => (c.checked = pre.exams.includes(c.value)));
-          F('hv').checked = pre.hv;
-          presetFor = pathOf(pre.fw, pre.year);
-          if (pre.fw && (pre.year || pre.fw === 'other')) step = 3;
-        }
-        if (mode !== 'new' && stu?.classes?.length) {
+        radios('fw').forEach((r) => (r.checked = r.value === (pre?.fw || stu?.fw)));
+        radios('year').forEach((r) => (r.checked = r.value === (pre?.year || stu?.year)));
+        if (mode === 'profile' && !why) {
           w.hidden = false;
-          w.textContent = (pre ? '👋 נמצאת ברשימה של ' : 'הכיתות שלך: ') + classesText(stu.classes) + (pre ? '. סימנו לך מראש את הבחינות של הכיתה. אפשר להוסיף או להוריד, ואז "שמירה וכניסה".' : '') + (why && !pre ? ' · ' + why : '');
-        } else if (mode === 'profile' && !why) {
-          w.hidden = false;
-          w.textContent = 'עוד שלב קצר: איפה אתם לומדים ולאילו בחינות, כדי שהאתר יציג קודם את החומר שלכם.';
+          w.textContent = pre ? '👋 נמצאת ברשימה של ' + classesText(stu!.classes) + '. בדקו שהכול נכון ולחצו "שמירה וכניסה".' : 'עוד רגע: בחרו איפה אתם לומדים, והאתר יציג קודם את החומר שלכם.';
         }
         const lec = s?.role === 'lecturer' ? s : null;
         F('lname').value = lec?.name ?? '';
         F('lemail').value = lec?.email ?? '';
         F('inst').value = lec?.inst ?? '';
-        stage(mode === 'new' ? 'role' : 'stu');
+        stage('stu');
         if (!gate.open) gate.showModal();
+        gate.scrollTop = form.scrollTop = 0;
       };
 
       // נכנסים מקישור במייל: <דף>#ml=<מזהה>. מוחקים את המזהה מהכתובת מיד, כדי שלא יישאר בהיסטוריה או בשיתוף
@@ -659,11 +592,11 @@ const contact = [
         const r = await auth({ a: 'link', t });
         if (r.ok && r.token && r.student) { pending = null; return done(r); }
         if (r.err && PEND[r.err]) return done(r);
-        stage('role');
+        stage('stu');
         msg(ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
       };
 
-      // serverPlan: התוכנית שהשרת החזיר בכניסה (ממכשיר אחר), נשמרת לפני שבודקים אם צריך לבנות תוכנית
+      // serverPlan: התוכנית שהשרת החזיר בכניסה (ממכשיר אחר), מוצגת ב"המסלול שלי"
       const enter = (s: Student, serverPlan?: unknown) => {
         const before = getStudent();
         if (s.role === 'lecturer') {
@@ -680,18 +613,13 @@ const contact = [
         setStudent(s);
         showWho();
         if (s.token) adoptPlan(serverPlan);
-        const waited = !!afterLogin;
         if (afterLogin && s.token) { const f = afterLogin; afterLogin = null; f(); }
-        // אומת עכשיו ואין לו תוכנית: אשף "הבחינה שלי" (לא קוטעים שמירת ציון או הערה)
-        const wantPlan = !!s.token && !!s.fw && (!before?.token || !before?.fw) && !waited && !getPlan();
         const p = paths.find((x) => x.id === path)!;
         const mine = myExams(path, hv, s.exams);
         send('visit', { note: (before?.token ? 'עדכון פרטים' : s.token ? 'כניסה מאומתת' : 'כניסה בלי אימות') + ' · ' + p.label + (mine.length ? ' · ' + mine.join(', ') : '') + (s.cls ? ' · קוד ' + s.cls : '') });
         flush();
-        if (wantPlan) setTimeout(() => document.dispatchEvent(new CustomEvent('rp:plan-open')), 250);
         if (before?.path === path && !!before?.hv === hv && String(before?.exams) === String(s.exams) && verified(before)) return;
         document.dispatchEvent(new CustomEvent('rp:path'));
-        if (wantPlan) return; // האשף מוביל בסוף למשימה של היום, בלי לעבור דף
         const home = location.pathname === url('/') || location.pathname === url('/').replace(/\/$/, '');
         if (!home) return; // מי שנכנס מקישור לנושא או לשאלה נשאר בדף שביקש
         if (mine.length === 1) location.href = url('/exam/' + mine[0] + '/');
@@ -875,10 +803,10 @@ const contact = [
             if (!r.ok || !r.classes) return;
             const { s: st, changed } = applyClasses(getStudent()!, r.classes);
             setStudent(st);
-            if (changed) { saveProfile(st); document.dispatchEvent(new CustomEvent('rp:path')); }
+            if (changed) { saveStudent(st); document.dispatchEvent(new CustomEvent('rp:path')); }
           });
         }
-      } else if (needsProfile()) openGate(getStudent()?.classes?.length ? '' : 'עדכון חד־פעמי: ספרו לנו איפה אתם לומדים ולאילו בחינות, כדי שהאתר יציג קודם את החומר שלכם. אין צורך לאמת שוב את המייל.');
+      } else if (needsProfile()) openGate();
       else openGate();
     </script>
     <script>
