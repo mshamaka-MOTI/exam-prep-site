@@ -4,6 +4,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { url } from '../lib/url';
 import { inlineHtml } from '../lib/inline';
+import { termsHtml } from '../lib/terms';
 
 interface Props {
   q: CollectionEntry<'questions'>;
@@ -41,7 +42,7 @@ const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
     <section class="pq-solution">
       <h4>פתרון{numbered && d.number ? ` לשאלה ${d.number}` : ''}</h4>
       {d.answer && <p><b>התשובה הנכונה: {letters[d.answer - 1]}</b></p>}
-      <div set:html={solutionHtml} />
+      <div set:html={solutionHtml + termsHtml(q)} />
       {modelHtml.trim() && (
         <div class="pq-model">
           <h4>מה הבוחן מצפה לראות</h4>

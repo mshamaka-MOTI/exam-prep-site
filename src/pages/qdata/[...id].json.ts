@@ -2,6 +2,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { inlineHtml } from '../../lib/inline';
+import { termsHtml } from '../../lib/terms';
 import { fixedOrder } from '../../lib/sim';
 import { exams } from '../../data/exams';
 
@@ -25,7 +26,7 @@ export const GET: APIRoute = ({ props }) => {
       source: d.source.label,
       kind: d.kind,
       body,
-      sol,
+      sol: sol + termsHtml(q),
       model,
       figure: d.figure ?? null,
       options: d.kind === 'closed' ? (d.options ?? []).map(inlineHtml) : null,
