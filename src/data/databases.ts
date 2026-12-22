@@ -109,6 +109,8 @@ export const DBS: Db[] = [
   { cat: 'china', n: 'ZEEKR RMI (אוסטרליה)', u: 'https://www.zeekrlife.com/en-au/rmi', cost: 'paid', brands: ['Geely / ZEEKR'], d: 'עמוד הגישה למידע תיקון של ZEEKR.' },
   { cat: 'china', n: 'GWM Service (אוסטרליה)', u: 'https://gwmservice.com.au/', cost: 'paid', brands: ['GWM / Ora / Haval'], d: 'פורטל השירות של Great Wall Motor: Ora, Haval ו־Tank.' },
   { cat: 'china', n: 'Deepal – Right 2 Repair', u: 'https://www.right-2-repair.com.au/deepal', cost: 'paid', brands: ['Deepal'], d: 'מידע תיקון ל־Deepal (Changan). האתר של צד שלישי ולא של היצרן: לבדוק לפני שמסתמכים.' },
+  { cat: 'china', n: 'NIO – מדריכי רכב רשמיים', u: 'https://www.nio.com/vehicle/guide/es8-user-manual', cost: 'free', brands: ['NIO'], d: 'ל־NIO אין פורטל RMI פתוח למוסכים. באתר הרשמי יש ספרי נהג מלאים ל־ES8, EL6, EL7, EL8, ET5 ו־ET7, כולל רשימת נורות האזהרה (למשל תקלת טעינת מצבר 12V). החומר הטכני העמוק עובר דרך היבואן. למרצה יש חומר הדרכה פנימי ל־ES8 מהשתלמות היבואן (ארכיטקטורת חשמל ובקרה, התנעת עזר, רשימת קיצורים), שסומן כחסוי, ולכן אינו מקושר כאן.' },
+  { cat: 'china', n: '17vin – NIO', u: 'https://en.17vin.com/automotive_repair_manual_wiring_diagrams/NIO/7585.html', cost: 'paid', brands: ['NIO'], d: 'ספר תיקון ותרשימי חשמל ל־NIO ET5 (2022) מהשוק הסיני. האתר של צד שלישי והמפרט עשוי להיות שונה מהדגם הישראלי: לבדוק לפני שמסתמכים.' },
   { cat: 'china', n: 'TaT – OEM Information Resource', u: 'https://www.tat.net.au/scandata/air-public.php', cost: 'part', brands: ['BYD', 'MG / Maxus', 'XPENG', 'Leapmotor', 'Chery / Omoda / Jaecoo', 'Geely / ZEEKR', 'GWM / Ora / Haval', 'Deepal'], d: 'אינדקס לפי יצרן עם קישורים לפורטלי שירות, מכשירי אבחון וריקולים, ל־15 מותגים סיניים. חלק מהפרטים למנויים.' },
 
   // SSP
@@ -140,6 +142,7 @@ export const DBS: Db[] = [
 
   // חשמלי
   { cat: 'ev', n: 'Euro Rescue (Euro NCAP)', u: 'https://rescue.euroncap.com/', cost: 'free', d: 'דפי חילוץ לפי ISO 17840 ליותר מ־1,500 דגמים: מיקום סוללת המתח הגבוה, הכבלים ונקודות הניתוק. גם באפליקציה.', k: 'חילוץ ניתוק' },
+  { cat: 'ev', n: 'NIO – דפי חילוץ ומדריכי חירום', u: 'https://www.nio.com/vehicle/guide/es8-rescue-sheet', cost: 'free', brands: ['NIO'], d: 'דף חילוץ (Rescue Sheet) ומדריך חירום (Emergency Response Guide) לכל דגם: מיקום סוללת המתח הגבוה, נקודות ניתוק, הרמה וגרירה. הקישור ל־ES8, ובאותו עמוד יש גם EL6, EL7, EL8, ET5 ו־ET7.', k: 'חילוץ ניתוק' },
   { cat: 'ev', n: 'Tesla Service Manual', u: 'https://service.tesla.com/docs/Model3/ServiceManual/en-us/index.html', cost: 'free', brands: ['Tesla'], d: 'ספרי השירות של Tesla פתוחים בלי הרשמה, כולל מערכת מתח גבוה ונוהלי בדיקה. הקישור ל־Model 3, ויש ספרים גם ל־S, X ו־Y.' },
   { cat: 'ev', n: 'Tesla Electrical Reference', u: 'https://service.tesla.com/docs/Model3/ElectricalReference/', cost: 'free', brands: ['Tesla'], d: 'תרשימי חשמל אינטראקטיביים ומדריך מחברים. מעגלי מתח גבוה מסומנים בקידומת HV_.' },
   { cat: 'ev', n: 'NFPA – EV Quick Reference', u: 'https://www.nfpa.org/downloadable-resources/guides/electric-and-hybrid-vehicle-quick-reference-fire-service-edition', cost: 'free', d: 'כרטיס עזר מהיר לצוותי כיבוי והצלה באירועים עם רכב חשמלי או היברידי.' },
