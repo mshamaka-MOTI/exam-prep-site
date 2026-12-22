@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import { UNITS, KIND } from '../../data/english';
+import { url } from '../../lib/url';
+---
+
+<Base title="תרגול אנגלית טכנית" description="משימות תרגול באנגלית טכנית לרכב: רשימי חשמל, הוראות יצרן, חיישנים, נתוני סורק תקלות ומאגרי מידע דיגיטליים">
+  <h1>תרגול אנגלית טכנית</h1>
+  <p>
+    ספרי השירות, תרשימי החשמל, מכשירי האבחון ומאגרי המידע כתובים באנגלית. כאן מתרגלים בדיוק את זה: חמש יחידות, ובכל אחת
+    <b>אוצר מילים</b>, <b>סדר פעולות</b>, <b>קטע קריאה בסגנון הבחינה</b> ו<b>מסמך אמיתי</b> עם שאלות.
+  </p>
+
+  <section class="card eng-how">
+    <h2>איך עובדים</h2>
+    <ol>
+      <li>מתחילים באוצר המילים, גם אם נראה קל. המילים חוזרות בקטע ובמסמך.</li>
+      <li>בקטע הקריאה עונים כמו בבחינה: מתרגמים את המונחים המודגשים, קובעים נכון או לא נכון, ומציינים את <b>מספר השורה</b>.</li>
+      <li>במסמך מחפשים את התשובה בתוך התרשים, הטבלה או הדף, כמו במוסך.</li>
+      <li>ההתקדמות נשמרת במכשיר. אפשר לחזור לכל משימה ולנסות שוב.</li>
+    </ol>
+    <p class="muted">כל הקטעים והמסמכים נכתבו במיוחד לאתר. הנתונים במסמכים הם דוגמה, ולא נתונים של רכב מסוים: בעבודה אמיתית בודקים תמיד בספר השירות של הרכב.</p>
+  </section>
+
+  <div class="eng-units">
+    {UNITS.map((u) => (
+      <a class="card eng-unit" href={url(`/english/${u.id}/`)} data-unit={u.id}>
+        <span class="eng-icon" aria-hidden="true">{u.icon}</span>
+        <span class="eng-ut"><b>{u.title}</b> <span dir="ltr" class="muted">{u.en}</span></span>
+        <span class="eng-ud">{u.intro}</span>
+        <span class="chips">{u.tasks.map((t) => <span class="chip">{KIND[t.kind]}</span>)}</span>
+        <span class="eng-prog" data-total={u.tasks.length}></span>
+      </a>
+    ))}
+  </div>
+</Base>
+
+<style is:global>
+  .eng-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .eng-unit { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; margin: 0; }
+  .eng-unit:hover { border-color: var(--accent); }
+  .eng-icon { font-size: 1.8rem; }
+  .eng-ut b { font-size: 1.1rem; color: var(--navy); }
+  .eng-ud { font-size: 0.92rem; }
+  .eng-prog { font-size: 0.85rem; color: var(--muted); }
+  .eng-prog.done { color: #15803d; font-weight: 700; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-unit]').forEach((a) => {
+    const id = a.dataset.unit!, p = a.querySelector<HTMLElement>('.eng-prog')!, total = Number(p.dataset.total);
+    let n = 0;
+    try { n = Object.keys(JSON.parse(localStorage.getItem(`rp:eng:${id}`) || '{}')).length; } catch {}
+    p.textContent = n ? `הושלמו ${n} מתוך ${total} משימות` : 'עוד לא התחלתם';
+    p.classList.toggle('done', n >= total);
+  });
+</script>

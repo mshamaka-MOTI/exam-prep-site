@@ -1,0 +1,232 @@
+---
+import Base from '../../layouts/Base.astro';
+import { UNITS, KIND, LEVEL, type Unit } from '../../data/english';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return UNITS.map((u) => ({ params: { unit: u.id }, props: { u } }));
+}
+const { u } = Astro.props as { u: Unit };
+const i = UNITS.findIndex((x) => x.id === u.id), next = UNITS[i + 1];
+const bold = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<b class="eng-term">$1</b>');
+---
+
+<Base title={`אנגלית טכנית: ${u.title}`} description={u.intro}>
+  <p class="crumbs"><a href={url('/english/')}>תרגול אנגלית טכנית</a> › {u.title}</p>
+  <h1>{u.icon} {u.title} <span dir="ltr" class="muted eng-en">{u.en}</span></h1>
+  <p>{u.intro}</p>
+  <p class="card eng-starter"><b>פתיחה:</b> {u.starter}</p>
+
+  <div class="eng-tasks" data-unit={u.id}>
+    {u.tasks.map((t, n) => (
+      <section class="card eng-task" data-task={t.id} data-kind={t.kind} data-json={JSON.stringify(t.kind === 'doc' ? { ...t, html: '' } : t)}>
+        <header class="eng-th">
+          <span class="eng-n">{n + 1}</span>
+          <h2>{t.title}</h2>
+          <span class="chip">{KIND[t.kind]}</span>
+          <span class="chip">{LEVEL[t.level]}</span>
+          <span class="eng-done" hidden>✓ הושלם</span>
+        </header>
+        {t.kind === 'vocab' && <p class="eng-hint">לחצו על מילה באנגלית, ואחר כך על התרגום שלה.</p>}
+        {t.kind === 'order' && <p class="eng-hint">{t.intro} הזיזו שורות בחצים, ואז לחצו "בדיקה".</p>}
+        {t.kind === 'reading' && (
+          <div class="eng-read">
+            <h3 dir="ltr" class="eng-rt">{t.en}</h3>
+            <ol class="eng-lines" dir="ltr">{t.lines.map((l) => <li set:html={bold(l)} />)}</ol>
+          </div>
+        )}
+        {t.kind === 'doc' && (<><p class="eng-hint">{t.intro}</p><div class="eng-docwrap" dir="ltr" set:html={t.html} /></>)}
+        <div class="eng-body"></div>
+        <noscript><p class="muted">כדי לתרגל צריך להפעיל JavaScript בדפדפן.</p></noscript>
+      </section>
+    ))}
+  </div>
+
+  <nav class="eng-nav">
+    <a class="btn" href={url('/english/')}>→ כל היחידות</a>
+    {next && <a class="btn btn-main" href={url(`/english/${next.id}/`)}>היחידה הבאה: {next.title} ←</a>}
+  </nav>
+</Base>
+
+<style is:global>
+  .eng-en { font-size: 0.6em; font-weight: 400; }
+  .eng-starter { background: var(--accent-soft); }
+  .eng-th { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .eng-th h2 { margin: 0; font-size: 1.15rem; }
+  .eng-n { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .eng-done { color: #15803d; font-weight: 700; margin-inline-start: auto; }
+  .eng-hint { color: var(--muted); margin: 8px 0; }
+  .eng-read { background: var(--bg); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  .eng-rt { margin: 0 0 6px; font-size: 1.05rem; text-align: left; }
+  .eng-lines { margin: 0; padding-left: 2.2em; text-align: left; line-height: 1.7; }
+  .eng-lines li::marker { color: var(--muted); font-size: 0.85em; }
+  .eng-term { background: #fef3c7; padding: 0 2px; border-radius: 3px; }
+  .eng-docwrap { margin: 10px 0; overflow-x: auto; }
+  .eng-svg { width: 100%; max-width: 640px; height: auto; display: block; }
+  .eng-doc { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; background: #fff; text-align: left; max-width: 720px; font-size: 0.95rem; color: #0f172a; }
+  .eng-doc header { border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 8px; }
+  .eng-doc footer { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; color: #475569; font-size: 0.88rem; }
+  .eng-doc ol { padding-left: 1.6em; }
+  .eng-box { border-left: 5px solid; padding: 6px 10px; border-radius: 4px; margin: 6px 0; }
+  .eng-warn { border-color: #dc2626; background: #fef2f2; }
+  .eng-caution { border-color: #f59e0b; background: #fffbeb; }
+  .eng-note { border-color: #2563eb; background: #eff6ff; }
+  .eng-tbl { border-collapse: collapse; margin: 6px 0; width: 100%; }
+  .eng-tbl td, .eng-tbl th { border: 1px solid #cbd5e1; padding: 4px 8px; text-align: left; }
+  .eng-tbl th { background: #f1f5f9; }
+  .eng-q { margin: 14px 0 6px; font-weight: 600; }
+  .eng-sub { margin: 16px 0 4px; font-size: 1rem; color: var(--navy); }
+  .eng-opts { display: grid; gap: 6px; }
+  .eng-opt { font: inherit; text-align: start; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  .eng-opt:hover:not(:disabled) { border-color: var(--accent); }
+  .eng-opt.ok { background: #dcfce7; border-color: #16a34a; }
+  .eng-opt.bad { background: #fee2e2; border-color: #dc2626; }
+  .eng-opt:disabled { cursor: default; }
+  .eng-why { margin: 6px 0; padding: 6px 10px; border-radius: 6px; background: var(--bg); font-size: 0.92rem; }
+  .eng-tf { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 10px; align-items: center; margin: 8px 0; }
+  .eng-tf select { font: inherit; padding: 4px; border: 1px solid var(--line); border-radius: 6px; }
+  .eng-tf .eng-why { grid-column: 1 / -1; margin: 0 0 6px; }
+  .eng-match { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .eng-col { display: grid; gap: 6px; align-content: start; }
+  .eng-chip { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 10px; cursor: pointer; text-align: center; }
+  .eng-chip[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .eng-chip.ok { background: #dcfce7; border-color: #16a34a; cursor: default; }
+  .eng-chip.bad { animation: eng-shake 0.3s; border-color: #dc2626; }
+  @keyframes eng-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .eng-order { list-style: none; padding: 0; display: grid; gap: 6px; }
+  .eng-order li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--surface); }
+  .eng-order li.ok { background: #dcfce7; border-color: #16a34a; } .eng-order li.bad { background: #fee2e2; border-color: #dc2626; }
+  .eng-order .eng-en-step { direction: ltr; text-align: left; }
+  .eng-order .eng-he-step { display: block; font-size: 0.85rem; color: var(--muted); direction: rtl; text-align: right; }
+  .eng-arrows { display: flex; gap: 4px; }
+  .eng-arrows button { font: inherit; width: 34px; height: 30px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; cursor: pointer; }
+  .eng-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .eng-fb { font-weight: 600; }
+  .eng-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+  @media (max-width: 560px) { .eng-tf { grid-template-columns: 1fr 1fr; } .eng-tf > span:first-child { grid-column: 1 / -1; } }
+</style>
+
+<script>
+  import { send } from '../../lib/track';
+  import type { Task, MC, Vocab, Order, Reading } from '../../data/english';
+
+  const box = document.querySelector<HTMLElement>('.eng-tasks')!;
+  const unit = box.dataset.unit!, KEY = `rp:eng:${unit}`;
+  const store = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  box.querySelectorAll<HTMLElement>('.eng-task').forEach((sec) => {
+    const t = JSON.parse(sec.dataset.json!) as Task;
+    const body = sec.querySelector<HTMLElement>('.eng-body')!;
+    const doneMark = sec.querySelector<HTMLElement>('.eng-done')!;
+    const finish = (score: number, total: number) => {
+      const s = store(); const first = !(t.id in s);
+      s[t.id] = Math.max(s[t.id] ?? 0, Math.round((100 * score) / total)); localStorage.setItem(KEY, JSON.stringify(s));
+      doneMark.hidden = false; doneMark.textContent = `✓ הושלם · ${score}/${total}`;
+      send('practice', { question: `english/${unit}/${t.id}`, topic: `english/${unit}`, heading: 'אנגלית טכנית: ' + t.title, qkind: 'english', result: score / total >= 0.7 ? 'good' : 'bad', how: 'auto', first: String(first) });
+    };
+    if (t.id in store()) { doneMark.hidden = false; doneMark.textContent = `✓ הושלם · ${store()[t.id]}%`; }
+
+    // שאלת בחירה: מחזירה הבטחה שנפתרת עם נכון/לא נכון בניסיון הראשון
+    const mc = (parent: HTMLElement, q: MC, onAnswer: (ok: boolean) => void) => {
+      const wrap = document.createElement('div');
+      const order = shuffle(q.opts.map((o, i) => ({ o, i })));
+      wrap.innerHTML = `<p class="eng-q">${esc(q.q)}</p><div class="eng-opts">${order.map(({ o, i }) => `<button type="button" class="eng-opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="eng-why" hidden></p>`;
+      let first = true;
+      wrap.querySelectorAll<HTMLButtonElement>('.eng-opt').forEach((b) => b.addEventListener('click', () => {
+        const ok = Number(b.dataset.i) === q.ok;
+        b.classList.add(ok ? 'ok' : 'bad');
+        const why = wrap.querySelector<HTMLElement>('.eng-why')!; why.hidden = false;
+        why.innerHTML = ok ? `✅ ${esc(q.why)}` : '❌ לא בדיוק. נסו שוב.';
+        if (ok) { wrap.querySelectorAll<HTMLButtonElement>('.eng-opt').forEach((x) => (x.disabled = true)); onAnswer(first); }
+        first = false;
+      }));
+      parent.append(wrap);
+    };
+
+    if (t.kind === 'vocab') vocab(t);
+    else if (t.kind === 'order') order(t);
+    else if (t.kind === 'reading') reading(t);
+    else { let got = 0, n = 0; t.qs.forEach((q) => mc(body, q, (ok) => { n++; if (ok) got++; if (n === t.qs.length) finish(got, t.qs.length); })); }
+
+    function vocab(t: Vocab) {
+      const build = () => {
+        body.innerHTML = `<div class="eng-match"><div class="eng-col" dir="ltr"></div><div class="eng-col"></div></div><div class="eng-row"><button type="button" class="btn eng-again">ערבוב מחדש</button><span class="eng-fb" aria-live="polite"></span></div>`;
+        const [ce, ch] = body.querySelectorAll<HTMLElement>('.eng-col');
+        ce.innerHTML = shuffle(t.pairs.map((p, i) => ({ p, i }))).map(({ p, i }) => `<button type="button" class="eng-chip" data-side="en" data-i="${i}" aria-pressed="false">${esc(p[0])}</button>`).join('');
+        ch.innerHTML = shuffle(t.pairs.map((p, i) => ({ p, i }))).map(({ p, i }) => `<button type="button" class="eng-chip" data-side="he" data-i="${i}" aria-pressed="false">${esc(p[1])}</button>`).join('');
+        let sel: HTMLButtonElement | null = null, good = 0, miss = 0;
+        const fb = body.querySelector<HTMLElement>('.eng-fb')!;
+        body.querySelectorAll<HTMLButtonElement>('.eng-chip').forEach((b) => b.addEventListener('click', () => {
+          if (b.classList.contains('ok')) return;
+          if (!sel || sel.dataset.side === b.dataset.side) { sel?.setAttribute('aria-pressed', 'false'); sel = b; b.setAttribute('aria-pressed', 'true'); return; }
+          if (sel.dataset.i === b.dataset.i) {
+            [sel, b].forEach((x) => { x.classList.add('ok'); x.setAttribute('aria-pressed', 'false'); x.disabled = true; });
+            good++; fb.textContent = `${good} מתוך ${t.pairs.length}`;
+            if (good === t.pairs.length) { fb.textContent = `כל הכבוד! ${miss ? `${miss} טעויות בדרך.` : 'בלי אף טעות.'}`; finish(Math.max(0, t.pairs.length - miss), t.pairs.length); }
+          } else { miss++; [sel, b].forEach((x) => { x.classList.remove('bad'); void x.offsetWidth; x.classList.add('bad'); x.setAttribute('aria-pressed', 'false'); }); }
+          sel = null;
+        }));
+        body.querySelector('.eng-again')!.addEventListener('click', build);
+      };
+      build();
+    }
+
+    function order(t: Order) {
+      body.innerHTML = `<ol class="eng-order"></ol><div class="eng-row"><button type="button" class="btn btn-main eng-check">בדיקה</button><label><input type="checkbox" class="eng-showhe"> הצגת תרגום</label><span class="eng-fb" aria-live="polite"></span></div>`;
+      const list = body.querySelector<HTMLOListElement>('.eng-order')!;
+      let items = shuffle(t.steps.map((s, i) => ({ s, i })));
+      if (items.every((x, k) => x.i === k)) items = items.reverse();
+      let tries = 0;
+      const draw = () => {
+        const he = body.querySelector<HTMLInputElement>('.eng-showhe')!.checked;
+        list.innerHTML = items.map((x, k) => `<li data-i="${x.i}"><b>${k + 1}</b><span class="eng-en-step">${esc(x.s[0])}${he ? `<span class="eng-he-step">${esc(x.s[1])}</span>` : ''}</span><span class="eng-arrows"><button type="button" data-mv="-1" aria-label="העלאה">▲</button><button type="button" data-mv="1" aria-label="הורדה">▼</button></span></li>`).join('');
+        list.querySelectorAll<HTMLButtonElement>('[data-mv]').forEach((b) => b.addEventListener('click', () => {
+          const k = [...list.children].indexOf(b.closest('li')!), j = k + Number(b.dataset.mv);
+          if (j < 0 || j >= items.length) return;
+          [items[k], items[j]] = [items[j], items[k]]; draw();
+          (list.children[j].querySelector(`[data-mv="${b.dataset.mv}"]`) as HTMLButtonElement)?.focus();
+        }));
+      };
+      body.querySelector('.eng-showhe')!.addEventListener('change', draw);
+      body.querySelector('.eng-check')!.addEventListener('click', () => {
+        tries++;
+        let right = 0;
+        [...list.children].forEach((li, k) => { const ok = Number((li as HTMLElement).dataset.i) === k; li.classList.toggle('ok', ok); li.classList.toggle('bad', !ok); if (ok) right++; });
+        const fb = body.querySelector<HTMLElement>('.eng-fb')!;
+        if (right === items.length) { fb.textContent = tries === 1 ? 'מושלם בניסיון הראשון!' : `נכון! (${tries} ניסיונות)`; finish(tries === 1 ? items.length : Math.max(1, items.length - tries + 1), items.length); }
+        else fb.textContent = `${right} מתוך ${items.length} במקום. הזיזו את השורות האדומות ונסו שוב.`;
+      });
+      draw();
+    }
+
+    function reading(t: Reading) {
+      let got = 0, n = 0; const total = t.terms.length + t.tf.length + t.qs.length;
+      const mark = (ok: boolean) => { n++; if (ok) got++; if (n === total) finish(got, total); };
+      const h = (s: string) => { const e = document.createElement('h3'); e.className = 'eng-sub'; e.textContent = s; body.append(e); };
+      h('א. מונחים מודגשים: מה התרגום?');
+      t.terms.forEach(([term, he, wrong]) => {
+        const opts = [he, ...wrong];
+        mc(body, { q: `${term}`, opts, ok: 0, why: `${term} = ${he}` }, mark);
+      });
+      h('ב. נכון או לא נכון? ציינו גם את מספר השורה');
+      t.tf.forEach(([st, val, line, why]) => {
+        const row = document.createElement('div'); row.className = 'eng-tf';
+        row.innerHTML = `<span>${esc(st)}</span><select aria-label="נכון או לא נכון"><option value="">בחרו</option><option value="1">נכון</option><option value="0">לא נכון</option></select><select aria-label="מספר שורה"><option value="">שורה</option>${t.lines.map((_, i) => `<option>${i + 1}</option>`).join('')}</select><button type="button" class="btn">בדיקה</button><p class="eng-why" hidden></p>`;
+        const [a, b] = row.querySelectorAll('select'); const btn = row.querySelector('button')!, w = row.querySelector<HTMLElement>('.eng-why')!;
+        let first = true;
+        btn.addEventListener('click', () => {
+          if (!a.value || !b.value) { w.hidden = false; w.textContent = 'בחרו גם נכון או לא נכון וגם מספר שורה.'; return; }
+          const okTF = (a.value === '1') === val, okLine = Math.abs(Number(b.value) - line) <= (line > 0 ? 1 : 0);
+          w.hidden = false;
+          if (okTF && okLine) { w.innerHTML = `✅ ${val ? 'נכון' : 'לא נכון'}. ${esc(why)}`; btn.disabled = true; a.disabled = b.disabled = true; mark(first); }
+          else { w.textContent = !okTF ? '❌ קראו שוב את הקטע: ההיגד לא מתאים למה שבחרתם.' : '❌ התשובה נכונה, אבל השורה לא. חפשו את המשפט שמוכיח.'; first = false; }
+        });
+        body.append(row);
+      });
+      h('ג. שאלת הבנה');
+      t.qs.forEach((q) => mc(body, q, mark));
+    }
+  });
+</script>
