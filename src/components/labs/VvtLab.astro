@@ -1,0 +1,453 @@
+---
+// מעבדה אינטראקטיבית: תזמון שסתומים משתנה. VVT (הזזת פאזה), VVL (הרמה מדורגת או רציפה) ושסתומים בלי גל זיזים.
+// איור מקורי. עקומות ההרמה, תנועת הבוכנה והמדדים מחושבים ב־src/lib/vvt.ts.
+import '../../styles/labs.css';
+import { BASE, valves, liftAt, events, overlap } from '../../lib/vvt';
+const X0 = 36, X1 = 410, Y0 = 380, KY = 10; // ציר הזמן: 0–720° על 36–410, 1 mm = 10 px
+const X = (t: number) => X0 + ((X1 - X0) * t) / 720;
+const curve = (v: Parameters<typeof liftAt>[0]) => 'M' + Array.from({ length: 181 }, (_, i) => `${X(i * 4).toFixed(1)} ${(Y0 - KY * liftAt(v, i * 4)).toFixed(1)}`).join(' L');
+const p0 = valves('vvt', BASE), e0 = events(p0);
+const ticks: [number, string][] = [[0, 'נמ"ע'], [180, 'נמ"ת'], [360, 'נמ"ע'], [540, 'נמ"ת'], [720, 'נמ"ע']];
+const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
+---
+
+<section class="lab card" data-lab="vvt" data-step-title="התנסות: תזמון משתנה בפעולה">
+  <h2>התנסות: תזמון שסתומים משתנה בפעולה</h2>
+  <div class="lab-meta">
+    <p><span class="chip">כ־8 דקות</span> בחרו מערכת ומצב נהיגה, וצפו איך <b>מחשב המנוע</b> משנה את השסתומים. הגרף מראה את הרמת <b class="c-in">שסתום היניקה</b> ו<b class="c-ex">שסתום הפליטה</b> לאורך מחזור שלם (720°), ואת <b class="c-ov">החפיפה</b>.</p>
+    <ul class="vvt-info">
+      <li><b>VVT:</b> מסובב הפאזה מזיז את כל עקומת ההרמה מוקדם או מאוחר. הצורה לא משתנה.</li>
+      <li><b>VVL:</b> מעבר בין זיז נמוך לזיז גבוה, או הרמה רציפה שמחליפה את המצערת.</li>
+      <li><b>בלי גל זיזים:</b> מפעיל לכל שסתום. אפשר לקבוע פתיחה, סגירה והרמה בנפרד, ואפילו להשבית צילינדר.</li>
+    </ul>
+    <p class="muted">המדדים מתחת לאיור הם הערכה לימודית שמראה מגמות, לא נתוני מנוע מסוים.</p>
+  </div>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 400" role="img" aria-labelledby="lab-vvt-t" class="vvt">
+        <title id="lab-vvt-t">חתך של צילינדר עם שסתום יניקה, שסתום פליטה, גלי זיזים ובוכנה, ומתחתיו גרף הרמת השסתומים לאורך 720 מעלות גל ארכובה</title>
+        <!-- ראש המנוע ותעלות -->
+        <rect x="58" y="38" width="134" height="54" rx="4" class="vvt-head" />
+        <path class="vvt-port-in" d="M10 58 H98 L114 82 V92 H96 V84 L86 76 H10 Z" />
+        <path class="vvt-port-ex" d="M240 58 H152 L136 82 V92 H154 V84 L164 76 H240 Z" />
+        <text x="14" y="52" class="lab-t c-in" text-anchor="start">← יניקה</text>
+        <text x="236" y="52" class="lab-t c-ex" text-anchor="end">פליטה →</text>
+        <!-- צילינדר ובוכנה -->
+        <rect x="74" y="92" width="102" height="100" class="vvt-wall" />
+        <rect x="76" y="92" width="98" height="18" class="vvt-gas" />
+        <g class="vvt-piston"><rect x="77" y="110" width="96" height="24" rx="3" class="lab-metal" /><circle cx="125" cy="122" r="4" class="vvt-pin" /></g>
+        <line class="vvt-rod" x1="125" y1="122" x2="125" y2="188" />
+        <circle cx="125" cy="214" r="34" class="vvt-case" />
+        <circle cx="125" cy="214" r="6" class="lab-metal" />
+        <line class="vvt-crank" x1="125" y1="214" x2="125" y2="188" />
+        <!-- שסתומים -->
+        <g class="vvt-valve vvt-vin lab-hot" data-part="in-valve"><line x1="105" y1="32" x2="105" y2="92" /><path d="M92 96 L118 96 L109 90 L101 90 Z" /><rect x="98" y="32" width="14" height="5" rx="1" /></g>
+        <g class="vvt-valve vvt-vex lab-hot" data-part="ex-valve"><line x1="145" y1="32" x2="145" y2="92" /><path d="M132 96 L158 96 L149 90 L141 90 Z" /><rect x="138" y="32" width="14" height="5" rx="1" /></g>
+        <!-- גלי זיזים, או מפעילים בלי זיז -->
+        <g class="vvt-cams lab-hot" data-part="cam">
+          <path class="vvt-lobe vvt-lobe-in" d="" /><circle cx="105" cy="20" r="2.5" class="vvt-hub" />
+          <path class="vvt-lobe vvt-lobe-ex" d="" /><circle cx="145" cy="20" r="2.5" class="vvt-hub" />
+          <path class="vvt-lobe-ghost" d="" />
+        </g>
+        <g class="vvt-acts lab-hot" data-part="actuator" visibility="hidden">
+          <rect x="93" y="4" width="24" height="26" rx="3" class="vvt-act vvt-act-in" /><rect x="133" y="4" width="24" height="26" rx="3" class="vvt-act vvt-act-ex" />
+          <path d="M97 10 H113 M97 15 H113 M97 20 H113 M97 25 H113 M137 10 H153 M137 15 H153 M137 20 H153 M137 25 H153" class="vvt-coil" />
+        </g>
+        <text x="125" y="259" text-anchor="middle" class="vvt-stroke lab-t"></text>
+        <text x="125" y="150" text-anchor="middle" class="vvt-hit" visibility="hidden">⚠ מגע שסתום–בוכנה</text>
+        <!-- נתונים -->
+        <g class="vvt-read" direction="rtl">
+          <text x="412" y="24" text-anchor="start" class="lab-t vvt-r-sys">VVT</text>
+          <text x="412" y="50" text-anchor="start" class="lab-t c-in vvt-r-io">IO {e0.io}° לפני נמ"ע</text>
+          <text x="412" y="68" text-anchor="start" class="lab-t c-in vvt-r-ic">IC {e0.ic}° אחרי נמ"ת</text>
+          <text x="412" y="86" text-anchor="start" class="lab-t c-ex vvt-r-eo">EO {e0.eo}° לפני נמ"ת</text>
+          <text x="412" y="104" text-anchor="start" class="lab-t c-ex vvt-r-ec">EC {e0.ec}° אחרי נמ"ע</text>
+          <text x="412" y="128" text-anchor="start" class="lab-t c-ov vvt-r-ov">חפיפה {overlap(p0)}°</text>
+          <text x="412" y="146" text-anchor="start" class="lab-t vvt-r-dur">יניקה פתוחה {e0.durIn}°</text>
+          <text x="412" y="164" text-anchor="start" class="lab-t vvt-r-lift">הרמה {e0.lift} מ"מ</text>
+          <text x="412" y="190" text-anchor="start" class="lab-t vvt-r-th">גל ארכובה 0°</text>
+        </g>
+        <!-- גרף ההרמה -->
+        <rect x={X0} y="266" width={X1 - X0} height="114" class="vvt-ch" />
+        {[2, 4, 6, 8, 10].map((m) => (<><line x1={X0} x2={X1} y1={Y0 - KY * m} y2={Y0 - KY * m} class="vvt-gr" /><text x={X0 - 4} y={Y0 - KY * m + 4} text-anchor="end" class="vvt-tick">{m}</text></>))}
+        <text x={X0 - 4} y="262" text-anchor="end" class="vvt-tick">mm</text>
+        {strokes.map((s, i) => <text x={X(i * 180 + 90)} y="279" text-anchor="middle" class="vvt-sname">{s}</text>)}
+        {ticks.map(([t, s]) => (<><line x1={X(t)} x2={X(t)} y1="266" y2={Y0} class="vvt-dc" /><text x={X(t)} y="394" text-anchor="middle" class="vvt-tick">{s}</text></>))}
+        <path class="vvt-ov-fill" d="" />
+        <path class="vvt-base vvt-base-in" d={curve(p0.in)} />
+        <path class="vvt-base vvt-base-ex" d={curve(p0.ex)} />
+        <path class="vvt-c vvt-c-in" d={curve(p0.in)} />
+        <path class="vvt-c vvt-c-ex" d={curve(p0.ex)} />
+        <line class="vvt-cursor" x1={X0} x2={X0} y1="266" y2={Y0} />
+      </svg>
+      <div class="meter vvt-meter" data-js-only hidden>
+        <div class="vvt-row" role="group" aria-label="מערכת">
+          <button type="button" class="btn" data-mode="vvt" aria-pressed="true">VVT</button>
+          <button type="button" class="btn" data-mode="vvl" aria-pressed="false">VVL</button>
+          <button type="button" class="btn" data-mode="free" aria-pressed="false">בלי גל זיזים</button>
+        </div>
+        <div class="vvt-row" role="group" aria-label="מצב נהיגה">
+          <button type="button" class="btn" data-cond="idle" aria-pressed="false">סרק</button>
+          <button type="button" class="btn" data-cond="cruise" aria-pressed="false">שיוט</button>
+          <button type="button" class="btn" data-cond="torque" aria-pressed="false">מומנט</button>
+          <button type="button" class="btn" data-cond="power" aria-pressed="false">הספק</button>
+          <button type="button" class="btn" data-cond="cold" aria-pressed="false">התנעה</button>
+        </div>
+        <div class="vvt-row">
+          <button type="button" class="btn vvt-play" aria-pressed="false">▶ הפעלה</button>
+          <button type="button" class="btn vvt-slow" aria-pressed="false">🐢 הילוך איטי</button>
+          <button type="button" class="btn vvt-base-btn">איפוס לבסיס</button>
+        </div>
+      </div>
+      <figcaption class="lab-cap">
+        <span><b class="c-in">כחול:</b> שסתום היניקה · <b class="c-ex">כתום:</b> שסתום הפליטה · <b class="c-ov">סגול:</b> חפיפה · קו מקווקו: מצב הבסיס.</span>
+        <span>זווית פתיחת היניקה: <bdi dir="ltr">IO + 180° + IC</bdi> · חפיפה: <bdi dir="ltr">IO + EC</bdi></span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="vvt-panel-wrap">
+        <div class="meter vvt-panel">
+          <div class="vvt-sliders"></div>
+          <p class="vvt-ecu" aria-live="polite"></p>
+          <div class="vvt-fx"></div>
+        </div>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .vvt .vvt-head { fill: #cbd5e1; stroke: #64748b; }
+  .vvt .vvt-port-in { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.2; }
+  .vvt .vvt-port-ex { fill: #ffedd5; stroke: #ea580c; stroke-width: 1.2; }
+  .vvt .vvt-wall { fill: #f8fafc; stroke: #64748b; stroke-width: 2; }
+  .vvt .vvt-gas { fill: #dbeafe; transition: fill 0.15s; }
+  .vvt .vvt-pin { fill: #475569; }
+  .vvt .vvt-rod, .vvt .vvt-crank { stroke: #475569; stroke-width: 6; stroke-linecap: round; }
+  .vvt .vvt-case { fill: #e2e8f0; stroke: #94a3b8; }
+  .vvt .vvt-valve line { stroke: #334155; stroke-width: 4; }
+  .vvt .vvt-valve path, .vvt .vvt-valve rect { fill: #475569; }
+  .vvt .vvt-vin path { fill: #1d4ed8; } .vvt .vvt-vex path { fill: #c2410c; }
+  .vvt .vvt-lobe { stroke: #1e293b; stroke-width: 1.2; }
+  .vvt .vvt-lobe-in { fill: #93c5fd; } .vvt .vvt-lobe-ex { fill: #fdba74; }
+  .vvt .vvt-lobe-ghost { fill: none; stroke: #1d4ed8; stroke-dasharray: 2 2; }
+  .vvt .vvt-hub { fill: #1e293b; }
+  .vvt .vvt-act { fill: #e2e8f0; stroke: #334155; transition: fill 0.1s; }
+  .vvt .vvt-act.on { fill: #facc15; }
+  .vvt .vvt-coil { stroke: #b45309; stroke-width: 1.2; }
+  .vvt .vvt-hit { font: 700 12px "IBM Plex Sans Hebrew", sans-serif; fill: #dc2626; }
+  .vvt .vvt-ch { fill: #fff; stroke: #cbd5e1; }
+  .vvt .vvt-gr { stroke: #eef2f7; } .vvt .vvt-dc { stroke: #94a3b8; stroke-dasharray: 3 3; }
+  .vvt .vvt-tick { font: 10px "IBM Plex Sans Hebrew", sans-serif; fill: #64748b; }
+  .vvt .vvt-sname { font: 10px "IBM Plex Sans Hebrew", sans-serif; fill: #94a3b8; }
+  .vvt .vvt-base { fill: none; stroke: #94a3b8; stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .vvt .vvt-c { fill: none; stroke-width: 2.6; }
+  .vvt .vvt-c-in { stroke: #2563eb; } .vvt .vvt-c-ex { stroke: #ea580c; }
+  .vvt .vvt-ov-fill { fill: #7c3aed; opacity: 0.35; }
+  .vvt .vvt-cursor { stroke: #0f172a; stroke-width: 1.5; }
+  .vvt-info { margin: 6px 0; padding-inline-start: 1.1em; }
+  @media (min-width: 900px) { .lab-on[data-lab="vvt"] .lab-grid { min-height: 600px; } }
+  .vvt-panel { margin-bottom: 10px; }
+  .vvt-meter .vvt-row, .vvt-panel .vvt-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .vvt-meter .btn[aria-pressed="true"], .vvt-panel .btn[aria-pressed="true"] { background: #facc15; color: #111; outline: none; }
+  .vvt-sliders { display: grid; gap: 6px; margin: 8px 0; }
+  .vvt-sliders label { display: grid; grid-template-columns: 8.5em 1fr 3.6em; gap: 8px; align-items: center; font-size: 0.85rem; }
+  .vvt-sliders output { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .vvt-sliders .vvt-chk { grid-template-columns: auto 1fr; }
+  .vvt-ecu { font-size: 0.85rem; background: #0f172a; border-radius: 8px; padding: 6px 8px; margin: 6px 0; line-height: 1.55; }
+  .vvt-ecu b { color: #facc15; }
+  .vvt-fx { display: grid; gap: 4px; }
+  .vvt-fx div { display: grid; grid-template-columns: 10.5em 1fr; gap: 8px; align-items: center; font-size: 0.82rem; }
+  .vvt-fx i { display: block; height: 10px; border-radius: 5px; background: #334155; overflow: hidden; }
+  .vvt-fx i b { display: block; height: 100%; background: #4ade80; transition: width 0.3s; }
+  @media (max-width: 520px) {
+    .vvt-sliders label { grid-template-columns: 1fr 3.4em; } .vvt-sliders label > span { grid-column: 1 / -1; }
+    .vvt-fx div { grid-template-columns: 8.5em 1fr; }
+  }
+</style>
+
+<script>
+  import { runLab, still, type Task } from '../../lib/lab';
+  import { BASE, CONDS, RANGE, valves, liftAt, effects, pistonDrop, type Cond, type Mode, type Setting } from '../../lib/vvt';
+  const root = document.querySelector<HTMLElement>('[data-lab="vvt"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = SVGElement>(s: string) => root.querySelector<T>(s)!;
+    const X0 = 36, X1 = 410, Y0 = 380, KY = 10;
+    const X = (t: number) => X0 + ((X1 - X0) * t) / 720;
+    const st = { mode: 'vvt' as Mode, cond: null as Cond | null, target: { ...BASE } as Setting, act: { ...BASE } as Setting, th: 0, play: false, slow: false };
+    const SYS: Record<Mode, string> = { vvt: 'VVT: הזזת פאזה', vvl: 'VVL: הרמה משתנה', free: 'בלי גל זיזים' };
+
+    // ---- פקדים ----
+    const sliders = root.querySelector<HTMLElement>('.vvt-sliders')!;
+    const S: Record<Mode, [keyof Setting, string, string][]> = {
+      vvt: [['si', 'יניקה: איחור ⇄ הקדמה', '°'], ['se', 'פליטה: הקדמה ⇄ איחור', '°']],
+      vvl: [['si', 'יניקה: איחור ⇄ הקדמה', '°'], ['lift', 'הרמה רציפה', 'mm']],
+      free: [['io', 'IO לפני נמ"ע', '°'], ['ic', 'IC אחרי נמ"ת', '°'], ['fl', 'הרמת יניקה', 'mm'], ['ec', 'EC אחרי נמ"ע', '°']],
+    };
+    const buildSliders = () => {
+      const rows = S[st.mode].map(([k, t, u]) => {
+        const [a, b] = RANGE[k as keyof typeof RANGE];
+        return `<label><span>${t}</span><input type="range" min="${a}" max="${b}" step="${u === 'mm' ? 0.5 : 1}" data-k="${k}"><output dir="ltr" data-u="${u}"></output></label>`;
+      });
+      if (st.mode === 'vvl') rows.splice(1, 0, `<div class="vvt-row" role="group" aria-label="זיז"><button type="button" class="btn" data-step="low">זיז נמוך</button><button type="button" class="btn" data-step="high">זיז גבוה</button><button type="button" class="btn" data-step="cont">רציף</button></div>`);
+      if (st.mode === 'free') rows.push(`<label class="vvt-chk"><input type="checkbox" data-k="off"><span>השבתת צילינדר (שני השסתומים סגורים)</span></label>`);
+      sliders.innerHTML = rows.join('');
+      sliders.querySelectorAll<HTMLInputElement>('input').forEach((i) => i.addEventListener('input', () => {
+        const k = i.dataset.k as keyof Setting;
+        (st.target as any)[k] = i.type === 'checkbox' ? i.checked : Number(i.value);
+        if (k === 'lift') st.target.step = 'cont';
+        st.cond = null; sync(); paint();
+      }));
+      sliders.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => { st.target.step = b.dataset.step as Setting['step']; st.cond = null; sync(); paint(); }));
+    };
+    const sync = () => {
+      root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
+      root.querySelectorAll<HTMLButtonElement>('[data-cond]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cond === st.cond)));
+      sliders.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+        const k = i.dataset.k as keyof Setting, v = st.target[k];
+        if (i.type === 'checkbox') i.checked = !!v;
+        else { i.value = String(v); const o = i.nextElementSibling as HTMLOutputElement; const n = Number(v); o.textContent = o.dataset.u === 'mm' ? n.toFixed(1) : (k === 'si' || k === 'se') && n > 0 ? `+${n}°` : `${n}°`; }
+      });
+      sliders.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.step === st.target.step)));
+    };
+    const setMode = (m: Mode, c: Cond | null = null) => {
+      st.mode = m; st.cond = c;
+      st.target = { ...BASE, ...(c ? CONDS[c].set[m] : {}) };
+      st.act = { ...BASE, ...(st.mode === m ? st.act : {}) };
+      buildSliders(); sync(); paint();
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode, st.cond)));
+    root.querySelectorAll<HTMLButtonElement>('[data-cond]').forEach((b) => b.addEventListener('click', () => {
+      const c = b.dataset.cond as Cond;
+      st.cond = c; st.target = { ...BASE, ...CONDS[c].set[st.mode] }; sync(); paint();
+    }));
+    root.querySelector('.vvt-base-btn')!.addEventListener('click', () => setMode(st.mode));
+
+    // ---- ציור ----
+    const lobe = (cx: number, cy: number, nose: number, dur: number, ang: number) => {
+      const k = 2 + Math.max(0, (232 - dur) / 25), pts: string[] = [];
+      for (let i = 0; i < 48; i++) {
+        const f = (i / 48) * 2 * Math.PI, r = 10 + nose * Math.max(0, Math.cos(f)) ** k, a = f + (ang * Math.PI) / 180;
+        pts.push(`${(cx + r * Math.sin(a)).toFixed(1)} ${(cy + r * Math.cos(a)).toFixed(1)}`);
+      }
+      return `M${pts.join(' L')} Z`;
+    };
+    const curve = (v: ReturnType<typeof valves>['in']) => 'M' + Array.from({ length: 181 }, (_, i) => `${X(i * 4).toFixed(1)} ${(Y0 - KY * liftAt(v, i * 4)).toFixed(1)}`).join(' L');
+    const ovPath = (p: ReturnType<typeof valves>) => {
+      const pts: string[] = [];
+      for (let t = -120; t <= 120; t += 2) { const m = Math.min(liftAt(p.in, t), liftAt(p.ex, t)); if (m > 0.05) pts.push(`${X((t + 720) % 720).toFixed(1)} ${(Y0 - KY * m).toFixed(1)}`); }
+      if (!pts.length) return '';
+      // החפיפה סביב נמ"ע: חצי מימין לסוף הגרף (720) וחצי משמאל (0)
+      const left = pts.filter((s) => Number(s.split(' ')[0]) < 200), right = pts.filter((s) => Number(s.split(' ')[0]) >= 200);
+      const poly = (a: string[], x0: number, x1: number) => (a.length ? `M${x0} ${Y0} L${a.join(' L')} L${x1} ${Y0} Z` : '');
+      return poly(right, Number(right[0]?.split(' ')[0] ?? X1), X1) + poly(left, X0, Number(left[left.length - 1]?.split(' ')[0] ?? X0));
+    };
+    const fxBox = root.querySelector<HTMLElement>('.vvt-fx')!, ecu = root.querySelector<HTMLElement>('.vvt-ecu')!;
+    const FX: [string, string][] = [['idle', 'יציבות בסרק'], ['torque', 'מומנט בסל"ד נמוך'], ['power', 'הספק בסל"ד גבוה'], ['egr', 'EGR פנימי (פחות NOx)'], ['fuel', 'חיסכון בדלק בעומס חלקי']];
+    fxBox.innerHTML = FX.map(([k, t]) => `<div><span>${t}</span><i role="meter" aria-label="${t}" aria-valuemin="0" aria-valuemax="100" data-fx="${k}"><b></b></i></div>`).join('');
+    let lastFx = '';
+    const sgn = (n: number) => (n > 0 ? `+${Math.round(n)}` : String(Math.round(n)));
+
+    const paint = () => {
+      // כשהאנימציה לא רצה (מחוץ למסך או בכרטיסייה מוסתרת), המסובב מגיע מיד לזווית הרצויה
+      if (performance.now() - last > 250) approach(5);
+      const m = st.mode, a = st.act, p = valves(m, a), f = effects(m, a), e = f.e;
+      $('.vvt-c-in').setAttribute('d', curve(p.in));
+      $('.vvt-c-ex').setAttribute('d', curve(p.ex));
+      const b = valves(m, BASE);
+      $('.vvt-base-in').setAttribute('d', curve(b.in)); $('.vvt-base-ex').setAttribute('d', curve(b.ex));
+      $('.vvt-ov-fill').setAttribute('d', ovPath(p));
+      $('.vvt-r-sys').textContent = SYS[m];
+      $('.vvt-r-io').textContent = e.io >= 0 ? `IO ${e.io}° לפני נמ"ע` : `IO ${-e.io}° אחרי נמ"ע`;
+      $('.vvt-r-ic').textContent = e.ic >= 0 ? `IC ${e.ic}° אחרי נמ"ת` : `IC ${-e.ic}° לפני נמ"ת`;
+      $('.vvt-r-eo').textContent = `EO ${e.eo}° לפני נמ"ת`;
+      $('.vvt-r-ec').textContent = e.ec >= 0 ? `EC ${e.ec}° אחרי נמ"ע` : `EC ${-e.ec}° לפני נמ"ע`;
+      $('.vvt-r-ov').textContent = `חפיפה ${f.o}°`;
+      $('.vvt-r-dur').textContent = `יניקה פתוחה ${e.durIn}°`;
+      $('.vvt-r-lift').textContent = `הרמה ${e.lift.toFixed(1)} מ"מ`;
+      const key = FX.map(([k]) => (f as any)[k]).join();
+      if (key !== lastFx) {
+        lastFx = key;
+        fxBox.querySelectorAll<HTMLElement>('[data-fx]').forEach((i) => { const v = (f as any)[i.dataset.fx!] as number; i.setAttribute('aria-valuenow', String(v)); (i.firstElementChild as HTMLElement).style.width = `${v}%`; });
+      }
+      // מחשב המנוע: רצוי מול בפועל
+      const c = st.cond ? CONDS[st.cond] : null, t = st.target;
+      const head = c ? `מחשב המנוע: <b>${c.name}</b> · <bdi dir="ltr">${c.rpm}</bdi> סל"ד · עומס <bdi dir="ltr">${c.load}%</bdi>` : 'מחשב המנוע: <b>כוונון ידני</b>';
+      const duty = (tg: number, ac: number) => Math.max(0, Math.min(100, Math.round(50 + 4 * (tg - ac))));
+      let body = '';
+      if (m === 'free') body = f.off ? 'המפעילים לא פותחים את השסתומים: <b>הצילינדר מושבת</b>, אין הזרקה, והבוכנה דוחסת ומרחיבה את אותו אוויר.' : `פולס חשמלי לכל מפעיל: פתיחה ב־<bdi dir="ltr">${e.io}°</bdi> לפני נמ"ע, סגירה ב־<bdi dir="ltr">${e.ic}°</bdi> אחרי נמ"ת. כל צילינדר ובכל מחזור בנפרד. <b>אין מצערת</b>: הכמות נקבעת בשסתום.`;
+      else {
+        const lock = c && !c.oil ? ' · <b>פין נעילה נעול</b> (אין עדיין לחץ שמן): המסובב במצב בסיס' : '';
+        body = `יניקה: רצוי <bdi dir="ltr">${sgn(t.si)}°</bdi>, בפועל <bdi dir="ltr">${sgn(a.si)}°</bdi>, סולנואיד OCV <bdi dir="ltr">${duty(t.si, a.si)}%</bdi>`;
+        if (m === 'vvt') body += `<br>פליטה: רצוי <bdi dir="ltr">${sgn(t.se)}°</bdi>, בפועל <bdi dir="ltr">${sgn(a.se)}°</bdi>, סולנואיד OCV <bdi dir="ltr">${duty(-t.se, -a.se)}%</bdi>`;
+        if (m === 'vvl') body += a.step === 'cont'
+          ? `<br>מנוע גל אקסצנטרי: הרמה רצויה <bdi dir="ltr">${t.lift.toFixed(1)}</bdi> מ"מ, בפועל <bdi dir="ltr">${a.lift.toFixed(1)}</bdi> · <b>המצערת כמעט פתוחה</b>`
+          : `<br>סולנואיד VVL ${a.step === 'high' ? '<b>מופעל</b>: לחץ שמן דוחף את פין הנעילה, הנדנדים ננעלים, <b>זיז גבוה</b>' : 'כבוי: הנדנד עוקב אחרי <b>הזיז הנמוך</b>'}`;
+        body += lock;
+      }
+      ecu.innerHTML = `${head}<br>${body}`;
+      draw();
+    };
+
+    const draw = () => {
+      const m = st.mode, p = valves(m, st.act), th = st.th;
+      const li = liftAt(p.in, th), le = liftAt(p.ex, th), K = 1.5;
+      $('.vvt-vin').setAttribute('transform', `translate(0 ${(li * K).toFixed(1)})`);
+      $('.vvt-vex').setAttribute('transform', `translate(0 ${(le * K).toFixed(1)})`);
+      const s = pistonDrop(th % 360, 26, 66), yp = 110 + s;
+      $('.vvt-piston').setAttribute('transform', `translate(0 ${s.toFixed(1)})`);
+      const a = ((th % 360) * Math.PI) / 180, cx = 125 + 26 * Math.sin(a), cy = 214 - 26 * Math.cos(a);
+      const rod = $('.vvt-rod'); rod.setAttribute('y1', String(yp + 12)); rod.setAttribute('x2', cx.toFixed(1)); rod.setAttribute('y2', cy.toFixed(1));
+      const cr = $('.vvt-crank'); cr.setAttribute('x2', cx.toFixed(1)); cr.setAttribute('y2', cy.toFixed(1));
+      const gas = $('.vvt-gas'); gas.setAttribute('height', String(Math.max(0, yp - 92)));
+      const ph = th % 720;
+      gas.style.fill = ph < 180 ? '#dbeafe' : ph < 360 ? '#93c5fd' : ph < 430 ? '#fb923c' : ph < 540 ? '#fed7aa' : '#d6d3d1';
+      if (p.in.lift === 0) gas.style.fill = '#e2e8f0';
+      $('.vvt-stroke').textContent = `מהלך ${['יניקה', 'דחיסה', 'עבודה', 'פליטה'][Math.floor(ph / 180)]}`;
+      $('.vvt-hit').setAttribute('visibility', Math.max(96 + li * K, 96 + le * K) > yp + 0.5 ? 'visible' : 'hidden');
+      const cam = m !== 'free';
+      $('.vvt-cams').setAttribute('visibility', cam ? 'visible' : 'hidden');
+      $('.vvt-acts').setAttribute('visibility', cam ? 'hidden' : 'visible');
+      if (cam) {
+        const pin = p.in.open + p.in.dur / 2, pex = p.ex.open + p.ex.dur / 2;
+        $('.vvt-lobe-in').setAttribute('d', lobe(105, 20, p.in.lift * K, p.in.dur, (th - pin) / 2));
+        $('.vvt-lobe-ex').setAttribute('d', lobe(145, 20, p.ex.lift * K, p.ex.dur, (th - pex) / 2));
+        // ב־VVL מדורג רואים גם את הזיז השני (מקווקו)
+        const ghost = m === 'vvl' && st.act.step !== 'cont';
+        $('.vvt-lobe-ghost').setAttribute('d', ghost ? lobe(105, 20, (st.act.step === 'high' ? 4 : 9.5) * K, st.act.step === 'high' ? 196 : 232, (th - pin) / 2) : '');
+      } else {
+        $('.vvt-act-in').classList.toggle('on', li > 0.05); $('.vvt-act-ex').classList.toggle('on', le > 0.05);
+      }
+      const x = X(ph); const cu = $('.vvt-cursor'); cu.setAttribute('x1', x.toFixed(1)); cu.setAttribute('x2', x.toFixed(1));
+      $('.vvt-r-th').textContent = `גל ארכובה ${Math.round(ph)}°`;
+    };
+
+    // ---- תנועה: הבוכנה מסתובבת, והמסובב מגיע לזווית הרצויה בהשהיה (לחץ שמן) ----
+    let seen = false, raf = 0, last = 0;
+    const playBtn = root.querySelector<HTMLButtonElement>('.vvt-play')!, slowBtn = root.querySelector<HTMLButtonElement>('.vvt-slow')!;
+    const approach = (dt: number) => {
+      const t = st.target, a = st.act, c = st.cond ? CONDS[st.cond] : null;
+      const oil = !c || c.oil;
+      const goal = { ...t, ...(oil || st.mode === 'free' ? {} : { si: -15, se: -10 }) };
+      let moved = false;
+      const k = 1 - Math.exp(-dt / 0.35);
+      for (const key of ['si', 'se', 'lift'] as const) {
+        const d = goal[key] - a[key];
+        if (Math.abs(d) > 0.05) { a[key] += d * k; moved = true; } else a[key] = goal[key];
+      }
+      // מעבר זיז, ערכים בלי גל זיזים והשבתה: מיד (פין נעילה או מפעיל חשמלי)
+      for (const key of ['step', 'io', 'ic', 'ec', 'fl', 'off'] as const) if (a[key] !== goal[key]) { (a as any)[key] = goal[key]; moved = true; }
+      return moved;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+      const moved = approach(dt);
+      if (st.play) st.th = (st.th + dt * (st.slow ? 70 : 220)) % 720;
+      if (moved) paint(); else draw();
+      raf = seen && !document.hidden ? requestAnimationFrame(tick) : 0;
+    };
+    const run = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; run(); }, { threshold: 0.15 }).observe($('svg'));
+    document.addEventListener('visibilitychange', run);
+    const setPlay = (on: boolean) => { st.play = on; playBtn.setAttribute('aria-pressed', String(on)); playBtn.textContent = on ? '⏸ עצירה' : '▶ הפעלה'; run(); };
+    playBtn.addEventListener('click', () => setPlay(!st.play));
+    slowBtn.addEventListener('click', () => { st.slow = !st.slow; slowBtn.setAttribute('aria-pressed', String(st.slow)); });
+    // גרירה על הגרף מזיזה את גל הארכובה
+    const svg = $<SVGSVGElement>('svg');
+    svg.addEventListener('pointerdown', (ev) => {
+      const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * 420, y = ((ev.clientY - r.top) / r.height) * 400;
+      if (y < 262 || x < X0 || x > X1) return;
+      setPlay(false); st.th = ((x - X0) / (X1 - X0)) * 720; draw();
+    });
+
+    const phase = (m: Mode, c: Cond | null, play = !still()) => () => { setMode(m, c); st.act = { ...st.target }; setPlay(play); paint(); };
+    const tasks: Task[] = [
+      {
+        id: 'watch', title: 'צפייה וניסוי',
+        setup: phase('vvt', 'idle'),
+        prompt: () => 'לחצו על מצבי הנהיגה (סרק, שיוט, מומנט, הספק) וצפו: איך <b>העקומה הכחולה</b> זזה, מה קורה ל<b class="c-ov">חפיפה</b>, ואיך המדדים משתנים. נסו גם VVL ו"בלי גל זיזים".',
+        explore: () => {},
+      },
+      {
+        id: 'idle', title: 'סרק יציב',
+        setup: phase('vvt', null),
+        prompt: () => 'מצב VVT. הזיזו את המחוונים כך ש<b class="c-ov">החפיפה</b> תהיה <b>8° או פחות</b>, כמו שהמחשב עושה בסרק. לחצו "בדיקה".',
+        check: () => {
+          const o = effects(st.mode, st.target).o;
+          return o <= 8 ? [true, `נכון! חפיפה של ${o}°. כמעט אין גזים שרופים שחוזרים לצילינדר, ולכן הבעירה בסרק יציבה. לשם כך <b>מאחרים</b> את היניקה ו<b>מקדימים</b> את סגירת הפליטה.`]
+            : [false, `החפיפה עכשיו ${o}°. כדי להקטין אותה צריך שהיניקה תיפתח <b>מאוחר</b> יותר והפליטה תיסגר <b>מוקדם</b> יותר.`];
+        },
+      },
+      {
+        id: 'egr', title: 'EGR פנימי',
+        setup: phase('vvt', null),
+        prompt: () => 'עכשיו הפוך: קבעו <b class="c-ov">חפיפה של 35° לפחות</b>, כדי לקבל EGR פנימי בשיוט. לחצו "בדיקה".',
+        check: () => {
+          const o = effects(st.mode, st.target).o;
+          return o >= 35 ? [true, `נכון! חפיפה של ${o}°. מעט גזי פליטה נשארים בצילינדר, טמפרטורת הבעירה יורדת, ו<b>פחות NOx</b> נוצר. בשיוט אפשר גם לפתוח יותר את המצערת: פחות הפסדי שאיבה.`]
+            : [false, `החפיפה ${o}°. הקדימו את גל זיזי <b>היניקה</b> ו/או אחרו את גל זיזי <b>הפליטה</b>.`];
+        },
+      },
+      {
+        id: 'shape', title: 'מה VVT לא משנה',
+        setup: phase('vvt', 'torque'),
+        prompt: () => 'כשמסובב הפאזה <b>מקדים</b> את גל זיזי היניקה ב־20°, מה קורה ל<b>משך הפתיחה</b> ול<b>הרמה</b>?',
+        options: [
+          { t: 'שניהם לא משתנים: כל העקומה זזה מוקדם יותר', ok: true, why: 'נכון! מסובב הפאזה מסובב את כל גל הזיזים. הפתיחה וגם הסגירה זזות ב־20°, אבל צורת הזיז (משך והרמה) נשארת. לשנות הרמה אפשר רק ב־VVL.' },
+          { t: 'משך הפתיחה גדל ב־20°', why: 'גם הפתיחה וגם הסגירה זזות יחד, לכן המשך לא משתנה. הסתכלו על העקומה: היא זזה בלי לשנות רוחב.' },
+          { t: 'ההרמה גדלה, כי השסתום נפתח מוקדם', why: 'גובה ההרמה נקבע בגובה הזיז. מסובב פאזה לא משנה את הזיז.' },
+          { t: 'השסתום נשאר פתוח עד נמ"ת בדיוק', why: 'כשמקדימים, גם הסגירה (IC) מוקדמת יותר. זה בדיוק מה שנותן מומנט בסל"ד נמוך: פחות אוויר נדחף חזרה החוצה.' },
+        ],
+      },
+      {
+        id: 'throttle', title: 'VVL רציף ומצערת',
+        setup: phase('vvl', 'cruise'),
+        prompt: () => 'VVL רציף בשיוט: ההרמה רק כ־2.5 מ"מ. למה זה <b>חוסך דלק</b>?',
+        options: [
+          { t: 'כמות האוויר נקבעת בשסתום, המצערת פתוחה, ויש פחות הפסדי שאיבה', ok: true, why: 'נכון! מצערת חצי סגורה יוצרת ואקום, והבוכנה "עובדת" כדי לשאוב נגדו. כשהשסתום עצמו מווסת את האוויר, הלחץ בסעפת קרוב ללחץ האטמוספרי, והבזבוז קטן. בנוסף האוויר עובר בפתח צר במהירות, ומתערבל היטב.' },
+          { t: 'פחות אוויר נכנס, ולכן המנוע מזריק דלק בלי להתחשב בכמות האוויר', why: 'יחס האוויר לדלק נשמר (λ = 1). החיסכון בא מהקטנת הפסדי השאיבה, לא מתערובת רזה.' },
+          { t: 'השסתום נפתח לזמן ארוך יותר', why: 'בהרמה קטנה משך הפתיחה דווקא <b>קצר</b> יותר. ראו את רוחב העקומה הכחולה.' },
+          { t: 'הזיז הגבוה ננעל ומקטין חיכוך', why: 'זה תיאור של VVL מדורג. ב־VVL רציף גל אקסצנטרי ומנוע חשמלי משנים את ההרמה בלי מדרגות.' },
+        ],
+      },
+      {
+        id: 'camless', title: 'בלי גל זיזים',
+        setup: phase('free', 'cruise'),
+        prompt: () => 'נסו להגדיל את IO ואת ההרמה עד שמופיעה אזהרה. מה <b>היתרון הגדול</b> של שסתומים בלי גל זיזים, ומה הסכנה?',
+        options: [
+          { t: 'כל שסתום נשלט בנפרד בכל מחזור; אבל אם המפעיל נכשל, השסתום יכול לפגוע בבוכנה', ok: true, why: 'נכון! אפשר לקבוע פתיחה, סגירה, הרמה ואפילו השבתה, לכל צילינדר ובכל מחזור. בלי זיז אין "מגבלה מכנית", ולכן הבקרה חייבת להיות אמינה מאוד: תקלה במפעיל או בחיישן עלולה לגרום למגע שסתום–בוכנה.' },
+          { t: 'אין צורך במחשב מנוע', why: 'להפך: המחשב מחשב כל פתיחה וסגירה ושולח פולס לכל מפעיל. בלי מחשב השסתומים לא זזים בכלל.' },
+          { t: 'המנוע לא צריך שמן', why: 'המנוע עדיין צריך סיכה. חלק מהמערכות (אלקטרו־הידראוליות או פנאומטיות) משתמשות בשמן או באוויר דחוס כדי להזיז את השסתומים.' },
+          { t: 'השסתומים נפתחים רק בהרמה קבועה', why: 'הרמה קבועה היא דווקא המגבלה של זיז רגיל. בלי גל זיזים ההרמה גמישה לגמרי.' },
+        ],
+      },
+      {
+        id: 'ecu', title: 'איך המחשב יודע',
+        setup: phase('vvt', 'power'),
+        prompt: () => 'המחשב מבקש יניקה ב־<bdi dir="ltr">−15°</bdi>. איך הוא יודע <b>מה הזווית בפועל</b> של גל הזיזים?',
+        options: [
+          { t: 'משווה את אות חיישן גל הזיזים לאות חיישן גל הארכובה', ok: true, why: 'נכון! ההפרש בזמן בין הסימון בגלגל גל הזיזים לסימון בגלגל גל הארכובה הוא הזווית בפועל. המחשב משווה אותה לזווית הרצויה ומשנה את ה־PWM לסולנואיד (OCV) עד שהן שוות: בקרה בחוג סגור. אם הפער גדול וקבוע, נרשם קוד כמו P0011.' },
+          { t: 'לפי לחץ השמן בלבד', why: 'לחץ השמן מזיז את המסובב, אבל לא מודד את הזווית. בלחץ זהה הזווית יכולה להיות שונה.' },
+          { t: 'לפי חיישן החמצן', why: 'חיישן החמצן מודד את תערובת הפליטה. הוא לא יודע מה מיקום גל הזיזים.' },
+          { t: 'המחשב לא יודע; הוא רק שולח פקודה', why: 'זו הייתה בקרה בחוג פתוח. ב־VVT יש משוב מחיישן גל הזיזים, וכך המחשב מתקן ומזהה תקלות.' },
+        ],
+      },
+    ];
+    setMode('vvt', 'idle');
+    runLab(root, 'vvt', tasks, { speakFix: (s) => s.replace(/\bIO\b/g, 'איי או').replace(/\bIC\b/g, 'איי סי').replace(/\bEC\b/g, 'אי סי').replace(/\bVVT\b/g, 'וי וי טי').replace(/\bVVL\b/g, 'וי וי אל') });
+  }
+</script>
