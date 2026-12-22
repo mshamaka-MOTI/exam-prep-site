@@ -1,0 +1,342 @@
+---
+// מעבדה אינטראקטיבית: השוואת מתלים (פסיבי, בולם בלוי, חצי־אקטיבי, אקטיבי) על אותו כביש.
+// איור מקורי. התנועה מחושבת ממודל רבע רכב (src/lib/suspension.ts), לא מצוירת מראש.
+import '../../styles/labs.css';
+const rigs = [{ id: 'a', cx: 108 }, { id: 'b', cx: 312 }];
+const kinds: [string, string][] = [['passive', 'פסיבי (בולם תקין)'], ['worn', 'פסיבי (בולם בלוי)'], ['semi', 'חצי־אקטיבי'], ['active', 'אקטיבי']];
+const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [['+15', 0], ['0', 34], ['-15', 68]] }, { y: 362, t: 'עומס הצמיג על הכביש (%)', id: 'ld', ticks: [['200', 0], ['100', 34], ['0', 68]] }] as const;
+---
+
+<section class="lab card" data-lab="suspension" data-step-title="התנסות: מתלים בתנועה">
+  <h2>התנסות: מתלים בתנועה</h2>
+  <div class="lab-meta">
+    <p><span class="chip">כ־6 דקות</span> שני מתלים נוסעים על <b>אותו כביש</b>, עם אותו משקל. מה שונה? רק הדרך שבה עוצרים את הקפיצות.</p>
+    <ul class="sus-info">
+      <li><b>פסיבי:</b> קפיץ ובולם קבועים. הבולם הופך את התנודה לחום.</li>
+      <li><b>חצי־אקטיבי:</b> אותו קפיץ, אבל המחשב משנה כל הזמן את <b>קשיחות הבולם</b>. הוא רק <b>מתנגד</b> לתנועה.</li>
+      <li><b>אקטיבי:</b> מפעיל <b>דוחף או מושך</b> נגד הקפיצה. לכן הוא צורך אנרגיה.</li>
+      <li><b>בולם בלוי:</b> הקפיץ ממשיך לקפוץ, והצמיג עלול להתנתק מהכביש.</li>
+    </ul>
+    <p><b>שני הגרפים:</b> העליון מראה <b>נוחות</b> (כמה המרכב זז), והתחתון <b>בטיחות</b> (כמה הצמיג לחוץ לכביש). ב־0% הגלגל באוויר: אין בלימה ואין היגוי.</p>
+    <details class="sus-formula">
+      <summary>הנוסחה שמאחורי התנועה</summary>
+      <p class="lab-formula" dir="ltr">m · a = −k · x − c · v + F</p>
+      <ul>
+        <li><bdi dir="ltr">m · a</bdi>: מסת המרכב כפול התאוצה שהנוסע מרגיש.</li>
+        <li><bdi dir="ltr">k · x</bdi>: כוח הקפיץ. ככל שנדחס יותר (<bdi dir="ltr">x</bdi>), הוא דוחף חזק יותר.</li>
+        <li><bdi dir="ltr">c · v</bdi>: כוח הבולם. תלוי ב<b>מהירות</b> התנועה בין המרכב לגלגל. בחצי־אקטיבי המחשב משנה את <bdi dir="ltr">c</bdi>.</li>
+        <li><bdi dir="ltr">F</bdi>: כוח המפעיל. קיים רק במתלה אקטיבי; באחרים <bdi dir="ltr">F = 0</bdi>.</li>
+      </ul>
+      <p class="muted">מודל לימודי של גלגל אחד ("רבע רכב"), בלי השהיות של מחשב ומפעיל. ברכב אמיתי השיפור קטן יותר.</p>
+    </details>
+  </div>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 440" role="img" aria-labelledby="lab-sus-t" class="sus">
+        <title id="lab-sus-t">שני מתלים זה ליד זה על אותו כביש: מרכב, קפיץ, בולם וגלגל. מתחתיהם גרף של תנועת המרכב וגרף של עומס הצמיג על הכביש</title>
+        <defs>
+          {rigs.map((r) => <clipPath id={`sus-clip-${r.id}`}><rect x={r.cx - 96} y="26" width="192" height="216" rx="8" /></clipPath>)}
+          <clipPath id="sus-clip-ch"><rect x="36" y="260" width="372" height="176" /></clipPath>
+        </defs>
+        {rigs.map((r) => (
+          <g class={`sus-rig sus-${r.id}`} data-rig={r.id}>
+            <text x={r.cx} y="17" text-anchor="middle" class="sus-name">{r.id === 'a' ? 'פסיבי (בולם תקין)' : 'אקטיבי'}</text>
+            <rect x={r.cx - 96} y="26" width="192" height="216" rx="8" class="sus-bg" />
+            <g clip-path={`url(#sus-clip-${r.id})`}>
+              <line x1={r.cx - 96} x2={r.cx + 96} y1="84" y2="84" class="sus-ref" />
+              <g class="sus-wheel lab-hot" data-part="tire">
+                <circle cx={r.cx} cy="194" r="29" class="sus-tire" />
+                <circle cx={r.cx} cy="194" r="18" class="sus-rim" />
+                <g class="sus-spin">{[0, 72, 144, 216, 288].map((a) => <line x1={r.cx} y1="194" x2={r.cx + 16 * Math.sin((a * Math.PI) / 180)} y2={194 - 16 * Math.cos((a * Math.PI) / 180)} />)}</g>
+                <circle cx={r.cx} cy="194" r="4" class="sus-hub" />
+              </g>
+              <path class="sus-bracket" d={`M${r.cx - 34} 158 H${r.cx + 34} M${r.cx} 158 V190`} />
+              <g class="lab-hot" data-part="spring"><rect class="sus-hit sus-hit-s" x={r.cx - 42} y="100" width="28" height="58" /><polyline class="sus-spring" points={Array.from({ length: 13 }, (_, i) => `${r.cx - 28 + (i === 0 || i === 12 ? 0 : i % 2 ? 11 : -11)},${(103 + i * 4.33).toFixed(1)}`).join(' ')} /></g>
+              <g class="lab-hot" data-part="damper">
+                <rect class="sus-hit sus-hit-d" x={r.cx + 14} y="100" width="26" height="58" />
+                <line class="sus-rod" x1={r.cx + 26} x2={r.cx + 26} y1="100" y2="140" />
+                <rect class="sus-tube" x={r.cx + 19} y="126" width="14" height="32" rx="2" />
+              </g>
+              <g class="sus-act" visibility="hidden">
+                <rect class="sus-act-b" x={r.cx - 6} y="130" width="12" height="28" rx="2" />
+                <line class="sus-act-r" x1={r.cx} x2={r.cx} y1="100" y2="134" />
+              </g>
+              <g class="sus-body lab-hot" data-part="body">
+                <rect x={r.cx - 54} y="68" width="108" height="32" rx="6" />
+                <text x={r.cx} y="89" text-anchor="middle" class="sus-m" direction="ltr">350 kg</text>
+              </g>
+              <g class="sus-force" visibility="hidden"><line x1={r.cx + 70} x2={r.cx + 70} y1="84" y2="84" /><path d="" /><text x={r.cx + 70} y="122" text-anchor="middle">כוח</text><text x={r.cx + 70} y="134" text-anchor="middle">מפעיל</text></g>
+              <path class="sus-road" d={`M${r.cx - 96} 223 H${r.cx + 96} V242 H${r.cx - 96} Z`} />
+              <text x={r.cx - 62} y="212" text-anchor="middle" class="sus-air" visibility="hidden">באוויר</text>
+            </g>
+          </g>
+        ))}
+        {charts.map((c) => (
+          <g>
+            <text x="408" y={c.y - 4} text-anchor="start" direction="rtl" class="lab-t">{c.t}</text>
+            <rect x="36" y={c.y} width="372" height="68" class="sus-ch" />
+            {c.ticks.map(([t, dy]) => (<><line x1="36" x2="408" y1={c.y + dy} y2={c.y + dy} class="sus-gr" /><text x="32" y={c.y + dy + 4} text-anchor="end" class="sus-tick">{t}</text></>))}
+            <g clip-path="url(#sus-clip-ch)"><path class={`sus-tr sus-tr-a sus-${c.id}-a`} d="" /><path class={`sus-tr sus-tr-b sus-${c.id}-b`} d="" /></g>
+          </g>
+        ))}
+      </svg>
+      <div class="meter sus-meter" data-js-only hidden>
+        <div class="sus-row">
+          {rigs.map((r) => (
+            <label><i class={`sus-key sus-key-${r.id}`}></i>
+              <select class={`sus-k-${r.id}`} aria-label={r.id === 'a' ? 'המתלה הכתום (משמאל)' : 'המתלה הכחול (מימין)'}>{kinds.map(([v, t]) => <option value={v} selected={v === (r.id === 'a' ? 'passive' : 'active')}>{t}</option>)}</select>
+            </label>
+          ))}
+        </div>
+        <div class="sus-row">
+          <label>כביש <select class="sus-road-sel"><option value="waves">גלי</option><option value="bump">פס האטה</option><option value="rough">משובש</option></select></label>
+          <button type="button" class="btn sus-play" aria-pressed="false">▶ הפעלה</button>
+          <button type="button" class="btn sus-slow" aria-pressed="false">🐢 הילוך איטי</button>
+        </div>
+        <table class="sus-read">
+          <thead><tr><td></td><th scope="col"><i class="sus-key sus-key-a"></i> <span class="sus-n-a"></span></th><th scope="col"><i class="sus-key sus-key-b"></i> <span class="sus-n-b"></span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">טלטול הנוסעים <small dir="ltr">(m/s²)</small></th><td class="sus-rms-a"></td><td class="sus-rms-b"></td></tr>
+            <tr><th scope="row">העומס הנמוך ביותר בצמיג</th><td class="sus-min-a"></td><td class="sus-min-b"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, still, type Task } from '../../lib/lab';
+  import { DEF, DT, F_MAX, natural, road, run, start, staticLoad, step, zeta, type Kind, type Road, type State } from '../../lib/suspension';
+  const root = document.querySelector<HTMLElement>('[data-lab="suspension"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const NAME: Record<Kind, string> = { passive: 'פסיבי (בולם תקין)', worn: 'פסיבי (בולם בלוי)', semi: 'חצי־אקטיבי', active: 'אקטיבי' };
+    const PX = 300, PPS = 130; // פיקסלים למטר, פיקסלים לשנייה (הכביש)
+    const win = () => (st.road === 'rough' ? 1.2 : 5); // חלון הגרף בשניות: רעידה מהירה רואים מקרוב
+    const IDS = ['a', 'b'] as const;
+    // באבחון תקלות מתחילים מהשוואה של בולם תקין מול בלוי
+    const diag = location.pathname.includes('/97007/');
+    const st = { kind: { a: 'passive', b: diag ? 'worn' : 'active' } as Record<'a' | 'b', Kind>, road: 'waves' as Road, p: { ...DEF }, play: false, slow: false };
+    type Pt = { t: number; zs: number; ld: number };
+    const R = Object.fromEntries(IDS.map((id, i) => {
+      const g = $<SVGGElement>(`[data-rig="${id}"]`), q = <T extends Element = SVGElement>(s: string) => g.querySelector<T>(s)!;
+      return [id, { cx: i ? 312 : 108, s: start(DEF), buf: [] as Pt[], airT: -9, g, body: q('.sus-body'), wheel: q('.sus-wheel'), spin: q('.sus-spin'), spring: q('.sus-spring'), bracket: q('.sus-bracket'),
+        rod: q('.sus-rod'), tube: q('.sus-tube'), hitS: q('.sus-hit-s'), hitD: q('.sus-hit-d'), act: q('.sus-act'), actB: q('.sus-act-b'), actR: q('.sus-act-r'), force: q('.sus-force'), air: q('.sus-air'), road: q('.sus-road'),
+        name: q('.sus-name'), m: q('.sus-m'), zs: $<SVGPathElement>(`.sus-zs-${id}`), ld: $<SVGPathElement>(`.sus-ld-${id}`) }];
+    })) as Record<'a' | 'b', any>;
+
+    const draw = () => {
+      for (const id of IDS) {
+        const r = R[id], s: State = r.s, kind = st.kind[id];
+        const zb = -s.zs * PX, zw = -s.zu * PX, top = 100 + zb, bot = 158 + zw;
+        r.body.setAttribute('transform', `translate(0 ${zb.toFixed(1)})`);
+        r.wheel.setAttribute('transform', `translate(0 ${zw.toFixed(1)})`);
+        r.bracket.setAttribute('transform', `translate(0 ${zw.toFixed(1)})`);
+        r.spin.setAttribute('transform', `rotate(${((s.t * PPS) / 29 * 57.3 % 360).toFixed(1)} ${r.cx} 194)`);
+        // קפיץ: זיגזג שנמתח בין המרכב לגלגל
+        const n = 12, h = (bot - top - 6) / n;
+        let pts = `${r.cx - 28},${top.toFixed(1)} `;
+        for (let i = 0; i <= n; i++) pts += `${r.cx - 28 + (i === 0 || i === n ? 0 : i % 2 ? 11 : -11)},${(top + 3 + i * h).toFixed(1)} `;
+        r.spring.setAttribute('points', pts + `${r.cx - 28},${bot.toFixed(1)}`);
+        for (const e of [r.hitS, r.hitD]) { e.setAttribute('y', top.toFixed(1)); e.setAttribute('height', Math.max(4, bot - top).toFixed(1)); }
+        r.rod.setAttribute('y1', top.toFixed(1)); r.rod.setAttribute('y2', (bot - 18).toFixed(1));
+        r.tube.setAttribute('y', (bot - 32).toFixed(1));
+        // בחצי־אקטיבי הנוזל מתכהה כשהבולם מתקשה
+        r.tube.style.fillOpacity = kind === 'semi' ? Math.min(1, 0.15 + (0.8 * s.damp) / (2.5 * st.p.c)).toFixed(2) : '';
+        const active = kind === 'active';
+        r.act.setAttribute('visibility', active ? 'visible' : 'hidden');
+        r.actR.setAttribute('y1', top.toFixed(1)); r.actR.setAttribute('y2', (bot - 24).toFixed(1));
+        r.actB.setAttribute('y', (bot - 28).toFixed(1));
+        r.force.setAttribute('visibility', active ? 'visible' : 'hidden');
+        if (active) {
+          const len = (-s.force / F_MAX) * 90, y2 = 84 + Math.max(-46, Math.min(26, len)), d = len < 0 ? 7 : -7;
+          r.force.querySelector('line').setAttribute('y2', y2.toFixed(1));
+          r.force.querySelector('path').setAttribute('d', Math.abs(len) < 3 ? '' : `M${r.cx + 70} ${(y2 - d * 0.6).toFixed(1)} l-6 ${d} h12 z`);
+        }
+        const x0 = r.cx - 96;
+        let d = `M${x0} 250`;
+        for (let x = 0; x <= 192; x += 3) d += ` L${x0 + x} ${(223 - road(st.road, s.t + (x - 96) / PPS) * PX).toFixed(1)}`;
+        r.road.setAttribute('d', d + ` L${x0 + 192} 250 Z`);
+        const inAir = s.t - r.airT < 0.12 && s.t > 0;
+        r.air.setAttribute('visibility', inAir ? 'visible' : 'hidden');
+        r.g.classList.toggle('sus-off', inAir);
+        const t0 = Math.max(0, s.t - win()), X = (t: number) => (36 + ((t - t0) / win()) * 372).toFixed(1);
+        const line = (y: (p: Pt) => number) => r.buf.map((p: Pt, i: number) => `${i ? 'L' : 'M'}${X(p.t)} ${y(p).toFixed(1)}`).join('');
+        r.zs.setAttribute('d', line((p) => 300 - (p.zs * 100 * 34) / 15));
+        r.ld.setAttribute('d', line((p) => 430 - Math.min(p.ld, 2) * 34));
+      }
+    };
+    const advance = (sec: number) => {
+      const n = Math.round(sec / DT);
+      for (const id of IDS) {
+        const r = R[id];
+        for (let i = 0; i < n; i++) {
+          step(r.s, st.kind[id], st.road, st.p);
+          if (r.s.load === 0) r.airT = r.s.t;
+          if (++r.n % 12 === 0) r.buf.push({ t: r.s.t, zs: r.s.zs, ld: r.s.load / staticLoad(st.p) });
+        }
+        while (r.buf.length && r.buf[0].t < r.s.t - win()) r.buf.shift();
+      }
+    };
+    // המדדים בטבלה מחושבים מהרצה מלאה, כדי שלא יקפצו בזמן הצפייה
+    let mTimer = 0;
+    const metrics = () => {
+      const res = IDS.map((id) => run(st.kind[id], st.road, st.p, 9));
+      IDS.forEach((id, i) => {
+        const o = res[i], other = res[1 - i];
+        $(`.sus-n-${id}`).textContent = NAME[st.kind[id]].replace(/^פסיבי \((.*)\)$/, '$1');
+        const best = o.rms < other.rms * 0.9;
+        $(`.sus-rms-${id}`).innerHTML = `<bdi dir="ltr">${o.rms.toFixed(1)}</bdi>${best ? ` <small>(<bdi dir="ltr">−${Math.round((1 - o.rms / other.rms) * 100)}%</bdi>)</small>` : ''}`;
+        const c = $(`.sus-min-${id}`);
+        c.textContent = o.minLoad <= 0 ? '0% (באוויר!)' : `${Math.round(o.minLoad * 100)}%`;
+        c.classList.toggle('sus-bad', o.minLoad <= 0);
+      });
+    };
+    // הסבר קצר שמתחלף לפי מה שמוצג עכשיו
+    const WHY: Record<Kind, string> = {
+      passive: 'הקפיץ סופג את המכה, והבולם מרסן בכוח קבוע. פשרה אחת לכל סוגי הכביש.',
+      worn: 'הבולם כמעט לא מרסן. הקפיץ מחזיר את האנרגיה, והמרכב והגלגל ממשיכים לקפוץ.',
+      semi: 'המחשב מקשיח ומרכך את הבולם לפי החיישנים (הצבע בבולם מתכהה כשהוא קשיח).',
+      active: 'המפעיל הירוק דוחף או מושך את המרכב נגד הקפיצה (לפי החץ).',
+    };
+    const ROAD: Record<Road, string> = {
+      waves: '<b>כביש גלי:</b> הגלים קרובים לתדר הטבעי של המרכב, ולכן בלי ריסון טוב הקפיצות גדלות.',
+      bump: '<b>פס האטה:</b> הסתכלו כמה פעמים המרכב מתנדנד אחרי הפס.',
+      rough: '<b>כביש משובש:</b> רעידה מהירה. המרכב כמעט לא זז, אבל הגלגל קופץ. הסתכלו על הגרף התחתון.',
+    };
+    const why = () => {
+      const box = root.querySelector('.sus-why');
+      if (box) box.innerHTML = `<p>${ROAD[st.road]}</p>` + IDS.map((id) => `<p><i class="sus-key sus-key-${id}"></i> <b>${NAME[st.kind[id]]}:</b> ${WHY[st.kind[id]]}</p>`).join('');
+    };
+    const labels = () => IDS.forEach((id) => {
+      R[id].name.textContent = NAME[st.kind[id]];
+      R[id].m.textContent = `${st.p.m} kg`;
+      R[id].g.classList.toggle('sus-worn', st.kind[id] === 'worn');
+      $<HTMLSelectElement>(`.sus-k-${id}`).value = st.kind[id];
+    });
+    const restart = () => {
+      for (const id of IDS) Object.assign(R[id], { s: start(st.p), buf: [], airT: -9, n: 0 });
+      labels(); why();
+      if (still()) advance(4.6); // בלי תנועה: הגרפים מצוירים מיד
+      draw();
+      clearTimeout(mTimer);
+      mTimer = window.setTimeout(metrics, 60);
+    };
+
+    // ---- הפעלה ----
+    const play = $<HTMLButtonElement>('.sus-play'), slow = $<HTMLButtonElement>('.sus-slow');
+    let raf = 0, last = 0, seen = false;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      advance(dt * (st.slow ? 0.2 : 1));
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = st.play && seen && !document.hidden;
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.textContent = still() ? '⏭ צעד קדימה' : st.play ? '⏸ עצירה' : '▶ הפעלה';
+      play.setAttribute('aria-pressed', String(st.play));
+      slow.setAttribute('aria-pressed', String(st.slow));
+    };
+    play.addEventListener('click', () => {
+      if (still()) { st.play = false; sync(); advance(0.1); draw(); return; } // בלי תנועה: מתקדמים בצעדים
+      st.play = !st.play; sync();
+    });
+    slow.addEventListener('click', () => { st.slow = !st.slow; sync(); });
+    IDS.forEach((id) => $<HTMLSelectElement>(`.sus-k-${id}`).addEventListener('change', (e) => { st.kind[id] = (e.target as HTMLSelectElement).value as Kind; restart(); }));
+    const roadSel = $<HTMLSelectElement>('.sus-road-sel');
+    roadSel.addEventListener('change', () => { st.road = roadSel.value as Road; st.slow = st.road === 'rough'; restart(); sync(); });
+    // רץ רק כשהאנימציה על המסך
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('svg'));
+    document.addEventListener('visibilitychange', sync);
+
+    const set = (a: Kind, b: Kind, r: Road) => {
+      st.kind.a = a; st.kind.b = b; st.road = r; st.slow = r === 'rough'; st.p = { ...DEF };
+      roadSel.value = r;
+      st.play = !still();
+      restart(); sync();
+    };
+
+    const tasks: Task[] = [
+      {
+        id: 'watch', title: 'צפייה וניסוי',
+        setup: () => set('passive', diag ? 'worn' : 'active', 'waves'),
+        prompt: () => `צפו בשני המתלים ובגרפים. ${diag ? 'איזה מרכב ממשיך לקפוץ, ומה קורה לצמיג שלו?' : 'איזה מרכב נשאר יציב יותר?'} אחר כך החליפו סוג מתלה וכביש, והזיזו את המחוונים.`,
+        explore: (box) => {
+          box.innerHTML = `<div class="sus-why" aria-live="polite"></div><div class="lab-explore">
+            <label><span>עומס על הגלגל</span><input type="range" data-p="m" min="250" max="500" step="10"><b dir="ltr"></b></label>
+            <label><span>קשיחות הקפיץ</span><input type="range" data-p="k" min="15000" max="45000" step="1000"><b dir="ltr"></b></label>
+            <label><span>ריסון הבולם <small dir="ltr">(N·s/m)</small></span><input type="range" data-p="c" min="600" max="4000" step="25"><b dir="ltr"></b></label>
+            <p class="lab-result"></p><button type="button" class="btn sus-def">חזרה לנתוני ההתחלה</button></div>`;
+          const inputs = [...box.querySelectorAll<HTMLInputElement>('[data-p]')];
+          const show = () => {
+            inputs.forEach((i) => {
+              const k = i.dataset.p as 'm' | 'k' | 'c';
+              i.value = String(st.p[k]);
+              i.parentElement!.querySelector('b')!.textContent = k === 'm' ? `${st.p.m} kg` : k === 'k' ? `${st.p.k / 1000} N/mm` : String(st.p.c);
+            });
+            const f = natural(st.p), z = zeta(st.p);
+            box.querySelector('.lab-result')!.innerHTML = `תדר טבעי של המרכב: <bdi dir="ltr">${f.toFixed(2)} Hz</bdi> (${f < 1 ? 'רך מאוד' : f <= 1.5 ? 'תחום הנוחות' : 'קשיח, ספורטיבי'}).<br>ריסון יחסי של בולם תקין: <bdi dir="ltr">ζ = ${z.toFixed(2)}</bdi> (${z < 0.2 ? 'חלש: המרכב ממשיך לקפוץ' : z <= 0.4 ? 'מתאים לרכב נוסעים' : 'חזק: הרכב מרגיש קשיח'}).`;
+          };
+          inputs.forEach((i) => i.addEventListener('input', () => { st.p[i.dataset.p as 'm' | 'k' | 'c'] = Number(i.value); show(); restart(); }));
+          box.querySelector('.sus-def')!.addEventListener('click', () => { st.p = { ...DEF }; show(); restart(); });
+          show(); why();
+        },
+      },
+      {
+        id: 'find-damper', title: 'מי מרסן',
+        setup: () => set('passive', 'worn', 'bump'),
+        prompt: () => 'לחצו באיור על החלק ש<b>הופך את תנודת הקפיץ לחום</b> ועוצר את הקפיצות. (אפשר לעצור את האנימציה קודם.)',
+        find: {
+          damper: [true, 'נכון! זה <b>הבולם</b>. בוכנה דוחפת שמן דרך פתחים קטנים, וההתנגדות הופכת את אנרגיית התנודה לחום. כשהוא בלוי, המרכב ממשיך לקפוץ אחרי הפס.'],
+          spring: [false, 'זה הקפיץ. הוא נושא את המשקל וסופג את המכה, אבל לבד הוא מחזיר את האנרגיה וממשיך לקפוץ.'],
+          tire: [false, 'זה הגלגל עם הצמיג. הוא שייך למסה הלא מוקפצת, וגם הצמיג עצמו קופץ קצת כמו קפיץ קשיח.'],
+          body: [false, 'זה המרכב: המסה המוקפצת. אותו רוצים לייצב. חפשו את החלק שמחובר בינו לבין הגלגל ובולם את התנועה.'],
+        },
+      },
+      {
+        id: 'worn', title: 'בולם בלוי בכביש משובש',
+        setup: () => set('passive', 'worn', 'rough'),
+        prompt: () => 'כביש משובש, בהילוך איטי. הסתכלו על הגרף התחתון. למה בולם בלוי <b>מאריך את מרחק הבלימה</b>?',
+        options: [
+          { t: 'לחץ נוזל הבלמים יורד', why: 'הבולם לא מחובר למערכת הבלמים. הלחץ תקין, אבל לצמיג אין מספיק מגע עם הכביש כדי לנצל אותו.' },
+          { t: 'הרכב נעשה כבד יותר', why: 'המשקל לא השתנה. מה שמשתנה הוא העומס הרגעי על הצמיג: פעם גבוה מאוד ופעם אפס.' },
+          { t: 'הגלגל קופץ, ולרגעים הצמיג כמעט לא נוגע בכביש', ok: true, why: 'נכון! כשהעומס על הצמיג יורד לאפס אין חיכוך, ולכן אין כוח בלימה. גם ה־ABS וה־ESP לא יכולים לעזור לגלגל שבאוויר.' },
+          { t: 'הקפיץ נעשה קשיח יותר', why: 'הקפיץ זהה בשני המתלים. רק הבולם שונה: הוא כבר לא מרסן את הקפיצות של הגלגל.' },
+        ],
+      },
+      {
+        id: 'semi-active', title: 'חצי־אקטיבי מול אקטיבי',
+        setup: () => set('semi', 'active', 'waves'),
+        prompt: () => 'עכשיו שני מתלים ממוחשבים. מה ההבדל העיקרי בין <b>חצי־אקטיבי</b> ל<b>אקטיבי</b>?',
+        options: [
+          { t: 'חצי־אקטיבי עובד רק בגלגלים הקדמיים', why: 'שניהם יכולים לפעול בכל גלגל בנפרד. ההבדל הוא מה המערכת יכולה לעשות: לשנות ריסון, או להפעיל כוח.' },
+          { t: 'חצי־אקטיבי משנה רק את הריסון; אקטיבי מפעיל כוח בעצמו', ok: true, why: 'נכון! בולם חצי־אקטיבי (CDC, מגנטו־ריאולוגי) רק מתנגד לתנועה, חזק או חלש. במתלה אקטיבי יש מפעיל שדוחף או מושך (החץ באיור), ולכן הוא יעיל יותר וגם צורך יותר אנרגיה.' },
+          { t: 'במתלה אקטיבי אין צורך בחיישנים', why: 'להפך: שניהם זקוקים לחיישני תאוצה וגובה, כדי שהמחשב יידע מתי להגיב.' },
+          { t: 'חצי־אקטיבי מגיב בשניות, כשהנהג בוחר מצב נהיגה', why: 'זה מתלה <b>אדפטיבי</b> פשוט. חצי־אקטיבי משנה את הריסון ברציפות, תוך כ־10 מילישניות.' },
+        ],
+      },
+    ];
+    runLab(root, 'suspension', tasks, { speakFix: (s) => s.replace(/ζ = /g, 'זטא ').replace(/Hz/g, 'הרץ') });
+  }
+</script>

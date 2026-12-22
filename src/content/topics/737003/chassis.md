@@ -5,6 +5,7 @@ course: systems
 order: 8
 draft: false
 quizFrom: ["97006/steering-tires-suspension", "97006/bearings-balance"]
+labs: ["suspension"]
 mustKnow:
   - "לחשב את זווית ההיגוי של הגלגל החיצוני לפי עקרון אקרמן"
   - "לשיים את זוויות ההיגוי שמחזירות את ההגה למרכז"
@@ -112,3 +113,5 @@ $$f = \frac{1}{2\pi}\sqrt{\frac{k}{m}} \qquad \zeta = \frac{c}{2\sqrt{k \cdot m}
 **דוגמה:** 350 ק"ג לפינה וקשיחות 25,000 N/m: $f = \frac{1}{2\pi}\sqrt{25000/350} \approx 1.35$ הרץ (נוחות: 1–1.5 הרץ). **העברת משקל בפנייה:** רכב 1500 ק"ג, $h = 0.55$ מ', $t = 1.55$ מ', תאוצה צידית 0.8g: $\Delta F = 1500 \cdot 0.8 \cdot 9.81 \cdot 0.55 / 1.55 \approx 4180$ N, כמעט 30% ממשקל הרכב.
 
 </div>
+
+<div data-lab-slot="suspension"></div>
