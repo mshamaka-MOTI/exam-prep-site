@@ -105,7 +105,7 @@ const specs = `<article class="eng-doc">
 
 export const UNITS: Unit[] = [
   {
-    id: 'wiring', title: 'רשימי חשמל', en: 'Wiring diagrams', icon: '⚡',
+    id: 'wiring', title: 'תרשימי חשמל', en: 'Wiring diagrams', icon: '⚡',
     intro: 'קריאת תרשים חשמלי באנגלית: סמלים, צבעי חוטים, נתיכים, ממסרים ונקודות הארקה.',
     starter: 'לפני שמתחילים: כמה מילים באנגלית אתם כבר מכירים מהתרשימים במוסך? fuse, relay, ground…',
     tasks: [
