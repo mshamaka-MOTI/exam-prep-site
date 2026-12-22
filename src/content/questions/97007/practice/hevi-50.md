@@ -1,7 +1,7 @@
 ---
 title: "תרשים \"מנוע לא מניע\": העמודה הימנית"
 exam: "97007"
-topic: "97007/diagnostic-process"
+topic: "97007/flowcharts"
 source:
   label: "חוברת תרגול באבחון תקלות, שאלה 50"
 kind: closed
