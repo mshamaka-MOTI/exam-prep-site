@@ -90,21 +90,21 @@ const contact = [
         <nav aria-label="ניווט ראשי">
           <a href={url('/#tracks')}>כל השאלונים</a>
           <a href={url('/my/')} class="nav-my" aria-current={Astro.url.pathname.includes('/my/') ? 'page' : undefined}>המסלול שלי</a>
-          <a href={url('/strategy/')} aria-current={Astro.url.pathname.endsWith('/strategy/') ? 'page' : undefined}>איך מתכוננים</a>
-          <a href={url('/project/')} aria-current={Astro.url.pathname.includes('/project/') ? 'page' : undefined}>פרויקט גמר מה&quot;ט</a>
+          <a href={url('/resources/')} aria-current={Astro.url.pathname.endsWith('/resources/') ? 'page' : undefined}>חומרי עזר</a>
+          <a href={url('/databases/')} aria-current={Astro.url.pathname.endsWith('/databases/') ? 'page' : undefined}>מאגרי מידע</a>
           <details class="nav-more" id="nav-more">
             <summary>עוד</summary>
             <div class="nav-more-menu">
               <a href={url('/circular/')} aria-current={Astro.url.pathname.endsWith('/circular/') ? 'page' : undefined}>חוזר מפמ"ר</a>
-              <a href={url('/resources/')} aria-current={Astro.url.pathname.endsWith('/resources/') ? 'page' : undefined}>חומרי עזר</a>
-              <a href={url('/databases/')} aria-current={Astro.url.pathname.endsWith('/databases/') ? 'page' : undefined}>מאגרי מידע</a>
+              <a href={url('/strategy/')} aria-current={Astro.url.pathname.endsWith('/strategy/') ? 'page' : undefined}>איך מתכוננים</a>
+              <a href={url('/project/')} aria-current={Astro.url.pathname.includes('/project/') ? 'page' : undefined}>פרויקט גמר מה&quot;ט</a>
+              <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor" /><path d="M4 8l8 2 8-2M12 10v5M12 15l-4 6M12 15l4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                <span class="btn-label">נגישות</span>
+              </button>
               {owner.name && <a href={url('/#about')}>אודות</a>}
             </div>
           </details>
-          <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor" /><path d="M4 8l8 2 8-2M12 10v5M12 15l-4 6M12 15l4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-            <span class="btn-label">נגישות</span>
-          </button>
           <button type="button" class="a11y-btn app-btn" id="app-btn" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v7M9 11l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             <span class="btn-label">התקנת האפליקציה</span>
@@ -668,6 +668,7 @@ const contact = [
       abtn.addEventListener('click', () => {
         panel.hidden = !panel.hidden;
         abtn.setAttribute('aria-expanded', String(!panel.hidden));
+        (abtn.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
         if (!panel.hidden) panel.querySelector<HTMLButtonElement>('button')!.focus();
       });
       panel.addEventListener('click', (e) => {
