@@ -1,8 +1,10 @@
-/* מקור אמת אחד לעיצוב: צבעים, פינות, גובה רכיבים, מיקוד ותנועה.
+/* מקור אמת אחד לעיצוב: צבעים, מרווחים, פינות, צללים, גובה רכיבים, מיקוד ותנועה. ראו /styleguide/.
    סולמות של 12 דרגות בשיטת Radix Colors. לכל דרגה תפקיד קבוע:
    1–2 רקע עמוד · 3 רקע רכיב · 4 ריחוף · 5 לחיצה · 6 קו עדין · 7 גבול של רכיב לחיץ · 8 גבול בריחוף/מיקוד
    9 צבע מלא (כפתור ראשי) · 10 ריחוף על צבע מלא · 11 טקסט בצבע · 12 טקסט כהה.
-   ניגודיות מול לבן: blue-9 6.0:1 (גם לבן עליו), blue-10 7.4:1, blue-11 9.0:1, slate-11 7.9:1, slate-10 5.6:1, slate-9 4.6:1. */
+   ניגודיות מול לבן: blue-9 6.0:1 (גם לבן עליו), blue-10 7.4:1, blue-11 9.0:1, slate-11 7.9:1, slate-10 5.6:1, slate-9 4.6:1, slate-8 3.4:1.
+   כלל: טקסט לפחות 4.5:1, גבול של שדה או כפתור וקו משמעותי באיור לפחות 3:1 (WCAG AA, הנחיות נגישות לתוכן באינטרנט, רמה AA).
+   מצב כהה: html.a11y-dark (מתפריט הנגישות, נשמר ב־rp:a11y). הסולמות מתהפכים, ולכן כל רכיב שבנוי על הדרגות עובד בשני המצבים. */
 :root {
   --blue-1: #fbfdff;
   --blue-2: #f3f7fd;
@@ -24,14 +26,94 @@
   --slate-5: #dce2ea;
   --slate-6: #d0d8e2;
   --slate-7: #b9c4d2;
-  --slate-8: #96a3b5;
+  --slate-8: #7f8ca0;
   --slate-9: #6a7689;
   --slate-10: #5c687b;
   --slate-11: #46526a;
   --slate-12: #17202d;
 
-  --r-1: 3px;
-  --r-2: 6px;
+  /* משטחים וטקסט */
+  --bg: #f5f8fc;
+  --surface: #ffffff;
+  --surface-2: var(--slate-2);      /* רקע משני: פריט "בקרוב", ריחוף עדין */
+  --ink: #14223a;
+  --ink-strong: #111827;            /* גוף השאלה והפתרון */
+  --muted: #50607a;                 /* 6.4:1 על לבן */
+  --placeholder: #6b7590;           /* 4.6:1 */
+  --line: var(--slate-5);           /* קו מפריד דקורטיבי */
+  --line-strong: var(--slate-9);    /* גבול של שדה קלט: 4.6:1 */
+  --ctl-line: var(--slate-8);       /* גבול של כפתור משני: 3.4:1 */
+  --figure-bg: #ffffff;             /* איורים תמיד על לבן, גם במצב כהה */
+
+  /* צבעי מותג */
+  --accent: var(--blue-9);
+  --accent-fill: var(--blue-9);     /* רקע מלא שעליו טקסט לבן */
+  --on-accent: #ffffff;
+  --accent-2: #3b8fd9;
+  --accent-soft: var(--blue-3);
+  --accent-line: var(--blue-6);
+  --teal-soft: #e6f0fa;
+  --navy: var(--blue-12);
+  --navy-2: var(--blue-11);
+  --navy-fill: var(--blue-12);      /* רקע כהה מלא (כותרת תחתונה, אווטר, כפתור לחוץ) */
+  --spark: #facc15;
+  --on-spark: var(--blue-12);
+
+  /* מצבים: נכון / חלקי / שגוי. -bg רקע, -line גבול, -ink טקסט על הרקע */
+  --good: #15803d;
+  --good-bg: #f0fdf4;
+  --good-line: #86efac;
+  --good-ink: #14532d;
+  --partial: #b45309;
+  --warn-bg: #fffbea;
+  --warn-line: #fcd34d;
+  --warn-ink: #6b4e00;
+  --bad: #c62828;
+  --bad-bg: #fef2f2;
+  --bad-line: #fca5a5;
+  --bad-ink: #7f1d1d;
+  --on-status: #ffffff;             /* טקסט על רקע מלא של מצב */
+  --note-bg: #fdf8ec;               /* רמזים וציטוטים */
+  --violet-ink: #6d28d9;            /* חזרה, סימון מיוחד: 7.1:1 */
+
+  /* פלטת האיורים (public/figures/lessons). אותם צבעים בטקסט שמסביר את האיור */
+  --fig-intake: #2563eb;            /* יניקה, אוויר, מתח נמוך: 5.2:1 */
+  --fig-exhaust: #ea580c;           /* פליטה, חום: 3.6:1 לקו */
+  --fig-exhaust-ink: #c2410c;       /* פליטה בטקסט: 5.2:1 */
+  --fig-overlap: #7c3aed;           /* חפיפה, אות בקרה: 5.7:1 */
+  --fig-ok: #059669;                /* קירור, תקין: 3.8:1 לקו */
+  --fig-fault: #dc2626;             /* תקלה, מתח גבוה: 4.8:1 */
+  --fig-amber: #b45309;             /* הצתה, אזהרה: 5.0:1 */
+  --fig-aux: #64748b;               /* קו עזר שנושא מידע: 4.8:1 */
+  --fig-ink: #0f172a;
+  /* אותם צבעים כטקסט ליד האיור (מתחלפים במצב כהה) */
+  --fig-intake-ink: #1d4ed8;
+  --fig-exhaust-ink: #c2410c;
+  --fig-overlap-ink: #6d28d9;
+  --fig-ok-ink: #15803d;
+  --fig-fault-ink: #c62828;
+
+  /* מרווחים: סולם של 4px */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* פינות: שלוש מידות ועיגול */
+  --r-1: 4px;      /* תגית, צ'יפ, כפתור קטן */
+  --r-2: 8px;      /* כפתור, שדה, כרטיס */
+  --r-3: 12px;     /* חלון, כרטיס גדול */
+  --r-pill: 999px;
+
+  /* צללים */
+  --sh-1: 0 1px 2px rgba(18, 40, 74, 0.08), 0 2px 8px rgba(18, 40, 74, 0.06);   /* כרטיס */
+  --sh-2: 0 4px 14px rgba(18, 40, 74, 0.10);                                     /* סרגל צף */
+  --sh-3: 0 12px 30px rgba(18, 40, 74, 0.18);                                    /* תפריט נפתח */
+  --sh-4: 0 20px 60px rgba(0, 0, 0, 0.35);                                       /* חלון */
 
   --ctl-h: 44px;
   --ctl-h-sm: 34px;
@@ -39,4 +121,79 @@
 
   --ring: var(--blue-9);
   --dur: 120ms;
+}
+
+/* מצב כהה: אותו רעיון בלילה. הדרגות מתהפכות, טקסט בהיר על רקע כהה, האיורים נשארים על לבן */
+@media screen {
+html.a11y-dark {
+  color-scheme: dark;
+  --blue-1: #0e1726;
+  --blue-2: #111d31;
+  --blue-3: #132a4a;
+  --blue-4: #16345c;
+  --blue-5: #1b406f;
+  --blue-6: #234e85;
+  --blue-7: #2d5f9e;
+  --blue-8: #3a73bb;
+  --blue-9: #2f6fd6;
+  --blue-10: #3d7de3;
+  --blue-11: #9cc4ff;
+  --blue-12: #dbe8ff;
+
+  --slate-1: #0f141c;
+  --slate-2: #141a24;
+  --slate-3: #1a2230;
+  --slate-4: #1f2938;
+  --slate-5: #253041;
+  --slate-6: #2c384b;
+  --slate-7: #3a475c;
+  --slate-8: #64718a;
+  --slate-9: #7d8aa1;
+  --slate-10: #8d99ae;
+  --slate-11: #b3bdcc;
+  --slate-12: #e8edf4;
+
+  --bg: #0f141c;
+  --surface: #161d29;
+  --ink: #e6ebf2;
+  --ink-strong: #eef2f7;
+  --muted: #a7b2c3;
+  --placeholder: #8d99ae;
+
+  --accent: #8ab4ff;
+  --accent-fill: var(--blue-9);
+  --accent-2: #5aa2e6;
+  --accent-soft: var(--blue-3);
+  --teal-soft: var(--blue-3);
+  --navy: var(--blue-12);
+  --navy-2: var(--blue-11);
+  --navy-fill: var(--slate-6);
+  --on-spark: #12284a;
+
+  --good: #4ade80;
+  --good-bg: #11291c;
+  --good-line: #1f6b3d;
+  --good-ink: #a7f3c0;
+  --partial: #f0b252;
+  --warn-bg: #2a2412;
+  --warn-line: #7a5d14;
+  --warn-ink: #f5d27a;
+  --bad: #ff8a8a;
+  --bad-bg: #2e1517;
+  --bad-line: #7f2a2a;
+  --bad-ink: #fecaca;
+  --on-status: #0f141c;
+  --note-bg: #231f14;
+  --violet-ink: #c4b5fd;
+  --fig-intake-ink: #8ab4ff;
+  --fig-exhaust-ink: #fdba74;
+  --fig-overlap-ink: #c4b5fd;
+  --fig-ok-ink: #4ade80;
+  --fig-fault-ink: #ff8a8a;
+
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --sh-3: 0 12px 30px rgba(0, 0, 0, 0.55);
+  --ring: #8ab4ff;
+}
 }

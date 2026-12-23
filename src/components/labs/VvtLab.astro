@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: תזמון שסתומים משתנה. VVT (הזזת פאזה), VVL (הרמה מדורגת או רציפה) ושסתומים בלי גל זיזים.
 // איור מקורי. עקומות ההרמה, תנועת הבוכנה והמדדים מחושבים ב־src/lib/vvt.ts.
 import '../../styles/labs.css';
@@ -94,8 +95,8 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
           <button type="button" class="btn" data-cond="cold" aria-pressed="false">התנעה</button>
         </div>
         <div class="vvt-row">
-          <button type="button" class="btn vvt-play" aria-pressed="false">▶ הפעלה</button>
-          <button type="button" class="btn vvt-slow" aria-pressed="false">🐢 הילוך איטי</button>
+          <button type="button" class="btn vvt-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+          <button type="button" class="btn vvt-slow" aria-pressed="false"><Icon name="gauge" /> הילוך איטי</button>
           <button type="button" class="btn vvt-base-btn">איפוס לבסיס</button>
         </div>
       </div>
@@ -121,7 +122,7 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -166,11 +167,11 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
   .vvt-sliders label { display: grid; grid-template-columns: 8.5em 1fr 3.6em; gap: 8px; align-items: center; font-size: 0.85rem; }
   .vvt-sliders output { font-family: ui-monospace, Consolas, monospace; text-align: center; }
   .vvt-sliders .vvt-chk { grid-template-columns: auto 1fr; }
-  .vvt-ecu { font-size: 0.85rem; background: #0f172a; border-radius: 8px; padding: 6px 8px; margin: 6px 0; line-height: 1.55; }
+  .vvt-ecu { font-size: 0.85rem; background: #0f172a; border-radius: var(--r-2); padding: 6px 8px; margin: 6px 0; line-height: 1.55; }
   .vvt-ecu b { color: #facc15; }
   .vvt-fx { display: grid; gap: 4px; }
   .vvt-fx div { display: grid; grid-template-columns: 10.5em 1fr; gap: 8px; align-items: center; font-size: 0.82rem; }
-  .vvt-fx i { display: block; height: 10px; border-radius: 5px; background: #334155; overflow: hidden; }
+  .vvt-fx i { display: block; height: 10px; border-radius: var(--r-1); background: #334155; overflow: hidden; }
   .vvt-fx i b { display: block; height: 100%; background: #4ade80; transition: width 0.3s; }
   @media (max-width: 520px) {
     .vvt-sliders label { grid-template-columns: 1fr 3.4em; } .vvt-sliders label > span { grid-column: 1 / -1; }
@@ -179,6 +180,7 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
 </style>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, still, type Task } from '../../lib/lab';
   import { BASE, CONDS, RANGE, valves, liftAt, effects, pistonDrop, type Cond, type Mode, type Setting } from '../../lib/vvt';
   const root = document.querySelector<HTMLElement>('[data-lab="vvt"]');
@@ -363,7 +365,7 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
     const run = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
     new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; run(); }, { threshold: 0.15 }).observe($('svg'));
     document.addEventListener('visibilitychange', run);
-    const setPlay = (on: boolean) => { st.play = on; playBtn.setAttribute('aria-pressed', String(on)); playBtn.textContent = on ? '⏸ עצירה' : '▶ הפעלה'; run(); };
+    const setPlay = (on: boolean) => { st.play = on; playBtn.setAttribute('aria-pressed', String(on)); playBtn.innerHTML = on ? icon('pause') + 'עצירה' : icon('play') + 'הפעלה'; run(); };
     playBtn.addEventListener('click', () => setPlay(!st.play));
     slowBtn.addEventListener('click', () => { st.slow = !st.slow; slowBtn.setAttribute('aria-pressed', String(st.slow)); });
     // גרירה על הגרף מזיזה את גל הארכובה

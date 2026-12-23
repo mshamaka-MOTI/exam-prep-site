@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
@@ -36,7 +37,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
     <>
       <div class="offline-save" data-start={url(`/exam/${exam.code}/`)} data-prefixes={JSON.stringify([url(`/exam/${exam.code}/`), url(`/topic/${exam.code}/`), url(`/quiz/${exam.code}/`)])} data-key={exam.code} hidden>
         <div>
-          <b>📥 לימוד בלי אינטרנט</b>
+          <b><Icon name="download" /> לימוד בלי אינטרנט</b>
           <span class="offline-status">שומרים במכשיר את כל השיעורים, המבחנים והתרגולים של השאלון, ואז אפשר ללמוד גם בלי קליטה. כדאי לשמור כשמחוברים ל־WiFi.</span>
           <progress class="offline-bar" max="1" value="0" hidden></progress>
         </div>
@@ -45,12 +46,12 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
 
       <div class="my-cta">
         <a class="card" href={url(`/my/${exam.code}/`)}>
-          <b>📈 המסלול שלי</b>
+          <b><Icon name="trending-up" /> המסלול שלי</b>
           <span>מה כבר עשיתם, מה נשאר, איפה אתם חזקים ומה כדאי לתרגל שוב.</span>
         </a>
         {(exam.sittings?.length ?? 0) > 0 && (
           <a class="card" href={url(`/sim/${exam.code}/`)}>
-            <b>📝 מחולל בחינות</b>
+            <b><Icon name="clipboard-check" /> מחולל בחינות</b>
             <span>בחינה חדשה בכל פעם, במבנה של הבחינה האמיתית, מתוך מאגר השאלות.</span>
           </a>
         )}
@@ -58,7 +59,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
 
       {GUIDE_EXAMS.includes(exam.code) && (
         <a class="card guide-cta" href={url(`/guide/${exam.code}/`)}>
-          <b>🧾 ערכת בחינה להדפסה</b>
+          <b><Icon name="file" /> ערכת בחינה להדפסה</b>
           <span>מותר להכניס חומר מודפס לבחינה: מה חוזר בבחינות העבר, טכניקת בחינה, תבניות תשובה ודף עזר מרוכז לפי נושאים.</span>
         </a>
       )}
@@ -86,7 +87,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
             {exam.sittings.map((s) => (
               <li>
                 <a href={url(`/exam/${exam.code}/${s.id}/`)}>{s.label}</a>
-                {printable(exam) && <span class="parts"><a href={url(`/print/exam/${exam.code}/${s.id}/?mode=both`)}>🖨️ להדפסה עם פתרונות</a></span>}
+                {printable(exam) && <span class="parts"><a href={url(`/print/exam/${exam.code}/${s.id}/?mode=both`)}><Icon name="printer" /> להדפסה עם פתרונות</a></span>}
                 {exam.track === 'mahat' && <span class="parts"><a href={url(`/exam/${exam.code}/${s.id}/#part-a`)}>סגורות</a> · <a href={url(`/exam/${exam.code}/${s.id}/#part-b`)}>פתוחות</a></span>}
               </li>
             ))}
@@ -97,7 +98,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
       <section>
         <h2>מפת הנושאים</h2>
         {printable(exam) && (
-          <p class="print-links"><a class="btn" href={url(`/print/exam/${exam.code}/`)}>🖨️ חוברת סיכומים להדפסה (כל הנושאים)</a></p>
+          <p class="print-links"><a class="btn" href={url(`/print/exam/${exam.code}/`)}><Icon name="printer" /> חוברת סיכומים להדפסה (כל הנושאים)</a></p>
         )}
         <p class="legend">
           <span class="dot" data-level="good"></span> שולט
@@ -147,7 +148,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
 </script>
 
 <style>
-  .guide-cta { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; border: 2px solid var(--accent, #f59e0b); margin-bottom: 16px; }
+  .guide-cta { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; border: 2px solid var(--accent); margin-bottom: 16px; }
   .guide-cta b { font-size: 1.1rem; color: var(--navy); }
   .my-cta { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .my-cta a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; margin: 0; }

@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import Base from '../../layouts/Base.astro';
 import AdminLogin from '../../components/AdminLogin.astro';
 import { url } from '../../lib/url';
@@ -17,7 +18,7 @@ import { COMMITMENT } from '../../data/project';
         <div class="ad-row ad-between">
           <h2>הקבוצות</h2>
           <span>
-            <button type="button" class="btn" id="ad-new">➕ קבוצה חדשה</button>
+            <button type="button" class="btn" id="ad-new"><Icon name="plus" /> קבוצה חדשה</button>
           </span>
         </div>
         <p class="muted">סטודנטים רואים ב<a href={url('/project/schedule/')}>דף לוח הזמנים</a> רק קבוצות שמסומנות "מוצג לסטודנטים".</p>
@@ -47,11 +48,11 @@ import { COMMITMENT } from '../../data/project';
 
         <h3>אבני הדרך עד ההגשה הסופית</h3>
         <p class="muted">"הצעה לפי התאריך" ממלאת את השלבים לאחור מתאריך ההגשה הסופית (שישי ושבת מוקדמים לחמישי). אחר כך אפשר לשנות כל שורה.</p>
-        <p><button type="button" class="btn" id="ad-suggest">📅 הצעה לפי התאריך</button> <button type="button" class="btn" id="ad-add">➕ שורה</button></p>
+        <p><button type="button" class="btn" id="ad-suggest"><Icon name="calendar" /> הצעה לפי התאריך</button> <button type="button" class="btn" id="ad-add"><Icon name="plus" /> שורה</button></p>
         <table class="ad-table"><thead><tr><th>מה מגישים</th><th>עד תאריך</th><th></th></tr></thead><tbody id="ad-ms"></tbody></table>
         <p class="ad-warn" id="ad-warn" hidden></p>
         <p class="ad-row">
-          <button type="submit" class="btn ad-primary" id="ad-save">💾 שמירה</button>
+          <button type="submit" class="btn ad-primary" id="ad-save"><Icon name="save" /> שמירה</button>
           <button type="button" class="btn" id="ad-cancel">ביטול</button>
           <span class="ad-msg" id="ad-save-msg" role="status"></span>
         </p>
@@ -87,7 +88,7 @@ import { COMMITMENT } from '../../data/project';
     $('ad-empty').hidden = groups.length > 0;
     for (const g of [...groups].sort((a, b) => (a.final || '').localeCompare(b.final || ''))) {
       const tr = document.createElement('tr');
-      const cells = [g.name, TYPE_NAME[g.type], g.final ? he(g.final) : '—', g.active ? '✔️' : '—'];
+      const cells = [g.name, TYPE_NAME[g.type], g.final ? he(g.final) : '—', g.active ? '✓' : '—'];
       for (const c of cells) { const td = document.createElement('td'); td.textContent = c; tr.append(td); }
       const td = document.createElement('td');
       const e = document.createElement('button'); e.type = 'button'; e.className = 'btn'; e.textContent = 'עריכה';
@@ -127,7 +128,7 @@ import { COMMITMENT } from '../../data/project';
   }
   function check() {
     const w = warnings(read());
-    const el = $('ad-warn'); el.hidden = !w.length; el.textContent = w.length ? '⚠️ ' + w.join(' ') : '';
+    const el = $('ad-warn'); el.hidden = !w.length; el.textContent = w.length ? w.join(' ') : '';
   }
   function renderMs() {
     const body = $('ad-ms'); body.innerHTML = '';
@@ -171,7 +172,7 @@ import { COMMITMENT } from '../../data/project';
     const saved = groups.find((x) => x.name === g.name && x.final === g.final && (!g.id || x.id === g.id));
     if (saved) cur = structuredClone(saved);
     renderList();
-    msg.textContent = '✔️ נשמר.';
+    msg.textContent = 'נשמר.';
   });
 
   heDates();
@@ -185,11 +186,11 @@ import { COMMITMENT } from '../../data/project';
   .ad-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
   .ad-grid label, .ad-row label { display: grid; gap: 4px; font-weight: 600; }
   .ad-grid label.ad-check { display: flex; align-items: center; gap: 8px; }
-  #ad-root input:not([type=checkbox]), #ad-root select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: #fff; }
+  #ad-root input:not([type=checkbox]), #ad-root select { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); }
   .ad-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  .ad-table th, .ad-table td { border: 1px solid var(--line, #e2e8f0); padding: 6px 8px; text-align: start; vertical-align: middle; }
+  .ad-table th, .ad-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: middle; }
   .ad-wide { width: 100%; box-sizing: border-box; }
-  .ad-warn { background: #fef3c7; border-radius: 8px; padding: 8px 12px; }
+  .ad-warn { background: var(--warn-bg); border-radius: var(--r-2); padding: 8px 12px; }
   .ad-msg { min-height: 1.4em; }
-  .ad-primary { background: var(--accent, #1d4ed8); color: #fff; border-color: transparent; }
+  .ad-primary { background: var(--accent-fill); color: #fff; border-color: transparent; }
 </style>

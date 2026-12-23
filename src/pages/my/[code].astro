@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 // המסלול שלי: מעקב אישי לשאלון אחד. כל החישוב בדפדפן של הסטודנט, מתוך הסימונים שנשמרו בו.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -35,7 +36,7 @@ const data = {
 ---
 
 <Base title={`המסלול שלי: ${exam.code} ${exam.name}`}>
-  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url('/my/')}>המסלול שלי</a> › {exam.code} · <a href={url('/my/activity/')}>📊 הפעילות שלי</a></p>
+  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url('/my/')}>המסלול שלי</a> › {exam.code} · <a href={url('/my/activity/')}><Icon name="chart" /> הפעילות שלי</a></p>
   <h1>המסלול שלי · {exam.code} {exam.name}</h1>
   <p class="muted my-note">ההתקדמות נשמרת בדפדפן הזה. במכשיר אחר תראו רק את מה שתרגלתם שם. <a href={url('/my/#settings')}>שינוי שאלונים או קוד כיתה</a></p>
 
@@ -176,7 +177,7 @@ const data = {
   const wl = $('.my-wrong');
   const wrong = d.topics.flatMap((t) => t.qids.filter((id) => ['bad', 'partial'].includes(localStorage.getItem('rp:' + id) ?? '')).map((id) => ({ id, t })))
     .sort((a, b) => (hist[b.id]?.[0] ?? 0) - (hist[a.id]?.[0] ?? 0));
-  if (!wrong.length) wl.append(el('li', 'muted', 'אין כרגע שאלות פתוחות במחברת. 👍'));
+  if (!wrong.length) wl.append(el('li', 'muted', 'אין כרגע שאלות פתוחות במחברת.'));
   wrong.slice(0, 40).forEach(({ id, t }) => {
     const li = el('li');
     li.append(link(topicUrl(t.id) + '#q-' + id.replace(/\//g, '-'), d.titles[id] ?? id), el('small', 'muted', ' · ' + t.title));
@@ -203,18 +204,18 @@ const data = {
   .my-count { text-align: center; min-width: 150px; }
   .my-days { font-size: 2.6rem; font-weight: 800; color: var(--navy); line-height: 1.1; }
   .my-pace h2 { margin-top: 0; }
-  .my-bar { height: 12px; background: #e5e7eb; border-radius: 6px; overflow: hidden; }
-  .my-bar span { display: block; height: 100%; background: #16a34a; }
+  .my-bar { height: 12px; background: var(--line); border-radius: var(--r-2); overflow: hidden; }
+  .my-bar span { display: block; height: 100%; background: var(--good); }
   .my-bar-sm { height: 6px; width: 80px; display: inline-block; vertical-align: middle; margin-inline-end: 6px; }
   .my-sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
-  .my-chipbox { border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; text-align: center; background: #fff; border-top: 4px solid var(--c); }
+  .my-chipbox { border: 1px solid var(--line); border-radius: var(--r-3); padding: 10px; text-align: center; background: var(--surface); border-top: 4px solid var(--c); }
   .my-chipbox b { display: block; font-size: 1.6rem; }
-  :is(.my-chip, .my-chipbox)[data-st] { --c: #94a3b8; }
-  :is(.my-chip, .my-chipbox)[data-st='strong'] { --c: #16a34a; }
-  :is(.my-chip, .my-chipbox)[data-st='progress'] { --c: #eab308; }
-  :is(.my-chip, .my-chipbox)[data-st='weak'] { --c: #dc2626; }
-  :is(.my-chip, .my-chipbox)[data-st='review'] { --c: #7c3aed; }
-  .my-chip { display: inline-block; font-size: 0.85rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); white-space: nowrap; font-weight: 600; }
+  :is(.my-chip, .my-chipbox)[data-st] { --c: var(--slate-8); }
+  :is(.my-chip, .my-chipbox)[data-st='strong'] { --c: var(--good); }
+  :is(.my-chip, .my-chipbox)[data-st='progress'] { --c: var(--partial); }
+  :is(.my-chip, .my-chipbox)[data-st='weak'] { --c: var(--bad); }
+  :is(.my-chip, .my-chipbox)[data-st='review'] { --c: var(--violet-ink); }
+  .my-chip { display: inline-block; font-size: 0.85rem; padding: 1px 8px; border-radius: var(--r-pill); border: 1px solid var(--c); color: var(--c); white-space: nowrap; font-weight: 600; }
   .my-next li { margin-bottom: 12px; }
   .my-next p { margin: 2px 0; }
   .my-go { font-size: 0.95rem; }
@@ -226,7 +227,7 @@ const data = {
   .my-wrong li { margin-bottom: 4px; }
   .my-weeks { display: flex; align-items: flex-end; gap: 8px; height: 160px; }
   .my-wcol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
-  .my-wcol span { width: 100%; background: var(--navy, #1e3a8a); border-radius: 4px 4px 0 0; min-height: 2px; }
+  .my-wcol span { width: 100%; background: var(--navy); border-radius: 4px 4px 0 0; min-height: 2px; }
   .my-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
   @media (max-width: 700px) {
     .my-top, .my-two { grid-template-columns: 1fr; }

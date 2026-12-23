@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 // המסלול שלי: מעבר לשאלון של הסטודנט, או בחירה כשיש לו כמה שאלונים
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
@@ -12,7 +13,7 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
   <h1>המסלול שלי</h1>
   <p class="my-classes" id="my-classes" hidden></p>
   <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
-  <p><a class="btn btn-main" href={url('/my/activity/')}>📊 הפעילות שלי: מה עשיתי, כמה, ובמה אני טוב/ה</a></p>
+  <p><a class="btn btn-main" href={url('/my/activity/')}><Icon name="chart" /> הפעילות שלי: מה עשיתי, כמה, ובמה אני טוב/ה</a></p>
   <p>בחרו שאלון כדי לראות מה כבר עשיתם, מה נשאר, באילו נושאים אתם חזקים ומה כדאי לתרגל שוב.</p>
   <ul class="my-pick" data-list={JSON.stringify(list)} data-base={url('/my/')}>
     {list.map((e) => (
@@ -58,7 +59,7 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
     items.forEach((li) => (li.hidden = !!mine.length && !mine.includes(li.dataset.code!)));
     // הכיתות שהסטודנט משויך אליהן (המרצה רואה את ההתקדמות שלו)
     cl.hidden = !s?.classes?.length;
-    if (s?.classes?.length) cl.textContent = '👥 הכיתות שלי: ' + classesText(s.classes) + '. המרצה של כל כיתה רואה את ההתקדמות והציונים שלך.';
+    if (s?.classes?.length) cl.textContent = 'הכיתות שלי: ' + classesText(s.classes) + '. המרצה של כל כיתה רואה את ההתקדמות והציונים שלך.';
     set.hidden = !s || !verified(s) || isLecturer(s);
     if (!s) return;
     const f = FRAMEWORKS.find((x) => x.id === s.fw);
@@ -109,11 +110,11 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
   .my-set fieldset { border: 0; padding: 0; margin: 0; width: 100%; }
   .my-set legend { font-weight: 700; color: var(--navy); }
   .set-exams { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-  .set-exams label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+  .set-exams label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r-2); padding: 10px 12px; cursor: pointer; }
   .set-exams label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
   .set-exams input { margin-top: 5px; accent-color: var(--accent); }
   .set-cls { display: grid; gap: 4px; font-weight: 600; }
-  .set-cls input { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; max-width: 220px; }
+  .set-cls input { font: inherit; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-2); max-width: 220px; }
   .set-msg { margin: 0; font-weight: 600; color: var(--navy); }
   .set-msg:empty { display: none; }
   .my-pick { list-style: none; padding: 0; display: grid; gap: 10px; }

@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: זוויות כיוון גלגלים (קמבר, קסטר, סטייה ו־KPI) והשפעתן על בלאי, משיכה לצד וחזרת ההגה.
 // איור מקורי. החישובים והרכבים לתרגול: src/lib/alignment.ts. מבט לאורך הרכב מאחור, כדי ששמאל וימין יתאימו לנהג.
 import '../../styles/labs.css';
@@ -126,7 +127,7 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
         </dl>
         <div class="sus-row">
           <button type="button" class="btn al-turn">↻ סובבו ושחררו את ההגה</button>
-          <button type="button" class="btn sus-play" aria-pressed="true">⏸ עצירה</button>
+          <button type="button" class="btn sus-play" aria-pressed="true"><Icon name="pause" /> עצירה</button>
         </div>
       </div>
     </figure>
@@ -140,7 +141,7 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -148,6 +149,7 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, still, pick, near, type Task } from '../../lib/lab';
   import { FAULTS, FRICTION, MAX_DIFF, SPEC, STEP, aligned, bad, diffBad, dm, faulty, flag, good, kpi, offCenter, pull, residual, returnRate, wear, type Car, type Key, type Side } from '../../lib/alignment';
   const root = document.querySelector<HTMLElement>('[data-lab="alignment"]');
@@ -261,7 +263,7 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
       if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
       if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
       play.hidden = still();
-      play.textContent = playing ? '⏸ עצירה' : '▶ הפעלה';
+      play.innerHTML = playing ? icon('pause') + 'עצירה' : icon('play') + 'הפעלה';
       play.setAttribute('aria-pressed', String(playing));
     };
     play.addEventListener('click', () => { playing = !playing; sync(); });

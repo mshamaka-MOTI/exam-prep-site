@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: יחס דחיסה (M11, פיילוט).
 // איור SVG אחד ועליו משימות קצרות: מחוון, "מצא באיור", בחירה וחישוב.
 // בלי JavaScript ובהדפסה מוצג האיור במצב נמ"ת, עם מקרא.
@@ -74,7 +75,7 @@ import '../../styles/labs.css';
           <input type="range" class="lab-theta" min="0" max="718" step="2" value="180" aria-describedby="lab-cr-out" />
         </label>
         <output id="lab-cr-out" class="lab-theta-out" dir="ltr">180°</output>
-        <button type="button" class="btn lab-play" aria-pressed="false">▶ הפעלה</button>
+        <button type="button" class="btn lab-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
       </div>
       <figcaption class="lab-cap">
         <span><b class="c-vc">Vc – נפח תא השריפה:</b> הנפח מעל הבוכנה כשהיא בנמ"ע.</span>
@@ -93,7 +94,7 @@ import '../../styles/labs.css';
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -101,6 +102,7 @@ import '../../styles/labs.css';
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { send } from '../../lib/track';
   const root = document.querySelector<HTMLElement>('[data-lab="compression-ratio"]');
   if (root) init(root);
@@ -162,7 +164,7 @@ import '../../styles/labs.css';
     // ---- הפעלה (אנימציה); נעצרת כשמבקשים פחות תנועה ----
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
     let raf = 0;
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.textContent = '▶ הפעלה'; };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; };
     play.addEventListener('click', () => {
       if (raf) return stop();
       if (still()) { setTheta((Number(theta.value) + 90) % 720); return; } // בלי תנועה: קפיצה של רבע מהלך בכל לחיצה

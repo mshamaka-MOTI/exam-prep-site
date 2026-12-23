@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה תלת־ממדית כללית (Inkworks + three.js r169, public/labs/<dir>/). משמשת את Motor3dLab ו־Ev3dLab.
 // כמו Engine3dLab: לא נטען כלום מהמודל עד הלחיצה. קודם תמונה ("פוסטר") וכפתור, ורק אחרי הלחיצה נוצר ה־iframe.
 // בלי JavaScript, בהדפסה ובלי WebGL: התמונה וההסבר. התשובה לשאלת הניבוי לא נשמרת ולא נשלחת.
@@ -45,7 +46,7 @@ const practice = p.practice[topicId] || [];
       <figcaption class="l3d-cap muted" set:html={p.caption} />
     </figure>
     <div class="l3d-start no-print" data-js-only hidden style={`aspect-ratio:${W}/${H}`}>
-      <button type="button" class="btn btn-main l3d-load">▶ הפעלת המודל התלת־ממדי</button>
+      <button type="button" class="btn btn-main l3d-load"><Icon name="play" /> הפעלת המודל התלת־ממדי</button>
       <span class="l3d-size">המודל נטען רק אחרי הלחיצה (כ־<bdi dir="ltr">{p.sizeKB} KB</bdi>).</span>
     </div>
     <div class="l3d-frame" hidden></div>
@@ -104,33 +105,33 @@ const practice = p.practice[topicId] || [];
 <style>
   .l3d-box { position: relative; }
   .l3d-poster { margin: 0; position: relative; }
-  .l3d-poster img { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; background: #f8f9fb; }
+  .l3d-poster img { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--r-3); background: #f8f9fb; }
   .l3d-cap { font-size: 0.92rem; margin-top: 8px; }
   .l3d-start { position: absolute; inset: 0 0 auto 0; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
   .l3d-start .btn { pointer-events: auto; min-height: 48px; font-size: 1.05rem; padding: 10px 22px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.25); }
-  .l3d-size { font-size: 0.85rem; background: rgba(255, 255, 255, 0.9); padding: 2px 8px; border-radius: 6px; }
-  .l3d-frame :global(iframe) { display: block; width: 100%; height: clamp(580px, 86vh, 700px); border: 0; border-radius: 12px; background: #e7ebf1; }
+  .l3d-size { font-size: 0.85rem; background: rgba(255, 255, 255, 0.9); padding: 2px 8px; border-radius: var(--r-2); }
+  .l3d-frame :global(iframe) { display: block; width: 100%; height: clamp(580px, 86vh, 700px); border: 0; border-radius: var(--r-3); background: #e7ebf1; }
   .l3d-tools { margin: 8px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
-  .l3d-live { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); border-inline-start: 5px solid var(--l3d-c, var(--accent)); }
+  .l3d-live { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); border-inline-start: 5px solid var(--l3d-c, var(--accent)); }
   .l3d-phase { margin: 0; font-size: 1.1rem; }
   .l3d-pname { color: var(--l3d-c, var(--accent)); }
   .l3d-pnick { color: var(--muted); font-size: 0.9rem; }
   .l3d-ptext { margin: 4px 0 8px; }
-  .l3d-formula { margin: 0 0 8px; text-align: center; font-family: "IBM Plex Mono", Consolas, monospace; background: var(--bg, #f1f5f9); border-radius: 8px; padding: 4px; }
+  .l3d-formula { margin: 0 0 8px; text-align: center; font-family: "IBM Plex Mono", Consolas, monospace; background: var(--bg); border-radius: var(--r-2); padding: 4px; }
   .l3d-formula :global(bdi) { font-family: "IBM Plex Sans Hebrew", sans-serif; }
   .l3d-reads { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin: 0; }
   .l3d-reads :global(div) { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
   .l3d-reads :global(dt) { font-size: 0.8rem; color: var(--muted); }
   .l3d-reads :global(dd) { margin: 0; font-weight: 600; unicode-bidi: plaintext; }
-  .l3d-reads :global(dd.on) { color: #15803d; }
-  .l3d-reads :global(dd.hot) { color: #dc2626; }
+  .l3d-reads :global(dd.on) { color: var(--good); }
+  .l3d-reads :global(dd.hot) { color: var(--bad); }
   .l3d-lesson { margin-top: 12px; }
   .l3d-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 10px; }
-  .l3d-steps button { font: inherit; font-size: 0.9rem; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; }
+  .l3d-steps button { font: inherit; font-size: 0.9rem; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); cursor: pointer; }
   .l3d-steps button[aria-current="step"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
   .l3d-step p { margin: 0 0 8px; }
   .l3d-keys { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .l3d-key { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; min-height: 44px; }
+  .l3d-key { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; font: inherit; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); cursor: pointer; min-height: 44px; }
   .l3d-key:hover, .l3d-key:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
   .l3d-key span { font-size: 0.8rem; color: var(--muted); text-align: center; }
   .l3d-practice { margin-top: 14px; }
