@@ -1,0 +1,332 @@
+---
+// מעבדה אינטראקטיבית: מסנן חלקיקים בדיזל (DPF). מסנן זרימה דרך דפנות, הצטברות פיח ואפר,
+// חיישן לחץ הפרשי, ריגנרציה פסיבית, אקטיבית וכפויה, ושלבי הנורית בלוח המחוונים.
+// המודל מואץ (שנייה במסך ≈ כמה דקות נסיעה). הספים, הלחצים והטמפרטורות לדוגמה בלבד: בכל רכב הם שונים.
+import '../../styles/labs.css';
+const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
+---
+
+<section class="lab card" data-lab="dpf" data-step-title="התנסות: מסנן חלקיקים (DPF)">
+  <h2>התנסות: מסנן החלקיקים מתמלא ומתנקה</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בסוף תבינו איך ה־DPF לוכד פיח, איך המחשב יודע כמה הוא מלא, מתי ואיך הוא שורף אותו, ומה אומרת כל נורית בלוח המחוונים.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 380" role="img" aria-labelledby="lab-dpf-t" class="dp">
+        <title id="lab-dpf-t">צינור פליטה של מנוע דיזל: ממיר חמצון, מסנן חלקיקים עם תעלות סגורות לסירוגין, חיישן טמפרטורה, חיישן לחץ הפרשי עם שני צינורות, ולוח מחוונים עם נורית DPF</title>
+        <!-- צינור -->
+        <path d="M6 88 H40 M6 156 H40 M392 88 H414 M392 156 H414" class="dp-pipe" />
+        <rect x="40" y="76" width="60" height="92" rx="6" class="dp-doc" />
+        <text x="70" y="126" text-anchor="middle" class="lab-t" dir="ltr">DOC</text>
+        <text x="70" y="186" text-anchor="middle" class="dp-s">ממיר חמצון</text>
+        <path d="M100 88 H132 M100 156 H132" class="dp-pipe" />
+        <!-- המסנן: תעלות כניסה (פתוחות משמאל) ויציאה (פתוחות מימין) לסירוגין -->
+        <rect x="132" y="70" width="260" height="104" rx="8" class="dp-can" />
+        {CH.map((k) => {
+          const y = 78 + k * 15, inlet = k % 2 === 0;
+          return (
+            <g class={inlet ? 'dp-in' : 'dp-out'}>
+              <rect x="140" y={y} width="244" height="13" class="dp-ch" />
+              {inlet ? <rect x="378" y={y} width="6" height="13" class="dp-plug" /> : <rect x="140" y={y} width="6" height="13" class="dp-plug" />}
+              {inlet && <rect x="146" y={y + 1} width="0" height="11" class="dp-soot" />}
+              {inlet && <rect x="378" y={y + 1} width="0" height="11" class="dp-ash" />}
+            </g>
+          );
+        })}
+        <text x="262" y="190" text-anchor="middle" class="dp-s">מסנן חלקיקים: הגזים עוברים דרך הדפנות, הפיח נשאר בתעלות הכניסה</text>
+        <g class="dp-flow"></g>
+        <!-- חיישן טמפרטורה וחיישן לחץ הפרשי -->
+        <rect x="116" y="60" width="8" height="30" class="dp-sen" />
+        <text x="120" y="54" text-anchor="middle" class="dp-s dp-temp" dir="ltr"></text>
+        <path d="M150 70 V40 H230" class="dp-hose dp-hose-a" />
+        <path d="M376 70 V40 H300" class="dp-hose" />
+        <rect x="230" y="26" width="70" height="26" rx="5" class="dp-dps" />
+        <text x="265" y="44" text-anchor="middle" class="dp-s dp-dpv" dir="ltr"></text>
+        <text x="265" y="18" text-anchor="middle" class="dp-s">חיישן לחץ הפרשי</text>
+        <!-- לוח מחוונים -->
+        <rect x="10" y="210" width="400" height="160" rx="12" class="dp-dash" />
+        <g class="dp-lamp" transform="translate(30 228)">
+          <rect x="0" y="0" width="74" height="54" rx="8" class="dp-lamp-bg" />
+          <path d="M8 27 H18 M56 27 H66 M18 12 H56 V42 H18 Z" class="dp-icon" />
+          <g class="dp-icon-dots">{[0, 1, 2, 3].map((i) => [0, 1, 2].map((j) => <circle cx={25 + i * 8} cy={19 + j * 8} r="2.2" />))}</g>
+        </g>
+        <text x="120" y="244" class="dp-dash-t dp-state"></text>
+        <text x="120" y="264" class="dp-dash-s dp-hint"></text>
+        <text x="30" y="306" class="dp-dash-s">פיח</text>
+        <rect x="70" y="296" width="240" height="12" rx="6" class="dp-bar-bg" />
+        <rect x="70" y="296" width="0" height="12" rx="6" class="dp-bar dp-bar-soot" />
+        <text x="320" y="306" class="dp-dash-s dp-sootv" dir="ltr"></text>
+        <text x="30" y="330" class="dp-dash-s">אפר</text>
+        <rect x="70" y="320" width="240" height="12" rx="6" class="dp-bar-bg" />
+        <rect x="70" y="320" width="0" height="12" rx="6" class="dp-bar dp-bar-ash" />
+        <text x="320" y="330" class="dp-dash-s dp-ashv" dir="ltr"></text>
+        <text x="30" y="356" class="dp-dash-s dp-km"></text>
+        <text x="398" y="356" text-anchor="end" class="dp-dash-s dp-dtc" dir="ltr"></text>
+        {[75, 95].map((v) => <line x1={70 + v * 2.4} x2={70 + v * 2.4} y1="292" y2="312" class="dp-th" />)}
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>ריגנרציה פסיבית:</b> בנסיעה מהירה הפליטה חמה (כ־350–450°C) והפיח נשרף לאט מעצמו, בעזרת NO₂ שנוצר בממיר החמצון.</span>
+        <span><b>ריגנרציה אקטיבית:</b> כשהמסנן מלא (כאן מעל 75%) המחשב מזריק דלק נוסף אחרי הבעירה. הדלק נשרף בממיר החמצון ומחמם את המסנן לכ־600°C, והפיח נשרף. צריך לשם כך נסיעה רציפה של 15–20 דקות.</span>
+        <span><b>אפר</b> (משמן המנוע) לא נשרף. הוא מצטבר לאורך שנים, ובסוף מנקים או מחליפים את המסנן.</span>
+      </figcaption>
+      <div class="meter dp-ctl" aria-label="פקדים">
+        <div class="meter-row" role="group" aria-label="אופן נסיעה">
+          <button type="button" class="btn" data-mode="idle" aria-pressed="true">חניה</button>
+          <button type="button" class="btn" data-mode="city" aria-pressed="false">עיר, נסיעות קצרות</button>
+          <button type="button" class="btn" data-mode="hwy" aria-pressed="false">כביש מהיר</button>
+        </div>
+        <div class="meter-row">
+          <button type="button" class="btn dp-force">ריגנרציה כפויה בסורק</button>
+          <button type="button" class="btn dp-pause" aria-pressed="false">⏸ עצירה</button>
+        </div>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="dpf"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const $ = (s: string) => svg.querySelector(s)!;
+    type Mode = 'idle' | 'city' | 'hwy';
+    type Fault = 'none' | 'hose' | 'crack';
+    const st = { mode: 'idle' as Mode, soot: 20, ash: 10, km: 0, regen: '' as '' | 'active' | 'forced', temp: 120, fault: 'none' as Fault, paused: false, done: 0, t: 0 };
+    const FLOW: Record<Mode, number> = { idle: 0.35, city: 0.7, hwy: 1 };
+    const TEMP: Record<Mode, number> = { idle: 140, city: 230, hwy: 400 };
+
+    // לחץ הפרשי (kPa): תלוי בכמות הגזים ובכמות הפיח והאפר במסנן
+    const dpTrue = () => FLOW[st.mode === 'idle' && st.regen === 'forced' ? 'city' : st.mode] * (1.5 + st.soot * 0.22 + st.ash * 0.12) * (st.fault === 'crack' ? 0.25 : 1);
+    const dpRead = () => (st.fault === 'hose' ? 0 : dpTrue());
+    const codes = () => {
+      const c: string[] = [];
+      if (st.fault === 'hose') c.push('P2453');
+      if (st.fault === 'crack') c.push('P2002');
+      if (st.soot >= 95) c.push('P2463');
+      return c;
+    };
+    const stage = () => {
+      if (st.fault !== 'none') return { lamp: 'amber', t: 'תקלה במערכת ה־DPF', h: st.fault === 'hose' ? 'החיישן לא רואה הפרש לחץ. בדקו צינורות וחיישן.' : 'הלחץ נמוך מדי למסנן עם פיח. ייתכן מסנן סדוק.' };
+      if (st.regen === 'forced') return { lamp: 'blink', t: 'ריגנרציה כפויה פועלת', h: 'מנוע בסל"ד גבוה, פליטה חמה מאוד. לא עוזבים את הרכב.' };
+      if (st.regen === 'active') return { lamp: 'off', t: 'ריגנרציה אקטיבית פועלת', h: 'המסנן מתחמם לכ־600°C. כדאי להמשיך בנסיעה רציפה.' };
+      if (st.soot >= 95) return { lamp: 'red', t: 'סתימה קריטית: מצב חירום', h: 'הספק מוגבל. רק ריגנרציה כפויה במוסך, או פירוק וניקוי.' };
+      if (st.soot >= 75) return { lamp: 'amber', t: 'ריגנרציה נדרשת', h: st.mode === 'hwy' ? 'מחכים לתנאים: נסיעה רציפה מעל כ־60 קמ"ש.' : 'סעו 15–20 דקות בכביש מהיר.' };
+      if (st.soot >= 50) return { lamp: 'off', t: 'פיח בעלייה', h: 'אין עדיין צורך בפעולה.' };
+      return { lamp: 'off', t: 'המסנן תקין', h: '' };
+    };
+
+    const step = (dt: number) => {
+      if (st.paused) return;
+      st.t += dt;
+      const target = st.regen ? 620 : TEMP[st.mode];
+      st.temp += (target - st.temp) * Math.min(1, dt * 0.8);
+      if (st.mode !== 'idle') st.km += dt * (st.mode === 'hwy' ? 3 : 1);
+      // הצטברות פיח לפי אופן הנסיעה, ושריפה פסיבית בפליטה חמה
+      const add = { idle: 0.15, city: 1.1, hwy: 0.35 }[st.mode];
+      const passive = st.temp > 330 ? 0.5 : 0;
+      st.soot += (add - passive) * dt;
+      // ריגנרציה אקטיבית: מתחילה מעל 75% רק בנסיעה מהירה, נקטעת אם עוצרים או נוסעים בעיר
+      if (!st.regen && st.soot >= 75 && st.soot < 95 && st.mode === 'hwy' && st.fault === 'none') st.regen = 'active';
+      if (st.regen === 'active' && st.mode !== 'hwy') st.regen = '';
+      if (st.regen && st.temp > 520) st.soot -= 4 * dt;
+      if (st.regen && st.soot <= 8) { st.regen = ''; st.ash = Math.min(100, st.ash + 3); st.done++; }
+      st.soot = Math.max(0, Math.min(100, st.soot));
+    };
+
+    const flow = $('.dp-flow');
+    const paint = () => {
+      svg.querySelectorAll<SVGRectElement>('.dp-soot').forEach((r) => r.setAttribute('width', String(2.3 * st.soot)));
+      svg.querySelectorAll<SVGRectElement>('.dp-ash').forEach((r) => { const w = 0.6 * st.ash; r.setAttribute('width', String(w)); r.setAttribute('x', String(378 - w)); });
+      svg.classList.toggle('dp-hot', st.temp > 520);
+      svg.classList.toggle('dp-hoseoff', st.fault === 'hose');
+      svg.classList.toggle('dp-cracked', st.fault === 'crack');
+      $('.dp-temp').textContent = `${Math.round(st.temp)} °C`;
+      $('.dp-dpv').textContent = `${dpRead().toFixed(1)} kPa`;
+      const s = stage();
+      $('.dp-state').textContent = s.t;
+      $('.dp-hint').textContent = s.h;
+      const lamp = $('.dp-lamp');
+      lamp.setAttribute('data-l', s.lamp);
+      $('.dp-bar-soot').setAttribute('width', String(2.4 * st.soot));
+      $('.dp-bar-soot').classList.toggle('hi', st.soot >= 75);
+      $('.dp-bar-ash').setAttribute('width', String(2.4 * st.ash));
+      $('.dp-sootv').textContent = `${Math.round(st.soot)}%`;
+      $('.dp-ashv').textContent = `${Math.round(st.ash)}%`;
+      $('.dp-km').textContent = `נסיעה: ${Math.round(st.km)} ק"מ`;
+      $('.dp-dtc').textContent = codes().join(' ') || 'אין קודים';
+      root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
+      // חלקיקים: נכנסים לתעלות הכניסה, רק גז נקי יוצא (במסנן סדוק גם פיח יוצא)
+      let d = '';
+      const n = st.mode === 'idle' ? 6 : 14;
+      for (let k = 0; k < n; k++) {
+        const x = (k * 47 + st.t * 60 * FLOW[st.mode]) % 410 + 4, y = 92 + ((k * 31) % 58);
+        const soot = k % 2 === 0;
+        if (soot && x > 150 && st.fault !== 'crack') continue;
+        d += `<circle cx="${x.toFixed(1)}" cy="${y}" r="2.6" class="${soot ? 'dp-pm' : 'dp-gas'}"/>`;
+      }
+      flow.innerHTML = d;
+    };
+    let last = 0;
+    const loop = (now: number) => {
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+      if (root.isConnected) { step(dt); paint(); }
+      requestAnimationFrame(loop);
+    };
+    if (still()) paint(); else requestAnimationFrame(loop);
+    // במצב "בלי תנועה" מריצים את המודל בקפיצות בכל לחיצה
+    const jump = () => { if (still()) { for (let i = 0; i < 60; i++) step(0.1); paint(); } };
+
+    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+      st.mode = b.dataset.mode as Mode;
+      if (st.regen === 'forced' && st.mode !== 'idle') st.regen = '';
+      paint(); jump();
+    }));
+    root.querySelector('.dp-force')!.addEventListener('click', () => {
+      if (st.mode !== 'idle') return lab.feedback(false, 'ריגנרציה כפויה עושים כשהרכב עומד (חניה), עם הסורק מחובר.');
+      if (st.fault !== 'none') return lab.feedback(false, 'הסורק לא מתחיל ריגנרציה כשיש תקלה במערכת. קודם מתקנים אותה.');
+      if (st.soot < 50) return lab.feedback(false, 'המסנן לא מלא מספיק. אין צורך בריגנרציה כפויה.');
+      st.regen = 'forced'; paint(); jump();
+    });
+    const pause = root.querySelector<HTMLElement>('.dp-pause')!;
+    pause.addEventListener('click', () => { st.paused = !st.paused; pause.textContent = st.paused ? '▶ המשך' : '⏸ עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
+
+    const reset = (s: Partial<typeof st>) => { Object.assign(st, { mode: 'idle', soot: 20, ash: 10, km: 0, regen: '', temp: 120, fault: 'none', done: 0 }, s); paint(); };
+
+    const tasks: Task[] = [
+      {
+        id: 'how', title: 'איך הוא מסנן?',
+        setup: () => reset({ mode: 'city' }),
+        prompt: () => 'הסתכלו על התעלות במסנן. כל תעלה סגורה בקצה אחד. איך הגזים עוברים?',
+        options: [
+          { t: 'הגזים נכנסים לתעלה פתוחה, עוברים דרך הדופן הנקבובית לתעלה השכנה, והפיח נשאר בפנים', ok: true, why: 'נכון. זה מסנן "זרימה דרך דפנות" (wall-flow). התעלות סגורות לסירוגין, כך שהגז חייב לעבור בדופן, והחלקיקים נתפסים בה.' },
+          { t: 'הגזים עוברים ישר בתעלות, כמו בממיר קטליטי', why: 'בממיר התעלות פתוחות משני הצדדים. ב־DPF כל תעלה סגורה בקצה אחד, ולכן הגז חייב לעבור דרך הדופן.' },
+          { t: 'הפיח נשרף מיד כשהוא נכנס', why: 'הפיח מצטבר לאורך זמן, ונשרף רק בריגנרציה.' },
+        ],
+      },
+      {
+        id: 'city', title: 'נסיעות קצרות',
+        setup: () => reset({ mode: 'idle', soot: 55 }),
+        prompt: () => 'לחצו <b>עיר, נסיעות קצרות</b> וחכו עד שהנורית נדלקת. ואז עברו ל<b>כביש מהיר</b> עד שהריגנרציה מסתיימת.',
+        explore: (box) => {
+          box.innerHTML = '<div class="lab-opts"><button type="button" class="option">סיימתי: המסנן נוקה</button></div>';
+          box.querySelector('button')!.addEventListener('click', () => {
+            const ok = st.done > 0;
+            lab.feedback(ok, ok ? 'נכון. בעיר הפליטה קרה מדי והפיח רק מצטבר. בכביש המהיר המחשב התחיל ריגנרציה אקטיבית, המסנן התחמם לכ־600°C והפיח נשרף. שימו לב: האפר עלה מעט ולא ירד.' : 'עדיין לא הייתה ריגנרציה. נסעו בעיר עד שהפיח עובר 75% והנורית נדלקת, ואז עברו לכביש מהיר וחכו.');
+            lab.report(ok);
+          });
+        },
+      },
+      {
+        id: 'stop', title: 'ריגנרציה שנקטעת',
+        setup: () => reset({ mode: 'hwy', soot: 80 }),
+        prompt: () => 'הריגנרציה התחילה, והנהג הגיע הביתה וכיבה את הרכב. זה קורה לו כל יום. מה הסכנה?',
+        options: [
+          { t: 'המסנן ממשיך להתמלא, ודלק שהוזרק לריגנרציה מדלל את שמן המנוע', ok: true, why: 'נכון. כל ריגנרציה שנקטעת משאירה פיח, ועם הזמן מגיעים לסתימה. בנוסף, חלק מהדלק שהוזרק אחרי הבעירה מגיע לשמן ומעלה את המפלס. לכן בודקים מפלס ואיכות שמן ברכב עם בעיות DPF.' },
+          { t: 'אין סכנה: הריגנרציה תמשיך כשהמנוע כבוי', why: 'בלי מנוע אין חום ואין זרימת גזים, והריגנרציה נעצרת.' },
+          { t: 'המצבר יתרוקן', why: 'הבעיה היא במסנן ובשמן, לא במצבר.' },
+        ],
+      },
+      {
+        id: 'hose', title: 'הלחץ ההפרשי מראה 0',
+        setup: () => reset({ mode: 'hwy', soot: 60, fault: 'hose' }),
+        prompt: () => 'בנסיעה מהירה עם 60% פיח, החיישן מראה <bdi dir="ltr">0.0 kPa</bdi> ויש קוד <bdi dir="ltr">P2453</bdi>. מה בודקים קודם?',
+        options: [
+          { t: 'את צינורות החיישן: אחד מהם מנותק, סדוק או סתום', ok: true, why: 'נכון. בלי הפרש לחץ החיישן מראה 0. הצינורות עוברים ליד פליטה חמה ונסדקים או נשרפים. בודקים אותם לפני שמחליפים חיישן.' },
+          { t: 'מחליפים את המסנן', why: 'מסנן מלא היה מראה לחץ גבוה, לא 0. הבעיה במדידה.' },
+          { t: 'מבצעים ריגנרציה כפויה', why: 'הסורק לא יתחיל ריגנרציה כשיש תקלה בחיישן, וגם אם כן, המחשב לא יודע כמה פיח יש באמת.' },
+        ],
+      },
+      {
+        id: 'crack', title: 'לחץ נמוך מדי',
+        setup: () => reset({ mode: 'hwy', soot: 60, fault: 'crack' }),
+        prompt: () => 'הלחץ ההפרשי נמוך בהרבה מהצפוי, יש <bdi dir="ltr">P2002</bdi>, ויש פיח שחור בקצה צינור הפליטה. מה התקלה?',
+        options: [
+          { t: 'המסנן סדוק או נשרף, והגזים עוברים בלי סינון', ok: true, why: 'נכון. סדק בקרמיקה (בדרך כלל מריגנרציה חמה מדי, כשהמסנן היה עמוס מאוד) פותח דרך קצרה לגז. הלחץ יורד והפיח יוצא. מחליפים מסנן ובודקים למה היה עמוס.' },
+          { t: 'המסנן סתום', why: 'מסנן סתום מעלה את הלחץ ההפרשי. כאן הוא נמוך.' },
+          { t: 'הכול תקין: לחץ נמוך זה טוב', why: 'לחץ נמוך מדי ביחס לכמות הפיח אומר שהגז לא עובר דרך הדפנות.' },
+        ],
+      },
+      {
+        id: 'force', title: 'ריגנרציה כפויה',
+        setup: () => reset({ mode: 'idle', soot: 96 }),
+        prompt: () => 'הנורית אדומה והרכב במצב חירום. בצעו <b>ריגנרציה כפויה בסורק</b> (הרכב בחניה). מה חשוב לבדוק לפני שמתחילים?',
+        options: [
+          { t: 'שאין תקלות אחרות, שיש מספיק דלק ושמן תקין, ושהרכב בחוץ, רחוק מחומרים דליקים', ok: true, why: 'נכון. בזמן ריגנרציה כפויה הפליטה מגיעה לטמפרטורה גבוהה מאוד. בודקים קודם את הסיבה (חיישנים, מזרקים, EGR), את מפלס השמן (דילול בדלק) ואת כמות הדלק, ונשארים ליד הרכב עד הסוף.' },
+          { t: 'רק לחבר סורק וללחוץ "התחל"', why: 'בלי לבדוק את הסיבה, המסנן יתמלא שוב. וחום הפליטה מסוכן ליד חומרים דליקים.' },
+          { t: 'לנתק את חיישן הלחץ כדי שהנורית תכבה', why: 'זה לא מנקה את המסנן, ויוסיף תקלה. וזה גם לא חוקי לנטרל מערכות פליטה.' },
+        ],
+      },
+      {
+        id: 'ash', title: 'אפר',
+        setup: () => reset({ mode: 'idle', soot: 10, ash: 85 }),
+        prompt: () => 'הפיח כמעט 0, אבל הלחץ ההפרשי עדיין גבוה יחסית והריגנרציות תכופות. מה הסיבה?',
+        options: [
+          { t: 'המסנן מלא באפר משמן המנוע, שלא נשרף בריגנרציה', ok: true, why: 'נכון. אפר הוא שאריות של תוספים בשמן. הוא מצטבר בסוף תעלות הכניסה ולא נשרף. אחרי מרחק רב מנקים או מחליפים את המסנן. שמן מסוג Low SAPS מקטין את כמות האפר.' },
+          { t: 'צריך עוד ריגנרציה כפויה', why: 'ריגנרציה שורפת פיח בלבד. האפר יישאר.' },
+          { t: 'חיישן הלחץ פגום', why: 'החיישן מראה נכון: האפר באמת מצר את המעבר.' },
+        ],
+      },
+    ];
+    const lab = runLab(root, 'dpf', tasks);
+  }
+</script>
+
+<style is:global>
+  .dp text:not([dir="ltr"]) { direction: rtl; }
+  .dp .dp-pipe { stroke: #64748b; stroke-width: 3; fill: none; }
+  .dp .dp-doc { fill: #fef3c7; stroke: #a16207; }
+  .dp .dp-can { fill: #e2e8f0; stroke: #64748b; }
+  .dp .dp-ch { fill: #f8fafc; stroke: #cbd5e1; }
+  .dp .dp-out .dp-ch { fill: #ecfeff; }
+  .dp .dp-plug { fill: #475569; }
+  .dp .dp-soot { fill: #1f2937; opacity: 0.85; transition: fill 0.4s; }
+  .dp.dp-hot .dp-soot { fill: #ea580c; }
+  .dp .dp-ash { fill: #a8a29e; }
+  .dp .dp-s { font: 500 10px "IBM Plex Sans Hebrew", sans-serif; fill: #475569; }
+  .dp .dp-sen { fill: #b45309; }
+  .dp .dp-hose { fill: none; stroke: #0f766e; stroke-width: 3; }
+  .dp.dp-hoseoff .dp-hose-a { stroke-dasharray: 4 6; stroke: #dc2626; }
+  .dp.dp-cracked .dp-can { stroke: #dc2626; stroke-dasharray: 6 3; }
+  .dp .dp-dps { fill: #ccfbf1; stroke: #0f766e; }
+  .dp .dp-pm { fill: #111827; }
+  .dp .dp-gas { fill: #93c5fd; }
+  .dp .dp-dash { fill: #0b1220; }
+  .dp .dp-lamp-bg { fill: #111827; stroke: #334155; }
+  .dp .dp-icon { fill: none; stroke: #334155; stroke-width: 3; stroke-linejoin: round; }
+  .dp .dp-icon-dots circle { fill: #334155; }
+  .dp .dp-lamp[data-l="amber"] .dp-icon, .dp .dp-lamp[data-l="blink"] .dp-icon { stroke: #f59e0b; filter: drop-shadow(0 0 4px #f59e0b); }
+  .dp .dp-lamp[data-l="amber"] .dp-icon-dots circle, .dp .dp-lamp[data-l="blink"] .dp-icon-dots circle { fill: #f59e0b; }
+  .dp .dp-lamp[data-l="red"] .dp-icon { stroke: #ef4444; filter: drop-shadow(0 0 4px #ef4444); }
+  .dp .dp-lamp[data-l="red"] .dp-icon-dots circle { fill: #ef4444; }
+  .dp .dp-lamp[data-l="blink"] { animation: dp-blink 1s steps(2) infinite; }
+  @keyframes dp-blink { 50% { opacity: 0.3; } }
+  .dp .dp-dash-t { font: 700 15px "IBM Plex Sans Hebrew", sans-serif; fill: #f8fafc; }
+  .dp .dp-dash-s { font: 500 11px "IBM Plex Sans Hebrew", sans-serif; fill: #cbd5e1; }
+  .dp .dp-dtc { font-family: ui-monospace, Consolas, monospace; fill: #fca5a5; }
+  .dp .dp-bar-bg { fill: #1e293b; }
+  .dp .dp-bar-soot { fill: #94a3b8; }
+  .dp .dp-bar-soot.hi { fill: #f59e0b; }
+  .dp .dp-bar-ash { fill: #a8a29e; }
+  .dp .dp-th { stroke: #f8fafc; stroke-dasharray: 2 2; }
+  @media (prefers-reduced-motion: reduce) { .dp .dp-lamp[data-l="blink"] { animation: none; } }
+  @media (min-width: 900px) { .lab-on[data-lab="dpf"] .lab-grid { min-height: 640px; } }
+</style>
