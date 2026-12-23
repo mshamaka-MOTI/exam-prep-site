@@ -22,7 +22,8 @@ interface Props {
   partsText: string;
   question: { q: string; options: { label: string; ok: boolean }[]; right: string; wrong: string };
   motionText: string;
-  keys: { at: number; label: string; note: string }[];
+  // at = זווית במחזור; cmd = פקודה למנגנון (model.command), למשל הילוך בתיבת ההילוכים
+  keys: { at?: number; cmd?: string; label: string; note: string }[];
   keysTitle: string;
   // שאלות לתרגול לפי נושא: אותה מעבדה מופיעה בכמה נושאים, ובכל דף מקשרים רק לשאלות שמוצגות בו
   practice: Record<string, { id: string; t: string }[]>;
@@ -72,7 +73,7 @@ const practice = p.practice[topicId] || [];
     <div class="l3d-step" data-step="3" hidden>
       <p>לחצו על רגע כדי להעביר אליו את המודל:</p>
       <ul class="l3d-keys">
-        {p.keys.map((k) => <li><button type="button" class="l3d-key" data-at={k.at}><b>{k.label}</b><span>{k.note}</span></button></li>)}
+        {p.keys.map((k) => <li><button type="button" class="l3d-key" data-at={k.at} data-cmd={k.cmd}><b>{k.label}</b><span>{k.note}</span></button></li>)}
       </ul>
     </div>
     <div class="lab-btns">
@@ -194,7 +195,7 @@ const practice = p.practice[topicId] || [];
     }));
 
     root.querySelectorAll<HTMLButtonElement>('.l3d-key').forEach((b) => b.addEventListener('click', () => {
-      call((s) => { s.setPlaying(false); s.jumpTo(Number(b.dataset.at), 0); });
+      call((s) => { if (b.dataset.cmd) s.model.command?.(b.dataset.cmd); else { s.setPlaying(false); s.jumpTo(Number(b.dataset.at), 0); } });
       frame?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     }));
 
