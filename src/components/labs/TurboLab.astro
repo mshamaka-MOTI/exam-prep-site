@@ -1,0 +1,371 @@
+---
+// מעבדה אינטראקטיבית: מגדש טורבו. טורבינה ומדחס על ציר אחד, השהיית טורבו, בקרת לחץ ב־wastegate או ב־VGT,
+// מצנן ביניים, שסתום שחרור, נתונים חיים (לחץ רצוי מול בפועל) ותקלות: דליפת לחץ, wastegate תקוע, להבי VGT תקועים.
+// המודל פשוט ומואץ; הלחצים, המהירויות והספים לדוגמה בלבד.
+import '../../styles/labs.css';
+const BL = [0, 45, 90, 135, 180, 225, 270, 315];
+---
+
+<section class="lab card" data-lab="turbo" data-step-title="התנסות: מגדש טורבו">
+  <h2>התנסות: מגדש טורבו ובקרת לחץ גידוש</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בסוף תבינו מאיפה הטורבו מקבל את האנרגיה, למה יש השהיית טורבו, איך המחשב שולט בלחץ, ואיך מאבחנים לחץ גידוש נמוך או גבוה מנתונים חיים.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 400" role="img" aria-labelledby="lab-tb-t" class="tb">
+        <title id="lab-tb-t">מערכת טורבו: מסנן אוויר, מדחס, מצנן ביניים, מצערת, סעפת יניקה, מנוע, סעפת פליטה, טורבינה עם שסתום עקיפה, וגרף לחץ גידוש רצוי מול בפועל</title>
+        <!-- צנרת: אוויר קר (כחול), אוויר דחוס חם (כתום), פליטה (אדום) -->
+        <path id="tb-p-air" d="M58 78 H222" class="tb-pipe tb-cold" />
+        <path id="tb-p-hot" d="M250 118 V156 H128" class="tb-pipe tb-hot" />
+        <path id="tb-p-ic" d="M48 170 V214 H150" class="tb-pipe tb-cold2" />
+        <path id="tb-p-ex" d="M272 236 H330 V118" class="tb-pipe tb-ex" />
+        <path id="tb-p-out" d="M358 90 H414" class="tb-pipe tb-ex" />
+        <path d="M330 150 H376 V96" class="tb-pipe tb-ex tb-bypass" />
+        <path class="tb-leak" d="M150 214 l8 -12 M154 216 l12 -6 M150 218 l12 2" />
+        <!-- מסנן אוויר -->
+        <rect x="14" y="58" width="44" height="40" rx="6" class="tb-filter" />
+        <text x="36" y="114" text-anchor="middle" class="tb-s">מסנן</text>
+        <!-- מצנן ביניים -->
+        <rect x="34" y="140" width="94" height="32" rx="4" class="tb-ic" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <line x1={42 + k * 11} x2={42 + k * 11} y1="144" y2="168" class="tb-fin" />)}
+        <text x="81" y="190" text-anchor="middle" class="tb-s">מצנן ביניים</text>
+        <!-- מצערת ושסתום שחרור -->
+        <circle cx="120" cy="214" r="9" class="tb-thr" />
+        <line x1="112" y1="214" x2="128" y2="214" class="tb-thr-plate" />
+        <rect x="88" y="222" width="18" height="14" rx="3" class="tb-bov" />
+        <text x="97" y="250" text-anchor="middle" class="tb-s">שסתום שחרור</text>
+        <!-- מנוע -->
+        <rect x="150" y="204" width="122" height="20" rx="4" class="tb-man" />
+        <rect x="150" y="226" width="122" height="62" rx="6" class="tb-eng" />
+        {[0, 1, 2, 3].map((k) => <rect x={160 + k * 28} y="234" width="20" height="46" rx="3" class="tb-cyl" />)}
+        <text x="211" y="300" text-anchor="middle" class="tb-s">מנוע</text>
+        <!-- מדחס, ציר, טורבינה -->
+        <rect x="272" y="80" width="40" height="20" rx="4" class="tb-brg" />
+        <line x1="250" y1="90" x2="330" y2="90" class="tb-shaft" />
+        <circle cx="250" cy="90" r="28" class="tb-hc" />
+        <g class="tb-wheel tb-cw">{BL.map((a) => <path d="M250 90 Q 266 80 274 90" transform={`rotate(${a} 250 90)`} />)}</g>
+        <circle cx="330" cy="90" r="28" class="tb-ht" />
+        <g class="tb-wheel tb-tw">{BL.map((a) => <path d="M330 90 Q 346 80 354 90" transform={`rotate(${a} 330 90)`} />)}</g>
+        <text x="250" y="44" text-anchor="middle" class="tb-s">מדחס</text>
+        <text x="330" y="44" text-anchor="middle" class="tb-s">טורבינה</text>
+        <text x="292" y="74" text-anchor="middle" class="tb-s">ציר</text>
+        <!-- wastegate -->
+        <line x1="368" y1="108" x2="384" y2="108" class="tb-wg" />
+        <rect x="384" y="112" width="28" height="22" rx="4" class="tb-act" />
+        <text x="390" y="148" text-anchor="middle" class="tb-s tb-act-l">wastegate</text>
+        <text x="398" y="78" text-anchor="middle" class="tb-s">פליטה</text>
+        <!-- שעון לחץ -->
+        <g transform="translate(350 214)">
+          <circle r="38" class="tb-gauge" />
+          <path d="M-30 18 A34 34 0 1 1 30 18" class="tb-garc" />
+          <line x1="0" y1="0" x2="0" y2="-30" class="tb-needle" />
+          <text y="22" text-anchor="middle" class="tb-gv" dir="ltr">0</text>
+          <text y="33" text-anchor="middle" class="tb-s" dir="ltr">kPa</text>
+        </g>
+        <!-- גרף -->
+        <rect x="10" y="312" width="400" height="82" rx="8" class="tb-scr" />
+        <text x="400" y="326" class="tb-s">לחץ גידוש · 10 שניות אחרונות</text>
+        <text x="20" y="326" class="tb-s tb-dtc" dir="ltr"></text>
+        <path d="M40 386 H400 M40 352 H400" class="tb-grid" />
+        <path class="tb-des" d="" />
+        <path class="tb-act-line" d="" />
+        <text x="400" y="390" class="tb-s"><tspan class="tb-k1">┅ רצוי</tspan>  <tspan class="tb-k2">━ בפועל</tspan></text>
+        <g class="tb-dots"></g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>הטורבו "ממחזר" אנרגיה:</b> גזי הפליטה החמים מסובבים את הטורבינה, והמדחס על אותו ציר דוחס אוויר ליניקה. הציר מגיע למאות אלפי סל"ד ומשומן בשמן המנוע.</span>
+        <span><b>בקרה:</b> המחשב משווה <b>לחץ רצוי</b> ל<b>לחץ בפועל</b> (חיישן MAP/גידוש) ומשנה את פתיחת ה־wastegate או את זווית להבי ה־VGT. ב"פיקוד" 100% כל הגזים עוברים בטורבינה.</span>
+        <span>הלחץ בגרף הוא לחץ גידוש מעל האטמוספרה. הערכים לדוגמה.</span>
+      </figcaption>
+      <div class="meter tb-ctl" aria-label="פקדים">
+        <label class="tb-row">דוושת גז <input type="range" min="0" max="100" value="20" class="tb-thr-in lab-theta"> <b class="tb-thrv" dir="ltr">20%</b></label>
+        <label class="tb-row">סל"ד <input type="range" min="800" max="5000" step="100" value="2000" class="tb-rpm-in lab-theta"> <b class="tb-rpmv" dir="ltr">2000</b></label>
+        <div class="meter-row" role="group" aria-label="סוג בקרה">
+          <button type="button" class="btn" data-ctl="wg" aria-pressed="true">wastegate</button>
+          <button type="button" class="btn" data-ctl="vgt" aria-pressed="false">VGT (להבים)</button>
+          <button type="button" class="btn tb-pause" aria-pressed="false">⏸ עצירה</button>
+        </div>
+        <table class="tb-live" dir="rtl"><tbody>
+          <tr><td>לחץ רצוי</td><td class="tb-v-des" dir="ltr"></td><td>לחץ בפועל</td><td class="tb-v-act" dir="ltr"></td></tr>
+          <tr><td>מהירות טורבו</td><td class="tb-v-n" dir="ltr"></td><td>פיקוד בקרה</td><td class="tb-v-duty" dir="ltr"></td></tr>
+          <tr><td>זרימת אוויר (MAF)</td><td class="tb-v-maf" dir="ltr"></td><td>טמפ' אחרי המצנן</td><td class="tb-v-iat" dir="ltr"></td></tr>
+        </tbody></table>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="turbo"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const q = <T extends Element = Element>(s: string) => root.querySelector<T>(s)!;
+    type Fault = 'none' | 'leak' | 'wg-open' | 'wg-shut' | 'vgt-stuck';
+    const st = {
+      thr: 0.2, rpm: 2000, ctl: 'wg' as 'wg' | 'vgt', fault: 'none' as Fault,
+      n: 30000, boost: 0, duty: 40, ang: 0, t: 0, paused: false, codes: new Set<string>(),
+      low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [] as [number, number, number][], sawLag: false,
+    };
+    const NMAX = 200000;
+    const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+    const desired = () => Math.round(150 * clamp((st.thr - 0.25) / 0.6) * clamp((st.rpm - 1000) / 1500));
+    const step = (dt: number) => {
+      st.t += dt;
+      const D = desired();
+      // בקר פשוט: מעלה פיקוד כשהלחץ חסר, מוריד כשהוא עודף
+      st.duty = clamp(st.duty + (D - st.boost) * 0.6 * dt, 0, 100);
+      let close = st.duty / 100; // 1 = כל הגזים לטורבינה
+      if (st.fault === 'wg-open') close = 0;
+      if (st.fault === 'wg-shut') close = 1;
+      if (st.fault === 'vgt-stuck') close = 0.15;
+      // הלחץ שהטורבו יכול לתת: גדל עם הסל"ד והעומס (יותר פליטה), ועם חלק הגזים שעוברים בטורבינה
+      let bmax = 270 * Math.pow(clamp((st.rpm - 1000) / 2500), 0.8) * (0.1 + 0.9 * st.thr);
+      if (st.ctl === 'vgt' && st.rpm < 2600) bmax *= 1.3; // להבים סגורים: גזים מהירים יותר בסל"ד נמוך
+      const pot = Math.max(4, bmax * (0.2 + 0.8 * close));
+      const tau = st.ctl === 'vgt' ? 0.6 : 1.0; // השהיית טורבו
+      st.n += (NMAX * Math.sqrt(pot / 270) - st.n) * clamp(dt / tau);
+      let b = 270 * Math.pow(st.n / NMAX, 2);
+      // סגירה פתאומית של המצערת: שסתום השחרור פותח
+      if (st.prevThr - st.thr > 0.3) st.bov = 1;
+      st.prevThr = st.thr;
+      st.bov = Math.max(0, st.bov - dt * 1.5);
+      if (st.fault === 'leak') b *= 0.5;
+      st.boost = clamp(b, 0, 240);
+      if (st.thr < 0.25) st.boost = Math.min(st.boost, 10);
+      // קודים: חוסר או עודף לחץ שנמשך
+      if (D - st.boost > 25) st.low += dt; else st.low = 0;
+      if (st.boost - D > 30 && st.boost > 60) st.high += dt; else st.high = 0;
+      if (st.low > 3) st.codes.add('P0299');
+      if (st.high > 3) st.codes.add('P0234');
+      if (D >= 60 && st.boost < D - 20 && st.fault === 'none') st.sawLag = true;
+      st.ang = (st.ang + (st.n / 60) * dt * 0.02 * 360) % 360;
+      st.hist.push([st.t, D, st.boost]);
+      while (st.hist.length && st.hist[0][0] < st.t - 10) st.hist.shift();
+    };
+
+    const X = (t: number) => 40 + ((t - (st.t - 10)) / 10) * 360;
+    const Y = (v: number) => 386 - (Math.min(v, 240) / 240) * 68;
+    const paint = () => {
+      const r = still() ? 0 : st.ang;
+      svg.querySelector('.tb-cw')!.setAttribute('transform', `rotate(${r} 250 90)`);
+      svg.querySelector('.tb-tw')!.setAttribute('transform', `rotate(${r} 330 90)`);
+      const D = desired();
+      let close = st.duty / 100;
+      if (st.fault === 'wg-open') close = 0; else if (st.fault === 'wg-shut' || st.fault === 'vgt-stuck') close = st.fault === 'wg-shut' ? 1 : 0.15;
+      const wg = svg.querySelector('.tb-wg')!;
+      wg.setAttribute('transform', st.ctl === 'wg' ? `rotate(${-70 * (1 - close)} 368 108)` : '');
+      svg.classList.toggle('tb-vgt', st.ctl === 'vgt');
+      svg.classList.toggle('tb-leaking', st.fault === 'leak');
+      svg.classList.toggle('tb-bov-open', st.bov > 0.05);
+      svg.querySelector('.tb-act-l')!.textContent = st.ctl === 'vgt' ? 'מפעיל VGT' : 'wastegate';
+      svg.querySelector('.tb-thr-plate')!.setAttribute('transform', `rotate(${-80 * st.thr} 120 214)`);
+      svg.querySelector('.tb-needle')!.setAttribute('transform', `rotate(${-120 + Math.min(st.boost, 240)})`);
+      svg.querySelector('.tb-gv')!.textContent = String(Math.round(st.boost));
+      const mk = (i: 1 | 2) => st.hist.map(([t, d, a], k) => `${k ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(i === 1 ? d : a).toFixed(1)}`).join('');
+      svg.querySelector('.tb-des')!.setAttribute('d', mk(1));
+      svg.querySelector('.tb-act-line')!.setAttribute('d', mk(2));
+      svg.querySelector('.tb-dtc')!.textContent = [...st.codes].join(' ') || 'אין קודים';
+      svg.classList.toggle('tb-bad', st.codes.size > 0);
+      // נתונים חיים
+      const maf = (st.rpm / 1000) * (4 + 26 * st.thr) * (1 + (st.fault === 'leak' ? st.boost / 0.5 : st.boost) / 100);
+      q('.tb-v-des').textContent = `${D} kPa`;
+      q('.tb-v-act').textContent = `${Math.round(st.boost)} kPa`;
+      q('.tb-v-n').textContent = `${Math.round(st.n / 1000)}k rpm`;
+      q('.tb-v-duty').textContent = st.fault === 'wg-open' || st.fault === 'wg-shut' || st.fault === 'vgt-stuck' ? `${Math.round(st.duty)}% (המפעיל לא זז)` : `${Math.round(st.duty)}%`;
+      q('.tb-v-maf').textContent = `${maf.toFixed(0)} g/s`;
+      q('.tb-v-iat').textContent = `${Math.round(30 + st.boost * 0.15)} °C`;
+      q('.tb-thrv').textContent = `${Math.round(st.thr * 100)}%`;
+      q('.tb-rpmv').textContent = String(st.rpm);
+      root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ctl === st.ctl)));
+      // חלקיקים לאורך הצנרת: מהירות לפי זרימה
+      const speed = 20 + st.n / 2500;
+      let d = '';
+      for (const [id, cls] of [['tb-p-air', 'tb-da'], ['tb-p-hot', 'tb-dh'], ['tb-p-ic', 'tb-da'], ['tb-p-ex', 'tb-de'], ['tb-p-out', 'tb-de']] as const) {
+        const p = svg.querySelector<SVGPathElement>('#' + id)!, L = p.getTotalLength();
+        for (let k = 0; k < Math.max(2, L / 26); k++) {
+          const pt = p.getPointAtLength((k * 26 + st.t * speed) % L);
+          d += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.4" class="${cls}"/>`;
+        }
+      }
+      svg.querySelector('.tb-dots')!.innerHTML = still() ? '' : d;
+    };
+    let last = 0;
+    const loop = (now: number) => {
+      const dt = last ? Math.min(0.3, (now - last) / 1000) : 0; last = now;
+      if (!st.paused && root.isConnected) { step(dt); paint(); }
+      requestAnimationFrame(loop);
+    };
+    const settle = () => { for (let i = 0; i < 40; i++) step(0.1); paint(); };
+    if (still()) settle(); else requestAnimationFrame(loop);
+    const after = () => { if (still()) settle(); else paint(); };
+
+    q<HTMLInputElement>('.tb-thr-in').addEventListener('input', (e) => { st.thr = Number((e.target as HTMLInputElement).value) / 100; after(); });
+    q<HTMLInputElement>('.tb-rpm-in').addEventListener('input', (e) => { st.rpm = Number((e.target as HTMLInputElement).value); after(); });
+    root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((b) => b.addEventListener('click', () => { st.ctl = b.dataset.ctl as 'wg'; if (st.fault === 'wg-open' || st.fault === 'wg-shut' || st.fault === 'vgt-stuck') st.fault = st.ctl === 'vgt' ? 'vgt-stuck' : 'wg-open'; after(); }));
+    const pause = q<HTMLElement>('.tb-pause');
+    pause.addEventListener('click', () => { st.paused = !st.paused; pause.textContent = st.paused ? '▶ המשך' : '⏸ עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
+
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { thr: 0.2, rpm: 2000, ctl: 'wg', fault: 'none', n: 30000, boost: 0, duty: 40, low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [], sawLag: false }, s);
+      st.codes = new Set();
+      st.prevThr = st.thr;
+      q<HTMLInputElement>('.tb-thr-in').value = String(Math.round(st.thr * 100));
+      q<HTMLInputElement>('.tb-rpm-in').value = String(st.rpm);
+      after();
+    };
+    const FAULTS: Fault[] = ['leak', 'wg-open', 'wg-shut'];
+    let mystery: Fault = 'leak';
+
+    const tasks: Task[] = [
+      {
+        id: 'energy', title: 'מאיפה האנרגיה?',
+        setup: () => reset({ thr: 0.6 }),
+        prompt: () => 'הטורבו מסתובב. מה מסובב את המדחס שדוחס את האוויר?',
+        options: [
+          { t: 'הטורבינה בצד הפליטה, על אותו ציר', ok: true, why: 'נכון. גזי הפליטה יוצאים מהמנוע חמים ובלחץ, ומסובבים את הטורבינה. המדחס יושב על אותו ציר ומסתובב איתה. זו אנרגיה שבלי טורבו הייתה הולכת לאיבוד.' },
+          { t: 'רצועה מגל הארכובה', why: 'מגדש שמונע ברצועה הוא מגדש מכני (supercharger). הטורבו מונע בגזי הפליטה.' },
+          { t: 'מנוע חשמלי', why: 'יש טורבו עם עזרה חשמלית, אבל בטורבו רגיל הטורבינה בצד הפליטה מסובבת את המדחס.' },
+        ],
+      },
+      {
+        id: 'lag', title: 'השהיית טורבו',
+        setup: () => reset({ thr: 0.15, rpm: 1800 }),
+        prompt: () => 'הזיזו בבת אחת את <b>דוושת הגז</b> ל־100% והסתכלו בגרף: הקו המקווקו (רצוי) קופץ מיד, והקו המלא (בפועל) מגיע אחריו. ואז לחצו על התשובה.',
+        explore: (box) => {
+          box.innerHTML = '<div class="lab-opts"><button type="button" class="option">ראיתי: הלחץ בפועל מאחר אחרי הרצוי</button></div>';
+          box.querySelector('button')!.addEventListener('click', () => {
+            const ok = st.sawLag;
+            lab.feedback(ok, ok ? 'נכון. זו השהיית הטורבו (turbo lag): צריך זמן עד שזרימת הפליטה גדלה והציר מאיץ. בסל"ד נמוך היא ארוכה יותר. נסו גם VGT: הלהבים נסגרים, הגזים מהירים יותר וההשהיה קצרה יותר.' : 'הזיזו את הדוושה בבת אחת ל־100% (בסל"ד של 1500–2500) ושימו לב לפער בין שני הקווים בגרף.');
+            lab.report(ok);
+          });
+        },
+      },
+      {
+        id: 'wg', title: 'תפקיד ה־wastegate',
+        setup: () => reset({ thr: 1, rpm: 4500 }),
+        prompt: () => 'בסל"ד גבוה ובגז מלא, הסתכלו על הדש ליד הטורבינה ועל "פיקוד הבקרה". מה ה־wastegate עושה עכשיו?',
+        options: [
+          { t: 'נפתח ומעביר חלק מהפליטה מסביב לטורבינה, כדי שהלחץ לא יעבור את הרצוי', ok: true, why: 'נכון. בסל"ד גבוה יש יותר אנרגיה בפליטה ממה שצריך. המחשב מוריד את הפיקוד, הדש נפתח, וחלק מהגזים עוקפים את הטורבינה. כך הלחץ נשאר ליד הרצוי.' },
+          { t: 'נסגר כדי להגדיל את הלחץ עוד', why: 'הלחץ כבר הגיע לרצוי. כדי לא לעבור אותו, ה־wastegate נפתח.' },
+          { t: 'משחרר אוויר מהיניקה', why: 'שחרור אוויר מהיניקה הוא תפקיד של שסתום השחרור (blow-off), כשסוגרים את הגז. ה־wastegate בצד הפליטה.' },
+        ],
+      },
+      {
+        id: 'leak', title: 'P0299: חסר לחץ',
+        setup: () => reset({ thr: 1, rpm: 3000, fault: 'leak' }),
+        prompt: () => 'נהג מתלונן על חוסר כוח. בגז מלא: הלחץ בפועל נמוך בהרבה מהרצוי, פיקוד הבקרה 100%, ומהירות הטורבו <b>גבוהה</b>. יש <bdi dir="ltr">P0299</bdi>. מה הכי סביר?',
+        options: [
+          { t: 'דליפה בצנרת הלחץ אחרי המדחס (צינור, חבק או מצנן סדוק)', ok: true, why: 'נכון. הטורבו עובד חזק (מהירות גבוהה, ה־MAF מודד הרבה אוויר), אבל הלחץ בורח החוצה לפני הסעפת. בודקים בבדיקת עשן או בלחץ על כל הצנרת והמצנן. שריקה בעומס היא רמז נוסף.' },
+          { t: 'wastegate תקוע פתוח', why: 'אז רוב הפליטה עוקפת את הטורבינה, ומהירות הטורבו הייתה נמוכה. כאן היא גבוהה.' },
+          { t: 'חיישן הלחץ פגום', why: 'אפשרי, אבל חוסר הכוח וה־MAF הגבוה מראים שהאוויר באמת בורח. בודקים קודם דליפה.' },
+        ],
+      },
+      {
+        id: 'over', title: 'P0234: עודף לחץ',
+        setup: () => reset({ thr: 1, rpm: 4500, fault: 'wg-shut' }),
+        prompt: () => 'בסל"ד גבוה הלחץ בפועל עולה הרבה מעל הרצוי, למרות שהפיקוד ירד ל־0%. יש <bdi dir="ltr">P0234</bdi> והמנוע עובר למצב חירום. מה התקלה?',
+        options: [
+          { t: 'ה־wastegate תקוע סגור (או המפעיל שלו לא עובד)', ok: true, why: 'נכון. המחשב מבקש לפתוח, אבל הדש לא זז, וכל הפליטה ממשיכה לסובב את הטורבינה. בודקים במבחן הפעלה (output test) בסורק אם המפעיל זז, ואת צינור הוואקום או המנוע החשמלי שלו.' },
+          { t: 'דליפה בצנרת הלחץ', why: 'דליפה מורידה את הלחץ, לא מעלה אותו.' },
+          { t: 'מצנן הביניים סתום', why: 'מצנן סתום מוריד את הלחץ בסעפת, לא מעלה אותו מעל הרצוי.' },
+        ],
+      },
+      {
+        id: 'mystery', title: 'מה התקלה?',
+        setup: () => { mystery = FAULTS[Math.floor(Math.random() * FAULTS.length)]; reset({ thr: 0.3, rpm: 2500, fault: mystery }); },
+        prompt: () => 'תקלה אקראית. סעו בגז מלא בכמה סל"ד, והשוו לחץ רצוי ובפועל, פיקוד, מהירות טורבו ו־MAF. מה התקלה?',
+        explore: (box) => {
+          const opts: [Fault, string][] = [['leak', 'דליפת לחץ אחרי המדחס'], ['wg-open', 'wastegate תקוע פתוח'], ['wg-shut', 'wastegate תקוע סגור']];
+          box.innerHTML = `<div class="lab-opts">${opts.map(([v, t]) => `<button type="button" class="option" data-v="${v}">${t}</button>`).join('')}</div>`;
+          box.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
+            const ok = b.dataset.v === mystery;
+            const why = { leak: 'לחץ נמוך, אבל מהירות הטורבו וה־MAF גבוהים: האוויר נדחס ובורח.', 'wg-open': 'לחץ נמוך ומהירות טורבו נמוכה למרות פיקוד 100%: הפליטה עוקפת את הטורבינה.', 'wg-shut': 'בסל"ד גבוה הלחץ עובר את הרצוי למרות פיקוד 0%: הדש לא נפתח.' }[mystery as 'leak'];
+            lab.feedback(ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + why);
+            lab.report(ok);
+          }));
+        },
+      },
+      {
+        id: 'bov', title: 'סוגרים את הגז',
+        setup: () => reset({ thr: 1, rpm: 3500 }),
+        prompt: () => 'חכו שהלחץ יעלה, ואז החזירו את דוושת הגז בבת אחת ל־0%. מה קורה בשסתום השחרור, ולמה הוא נחוץ?',
+        options: [
+          { t: 'הוא נפתח ומשחרר את האוויר הדחוס, כדי שלא יהדוף חזרה אל המדחס', ok: true, why: 'נכון. המצערת נסגרת והאוויר הדחוס "נתקע" מולה. בלי שסתום שחרור הוא חוזר אל המדחס ובולם אותו (compressor surge), וזה שוחק את הטורבו. השסתום משחרר אותו לאוויר או בחזרה לפני המדחס.' },
+          { t: 'הוא נסגר כדי לשמור על הלחץ', why: 'כשהמצערת סגורה אין לאן ללחץ ללכת. השסתום נפתח ומשחרר אותו.' },
+          { t: 'הוא משחרר גזי פליטה', why: 'שסתום השחרור בצד היניקה. בצד הפליטה נמצא ה־wastegate.' },
+        ],
+      },
+    ];
+    const lab = runLab(root, 'turbo', tasks);
+  }
+</script>
+
+<style is:global>
+  .tb text:not([dir="ltr"]) { direction: rtl; }
+  .tb .tb-pipe { fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .tb .tb-cold { stroke: #bfdbfe; }
+  .tb .tb-cold2 { stroke: #93c5fd; }
+  .tb .tb-hot { stroke: #fdba74; }
+  .tb .tb-ex { stroke: #fca5a5; }
+  .tb .tb-bypass { stroke-width: 7; opacity: 0.8; }
+  .tb.tb-vgt .tb-bypass, .tb.tb-vgt .tb-wg { display: none; }
+  .tb .tb-da { fill: #1d4ed8; } .tb .tb-dh { fill: #c2410c; } .tb .tb-de { fill: #991b1b; }
+  .tb .tb-leak { stroke: #2563eb; stroke-width: 2; fill: none; opacity: 0; }
+  .tb.tb-leaking .tb-leak { opacity: 1; }
+  .tb .tb-filter { fill: #f1f5f9; stroke: #64748b; }
+  .tb .tb-ic { fill: #e0f2fe; stroke: #0369a1; }
+  .tb .tb-fin { stroke: #7dd3fc; }
+  .tb .tb-thr { fill: #f8fafc; stroke: #334155; }
+  .tb .tb-thr-plate { stroke: #334155; stroke-width: 3; }
+  .tb .tb-bov { fill: #e2e8f0; stroke: #475569; }
+  .tb.tb-bov-open .tb-bov { fill: #fde68a; stroke: #b45309; }
+  .tb .tb-man { fill: #cbd5e1; stroke: #64748b; }
+  .tb .tb-eng { fill: #e2e8f0; stroke: #64748b; }
+  .tb .tb-cyl { fill: #f8fafc; stroke: #94a3b8; }
+  .tb .tb-brg { fill: #94a3b8; }
+  .tb .tb-shaft { stroke: #475569; stroke-width: 4; }
+  .tb .tb-hc { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+  .tb .tb-ht { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; }
+  .tb .tb-wheel path { fill: none; stroke-width: 3; }
+  .tb .tb-cw path { stroke: #1d4ed8; } .tb .tb-tw path { stroke: #b91c1c; }
+  .tb .tb-wg { stroke: #111827; stroke-width: 4; stroke-linecap: round; }
+  .tb .tb-act { fill: #e5e7eb; stroke: #475569; }
+  .tb .tb-s { font: 500 10px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  .tb .tb-gauge { fill: #0f172a; }
+  .tb .tb-garc { fill: none; stroke: #334155; stroke-width: 4; }
+  .tb .tb-needle { stroke: #f59e0b; stroke-width: 3; stroke-linecap: round; transition: transform 0.15s; }
+  .tb .tb-gv { font: 700 13px ui-monospace, Consolas, monospace; fill: #f8fafc; }
+  .tb .tb-gauge + .tb-garc ~ .tb-s { fill: #cbd5e1; }
+  .tb .tb-scr { fill: #f8fafc; stroke: #cbd5e1; }
+  .tb .tb-grid { stroke: #e2e8f0; stroke-dasharray: 4 3; }
+  .tb .tb-des { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 5 4; }
+  .tb .tb-act-line { fill: none; stroke: #ea580c; stroke-width: 2.5; }
+  .tb .tb-k1 { fill: #64748b; } .tb .tb-k2 { fill: #ea580c; }
+  .tb .tb-dtc { font-family: ui-monospace, Consolas, monospace; }
+  .tb.tb-bad .tb-dtc { fill: #dc2626; font-weight: 700; }
+  .tb-ctl .tb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tb-live { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+  .tb-live td { padding: 2px 4px; border-bottom: 1px solid #334155; }
+  .tb-live td:nth-child(even) { font-family: ui-monospace, Consolas, monospace; color: #fde68a; }
+  @media (min-width: 900px) { .lab-on[data-lab="turbo"] .lab-grid { min-height: 680px; } }
+</style>
