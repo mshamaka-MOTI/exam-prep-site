@@ -1,0 +1,259 @@
+---
+// מעבדה: המנוע בתלת־ממד (Inkworks + three.js r169, public/labs/engine-3d/).
+// לא טוענים כלום מהמודל עד שהסטודנט לוחץ: קודם תמונה ("פוסטר") וכפתור, ורק אחרי הלחיצה נוצר ה־iframe.
+// בלי JavaScript, בהדפסה ובלי WebGL: התמונה, הסבר על יחס 2:1 וקישור לדיאגרמת התזמון.
+// מהלך השיעור: הכירו את החלקים -> שאלת ניבוי -> תנועה -> ארבעה מצבים. התשובה לניבוי לא נשמרת ולא נשלחת.
+import '../../styles/labs.css';
+import '../../styles/motion.css';
+import { url } from '../../lib/url';
+
+const base = url('/labs/engine-3d/');
+// מצבי מפתח במעלות גל ארכובה (0° = נמ"ע בתחילת היניקה), זהים ל־keyStates בקובץ המנגנון
+const KEYS = [
+  { at: 709, label: 'פתיחת יניקה', note: '12° לפני נמ"ע', img: 'key-io.webp' },
+  { at: 228, label: 'סוף יניקה', note: '48° אחרי נמ"ת', img: 'key-ic.webp' },
+  { at: 352, label: 'הצתה', note: '10° לפני נמ"ע', img: 'key-spark.webp' },
+  { at: 0, label: 'חפיפה', note: 'נמ"ע, שני השסתומים פתוחים', img: 'key-overlap.webp' },
+];
+const PRACTICE = [
+  { id: '97006/bank-k13/q02', t: 'מתי מתרחשת חפיפת שסתומים' },
+  // bank-k13/q04 היא אותה שאלה, והאתר מציג אותה פעם אחת (src/lib/dedupe.ts) תחת 2022-spring-a/q18
+  { id: '97006/2022-spring-a/q18', t: 'זווית חפיפת השסתומים מתוך דיאגרמת תזמון', also: '97006/bank-k13/q04' },
+  { id: '97006/2024-summer-b/q13', t: 'מה קובעת צורת הפיקה בגל הזיזים' },
+];
+const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
+---
+
+<section class="lab card e3d" data-lab="engine-3d" data-step-title="התנסות: המנוע בתלת־ממד">
+  <h2>התנסות: המנוע בתלת־ממד</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־6 דקות</span>
+    בסוף תדעו לזהות את חלקי מנגנון השסתומים, להסביר למה <b>גל הזיזים</b> מסתובב בחצי מהמהירות של <b>גל הארכובה</b> (יחס <bdi dir="ltr">2:1</bdi>), ולזהות מתי <b class="c-ov">שני השסתומים פתוחים יחד</b> (חפיפה).
+  </p>
+
+  <div class="e3d-box">
+    <figure class="e3d-poster">
+      <img src={base + 'poster.webp'} width="760" height="560" loading="lazy" decoding="async"
+        alt="מנוע בעל צילינדר אחד בחתך: בוכנה, טלטל וגל ארכובה למטה, שני גלי זיזים ושני שסתומים למעלה, ורצועת תזמון בין גלגל שיניים של 20 שיניים בגל הארכובה לגלגלים של 40 שיניים בגלי הזיזים" />
+      <figcaption class="e3d-cap">
+        גלגל השיניים בגל הארכובה (20 שיניים) מסובב, דרך <b>רצועת התזמון</b>, גלגלים של 40 שיניים בגלי הזיזים. לכן גל הזיזים מסתובב <b>פעם אחת</b> בכל <b>שני</b> סיבובים של גל הארכובה (יחס <bdi dir="ltr">2:1</bdi>), וכל שסתום נפתח פעם אחת בכל מחזור של ארבע פעימות.
+        <a class="e3d-vt" href="#lab-valve-timing">לדיאגרמת תזמון השסתומים בדף הזה</a>
+      </figcaption>
+      <div class="e3d-start no-print" data-js-only hidden>
+        <button type="button" class="btn btn-main e3d-load">▶ הפעלת המודל התלת־ממדי</button>
+        <span class="e3d-size">המודל נטען רק אחרי הלחיצה (כ־<bdi dir="ltr">210 KB</bdi>).</span>
+      </div>
+    </figure>
+    <div class="e3d-frame no-print" hidden></div>
+    <p class="e3d-nogl lab-fb" data-ok="false" hidden>הדפדפן או המחשב הזה לא תומכים בגרפיקה תלת־ממדית (WebGL), ולכן מוצגת תמונה. אפשר לתרגל את אותו נושא בדיאגרמת התזמון.</p>
+  </div>
+
+  <div class="e3d-lesson no-print" hidden>
+    <ol class="e3d-steps" aria-label="שלבי ההתנסות">
+      <li><button type="button" data-go="0">1. הכירו את החלקים</button></li>
+      <li><button type="button" data-go="1">2. נחשו</button></li>
+      <li><button type="button" data-go="2">3. תנועה</button></li>
+      <li><button type="button" data-go="3">4. ארבעה רגעים</button></li>
+    </ol>
+    <div class="e3d-step" data-step="0">
+      <p>המודל עומד במקום. מצאו כל חלק לפי התווית שלו: בוכנה, טלטל, גל ארכובה, שני גלי הזיזים, שני השסתומים, קפיץ השסתום, המצת, רצועת התזמון ושני גלגלי השיניים. גררו את המודל כדי לסובב אותו. בטלפון מוצגות רק התוויות החשובות; במסך מלא רואים את כולן.</p>
+    </div>
+    <div class="e3d-step" data-step="1" hidden>
+      <p class="e3d-q"><b>גל הארכובה מסתובב פעמיים בכל מחזור. כמה פעמים מסתובב גל הזיזים?</b></p>
+      <div class="lab-btns" role="group" aria-label="תשובות">
+        <button type="button" class="btn option" data-ans="2">פעמיים</button>
+        <button type="button" class="btn option" data-ans="1">פעם אחת</button>
+      </div>
+      <p class="lab-fb e3d-qfb" hidden></p>
+    </div>
+    <div class="e3d-step" data-step="2" hidden>
+      <p>הפעילו את המנוע. עצרו, עברו פעימה קדימה ואחורה, או גררו את המחוון ואת גרף הרמת השסתומים. עקבו אחרי הסימנים האדומים על גלגלי השיניים: הסימן בגל הארכובה חוזר למעלה בכל סיבוב, והסימן בגל הזיזים רק פעם בשני סיבובים.</p>
+    </div>
+    <div class="e3d-step" data-step="3" hidden>
+      <p>לחצו על רגע כדי להעביר אליו את המודל:</p>
+      <ul class="e3d-keys">
+        {KEYS.map((k) => (
+          <li>
+            <button type="button" class="e3d-key" data-at={k.at}>
+              <img src={base + k.img} width="240" height="176" alt="" loading="lazy" decoding="async" />
+              <b>{k.label}</b>
+              <span>{k.note}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="lab-btns">
+      <button type="button" class="btn e3d-prev">→ הקודם</button>
+      <button type="button" class="btn btn-main e3d-next">המשך ←</button>
+    </div>
+  </div>
+
+  <div class="e3d-live no-print" hidden>
+    <p class="e3d-phase" aria-live="polite"><b class="e3d-pname"></b> <span class="e3d-pnick"></span></p>
+    <p class="e3d-ptext"></p>
+    <p class="e3d-formula" dir="ltr"></p>
+    <dl class="e3d-reads"></dl>
+  </div>
+
+  <p class="e3d-tools no-print" data-js-only hidden>
+    <a class="btn" href={base + 'index.html?layout=sheet'} target="_blank" rel="noopener">מסך מלא: המודל עם כל הלוחות <span aria-hidden="true">↗</span></a>
+  </p>
+
+  <div class="e3d-practice">
+    <h3>שאלות לתרגול על מה שראיתם</h3>
+    <ul>
+      {PRACTICE.map((p) => <li><a href={qHash(p.id)}>{p.t}</a> <span class="muted">(<bdi dir="ltr">{p.id}</bdi>{p.also && <>, וגם <bdi dir="ltr">{p.also}</bdi></>})</span></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .e3d-box { position: relative; }
+  .e3d-poster { margin: 0; position: relative; }
+  .e3d-poster img { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; background: #f8f9fb; }
+  .e3d-cap { font-size: 0.92rem; margin-top: 8px; }
+  .e3d-vt { display: inline-block; margin-inline-start: 4px; }
+  .e3d-start { position: absolute; inset: 0 0 auto 0; aspect-ratio: 760 / 560; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
+  .e3d-start .btn { pointer-events: auto; min-height: 48px; font-size: 1.05rem; padding: 10px 22px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.25); }
+  .e3d-size { font-size: 0.85rem; background: rgba(255, 255, 255, 0.9); padding: 2px 8px; border-radius: 6px; }
+  .e3d-frame :global(iframe) { display: block; width: 100%; height: clamp(580px, 86vh, 700px); border: 0; border-radius: 12px; background: #e7ebf1; }
+  .e3d-tools { margin: 8px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .e3d-live { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); border-inline-start: 5px solid var(--e3d-c, var(--accent)); }
+  .e3d-phase { margin: 0; font-size: 1.1rem; }
+  .e3d-pname { color: var(--e3d-c, var(--accent)); }
+  .e3d-pnick { color: var(--muted); font-size: 0.9rem; }
+  .e3d-ptext { margin: 4px 0 8px; }
+  .e3d-formula { margin: 0 0 8px; text-align: center; font-family: "IBM Plex Mono", Consolas, monospace; background: var(--bg, #f1f5f9); border-radius: 8px; padding: 4px; }
+  .e3d-formula :global(bdi) { font-family: "IBM Plex Sans Hebrew", sans-serif; }
+  .e3d-reads { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin: 0; }
+  .e3d-reads :global(div) { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+  .e3d-reads :global(dt) { font-size: 0.8rem; color: var(--muted); }
+  .e3d-reads :global(dd) { margin: 0; font-weight: 600; unicode-bidi: plaintext; }
+  .e3d-reads :global(dd.on) { color: #2563eb; }
+  .e3d-reads :global(dd.hot) { color: #dc2626; }
+  .e3d-reads :global(dd.ov) { color: #7c3aed; }
+  .e3d-reads :global(dd.ov)::before { content: "◆ "; }
+  .e3d-lesson { margin-top: 12px; }
+  .e3d-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 10px; }
+  .e3d-steps button { font: inherit; font-size: 0.9rem; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; }
+  .e3d-steps button[aria-current="step"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .e3d-step p { margin: 0 0 8px; }
+  .e3d-keys { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .e3d-key { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; font: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; min-height: 44px; }
+  .e3d-key:hover, .e3d-key:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+  .e3d-key img { width: 100%; height: auto; border-radius: 6px; background: #f8f9fb; }
+  .e3d-key span { font-size: 0.8rem; color: var(--muted); text-align: center; }
+  .e3d-practice { margin-top: 14px; }
+  .e3d-practice h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .e3d-practice ul { margin: 0; padding-inline-start: 1.2em; }
+  .c-ov { color: #7c3aed; }
+  .e3d.loaded .e3d-poster { display: none; }
+  @media (max-width: 640px) {
+    .e3d-keys { grid-template-columns: repeat(2, 1fr); }
+    .e3d-frame :global(iframe) { height: clamp(600px, 88vh, 700px); }
+  }
+  @media print {
+    .e3d-frame, .e3d-start, .e3d-live, .e3d-lesson, .e3d-tools, .e3d-nogl { display: none !important; }
+    .e3d.loaded .e3d-poster { display: block; }
+    .e3d-poster img { max-width: 120mm; }
+  }
+</style>
+
+<script>
+  import { url } from '../../lib/url';
+  const root = document.querySelector<HTMLElement>('[data-lab="engine-3d"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+    const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+    root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
+
+    // הקישור לדיאגרמה: עם JavaScript הדף מחולק לשלבים, ולכן עוברים לשלב של המעבדה דרך תוכן העניינים
+    $('.e3d-vt').addEventListener('click', (e) => {
+      const btn = [...document.querySelectorAll<HTMLElement>('.step-toc button, .step-toc a')].find((b) => b.textContent?.includes('דיאגרמת תזמון'));
+      if (btn) { e.preventDefault(); btn.click(); }
+    });
+
+    if (!hasGL) {
+      $('.e3d-start').hidden = true;
+      $('.e3d-tools').hidden = true;
+      $('.e3d-nogl').hidden = false;
+      return;
+    }
+
+    let sheet: any = null;
+    let frame: HTMLIFrameElement | null = null;
+    let step = 0;
+    const steps = [...root.querySelectorAll<HTMLElement>('.e3d-step')];
+    const stepBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+
+    const call = (fn: (s: any) => void) => { if (sheet) try { fn(sheet); } catch { /* המודל עוד לא מוכן */ } };
+    const show = (i: number) => {
+      step = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach((s, k) => (s.hidden = k !== step));
+      stepBtns.forEach((b, k) => (k === step ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+      $<HTMLButtonElement>('.e3d-prev').disabled = step === 0;
+      $<HTMLButtonElement>('.e3d-next').hidden = step === steps.length - 1;
+      if (step === 0) call((s) => { s.setPlaying(false); s.setLayer('callouts', true); });
+      if (step === 1) call((s) => s.setPlaying(false));
+      if (step === 2) call((s) => s.setPlaying(!reduced()));
+    };
+    stepBtns.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.go))));
+    $('.e3d-prev').addEventListener('click', () => show(step - 1));
+    $('.e3d-next').addEventListener('click', () => show(step + 1));
+
+    // שאלת ניבוי: רק משוב מקומי, בלי שמירה ובלי שליחה
+    const fb = $('.e3d-qfb');
+    root.querySelectorAll<HTMLButtonElement>('[data-ans]').forEach((b) => b.addEventListener('click', () => {
+      const ok = b.dataset.ans === '1';
+      fb.hidden = false;
+      fb.dataset.ok = String(ok);
+      fb.textContent = (ok ? 'נכון. ' : 'לא בדיוק: גל הזיזים מסתובב פעם אחת. ') + 'גלגל השיניים בגל הזיזים גדול פי 2 (40 שיניים מול 20), ולכן הוא מסתובב בחצי מהירות.';
+    }));
+
+    root.querySelectorAll<HTMLButtonElement>('.e3d-key').forEach((b) => b.addEventListener('click', () => {
+      call((s) => { s.setPlaying(false); s.jumpTo(Number(b.dataset.at), 0); });
+      frame?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    }));
+
+    // נתונים חיים מהמודל (postMessage מאותו מקור)
+    const live = $('.e3d-live');
+    const reads = $('.e3d-reads');
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    let lastPhase = -1;
+    window.addEventListener('message', (e) => {
+      if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
+      const d = e.data || {};
+      if (d.type === 'inkworks-ready') { sheet = (frame.contentWindow as any).__sheet; show(step); return; }
+      if (d.type !== 'inkworks') return;
+      live.hidden = false;
+      if (d.phase.k !== lastPhase) {
+        lastPhase = d.phase.k;
+        live.style.setProperty('--e3d-c', d.phase.color);
+        $('.e3d-pname').textContent = d.phase.name;
+        $('.e3d-pnick').textContent = `"${d.phase.nick}"`;
+        $('.e3d-ptext').textContent = d.phase.text;
+      }
+      if (d.formula) $('.e3d-formula').innerHTML = `<bdi>ארכובה</bdi> ${esc(d.formula.a)} ÷ 2 = <bdi>גל זיזים</bdi> ${esc(d.formula.b)}`;
+      reads.innerHTML = d.readouts.map((r: any) => `<div><dt>${esc(r.label)}</dt><dd class="${esc(r.cls || '')}" dir="auto">${esc(r.text)}</dd></div>`).join('');
+    });
+
+    $('.e3d-load').addEventListener('click', () => {
+      if (frame) return;
+      frame = document.createElement('iframe');
+      frame.title = 'מודל תלת־ממדי של מנוע ארבע־פעימתי: שסתומים, גלי זיזים ורצועת תזמון';
+      frame.setAttribute('allow', 'fullscreen');
+      frame.src = url('/labs/engine-3d/index.html?layout=figure&still=1');
+      const box = $('.e3d-frame');
+      box.append(frame);
+      box.hidden = false;
+      root.classList.add('loaded');
+      $('.e3d-lesson').hidden = false;
+      show(0);
+      frame.focus();
+    });
+  }
+</script>
