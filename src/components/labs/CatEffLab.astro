@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: יעילות הממיר הקטליטי לפי שני חיישני חמצן (לפני ואחרי) ו־P0420.
 // חיישן 1 (לפני) מתנדנד בין עשיר לרזה. ממיר תקין אוגר חמצן ומחליק את התנודות, לכן חיישן 2 (אחרי) יציב.
 // ממיר שחוק לא אוגר חמצן, וחיישן 2 מתחיל "להעתיק" את חיישן 1. הערכים לדוגמה בלבד.
@@ -53,7 +54,7 @@ import '../../styles/labs.css';
       <div class="meter ce-ctl" aria-label="פקדים">
         <label class="ce-row">יכולת הממיר לאגור חמצן <input type="range" min="0" max="100" value="90" class="ce-cap lab-theta"> <b class="ce-capv" dir="ltr">90%</b></label>
         <div class="meter-row">
-          <button type="button" class="btn ce-pause" aria-pressed="false">⏸ עצירה</button>
+          <button type="button" class="btn ce-pause" aria-pressed="false"><Icon name="pause" /> עצירה</button>
           <span class="ce-ratio"></span>
         </div>
       </div>
@@ -68,7 +69,7 @@ import '../../styles/labs.css';
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -76,12 +77,13 @@ import '../../styles/labs.css';
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="cat-eff"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector('svg:not(.ico-i)')!;
     const cap = root.querySelector<HTMLInputElement>('.ce-cap')!;
     const st = { osc: 0.9, lazy: false, t: 0, paused: false, code: false, low: 0 };
     const WIN = 4; // שניות בגרף
@@ -136,7 +138,7 @@ import '../../styles/labs.css';
     if (still()) { st.t = 4; paint(); } else requestAnimationFrame(loop);
     cap.addEventListener('input', () => { st.osc = Number(cap.value) / 100; if (ratio() <= 0.7) st.code = false; paint(); });
     const pause = root.querySelector<HTMLElement>('.ce-pause')!;
-    pause.addEventListener('click', () => { st.paused = !st.paused; pause.textContent = st.paused ? '▶ המשך' : '⏸ עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
+    pause.addEventListener('click', () => { st.paused = !st.paused; pause.innerHTML = st.paused ? icon('play') + 'המשך' : icon('pause') + 'עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
 
     const reset = (osc: number, lazy = false) => {
       Object.assign(st, { osc, lazy, code: false, low: 0 });

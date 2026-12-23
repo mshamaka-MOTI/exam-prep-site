@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: מתח ייחוס 5 V משותף (CKP, MAP, TPS) ואיתור קצר בעזרת ניתוק חיישנים בזה אחר זה.
 // מחשב המנוע מייצב 5 V ומזין בקו אחד שלושה חיישנים. קצר להארקה בחיישן אחד "מפיל" את כולם.
 // ערכי המתח והקודים לדוגמה (קודים גנריים של OBD-II), במצב הצתה פועלת ומנוע כבוי.
@@ -79,7 +80,7 @@ const S: [string, string, string, number][] = [
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -92,7 +93,7 @@ const S: [string, string, string, number][] = [
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector('svg:not(.ico-i)')!;
     const IDS = ['ckp', 'map', 'tps'] as const;
     type Id = (typeof IDS)[number];
     type Fault = { kind: 'none' | 'gnd' | 'b+' | 'open'; at: Id };
