@@ -4,9 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { prepareSvg, scopeCss } from '../src/lib/anim-figures.mjs';
 
-const ids = (html: string, skipHeadings = false) =>
+const ids = (html: string) =>
   [...html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<template[\s\S]*?<\/template>/g, '').matchAll(/<([a-zA-Z][\w-]*)[^>]*?\sid="([^"]+)"/g)]
-    .filter((m) => !(skipHeadings && /^h[1-6]$/i.test(m[1])))
     .map((m) => m[2]);
 const dupes = (list: string[]) => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
 
@@ -32,10 +31,19 @@ test('אין מזהים כפולים באף דף בנוי (dist)', (t) => {
   const walk = (d: string) => readdirSync(d).forEach((n) => { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') && pages.push(p); });
   walk('dist');
   assert.ok(pages.length > 50);
-  // חוברת הסיכומים להדפסה (print/exam) מחברת כמה סיכומים, ולכן כותרות כמו "תפקיד" חוזרות בה עם אותו מזהה.
-  // זה קיים מלפני האיורים המונפשים; שם בודקים את כל השאר (גם את האיורים) בלי מזהי הכותרות.
   const bad = pages
-    .map((p) => [p, dupes(ids(readFileSync(p, 'utf8'), /[\\/]print[\\/]exam[\\/]/.test(p)))] as const)
+    .map((p) => [p, dupes(ids(readFileSync(p, 'utf8')))] as const)
     .filter(([, d]) => d.length);
   assert.deepEqual(bad.map(([p, d]) => `${p}: ${d.slice(0, 5).join(', ')}`), []);
+});
+
+test('בחוברת הסיכומים מזהי הכותרות מקבלים קידומת של הנושא, וקישורים פנימיים מתעדכנים', async () => {
+  const { scopeHeadingIds, topicIdPrefix } = await import('../src/lib/print.ts');
+  const prefix = topicIdPrefix('737001/engine-block');
+  assert.equal(prefix, '737001-engine-block-');
+  const html = '<h2 id="תפקיד">תפקיד</h2><p><a href="#תפקיד">ראו</a> <a href="#other">אחר</a></p><svg id="fa-1-root"></svg>';
+  assert.equal(
+    scopeHeadingIds(html, prefix),
+    '<h2 id="737001-engine-block-תפקיד">תפקיד</h2><p><a href="#737001-engine-block-תפקיד">ראו</a> <a href="#other">אחר</a></p><svg id="fa-1-root"></svg>',
+  );
 });

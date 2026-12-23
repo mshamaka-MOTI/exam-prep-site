@@ -5,7 +5,8 @@ import Base from '../../../layouts/Base.astro';
 import PrintBar from '../../../components/PrintBar.astro';
 import { url } from '../../../lib/url';
 import { exams } from '../../../data/exams';
-import { printable } from '../../../lib/print';
+import { printable, topicIdPrefix } from '../../../lib/print';
+import ScopedIds from '../../../components/ScopedIds.astro';
 
 export function getStaticPaths() {
   return exams.filter(printable).map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -57,7 +58,7 @@ const hasSummary = (t: (typeof all)[number]) => (t.body ?? '').trim().length > 0
               </section>
             )}
             <section class="summary">
-              {hasSummary(t) ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+              {hasSummary(t) ? <ScopedIds prefix={topicIdPrefix(t.id)}><Content /></ScopedIds> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
             </section>
           </article>
         );
