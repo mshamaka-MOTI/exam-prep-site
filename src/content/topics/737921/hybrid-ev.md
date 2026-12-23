@@ -1,4 +1,5 @@
 ---
+labs: ["motor-3d"]
 quizFrom: ["97006/electric-motors","97006/batteries","97007/hybrid-ev","737913/hv-safety"]
 title: "רכב היברידי ורכב חשמלי"
 exam: "737921"
@@ -108,3 +109,5 @@ $$Q_{now} = Q_{nom} \cdot SOH \cdot SOC \qquad E = U \cdot Q_{now}$$
 | דורש | **חיישן מיקום רוטור** (resolver) | בקרה מורכבת יותר של ההחלקה |
 
 המהפך שולט ב**מהירות** דרך **התדר**, וב**מומנט** דרך **הזרם**.
+
+<div data-lab-slot="motor-3d"></div>

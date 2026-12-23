@@ -1,4 +1,5 @@
 ---
+labs: ["motor-3d"]
 title: "מנועים חשמליים AC ו-DC"
 exam: "97006"
 course: electrical
@@ -90,6 +91,8 @@ $$n_s = \frac{60 \cdot f}{p} \qquad s = \frac{n_s - n}{n_s} \cdot 100\%$$
 **דוגמה:** מנוע אסינכרוני עם 2 זוגות קטבים, 50 Hz, והרוטור מסתובב ב־1440 סל"ד.
 
 $$n_s = \frac{60 \cdot 50}{2} = 1500\ rpm \qquad s = \frac{1500 - 1440}{1500} \cdot 100\% = 4\%$$
+
+<div data-lab-slot="motor-3d"></div>
 
 ## BLDC ו־PWM
 

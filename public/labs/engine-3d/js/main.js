@@ -1,4 +1,4 @@
-import { createSheet } from './sheet.js';
+import { createSheet } from 'inkworks/sheet.js';
 import mech from './mechanisms/engine3d.js';
 
 // בדף הזה יש מנגנון אחד בלבד (המנוע). בלי WebGL מציגים הודעה במקום המודל.

@@ -1,5 +1,5 @@
 ---
-labs: ["inverter"]
+labs: ["inverter", "motor-3d"]
 title: "מנוע ההנעה החשמלי והמהפך"
 exam: "737919"
 course: tech
@@ -42,6 +42,8 @@ $$n_s = \frac{60 \cdot f}{p}\quad [rpm]$$
 $$n_s = \frac{60 \cdot 200}{4} = 3000\ rpm$$
 
 לכן **המהפך שולט במהירות דרך התדר**, וב**מומנט** דרך **עוצמת הזרם**.
+
+<div data-lab-slot="motor-3d"></div>
 
 ## שלושת סוגי המנועים העיקריים
 
