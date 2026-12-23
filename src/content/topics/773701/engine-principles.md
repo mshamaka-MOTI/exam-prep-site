@@ -10,6 +10,7 @@ mustKnow:
   - "לחשב נפח מנוע מקוטר, מהלך ומספר צילינדרים"
   - "להגדיר יחס דחיסה ולהכיר את הערכים בבנזין ובדיזל"
   - "להסביר חפיפת שסתומים ובדיקת דחיסה (מד קומפרסיה)"
+labs: ["engine-3d"]
 ---
 
 ## רקע: איך דלק הופך לתנועה
@@ -41,6 +42,8 @@ mustKnow:
 - **מהלכי הסרק**: יניקה, דחיסה ופליטה – הם צורכים עבודה, ולא מפיקים אותה. גלגל התנופה "מעביר" את המנוע דרכם.
 
 <div class="yt" data-yt="l7MUL3vtZ5o"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Ford Duratec Engine – 3D Simulation"><img src="https://i.ytimg.com/vi/l7MUL3vtZ5o/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:45</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:45 דק׳ · באנגלית</span><span class="yt-title">Ford Duratec Engine – 3D Simulation</span><span class="yt-note"><b>על מה לשים לב:</b> הדמיה של מנוע אמיתי: עקבו אחרי ארבעת המהלכים ואחרי פתיחת השסתומים ביחס לבוכנה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=l7MUL3vtZ5o" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
+
+<div data-lab-slot="engine-3d"></div>
 
 ## בנזין מול דיזל
 

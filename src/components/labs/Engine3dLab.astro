@@ -5,6 +5,7 @@
 // מהלך השיעור: הכירו את החלקים -> שאלת ניבוי -> תנועה -> ארבעה מצבים. התשובה לניבוי לא נשמרת ולא נשלחת.
 import '../../styles/labs.css';
 import '../../styles/motion.css';
+import { getEntry } from 'astro:content';
 import { url } from '../../lib/url';
 
 const base = url('/labs/engine-3d/');
@@ -15,12 +16,46 @@ const KEYS = [
   { at: 352, label: 'הצתה', note: '10° לפני נמ"ע', img: 'key-spark.webp' },
   { at: 0, label: 'חפיפה', note: 'נמ"ע, שני השסתומים פתוחים', img: 'key-overlap.webp' },
 ];
-const PRACTICE = [
-  { id: '97006/bank-k13/q02', t: 'מתי מתרחשת חפיפת שסתומים' },
-  // bank-k13/q04 היא אותה שאלה, והאתר מציג אותה פעם אחת (src/lib/dedupe.ts) תחת 2022-spring-a/q18
-  { id: '97006/2022-spring-a/q18', t: 'זווית חפיפת השסתומים מתוך דיאגרמת תזמון', also: '97006/bank-k13/q04' },
-  { id: '97006/2024-summer-b/q13', t: 'מה קובעת צורת הפיקה בגל הזיזים' },
-];
+// שאלות תרגול לפי דף הנושא: רק שאלות שמופיעות באותו דף
+type Practice = { id: string; t: string; also?: string };
+const PRACTICE: Record<string, Practice[]> = {
+  '97006/intake-exhaust-valves': [
+    { id: '97006/bank-k13/q02', t: 'מתי מתרחשת חפיפת שסתומים' },
+    // bank-k13/q04 היא אותה שאלה, והאתר מציג אותה פעם אחת (src/lib/dedupe.ts) תחת 2022-spring-a/q18
+    { id: '97006/2022-spring-a/q18', t: 'זווית חפיפת השסתומים מתוך דיאגרמת תזמון', also: '97006/bank-k13/q04' },
+    { id: '97006/2024-summer-b/q13', t: 'מה קובעת צורת הפיקה בגל הזיזים' },
+  ],
+  '97006/engine-structure': [
+    { id: '97006/2025-summer-b/q06', t: 'מהלך היניקה במנוע בנזין' },
+    { id: '97006/2026-summer-b/q22', t: 'מהלך הפליטה' },
+    { id: '97006/bank-k11/q15', t: 'חלקי מנגנון הארכובה' },
+  ],
+  '97007/engine-mechanical': [
+    { id: '97007/2024-spring-b/q27', t: 'P0016: התאמה בין גל הארכובה לגל הזיזים' },
+    { id: '97007/practice/mol-09', t: 'איפה הבוכנה בבדיקת נפילת לחץ' },
+    { id: '97007/2022-summer-b/q02', t: 'בדיקת דליפה: רעש במערכת הפליטה' },
+  ],
+  '773701/engine-principles': [
+    { id: '773701/2025-spring/q12', t: 'כמה פעימות עבודה בכל סיבוב' },
+    { id: '773701/2023-spring/q02', t: 'מהלכי הסרק' },
+    { id: '773701/2023-spring/q01', t: 'מה קורה בדחיסה' },
+  ],
+  '737911/engine-systems': [
+    { id: '737911/2026-spring/q05', t: 'חפיפת שסתומים ותזמון משתנה (VVT)' },
+  ],
+  '737913/engine-systems': [
+    { id: '737913/2024-spring/q07', t: 'איזון גל הארכובה ואי־קציבות' },
+  ],
+  '737921/engine-cycles': [
+    { id: '737921/2026-spring/q05', t: 'מחזור אוטו ומחזור אטקינסון' },
+    { id: '737921/2026-spring/q06', t: 'עבודת הבוכנה במהלך העבודה' },
+  ],
+};
+const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
+const practice = PRACTICE[topicId] || [];
+// הקישור לדיאגרמת התזמון רק בדף שיש בו את המעבדה הזאת
+const topic = topicId ? await getEntry('topics', topicId) : undefined;
+const hasVT = !!topic?.data.labs.includes('valve-timing');
 const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
 ---
 
@@ -37,7 +72,7 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
         alt="מנוע בעל צילינדר אחד בחתך: בוכנה, טלטל וגל ארכובה למטה, שני גלי זיזים ושני שסתומים למעלה, ורצועת תזמון בין גלגל שיניים של 20 שיניים בגל הארכובה לגלגלים של 40 שיניים בגלי הזיזים" />
       <figcaption class="e3d-cap">
         גלגל השיניים בגל הארכובה (20 שיניים) מסובב, דרך <b>רצועת התזמון</b>, גלגלים של 40 שיניים בגלי הזיזים. לכן גל הזיזים מסתובב <b>פעם אחת</b> בכל <b>שני</b> סיבובים של גל הארכובה (יחס <bdi dir="ltr">2:1</bdi>), וכל שסתום נפתח פעם אחת בכל מחזור של ארבע פעימות.
-        <a class="e3d-vt" href="#lab-valve-timing">לדיאגרמת תזמון השסתומים בדף הזה</a>
+        {hasVT && <a class="e3d-vt" href="#lab-valve-timing">לדיאגרמת תזמון השסתומים בדף הזה</a>}
       </figcaption>
       <div class="e3d-start no-print" data-js-only hidden>
         <button type="button" class="btn btn-main e3d-load">▶ הפעלת המודל התלת־ממדי</button>
@@ -45,7 +80,7 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
       </div>
     </figure>
     <div class="e3d-frame no-print" hidden></div>
-    <p class="e3d-nogl lab-fb" data-ok="false" hidden>הדפדפן או המחשב הזה לא תומכים בגרפיקה תלת־ממדית (WebGL), ולכן מוצגת תמונה. אפשר לתרגל את אותו נושא בדיאגרמת התזמון.</p>
+    <p class="e3d-nogl lab-fb" data-ok="false" hidden>הדפדפן או המחשב הזה לא תומכים בגרפיקה תלת־ממדית (WebGL), ולכן מוצגת תמונה.{hasVT && ' אפשר לתרגל את אותו נושא בדיאגרמת התזמון.'}</p>
   </div>
 
   <div class="e3d-lesson no-print" hidden>
@@ -100,12 +135,12 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
     <a class="btn" href={base + 'index.html?layout=sheet'} target="_blank" rel="noopener">מסך מלא: המודל עם כל הלוחות <span aria-hidden="true">↗</span></a>
   </p>
 
-  <div class="e3d-practice">
+  {practice.length > 0 && <div class="e3d-practice">
     <h3>שאלות לתרגול על מה שראיתם</h3>
     <ul>
-      {PRACTICE.map((p) => <li><a href={qHash(p.id)}>{p.t}</a> <span class="muted">(<bdi dir="ltr">{p.id}</bdi>{p.also && <>, וגם <bdi dir="ltr">{p.also}</bdi></>})</span></li>)}
+      {practice.map((p) => <li><a href={qHash(p.id)}>{p.t}</a> <span class="muted">(<bdi dir="ltr">{p.id}</bdi>{p.also && <>, וגם <bdi dir="ltr">{p.also}</bdi></>})</span></li>)}
     </ul>
-  </div>
+  </div>}
 </section>
 
 <style>
@@ -172,7 +207,7 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
     root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
 
     // הקישור לדיאגרמה: עם JavaScript הדף מחולק לשלבים, ולכן עוברים לשלב של המעבדה דרך תוכן העניינים
-    $('.e3d-vt').addEventListener('click', (e) => {
+    root.querySelector('.e3d-vt')?.addEventListener('click', (e) => {
       const btn = [...document.querySelectorAll<HTMLElement>('.step-toc button, .step-toc a')].find((b) => b.textContent?.includes('דיאגרמת תזמון'));
       if (btn) { e.preventDefault(); btn.click(); }
     });
