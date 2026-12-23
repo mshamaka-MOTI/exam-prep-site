@@ -1,18 +1,24 @@
 ---
-// כניסת מנהל משותפת לכל מסכי הניהול: קוד חד־פעמי למייל של בעל האתר, תקף 12 שעות במכשיר.
+// כניסת מנהל משותפת לכל מסכי הניהול: סיסמה. המכשיר זוכר את הכניסה (שנה) עד שמתנתקים.
+// בפעם הראשונה, או כששכחת: "קביעת סיסמה" שולח קישור למייל של בעל האתר (#apw=...), ושם בוחרים סיסמה.
 // אחרי כניסה (או אם כבר מחוברים) רצות הפעולות שהדף רשם ב-onAdminReady, והדף מציג את התוכן שלו.
 ---
 
 <section class="card adm-login" id="adm-login" hidden>
   <h2>כניסת מנהל</h2>
-  <p>הקוד נשלח למייל של בעל האתר בלבד. הכניסה תקפה 12 שעות במכשיר הזה, לכל מסכי הניהול.</p>
-  <p><button type="button" class="btn" id="adm-send">שליחת קוד למייל</button></p>
-  <form id="adm-verify" class="adm-row" hidden onsubmit="return false">
-    <label>קוד <input id="adm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
-    <button type="submit" class="btn">כניסה</button>
+  <form id="adm-form" class="adm-row" onsubmit="return false">
+    <label>סיסמה <input id="adm-pass" type="password" autocomplete="current-password" minlength="8" maxlength="100" dir="ltr" required /></label>
+    <button type="submit" class="btn btn-main">כניסה</button>
+  </form>
+  <p class="muted">המכשיר הזה יזכור את הכניסה, ולא תצטרך להקליד סיסמה שוב עד שתתנתק. <button type="button" class="linklike" id="adm-reset">קביעת סיסמה / שכחתי סיסמה</button></p>
+  <form id="adm-set" class="adm-row" hidden onsubmit="return false">
+    <label>סיסמה חדשה (8 תווים לפחות) <input id="adm-new" type="password" autocomplete="new-password" minlength="8" maxlength="100" dir="ltr" required /></label>
+    <label>הסיסמה שוב <input id="adm-new2" type="password" autocomplete="new-password" minlength="8" maxlength="100" dir="ltr" required /></label>
+    <button type="submit" class="btn btn-main">שמירת הסיסמה וכניסה</button>
   </form>
   <p class="adm-msg" id="adm-msg" role="status"></p>
 </section>
+<p class="adm-out" id="adm-out" hidden>מחובר כמנהל במכשיר הזה · <button type="button" class="linklike" id="adm-logout">התנתקות ממסכי הניהול</button></p>
 
 <script>
   import { adminCall } from '../lib/projectplan';
@@ -20,32 +26,63 @@
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const box = $('adm-login');
-  const ready = () => { box.hidden = true; adminReady(); };
+  const say = (t: string) => { $('adm-msg').textContent = t; };
+  const ready = () => { box.hidden = true; $('adm-out').hidden = false; adminReady(); };
   // דף שקיבל err=auth מהשרת: מציגים שוב את הכניסה
-  document.addEventListener('rp:admin-out', () => { setAdminTok(''); box.hidden = false; });
+  document.addEventListener('rp:admin-out', () => { setAdminTok(''); box.hidden = false; $('adm-out').hidden = true; });
 
-  $('adm-send').addEventListener('click', async () => {
-    $('adm-msg').textContent = 'שולח…';
-    const r = await adminCall({ a: 'send' });
-    if (!r.ok) { $('adm-msg').textContent = ADMIN_ERR[r.err ?? ''] ?? 'משהו השתבש.'; return; }
-    $('adm-msg').textContent = 'הקוד נשלח למייל. הוא תקף 10 דקות.';
-    $('adm-verify').hidden = false; $<HTMLInputElement>('adm-code').focus();
-  });
-  $('adm-verify').addEventListener('submit', async () => {
-    $('adm-msg').textContent = 'בודק…';
-    const r = await adminCall({ a: 'verify', code: $<HTMLInputElement>('adm-code').value });
-    if (!r.ok || !r.token) { $('adm-msg').textContent = ADMIN_ERR[r.err ?? ''] ?? 'משהו השתבש.'; return; }
+  $('adm-form').addEventListener('submit', async () => {
+    const pass = $<HTMLInputElement>('adm-pass');
+    if (!pass.reportValidity()) return;
+    say('בודק…');
+    const r = await adminCall({ a: 'login', pass: pass.value });
+    if (!r.ok || !r.token) return say(ADMIN_ERR[r.err ?? ''] ?? 'משהו השתבש.');
     setAdminTok(r.token);
-    $('adm-msg').textContent = '';
+    pass.value = '';
+    say('');
     ready();
   });
-  if (adminTok()) ready(); else box.hidden = false;
+  $('adm-reset').addEventListener('click', async () => {
+    if (!confirm('לשלוח קישור לקביעת סיסמה למייל של בעל האתר?')) return;
+    say('שולח…');
+    const r = await adminCall({ a: 'reset', back: location.origin + location.pathname });
+    say(r.ok ? '📧 נשלח קישור למייל של בעל האתר. פותחים אותו ובוחרים סיסמה (הקישור תקף 24 שעות).' : ADMIN_ERR[r.err ?? ''] ?? 'משהו השתבש.');
+  });
+  // הגענו מהקישור במייל: בוחרים סיסמה חדשה
+  const apw = /[#&]apw=([0-9a-f]{40})/.exec(location.hash)?.[1] ?? '';
+  if (apw) {
+    history.replaceState(null, '', location.pathname + location.search);
+    setAdminTok('');
+    $('adm-form').hidden = true;
+    $('adm-set').hidden = false;
+  }
+  $('adm-set').addEventListener('submit', async () => {
+    const a = $<HTMLInputElement>('adm-new'), b = $<HTMLInputElement>('adm-new2');
+    if (!a.reportValidity()) return;
+    if (a.value !== b.value) return say('שתי הסיסמאות לא זהות.');
+    say('שומר…');
+    const r = await adminCall({ a: 'setpw', t: apw, pass: a.value });
+    if (!r.ok || !r.token) return say(ADMIN_ERR[r.err ?? ''] ?? 'משהו השתבש.');
+    setAdminTok(r.token);
+    a.value = b.value = '';
+    $('adm-set').hidden = true; $('adm-form').hidden = false;
+    say('');
+    ready();
+  });
+  $('adm-logout').addEventListener('click', () => {
+    if (!confirm('להתנתק ממסכי הניהול במכשיר הזה? בפעם הבאה תצטרך להקליד את הסיסמה.')) return;
+    setAdminTok('');
+    location.reload();
+  });
+  if (adminTok() && !apw) ready(); else box.hidden = false;
 </script>
 
 <style is:global>
   .adm-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .adm-row[hidden] { display: none; }
   .adm-row label { display: grid; gap: 4px; font-weight: 600; }
   .adm-msg { min-height: 1.4em; }
+  .adm-out { font-size: 0.9rem; color: var(--muted); }
   .mode-admin main input:not([type=checkbox]):not([type=radio]), .mode-admin main select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
   .adm-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   .adm-table th, .adm-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: middle; }

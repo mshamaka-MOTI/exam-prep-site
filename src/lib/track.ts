@@ -1,17 +1,17 @@
 // זיהוי סטודנט ושליחת כניסות והערות לגיליון Google של המרצה (דרך Apps Script).
 // כל אירוע נכנס קודם לתור מקומי ונשלח כשיש כתובת יעד; כך דבר לא הולך לאיבוד.
-import { feedback } from '../data/site';
+import { ENDPOINT, MOCK, callServer } from './endpoint';
 import { pathOf } from '../data/paths';
-import { lClasses, lClassesOf, lAddMembers, lRegister } from './localdb';
+import { lClassesOf, lRegister } from './localdb';
 
-// token: אישור מהשרת שהמייל אומת בקוד. skipUntil: כניסה זמנית בלי אימות כשהשרת לא זמין (מסומנת בגיליון כלא מאומתת).
-// role: סטודנט (ברירת מחדל) או מרצה מאושר. fw/year/exams: התשובות לשאלות ההרשמה. cls: קוד כיתה שקיבל מהמרצה (רשות).
+// token: אישור חתום מהשרת (סטודנט: אחרי כניסה במייל; מרצה: אחרי סיסמה). skipUntil, cls: מגרסאות קודמות (כניסה בלי אימות, קוד כיתה), לא בשימוש.
+// role: סטודנט (ברירת מחדל) או מרצה מאושר. fw/year/exams: התשובות לשאלות ההרשמה.
 export type Student = {
   name: string; email: string; group: string; path?: string; hv?: boolean; token?: string; skipUntil?: number;
   role?: 'student' | 'lecturer'; fw?: string; year?: string; exams?: string[]; cls?: string; inst?: string;
   classes?: SClass[]; seen?: string[]; // הכיתות שהסטודנט משויך אליהן; seen: כיתות שהבחינות שלהן כבר נוספו לו
 };
-// כיתה של סטודנט (מרשימת הכיתה או מקוד), עם ההגדרות שממלאות לו מראש את הבחינות
+// כיתה של סטודנט (מרשימת הכיתה), עם כל המרצים שלה וההגדרות שממלאות לו מראש את הבחינות
 export type SClass = { code: string; name: string; teacher: string; fw: string; year: string; exams: string[]; hv: boolean };
 const STUDENT = 'rp:student';
 const OUTBOX = 'rp:outbox';
@@ -39,13 +39,12 @@ function readOutbox(): Event[] {
   }
 }
 
-// בהרצה מקומית (שרת פיתוח) לא שולחים כלום לגיליון, כדי לא לזהם את הנתונים בבדיקות
-const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+// בהרצה מקומית בלי שרת בדיקה (MOCK) לא שולחים כלום, כדי לא לזהם את הנתונים בבדיקות
 
 // visit/comment/quiz נשלחים מיד. practice/lesson (הרבה אירועים קטנים) נאספים ונשלחים בצרורות:
 // כשמצטברים 15, או כשהסטודנט עוזב את הדף.
 export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson' | 'plan', data: Event = {}) {
-  if (LOCAL) return;
+  if (MOCK) return;
   const s = getStudent();
   if (!s) return; // לומדים בלי הרשמה: לא נשלח כלום לגיליון
   const ev: Event = {
@@ -65,20 +64,20 @@ export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson' 
   if ((kind !== 'practice' && kind !== 'lesson') || box.length >= 15) flush();
 }
 
-if (!LOCAL) {
+if (!MOCK) {
   addEventListener('pagehide', () => flush());
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
 }
 
 // Apps Script לא מחזיר CORS, לכן שולחים no-cors ולא קוראים את התשובה.
 export async function flush() {
-  if (!feedback.endpoint) return;
+  if (!ENDPOINT) return;
   const all = readOutbox();
   if (!all.length) return;
   const box = all.slice(0, 100); // keepalive מוגבל ל־64KB
   localStorage.setItem(OUTBOX, JSON.stringify(all.slice(100)));
   try {
-    await fetch(feedback.endpoint, {
+    await fetch(ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -90,114 +89,140 @@ export async function flush() {
   }
 }
 
-// ---- אימות מייל: קישור קסם (ראשי) או קוד חד־פעמי (גיבוי), דרך אותו Apps Script ----
-// send: שולח מייל עם קישור וקוד, ומחזיר poll. link: פתיחת הקישור (t). poll: האם הקישור כבר נפתח במכשיר אחר. verify: קוד.
+// ---- כניסה, דרך אותו Apps Script ----
+// סטודנט: login עם המייל. מייל מוכר (ברשימת כיתה, או שאומת פעם אחת) נכנס מיד; מייל חדש מקבל קישור פעם אחת (poll מחכה לו).
+// מרצה: lreq (בקשה עם סיסמה), llogin (כניסה), lreset (קישור לקביעת סיסמה במייל), lsetpw (קביעת הסיסמה מהקישור).
+// me: פעם בביקור, הכיתות העדכניות וגם הכניסה הקודמת (prev). activity: כל הפעילות של הסטודנט, ללוח האישי.
 // plan: התוכנית האחרונה של הסטודנט מהגיליון (לשונית "תוכניות"), כדי שתעבור למכשיר חדש
-export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown; name?: string; teacher?: string; classes?: SClass[] };
-type Profile = Omit<Student, 'token' | 'skipUntil' | 'classes' | 'seen'>;
+export type TopicStat = { n: number; f: number; fs: number; q: number | null; qn: number; ls: number; lo: number; last: string };
+export type Activity = { login: string; joined: string; days: string[]; weeks: { week: string; practice: number; lessons: number; quizzes: number; days: number }[]; topics: Record<string, TopicStat> };
+export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown; classes?: SClass[]; prev?: string } & Partial<Activity>;
+type Profile = Omit<Student, 'token' | 'skipUntil' | 'classes' | 'seen' | 'cls'>;
 export type AuthReq =
-  | ({ a: 'send'; back: string } & Profile)
+  | { a: 'login'; email: string; back: string }
   | ({ a: 'profile'; token: string } & Profile)
-  | { a: 'cls'; code: string }
-  | { a: 'verify'; email: string; code: string }
   | { a: 'link'; t: string }
   | { a: 'poll'; p: string }
-  | { a: 'me'; email: string; token: string };
+  | { a: 'me'; email: string; token: string }
+  | { a: 'activity'; email: string; token: string }
+  | { a: 'lreq'; email: string; name: string; inst: string; pass: string }
+  | { a: 'llogin'; email: string; pass: string }
+  | { a: 'lreset'; email: string; back: string }
+  | { a: 'lsetpw'; t: string; pass: string };
+
+// ---- הרצה מקומית בלי שרת (MOCK) ----
+// סטודנט: מייל שמתחיל ב-new מקבל "קישור" (מודפס במסוף); כל מייל אחר נכנס מיד. quota@ מדמה מכסת מיילים שנגמרה.
+// מרצה: נשמר ב-rp:local-lects (כמו מסך המנהל המקומי). בקשה חדשה ממתינה עד שמאשרים אותה במסך המנהל המקומי.
 const LOCAL_ML = 'rp:local-ml';
-export const LOCAL_CODES = 'rp:local-codes';
-// בהרצה מקומית: מרצה שהמייל שלו מתחיל ב-pending ממתין לאישור, ב-reject נדחה, וכל השאר מאושרים
-// סטודנטים רשומים (כמו לשונית הרישום בגיליון): נשמרים גם אחרי התנתקות, כדי לבדוק כניסה חוזרת
-const LOCAL_STUDS = 'rptest:students';
+const LOCAL_STUDS = 'rptest:students'; // סטודנטים רשומים: נשמרים גם אחרי התנתקות, כדי לבדוק כניסה חוזרת
+const LOCAL_LECTS = 'rp:local-lects';
+const LOCAL_PW = 'rptest:lect-pw';
 const localStuds = (): Record<string, Student> => JSON.parse(localStorage.getItem(LOCAL_STUDS) || '{}');
 const localSave = (s: Student) => localStorage.setItem(LOCAL_STUDS, JSON.stringify({ ...localStuds(), [s.email]: s }));
-function localMerge(w: Student): Student {
-  const old = localStuds()[w.email];
-  if (!old) return w;
-  const out = { ...w };
-  for (const k of ['name', 'group', 'fw', 'year', 'cls'] as const) if (!out[k]) out[k] = old[k]!;
-  if (!out.exams?.length) { out.exams = old.exams; if (!w.fw) out.hv = old.hv; }
-  return { ...out, path: pathOf(out.fw, out.year) };
+function localLogin(email: string): AuthReply {
+  const old = localStuds()[email];
+  const st: Student = old ? { ...old, path: pathOf(old.fw, old.year) } : { role: 'student', name: '', email, group: '', fw: '', year: '', path: 'all', exams: [] };
+  lRegister(email);
+  localSave(st);
+  return { ok: true, token: 'local-test', student: st, classes: lClassesOf(email) };
 }
-function localResult(st: Student): AuthReply {
-  if (st.role === 'lecturer' && /^pending/.test(st.email)) return { ok: false, err: 'lect-pending' };
-  if (st.role === 'lecturer' && /^reject/.test(st.email)) return { ok: false, err: 'lect-rejected' };
-  if (st.role !== 'lecturer') {
-    if (st.cls && localClass(st.cls).ok) lAddMembers(st.cls, [{ email: st.email, name: st.name }], 'קוד');
-    lRegister(st.email);
-    st = localMerge(st);
-    localSave(st);
+type LLect = { email: string; name: string; inst: string; status: string; asked: string; codes: number };
+const lLects = (): LLect[] => JSON.parse(localStorage.getItem(LOCAL_LECTS) || '[]');
+const lPw = (): Record<string, string> => JSON.parse(localStorage.getItem(LOCAL_PW) || '{}');
+function localLect(req: Extract<AuthReq, { a: 'lreq' | 'llogin' | 'lreset' | 'lsetpw' }>): AuthReply {
+  const lect = (e: string) => lLects().find((l) => l.email === e);
+  const ok = (l: LLect): AuthReply => ({ ok: true, token: 'local-lect', student: { role: 'lecturer', name: l.name, email: l.email, group: l.inst, inst: l.inst, path: 'all' } });
+  if (req.a === 'lreq') {
+    if (req.pass.length < 8) return { ok: false, err: 'weak' };
+    localStorage.setItem(LOCAL_PW, JSON.stringify({ ...lPw(), [req.email]: req.pass }));
+    const l = lect(req.email);
+    if (l?.status === 'מאושר') return ok(l);
+    if (!l) localStorage.setItem(LOCAL_LECTS, JSON.stringify([...lLects(), { email: req.email, name: req.name, inst: req.inst, status: 'ממתין', asked: new Date().toISOString(), codes: 0 }]));
+    return { ok: false, err: 'lect-pending' };
   }
-  return { ok: true, token: 'local-test', student: st, classes: st.role === 'lecturer' ? [] : lClassesOf(st.email) };
+  if (req.a === 'llogin') {
+    const l = lect(req.email);
+    if (!l) return { ok: false, err: 'no-lect' };
+    if (l.status === 'נדחה') return { ok: false, err: 'lect-rejected' };
+    if (!lPw()[req.email]) return { ok: false, err: 'nopass' };
+    if (lPw()[req.email] !== req.pass) return { ok: false, err: 'wrong-pass' };
+    return l.status === 'מאושר' ? ok(l) : { ok: false, err: 'lect-pending' };
+  }
+  if (req.a === 'lreset') {
+    localStorage.setItem(LOCAL_ML, JSON.stringify({ pw: req.email }));
+    console.info('קישור מקומי לקביעת סיסמה: ' + req.back + '#pw=' + 'c'.repeat(40));
+    return { ok: true };
+  }
+  const m = JSON.parse(localStorage.getItem(LOCAL_ML) || 'null');
+  if (!m?.pw || req.t !== 'c'.repeat(40)) return { ok: false, err: 'link-expired' };
+  if (req.pass.length < 8) return { ok: false, err: 'weak' };
+  localStorage.removeItem(LOCAL_ML);
+  localStorage.setItem(LOCAL_PW, JSON.stringify({ ...lPw(), [m.pw]: req.pass }));
+  const l = lect(m.pw);
+  return l?.status === 'מאושר' ? ok(l) : { ok: false, err: 'lect-pending' };
 }
-function localClass(code: string): AuthReply {
-  const all: { code: string; name: string }[] = JSON.parse(localStorage.getItem(LOCAL_CODES) || '[]');
-  const n = lClasses().find((x) => x.code === code && x.active);
-  if (n) return { ok: true, name: n.name, teacher: n.teacher };
-  const c = code === 'TEST22' ? { code, name: 'כיתת בדיקה' } : all.find((x) => x.code === code);
-  return c ? { ok: true, name: c.name, teacher: 'מרצה לדוגמה' } : { ok: false, err: 'bad-class' };
+function localActivity(): AuthReply {
+  const day = (n: number) => new Date(Date.now() - n * 864e5);
+  const iso = (n: number) => day(n).toISOString().slice(0, 10);
+  const weeks = Array.from({ length: 16 }, (_, i) => {
+    const d = day((15 - i) * 7); d.setDate(d.getDate() - d.getDay());
+    const v = i < 10 ? 0 : (i * 7) % 23;
+    return { week: d.toISOString().slice(0, 10), practice: v, lessons: Math.round(v / 3), quizzes: i % 3 === 0 ? 1 : 0, days: Math.min(5, Math.round(v / 5)) };
+  });
+  return {
+    ok: true, login: day(2).toISOString(), joined: day(40).toISOString(),
+    days: [0, 1, 2, 4, 5, 9, 12, 13, 20].map(iso), weeks,
+    topics: {
+      '737923/networks': { n: 24, f: 18, fs: 15, q: 85, qn: 2, ls: 8, lo: 8, last: day(1).toISOString() },
+      '737923/engine-calc': { n: 9, f: 9, fs: 3.5, q: 52, qn: 1, ls: 4, lo: 10, last: day(4).toISOString() },
+      '737923/chassis': { n: 0, f: 0, fs: 0, q: null, qn: 0, ls: 2, lo: 9, last: day(12).toISOString() },
+    },
+  };
 }
 export async function auth(req: AuthReq): Promise<AuthReply> {
-  if (LOCAL) {
-    // בהרצה מקומית לא שולחים מיילים: הקוד תמיד 123456, והקישור מודפס במסוף
+  if (MOCK) {
     await new Promise((r) => setTimeout(r, 300));
-    if (req.a === 'cls') return localClass(req.code.toUpperCase());
-    if (req.a === 'me') return { ok: true, classes: lClassesOf(req.email) };
+    if (req.a === 'me') return { ok: true, classes: lClassesOf(req.email), prev: new Date(Date.now() - 2 * 864e5).toISOString() };
+    if (req.a === 'activity') return localActivity();
     if (req.a === 'profile') {
       const { a, token, ...student } = req;
-      if (student.cls && !localClass(student.cls).ok) return { ok: false, err: 'bad-class' };
-      if (student.cls) lAddMembers(student.cls, [{ email: student.email, name: student.name }], 'קוד');
-      localSave(student);
-      return { ok: true, student, classes: lClassesOf(student.email) };
+      localSave(student as Student);
+      return { ok: true, student: student as Student, classes: lClassesOf(student.email) };
     }
-    if (req.a === 'send') {
-      const { a, back, ...student } = req;
-      if (/^quota/.test(student.email)) return { ok: false, err: 'quota' }; // בדיקה מקומית: מכסת מיילים נגמרה
-      if (student.cls && !localClass(student.cls).ok) return { ok: false, err: 'bad-class' };
-      localStorage.setItem(LOCAL_ML, JSON.stringify({ student, used: false }));
-      console.info('קוד בדיקה מקומי: 123456 · קישור בדיקה: ' + back + '#ml=' + 'a'.repeat(40));
+    if (req.a === 'lreq' || req.a === 'llogin' || req.a === 'lreset' || req.a === 'lsetpw') return localLect(req);
+    if (req.a === 'login') {
+      if (/^quota/.test(req.email)) return { ok: false, err: 'quota' };
+      if (!/^new/.test(req.email) || localStuds()[req.email] || lClassesOf(req.email).length) return localLogin(req.email);
+      localStorage.setItem(LOCAL_ML, JSON.stringify({ email: req.email, used: false }));
+      console.info('קישור כניסה מקומי: ' + req.back + '#ml=' + 'a'.repeat(40));
       return { ok: true, poll: 'b'.repeat(40) };
     }
     const m = JSON.parse(localStorage.getItem(LOCAL_ML) || 'null');
     if (req.a === 'link') {
-      if (!m || req.t !== 'a'.repeat(40)) return { ok: false, err: 'link-expired' };
-      const res = localResult(m.student);
+      if (!m?.email || req.t !== 'a'.repeat(40)) return { ok: false, err: 'link-expired' };
+      const res = localLogin(m.email);
       localStorage.setItem(LOCAL_ML, JSON.stringify({ ...m, used: true, res }));
       return res;
     }
-    if (req.a === 'poll') {
-      if (!m) return { ok: false, err: 'expired' };
-      if (!m.used) return { ok: false, err: 'wait' };
-      localStorage.removeItem(LOCAL_ML);
-      return m.res;
-    }
-    if (!m) return { ok: false, err: 'expired' };
-    return req.code === '123456' ? localResult(m.student) : { ok: false, err: 'wrong' };
+    if (!m?.email) return { ok: false, err: 'expired' };
+    if (!m.used) return { ok: false, err: 'wait' };
+    localStorage.removeItem(LOCAL_ML);
+    return m.res;
   }
-  try {
-    const r = await fetch(feedback.endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ auth: req }),
-      keepalive: req.a === 'profile', // שמירת פרטים לא נקטעת כשעוברים מיד לדף אחר
-    });
-    return (await r.json()) as AuthReply;
-  } catch {
-    return { ok: false, err: 'network' };
-  }
+  // שמירת פרטים לא נקטעת כשעוברים מיד לדף אחר
+  return callServer<AuthReply>({ auth: req }, req.a === 'profile');
 }
 
-// שומר את פרטי הסטודנט בשרת, עם האסימון שלו. קוד כיתה ישן שבוטל לא חוסם את השמירה: שומרים בלעדיו.
-// newCls: הסטודנט הקליד עכשיו קוד, ואז קוד שגוי הוא שגיאה שצריך להציג
-export async function saveStudent(st: Student, newCls = false): Promise<AuthReply> {
-  const { token, skipUntil, classes, seen, ...prof } = st;
+// שומר את פרטי הסטודנט בשרת, עם האסימון שלו
+export async function saveStudent(st: Student): Promise<AuthReply> {
+  const { token, skipUntil, classes, seen, cls, ...prof } = st;
   if (!token) return { ok: false, err: 'auth' };
-  const r = await auth({ a: 'profile', token, ...prof });
-  return r.err === 'bad-class' && !newCls && prof.cls ? auth({ a: 'profile', token, ...prof, cls: '' }) : r;
+  return auth({ a: 'profile', token, ...prof });
 }
 
-// נכנס לאתר: פרטים מלאים, מסלול, ומייל מאומת (או דחייה זמנית כשהשרת לא היה זמין)
+// נכנס לאתר: יש אסימון מהשרת (המייל אומת, או שהוא ברשימה של כיתה). מסגרת אולי עוד לא נבחרה: needsProfile
 export function verified(s = getStudent()): boolean {
-  return !!s?.path && (!!s.token || (s.skipUntil ?? 0) > Date.now());
+  return !!s?.token && !!s.email;
 }
 export const isLecturer = (s = getStudent()) => s?.role === 'lecturer' && !!s.token;
 // מאומת בלי מסגרת וכיתה (רישום ישן, או כניסה במייל בלבד בלי רישום): בוחר פעם אחת, בלי לאמת שוב את המייל

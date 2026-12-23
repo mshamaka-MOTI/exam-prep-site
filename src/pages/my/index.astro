@@ -12,6 +12,7 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
   <h1>המסלול שלי</h1>
   <p class="my-classes" id="my-classes" hidden></p>
   <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
+  <p><a class="btn btn-main" href={url('/my/activity/')}>📊 הפעילות שלי: מה עשיתי, כמה, ובמה אני טוב/ה</a></p>
   <p>בחרו שאלון כדי לראות מה כבר עשיתם, מה נשאר, באילו נושאים אתם חזקים ומה כדאי לתרגל שוב.</p>
   <ul class="my-pick" data-list={JSON.stringify(list)} data-base={url('/my/')}>
     {list.map((e) => (
@@ -32,9 +33,7 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
           ))}
         </div>
       </fieldset>
-      <label class="set-cls">קוד כיתה מהמרצה <small class="muted">(לא חובה)</small>
-        <input name="cls" maxlength="8" autocomplete="off" dir="ltr" class="gate-cls" placeholder="למשל: K7M2QX" />
-      </label>
+      <p class="muted">הכיתה נקבעת לפי רשימת הכיתה של המרצה. לא מופיעה כאן הכיתה שלך? בקשו מהמרצה להוסיף את המייל שלכם לרשימה.</p>
       <p class="set-msg" role="status"></p>
       <button type="submit" class="btn btn-main">שמירה</button>
     </form>
@@ -52,7 +51,6 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
   const set = document.getElementById('settings')!;
   const form = document.getElementById('set-form') as HTMLFormElement;
   const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="exam"]')];
-  const clsIn = form.querySelector<HTMLInputElement>('input[name="cls"]')!;
   const say = (t: string) => { form.querySelector('.set-msg')!.textContent = t; };
   const paint = () => {
     const s = getStudent();
@@ -67,7 +65,6 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
     const y = YEARS[s.fw ?? '']?.find((x) => x.id === s.year)?.label;
     set.querySelector('.my-place span')!.textContent = f ? (f.id === 'other' ? 'לימוד עצמאי' : f.short + (y ? ' · ' + y : '')) : '';
     boxes.forEach((b) => (b.checked = !mine.length || mine.includes(b.value)));
-    clsIn.value = s.cls ?? '';
   };
   paint();
   document.addEventListener('rp:path', paint);
@@ -84,23 +81,17 @@ const list = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.n
     if (busy || !s) return;
     const codes = boxes.filter((b) => b.checked).map((b) => b.value);
     if (!codes.length) return say('סמנו לפחות שאלון אחד.');
-    const cls = clsIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const newCls = !!cls && cls !== s.cls;
     // מתח גבוה נשמר בנפרד. מי שסימן רק אותו: הרשימה חייבת להכיל משהו, אחרת היא נקראת "לפי הכיתה"
     const base = codes.filter((c) => c !== HV_EXAM);
-    const next = { ...s, exams: base.length ? base : [HV_EXAM], hv: codes.includes(HV_EXAM), cls };
+    const next = { ...s, exams: base.length ? base : [HV_EXAM], hv: codes.includes(HV_EXAM) };
     busy = true; say('שומרים...');
-    const r = await saveStudent(next, newCls);
+    const r = await saveStudent(next);
     busy = false;
-    if (r.err === 'bad-class') return say('✗ קוד הכיתה לא קיים. בדקו מול המרצה, או השאירו ריק.');
-    // השרת לא זמין: השאלונים נשמרים במכשיר, אבל אי אפשר להצטרף לכיתה
-    const st = r.ok ? applyClasses(next, r.classes) : { s: { ...next, cls: s.cls }, changed: false };
+    const st = r.ok ? applyClasses(next, r.classes) : { s: next, changed: false };
     setStudent(st.s);
     if (st.changed) saveStudent(st.s);
     document.dispatchEvent(new CustomEvent('rp:path'));
-    const joined = r.classes?.find((c) => c.code === cls);
-    say(r.ok ? '✓ נשמר.' + (newCls && joined ? ' הצטרפת לכיתה: ' + joined.name + (joined.teacher ? ' · ' + joined.teacher : '') : '')
-      : 'השאלונים נשמרו במכשיר הזה בלבד: השרת לא זמין או שהכניסה פגה.' + (newCls ? ' לכיתה עוד לא הצטרפת. נסו שוב מאוחר יותר.' : ''));
+    say(r.ok ? '✓ נשמר.' : 'השאלונים נשמרו במכשיר הזה בלבד: השרת לא זמין או שהכניסה פגה.');
   });
   const today = new Date(); today.setHours(0, 0, 0, 0);
   for (const e of JSON.parse(ul.dataset.list!) as { code: string; date: string }[]) {

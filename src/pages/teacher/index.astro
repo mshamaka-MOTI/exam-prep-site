@@ -18,7 +18,8 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     <div id="t-main" hidden>
       <section class="card">
         <h2>הכיתות שלי</h2>
-        <p>פותחים כיתה, ואז יש שתי דרכים לצרף סטודנטים: <b>להדביק את רשימת המיילים שלהם</b> (מאקסל), או להעביר להם את <b>קוד הכיתה</b>. סטודנט שהמייל שלו ברשימה משויך לכיתה לבד כשהוא נכנס לאתר, והבחינות של הכיתה מתווספות לו. את הקוד מקלידים אחרי הכניסה, ב"המסלול שלי".</p>
+        <p>פותחים כיתה ו<b>מדביקים את רשימת המיילים של הסטודנטים</b> (מאקסל). סטודנט שהמייל שלו ברשימה נכנס לאתר עם המייל בלבד, בלי קוד ובלי מייל אימות, ומשויך לכיתה לבד. הבחינות של הכיתה מסומנות לו מראש. אחר כך שולחים לכיתה את קישור האתר.</p>
+        <p class="muted">כיתה עם כמה מרצים (למשל חשמל, רכב ו־ADAS): המרצה האחראי פותח את הכיתה פעם אחת ומוסיף את שאר המרצים ב"מרצי הכיתה". כולם רואים את אותה רשימה ואת אותו דוח, בלי כיתות כפולות.</p>
         <form id="t-new" onsubmit="return false">
           <div class="t-row">
             <label>שם הכיתה <input id="t-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
@@ -31,7 +32,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
         </form>
         <p class="t-msg" id="t-msg" role="status"></p>
         <table class="t-table" id="t-codes-t" hidden>
-          <thead><tr><th>קוד</th><th>כיתה</th><th>סטודנטים ברשימה</th><th>בחינות הכיתה</th><th></th></tr></thead>
+          <thead><tr><th>כיתה</th><th>מרצים</th><th>סטודנטים ברשימה</th><th>בחינות הכיתה</th><th></th></tr></thead>
           <tbody id="t-codes"></tbody>
         </table>
         <p class="muted" id="t-none" hidden>עדיין אין כיתות. פתחו את הכיתה הראשונה.</p>
@@ -42,11 +43,22 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
           <h2 id="t-mtitle">ניהול כיתה</h2>
           <button type="button" class="btn" id="t-mclose">סגירה</button>
         </div>
-        <details class="t-set">
+        <details class="t-set" id="t-mset-box">
           <summary>המסגרת והבחינות של הכיתה</summary>
           <div id="t-mset"></div>
           <button type="button" class="btn btn-main" id="t-msave">שמירת ההגדרות</button>
           <span class="t-msg" id="t-msmsg" role="status"></span>
+        </details>
+        <details class="t-set" id="t-staff-box" open>
+          <summary>מרצי הכיתה</summary>
+          <ul class="t-staff" id="t-staff"></ul>
+          <form class="t-row" id="t-addlect" onsubmit="return false">
+            <label>המייל של המרצה <input id="t-lmail" type="email" dir="ltr" required maxlength="100" placeholder="name@college.ac.il" /></label>
+            <label>מקצוע <input id="t-lsub" maxlength="30" placeholder="למשל: חשמל, ADAS" /></label>
+            <button type="submit" class="btn">➕ הוספת מרצה</button>
+          </form>
+          <p class="muted" id="t-staff-note">אפשר להוסיף רק מרצה שכבר אושר באתר (נרשם ב"אני מרצה" ומנהל האתר אישר אותו).</p>
+          <p class="t-msg" id="t-stmsg" role="status"></p>
         </details>
         <div id="t-roster"></div>
       </section>
@@ -54,7 +66,10 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
       <section class="card" id="t-report" hidden>
         <div class="t-row t-between">
           <h2 id="t-rtitle">דוח כיתה</h2>
-          <button type="button" class="btn" id="t-refresh">↻ רענון</button>
+          <span class="t-row">
+            <label class="t-filter" id="t-fbox" hidden>שאלון <select id="t-exam"><option value="">כל השאלונים</option></select></label>
+            <button type="button" class="btn" id="t-refresh">↻ רענון</button>
+          </span>
         </div>
         <p class="t-msg" id="t-rmsg" role="status"></p>
         <div id="t-body" hidden>
@@ -63,7 +78,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
 
           <h3>סטודנטים ופעילות</h3>
           <div class="t-scroll"><table class="t-table">
-            <thead><tr><th>שם</th><th>כיתה</th><th>פעילות אחרונה</th><th>ימי פעילות</th><th>תרגול השבוע</th><th>תרגול סה"כ</th><th>הצלחה בתרגול</th><th>בוחנים</th><th>ממוצע בוחנים</th></tr></thead>
+            <thead><tr><th>שם</th><th>כיתה</th><th>כניסה אחרונה</th><th>ימי פעילות</th><th>תרגול השבוע</th><th>תרגול סה"כ</th><th>הצלחה בתרגול</th><th>בוחנים</th><th>ממוצע בוחנים</th></tr></thead>
             <tbody id="t-stu"></tbody>
           </table></div>
 
@@ -98,8 +113,16 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const root = $('t-root');
   const TITLES: Record<string, string> = JSON.parse(root.dataset.titles || '{}');
-  const ERR: Record<string, string> = { auth: 'הכניסה כמרצה פגה או לא אושרה. התנתקו והיכנסו שוב כמרצה.', network: 'אין חיבור לשרת.', server: 'שגיאה בשרת.', 'too-many': 'הגעתם למספר הקודים המרבי (30).', bad: 'השרת לא מכיר את הפעולה. צריך לפרסם גרסה חדשה של ה-Apps Script.' };
-  const err = (e?: string) => ERR[e ?? ''] ?? 'משהו השתבש.';
+  const ERR: Record<string, string> = {
+    auth: 'הכניסה כמרצה פגה. היכנסו שוב עם הסיסמה.', network: 'אין חיבור לשרת.', server: 'שגיאה בשרת.', 'too-many': 'הגעתם למספר הכיתות המרבי (30).',
+    bad: 'השרת לא מכיר את הפעולה. צריך לפרסם גרסה חדשה של ה-Apps Script.', 'not-main': 'רק המרצה האחראי על הכיתה יכול לעשות את זה.',
+    'no-lect': 'המייל הזה לא שייך למרצה מאושר באתר. המרצה צריך קודם להירשם ב"אני מרצה" ולקבל אישור ממנהל האתר.', 'is-main': 'זה המרצה האחראי של הכיתה.',
+  };
+  // הכניסה פגה (הסיסמה הוחלפה, או כניסה מלפני הסיסמאות): חלון הכניסה נפתח מיד, על "אני מרצה"
+  const err = (e?: string) => {
+    if (e === 'auth') document.dispatchEvent(new CustomEvent('rp:relogin', { detail: ERR.auth }));
+    return ERR[e ?? ''] ?? 'משהו השתבש.';
+  };
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
   const row = (cells: (string | Node)[]) => { const tr = el('tr'); for (const c of cells) { const td = el('td'); td.append(c); tr.append(td); } return tr; };
   const when = (iso: string) => {
@@ -107,6 +130,15 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     const d = new Date(iso), days = Math.floor((Date.now() - d.getTime()) / 864e5);
     return days <= 0 ? 'היום' : days === 1 ? 'אתמול' : days < 30 ? `לפני ${days} ימים` : d.toLocaleDateString('he-IL');
   };
+  // כניסה אחרונה: מתי בדיוק (תאריך ושעה), ומתחת כמה זמן עבר
+  const lastIn = (iso: string) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    const box = el('span');
+    box.append(d.toLocaleDateString('he-IL') + ' ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }), el('br'), el('small', when(iso), 'muted'));
+    return box;
+  };
+  const staffText = (c: ClassCode) => (c.staff ?? []).map((s) => s.name + (s.subject ? ` (${s.subject})` : '') + (s.main ? ' · אחראי' : '')).join(', ');
   const pct = (n: number | null | undefined) => (n == null ? '—' : n + '%');
   const score = (n: number | null | undefined) => {
     const s = el('span', n == null ? '—' : String(n), 't-score');
@@ -125,12 +157,54 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   function manage(c: ClassCode) {
     managing = c;
     $('t-manage').hidden = false;
-    $('t-mtitle').textContent = `ניהול כיתה: ${c.name} (${c.code})`;
+    $('t-mtitle').textContent = `ניהול כיתה: ${c.name}`;
     $('t-msmsg').textContent = '';
-    mSet = classSettingsForm($('t-mset'), c);
-    mountRoster($('t-roster'), c.code, (req) => teacherCall(req as { a: string }));
+    $('t-stmsg').textContent = '';
+    // הגדרות הכיתה ומרצים נוספים: רק המרצה האחראי
+    $('t-mset-box').hidden = !c.main;
+    $('t-addlect').hidden = !c.main;
+    $('t-staff-note').hidden = !c.main;
+    if (c.main) mSet = classSettingsForm($('t-mset'), c);
+    paintStaff(c);
+    mountRoster($('t-roster'), c.code, async (req) => { const r = await teacherCall(req as { a: string }); if (r.err === 'auth') err(r.err); return r; });
     $('t-manage').scrollIntoView({ behavior: 'smooth' });
   }
+  function paintStaff(c: ClassCode) {
+    const ul = $('t-staff'); ul.innerHTML = '';
+    for (const s of c.staff ?? []) {
+      const li = el('li');
+      li.append(el('b', s.name), s.subject ? ` · ${s.subject}` : '', s.main ? ' · אחראי על הכיתה' : '');
+      const mail = el('small', ' ' + s.email, 'muted'); mail.dir = 'ltr'; li.append(mail);
+      if (c.main && !s.main) {
+        const x = el('button', 'הסרה', 'btn'); x.type = 'button';
+        x.addEventListener('click', async () => {
+          if (!confirm(`להסיר את ${s.name} מהכיתה "${c.name}"? הוא/היא לא יראה/תראה יותר את הכיתה.`)) return;
+          const r = await teacherCall({ a: 'dellect', code: c.code, lect: s.email });
+          if (!r.ok) { $('t-stmsg').textContent = err(r.err); return; }
+          afterStaff(r.codes ?? codes, c.code, '✓ הוסר.');
+        });
+        li.append(' ', x);
+      }
+      ul.append(li);
+    }
+  }
+  function afterStaff(list: ClassCode[], code: string, text: string) {
+    codes = list;
+    managing = codes.find((x) => x.code === code) ?? managing;
+    if (managing) paintStaff(managing);
+    $('t-stmsg').textContent = text;
+    renderCodes();
+  }
+  $('t-addlect').addEventListener('submit', async () => {
+    if (!managing) return;
+    const mail = $<HTMLInputElement>('t-lmail');
+    if (!mail.reportValidity()) return;
+    $('t-stmsg').textContent = 'מוסיף...';
+    const r = await teacherCall({ a: 'addlect', code: managing.code, lect: mail.value.trim().toLowerCase(), subject: $<HTMLInputElement>('t-lsub').value.trim() });
+    if (!r.ok) { $('t-stmsg').textContent = err(r.err); return; }
+    mail.value = ''; $<HTMLInputElement>('t-lsub').value = '';
+    afterStaff(r.codes ?? codes, managing.code, '✓ המרצה נוסף/ה. הכיתה מופיעה עכשיו גם במסך המרצה שלו/ה.');
+  });
   $('t-mclose').addEventListener('click', () => { $('t-manage').hidden = true; managing = null; loadCodes(); });
   $('t-msave').addEventListener('click', async () => {
     if (!managing || !mSet) return;
@@ -148,28 +222,41 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     $('t-codes-t').hidden = !codes.length;
     $('t-none').hidden = codes.length > 0;
     for (const c of codes) {
-      const code = el('b', c.code, 't-code');
-      const man = el('button', '👥 רשימת סטודנטים', 'btn btn-main'); man.type = 'button';
+      const man = el('button', '👥 סטודנטים ומרצים', 'btn btn-main'); man.type = 'button';
       man.addEventListener('click', () => manage(c));
       const rep = el('button', 'דוח הכיתה', 'btn'); rep.type = 'button';
       rep.addEventListener('click', () => report(c));
       const copy = el('button', 'העתקת הודעה לסטודנטים', 'btn'); copy.type = 'button';
       copy.addEventListener('click', async () => {
-        const text = `שלום לכולם, אנחנו מתרגלים לבחינה באתר מוטיטק: ${new URL(root.dataset.home!, location.href).href}\nאחרי הכניסה פתחו את "המסלול שלי" ← "השאלונים והכיתה שלי", והקלידו את קוד הכיתה: ${c.code}`;
+        const text = `שלום לכולם, אנחנו מתרגלים לבחינה באתר מוטיטק: ${new URL(root.dataset.home!, location.href).href}\nנכנסים עם כתובת המייל שמסרתם לי. האתר יזהה אתכם וישייך אתכם לכיתה "${c.name}".`;
         try { await navigator.clipboard.writeText(text); copy.textContent = '✓ הועתק'; } catch { prompt('העתיקו את ההודעה:', text); }
         setTimeout(() => (copy.textContent = 'העתקת הודעה לסטודנטים'), 2000);
       });
-      const del = el('button', 'ביטול הקוד', 'btn'); del.type = 'button';
-      del.addEventListener('click', async () => {
-        if (!confirm(`לבטל את הקוד ${c.code} (${c.name})? סטודנטים חדשים לא יוכלו להצטרף איתו, והדוח שלו לא יוצג יותר.`)) return;
-        const r = await teacherCall({ a: 'delcode', code: c.code });
-        if (!r.ok) return alert(err(r.err));
-        codes = r.codes ?? [];
-        if (current?.code === c.code) $('t-report').hidden = true;
-        renderCodes();
-      });
-      const acts = el('span', '', 't-acts'); acts.append(man, rep, copy, del);
-      body.append(row([code, c.name, String(c.members ?? 0), settingsText(c), acts]));
+      const acts = el('span', '', 't-acts'); acts.append(man, rep, copy);
+      if (c.main) {
+        const del = el('button', 'ביטול הכיתה', 'btn'); del.type = 'button';
+        del.addEventListener('click', async () => {
+          if (!confirm(`לבטל את הכיתה "${c.name}"? היא לא תוצג יותר לך ולשאר מרצי הכיתה, והסטודנטים לא ישויכו אליה.`)) return;
+          const r = await teacherCall({ a: 'delcode', code: c.code });
+          if (!r.ok) return alert(err(r.err));
+          codes = r.codes ?? [];
+          if (current?.code === c.code) $('t-report').hidden = true;
+          renderCodes();
+        });
+        acts.append(del);
+      } else {
+        const leave = el('button', 'עזיבת הכיתה', 'btn'); leave.type = 'button';
+        leave.addEventListener('click', async () => {
+          if (!confirm(`לעזוב את הכיתה "${c.name}"? היא לא תופיע יותר במסך שלך. המרצה האחראי יכול להוסיף אותך שוב.`)) return;
+          const r = await teacherCall({ a: 'leave', code: c.code });
+          if (!r.ok) return alert(err(r.err));
+          codes = r.codes ?? [];
+          if (current?.code === c.code) $('t-report').hidden = true;
+          renderCodes();
+        });
+        acts.append(leave);
+      }
+      body.append(row([c.name, staffText(c), String(c.members ?? 0), settingsText(c), acts]));
     }
   }
 
@@ -185,12 +272,12 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   $('t-new').addEventListener('submit', async () => {
     const name = $<HTMLInputElement>('t-name').value.trim();
     if (!name) return $<HTMLInputElement>('t-name').reportValidity();
-    $('t-msg').textContent = 'יוצר קוד...';
+    $('t-msg').textContent = 'פותח כיתה...';
     const r = await teacherCall({ a: 'newcode', name, ...newSet() });
     if (!r.ok) { $('t-msg').textContent = err(r.err); return; }
     codes = r.codes ?? [];
     const made = codes.filter((c) => c.name === name).pop();
-    $('t-msg').textContent = made ? `✓ הכיתה "${name}" נפתחה (קוד ${made.code}). עכשיו מדביקים את רשימת הסטודנטים.` : '✓ נוצר.';
+    $('t-msg').textContent = made ? `✓ הכיתה "${name}" נפתחה. עכשיו מדביקים את רשימת הסטודנטים.` : '✓ נוצר.';
     $<HTMLInputElement>('t-name').value = '';
     renderCodes();
     if (made) manage(made);
@@ -199,19 +286,34 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   async function report(c: ClassCode) {
     current = c;
     $('t-report').hidden = false;
-    $('t-rtitle').textContent = `דוח כיתה: ${c.name} (${c.code})`;
+    $('t-rtitle').textContent = `דוח כיתה: ${c.name}`;
     $('t-rmsg').textContent = 'טוען את הדוח...';
     $('t-body').hidden = true;
     $('t-report').scrollIntoView({ behavior: 'smooth' });
     const r = await teacherCall({ a: 'report', code: c.code });
     if (!r.ok) { $('t-rmsg').textContent = err(r.err); return; }
-    $('t-rmsg').textContent = r.students?.length ? '' : 'עדיין אף סטודנט מהכיתה לא נרשם לאתר.';
+    $('t-rmsg').textContent = r.students?.length ? '' : 'עדיין אף סטודנט מהכיתה לא נכנס לאתר.';
     paint(r as Report);
     $('t-body').hidden = !r.students?.length && !r.waiting?.length;
   }
   $('t-refresh').addEventListener('click', () => current && report(current));
+  // סינון לפי שאלון (למשל כשכל מרצה בכיתה מלמד שאלון אחר): ציוני הבוחנים והנושאים החלשים. מזהה נושא מתחיל במספר השאלון
+  let last: Report | null = null;
+  const examOf = (id: string) => id.split('/')[0];
+  $('t-exam').addEventListener('change', () => last && paint(last));
 
   function paint(r: Report) {
+    if (last !== r) {
+      last = r;
+      const sel = $<HTMLSelectElement>('t-exam'), keep = sel.value;
+      const ex = [...new Set([...r.students.flatMap((x) => Object.keys(x.quiz)), ...r.weak.map((w) => w.topic)].map(examOf))].sort();
+      sel.length = 1;
+      for (const e of ex) sel.append(new Option(e, e));
+      sel.value = ex.includes(keep) ? keep : '';
+      $('t-fbox').hidden = ex.length < 2;
+    }
+    const fx = $<HTMLSelectElement>('t-exam').value;
+    const inEx = (id: string) => !fx || examOf(id) === fx;
     const st = r.students;
     const active = st.filter((s) => s.week > 0).length;
     const succ = st.map((s) => s.success).filter((x): x is number => x != null);
@@ -229,11 +331,11 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     const stu = $('t-stu'); stu.innerHTML = '';
     for (const s of st) {
       const nm = el('span'); nm.append(el('b', s.name), el('br'), el('small', s.email, 'muted'));
-      stu.append(row([nm, s.group, when(s.last), String(s.days), String(s.week), String(s.practice), score(s.success), String(s.quizN), score(avgQ(s.quiz))]));
+      stu.append(row([nm, s.group, lastIn(s.last), String(s.days), String(s.week), String(s.practice), score(s.success), String(s.quizN), score(avgQ(s.quiz))]));
     }
 
     // מפת ציונים: סטודנט × נושא
-    const ids = [...new Set(st.flatMap((s) => Object.keys(s.quiz)))].sort();
+    const ids = [...new Set(st.flatMap((s) => Object.keys(s.quiz)))].filter(inEx).sort();
     const map = $('t-map'); map.innerHTML = '';
     $('t-map-none').hidden = ids.length > 0;
     map.hidden = !ids.length;
@@ -241,13 +343,14 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
       const hr = el('tr'); hr.append(el('th', 'שם'), ...ids.map((id) => el('th', title(id, r.titles[id]))));
       const th = el('thead'); th.append(hr);
       const tb = el('tbody');
-      for (const s of st.filter((x) => Object.keys(x.quiz).length)) tb.append(row([s.name, ...ids.map((id) => score(s.quiz[id]))]));
+      for (const s of st.filter((x) => Object.keys(x.quiz).some(inEx))) tb.append(row([s.name, ...ids.map((id) => score(s.quiz[id]))]));
       map.append(th, tb);
     }
 
     const weak = $('t-weak'); weak.innerHTML = '';
-    $('t-weak-none').hidden = r.weak.length > 0;
-    for (const w of r.weak) weak.append(row([title(w.topic, w.title), score(w.practice), String(w.tries), score(w.quiz), String(w.quizzed)]));
+    const wk = r.weak.filter((w) => inEx(w.topic));
+    $('t-weak-none').hidden = wk.length > 0;
+    for (const w of wk) weak.append(row([title(w.topic, w.title), score(w.practice), String(w.tries), score(w.quiz), String(w.quizzed)]));
 
     const com = $('t-com'); com.innerHTML = '';
     $('t-com-none').hidden = r.comments.length > 0;
@@ -296,4 +399,12 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   .t-comments li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
   .t-comments p { margin: 4px 0 0; }
   .t-chead { font-size: 0.9rem; color: var(--muted); }
+</style>
+<style is:global>
+  .t-staff { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+  .t-staff li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .t-staff .btn { padding: 2px 10px; font-size: 0.85rem; }
+  .t-set[hidden], #t-addlect[hidden], .t-filter[hidden] { display: none; }
+  .t-filter { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+  .t-filter select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; }
 </style>

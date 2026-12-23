@@ -1,6 +1,7 @@
 // קבוצות פרויקט גמר: לוח זמנים שראש המגמה קובע לכל קבוצה (מסך /admin/project/), וסטודנטים בוחרים קבוצה ב-/project/schedule/.
 // הנתונים נשמרים בלשונית "קבוצות פרויקט" בגיליון, דרך ה-Apps Script (feedback/apps-script.gs).
 import { feedback } from '../data/site';
+import { MOCK as NO_SERVER, callServer } from './endpoint';
 import { lClasses, lNewClass, lSetClass, lClassOps, lCount } from './localdb';
 
 export type Milestone = { t: string; d: string };
@@ -64,7 +65,7 @@ export function warnings(g: PGroup): string[] {
   return w;
 }
 
-// בהרצה מקומית לא פונים לשרת: הקבוצות נשמרות בדפדפן, והקוד למנהל הוא 123456
+// בהרצה מקומית לא פונים לשרת: הקבוצות נשמרות בדפדפן, וסיסמת המנהל היא admin1234
 const LOCAL = typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const MOCK = 'rp:pg-mock';
 const mock = (): PGroup[] => { try { return JSON.parse(localStorage.getItem(MOCK) || '[]'); } catch { return []; } };
@@ -80,22 +81,27 @@ export async function publicGroups(): Promise<PGroup[] | null> {
   }
 }
 
-export type Lecturer = { email: string; name: string; inst: string; status: string; asked: string; codes: number };
-export type AdminClass = { code: string; name: string; email: string; teacher: string; created: string; active: boolean; students: number; fw: string; year: string; exams: string[]; hv: boolean };
+// haspw: המרצה כבר קבע סיסמה. codes: בכמה כיתות פעילות הוא מרצה (אחראי או נוסף)
+export type Lecturer = { email: string; name: string; inst: string; status: string; asked: string; codes: number; haspw?: boolean };
+// staff: כל מרצי הכיתה, האחראי ראשון (main)
+export type AdminClass = { code: string; name: string; email: string; teacher: string; created: string; active: boolean; students: number; fw: string; year: string; exams: string[]; hv: boolean; staff?: { email: string; name: string; subject: string; main: boolean }[] };
 export type AdminReply = { ok: boolean; err?: string; token?: string; groups?: PGroup[]; lecturers?: Lecturer[]; classes?: AdminClass[] } & Record<string, any>;
 
 export async function adminCall(req: Record<string, unknown>): Promise<AdminReply> {
-  if (LOCAL) {
-    if (req.a === 'send') return { ok: true };
-    if (req.a === 'verify') return req.code === '123456' ? { ok: true, token: 'local-admin' } : { ok: false, err: 'wrong' };
+  if (NO_SERVER) {
+    // בהרצה מקומית: סיסמת המנהל היא admin1234
+    if (req.a === 'reset') { console.info('קישור מקומי לסיסמת מנהל: ' + req.back + '#apw=' + 'd'.repeat(40)); return { ok: true }; }
+    if (req.a === 'login') return req.pass === 'admin1234' ? { ok: true, token: 'local-admin' } : { ok: false, err: 'wrong-pass' };
+    if (req.a === 'setpw') return req.t === 'd'.repeat(40) ? { ok: true, token: 'local-admin' } : { ok: false, err: 'link-expired' };
     if (req.token !== 'local-admin') return { ok: false, err: 'auth' };
-    if (['classes', 'newclass', 'setclass', 'members', 'addmembers', 'delmember', 'invite', 'report'].includes(String(req.a))) {
+    // מרצים נוספים ואיחוד כיתות לא נשמרים בהרצה מקומית (בודקים אותם מול שרת הבדיקה)
+    if (['classes', 'newclass', 'setclass', 'members', 'addmembers', 'delmember', 'report', 'addlect', 'dellect', 'mergeclass'].includes(String(req.a))) {
       const ls = (JSON.parse(localStorage.getItem('rp:local-lects') || '[]') as Lecturer[]).filter((l) => l.status === 'מאושר');
       if (!ls.length) ls.push({ email: 'teacher@example.com', name: 'יוסי מורה', inst: 'תיכון עמל', status: 'מאושר', asked: '', codes: 0 });
       const lec = ls.find((l) => l.email === req.email);
       if (req.a === 'newclass' && lec) lNewClass(String(req.name), lec.email, lec.name, req as never);
       else if (req.a === 'setclass') lSetClass(String(req.code), req, lec);
-      else if (req.a !== 'classes' && req.a !== 'newclass') return lClassOps(req, 'מנהל') as AdminReply;
+      else if (['members', 'addmembers', 'delmember', 'report'].includes(String(req.a))) return lClassOps(req, 'מנהל') as AdminReply;
       return { ok: true, classes: lClasses().map((c) => ({ ...c, students: lCount(c.code) })), lecturers: ls };
     }
     if (req.a === 'lecturers' || req.a === 'setlect') {
@@ -114,10 +120,5 @@ export async function adminCall(req: Record<string, unknown>): Promise<AdminRepl
     localStorage.setItem(MOCK, JSON.stringify(all));
     return { ok: true, groups: all };
   }
-  try {
-    const r = await fetch(feedback.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ admin: req }) });
-    return (await r.json()) as AdminReply;
-  } catch {
-    return { ok: false, err: 'network' };
-  }
+  return callServer<AdminReply>({ admin: req });
 }

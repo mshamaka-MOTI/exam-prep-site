@@ -15,10 +15,10 @@ import AdminLogin from '../../components/AdminLogin.astro';
           <button type="button" class="btn" id="lc-reload">↻ רענון</button>
         </span>
       </div>
-      <p class="muted">מרצה נרשם בחלון הכניסה ("אני מרצה") ומאמת את המייל שלו. הבקשה מופיעה כאן כ"ממתין", ונשלח אליך מייל. אחרי אישור המרצה מקבל מייל ויכול להיכנס.</p>
+      <p class="muted">מרצה מבקש להצטרף בחלון הכניסה ("אני מרצה" ← "בקשת הצטרפות") ובוחר סיסמה. הבקשה מופיעה כאן כ"ממתין", ונשלח אליך מייל. אחרי האישור המרצה מקבל מייל ונכנס עם המייל והסיסמה שבחר. מרצה ששכח סיסמה מאפס אותה לבד בקישור למייל.</p>
       <p class="lc-msg" id="lc-msg" role="status"></p>
       <table class="lc-table">
-        <thead><tr><th>שם</th><th>דוא"ל</th><th>מוסד</th><th>סטטוס</th><th>ביקש</th><th>קודי כיתה</th><th></th></tr></thead>
+        <thead><tr><th>שם</th><th>דוא"ל</th><th>מוסד</th><th>סטטוס</th><th>ביקש</th><th>כיתות</th><th>סיסמה</th><th></th></tr></thead>
         <tbody id="lc-list"></tbody>
       </table>
       <p class="muted" id="lc-empty" hidden>אין עדיין בקשות.</p>
@@ -42,7 +42,9 @@ import AdminLogin from '../../components/AdminLogin.astro';
     for (const l of [...ls].sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || b.asked.localeCompare(a.asked))) {
       const tr = document.createElement('tr');
       const st = document.createElement('span'); st.className = 'lc-st'; st.dataset.st = l.status; st.textContent = l.status;
-      const cells: (string | Node)[] = [l.name, l.email, l.inst, st, l.asked ? new Date(l.asked).toLocaleDateString('he-IL') : '', String(l.codes)];
+      // מרצה מאושר מלפני הסיסמאות: בכניסה הבאה יתבקש לקבוע סיסמה (קישור למייל שלו)
+      const pw = l.haspw ? '✓ נקבעה' : 'עוד לא';
+      const cells: (string | Node)[] = [l.name, l.email, l.inst, st, l.asked ? new Date(l.asked).toLocaleDateString('he-IL') : '', String(l.codes), pw];
       for (const c of cells) { const td = document.createElement('td'); td.append(c); tr.append(td); }
       const td = document.createElement('td');
       const btn = (label: string, status: string, ask?: string) => {

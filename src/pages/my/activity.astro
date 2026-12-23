@@ -1,0 +1,269 @@
+---
+// הפעילות שלי: לוח אישי מהשרת, מכל המכשירים. כניסה אחרונה, מוכנות לכל שאלון, חוזקות וחולשות לפי נושא,
+// פעילות לאורך זמן והתקדמות בשיעורים. הנתונים מגיעים מ-auth { a: 'activity' }, והחישובים כאן בדפדפן.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams } from '../../data/exams';
+
+const topics = (await getCollection('topics', (t) => !t.data.draft))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((t) => ({ id: t.id, title: t.data.title, exam: t.data.exam }));
+const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.name }));
+---
+
+<Base title="הפעילות שלי">
+  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url('/my/')}>המסלול שלי</a> › הפעילות שלי</p>
+  <h1>הפעילות שלי</h1>
+  <div id="ac-root" data-topics={JSON.stringify(topics)} data-exams={JSON.stringify(examList)} data-base={url('/')}>
+    <p class="ac-msg" id="ac-msg" role="status">טוען את הפעילות שלך...</p>
+
+    <div id="ac-body" hidden>
+      <div class="ac-tiles" id="ac-tiles"></div>
+
+      <section class="card">
+        <h2>מוכנות לבחינה</h2>
+        <p class="muted">לכל שאלון: כמה מהנושאים כבר תרגלת או למדת (כיסוי), ובאיזו רמה (לפי ההצלחה בניסיון הראשון בתרגול ובבחינות ההתמצאות). המוכנות משלבת את שניהם: נושא שעוד לא נגעת בו נספר כאפס.</p>
+        <div class="ac-ready" id="ac-ready"></div>
+      </section>
+
+      <div class="ac-two">
+        <section class="card">
+          <h2>💪 החזקים שלי</h2>
+          <ul class="ac-list" id="ac-strong"></ul>
+          <p class="muted" id="ac-strong-none" hidden>עוד אין מספיק נתונים. תרגלו כמה שאלות בנושא, או עשו בחינת התמצאות.</p>
+        </section>
+        <section class="card">
+          <h2>🎯 כדאי לחזור על</h2>
+          <ul class="ac-list" id="ac-weak"></ul>
+          <p class="muted" id="ac-weak-none" hidden>אין נושאים חלשים כרגע. כל הכבוד!</p>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>פעילות לאורך זמן</h2>
+        <p class="muted">כמה שאלות תרגלת, שלבי שיעור שעברת ובחינות התמצאות, בכל שבוע ב־16 השבועות האחרונים.</p>
+        <div class="ac-chart" id="ac-chart" role="img"></div>
+        <details class="ac-table">
+          <summary>הצגה כטבלה</summary>
+          <div class="table-wrap"><table class="my-table" id="ac-wtable"></table></div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>התקדמות בשיעורים</h2>
+        <div class="table-wrap"><table class="my-table" id="ac-lessons"></table></div>
+        <p class="muted" id="ac-lessons-none" hidden>עוד לא התחלת שיעורים.</p>
+      </section>
+
+      <section class="card">
+        <h2>כל הנושאים שעבדת עליהם</h2>
+        <div class="table-wrap"><table class="my-table" id="ac-all"></table></div>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { getStudent, auth, verified, isLecturer, type Activity, type TopicStat } from '../../lib/track';
+  import { myExams } from '../../data/paths';
+
+  type T = { id: string; title: string; exam: string };
+  const root = document.getElementById('ac-root')!;
+  const TOPICS: T[] = JSON.parse(root.dataset.topics!);
+  const EXAMS: { code: string; name: string }[] = JSON.parse(root.dataset.exams!);
+  const BASE = root.dataset.base!;
+  const byId = new Map(TOPICS.map((t) => [t.id, t]));
+  const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
+  const msg = (t: string) => { $('ac-msg').hidden = !t; $('ac-msg').textContent = t; };
+
+  // ציון נושא (0-100): ממוצע של ההצלחה בניסיון הראשון בתרגול והציון הגבוה בבוחן, מה שקיים
+  const score = (s: TopicStat): number | null => {
+    const p = s.f ? (s.fs / s.f) * 100 : null;
+    const q = s.qn ? s.q : null;
+    if (p == null && q == null) return null;
+    return Math.round(p == null ? q! : q == null ? p : (p + q) / 2);
+  };
+  const touched = (s?: TopicStat) => !!s && (s.n > 0 || s.qn > 0 || s.ls > 0);
+  const fmt = (iso: string) => { const d = new Date(iso); return d.toLocaleDateString('he-IL') + ' בשעה ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); };
+  const ago = (iso: string) => {
+    const days = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
+    return days <= 0 ? 'היום' : days === 1 ? 'אתמול' : `לפני ${days} ימים`;
+  };
+  const level = (n: number) => (n >= 80 ? { t: 'חזק', k: 'good', i: '✓' } : n >= 60 ? { t: 'בינוני', k: 'mid', i: '◐' } : { t: 'חלש', k: 'low', i: '!' });
+  const topicLink = (id: string, title?: string) => {
+    const t = byId.get(id);
+    if (!t) return el('span', title || id);
+    const a = el('a', t.title); a.href = BASE + 'topic/' + id + '/'; return a;
+  };
+  const meter = (v: number, label: string) => {
+    const m = el('div', '', 'ac-meter'); m.setAttribute('role', 'meter'); m.setAttribute('aria-valuenow', String(v)); m.setAttribute('aria-valuemin', '0'); m.setAttribute('aria-valuemax', '100'); m.setAttribute('aria-label', label);
+    const f = el('span'); f.style.width = Math.max(0, Math.min(100, v)) + '%'; m.append(f); return m;
+  };
+  const cells = (tr: HTMLTableRowElement, list: (string | Node)[], tag: 'td' | 'th' = 'td') => { for (const c of list) { const x = el(tag); x.append(c); tr.append(x); } return tr; };
+
+  // רצף: ימים רצופים עם פעילות שמסתיימים היום או אתמול (שעון ישראל)
+  const ilDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(d);
+  function streak(days: string[]) {
+    const set = new Set(days);
+    let d = new Date();
+    if (!set.has(ilDay(d))) d = new Date(Date.now() - 864e5);
+    let n = 0;
+    while (set.has(ilDay(d))) { n++; d = new Date(d.getTime() - 864e5); }
+    return n;
+  }
+
+  function paint(a: Activity) {
+    const s = getStudent()!;
+    const prev = sessionStorage.getItem('rp:prev-login') || a.login;
+    const ts = a.topics;
+    const all = Object.entries(ts);
+
+    // ---- אריחים ----
+    const practice = all.reduce((x, [, t]) => x + t.n, 0);
+    const quizzes = all.reduce((x, [, t]) => x + t.qn, 0);
+    const tiles = $('ac-tiles'); tiles.innerHTML = '';
+    const last30 = a.days.filter((d) => d >= ilDay(new Date(Date.now() - 29 * 864e5))).length;
+    for (const [big, small, sub] of [
+      [prev ? ago(prev) : '—', 'הכניסה הקודמת שלך', prev ? fmt(prev) : 'זו הכניסה הראשונה'],
+      [String(streak(a.days)), 'ימים ברצף', `${last30} ימי פעילות ב־30 הימים האחרונים`],
+      [String(practice), 'שאלות שתרגלת', `ב־${all.filter(([, t]) => t.n).length} נושאים`],
+      [String(quizzes), 'בחינות התמצאות', a.joined ? 'פעיל/ה באתר מ־' + new Date(a.joined).toLocaleDateString('he-IL') : ''],
+    ]) {
+      const b = el('div', '', 'ac-tile'); b.append(el('b', big), el('span', small), el('small', sub)); tiles.append(b);
+    }
+
+    // ---- מוכנות לכל שאלון ----
+    const mine = myExams(s.path, s.hv, s.exams);
+    const codes = (mine.length ? mine : EXAMS.map((e) => e.code)).filter((c) => TOPICS.some((t) => t.exam === c));
+    const show = mine.length ? codes : codes.filter((c) => TOPICS.some((t) => t.exam === c && touched(ts[t.id])));
+    const ready = $('ac-ready'); ready.innerHTML = '';
+    if (!show.length) ready.append(el('p', 'עוד אין פעילות בשאלונים. בחרו נושא והתחילו לתרגל.', 'muted'));
+    for (const code of show) {
+      const list = TOPICS.filter((t) => t.exam === code);
+      const done = list.filter((t) => touched(ts[t.id]));
+      const scores = done.map((t) => score(ts[t.id])).filter((x): x is number => x != null);
+      const cover = Math.round((done.length / list.length) * 100);
+      const lvl = scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : null;
+      const readiness = Math.round(list.reduce((x, t) => x + (score(ts[t.id] ?? ({} as TopicStat)) ?? 0), 0) / list.length);
+      const box = el('div', '', 'ac-exam');
+      const head = el('div', '', 'ac-exam-head');
+      const name = EXAMS.find((e) => e.code === code)?.name ?? '';
+      const link = el('a', `${code} ${name}`); link.href = BASE + 'my/' + code + '/';
+      head.append(link, el('b', readiness + '%', 'ac-pct'));
+      box.append(head, meter(readiness, `מוכנות לשאלון ${code}`),
+        el('p', `כיסוי: ${done.length} מתוך ${list.length} נושאים (${cover}%) · רמה בנושאים שתרגלת: ${lvl == null ? 'עוד אין ציונים' : lvl + '%'}`, 'muted'));
+      ready.append(box);
+    }
+
+    // ---- חוזקות וחולשות ----
+    const rated = all.map(([id, t]) => ({ id, s: score(t), t })).filter((x) => x.s != null && (x.t.f >= 3 || x.t.qn >= 1)) as { id: string; s: number; t: TopicStat }[];
+    const strong = rated.filter((x) => x.s >= 80).sort((a, b) => b.s - a.s).slice(0, 6);
+    const weak = rated.filter((x) => x.s < 60).sort((a, b) => a.s - b.s).slice(0, 6);
+    for (const [ul, none, list] of [[$('ac-strong'), $('ac-strong-none'), strong], [$('ac-weak'), $('ac-weak-none'), weak]] as const) {
+      ul.innerHTML = '';
+      none.hidden = list.length > 0;
+      for (const x of list) {
+        const L = level(x.s);
+        const li = el('li');
+        const badge = el('span', `${L.i} ${x.s}%`, 'ac-badge'); badge.dataset.lvl = L.k;
+        li.append(badge, ' ', topicLink(x.id), el('small', ` · ${x.t.n} שאלות${x.t.qn ? ` · בוחן ${x.t.q}` : ''}`, 'muted'));
+        ul.append(li);
+      }
+    }
+
+    // ---- פעילות לאורך זמן: עמודה לכל שבוע (סדרה אחת, צבע אחד) ----
+    const chart = $('ac-chart'); chart.innerHTML = '';
+    const tot = (w: Activity['weeks'][number]) => w.practice + w.lessons + w.quizzes;
+    const max = Math.max(1, ...a.weeks.map(tot));
+    chart.setAttribute('aria-label', 'פעילות שבועית: ' + a.weeks.map((w) => `${new Date(w.week).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}: ${tot(w)}`).join(', '));
+    a.weeks.forEach((w, i) => {
+      const col = el('div', '', 'ac-col');
+      const tip = `השבוע של ${new Date(w.week).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}: ${w.practice} שאלות, ${w.lessons} שלבי שיעור, ${w.quizzes} בחינות · ${w.days} ימי פעילות`;
+      col.title = tip;
+      col.tabIndex = 0;
+      col.setAttribute('aria-label', tip);
+      const bar = el('span', '', 'ac-bar'); bar.style.height = (tot(w) / max) * 100 + '%';
+      if (!tot(w)) bar.classList.add('ac-zero');
+      col.append(bar);
+      if (i % 4 === 3 || i === a.weeks.length - 1) col.append(el('small', i === a.weeks.length - 1 ? 'השבוע' : new Date(w.week).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })));
+      chart.append(col);
+    });
+    const wt = $('ac-wtable'); wt.innerHTML = '';
+    wt.append(cells(el('tr'), ['שבוע', 'שאלות', 'שלבי שיעור', 'בחינות', 'ימי פעילות'], 'th'));
+    for (const w of [...a.weeks].reverse()) wt.append(cells(el('tr'), [new Date(w.week).toLocaleDateString('he-IL'), String(w.practice), String(w.lessons), String(w.quizzes), String(w.days)]));
+
+    // ---- שיעורים ----
+    const les = all.filter(([, t]) => t.ls > 0).sort((a, b) => b[1].last.localeCompare(a[1].last));
+    const lt = $('ac-lessons'); lt.innerHTML = '';
+    $('ac-lessons-none').hidden = les.length > 0;
+    lt.hidden = !les.length;
+    if (les.length) lt.append(cells(el('tr'), ['שיעור', 'התקדמות', 'עד שלב', 'פעם אחרונה'], 'th'));
+    for (const [id, t] of les) {
+      const pct = t.lo ? Math.round((Math.min(t.ls, t.lo) / t.lo) * 100) : 0;
+      const doneTxt = t.lo && t.ls >= t.lo ? '✓ הושלם' : `${t.ls} מתוך ${t.lo || '?'}`;
+      lt.append(cells(el('tr'), [topicLink(id), meter(pct, 'התקדמות בשיעור'), doneTxt, t.last ? ago(t.last) : '—']));
+    }
+
+    // ---- כל הנושאים ----
+    const at = $('ac-all'); at.innerHTML = '';
+    at.append(cells(el('tr'), ['נושא', 'שאלון', 'שאלות', 'הצלחה בניסיון ראשון', 'בוחן (הגבוה)', 'רמה'], 'th'));
+    for (const [id, t] of all.sort((a, b) => b[1].last.localeCompare(a[1].last))) {
+      const sc = score(t);
+      const L = sc == null ? null : level(sc);
+      const badge = el('span', L ? `${L.i} ${L.t}` : '—', 'ac-badge'); if (L) badge.dataset.lvl = L.k;
+      at.append(cells(el('tr'), [topicLink(id), byId.get(id)?.exam ?? '', String(t.n), t.f ? Math.round((t.fs / t.f) * 100) + '%' : '—', t.qn ? String(t.q) : '—', badge]));
+    }
+    $('ac-body').hidden = false;
+  }
+
+  async function load() {
+    const s = getStudent();
+    if (!s || !verified(s) || isLecturer(s)) {
+      msg(isLecturer(s) ? 'הדף הזה לסטודנטים. את ההתקדמות של הסטודנטים רואים במסך המרצה.' : 'כדי לראות את הפעילות שלך, היכנסו עם המייל.');
+      return;
+    }
+    const r = await auth({ a: 'activity', email: s.email, token: s.token! });
+    if (!r.ok) return msg(r.err === 'network' ? 'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.' : r.err === 'auth' ? 'הכניסה פגה. התנתקו והיכנסו שוב עם המייל.' : 'לא הצלחנו לטעון את הפעילות. נסו שוב מאוחר יותר.');
+    msg('');
+    paint(r as unknown as Activity);
+  }
+  load();
+  document.addEventListener('rp:path', () => { if ($('ac-body').hidden) load(); });
+</script>
+
+<style is:global>
+  .ac-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ac-tile { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius, 10px); background: var(--surface, #fff); }
+  .ac-tile b { font-size: 1.7rem; color: var(--navy); line-height: 1.1; }
+  .ac-tile span { font-weight: 600; }
+  .ac-tile small { color: var(--muted); }
+  .ac-ready { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .ac-exam { display: grid; gap: 6px; }
+  .ac-exam p { margin: 0; font-size: 0.9rem; }
+  .ac-exam-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .ac-pct { font-size: 1.2rem; color: var(--navy); }
+  .ac-meter { height: 10px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; min-width: 80px; }
+  .ac-meter span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .ac-two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+  .ac-two .card { margin: 0; }
+  .ac-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .ac-badge { display: inline-block; min-width: 4.2em; text-align: center; border-radius: 6px; padding: 1px 6px; font-size: 0.88rem; font-weight: 600; background: #eef2f7; }
+  .ac-badge[data-lvl='good'] { background: #cdeccf; }
+  .ac-badge[data-lvl='mid'] { background: #fff4cc; }
+  .ac-badge[data-lvl='low'] { background: #f8d7d7; }
+  .ac-chart { display: flex; align-items: flex-end; gap: 4px; height: 180px; padding: 8px 0 22px; border-bottom: 1px solid var(--line); direction: ltr; }
+  .ac-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 4px; }
+  .ac-col:hover, .ac-col:focus-visible { background: var(--accent-soft); outline: none; }
+  .ac-bar { width: min(70%, 28px); background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
+  .ac-bar.ac-zero { background: var(--line); }
+  .ac-col small { position: absolute; bottom: -20px; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+  .ac-table { margin-top: 10px; }
+  .ac-table summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .ac-msg { font-weight: 600; color: var(--navy); }
+  #ac-root section.card { margin-bottom: 16px; }
+  #ac-root .table-wrap { overflow-x: auto; }
+  #ac-root td { vertical-align: middle; }
+  #ac-lessons td:nth-child(2) .ac-meter { min-width: 120px; }
+</style>

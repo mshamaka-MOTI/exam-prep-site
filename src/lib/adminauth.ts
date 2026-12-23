@@ -1,4 +1,4 @@
-// אסימון המנהל (12 שעות), משותף לכל מסכי /admin/
+// אסימון המנהל, משותף לכל מסכי /admin/. נשמר במכשיר שנה (עד שמתנתקים); השרת מבטל אותו כשמחליפים סיסמה
 const KEY = 'rp:admin';
 
 export function adminTok(): string {
@@ -12,12 +12,15 @@ export function adminTok(): string {
 
 export function setAdminTok(token: string) {
   if (!token) localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, JSON.stringify({ token, exp: Date.now() + 11.5 * 36e5 }));
+  else localStorage.setItem(KEY, JSON.stringify({ token, exp: Date.now() + 364 * 864e5 }));
 }
 
 export const ADMIN_ERR: Record<string, string> = {
-  wrong: 'הקוד שגוי.',
-  expired: 'הקוד פג. שלחו קוד חדש.',
+  'wrong-pass': 'הסיסמה לא נכונה.',
+  nopass: 'עוד לא נקבעה סיסמת מנהל. לחץ על "קביעת סיסמה": קישור יישלח למייל של בעל האתר.',
+  weak: 'הסיסמה צריכה להיות באורך 8 תווים לפחות.',
+  'link-expired': 'הקישור כבר שימש או שפג תוקפו. בקש קישור חדש.',
+  quota: 'אי אפשר לשלוח מיילים כרגע. נסה שוב מחר.',
   'too-many': 'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות.',
   network: 'אין חיבור לשרת.',
   server: 'שגיאה בשרת.',

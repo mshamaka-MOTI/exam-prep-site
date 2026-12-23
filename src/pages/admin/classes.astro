@@ -4,17 +4,17 @@ import AdminLogin from '../../components/AdminLogin.astro';
 ---
 
 <Base title="ניהול: כיתות" noindex>
-  <h1>כיתות וקודי כיתה</h1>
+  <h1>כיתות</h1>
   <AdminLogin />
 
   <div id="cl-main" hidden>
     <section class="card">
       <h2>פתיחת כיתה חדשה</h2>
-      <p>הכיתה מקבלת קוד הרשמה, והמרצה שנבחר רואה אותה ב"מסך המרצה" שלו. אחרי הפתיחה מדביקים את רשימת המיילים של הסטודנטים: מי שברשימה משויך לכיתה לבד כשהוא נכנס, והבחינות של הכיתה מסומנות לו מראש.</p>
+      <p>המרצה האחראי רואה את הכיתה ב"מסך המרצה" שלו, ואפשר להוסיף לה מרצים נוספים (למשל חשמל, רכב ו־ADAS). אחרי הפתיחה מדביקים את רשימת המיילים של הסטודנטים: מי שברשימה נכנס עם המייל בלבד, משויך לכיתה לבד, והבחינות של הכיתה מסומנות לו מראש.</p>
       <form id="cl-new" onsubmit="return false">
         <div class="adm-row">
           <label>שם הכיתה <input id="cl-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
-          <label>מרצה <select id="cl-lect" required></select></label>
+          <label>מרצה אחראי <select id="cl-lect" required></select></label>
           <button type="submit" class="btn btn-main">➕ פתיחת כיתה</button>
         </div>
         <details class="cl-set">
@@ -33,7 +33,7 @@ import AdminLogin from '../../components/AdminLogin.astro';
       </div>
       <div class="cl-scroll">
         <table class="adm-table">
-          <thead><tr><th>קוד</th><th>כיתה</th><th>מרצה</th><th>סטודנטים</th><th>בחינות</th><th>מצב</th><th></th></tr></thead>
+          <thead><tr><th>כיתה</th><th>מרצה אחראי</th><th>מרצים נוספים</th><th>סטודנטים</th><th>בחינות</th><th>מצב</th><th></th></tr></thead>
           <tbody id="cl-list"></tbody>
         </table>
       </div>
@@ -72,7 +72,7 @@ import AdminLogin from '../../components/AdminLogin.astro';
   function manage(c: AdminClass) {
     managing = c.code;
     $('cl-manage').hidden = false;
-    $('cl-mtitle').textContent = `ניהול כיתה: ${c.name} (${c.code}) · ${c.teacher}`;
+    $('cl-mtitle').textContent = `ניהול כיתה: ${c.name} · ${c.teacher}`;
     mSet = classSettingsForm($('cl-mset'), c);
     mountRoster($('cl-roster'), c.code, async (req) => {
       const r = await adminCall({ ...req, token: adminTok() });
@@ -112,8 +112,6 @@ import AdminLogin from '../../components/AdminLogin.astro';
       const tr = document.createElement('tr');
       if (!c.active) tr.className = 'cl-off';
       const td = (x: string | Node) => { const t = document.createElement('td'); t.append(x); tr.append(t); return t; };
-      const code = document.createElement('b'); code.className = 'cl-code'; code.textContent = c.code;
-      td(code);
       td(c.name);
       // שיוך למרצה: בחירה מהרשימה מעבירה את הכיתה מיד
       const sel = document.createElement('select');
@@ -123,10 +121,40 @@ import AdminLogin from '../../components/AdminLogin.astro';
       sel.value = c.email;
       sel.addEventListener('change', () => {
         const l = lects.find((x) => x.email === sel.value);
-        if (!l || !confirm(`להעביר את הכיתה "${c.name}" ל${l.name}? המרצה הקודם לא יראה אותה יותר.`)) { sel.value = c.email; return; }
+        if (!l || !confirm(`להעביר את האחריות על הכיתה "${c.name}" ל${l.name}? המרצה האחראי הקודם לא יראה אותה יותר (אפשר להוסיף אותו אחר כך כמרצה נוסף).`)) { sel.value = c.email; return; }
         call({ a: 'setclass', code: c.code, email: l.email }, `✓ הכיתה "${c.name}" שויכה ל${l.name}.`);
       });
       td(sel);
+      // מרצים נוספים: הסרה, והוספה מרשימת המרצים המאושרים
+      const staff = document.createElement('div'); staff.className = 'cl-staff';
+      for (const s of (c.staff ?? []).filter((x) => !x.main)) {
+        const chip = document.createElement('span'); chip.className = 'cl-chip';
+        chip.textContent = s.name + (s.subject ? ` (${s.subject})` : '');
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'cl-x'; x.textContent = '✕';
+        x.setAttribute('aria-label', `הסרת ${s.name} מהכיתה ${c.name}`);
+        x.addEventListener('click', () => { if (confirm(`להסיר את ${s.name} מהכיתה "${c.name}"?`)) call({ a: 'dellect', code: c.code, lect: s.email }, '✓ המרצה הוסר מהכיתה.'); });
+        chip.append(x); staff.append(chip);
+      }
+      if (c.active) {
+        const inClass = new Set((c.staff ?? []).map((s) => s.email).concat(c.email));
+        const free = lects.filter((l) => !inClass.has(l.email));
+        if (free.length) {
+          const add = document.createElement('select');
+          add.setAttribute('aria-label', 'הוספת מרצה לכיתה ' + c.name);
+          add.append(new Option('➕ הוספת מרצה…', ''));
+          for (const l of free) add.append(new Option(l.name, l.email));
+          add.addEventListener('change', () => {
+            const l = lects.find((x) => x.email === add.value);
+            add.value = '';
+            if (!l) return;
+            const subject = prompt(`איזה מקצוע ${l.name} מלמד/ת בכיתה "${c.name}"? (למשל חשמל, ADAS. אפשר להשאיר ריק)`, '');
+            if (subject === null) return;
+            call({ a: 'addlect', code: c.code, lect: l.email, subject: subject.trim() }, `✓ ${l.name} נוסף/ה לכיתה.`);
+          });
+          staff.append(add);
+        }
+      }
+      td(staff);
       td(String(c.students));
       td(settingsText(c));
       td(c.active ? 'פעילה' : 'בוטלה');
@@ -137,8 +165,23 @@ import AdminLogin from '../../components/AdminLogin.astro';
         const name = prompt('שם חדש לכיתה:', c.name)?.trim();
         if (name && name !== c.name) call({ a: 'setclass', code: c.code, name }, '✓ השם עודכן.');
       });
-      if (c.active) b('ביטול', () => { if (confirm(`לבטל את הקוד ${c.code}? סטודנטים חדשים לא יוכלו להצטרף, והמרצה לא יראה את הכיתה.`)) call({ a: 'setclass', code: c.code, active: false }, '✓ הכיתה בוטלה.'); });
+      if (c.active) b('ביטול', () => { if (confirm(`לבטל את הכיתה "${c.name}"? המרצים לא יראו אותה, והסטודנטים לא ישויכו אליה.`)) call({ a: 'setclass', code: c.code, active: false }, '✓ הכיתה בוטלה.'); });
       else b('הפעלה מחדש', () => call({ a: 'setclass', code: c.code, active: true }, '✓ הכיתה הופעלה.'));
+      // איחוד כיתה כפולה לתוך כיתה אחרת: הסטודנטים והמרצים עוברים, והכפולה מבוטלת
+      const others = classes.filter((x) => x.active && x.code !== c.code);
+      if (c.active && others.length) {
+        const merge = document.createElement('select');
+        merge.setAttribute('aria-label', 'איחוד הכיתה ' + c.name + ' לתוך כיתה אחרת');
+        merge.append(new Option('⤵ איחוד לתוך…', ''));
+        for (const o of others) merge.append(new Option(o.name + ' · ' + o.teacher, o.code));
+        merge.addEventListener('change', () => {
+          const into = others.find((o) => o.code === merge.value);
+          merge.value = '';
+          if (!into || !confirm(`לאחד את "${c.name}" לתוך "${into.name}"?\nכל הסטודנטים והמרצים של "${c.name}" יעברו ל"${into.name}", ו"${c.name}" תבוטל. ההיסטוריה של הסטודנטים נשמרת.`)) return;
+          call({ a: 'mergeclass', from: c.code, into: into.code }, `✓ "${c.name}" אוחדה לתוך "${into.name}".`);
+        });
+        acts.append(merge);
+      }
       td(acts);
       body.append(tr);
     }
@@ -177,4 +220,9 @@ import AdminLogin from '../../components/AdminLogin.astro';
   .cl-acts { display: flex; flex-wrap: wrap; gap: 6px; }
   .cl-acts .btn { padding: 4px 10px; font-size: 0.88rem; }
   tr.cl-off td { color: var(--muted); background: #f8fafc; }
+  .cl-staff { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .cl-chip { display: inline-flex; align-items: center; gap: 2px; background: var(--accent-soft); border-radius: 999px; padding: 1px 4px 1px 10px; font-size: 0.88rem; }
+  .cl-x { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 0.85rem; padding: 2px 6px; border-radius: 50%; }
+  .cl-x:hover, .cl-x:focus-visible { color: #b91c1c; background: #fee2e2; }
+  .cl-acts select { font-size: 0.88rem !important; padding: 4px 6px !important; }
 </style>
