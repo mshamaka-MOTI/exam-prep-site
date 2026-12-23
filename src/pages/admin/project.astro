@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import AdminLogin from '../../components/AdminLogin.astro';
 import { url } from '../../lib/url';
 import { owner } from '../../data/site';
 import { COMMITMENT } from '../../data/project';
@@ -9,16 +10,7 @@ import { COMMITMENT } from '../../data/project';
   <div id="ad-root" data-head={owner.name} data-fee={COMMITMENT.repeatFee}>
     <h1>ניהול קבוצות פרויקט גמר</h1>
 
-    <section class="card" id="ad-login">
-      <h2>כניסת מנהל</h2>
-      <p>הקוד נשלח למייל של בעל האתר בלבד. הכניסה תקפה 12 שעות במכשיר הזה.</p>
-      <p><button type="button" class="btn" id="ad-send">שליחת קוד למייל</button></p>
-      <form id="ad-verify" class="ad-row" hidden onsubmit="return false">
-        <label>קוד <input id="ad-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /></label>
-        <button type="submit" class="btn">כניסה</button>
-      </form>
-      <p class="ad-msg" id="ad-login-msg" role="status"></p>
-    </section>
+    <AdminLogin />
 
     <section id="ad-main" hidden>
       <div class="card">
@@ -26,7 +18,6 @@ import { COMMITMENT } from '../../data/project';
           <h2>הקבוצות</h2>
           <span>
             <button type="button" class="btn" id="ad-new">➕ קבוצה חדשה</button>
-            <button type="button" class="btn" id="ad-logout">יציאה</button>
           </span>
         </div>
         <p class="muted">סטודנטים רואים ב<a href={url('/project/schedule/')}>דף לוח הזמנים</a> רק קבוצות שמסומנות "מוצג לסטודנטים".</p>
@@ -72,42 +63,21 @@ import { COMMITMENT } from '../../data/project';
 <script>
   import { adminCall, suggest, warnings, he, TYPE_NAME, type PGroup, type Milestone } from '../../lib/projectplan';
   import { heDate, heDates } from '../../lib/datefield';
+  import { adminTok as tok, adminFail, onAdminReady, ADMIN_ERR } from '../../lib/adminauth';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const KEY = 'rp:admin';
   const root = $('ad-root');
-  const ERR: Record<string, string> = { wrong: 'הקוד שגוי.', expired: 'הקוד פג. שלחו קוד חדש.', 'too-many': 'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות.', network: 'אין חיבור לשרת.', server: 'שגיאה בשרת.', auth: 'הכניסה פגה. היכנסו שוב.', bad: 'השרת לא מכיר את הפעולה. צריך לפרסם גרסה חדשה של ה-Apps Script.' };
 
-  const tok = () => { try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); return t && t.exp > Date.now() ? (t.token as string) : ''; } catch { return ''; } };
   let groups: PGroup[] = [];
   let cur: PGroup | null = null;
 
-  function showMain(on: boolean) { $('ad-login').hidden = on; $('ad-main').hidden = !on; }
-  function fail(err: string | undefined, el: HTMLElement) {
-    if (err === 'auth') { localStorage.removeItem(KEY); showMain(false); }
-    el.textContent = ERR[err ?? ''] ?? 'משהו השתבש.';
-  }
-
-  $('ad-send').addEventListener('click', async () => {
-    const msg = $('ad-login-msg'); msg.textContent = 'שולח…';
-    const r = await adminCall({ a: 'send' });
-    if (!r.ok) return fail(r.err, msg);
-    msg.textContent = 'הקוד נשלח למייל. הוא תקף 10 דקות.';
-    $('ad-verify').hidden = false; $<HTMLInputElement>('ad-code').focus();
-  });
-  $('ad-verify').addEventListener('submit', async () => {
-    const msg = $('ad-login-msg'); msg.textContent = 'בודק…';
-    const r = await adminCall({ a: 'verify', code: $<HTMLInputElement>('ad-code').value });
-    if (!r.ok || !r.token) return fail(r.err, msg);
-    localStorage.setItem(KEY, JSON.stringify({ token: r.token, exp: Date.now() + 11.5 * 36e5 }));
-    msg.textContent = '';
-    load();
-  });
-  $('ad-logout').addEventListener('click', () => { localStorage.removeItem(KEY); showMain(false); });
+  // הכניסה (סיסמת מנהל) משותפת לכל מסכי הניהול: רכיב AdminLogin
+  function showMain(on: boolean) { $('ad-main').hidden = !on; }
+  const fail = (err: string | undefined, el: HTMLElement) => { if (err === 'auth') showMain(false); adminFail(err, el); };
 
   async function load() {
     const r = await adminCall({ a: 'list', token: tok() });
-    if (!r.ok) return fail(r.err, $('ad-login-msg'));
+    if (!r.ok) return fail(r.err, $('adm-msg'));
     showMain(true);
     groups = r.groups ?? [];
     renderList();
@@ -126,7 +96,7 @@ import { COMMITMENT } from '../../data/project';
       d.addEventListener('click', async () => {
         if (!confirm(`למחוק את הקבוצה "${g.name}"? סטודנטים לא יראו יותר את לוח הזמנים שלה.`)) return;
         const r = await adminCall({ a: 'delete', id: g.id, token: tok() });
-        if (!r.ok) return alert(ERR[r.err ?? ''] ?? 'המחיקה נכשלה.');
+        if (!r.ok) return alert(ADMIN_ERR[r.err ?? ''] ?? 'המחיקה נכשלה.');
         groups = r.groups ?? []; renderList();
         if (cur?.id === g.id) $('ad-edit').hidden = true;
       });
@@ -205,7 +175,7 @@ import { COMMITMENT } from '../../data/project';
   });
 
   heDates();
-  if (tok()) load();
+  onAdminReady(load);
 </script>
 
 <style>
