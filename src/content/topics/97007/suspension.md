@@ -4,7 +4,7 @@ exam: "97007"
 course: vehicle
 order: 16
 draft: false
-labs: ["suspension"]
+labs: ["suspension-types", "suspension"]
 mustKnow:
   - "לבדוק בולמי זעזועים: בדיקת קפיצה, נזילה ומתקן בדיקה"
   - "לאתר משחק במפרקים כדוריים, בקצוות מוטות ובגומיות"

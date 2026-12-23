@@ -1,0 +1,132 @@
+---
+// מעטפת שיעור למעבדות דו־ממד (SVG + JS): אותם ארבעה שלבים כמו ב־Lab3d (חלקים, ניבוי, תנועה, מצבים חשובים).
+// המעבדה עצמה (האיור והפקדים) נכנסת ב־slot ומאזינה לאירועים: 'l2d-step' (detail.step) ו־'l2d-key' (detail.key).
+// בלי JavaScript ובהדפסה: האיור במצב ההתחלה (מצויר בשרת), ההסבר והקישורים לתרגול. התשובה לשאלת הניבוי לא נשמרת.
+import '../../styles/labs.css';
+import '../../styles/motion.css';
+
+interface Props {
+  id: string;
+  stepTitle: string;
+  minutes: number;
+  goal: string; // HTML קצר וקבוע
+  partsText: string;
+  question: { q: string; options: { label: string; ok: boolean }[]; right: string; wrong: string };
+  motionText: string;
+  keysTitle: string;
+  keys: { key: string; label: string; note: string }[];
+  practice: Record<string, { id: string; t: string }[]>;
+}
+const p = Astro.props;
+const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
+const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
+const practice = p.practice[topicId] || [];
+---
+
+<section class="lab card l2d" data-lab={p.id} data-l2d data-right={p.question.right} data-wrong={p.question.wrong} data-step-title={p.stepTitle}>
+  <h2>{p.stepTitle}</h2>
+  <p class="lab-meta"><span class="chip">כ־{p.minutes} דקות</span> <span set:html={p.goal} /></p>
+
+  <slot />
+
+  <div class="l2d-lesson no-print" data-js-only hidden>
+    <ol class="l2d-steps" aria-label="שלבי ההתנסות">
+      <li><button type="button" data-go="0">1. הכירו את החלקים</button></li>
+      <li><button type="button" data-go="1">2. נחשו</button></li>
+      <li><button type="button" data-go="2">3. תנועה</button></li>
+      <li><button type="button" data-go="3">4. {p.keysTitle}</button></li>
+    </ol>
+    <div class="l2d-step" data-step="0"><p set:html={p.partsText} /></div>
+    <div class="l2d-step" data-step="1" hidden>
+      <p><b set:html={p.question.q} /></p>
+      <div class="lab-btns" role="group" aria-label="תשובות">
+        {p.question.options.map((o) => <button type="button" class="btn option" data-ans={o.ok ? '1' : '0'}>{o.label}</button>)}
+      </div>
+      <p class="lab-fb l2d-qfb" aria-live="polite" hidden></p>
+    </div>
+    <div class="l2d-step" data-step="2" hidden><p set:html={p.motionText} /></div>
+    <div class="l2d-step" data-step="3" hidden>
+      <p>לחצו על מצב כדי להעביר אליו את האיור:</p>
+      <ul class="l2d-keys">
+        {p.keys.map((k) => <li><button type="button" class="l2d-key" data-key={k.key} aria-pressed="false"><b>{k.label}</b><span set:html={k.note} /></button></li>)}
+      </ul>
+    </div>
+    <div class="lab-btns">
+      <button type="button" class="btn l2d-prev">→ הקודם</button>
+      <button type="button" class="btn btn-main l2d-next">המשך ←</button>
+    </div>
+  </div>
+
+  {practice.length > 0 && (
+    <div class="l2d-practice">
+      <h3>שאלות לתרגול על מה שראיתם</h3>
+      <ul>
+        {practice.map((q) => <li><a href={qHash(q.id)}>{q.t}</a> <span class="muted">(<bdi dir="ltr">{q.id}</bdi>)</span></li>)}
+      </ul>
+    </div>
+  )}
+</section>
+
+<style>
+  .l2d-lesson { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .l2d-steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 10px; }
+  .l2d-steps button { font: inherit; font-size: 0.9rem; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .l2d-steps button[aria-current="step"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .l2d-step p { margin: 0 0 8px; }
+  .l2d-keys { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .l2d-key { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); cursor: pointer; min-height: 44px; }
+  .l2d-key:hover, .l2d-key:focus-visible, .l2d-key[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .l2d-key span { font-size: 0.8rem; color: var(--muted); text-align: center; }
+  .l2d-practice { margin-top: 14px; }
+  .l2d-practice h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .l2d-practice ul { margin: 0; padding-inline-start: 1.2em; }
+  @media (max-width: 640px) { .l2d-keys { grid-template-columns: repeat(2, 1fr); } }
+  @media print { .l2d-lesson { display: none !important; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-l2d]').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
+    const steps = [...root.querySelectorAll<HTMLElement>('.l2d-step')];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const keys = [...root.querySelectorAll<HTMLButtonElement>('.l2d-key')];
+    let step = 0;
+    const show = (i: number) => {
+      step = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach((s, k) => (s.hidden = k !== step));
+      btns.forEach((b, k) => (k === step ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+      $<HTMLButtonElement>('.l2d-prev').disabled = step === 0;
+      $<HTMLButtonElement>('.l2d-next').hidden = step === steps.length - 1;
+      root.dataset.step = String(step);
+      root.dispatchEvent(new CustomEvent('l2d-step', { detail: { step } }));
+    };
+    btns.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.go))));
+    $('.l2d-prev').addEventListener('click', () => show(step - 1));
+    $('.l2d-next').addEventListener('click', () => show(step + 1));
+    const fb = $('.l2d-qfb');
+    root.querySelectorAll<HTMLButtonElement>('[data-ans]').forEach((b) => b.addEventListener('click', () => {
+      const ok = b.dataset.ans === '1';
+      fb.hidden = false;
+      fb.dataset.ok = String(ok);
+      fb.textContent = ok ? root.dataset.right! : root.dataset.wrong!;
+    }));
+    keys.forEach((b) => b.addEventListener('click', () => {
+      keys.forEach((k) => k.setAttribute('aria-pressed', String(k === b)));
+      root.dispatchEvent(new CustomEvent('l2d-key', { detail: { key: b.dataset.key } }));
+    }));
+    // המעבדה מאזינה רק אחרי שהסקריפט שלה רץ: מודיעים על השלב הראשון בתור הבא
+    setTimeout(() => show(0), 0);
+  });
+</script>
+
+<style is:global>
+  /* פקדים משותפים למעבדות הדו־ממד: נתונים חיים וקבוצת בחירה */
+  .l2d-reads { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 0 0 8px; }
+  .l2d-reads div { border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+  .l2d-reads dt { font-size: 0.8rem; color: var(--muted); }
+  .l2d-reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; unicode-bidi: plaintext; }
+  .l2d-seg { border: 1px solid var(--line); border-radius: var(--r-2); padding: 4px 8px 6px; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .l2d-seg legend { padding: 0 4px; color: var(--muted); font-size: 0.8rem; }
+  .l2d-seg label { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; cursor: pointer; }
+</style>

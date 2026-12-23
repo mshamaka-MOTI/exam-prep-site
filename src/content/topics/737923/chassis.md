@@ -5,7 +5,7 @@ exam: "737923"
 course: systems
 order: 3
 draft: false
-labs: ["suspension"]
+labs: ["steering-geo", "suspension"]
 mustKnow:
   - "להסביר ESP בהיגוי חסר ובהיגוי יתר"
   - "להסביר את חיישן זווית ההגה (SAS) ואת הכיול שלו"
@@ -94,6 +94,8 @@ mustKnow:
 
 ### בדיקה
 על **פלטות מסתובבות**. בגלגל החיצוני 20°, והפנימי צריך להיות כמה מעלות יותר (לפי היצרן). הבדל בין הצדדים = **זרוע היגוי מכופפת**.
+
+<div data-lab-slot="steering-geo"></div>
 
 ## TPMS – ניטור לחץ אוויר
 
