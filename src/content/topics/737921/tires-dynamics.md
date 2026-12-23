@@ -1,5 +1,5 @@
 ---
-quizFrom: ["97006/vehicle-dynamics","97006/steering-tires-suspension"]
+quizFrom: ["97006/vehicle-dynamics","97006/steering-tires-suspension","737913/chassis"]
 title: "צמיגים, גלגלים ודינמיקת הרכב"
 exam: "737921"
 course: adas

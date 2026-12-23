@@ -1,5 +1,5 @@
 ---
-quizFrom: ["97006/thermodynamics","97006/engine-calculations"]
+quizFrom: ["97006/thermodynamics","97006/engine-calculations","737911/indicator-diagram","737911/engine-calc"]
 title: "מחזורי מנוע וביצועי מנוע"
 exam: "737921"
 course: engines
@@ -87,3 +87,8 @@ $$A = \frac{\pi D^2}{4} \qquad W = p \cdot A \cdot s$$
 $$v_m = \frac{S \cdot n}{30}$$
 
 ($v_m$ – המהירות הממוצעת ב־m/s. $S$ – המהלך במטרים. $n$ – סל"ד. **דוגמה:** $S = 0.09\ m$, 5000 סל"ד: $v_m = \frac{0.09 \cdot 5000}{30} = 15\ m/s$.) בכל סיבוב הבוכנה עוברת **פעמיים** את המהלך – ומכאן החלוקה ב־30 (ולא ב־60).
+
+## להרחבה בדפים אחרים
+
+- [דיאגרמה אינדיקטורית](../../737911/indicator-diagram/) ו[חישובי מנוע](../../737911/engine-calc/) ב־737911: כוחות במנגנון הארכובה, הצתה ודיאגרמת הלחץ.
+- [חיישני ניהול המנוע ודיאגרמת הדיזל](../../737913/engine-sensors/) ב־737913.

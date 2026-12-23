@@ -1,5 +1,5 @@
 ---
-quizFrom: ["97006/drivetrain","97007/drivetrain"]
+quizFrom: ["97006/drivetrain","97007/drivetrain","737913/drivetrain"]
 title: "תיבות הילוכים והעברת כוח"
 exam: "737923"
 course: engines

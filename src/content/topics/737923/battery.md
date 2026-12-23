@@ -1,5 +1,5 @@
 ---
-quizFrom: ["97006/batteries","97006/charging"]
+quizFrom: ["97006/batteries","97006/charging","737913/hybrid-ev"]
 title: "סוללות מתח גבוה: טעינה, קירור ואיזון"
 exam: "737923"
 course: hybrid

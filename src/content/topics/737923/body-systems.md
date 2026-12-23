@@ -1,5 +1,5 @@
 ---
-quizFrom: ["97006/lighting","97006/security-navigation"]
+quizFrom: ["97006/lighting","97006/security-navigation","737913/body-systems"]
 title: "תאורה, חיישנים ומערכות נוחות"
 exam: "737923"
 course: systems

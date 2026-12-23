@@ -1,5 +1,5 @@
 ---
-quizFrom: ["97006/steering-tires-suspension","97007/steering-alignment","737921/adas"]
+quizFrom: ["97006/steering-tires-suspension","97007/steering-alignment","737921/adas","737913/chassis","737913/steering-systems"]
 title: "שלדה, היגוי ובקרת יציבות"
 exam: "737923"
 course: systems
@@ -153,3 +153,7 @@ mustKnow:
 - **Steer-by-wire:** אין חיבור מכני בין ההגה לגלגלים: חיישן בהגה, מנוע תחושה ומפעיל על המסרק. מאפשר יחס היגוי משתנה וסינון רעידות, ודורש **יתירות מלאה** בחיישנים, בבקרים, במנועים ובמתח (תקנה UN R79).
 
 <div data-lab-slot="suspension"></div>
+
+## להרחבה בדפים אחרים
+
+- **השוואת מערכות היגוי, יחס משתנה והגה מתקפל**: [מערכות היגוי](../../737913/steering-systems/) ב־737913.

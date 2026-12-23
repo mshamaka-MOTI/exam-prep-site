@@ -1,5 +1,5 @@
 ---
-quizFrom: ["737913/cyber"]
+quizFrom: ["737913/cyber","737911/cyber"]
 title: "סייבר ואבטחת מידע ברכב"
 exam: "737923"
 course: comms

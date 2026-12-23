@@ -1,5 +1,5 @@
 ---
-quizFrom: ["97007/networks","737913/cyber"]
+quizFrom: ["97007/networks","737913/cyber","737911/networks","737913/networks"]
 title: "תקשורת ברכב וסייבר"
 exam: "737921"
 course: hybrid
