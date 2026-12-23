@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
@@ -70,13 +71,13 @@ const picks = [
   <h1>{topic.data.title}</h1>
   {topic.data.chapters && <p class="muted">פרקים <bdi dir="ltr">{topic.data.chapters}</bdi> בתכנית הלימודים</p>}
   {printable(exam) && (
-    <p class="print-links"><a class="btn" href={url(`/print/topic/${topic.id}/`)}>🖨️ דף מידע להדפסה</a></p>
+    <p class="print-links"><a class="btn" href={url(`/print/topic/${topic.id}/`)}><Icon name="printer" /> דף מידע להדפסה</a></p>
   )}
 
   <nav class="tabs no-print" role="tablist" aria-label="חלקי הנושא" hidden>
-    <button type="button" role="tab" data-tab="learn">📖 לימוד</button>
-    <button type="button" role="tab" data-tab="practice">✏️ תרגול ({questions.length})</button>
-    <button type="button" role="tab" data-tab="exam">📝 בחינה</button>
+    <button type="button" role="tab" data-tab="learn"><Icon name="book" /> לימוד</button>
+    <button type="button" role="tab" data-tab="practice"><Icon name="pencil" /> תרגול ({questions.length})</button>
+    <button type="button" role="tab" data-tab="exam"><Icon name="clipboard-check" /> בחינה</button>
   </nav>
 
   <div class="panel" data-panel="learn" id="learn">
@@ -96,7 +97,7 @@ const picks = [
         {topic.data.labs.map((id) => { const Lab = LABS[id]; return <Lab />; })}
       </section>
       <section class="card learn-end" data-step-title="סיום">
-        <h2>סיימתם את החומר 🎉</h2>
+        <h2>סיימתם את החומר <Icon name="confetti" /></h2>
         <p>עכשיו הזמן לבדוק שהחומר נקלט. מתחילים בתרגול, שאלה אחרי שאלה, ובסוף עושים בחינת התמצאות קצרה.</p>
         <p class="report-row">
           {questions.length > 0 && <a class="btn btn-main" href="#practice" data-goto="practice">לתרגול ({questions.length} שאלות)</a>}
@@ -104,7 +105,7 @@ const picks = [
         </p>
         {dbs.length > 0 && (
           <div class="topic-dbs">
-            <h3>🔎 מאגרי מידע לנושא</h3>
+            <h3><Icon name="search" /> מאגרי מידע לנושא</h3>
             <ul>{dbs.map((d) => <li><a href={d.u} target="_blank" rel="noopener" dir="auto">{d.n}</a>: {d.d}</li>)}</ul>
             <p><a href={url('/databases/')}>לכל מאגרי המידע לרכב ולתחבורה ←</a></p>
           </div>

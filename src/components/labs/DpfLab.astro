@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: מסנן חלקיקים בדיזל (DPF). מסנן זרימה דרך דפנות, הצטברות פיח ואפר,
 // חיישן לחץ הפרשי, ריגנרציה פסיבית, אקטיבית וכפויה, ושלבי הנורית בלוח המחוונים.
 // המודל מואץ (שנייה במסך ≈ כמה דקות נסיעה). הספים, הלחצים והטמפרטורות לדוגמה בלבד: בכל רכב הם שונים.
@@ -79,7 +80,7 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
         </div>
         <div class="meter-row">
           <button type="button" class="btn dp-force">ריגנרציה כפויה בסורק</button>
-          <button type="button" class="btn dp-pause" aria-pressed="false">⏸ עצירה</button>
+          <button type="button" class="btn dp-pause" aria-pressed="false"><Icon name="pause" /> עצירה</button>
         </div>
       </div>
     </figure>
@@ -93,7 +94,7 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -101,12 +102,13 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="dpf"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector('svg:not(.ico-i)')!;
     const $ = (s: string) => svg.querySelector(s)!;
     type Mode = 'idle' | 'city' | 'hwy';
     type Fault = 'none' | 'hose' | 'crack';
@@ -207,7 +209,7 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
       st.regen = 'forced'; paint(); jump();
     });
     const pause = root.querySelector<HTMLElement>('.dp-pause')!;
-    pause.addEventListener('click', () => { st.paused = !st.paused; pause.textContent = st.paused ? '▶ המשך' : '⏸ עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
+    pause.addEventListener('click', () => { st.paused = !st.paused; pause.innerHTML = st.paused ? icon('play') + 'המשך' : icon('pause') + 'עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
 
     const reset = (s: Partial<typeof st>) => { Object.assign(st, { mode: 'idle', soot: 20, ash: 10, km: 0, regen: '', temp: 120, fault: 'none', done: 0 }, s); paint(); };
 

@@ -45,7 +45,7 @@ export function classSettingsForm(el: HTMLElement, init: Partial<ClassSettings> 
     h('div', { className: 'cs-row' }, h('label', {}, 'מסגרת', fw), h('label', {}, 'שנה', year)),
     h('p', { className: 'cs-hint' }, 'הבחינות של הכיתה (מסומנות לפי השנה, אפשר לשנות):'),
     box,
-    h('label', { className: 'cs-hv' }, hv, ' ⚡ גם מתח גבוה (HVE03)'),
+    h('label', { className: 'cs-hv' }, hv, ' גם מתח גבוה (HVE03)'),
   );
   fw.value = init.fw ?? '';
   fillYears();
@@ -65,5 +65,5 @@ export function settingsText(s: Partial<ClassSettings>): string {
   if (!s.fw && !s.exams?.length) return 'בלי מילוי מראש';
   const f = FRAMEWORKS.find((x) => x.id === s.fw)?.label.split(' – ')[0] ?? '';
   const y = YEARS[s.fw ?? '']?.find((x) => x.id === s.year)?.label ?? '';
-  return [f, y, (s.exams ?? []).join(', '), s.hv ? '⚡' : ''].filter(Boolean).join(' · ');
+  return [f, y, (s.exams ?? []).join(', '), s.hv ? 'מתח גבוה' : ''].filter(Boolean).join(' · ');
 }

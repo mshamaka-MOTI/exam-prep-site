@@ -24,7 +24,7 @@ export const still = () =>
 export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { onShow?: (t: Task) => void; speakFix?: (s: string) => string } = {}) {
   const topic = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
   const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const svg = $<SVGSVGElement>('svg');
+  const svg = $<SVGSVGElement>('svg:not(.ico-i)');
   const prompt = $('.lab-prompt'), input = $('.lab-input'), fb = $('.lab-fb'), dots = $('.lab-dots');
   const btnCheck = $<HTMLButtonElement>('.lab-check'), btnNext = $<HTMLButtonElement>('.lab-next');
   const btnPrev = $<HTMLButtonElement>('.lab-prev'), btnNew = $<HTMLButtonElement>('.lab-new');

@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 // הפעילות שלי: לוח אישי מהשרת, מכל המכשירים. כניסה אחרונה, מוכנות לכל שאלון, חוזקות וחולשות לפי נושא,
 // פעילות לאורך זמן והתקדמות בשיעורים. הנתונים מגיעים מ-auth { a: 'activity' }, והחישובים כאן בדפדפן.
 import { getCollection } from 'astro:content';
@@ -29,12 +30,12 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
 
       <div class="ac-two">
         <section class="card">
-          <h2>💪 החזקים שלי</h2>
+          <h2><Icon name="trending-up" /> החזקים שלי</h2>
           <ul class="ac-list" id="ac-strong"></ul>
           <p class="muted" id="ac-strong-none" hidden>עוד אין מספיק נתונים. תרגלו כמה שאלות בנושא, או עשו בחינת התמצאות.</p>
         </section>
         <section class="card">
-          <h2>🎯 כדאי לחזור על</h2>
+          <h2><Icon name="target" /> כדאי לחזור על</h2>
           <ul class="ac-list" id="ac-weak"></ul>
           <p class="muted" id="ac-weak-none" hidden>אין נושאים חלשים כרגע. כל הכבוד!</p>
         </section>
@@ -235,7 +236,7 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
 
 <style is:global>
   .ac-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .ac-tile { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius, 10px); background: var(--surface, #fff); }
+  .ac-tile { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .ac-tile b { font-size: 1.7rem; color: var(--navy); line-height: 1.1; }
   .ac-tile span { font-weight: 600; }
   .ac-tile small { color: var(--muted); }
@@ -244,17 +245,17 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
   .ac-exam p { margin: 0; font-size: 0.9rem; }
   .ac-exam-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .ac-pct { font-size: 1.2rem; color: var(--navy); }
-  .ac-meter { height: 10px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; min-width: 80px; }
-  .ac-meter span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .ac-meter { height: 10px; border-radius: var(--r-pill); background: var(--accent-soft); overflow: hidden; min-width: 80px; }
+  .ac-meter span { display: block; height: 100%; background: var(--accent); border-radius: var(--r-pill); }
   .ac-two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
   .ac-two .card { margin: 0; }
   .ac-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .ac-badge { display: inline-block; min-width: 4.2em; text-align: center; border-radius: 6px; padding: 1px 6px; font-size: 0.88rem; font-weight: 600; background: #eef2f7; }
-  .ac-badge[data-lvl='good'] { background: #cdeccf; }
-  .ac-badge[data-lvl='mid'] { background: #fff4cc; }
-  .ac-badge[data-lvl='low'] { background: #f8d7d7; }
+  .ac-badge { display: inline-block; min-width: 4.2em; text-align: center; border-radius: var(--r-2); padding: 1px 6px; font-size: 0.88rem; font-weight: 600; background: var(--surface-2); }
+  .ac-badge[data-lvl='good'] { background: var(--good-bg); }
+  .ac-badge[data-lvl='mid'] { background: var(--warn-bg); }
+  .ac-badge[data-lvl='low'] { background: var(--bad-bg); }
   .ac-chart { display: flex; align-items: flex-end; gap: 4px; height: 180px; padding: 8px 0 22px; border-bottom: 1px solid var(--line); direction: ltr; }
-  .ac-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 4px; }
+  .ac-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: var(--r-1); }
   .ac-col:hover, .ac-col:focus-visible { background: var(--accent-soft); outline: none; }
   .ac-bar { width: min(70%, 28px); background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; }
   .ac-bar.ac-zero { background: var(--line); }

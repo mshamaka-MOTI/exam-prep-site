@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: דיאגרמת תזמון שסתומים (M11).
 // דיאגרמה מעגלית: קשת יניקה (כחול), קשת פליטה (כתום), אזור החפיפה סביב נמ"ע, ומחוג ארכובה.
 // בלי JavaScript ובהדפסה: הדיאגרמה עם ערכים לדוגמה ומקרא.
@@ -48,7 +49,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
           <input type="range" class="lab-theta" min="0" max="718" step="2" value="0" aria-describedby="lab-vt-out" />
         </label>
         <output id="lab-vt-out" class="lab-theta-out" dir="ltr">0°</output>
-        <button type="button" class="btn lab-play" aria-pressed="false">▶ הפעלה</button>
+        <button type="button" class="btn lab-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
       </div>
       <figcaption class="lab-cap">
         <span><b class="c-in">IO / IC:</b> פתיחה וסגירה של שסתום היניקה (לפני נמ"ע / אחרי נמ"ת).</span>
@@ -66,7 +67,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -74,12 +75,13 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, pick, near, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="valve-timing"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector('svg:not(.ico-i)')!;
     const theta = root.querySelector<HTMLInputElement>('.lab-theta')!;
     const out = root.querySelector('.lab-theta-out')!;
     const play = root.querySelector<HTMLButtonElement>('.lab-play')!;
@@ -128,7 +130,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     const setTheta = (t: number) => { theta.value = String(t); draw(); };
     theta.addEventListener('input', draw);
     let raf = 0;
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.textContent = '▶ הפעלה'; };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; };
     play.addEventListener('click', () => {
       if (raf) return stop();
       if (still()) { setTheta((cyc() + 30) % 720); return; }

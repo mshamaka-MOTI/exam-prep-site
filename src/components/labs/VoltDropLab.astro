@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: נפילת מתח והתנגדות (M11).
 // מעגל מקורי: מאוורר רדיאטור (כ־19 A) דרך מתג, נתיך, חוט פלוס באורך 3 m, מחבר C1, חוט הארקה ונקודת הארקה G1.
 // מודד וירטואלי (שני בדקים חופשיים) וצבת זרם. המתחים מחושבים ממעגל טורי: I = E / ΣR.
@@ -93,8 +94,8 @@ const pins: [string, number, number, string][] = [
         <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
         <p class="meter-hint">בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.</p>
         <div class="meter-row">
-          <button type="button" class="btn meter-probe" data-use="red" aria-pressed="true">🔴 אדום: <span>לא מחובר</span></button>
-          <button type="button" class="btn meter-probe" data-use="black" aria-pressed="false">⚫ שחור: <span>B1 מינוס</span></button>
+          <button type="button" class="btn meter-probe" data-use="red" aria-pressed="true"><span class="probe-dot" data-c="red" aria-hidden="true"></span>אדום: <span>לא מחובר</span></button>
+          <button type="button" class="btn meter-probe" data-use="black" aria-pressed="false"><span class="probe-dot" data-c="black" aria-hidden="true"></span>שחור: <span>B1 מינוס</span></button>
         </div>
         <div class="meter-row">
           <button type="button" class="btn meter-sw" data-sw="on" aria-pressed="false">מתג S1: <b>כבוי</b></button>
@@ -109,7 +110,7 @@ const pins: [string, number, number, string][] = [
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -122,7 +123,7 @@ const pins: [string, number, number, string][] = [
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector('svg:not(.ico-i)')!;
     const read = root.querySelector('.meter-read')!;
     const amp = root.querySelector('.vd-amp b')!;
     const E = 12.6, RINT = 0.01, RHO = 0.0175, LEN = 3, LOAD = 0.62;

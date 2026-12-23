@@ -44,7 +44,7 @@ export function mountRoster(root: HTMLElement, code: string, call: Call) {
   ta.placeholder = 'מדביקים כאן עמודה מאקסל (או כמה עמודות: שם ומייל). מייל אחד בכל שורה.';
   ta.setAttribute('aria-label', 'הדבקת רשימת מיילים');
   const preview = el('p', '', 'roster-preview');
-  const add = btn('➕ הוספה לרשימה', 'btn btn-main');
+  const add = btn('הוספה לרשימה', 'btn btn-main');
   add.disabled = true;
   const msg = el('p', '', 'roster-msg');
   msg.setAttribute('role', 'status');
@@ -60,7 +60,7 @@ export function mountRoster(root: HTMLElement, code: string, call: Call) {
     add.disabled = !fresh;
     preview.textContent = !ta.value.trim() ? '' :
       `נמצאו ${parsed.list.length} מיילים: ${fresh} חדשים` + (parsed.list.length - fresh ? `, ${parsed.list.length - fresh} כבר ברשימה` : '') +
-      (parsed.bad.length ? `. ⚠️ ${parsed.bad.length} שורות בלי מייל תקין: ${parsed.bad.slice(0, 3).join(' | ')}${parsed.bad.length > 3 ? ' ...' : ''}` : '.');
+      (parsed.bad.length ? `. ${parsed.bad.length} שורות בלי מייל תקין: ${parsed.bad.slice(0, 3).join(' | ')}${parsed.bad.length > 3 ? ' ...' : ''}` : '.');
   });
   add.addEventListener('click', async () => {
     const have = new Set(members.map((m) => m.email));

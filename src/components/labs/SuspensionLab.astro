@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: השוואת מתלים (פסיבי, בולם בלוי, חצי־אקטיבי, אקטיבי) על אותו כביש.
 // איור מקורי. התנועה מחושבת ממודל רבע רכב (src/lib/suspension.ts), לא מצוירת מראש.
 import '../../styles/labs.css';
@@ -90,8 +91,8 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
         </div>
         <div class="sus-row">
           <label>כביש <select class="sus-road-sel"><option value="waves">גלי</option><option value="bump">פס האטה</option><option value="rough">משובש</option></select></label>
-          <button type="button" class="btn sus-play" aria-pressed="false">▶ הפעלה</button>
-          <button type="button" class="btn sus-slow" aria-pressed="false">🐢 הילוך איטי</button>
+          <button type="button" class="btn sus-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+          <button type="button" class="btn sus-slow" aria-pressed="false"><Icon name="gauge" /> הילוך איטי</button>
         </div>
         <table class="sus-read">
           <thead><tr><td></td><th scope="col"><i class="sus-key sus-key-a"></i> <span class="sus-n-a"></span></th><th scope="col"><i class="sus-key sus-key-b"></i> <span class="sus-n-b"></span></th></tr></thead>
@@ -112,7 +113,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -120,6 +121,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, still, type Task } from '../../lib/lab';
   import { DEF, DT, F_MAX, natural, road, run, start, staticLoad, step, zeta, type Kind, type Road, type State } from '../../lib/suspension';
   const root = document.querySelector<HTMLElement>('[data-lab="suspension"]');
@@ -254,7 +256,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
       const on = st.play && seen && !document.hidden;
       if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
       if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
-      play.textContent = still() ? '⏭ צעד קדימה' : st.play ? '⏸ עצירה' : '▶ הפעלה';
+      play.innerHTML = still() ? icon('skip-forward') + 'צעד קדימה' : st.play ? icon('pause') + 'עצירה' : icon('play') + 'הפעלה';
       play.setAttribute('aria-pressed', String(st.play));
       slow.setAttribute('aria-pressed', String(st.slow));
     };
@@ -267,7 +269,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
     const roadSel = $<HTMLSelectElement>('.sus-road-sel');
     roadSel.addEventListener('change', () => { st.road = roadSel.value as Road; st.slow = st.road === 'rough'; restart(); sync(); });
     // רץ רק כשהאנימציה על המסך
-    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('svg'));
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('svg:not(.ico-i)'));
     document.addEventListener('visibilitychange', sync);
 
     const set = (a: Kind, b: Kind, r: Road) => {

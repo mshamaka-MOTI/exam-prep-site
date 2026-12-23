@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: לחיצת היד בטעינת AC, קווי CP ו־PP (M11).
 // מודל: העמדה שולחת ±12V דרך 1 kΩ. ברכב: דיודה, 2.74 kΩ קבוע, ו־S2 עם 1.3 kΩ. בתקע נגד PP שמגדיר את זרם הכבל.
 // I max = D · 0.6 (בטווח 10%–85%). הזרם בפועל = המינימום מבין העמדה, הכבל וה־OBC. איור מקורי.
@@ -64,7 +65,7 @@ import '../../styles/labs.css';
         <output class="meter-read chg-read" dir="ltr" aria-live="polite"></output>
         <p class="meter-hint chg-sub"></p>
         <div class="meter-row">
-          <button type="button" class="btn chg-b-plug" aria-pressed="false">🔌 חיבור התקע</button>
+          <button type="button" class="btn chg-b-plug" aria-pressed="false"><Icon name="plug" /> חיבור התקע</button>
           <button type="button" class="btn chg-b-s2" aria-pressed="false">S2: הרכב מבקש טעינה</button>
         </div>
         <label class="br-foot">מחזור עבודה <input type="range" min="10" max="85" step="1" class="chg-s-d" /> <b dir="ltr" class="chg-v-d"></b></label>
@@ -78,7 +79,7 @@ import '../../styles/labs.css';
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -86,12 +87,13 @@ import '../../styles/labs.css';
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, near, pick, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="charging"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector('svg:not(.ico-i)')!;
     const CABLE: Record<number, number> = { 1500: 13, 680: 20, 220: 32, 100: 63 };
     const OBC = 32; // המטען ברכב במעבדה: תלת־פאזי 32 A
     type Fault = null | 'short' | 'nodiode';
@@ -137,7 +139,7 @@ import '../../styles/labs.css';
       svg.querySelector('.chg-k-t')!.textContent = charging() ? 'מגענים ●' : 'מגענים ○';
       svg.classList.toggle('chg-live', charging());
       svg.classList.toggle('chg-unplug', !st.plug);
-      bPlug.setAttribute('aria-pressed', String(st.plug)); bPlug.textContent = st.plug ? '🔌 ניתוק התקע' : '🔌 חיבור התקע';
+      bPlug.setAttribute('aria-pressed', String(st.plug)); bPlug.innerHTML = icon('plug') + (st.plug ? 'ניתוק התקע' : 'חיבור התקע');
       bS2.setAttribute('aria-pressed', String(st.s2)); bS2.disabled = !st.plug || locked;
       sd.value = String(st.duty); spp.value = String(st.pp);
       $('.chg-v-d').textContent = `${st.duty}%`;

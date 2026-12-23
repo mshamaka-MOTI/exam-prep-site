@@ -1,3 +1,4 @@
+import { icon } from './icons';
 // שדה תאריך בפורמט הישראלי DD/MM/YYYY.
 // שדה התאריך המובנה בדפדפן מציג את הפורמט לפי שפת הדפדפן (בדרך כלל MM/DD/YYYY), ואי אפשר לכפות פורמט אחר.
 // לכן מוסיפים לידו שדה טקסט ב־DD/MM/YYYY וכפתור לוח שנה, והשדה המקורי נשאר מוסתר ומחזיק את הערך (YYYY-MM-DD).
@@ -42,7 +43,7 @@ export function heDate(native: HTMLInputElement): HTMLInputElement {
   const cal = document.createElement('button');
   cal.type = 'button';
   cal.className = 'df-cal';
-  cal.textContent = '📅';
+  cal.innerHTML = icon('calendar');
   cal.setAttribute('aria-label', 'בחירה מלוח שנה');
   const wrap = document.createElement('span');
   wrap.className = 'df';

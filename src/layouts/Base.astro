@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import 'katex/dist/katex.min.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -48,7 +49,7 @@ const contact = [
         const a = JSON.parse(localStorage.getItem('rp:a11y') || '{}');
         const h = document.documentElement;
         if (a.fs) h.dataset.fs = a.fs;
-        for (const k of ['contrast', 'links', 'motion', 'font']) if (a[k]) h.classList.add('a11y-' + k);
+        for (const k of ['contrast', 'links', 'motion', 'font', 'dark']) if (a[k]) h.classList.add('a11y-' + k);
       } catch {}
       // מרצה מחובר: מצב מרצה (צבעים ופס עליון) כבר לפני הציור
       try {
@@ -62,13 +63,13 @@ const contact = [
     <header class="site-header">
       {isAdmin ? (
         <div class="mode-bar mode-bar-admin">
-          <div class="wrap"><span aria-hidden="true">🛠</span> <b>מצב ניהול</b>
+          <div class="wrap"><span aria-hidden="true"><Icon name="tool" /></span> <b>מצב ניהול</b>
             <a href={url('/admin/')}>לוח ניהול</a><a href={url('/admin/lecturers/')}>מרצים</a><a href={url('/admin/classes/')}>כיתות</a><a href={url('/admin/project/')}>קבוצות פרויקט</a><a href={url('/')} class="mode-out">חזרה לאתר ←</a>
           </div>
         </div>
       ) : (
         <div class="mode-bar mode-bar-lect">
-          <div class="wrap"><span aria-hidden="true">📊</span> <b>מצב מרצה</b> <span class="mode-note">חומרי הלימוד מוצגים כמו שהסטודנטים רואים אותם.</span>
+          <div class="wrap"><span aria-hidden="true"><Icon name="chart" /></span> <b>מצב מרצה</b> <span class="mode-note">חומרי הלימוד מוצגים כמו שהסטודנטים רואים אותם.</span>
             <a href={url('/teacher/')}>למסך המרצה: הכיתות והדוחות ←</a>
           </div>
         </div>
@@ -126,6 +127,7 @@ const contact = [
             <button type="button" data-fs="2" aria-pressed="false">גדול מאוד</button>
           </div>
           <button type="button" data-toggle="contrast" aria-pressed="false">ניגודיות גבוהה</button>
+          <button type="button" data-toggle="dark" aria-pressed="false">מצב כהה</button>
           <button type="button" data-toggle="links" aria-pressed="false">הדגשת קישורים</button>
           <button type="button" data-toggle="font" aria-pressed="false">גופן קריא</button>
           <button type="button" data-toggle="motion" aria-pressed="false">עצירת אנימציות</button>
@@ -280,7 +282,7 @@ const contact = [
 
         <!-- סטודנט חדש: מחכים שיפתח את הקישור מהמייל -->
         <div class="gate-stage gate-code" data-stage="link" hidden>
-          <p class="gate-sent"><span aria-hidden="true">📧</span> שלחנו קישור כניסה אל <bdi class="gate-mail" dir="ltr"></bdi></p>
+          <p class="gate-sent"><span aria-hidden="true"><Icon name="mail" /></span> שלחנו קישור כניסה אל <bdi class="gate-mail" dir="ltr"></bdi></p>
           <p>זו הכניסה הראשונה מהכתובת הזו. פתחו את המייל ולחצו על הכפתור <b>"כניסה לאתר"</b>. אפשר לפתוח אותו גם בטלפון: המסך הזה יתחבר לבד. מהפעם הבאה נכנסים עם המייל בלבד.</p>
           <p class="gate-wait"><span class="gate-spin" aria-hidden="true"></span> מחכים לכניסה מהמייל...</p>
           <p class="gate-spam"><b>לא הגיע תוך דקה?</b> חפשו בתיקיית <b>ספאם</b> (או "קידומי מכירות") מייל מ״מוטיטק״, וסמנו אותו <b>״לא ספאם״</b>. ואם אתם בכיתה של מרצה, אפשר גם לבקש ממנו להכניס את המייל לרשימת הכיתה, ואז נכנסים מיד.</p>
@@ -464,7 +466,7 @@ const contact = [
         busy = true; msg('שולחים...');
         const r = await auth({ a: 'lreset', email, back: location.origin + location.pathname });
         busy = false;
-        msg(r.ok ? '📧 אם המייל רשום כמרצה, נשלח אליו קישור לקביעת סיסמה. הקישור תקף 24 שעות.' : ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
+        msg(r.ok ? 'אם המייל רשום כמרצה, נשלח אליו קישור לקביעת סיסמה. הקישור תקף 24 שעות.' : ERR[r.err ?? ''] ?? 'משהו השתבש. נסו שוב.');
       };
       const setPw = async () => {
         const pass = pwPair('spw', 'spw2');
@@ -525,7 +527,7 @@ const contact = [
         bad: 'הפעולה לא התקבלה. נסו שוב.',
       };
       const PEND: Record<string, string> = {
-        'lect-pending': '✅ הבקשה שלך להיכנס כמרצה נמצאת אצל מנהל האתר. כשהיא תאושר תקבל/י מייל, ואז נכנסים כאן ב"אני מרצה" עם המייל והסיסמה שבחרת.',
+        'lect-pending': 'הבקשה שלך להיכנס כמרצה נמצאת אצל מנהל האתר. כשהיא תאושר תקבל/י מייל, ואז נכנסים כאן ב"אני מרצה" עם המייל והסיסמה שבחרת.',
         'lect-rejected': 'הבקשה להיכנס כמרצה לא אושרה. לבירור פנו למנהל האתר.',
       };
       // תשובת השרת אחרי כניסה (מייל, קישור, סיסמה)
@@ -712,7 +714,12 @@ const contact = [
         if (!b) return;
         const a = readA();
         if (b.dataset.fs !== undefined) a.fs = b.dataset.fs;
-        else if (b.dataset.toggle) a[b.dataset.toggle] = !a[b.dataset.toggle];
+        else if (b.dataset.toggle) {
+          a[b.dataset.toggle] = !a[b.dataset.toggle];
+          // ניגודיות גבוהה ומצב כהה הן שתי ערכות צבע: אחת בכל פעם
+          if (a[b.dataset.toggle] && b.dataset.toggle === 'dark') a.contrast = false;
+          if (a[b.dataset.toggle] && b.dataset.toggle === 'contrast') a.dark = false;
+        }
         else if (b.hasAttribute('data-reset')) { saveA({}); return; }
         saveA(a);
       });

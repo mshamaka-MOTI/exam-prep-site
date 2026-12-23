@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
@@ -23,7 +24,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
         <form id="t-new" onsubmit="return false">
           <div class="t-row">
             <label>שם הכיתה <input id="t-name" required maxlength="60" placeholder="למשל: יד 2 בוקר תשפ״ז" /></label>
-            <button type="submit" class="btn btn-main">➕ פתיחת כיתה</button>
+            <button type="submit" class="btn btn-main"><Icon name="plus" /> פתיחת כיתה</button>
           </div>
           <details class="t-set">
             <summary>המסגרת והבחינות של הכיתה (מומלץ: ימולאו מראש לסטודנטים)</summary>
@@ -55,7 +56,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
           <form class="t-row" id="t-addlect" onsubmit="return false">
             <label>המייל של המרצה <input id="t-lmail" type="email" dir="ltr" required maxlength="100" placeholder="name@college.ac.il" /></label>
             <label>מקצוע <input id="t-lsub" maxlength="30" placeholder="למשל: חשמל, ADAS" /></label>
-            <button type="submit" class="btn">➕ הוספת מרצה</button>
+            <button type="submit" class="btn"><Icon name="plus" /> הוספת מרצה</button>
           </form>
           <p class="muted" id="t-staff-note">אפשר להוסיף רק מרצה שכבר אושר באתר (נרשם ב"אני מרצה" ומנהל האתר אישר אותו).</p>
           <p class="t-msg" id="t-stmsg" role="status"></p>
@@ -222,7 +223,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     $('t-codes-t').hidden = !codes.length;
     $('t-none').hidden = codes.length > 0;
     for (const c of codes) {
-      const man = el('button', '👥 סטודנטים ומרצים', 'btn btn-main'); man.type = 'button';
+      const man = el('button', 'סטודנטים ומרצים', 'btn btn-main'); man.type = 'button';
       man.addEventListener('click', () => manage(c));
       const rep = el('button', 'דוח הכיתה', 'btn'); rep.type = 'button';
       rep.addEventListener('click', () => report(c));
@@ -325,7 +326,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     // ברשימה ועוד לא נכנסו לאתר: כדי לדעת את מי להזכיר
     const wait = r.waiting ?? [];
     $('t-wait').hidden = !wait.length;
-    $('t-wait').textContent = wait.length ? `⏳ ${wait.length} ברשימה ועוד לא נכנסו לאתר: ` + wait.map((w) => w.name || w.email).join(', ') : '';
+    $('t-wait').textContent = wait.length ? `${wait.length} ברשימה ועוד לא נכנסו לאתר: ` + wait.map((w) => w.name || w.email).join(', ') : '';
 
     const avgQ = (q: Record<string, number>) => { const v = Object.values(q); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
     const stu = $('t-stu'); stu.innerHTML = '';
@@ -374,11 +375,11 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   .t-between { justify-content: space-between; align-items: center; }
   .t-between h2 { margin: 0; }
   .t-row label { display: grid; gap: 4px; font-weight: 600; flex: 1 1 240px; }
-  #t-root input:not([type=checkbox]):not([type=radio]) { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  #t-root input:not([type=checkbox]):not([type=radio]) { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-2); }
   .t-msg { min-height: 1.4em; }
-  .t-set { margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .t-set { margin: 10px 0; border: 1px solid var(--line); border-radius: var(--r-3); padding: 8px 12px; }
   .t-set summary { cursor: pointer; font-weight: 600; }
-  .t-wait { background: #fffbea; border: 1px solid #fcd34d; border-radius: 8px; padding: 8px 10px; }
+  .t-wait { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: var(--r-2); padding: 8px 10px; }
   .t-scroll { overflow-x: auto; }
   .t-table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 0.95rem; }
   .t-table th, .t-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; vertical-align: middle; }
@@ -388,15 +389,15 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   .t-acts { display: flex; flex-wrap: wrap; gap: 6px; }
   .t-acts .btn { padding: 4px 10px; font-size: 0.88rem; }
   .t-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
-  .t-stat { display: grid; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; min-width: 120px; }
+  .t-stat { display: grid; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--r-3); min-width: 120px; }
   .t-stat b { font-size: 1.5rem; color: var(--navy); }
   .t-stat span { color: var(--muted); font-size: 0.9rem; }
-  .t-score { display: inline-block; min-width: 2.6em; text-align: center; border-radius: 6px; padding: 1px 6px; }
-  .t-score[data-lvl='good'] { background: #cdeccf; }
-  .t-score[data-lvl='mid'] { background: #fff4cc; }
-  .t-score[data-lvl='low'] { background: #f8d7d7; }
+  .t-score { display: inline-block; min-width: 2.6em; text-align: center; border-radius: var(--r-2); padding: 1px 6px; }
+  .t-score[data-lvl='good'] { background: var(--good-bg); }
+  .t-score[data-lvl='mid'] { background: var(--warn-bg); }
+  .t-score[data-lvl='low'] { background: var(--bad-bg); }
   .t-comments { list-style: none; padding: 0; display: grid; gap: 10px; }
-  .t-comments li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .t-comments li { border: 1px solid var(--line); border-radius: var(--r-2); padding: 8px 12px; }
   .t-comments p { margin: 4px 0 0; }
   .t-chead { font-size: 0.9rem; color: var(--muted); }
 </style>
@@ -406,5 +407,5 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   .t-staff .btn { padding: 2px 10px; font-size: 0.85rem; }
   .t-set[hidden], #t-addlect[hidden], .t-filter[hidden] { display: none; }
   .t-filter { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
-  .t-filter select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .t-filter select { font: inherit; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-2); }
 </style>

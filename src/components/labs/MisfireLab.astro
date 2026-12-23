@@ -1,4 +1,5 @@
 ---
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: תקלת הצתה בצילינדר (P030x) ובדיקת החלפת סלילים.
 // מנוע 4 צילינדרים בטור, סדר הצתה 1-3-4-2, סליל לכל מצת (COP). תקלה אקראית: סליל, מצת או מזרק.
 // מחשב המנוע מזהה החמצה לפי האטה של גל הארכובה (CKP) בזמן ההצתה של הצילינדר. הערכים לדוגמה בלבד.
@@ -67,7 +68,7 @@ const X = [62, 122, 182, 242]; // מרכזי הצילינדרים 1–4
       </figcaption>
       <div class="meter mf-ctl" aria-label="פקדים">
         <div class="meter-row">
-          <button type="button" class="btn mf-run" aria-pressed="false">▶ התנעה</button>
+          <button type="button" class="btn mf-run" aria-pressed="false"><Icon name="play" /> התנעה</button>
           <button type="button" class="btn mf-clear">מחיקת קודים</button>
         </div>
         <div class="meter-row mf-swap">
@@ -92,7 +93,7 @@ const X = [62, 122, 182, 242]; // מרכזי הצילינדרים 1–4
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -100,12 +101,13 @@ const X = [62, 122, 182, 242]; // מרכזי הצילינדרים 1–4
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, pick, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="misfire"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector('svg')!;
+    const svg = root.querySelector('svg:not(.ico-i)')!;
     const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const ORDER = [0, 2, 3, 1]; // 1-3-4-2
     type Fault = { kind: 'coil' | 'plug' | 'inj' | 'none'; at: number }; // coil: אות הסליל; אחרת: צילינדר
@@ -157,7 +159,7 @@ const X = [62, 122, 182, 242]; // מרכזי הצילינדרים 1–4
       svg.querySelector('.mf-wave')!.setAttribute('d', w.d);
       svg.querySelector('.mf-wave-note')!.textContent = '';
       svg.querySelector('.mf-scope-title')!.textContent = `סקופ: מתח ראשוני, סליל ${L[st.coils[st.scope]]} בצילינדר ${st.scope + 1}`;
-      $('.mf-run').textContent = st.run ? '■ כיבוי' : '▶ התנעה';
+      $('.mf-run').innerHTML = st.run ? icon('stop') + 'כיבוי' : icon('play') + 'התנעה';
       $('.mf-run').setAttribute('aria-pressed', String(st.run));
       $('.mf-note-out')?.remove();
       const note = document.createElement('p'); note.className = 'meter-hint mf-note-out'; note.textContent = w.note;
