@@ -38,6 +38,8 @@ const STR = {
 };
 
 export function createSheet(mech, { layout: forcedLayout } = {}) {
+  // מנגנון שאינו מנוע בעירה מחליף מחרוזות (למשל "מעבר לפעימה הבאה" -> "מעבר לשלב הבא"). מנגנון אחד בכל דף.
+  if (mech.strings) Object.assign(STR, mech.strings);
   const q = new URLSearchParams(location.search);
   const layoutName = forcedLayout || q.get('layout') || document.body.dataset.layout || mech.meta.layout || 'sheet';
   document.body.dataset.layout = layoutName;
@@ -233,7 +235,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     let fHtml = '';
     if (mech.formula) {
       const f = mech.formula(ctx);
-      fHtml = STR.formula(f.a, f.b);
+      // מנגנון יכול להחזיר html משלו (מחרוזת קבועה שהוא בונה), אחרת נוסחת הארכובה/גל הזיזים
+      fHtml = f.html ?? STR.formula(f.a, f.b);
       if (fEl && fEl.innerHTML !== fHtml) fEl.innerHTML = fHtml;
     }
     const st = $('statusSpeed');
@@ -260,11 +263,12 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const now = performance.now();
     const readouts = (model.readouts || []).map((r) => { const v = r.value(ctx); return typeof v === 'string' ? { label: r.label, text: v } : { label: r.label, text: v.text, cls: v.cls || '' }; });
     const f = mech.formula ? mech.formula(ctx) : null;
+    const formulaHtml = f ? (f.html ?? STR.formula(f.a, f.b)) : '';
     const key = JSON.stringify([s, readouts, f, state.playing]);
     if (key === lastKey || now - lastPost < 90) return;
     lastKey = key; lastPost = now;
     try {
-      window.parent.postMessage({ type: 'inkworks', id: mech.id, phase: { k: s, name: P[s].name, nick: P[s].nick, text: P[s].text, color: P[s].color }, readouts, formula: f, playing: state.playing, status: playWord }, location.origin);
+      window.parent.postMessage({ type: 'inkworks', id: mech.id, phase: { k: s, name: P[s].name, nick: P[s].nick, text: P[s].text, color: P[s].color }, readouts, formula: f, formulaHtml, playing: state.playing, status: playWord }, location.origin);
     } catch { /* אין הורה באותו מקור */ }
   }
 
@@ -343,27 +347,34 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       ctx.fillStyle = P[s].color; ctx.globalAlpha = 0.9;
       ctx.fillRect(x0 + 1, 1, x1 - x0 - 2, bandH - 2);
       ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      // תווית בלי אותיות עבריות (למשל U+) נכתבת משמאל לימין, כדי שהסימן לא יקפוץ לצד השני
+      ctx.direction = /[֐-׿]/.test(P[s].short) ? 'inherit' : 'ltr';
       ctx.fillText(P[s].short, (x0 + x1) / 2, bandH / 2 + 0.5);
+      ctx.direction = 'inherit';
     }
     // ציר גל ארכובה (מעלות) מתחת לרצועה
     ctx.font = `500 9.5px ${MONO}`; ctx.fillStyle = 'rgba(22,27,38,.6)'; ctx.strokeStyle = 'rgba(22,27,38,.35)'; ctx.lineWidth = 1;
     const narrow = W < 520;
-    for (let d = 0; d <= CYCLE + 1e-6; d += 90) {
+    const tick = LIFT.tick ?? 90;
+    for (let d = 0; d <= CYCLE + 1e-6; d += tick) {
       const x = X(d);
       ctx.beginPath(); ctx.moveTo(x, y0 - 3); ctx.lineTo(x, y1); ctx.setLineDash([2, 3]); ctx.stroke(); ctx.setLineDash([]);
-      if (!narrow || d % 180 === 0) { ctx.textAlign = d === 0 ? 'left' : d === CYCLE ? 'right' : 'center'; ctx.fillText(`${d}°`, x, bandH + topAxis / 2 + 2); }
+      if (!narrow || d % (tick * 2) === 0) { ctx.textAlign = d === 0 ? 'left' : d === CYCLE ? 'right' : 'center'; ctx.fillText(LIFT.tickLabel ? LIFT.tickLabel(d) : `${d}°`, x, bandH + topAxis / 2 + 2); }
     }
     // ציר גל זיזים למטה
     const div = LIFT.second?.div ?? 2;
-    for (let d = 0; d <= CYCLE / div + 1e-6; d += 45) {
+    if (LIFT.second) for (let d = 0; d <= CYCLE / div + 1e-6; d += 45) {
       const x = X(d * div);
       if (!narrow || d % 90 === 0) { ctx.textAlign = d === 0 ? 'left' : d * div === CYCLE ? 'right' : 'center'; ctx.fillText(`${d}°`, x, H - botAxis / 2); }
     }
     ctx.textAlign = 'right'; ctx.font = `500 9.5px ${SANS}`; ctx.fillStyle = 'rgba(22,27,38,.75)';
     // שמות הצירים (בעברית) בפינה
     ctx.textAlign = 'left';
-    ctx.textAlign = "center"; ctx.fillText(`↑ ${LIFT.first?.label || "" }`, X(290), y0 + 7);
-    ctx.fillText(`↓ ${LIFT.second?.label || "" }`, X(290), y1 - 6);
+    // מקום שמות הצירים: ברירת המחדל 40% מהמחזור (במנוע: 288°), או labelAt של המנגנון
+    const LX = X(LIFT.labelAt ?? CYCLE * 0.4);
+    ctx.textAlign = "center";
+    if (LIFT.first?.label) ctx.fillText(`↑ ${LIFT.first.label}`, LX, y0 + 7);
+    if (LIFT.second?.label) ctx.fillText(`↓ ${LIFT.second.label}`, LX, y1 - 6);
     // חפיפה: הצללה סגולה עם קווקוו (סימן שאינו צבע)
     const sh = LIFT.shade;
     if (sh) {
@@ -382,7 +393,14 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       else ctx.fillText(sh.label, X(a) - 3, y0 + 7);
     }
     // עקומות ההרמה
-    const yOf = (f) => y1 - (y1 - y0 - 14) * f;
+    // טווח העקומות: ברירת המחדל 0..1 (הרמה). range: [-1, 1] לזרם חילופין, עם קו אפס
+    const [lo, hi] = LIFT.range || [0, 1];
+    const yOf = (f) => y1 - (y1 - y0 - 14) * (f - lo) / (hi - lo);
+    if (lo < 0) {
+      ctx.strokeStyle = 'rgba(22,27,38,.55)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X(0), yOf(0)); ctx.lineTo(X(CYCLE), yOf(0)); ctx.stroke();
+      if (LIFT.zeroLabel) { ctx.fillStyle = 'rgba(22,27,38,.6)'; ctx.font = `500 9px ${MONO}`; ctx.textAlign = 'left'; ctx.fillText(LIFT.zeroLabel, X(0) + 2, yOf(0) - 6); }
+    }
     LIFT.curves.forEach((c) => {
       ctx.strokeStyle = c.color; ctx.lineWidth = 2.4; ctx.setLineDash(c.dash || []);
       ctx.beginPath();
@@ -390,9 +408,10 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       ctx.stroke(); ctx.setLineDash([]);
       // שם העקומה ליד השיא שלה
       let best = 0, bd = 0;
+      best = -Infinity;
       for (let d = 0; d < CYCLE; d += 4) { const f = c.f(d); if (f > best) { best = f; bd = d; } }
       ctx.fillStyle = c.color; ctx.font = `700 10.5px ${SANS}`; ctx.textAlign = 'center';
-      ctx.fillText(c.label, X(bd), yOf(best) - 7);
+      if (c.label) ctx.fillText(c.label, X(c.labelAt ?? bd), yOf(c.labelAt != null ? c.f(c.labelAt) : best) - 7);
     });
     // סימני IO/IC/EO/EC
     ctx.font = `600 9px ${MONO}`; ctx.fillStyle = 'rgba(22,27,38,.7)';
@@ -798,7 +817,7 @@ function buildDom(mech, figure) {
   const D = mech.driver;
   const actions = (mech.actions || []).map((a, k) => `<button class="act motion-btn" id="act${k}" type="button">${esc(a.label)}</button>`).join('');
   const stage = `<div class="stage" id="stage" dir="ltr"><canvas id="gl" role="img" aria-label="${esc(m.alt || STR.model3d)}"></canvas><svg class="leaders" id="leaders" aria-hidden="true"></svg><div class="callouts" id="callouts" dir="rtl"></div></div>`;
-  const chartEl = `<canvas id="chart" class="${mech.chart?.lift ? 'lift' : ''}" role="img" aria-label="${esc(STR.chartAria)}"></canvas>`;
+  const chartEl = `<canvas id="chart" class="${mech.chart?.lift ? 'lift' : ''}" role="img" aria-label="${esc(mech.chart?.aria || STR.chartAria)}"></canvas>`;
 
   if (figure) {
     document.body.insertAdjacentHTML('afterbegin', `
