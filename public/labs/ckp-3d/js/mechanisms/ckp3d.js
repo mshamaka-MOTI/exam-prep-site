@@ -2,19 +2,23 @@
    מנגנון: חיישן מיקום גל ארכובה מסוג הול (CKP, Crankshaft Position Sensor) מול גלגל שיניים 60−2.
    כתוב במבנה של מנגנוני Inkworks (רישיון MIT), לאתר מוטיטק.
 
-   המשתנה היחיד: theta = זווית גל הארכובה במעלות. 0° = תחילת המרווח (שתי השיניים החסרות) מול החיישן.
+   המשתנה היחיד: theta = זווית גל הארכובה במעלות. המרווח (שתי השיניים החסרות) מגיע לחיישן ב־174°,
+   כך שבגרף הוא באמצע ולא חתוך בקצוות. w = theta − 174 = הזווית מתחילת המרווח.
    הגלגל: 60 מקומות של 6° כל אחד. מקומות 0 ו־1 ריקים (השן החסרה), ובשאר 58 שיניים ברוחב 3°.
-   בדוגמה הזו בוכנה 1 בנקודה המתה העליונה (נמ"ע) כשהשן ה־14 אחרי המרווח מול החיישן (93°).
+   בדוגמה הזו בוכנה 1 בנקודה המתה העליונה (נמ"ע) כשהשן ה־14 אחרי המרווח מול החיישן (93° אחרי תחילת המרווח).
    האות: שן מול החיישן = שדה חזק = 5 V, רווח = 0 V (יש חיישנים הפוכים). התדר: n/60 · 60 = n הרץ.
    להשוואה, בגרף גם האות של חיישן השראתי: מתח שתלוי בקצב השינוי של השדה, ולכן גדל עם הסל"ד.
    ========================================================================= */
 import { mod, clamp01, smooth, D2R } from 'inkworks/kit.js';
 
-const TDC = 93;                            // בוכנה 1 בנמ"ע
+const G = 174;                             // תחילת המרווח מול החיישן (זווית בגרף)
+const TDC_W = 93;                          // נמ"ע של בוכנה 1: 93° אחרי תחילת המרווח (השן ה־14)
+const TDC = G + TDC_W;                     // = 267° בגרף
+const wOf = (phi) => mod(phi - G, 360);    // הזווית מתחילת המרווח
 const rpmOf = (x) => 3000 * x;
 /** כמה שן קרובה למרכז החיישן (0..1): 1 מול השן, 0 באמצע הרווח. */
 function toothB(phi) {
-  const p = mod(phi, 360), k = Math.floor(p / 6);
+  const p = wOf(phi), k = Math.floor(p / 6);
   let best = 0;
   for (const kk of [k - 1, k, k + 1]) {
     if (mod(kk, 60) < 2) continue;
@@ -28,7 +32,7 @@ const SLOPE = 1.5 / 1.4;
 const inductive = (phi, rpm) => (-(toothB(phi + 0.3) - toothB(phi - 0.3)) / 0.6 / SLOPE) * Math.min(1, rpm / 2000);
 /** מספר השן מול החיישן (1..58), או 0 במרווח / ברווח. */
 function toothNo(phi) {
-  const p = mod(phi, 360), k = Math.floor(p / 6);
+  const p = wOf(phi), k = Math.floor(p / 6);
   if (k < 2) return 0;
   return Math.abs(p - (k * 6 + 3)) <= 1.5 ? k - 1 : 0;
 }
@@ -63,17 +67,17 @@ export default {
     chartAria: 'גרף האות של חיישן ההול ושל חיישן השראתי לאורך סיבוב אחד של גל הארכובה. גררו כדי לסובב את הגל',
   },
   cycle: 360,
-  start: 20,
-  bounds: () => [0, 12, TDC - 6, TDC + 6],
+  start: 140,
+  bounds: () => [0, G, G + 12, TDC - 6],
   phases: [
+    { name: 'שן אחרי שן', nick: 'כל שן = 6°', list: 'שיניים', short: 'שיניים', key: 'אות מרובע', color: C.count,
+      text: 'כל שן שעוברת מול החיישן מחזקת את השדה המגנטי בשבב ההול, והאות קופץ ל־5 V. ברווח בין השיניים השדה נחלש, והאות יורד ל־0 V. כל שן היא 6° של גל הארכובה (360° ÷ 60). הסתכלו על הגלגל: המרווח של השן החסרה מתקרב לחיישן.' },
     { name: 'השן החסרה', nick: 'נקודת הייחוס', list: 'השן החסרה', short: 'מרווח', key: 'אות נמוך ארוך', color: C.gap,
       text: 'מול החיישן עובר המרווח של שתי השיניים החסרות. השדה המגנטי חלש יותר זמן, והאות נשאר 0 V כמעט פי חמישה יותר זמן מרווח רגיל. כך מחשב המנוע (ECU, Engine Control Unit) מזהה את נקודת הייחוס בכל סיבוב.' },
-    { name: 'סופרים שיניים', nick: 'כל שן = 6°', list: 'ספירה', short: 'ספירה', key: 'שן אחרי שן', color: C.count,
-      text: 'כל שן שעוברת מול החיישן מחזקת את השדה המגנטי בשבב ההול, והאות קופץ ל־5 V. ברווח בין השיניים השדה נחלש, והאות יורד ל־0 V. המחשב סופר את השיניים מהמרווח: כל שן היא 6° של גל הארכובה (360° ÷ 60).' },
+    { name: 'סופרים מהמרווח', nick: 'שן 1, 2, 3...', list: 'ספירה', short: 'ספירה', key: 'כל שן = 6°', color: C.rest,
+      text: 'אחרי המרווח המחשב מתחיל לספור מחדש: שן 1, שן 2, שן 3... כל שן מוסיפה 6°. הוא לא רואה את הבוכנה, אבל הוא יודע בדיוק כמה הגל הסתובב מאז המרווח, ולכן גם איפה הבוכנות.' },
     { name: 'נמ"ע של בוכנה 1', nick: 'השן ה־14', list: 'נמ"ע 1', short: 'נמ"ע', key: 'מיקום ידוע', color: C.tdc,
-      text: 'השן ה־14 אחרי המרווח מול החיישן: הגל סובב 93° מתחילת המרווח, ובוכנה 1 בנקודה המתה העליונה (נמ"ע). המרחק הזה קבוע בכל מנוע, ולכן המחשב יודע בכל רגע איפה הבוכנות, ומתי להזריק ולהצית. כדי לדעת אם זו דחיסה או פליטה, הוא נעזר גם בחיישן גל הזיזים.' },
-    { name: 'עד המרווח הבא', nick: '58 שיניים בסיבוב', list: 'המשך', short: 'המשך', key: 'סל"ד מהתדר', color: C.rest,
-      text: 'הגל ממשיך להסתובב, והמחשב ממשיך לספור: 58 שיניים ומרווח בכל סיבוב. מספר הפולסים בשנייה נותן את הסל"ד. חיישן הול צריך הזנה (5 V), אבל גובה האות קבוע בכל מהירות, גם כשהמנוע כמעט עומד. הורידו את הסל"ד ל־0 וגררו את הגרף: האות עדיין מתחלף.' },
+      text: 'השן ה־14 אחרי המרווח מול החיישן: הגל סובב 93° מתחילת המרווח, ובוכנה 1 בנקודה המתה העליונה (נמ"ע). המרחק הזה קבוע בכל מנוע, ולכן המחשב יודע מתי להזריק ולהצית. כדי לדעת אם זו דחיסה או פליטה, הוא נעזר גם בחיישן גל הזיזים. מספר הפולסים בשנייה נותן את הסל"ד, וגובה האות של חיישן הול קבוע בכל מהירות.' },
   ],
   instances: { count: 1, label: 'חיישן', short: 'חיישן', offset: [0] },
   driver: {
@@ -97,13 +101,13 @@ export default {
     lift: {
       range: [0, 1],
       tick: 30,
-      labelAt: 230,
+      labelAt: 320,
       first: { label: 'זווית גל הארכובה' },
-      shade: { color: C.gap, label: 'המרווח', spans: [[358.5, 360], [0, 13.5]] },
+      shade: { color: C.gap, label: 'המרווח', spans: [[G - 1.5, G + 13.5]] },
       marks: [{ at: TDC, label: 'נמ"ע 1' }],
       curves: [
-        { label: 'חיישן הול', color: C.hall, dash: [], f: (t) => 0.56 + 0.36 * signal(t), labelAt: 50 },
-        { label: 'השראתי (להשוואה)', color: C.ind, dash: [], f: (t) => 0.24 + 0.19 * inductive(t, curRPM), labelAt: 160 },
+        { label: 'חיישן הול', color: C.hall, dash: [], f: (t) => 0.56 + 0.36 * signal(t), labelAt: 40 },
+        { label: 'השראתי (להשוואה)', color: C.ind, dash: [], f: (t) => 0.24 + 0.19 * inductive(t, curRPM), labelAt: 100 },
       ],
     },
   },
@@ -112,9 +116,9 @@ export default {
     box: [[-0.75, -0.75, -0.95], [1.82, 1.32, 0.3]] },
   compactCallouts: [1, 2, 3, 6],
   keyStates: [
-    { at: 6, label: 'השן החסרה' },
-    { at: 33, label: 'שן מול החיישן' },
-    { at: 36, label: 'רווח בין שיניים' },
+    { at: 147, label: 'שן מול החיישן' },
+    { at: 150, label: 'רווח בין שיניים' },
+    { at: G + 6, label: 'השן החסרה' },
     { at: TDC, label: 'נמ"ע בוכנה 1' },
   ],
   formula: ({ s }) => {
@@ -144,7 +148,9 @@ export default {
     const hole = new THREE.Path(); hole.absarc(0, 0, 0.1, 0, Math.PI * 2, true); sh.holes.push(hole);
     for (let k = 0; k < 6; k++) { const h = new THREE.Path(); const [x, y] = P(0.38, k * 60 + 30); h.absarc(x, y, 0.085, 0, Math.PI * 2, true); sh.holes.push(h); }
     const wheelGeo = new THREE.ExtrudeGeometry(sh, { depth: W_T, bevelEnabled: false, curveSegments: 16 }).translate(0, 0, -W_T / 2);
-    crank.add(part(wheelGeo, toon('#c3ccd8'), { edges: 40 }));
+    const wheel = part(wheelGeo, toon('#c3ccd8'), { edges: 40 });
+    wheel.rotation.z = G * D2R;
+    crank.add(wheel);
     // גל וזרועות הארכובה
     const shaft = part(zCyl(0.1, 1.05, 28), M.steel, { edges: 40 });
     shaft.position.z = -0.37;
@@ -228,11 +234,11 @@ export default {
     /* ---------- הגדלה: שכבת ההול ---------- */
     const zoom = new THREE.Group();
     zoom.position.set(...ZOOM);
+    zoom.rotation.x = Math.PI / 2;               // השכבה פונה אל הצופה: השדה נכנס לתוך המסך, והסטייה של האלקטרונים למטה
     root.add(zoom);
     const plateMat = toon('#93c5fd', { transparent: true, opacity: 0.85 });
     zoom.add(part(new THREE.BoxGeometry(0.6, 0.025, 0.34), plateMat, { edges: 40 }));
     const ring = inkRing(0.46, 0, ghostLine, 64);
-    ring.rotation.x = Math.PI / 2;
     ring.computeLineDistances();
     zoom.add(ring);
     const lead = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(X_TIP + 0.015, 0.05, 0), V3(ZOOM[0] - 0.3, ZOOM[1] - 0.38, ZOOM[2])]), ghostLine);
@@ -242,21 +248,28 @@ export default {
     for (const sx of [-1, 1]) { const c = part(new THREE.BoxGeometry(0.03, 0.04, 0.3), M.copper); c.position.x = sx * 0.315; zoom.add(c); }
     const edgeMat = (hex) => new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0 });
     const edgeNeg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.025), edgeMat('#2563eb'));
-    edgeNeg.position.z = -0.17;
+    edgeNeg.position.z = 0.17;
     const edgePos = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.025), edgeMat('#dc2626'));
-    edgePos.position.z = 0.17;
+    edgePos.position.z = -0.17;
     zoom.add(edgeNeg, edgePos);
-    // חיצי השדה (מלמעלה למטה, דרך השכבה)
-    const arrows = [];
-    for (const ax of [-0.16, 0, 0.16]) {
-      const a = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), V3(ax, 0.26, 0), 0.4, new THREE.Color(C.field), 0.07, 0.045);
-      a.line.material.transparent = a.cone.material.transparent = true;
-      zoom.add(a);
-      arrows.push(a);
+    // השדה נכנס לתוך המסך, דרך השכבה: הסימן המקובל ⊗ (עיגול עם איקס)
+    const crossMat = new THREE.MeshBasicMaterial({ color: C.field, transparent: true, depthWrite: false });
+    const ringG = new THREE.TorusGeometry(0.03, 0.0045, 6, 28).rotateX(Math.PI / 2);
+    const barG = new THREE.BoxGeometry(0.044, 0.004, 0.007);
+    const crosses = new THREE.Group();
+    for (const cx of [-0.18, 0, 0.18]) for (const cz of [-0.1, 0.1]) {
+      const g = new THREE.Group();
+      g.position.set(cx, 0.016, cz);
+      g.add(new THREE.Mesh(ringG, crossMat));
+      for (const r of [Math.PI / 4, -Math.PI / 4]) { const b = new THREE.Mesh(barG, crossMat); b.rotation.y = r; g.add(b); }
+      crosses.add(g);
     }
-    // אלקטרונים: בלי שדה הם עוברים ישר, עם שדה הם נדחקים לקצה האחורי
+    crosses.traverse((o) => { o.renderOrder = 6; });
+    zoom.add(crosses);
+    // אלקטרונים: בלי שדה הם עוברים ישר. עם שדה הכוח F = q · v × B דוחף אותם לקצה אחד (במסך: למטה),
+    // שם נאסף מטען שלילי, ובקצה השני נשאר מטען חיובי: זה מתח ההול
     const eStraight = stream([V3(-0.29, 0.02, 0.02), V3(0, 0.02, 0.0), V3(0.29, 0.02, -0.02)], new THREE.Color('#1e3a8a'), { count: 18, size: 5, parent: zoom });
-    const eBent = stream([V3(-0.29, 0.02, 0.04), V3(-0.12, 0.02, -0.05), V3(0.05, 0.02, -0.12), V3(0.29, 0.02, -0.15)], new THREE.Color('#1e3a8a'), { count: 18, size: 5, parent: zoom });
+    const eBent = stream([V3(-0.29, 0.02, -0.04), V3(-0.12, 0.02, 0.05), V3(0.05, 0.02, 0.12), V3(0.29, 0.02, 0.15)], new THREE.Color('#1e3a8a'), { count: 18, size: 5, parent: zoom });
 
     /* ---------- pose ---------- */
     const cur = { phi: 0, B: 0 };
@@ -279,7 +292,7 @@ export default {
       fMatOn.opacity = 0.15 + 0.85 * B;
       fMatOff.opacity = 0.45 * (1 - B);
       edgeNeg.material.opacity = edgePos.material.opacity = 0.9 * B;
-      arrows.forEach((ar) => { ar.line.material.opacity = ar.cone.material.opacity = 0.15 + 0.85 * B; ar.setLength(0.12 + 0.28 * B, 0.07, 0.045); });
+      crossMat.opacity = 0.12 + 0.88 * B;
       eStraight.mat.opacity = 1 - B;
       eBent.mat.opacity = B;
       const flow = Math.min(0.05, dt) * 0.5;
@@ -297,23 +310,23 @@ export default {
       },
       callouts: [
         { n: 1, name: 'גלגל שיניים 60−2', at: (v) => v.set(-0.36, 0.6, 0.05) },
-        { n: 2, name: 'השן החסרה', at: (v) => { const g = (6 - cur.phi) * D2R; return v.set(0.66 * Math.cos(g), 0.66 * Math.sin(g), 0.05); } },
+        { n: 2, name: 'השן החסרה', at: (v) => { const g = (G + 6 - cur.phi) * D2R; return v.set(0.66 * Math.cos(g), 0.66 * Math.sin(g), 0.05); } },
         { n: 3, name: 'חיישן הול (CKP)', at: (v) => v.set(X_TIP + 0.42, 0.09, 0) },
         { n: 4, name: 'מגנט קבוע', at: (v) => v.set(X_TIP + 0.1, 0.055, 0.02) },
         { n: 5, name: 'שבב הול', at: (v) => v.set(X_TIP + 0.015, -0.04, 0.04) },
-        { n: 6, name: 'שכבת הול (הגדלה)', at: (v) => v.set(ZOOM[0] + 0.2, ZOOM[1] + 0.012, ZOOM[2] + 0.12) },
-        { n: 7, name: 'מתח הול: − ו־+ בצדדים', at: (v) => v.set(ZOOM[0] - 0.1, ZOOM[1], ZOOM[2] - 0.17) },
-        { n: 8, name: 'שדה מגנטי', at: (v) => v.set(ZOOM[0] + 0.16, ZOOM[1] + 0.2, ZOOM[2]) },
+        { n: 6, name: 'שכבת הול (הגדלה)', at: (v) => zoom.localToWorld(v.set(0.2, 0.012, -0.12)) },
+        { n: 7, name: 'מתח הול: − ו־+ בצדדים', at: (v) => zoom.localToWorld(v.set(-0.1, 0, 0.17)) },
+        { n: 8, name: 'שדה מגנטי (⊗ נכנס למסך)', at: (v) => zoom.localToWorld(v.set(0.18, 0.02, -0.1)) },
         { n: 9, name: 'מחשב המנוע (ECU)', at: (v) => v.set(1.5, -0.63, 0.15) },
         { n: 10, name: 'חוטים: 5 V, אות, הארקה', at: (v) => v.set(1.71, -0.17, 0.04) },
         { n: 11, name: 'בוכנה 1', at: (v) => v.set(0.2, piston.position.y + 0.2, ZC) },
         { n: 12, name: 'גל ארכובה', at: (v) => v.set(0, -0.07, 0.19) },
       ],
       readouts: [
-        { label: 'מול החיישן', value: ({ phi }) => { const p = mod(phi, 360); return p < 12 || p > 358.5 ? { text: 'המרווח (שתי שיניים חסרות)', cls: 'hot' } : signal(p) ? `שן מספר ${toothNo(p) || Math.floor(p / 6) - 1}` : 'רווח בין שיניים'; } },
+        { label: 'מול החיישן', value: ({ phi }) => { const p = wOf(phi); return p < 12 || p > 358.5 ? { text: 'המרווח (שתי שיניים חסרות)', cls: 'hot' } : signal(p) ? `שן מספר ${toothNo(p) || Math.floor(p / 6) - 1}` : 'רווח בין שיניים'; } },
         { label: 'השדה בשבב ההול', value: ({ phi }) => (toothB(phi) >= 0.5 ? 'חזק' : 'חלש') },
         { label: 'אות היציאה', value: ({ phi }) => (signal(phi) ? { text: '5 V', cls: 'on' } : '0 V') },
-        { label: 'זווית מתחילת המרווח', value: ({ phi }) => `${Math.round(mod(phi, 360))}°` },
+        { label: 'זווית מתחילת המרווח', value: ({ phi }) => `${Math.round(wOf(phi))}°` },
         { label: 'בוכנה 1', value: ({ phi }) => { const d = Math.round(mod(phi - TDC + 180, 360) - 180); return d === 0 ? { text: 'בנמ"ע', cls: 'on' } : d < 0 ? `${-d}° לפני נמ"ע` : `${d}° אחרי נמ"ע`; } },
         { label: 'תדר האות', value: ({ s }) => `${Math.round(s.rate / 10) * 10} Hz` },
       ],
@@ -321,4 +334,4 @@ export default {
   },
 };
 
-export { toothB, signal, inductive, toothNo, TDC };
+export { toothB, signal, inductive, toothNo, TDC, G };

@@ -414,26 +414,71 @@ export default {
     airS.position.x = X_W; airM.position.x = X_W2;
 
     /* ---------- שסתום רגל וידית מקסי, וקו האספקה מהמכל ---------- */
-    const footBody = part(new THREE.BoxGeometry(0.16, 0.12, 0.14), toon('#9aa6b6'));
-    footBody.position.set(0.42, 1.22, ZC);
-    root.add(footBody);
+    // שני השסתומים: גוף גלילי עם טבעת בצבע המעגל שלו (כחול: שירות, אדום: מקסי)
+    const valveMat = toon('#b4bfcd');
+    const yCyl = (r, h, seg = 28) => new THREE.CylinderGeometry(r, r, h, seg);
+    const FX = 0.42, HX = 1.32, VY = 1.2;
+    const valve = (x, r, ring) => {
+      const body = part(yCyl(r, 0.12), valveMat);
+      body.position.set(x, VY, ZC);
+      const band = part(yCyl(r + 0.004, 0.024), toon(ring), { edges: false });
+      band.position.set(x, VY - 0.03, ZC);
+      root.add(body, band);
+    };
+    valve(FX, 0.058, C.serv);
+    valve(HX, 0.052, C.maxi);
+    // שסתום רגל: הגוף מתחת לרצפה, הדוושה על ציר מעליה, ובוכנה קצרה ביניהן
+    const floor = part(new THREE.BoxGeometry(0.36, 0.016, 0.18), toon('#8b95a5'));
+    floor.position.set(FX + 0.01, VY + 0.068, ZC);
+    root.add(floor);
+    const HINGE = V3(FX + 0.15, VY + 0.092, ZC);
+    const hinge = part(new THREE.CylinderGeometry(0.015, 0.015, 0.15, 14).rotateX(Math.PI / 2), M.dark);
+    hinge.position.copy(HINGE);
+    const hingeFoot = part(new THREE.BoxGeometry(0.036, 0.02, 0.15), M.dark);
+    hingeFoot.position.set(HINGE.x, HINGE.y - 0.014, ZC);
+    root.add(hinge, hingeFoot);
+    const PEDAL_L = 0.3;
     const pedal = new THREE.Group();
-    pedal.position.set(0.34, 1.29, ZC);
+    pedal.position.copy(HINGE);
     root.add(pedal);
-    pedal.add(part(new THREE.BoxGeometry(0.22, 0.018, 0.1).translate(0.11, 0, 0), M.dark));
-    const handBody = part(new THREE.BoxGeometry(0.14, 0.12, 0.12), toon('#9aa6b6'));
-    handBody.position.set(1.32, 1.22, ZC);
-    root.add(handBody);
+    pedal.add(part(new THREE.BoxGeometry(PEDAL_L, 0.024, 0.14).translate(-PEDAL_L / 2, 0.012, 0), toon('#3f4a5a')));
+    for (let k = 0; k < 5; k++) {
+      const rib = part(new THREE.BoxGeometry(0.016, 0.009, 0.12), toon('#1f2733'), { edges: false });
+      rib.position.set(-0.09 - k * 0.045, 0.028, 0);
+      pedal.add(rib);
+    }
+    const plunger = part(yCyl(0.013, 1, 12).translate(0, 0.5, 0), M.steel, { edges: false });
+    plunger.position.set(FX, VY + 0.06, ZC);
+    root.add(plunger);
+    // ידית מקסי: כיפה על הגוף, מוט עבה וידית אדומה עם תפס
+    const dome = part(new THREE.CylinderGeometry(0.062, 0.062, 0.1, 28, 1, false, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), toon('#5b6676'));
+    dome.position.set(HX, VY + 0.06, ZC);
+    root.add(dome);
     const lever = new THREE.Group();
-    lever.position.set(1.32, 1.28, ZC);
+    lever.position.set(HX, VY + 0.07, ZC);
     root.add(lever);
-    lever.add(part(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 8).translate(0, 0.08, 0), M.dark, { edges: false }));
-    const knob = part(new THREE.SphereGeometry(0.03, 16, 12), toon(C.maxi), { edges: false });
-    knob.position.y = 0.16;
+    lever.add(part(new THREE.CylinderGeometry(0.012, 0.015, 0.2, 12).translate(0, 0.1, 0), M.steel, { edges: false }));
+    const latch = part(yCyl(0.02, 0.03, 16), M.dark, { edges: false });
+    latch.position.y = 0.165;
+    lever.add(latch);
+    const knob = part(new THREE.SphereGeometry(0.042, 20, 14), toon(C.maxi), { edges: false });
+    knob.position.y = 0.215;
     lever.add(knob);
+    // מכל האוויר (כ־8 bar) מאחורי השסתומים, וצינור אספקה קצר לכל אחד מהם
     const tube = (pts, col, r = 0.018) => part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, r, 8), toon(col), { edges: false });
-    root.add(tube([V3(0.42, 1.28, ZC), V3(0.42, 1.44, ZC), V3(0.8, 1.46, ZC), V3(1.32, 1.44, ZC), V3(1.32, 1.28, ZC)], '#94a3b8', 0.014));
-    root.add(tube([V3(1.32, 1.44, ZC), V3(1.62, 1.46, ZC)], '#94a3b8', 0.014));
+    const ZT = ZC - 0.14, YT = VY + 0.005, TX0 = 0.62, TX1 = 1.12, RT = 0.07;
+    const tankMat = toon('#93a4b8');
+    const tankBody = part(xCylG(RT, TX1 - TX0, 32), tankMat);
+    tankBody.position.set((TX0 + TX1) / 2, YT, ZT);
+    root.add(tankBody);
+    for (const x of [TX0, TX1]) {
+      const cap = part(new THREE.SphereGeometry(RT, 24, 14), tankMat, { edges: false });
+      cap.scale.x = 0.45;
+      cap.position.set(x, YT, ZT);
+      root.add(cap);
+    }
+    root.add(tube([V3(TX0 - 0.03, YT, ZT), V3(FX + 0.03, YT, ZT + 0.02), V3(FX, YT, ZC - 0.03)], '#94a3b8', 0.013));
+    root.add(tube([V3(TX1 + 0.03, YT, ZT), V3(HX - 0.03, YT, ZT + 0.02), V3(HX, YT, ZC - 0.03)], '#94a3b8', 0.013));
 
     /* ---------- צינורות: שירות (כחול) ומקסי (אדום), נקרע בתקלה ---------- */
     const P_SERV = [V3(0.42, 1.16, ZC), V3(0.45, 1.05, ZC), V3(0.6, 0.99, ZC), V3(PORT_S, YCH + R_S + 0.065, ZC)];
@@ -528,9 +573,11 @@ export default {
 
       // הדוושה והידית
       const press = smooth(ON - 3, ON, phi) * (1 - smooth(OFF, OFF + 3, phi));
-      pedal.rotation.z = 0.32 - 0.2 * press;
+      const pa = 0.38 - 0.22 * press;
+      pedal.rotation.z = -pa;
+      plunger.scale.y = HINGE.y + (HINGE.x - FX) * Math.tan(pa) - plunger.position.y;
       const drive = smooth(RELEASE - 4, RELEASE, phi) * (1 - smooth(PARK, PARK + 4, phi));
-      lever.rotation.z = 0.5 - 1.0 * drive;
+      lever.rotation.z = 0.55 - 1.1 * drive;
 
       // הצינור נקרע: הקצה מתנפנף, הבזק, ואוויר בורח
       const broken = phi >= BURST ? smooth(BURST, BURST + 4, phi) : 0;
@@ -573,8 +620,9 @@ export default {
         { n: 9, name: 'מפתח (S־cam)', at: (v) => v.set(0, YC + 0.06, 0.15) },
         { n: 10, name: 'סנדל ורפידה', at: (v) => { tmp.set(-0.52 + AX, -AY, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), cur.delta); return v.set(tmp.x - AX, tmp.y + AY, 0.17); } },
         { n: 11, name: 'תוף הבלם', at: (v) => v.set(0.424, -0.396, 0.2) },
-        { n: 12, name: 'שסתום רגל (דוושה)', at: (v) => v.set(0.42, 1.3, ZC) },
-        { n: 13, name: 'ידית מקסי', at: (v) => lever.localToWorld(v.set(0, 0.16, 0)) },
+        { n: 12, name: 'שסתום רגל (דוושה)', at: (v) => pedal.localToWorld(v.set(-0.2, 0.03, 0)) },
+        { n: 14, name: 'מכל אוויר', at: (v) => v.set(0.87, YT + RT, ZT) },
+        { n: 13, name: 'ידית מקסי', at: (v) => lever.localToWorld(v.set(0, 0.215, 0)) },
       ],
       readouts: [
         { label: 'מצב', value: ({ phase }) => ['שחרור בלם החניה', 'בלימת שירות', 'תקלה: הצינור נקרע', 'חניה'][phase] },
