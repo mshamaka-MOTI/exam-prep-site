@@ -363,13 +363,13 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
       raf = seen && !document.hidden ? requestAnimationFrame(tick) : 0;
     };
     const run = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; run(); }, { threshold: 0.15 }).observe($('svg'));
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; run(); }, { threshold: 0.15 }).observe($('svg:not(.ico-i)'));
     document.addEventListener('visibilitychange', run);
     const setPlay = (on: boolean) => { st.play = on; playBtn.setAttribute('aria-pressed', String(on)); playBtn.innerHTML = on ? icon('pause') + 'עצירה' : icon('play') + 'הפעלה'; run(); };
     playBtn.addEventListener('click', () => setPlay(!st.play));
     slowBtn.addEventListener('click', () => { st.slow = !st.slow; slowBtn.setAttribute('aria-pressed', String(st.slow)); });
     // גרירה על הגרף מזיזה את גל הארכובה
-    const svg = $<SVGSVGElement>('svg');
+    const svg = $<SVGSVGElement>('svg:not(.ico-i)');
     svg.addEventListener('pointerdown', (ev) => {
       const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * 420, y = ((ev.clientY - r.top) / r.height) * 400;
       if (y < 262 || x < X0 || x > X1) return;
