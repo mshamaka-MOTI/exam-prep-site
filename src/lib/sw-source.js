@@ -49,6 +49,19 @@ async function cacheFirst(req) {
   return res;
 }
 
+// מעבדות תלת־ממד ב־public/labs/: שמות הקבצים לא משתנים כשהתוכן משתנה (אין hash), ולכן קודם רשת,
+// ובלי חיבור – העותק השמור. כך תיקון במודל מגיע מיד, ועדיין עובד בלי אינטרנט אחרי ביקור אחד.
+async function labNetworkFirst(req) {
+  const cache = await caches.open(STATIC);
+  try {
+    const res = await withTimeout(fetch(req), 8000);
+    if (res.ok) cache.put(req, res.clone());
+    return res;
+  } catch {
+    return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+  }
+}
+
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(STATIC);
   const hit = await cache.match(req);
@@ -62,7 +75,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     if (!url.pathname.startsWith(BASE) || url.pathname === BASE + 'sw.js') return;
-    e.respondWith(isPage(req, url) ? pageFirstNetwork(req) : cacheFirst(req));
+    if (url.pathname.startsWith(BASE + 'labs/')) e.respondWith(labNetworkFirst(req));
+    else e.respondWith(isPage(req, url) ? pageFirstNetwork(req) : cacheFirst(req));
   } else if (SWR_HOSTS.includes(url.hostname)) {
     e.respondWith(staleWhileRevalidate(req));
   }
