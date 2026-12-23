@@ -5,6 +5,7 @@ exam: "737921"
 course: engines
 order: 3
 draft: false
+labs: ["planetary-3d"]
 mustKnow:
   - "לחשב יחס העברה, מומנט וסל\"ד ביציאה"
   - "להשוות תיבה ידנית, אוטומטית פלנטרית, CVT ו־DSG"
@@ -69,6 +70,8 @@ $$i = \frac{n_{in}}{n_{out}} = \frac{z_{out}}{z_{in}} \qquad M_{out} = M_{in} \c
 | שני רכיבים נעולים יחד | – | – | **1:1** (ישיר) |
 
 את הקביעה והנעילה עושים **מצמדים ובלמים רב־לוחיים** בלחץ שמן, בשליטת מחשב התיבה.
+
+<div data-lab-slot="planetary-3d"></div>
 
 ## ממיר מומנט
 
