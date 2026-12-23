@@ -1,0 +1,247 @@
+---
+// מעבדה אינטראקטיבית: מתח ייחוס 5 V משותף (CKP, MAP, TPS) ואיתור קצר בעזרת ניתוק חיישנים בזה אחר זה.
+// מחשב המנוע מייצב 5 V ומזין בקו אחד שלושה חיישנים. קצר להארקה בחיישן אחד "מפיל" את כולם.
+// ערכי המתח והקודים לדוגמה (קודים גנריים של OBD-II), במצב הצתה פועלת ומנוע כבוי.
+import '../../styles/labs.css';
+const S: [string, string, string, number][] = [
+  ['ckp', 'CKP', 'חיישן גל ארכובה (הול)', 70],
+  ['map', 'MAP', 'חיישן לחץ בסעפת', 175],
+  ['tps', 'TPS', 'חיישן מצב מצערת', 280],
+];
+---
+
+<section class="lab card" data-lab="vref" data-step-title="התנסות: מתח ייחוס 5 וולט">
+  <h2>התנסות: מתח ייחוס 5 V משותף</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    בסוף תבינו למה קצר בחיישן אחד יכול להדליק שלושה קודים בבת אחת, ואיך מוצאים את החיישן האשם בלי להחליף חלקים.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 340" role="img" aria-labelledby="lab-vr-t" class="vr">
+        <title id="lab-vr-t">מחשב מנוע עם מייצב 5 וולט שמזין בקו משותף שלושה חיישנים: גל ארכובה, לחץ בסעפת ומצב מצערת. לכל חיישן חוט ייחוס, חוט אות וחוט הארקה</title>
+        <rect x="14" y="40" width="118" height="260" rx="8" class="vr-ecu" />
+        <text x="73" y="62" text-anchor="middle" class="lab-stroke">מחשב מנוע</text>
+        <rect x="30" y="80" width="86" height="44" rx="6" class="vr-reg" />
+        <text x="73" y="99" text-anchor="middle" class="lab-t">מייצב</text>
+        <text x="73" y="116" text-anchor="middle" class="lab-t vr-ecu-v" dir="ltr">5.00 V</text>
+        <text x="73" y="150" text-anchor="middle" class="lab-t">קודים:</text>
+        <text x="73" y="168" text-anchor="middle" class="vr-dtc" dir="ltr"></text>
+        <text x="73" y="184" text-anchor="middle" class="vr-dtc" dir="ltr"></text>
+        <text x="73" y="200" text-anchor="middle" class="vr-dtc" dir="ltr"></text>
+        <text x="73" y="216" text-anchor="middle" class="vr-dtc" dir="ltr"></text>
+        <text x="73" y="250" text-anchor="middle" class="lab-t vr-eng"></text>
+        <!-- קו הייחוס המשותף -->
+        <path d="M116 102 H180" class="vr-ref vr-bus" />
+        <path d="M180 70 V280" class="vr-ref vr-bus" />
+        <circle cx="180" cy="102" r="4" class="vr-dot" />
+        <text x="186" y="94" class="lab-t vr-busl">5V REF</text>
+        {S.map(([id, short, name, y]) => (
+          <g class="vr-s" data-s={id}>
+            <path d={`M180 ${y} H262`} class={`vr-ref vr-br vr-br-${id}`} />
+            <path d={`M132 ${y + 14} H262`} class="vr-sig" />
+            <path d={`M132 ${y + 28} H262`} class="vr-gnd" />
+            <rect x="262" y={y - 10} width="14" height="48" rx="2" class="vr-conn" />
+            <rect x="278" y={y - 14} width="128" height="56" rx="8" class="vr-box" />
+            <text x="342" y={y + 4} text-anchor="middle" class="lab-stroke" dir="ltr">{short}</text>
+            <text x="342" y={y + 20} text-anchor="middle" class="vr-name">{name}</text>
+            <text x="342" y={y + 35} text-anchor="middle" class="vr-read" dir="ltr"></text>
+            <circle cx="250" cy={y} r="5" class="vr-short" />
+          </g>
+        ))}
+        <text x="410" y="326" class="vr-name">אדום: ייחוס 5 V · כחול: אות · שחור: הארקת חיישנים</text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>מתח ייחוס (Vref):</b> המחשב מייצב 5 וולט ומזין בהם כמה חיישנים, לרוב בקו אחד שמתפצל. החיישן מחזיר <b>אות</b> בין 0 ל־5 וולט.</span>
+        <span><b>שיטת הניתוק:</b> כשהייחוס נופל, מנתקים חיישנים אחד אחד ומסתכלים על Vref. החיישן שאחרי הניתוק שלו Vref חוזר ל־5 V הוא החיישן (או החוט) עם הקצר.</span>
+        <span>הקודים והערכים לדוגמה בלבד. ברכב אמיתי בודקים בתרשים החשמל אילו חיישנים יושבים על כל קו ייחוס.</span>
+      </figcaption>
+      <div class="meter vr-ctl" aria-label="פקדים">
+        <p class="meter-hint">לחצו על חיישן כדי לנתק או לחבר את המחבר שלו.</p>
+        <div class="meter-row">
+          {S.map(([id, short]) => (
+            <button type="button" class="btn vr-plug" data-plug={id} aria-pressed="true"><span dir="ltr">{short}</span>: <b>מחובר</b></button>
+          ))}
+        </div>
+        <div class="meter-row">
+          <button type="button" class="btn vr-crank">התנעה</button>
+          <button type="button" class="btn vr-clear">מחיקת קודים</button>
+        </div>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, pick, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="vref"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const IDS = ['ckp', 'map', 'tps'] as const;
+    type Id = (typeof IDS)[number];
+    type Fault = { kind: 'none' | 'gnd' | 'b+' | 'open'; at: Id };
+    const NAME: Record<Id, string> = { ckp: 'CKP', map: 'MAP', tps: 'TPS' };
+    const LOW: Record<Id, string> = { ckp: 'P0335', map: 'P0107', tps: 'P0122' };
+    const HIGH: Record<Id, string> = { ckp: 'P0335', map: 'P0108', tps: 'P0123' };
+    const st = { plug: { ckp: true, map: true, tps: true } as Record<Id, boolean>, fault: { kind: 'none', at: 'tps' } as Fault, codes: new Set<string>(), crank: false, t: 0 };
+    let timer = 0;
+
+    const vbus = () => {
+      const f = st.fault;
+      if (f.kind === 'gnd' && st.plug[f.at]) return 0.18;
+      if (f.kind === 'b+') return 12.2;
+      return 5.0;
+    };
+    const vref = (id: Id) => (st.fault.kind === 'open' && st.fault.at === id ? 0 : vbus());
+    const sig = (id: Id) => {
+      if (!st.plug[id]) return 0;
+      const r = vref(id);
+      if (r < 4.5 || r > 5.5) return r < 4.5 ? Math.min(r, 0.1) : 5.2;
+      if (id === 'map') return st.crank ? 3.6 : 4.0;
+      if (id === 'tps') return 0.62;
+      return st.crank ? (Math.floor(st.t / 2) % 2 ? 5 : 0) : 0;
+    };
+    const ckpOk = () => st.plug.ckp && Math.abs(vref('ckp') - 5) < 0.5;
+    const log = () => {
+      IDS.forEach((id) => {
+        const v = sig(id);
+        if (id === 'ckp') { if (st.crank && !ckpOk()) st.codes.add(LOW.ckp); return; }
+        if (v < 0.2) st.codes.add(LOW[id]);
+        if (v > 4.9) st.codes.add(HIGH[id]);
+      });
+      const b = vbus();
+      if (b < 4.5) st.codes.add('P0642');
+      if (b > 5.5) st.codes.add('P0643');
+    };
+    const paint = () => {
+      log();
+      const b = vbus();
+      svg.querySelector('.vr-ecu-v')!.textContent = `${b.toFixed(2)} V`;
+      svg.classList.toggle('vr-low', b < 4.5);
+      svg.classList.toggle('vr-high', b > 5.5);
+      const codes = [...st.codes];
+      svg.querySelectorAll('.vr-dtc').forEach((t, i) => (t.textContent = codes[i] ?? (i === 0 ? '—' : '')));
+      svg.querySelector('.vr-eng')!.textContent = st.crank ? (ckpOk() ? 'המנוע מניע' : 'מסתובב, לא מניע') : 'הצתה פועלת';
+      IDS.forEach((id) => {
+        const g = svg.querySelector(`[data-s="${id}"]`)!;
+        g.classList.toggle('off', !st.plug[id]);
+        g.classList.toggle('open', st.fault.kind === 'open' && st.fault.at === id);
+        g.querySelector('.vr-read')!.textContent = st.plug[id] ? `ref ${vref(id).toFixed(2)} V · sig ${sig(id).toFixed(2)} V` : 'מנותק';
+        const btn = root.querySelector<HTMLElement>(`[data-plug="${id}"]`)!;
+        btn.setAttribute('aria-pressed', String(st.plug[id]));
+        btn.querySelector('b')!.textContent = st.plug[id] ? 'מחובר' : 'מנותק';
+      });
+      const crank = root.querySelector<HTMLElement>('.vr-crank')!;
+      crank.textContent = st.crank ? 'עצירה' : 'התנעה';
+    };
+    root.querySelectorAll<HTMLElement>('[data-plug]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.plug as Id; st.plug[id] = !st.plug[id]; paint(); }));
+    root.querySelector('.vr-clear')!.addEventListener('click', () => { st.codes.clear(); paint(); });
+    root.querySelector('.vr-crank')!.addEventListener('click', () => {
+      st.crank = !st.crank; clearInterval(timer);
+      if (st.crank) timer = window.setInterval(() => { st.t++; paint(); }, 250);
+      paint();
+    });
+
+    const reset = (f: Fault) => {
+      clearInterval(timer);
+      Object.assign(st, { plug: { ckp: true, map: true, tps: true }, fault: f, crank: false, t: 0 });
+      st.codes = new Set();
+      paint();
+    };
+    let at: Id = 'tps';
+    const pickOne = () => IDS[pick(0, 2)];
+
+    const tasks: Task[] = [
+      {
+        id: 'shared', title: 'מה משותף?',
+        setup: () => reset({ kind: 'none', at: 'tps' }),
+        prompt: () => 'הכול תקין. הסתכלו על החוטים האדומים. מה משותף לשלושת החיישנים?',
+        options: [
+          { t: 'כולם מקבלים 5 V מאותו מייצב במחשב, דרך קו אחד שמתפצל', ok: true, why: 'נכון. לכן תקלה בקו הייחוס (או בחיישן שמקצר אותו) משפיעה על כל החיישנים שעליו.' },
+          { t: 'כולם מקבלים 12 V ישר מהמצבר', why: 'חיישנים אלקטרוניים מקבלים מתח מיוצב של 5 V מהמחשב, לא 12 V מהמצבר.' },
+          { t: 'כולם שולחים את אותו אות', why: 'האותות שונים (כחולים). המשותף הוא מתח הייחוס.' },
+        ],
+      },
+      {
+        id: 'three', title: 'שלושה קודים בבת אחת',
+        setup: () => { at = pickOne(); reset({ kind: 'gnd', at }); },
+        prompt: () => 'הרכב לא מניע. נסו התנעה. בסורק יש כמה קודים בבת אחת. מה הכי סביר?',
+        options: [
+          { t: 'בעיה אחת בקו הייחוס המשותף, לא שלושה חיישנים שהתקלקלו', ok: true, why: 'נכון. Vref במחשב כמעט 0 V. קצר להארקה בחיישן אחד או בחוט שלו מוריד את הייחוס לכולם, ולכן כל החיישנים "נופלים" יחד.' },
+          { t: 'שלושה חיישנים התקלקלו באותו זמן', why: 'כמעט אף פעם שלושה חיישנים לא מתקלקלים יחד. כשהרבה קודים מופיעים בבת אחת, מחפשים משהו משותף: ייחוס, הארקה או ספק.' },
+          { t: 'מחשב המנוע פגום וצריך להחליף אותו', why: 'לפני שחושדים במחשב, בודקים אם משהו בחוץ מקצר את הייחוס. בדרך כלל זה חיישן או חוט.' },
+        ],
+      },
+      {
+        id: 'find', title: 'מי מקצר?',
+        setup: () => { at = pickOne(); reset({ kind: 'gnd', at }); },
+        prompt: () => 'Vref נפל ל־0.18 V. נתקו חיישנים אחד אחד (לחיצה על הכפתור) ועקבו אחרי המתח במייצב. איזה חיישן מקצר את הייחוס?',
+        get options() {
+          return IDS.map((id) => ({ t: NAME[id], ok: id === at, why: id === at ? `נכון. רק כשמנתקים את ${NAME[id]}, Vref חוזר ל־5 V. מחליפים אותו, או בודקים את החוט שלו לשפשוף.` : `כשמנתקים את ${NAME[id]} המתח נשאר נמוך, לכן הקצר לא בו.` }));
+        },
+      },
+      {
+        id: 'bplus', title: 'קצר ל־12 V',
+        setup: () => { at = pickOne(); reset({ kind: 'b+', at }); },
+        prompt: () => 'עכשיו Vref מראה <bdi dir="ltr">12.2 V</bdi>, גם כשכל החיישנים מנותקים. מה הסיבה הסבירה?',
+        options: [
+          { t: 'חוט הייחוס נוגע בחוט עם מתח מצבר, למשל בצמה שנשחקה', ok: true, why: 'נכון. אם המתח גבוה גם בלי חיישנים, הבעיה בחיווט עצמו: חוט ה־5 V נוגע ב־12 V. זה מסוכן לחיישנים ולמחשב, ומחפשים מיד את מקום השפשוף.' },
+          { t: 'אחד החיישנים מייצר 12 V', why: 'כל החיישנים מנותקים והמתח עדיין 12 V, לכן הם לא הסיבה.' },
+          { t: 'זה תקין: הייחוס עולה בזמן התנעה', why: 'מתח ייחוס מיוצב צריך להישאר 5 V בערך תמיד. 12 V זו תקלה.' },
+        ],
+      },
+      {
+        id: 'open', title: 'רק חיישן אחד',
+        setup: () => { at = (['map', 'tps'] as Id[])[pick(0, 1)]; reset({ kind: 'open', at }); },
+        prompt: () => 'Vref במחשב תקין (5 V), אבל חיישן אחד מראה ייחוס 0 V. מה התקלה?',
+        get options() {
+          return [
+            { t: `נתק בחוט הייחוס בין נקודת הפיצול ל־${NAME[at]}`, ok: true, why: `נכון. המייצב תקין ושני החיישנים האחרים מקבלים 5 V, לכן הבעיה בקטע שהולך רק ל־${NAME[at]}: חוט קרוע או פין במחבר.` },
+            { t: 'המייצב במחשב פגום', why: 'אם המייצב היה פגום, כל החיישנים היו מראים ייחוס נמוך.' },
+            { t: 'קצר להארקה בקו המשותף', why: 'קצר בקו המשותף היה מוריד את Vref לכולם, גם במחשב.' },
+          ];
+        },
+      },
+    ];
+    runLab(root, 'vref', tasks);
+  }
+</script>
+
+<style is:global>
+  .vr text:not([dir="ltr"]) { direction: rtl; }
+  .vr .vr-ecu { fill: #eff6ff; stroke: #2563eb; }
+  .vr .vr-reg { fill: #fff; stroke: #dc2626; }
+  .vr .vr-dtc { font: 700 12px ui-monospace, Consolas, monospace; fill: #dc2626; }
+  .vr .vr-ref { fill: none; stroke: #dc2626; stroke-width: 3; }
+  .vr.vr-low .vr-bus, .vr.vr-low .vr-br { stroke: #fca5a5; stroke-dasharray: 5 4; }
+  .vr.vr-high .vr-bus, .vr.vr-high .vr-br { stroke: #7f1d1d; stroke-width: 5; }
+  .vr .vr-sig { fill: none; stroke: #2563eb; stroke-width: 2; }
+  .vr .vr-gnd { fill: none; stroke: #111827; stroke-width: 2; }
+  .vr .vr-dot { fill: #dc2626; }
+  .vr .vr-busl { font: 700 11px ui-monospace, monospace; fill: #dc2626; }
+  .vr .vr-conn { fill: #475569; }
+  .vr .vr-box { fill: #f8fafc; stroke: #94a3b8; }
+  .vr .vr-name { font: 500 10px "IBM Plex Sans Hebrew", sans-serif; fill: #475569; }
+  .vr .vr-read { font: 600 11px ui-monospace, Consolas, monospace; fill: #0f172a; }
+  .vr .vr-s.off .vr-conn { transform: translateX(10px); fill: #cbd5e1; }
+  .vr .vr-s.off .vr-box { opacity: 0.45; }
+  .vr .vr-s.open .vr-br { stroke-dasharray: 2 10; }
+  .vr .vr-short { fill: none; }
+  @media (min-width: 900px) { .lab-on[data-lab="vref"] .lab-grid { min-height: 600px; } }
+</style>

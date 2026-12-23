@@ -1,0 +1,227 @@
+---
+// מעבדה אינטראקטיבית: יעילות הממיר הקטליטי לפי שני חיישני חמצן (לפני ואחרי) ו־P0420.
+// חיישן 1 (לפני) מתנדנד בין עשיר לרזה. ממיר תקין אוגר חמצן ומחליק את התנודות, לכן חיישן 2 (אחרי) יציב.
+// ממיר שחוק לא אוגר חמצן, וחיישן 2 מתחיל "להעתיק" את חיישן 1. הערכים לדוגמה בלבד.
+import '../../styles/labs.css';
+---
+
+<section class="lab card" data-lab="cat-eff" data-step-title="התנסות: יעילות הממיר ו־P0420">
+  <h2>התנסות: חיישן 2 מספר אם הממיר עובד</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־8 דקות</span>
+    בסוף תדעו לקרוא את שני חיישני החמצן בנתונים חיים, להבחין בין ממיר תקין לשחוק, ולהבין למה המחשב רושם P0420.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 360" role="img" aria-labelledby="lab-ce-t" class="ce">
+        <title id="lab-ce-t">צינור פליטה עם חיישן חמצן 1 לפני הממיר הקטליטי וחיישן חמצן 2 אחריו, וגרף נתונים חיים של שני החיישנים</title>
+        <!-- צינור וממיר -->
+        <path d="M10 92 H130 L160 70 H262 L292 92 H410 M10 130 H130 L160 152 H262 L292 130 H410" class="ce-pipe" />
+        <rect x="160" y="70" width="102" height="82" class="ce-cat" />
+        {[0, 1, 2, 3, 4, 5, 6].map((k) => <line x1="166" x2="256" y1={80 + k * 10} y2={80 + k * 10} class="ce-cell" />)}
+        <text x="211" y="172" text-anchor="middle" class="lab-t">ממיר קטליטי</text>
+        <text x="211" y="188" text-anchor="middle" class="lab-t ce-osc"></text>
+        <g class="ce-gas"></g>
+        <!-- חיישנים -->
+        <rect x="80" y="44" width="16" height="50" rx="3" class="ce-sensor" />
+        <path d="M88 44 C88 26 70 22 60 14" class="ce-lead" />
+        <text x="88" y="38" text-anchor="middle" class="lab-stroke" dir="ltr">S1</text>
+        <text x="112" y="40" class="lab-t ce-v1" dir="ltr"></text>
+        <rect x="330" y="44" width="16" height="50" rx="3" class="ce-sensor" />
+        <path d="M338 44 C338 26 356 22 366 14" class="ce-lead" />
+        <text x="338" y="38" text-anchor="middle" class="lab-stroke" dir="ltr">S2</text>
+        <text x="306" y="40" text-anchor="end" class="lab-t ce-v2" dir="ltr"></text>
+        <text x="60" y="150" class="lab-t">מהמנוע</text>
+        <text x="406" y="150" class="lab-t">החוצה</text>
+        <!-- גרף נתונים חיים -->
+        <rect x="14" y="200" width="392" height="150" rx="8" class="ce-scr" />
+        <text x="250" y="218" class="ce-scr-t">נתונים חיים · V · 4 שניות אחרונות</text>
+        <text x="396" y="218" text-anchor="end" class="ce-scr-t ce-dtc" dir="ltr"></text>
+        <path d="M44 236 H396 M44 284 H396 M44 332 H396" class="ce-grid" />
+        <text x="40" y="240" text-anchor="end" class="ce-scr-t" dir="ltr">0.9</text>
+        <text x="40" y="288" text-anchor="end" class="ce-scr-t" dir="ltr">0.45</text>
+        <text x="40" y="336" text-anchor="end" class="ce-scr-t" dir="ltr">0.1</text>
+        <path class="ce-l1" d="" />
+        <path class="ce-l2" d="" />
+        <text x="230" y="346" class="ce-scr-t"><tspan class="ce-k1">━ S1 לפני</tspan>  <tspan class="ce-k2">━ S2 אחרי</tspan></text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>S1 (לפני הממיר)</b> מתנדנד בערך פעם בשנייה בין <bdi dir="ltr">0.1 V</bdi> (רזה) ל־<bdi dir="ltr">0.9 V</bdi> (עשיר): כך המחשב מכוונן את התערובת.</span>
+        <span><b>S2 (אחרי הממיר)</b> בממיר תקין יציב, בערך <bdi dir="ltr">0.6–0.75 V</bdi>: הממיר אוגר חמצן בזמן רזה ומשחרר אותו בזמן עשיר. כש־S2 "מעתיק" את S1, הממיר לא אוגר חמצן, והמחשב רושם <bdi dir="ltr">P0420</bdi>.</span>
+        <span>הבדיקה נעשית במנוע חם, בבקרה סגורה (closed loop), בסביבות 2,500 סל"ד. הערכים לדוגמה.</span>
+      </figcaption>
+      <div class="meter ce-ctl" aria-label="פקדים">
+        <label class="ce-row">יכולת הממיר לאגור חמצן <input type="range" min="0" max="100" value="90" class="ce-cap lab-theta"> <b class="ce-capv" dir="ltr">90%</b></label>
+        <div class="meter-row">
+          <button type="button" class="btn ce-pause" aria-pressed="false">⏸ עצירה</button>
+          <span class="ce-ratio"></span>
+        </div>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="cat-eff"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const cap = root.querySelector<HTMLInputElement>('.ce-cap')!;
+    const st = { osc: 0.9, lazy: false, t: 0, paused: false, code: false, low: 0 };
+    const WIN = 4; // שניות בגרף
+
+    // S1: גל "ריבועי מעוגל" סביב 0.45 V. חיישן איטי: תדר נמוך ומשרעת קטנה
+    const s1 = (t: number) => {
+      const f = st.lazy ? 0.35 : 1, a = st.lazy ? 0.22 : 0.4;
+      return 0.5 + a * Math.tanh(4 * Math.sin(2 * Math.PI * f * t));
+    };
+    // S2: ממוצע יציב (נמוך יותר כשהממיר לא אוגר) + חלק מהתנודה של S1 (לפי מה שהממיר לא הצליח לאגור)
+    const s2 = (t: number) => 0.5 + 0.18 * st.osc + (1 - st.osc) * (s1(t - 0.15) - 0.5) * 0.95 + 0.015 * Math.sin(5.3 * t);
+    const ratio = () => Math.max(0, Math.min(1, 1 - st.osc));
+    const X = (t: number) => 44 + ((t - (st.t - WIN)) / WIN) * 352;
+    const Y = (v: number) => 332 - ((v - 0.1) / 0.8) * 96;
+
+    const path = (fn: (t: number) => number) => {
+      let d = '';
+      for (let k = 0; k <= 160; k++) { const t = st.t - WIN + (k / 160) * WIN; d += `${k ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(fn(t)).toFixed(1)}`; }
+      return d;
+    };
+    const gas = svg.querySelector('.ce-gas')!;
+    const paint = () => {
+      svg.querySelector('.ce-l1')!.setAttribute('d', path(s1));
+      svg.querySelector('.ce-l2')!.setAttribute('d', path(s2));
+      const v1 = s1(st.t), v2 = s2(st.t);
+      svg.querySelector('.ce-v1')!.textContent = `${v1.toFixed(2)} V ${v1 > 0.45 ? 'עשיר' : 'רזה'}`;
+      svg.querySelector('.ce-v2')!.textContent = `${v2.toFixed(2)} V`;
+      svg.querySelector('.ce-osc')!.textContent = `אוגר חמצן: ${Math.round(st.osc * 100)}%`;
+      if (ratio() <= 0.7) st.low = 0;
+      if (st.low > 3 || (still() && ratio() > 0.7)) st.code = true;
+      svg.querySelector('.ce-dtc')!.textContent = st.code ? 'P0420 · יעילות ממיר נמוכה' : 'אין קודים';
+      svg.classList.toggle('ce-bad', st.code);
+      root.querySelector('.ce-ratio')!.textContent = `יחס תנודות S2/S1: ${ratio().toFixed(2)} (סף הקוד בדוגמה: 0.70)`;
+      root.querySelector('.ce-capv')!.textContent = `${Math.round(st.osc * 100)}%`;
+      // חלקיקי גז: כחול = חמצן. בממיר תקין רובם נעלמים בתוכו
+      let dots = '';
+      for (let k = 0; k < 26; k++) {
+        const x = (k * 37 + st.t * 90) % 400 + 10, y = 100 + ((k * 53) % 26);
+        const after = x > 262, o2 = k % 3 === 0;
+        if (after && o2 && k % 10 >= Math.round((1 - st.osc) * 10)) continue;
+        dots += `<circle cx="${x.toFixed(1)}" cy="${y}" r="3" class="${o2 ? 'ce-o2' : 'ce-gp'}"/>`;
+      }
+      gas.innerHTML = dots;
+    };
+    let last = 0;
+    const loop = (now: number) => {
+      if (!last) last = now;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (!st.paused && root.isConnected) { st.t += dt; if (ratio() > 0.7) st.low += dt; paint(); } // אחרי כ־3 שניות של יחס גבוה המחשב רושם קוד
+      requestAnimationFrame(loop);
+    };
+    if (still()) { st.t = 4; paint(); } else requestAnimationFrame(loop);
+    cap.addEventListener('input', () => { st.osc = Number(cap.value) / 100; if (ratio() <= 0.7) st.code = false; paint(); });
+    const pause = root.querySelector<HTMLElement>('.ce-pause')!;
+    pause.addEventListener('click', () => { st.paused = !st.paused; pause.textContent = st.paused ? '▶ המשך' : '⏸ עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
+
+    const reset = (osc: number, lazy = false) => {
+      Object.assign(st, { osc, lazy, code: false, low: 0 });
+      cap.value = String(Math.round(osc * 100));
+      paint();
+    };
+
+    const tasks: Task[] = [
+      {
+        id: 'good', title: 'ממיר תקין',
+        setup: () => reset(0.9),
+        prompt: () => 'הסתכלו על הגרף. S1 מתנדנד, ו־S2 כמעט ישר סביב <bdi dir="ltr">0.68 V</bdi>. מה זה אומר?',
+        options: [
+          { t: 'הממיר אוגר חמצן ומחליק את התנודות: הוא תקין', ok: true, why: 'נכון. "S2 יציב = ממיר עובד". הממיר בולע חמצן כשהתערובת רזה ומשחרר אותו כשהיא עשירה, ולכן אחריו הגזים אחידים.' },
+          { t: 'חיישן 2 תקוע ולא מגיב', why: 'חיישן 2 מגיב, אבל הממיר תקין ולא נותן לו תנודות. התנועה הקטנה בקו מראה שהוא חי.' },
+          { t: 'התערובת עשירה כל הזמן', why: 'S1 מתנדנד בין עשיר לרזה, כך שהתערובת מכווננת כמו שצריך.' },
+        ],
+      },
+      {
+        id: 'wear', title: 'ממיר מתבלה',
+        setup: () => reset(0.9),
+        prompt: () => 'הזיזו את המחוון "יכולת הממיר לאגור חמצן" לאט שמאלה, עד שהמחשב רושם קוד. ואז לחצו על התשובה.',
+        explore: (box) => {
+          box.innerHTML = '<div class="lab-opts"><button type="button" class="option" data-v="1">הגעתי: S2 מעתיק את S1 ויש P0420</button></div>';
+          box.querySelector('button')!.addEventListener('click', () => {
+            const ok = st.code;
+            lab.feedback(ok, ok ? `נכון. ביכולת אגירה של ${Math.round(st.osc * 100)}% חיישן 2 כבר מתנדנד כמעט כמו חיישן 1. המחשב משווה בין התנודות של שני החיישנים, ומעל הסף רושם P0420 (Catalyst efficiency below threshold, Bank 1).` : 'עדיין אין קוד. הזיזו עוד שמאלה וחכו כמה שניות: המחשב רושם קוד רק אם המצב נמשך.');
+            lab.report(ok);
+          });
+        },
+      },
+      {
+        id: 'root', title: 'לפני שמחליפים ממיר',
+        setup: () => reset(0.15),
+        prompt: () => 'יש P0420, ו־S2 מעתיק את S1. הממיר יקר. מה בודקים <b>לפני</b> שמחליפים אותו?',
+        options: [
+          { t: 'את הסיבה: החמצות, צריכת שמן, תערובת עשירה ונזילה בפליטה לפני S2', ok: true, why: 'נכון. ממיר נהרס בדרך כלל בגלל משהו אחר: דלק לא שרוף מהחמצות, שמן או נוזל קירור שנשרפים, תערובת עשירה. נזילת אוויר לפני S2 גם מטעה את החיישן. בלי לתקן את הסיבה, גם הממיר החדש ייהרס.' },
+          { t: 'כלום: מחליפים ממיר ומוחקים קוד', why: 'אם הסיבה נשארה, הממיר החדש ייהרס גם הוא. קודם מחפשים למה הממיר נכשל.' },
+          { t: 'מחליפים את שני חיישני החמצן', why: 'החיישנים מראים בדיוק את מה שקורה: S2 מעתיק כי הממיר לא אוגר. החלפה שלהם לא תפתור את זה.' },
+        ],
+      },
+      {
+        id: 'lazy', title: 'S1 עצלן',
+        setup: () => reset(0.9, true),
+        prompt: () => 'עכשיו S1 מתנדנד <b>לאט</b> ובמשרעת קטנה, ו־S2 יציב. מה כנראה התקלה?',
+        options: [
+          { t: 'חיישן S1 ישן או מזוהם ומגיב לאט, הממיר תקין', ok: true, why: 'נכון. חיישן תקין עובר מעשיר לרזה מהר, בערך פעם בשנייה. חיישן עצלן מאט את כיוון התערובת ועלול לרשום קוד כמו P0133. S2 יציב, אז הממיר בסדר.' },
+          { t: 'הממיר שחוק', why: 'ממיר שחוק נראה בחיישן 2, שמתחיל להתנדנד. כאן S2 יציב.' },
+          { t: 'הכול תקין', why: 'S1 איטי מדי. חיישן חמצן תקין מתנדנד בערך פעם בשנייה, בין 0.1 ל־0.9 וולט.' },
+        ],
+      },
+      {
+        id: 'bank', title: 'B1S1, B2S2: מי זה מי?',
+        setup: () => reset(0.9),
+        prompt: () => 'במנוע V6 יש ארבעה חיישני חמצן. איפה נמצא <bdi dir="ltr">B2S1</bdi>?',
+        options: [
+          { t: 'בגדה 2 (הצד שבלי צילינדר 1), לפני הממיר', ok: true, why: 'נכון. B = Bank (גדה), S = Sensor. גדה 1 היא הצד של צילינדר 1. חיישן 1 תמיד לפני הממיר, חיישן 2 אחריו. במנוע בטור יש רק גדה 1.' },
+          { t: 'בגדה 1, אחרי הממיר', why: 'זה B1S2. ב־B2S1 הגדה היא 2 והחיישן הוא הראשון (לפני הממיר).' },
+          { t: 'בגדה 2, אחרי הממיר', why: 'זה B2S2. החיישן השני הוא זה שאחרי הממיר.' },
+        ],
+      },
+    ];
+    const lab = runLab(root, 'cat-eff', tasks);
+  }
+</script>
+
+<style is:global>
+  .ce text:not([dir="ltr"]) { direction: rtl; }
+  .ce .ce-pipe { fill: none; stroke: #64748b; stroke-width: 3; }
+  .ce .ce-cat { fill: #fef3c7; stroke: #a16207; }
+  .ce .ce-cell { stroke: #d6b25e; }
+  .ce .ce-sensor { fill: #475569; }
+  .ce .ce-lead { fill: none; stroke: #111827; stroke-width: 2; }
+  .ce .ce-o2 { fill: #2563eb; }
+  .ce .ce-gp { fill: #b45309; opacity: 0.55; }
+  .ce .ce-scr { fill: #f8fafc; stroke: #cbd5e1; }
+  .ce .ce-scr-t { font: 600 11px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  .ce .ce-grid { stroke: #e2e8f0; stroke-dasharray: 4 3; }
+  .ce .ce-l1 { fill: none; stroke: #2563eb; stroke-width: 2.5; }
+  .ce .ce-l2 { fill: none; stroke: #b91c1c; stroke-width: 2.5; }
+  .ce .ce-k1 { fill: #2563eb; } .ce .ce-k2 { fill: #b91c1c; }
+  .ce .ce-dtc { font-family: ui-monospace, Consolas, monospace; }
+  .ce.ce-bad .ce-dtc { fill: #dc2626; font-weight: 700; }
+  .ce.ce-bad .ce-cat { fill: #e7e5e4; }
+  .ce-ctl .ce-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ce-ctl .ce-ratio { font-size: 0.85rem; }
+  @media (min-width: 900px) { .lab-on[data-lab="cat-eff"] .lab-grid { min-height: 600px; } }
+</style>

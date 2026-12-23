@@ -1,0 +1,307 @@
+---
+// מעבדה אינטראקטיבית: תקלת הצתה בצילינדר (P030x) ובדיקת החלפת סלילים.
+// מנוע 4 צילינדרים בטור, סדר הצתה 1-3-4-2, סליל לכל מצת (COP). תקלה אקראית: סליל, מצת או מזרק.
+// מחשב המנוע מזהה החמצה לפי האטה של גל הארכובה (CKP) בזמן ההצתה של הצילינדר. הערכים לדוגמה בלבד.
+import '../../styles/labs.css';
+const X = [62, 122, 182, 242]; // מרכזי הצילינדרים 1–4
+---
+
+<section class="lab card" data-lab="misfire" data-step-title="התנסות: תקלת הצתה והחלפת סלילים">
+  <h2>התנסות: P0301 ובדיקת החלפת סלילים</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    בסוף תדעו איך מחשב המנוע מזהה החמצה בצילינדר, ואיך בודקים בכמה דקות אם האשם הוא הסליל, המצת או משהו אחר.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 410" role="img" aria-labelledby="lab-mf-t" class="mf">
+        <title id="lab-mf-t">מנוע 4 צילינדרים עם סליל על כל מצת, מחשב מנוע, חיישן גל ארכובה, גרף מהירות גל הארכובה בכל הצתה, ומסך סקופ של המתח הראשוני בסליל</title>
+        <!-- קווי פיקוד מהמחשב לסלילים -->
+        <path d="M300 60 H290 V14 H62 M122 14 V22 M182 14 V22 M242 14 V22 M62 14 V22" class="mf-wire" />
+        <rect x="300" y="36" width="104" height="54" rx="6" class="mf-ecu" />
+        <text x="352" y="60" text-anchor="middle" class="lab-t">מחשב מנוע</text>
+        <text x="352" y="78" text-anchor="middle" class="lab-t mf-dtc" dir="ltr">אין קודים</text>
+        <!-- גוש המנוע -->
+        <rect x="24" y="74" width="256" height="78" rx="8" class="mf-block" />
+        {X.map((x, i) => (
+          <g class="mf-cyl" data-cyl={i}>
+            <rect x={x - 24} y="82" width="48" height="62" rx="4" class="mf-bore" />
+            <rect x={x - 20} y="112" width="40" height="22" rx="3" class="mf-piston" />
+            <circle cx={x} cy="96" r="9" class="mf-flash" />
+            <text x={x} y="168" text-anchor="middle" class="lab-stroke">{i + 1}</text>
+          </g>
+        ))}
+        {X.map((x, i) => (
+          <g class="mf-coil" data-slot={i}>
+            <rect x={x - 12} y="22" width="24" height="54" rx="4" />
+            <text x={x} y="54" text-anchor="middle" class="mf-coil-t">A</text>
+          </g>
+        ))}
+        <!-- חיישן גל ארכובה -->
+        <circle cx="330" cy="128" r="22" class="mf-wheel" />
+        <rect x="350" y="122" width="26" height="12" rx="2" class="mf-ckp" />
+        <text x="388" y="132" class="lab-t" dir="ltr">CKP</text>
+        <path d="M376 122 V92" class="mf-wire" />
+        <!-- מהירות גל הארכובה בכל הצתה -->
+        <text x="210" y="196" text-anchor="middle" class="lab-t">מהירות גל הארכובה בכל הצתה (לפי CKP)</text>
+        <line x1="40" y1="262" x2="380" y2="262" class="mf-axis" />
+        {[0, 1, 2, 3].map((k) => (
+          <g class="mf-bar" data-k={k}>
+            <rect x={60 + k * 82} y="212" width="50" height="50" rx="3" />
+            <text x={85 + k * 82} y="278" text-anchor="middle" class="lab-t">צילינדר</text>
+            <text x={85 + k * 82} y="206" text-anchor="middle" class="lab-t mf-bar-n"></text>
+          </g>
+        ))}
+        <!-- סקופ: מתח ראשוני בסליל -->
+        <rect x="20" y="290" width="380" height="112" rx="8" class="mf-scope" />
+        <text x="300" y="306" class="mf-scope-t mf-scope-title">סקופ: מתח ראשוני, סליל בצילינדר 1</text>
+        <text x="392" y="306" text-anchor="end" class="mf-scope-t" dir="ltr">V · ms</text>
+        <path d="M40 386 H390" class="mf-grid" />
+        <path class="mf-wave" d="" />
+        <text x="30" y="396" class="mf-scope-t mf-wave-note"></text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>סדר הצתה <bdi dir="ltr">1‑3‑4‑2</bdi>:</b> בכל סיבוב של גל הזיזים כל צילינדר מצית פעם אחת. כשצילינדר לא מצית, גל הארכובה <b>מאט</b> בדיוק בתורו, והמחשב רושם <bdi dir="ltr">P030x</bdi> (x = מספר הצילינדר).</span>
+        <span><b>החלפת סלילים:</b> מעבירים את הסליל מהצילינדר הבעייתי לצילינדר אחר. אם הקוד עובר איתו, הסליל פגום. אם הקוד נשאר, הבעיה בצילינדר עצמו: מצת, מזרק, דחיסה.</span>
+        <span>הנתונים בדוגמה זו מקורבים ונועדו להמחשה.</span>
+      </figcaption>
+      <div class="meter mf-ctl" aria-label="פקדים">
+        <div class="meter-row">
+          <button type="button" class="btn mf-run" aria-pressed="false">▶ התנעה</button>
+          <button type="button" class="btn mf-clear">מחיקת קודים</button>
+        </div>
+        <div class="meter-row mf-swap">
+          <span>להחליף סלילים בין</span>
+          <select class="mf-a" aria-label="צילינדר ראשון">{X.map((_, i) => <option value={i}>{i + 1}</option>)}</select>
+          <span>ל־</span>
+          <select class="mf-b" aria-label="צילינדר שני">{X.map((_, i) => <option value={i} selected={i === 2}>{i + 1}</option>)}</select>
+          <button type="button" class="btn mf-do">החלפה</button>
+        </div>
+        <div class="meter-row">
+          <label>סקופ על צילינדר <select class="mf-sc">{X.map((_, i) => <option value={i}>{i + 1}</option>)}</select></label>
+        </div>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { runLab, pick, still, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="misfire"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const ORDER = [0, 2, 3, 1]; // 1-3-4-2
+    type Fault = { kind: 'coil' | 'plug' | 'inj' | 'none'; at: number }; // coil: אות הסליל; אחרת: צילינדר
+    const st = { coils: [0, 1, 2, 3], fault: { kind: 'coil', at: 0 } as Fault, run: false, code: '', swaps: 0, scope: 0, fire: -1 };
+    let timer = 0, hits: number[] = [0, 0, 0, 0];
+
+    const misfireCyl = () => {
+      const f = st.fault;
+      if (f.kind === 'none') return -1;
+      return f.kind === 'coil' ? st.coils.indexOf(f.at) : f.at;
+    };
+    const L = 'ABCD';
+
+    // צורת המתח הראשוני: טעינה (dwell), שיא השראתי, קו ניצוץ, תנודות
+    const wave = (cyl: number) => {
+      const coil = st.coils[cyl], f = st.fault;
+      let peak = 300, line = 40, len = 1.6, ring = 1, note = 'תקין: שיא של כ־300 V, קו ניצוץ של כ־1.5 ms ותנודות בסוף.';
+      if (f.kind === 'coil' && f.at === coil) { peak = 90; line = 12; len = 0.35; ring = 0.15; note = 'שיא נמוך, קו ניצוץ קצר כמעט ואין תנודות: סליל פגום (קצר בליפוף).'; }
+      else if (f.kind === 'plug' && f.at === cyl) { peak = 400; line = 70; len = 0.7; ring = 1; note = 'שיא גבוה מאוד וקו ניצוץ קצר וגבוה: קשה לניצוץ לקפוץ, מצת שחוק או מרווח גדול.'; }
+      const x0 = 40, sx = 50, y0 = 386, sy = 0.2;
+      const px = (ms: number) => x0 + ms * sx, py = (v: number) => y0 - v * sy;
+      let d = `M${px(0)} ${py(12)} H${px(1)} V${py(0)} H${px(4)} L${px(4.02)} ${py(peak)} L${px(4.12)} ${py(line)} H${px(4.12 + len)}`;
+      let t = 4.12 + len;
+      for (let k = 0; k < 14; k++) { t += 0.12; d += ` L${px(t).toFixed(1)} ${py(12 + Math.sin(k * 1.9) * 45 * ring * Math.exp(-k / 4)).toFixed(1)}`; }
+      d += ` H${px(7)}`;
+      return { d, note };
+    };
+
+    const paint = () => {
+      const m = misfireCyl();
+      svg.querySelectorAll<SVGGElement>('.mf-coil').forEach((g, i) => {
+        g.querySelector('text')!.textContent = L[st.coils[i]];
+        g.classList.toggle('mf-coil-bad', false);
+      });
+      svg.querySelectorAll<SVGGElement>('.mf-cyl').forEach((g, i) => g.classList.toggle('on', st.run && st.fire === i && m !== i));
+      svg.querySelectorAll<SVGGElement>('.mf-bar').forEach((g) => {
+        const k = Number(g.dataset.k), cyl = ORDER[k];
+        const slow = st.run && hits[cyl] > 0 && m === cyl;
+        const h = !st.run ? 0 : slow ? 22 : 46;
+        const r = g.querySelector('rect')!;
+        r.setAttribute('y', String(262 - h)); r.setAttribute('height', String(h));
+        g.classList.toggle('slow', slow);
+        g.classList.toggle('now', st.run && st.fire === cyl);
+        g.querySelector('.mf-bar-n')!.textContent = String(cyl + 1);
+      });
+      svg.querySelector('.mf-dtc')!.textContent = st.code || 'אין קודים';
+      svg.querySelector('.mf-dtc')!.classList.toggle('bad', !!st.code);
+      const w = wave(st.scope);
+      svg.querySelector('.mf-wave')!.setAttribute('d', w.d);
+      svg.querySelector('.mf-wave-note')!.textContent = '';
+      svg.querySelector('.mf-scope-title')!.textContent = `סקופ: מתח ראשוני, סליל ${L[st.coils[st.scope]]} בצילינדר ${st.scope + 1}`;
+      $('.mf-run').textContent = st.run ? '■ כיבוי' : '▶ התנעה';
+      $('.mf-run').setAttribute('aria-pressed', String(st.run));
+      $('.mf-note-out')?.remove();
+      const note = document.createElement('p'); note.className = 'meter-hint mf-note-out'; note.textContent = w.note;
+      $('.mf-ctl').append(note);
+    };
+
+    let k = 0;
+    const tick = () => {
+      st.fire = ORDER[k % 4]; k++;
+      hits[st.fire]++;
+      const m = misfireCyl();
+      if (m >= 0 && hits[m] >= 1) st.code = `P030${m + 1}`;
+      paint();
+    };
+    const start = () => {
+      st.run = true; hits = [0, 0, 0, 0];
+      clearInterval(timer);
+      if (still()) { for (let i = 0; i < 8; i++) tick(); st.fire = -1; paint(); return; }
+      timer = window.setInterval(tick, 420);
+    };
+    const stop = () => { st.run = false; clearInterval(timer); st.fire = -1; paint(); };
+    $('.mf-run').addEventListener('click', () => (st.run ? stop() : start()));
+    $('.mf-clear').addEventListener('click', () => { st.code = ''; hits = [0, 0, 0, 0]; paint(); });
+    $('.mf-do').addEventListener('click', () => {
+      const a = Number($<HTMLSelectElement>('.mf-a').value), b = Number($<HTMLSelectElement>('.mf-b').value);
+      if (a === b) return;
+      if (st.run) stop();
+      [st.coils[a], st.coils[b]] = [st.coils[b], st.coils[a]];
+      st.swaps++; paint();
+    });
+    $('.mf-sc').addEventListener('change', () => { st.scope = Number($<HTMLSelectElement>('.mf-sc').value); paint(); });
+
+    const reset = (f: Fault) => {
+      stop();
+      Object.assign(st, { coils: [0, 1, 2, 3], fault: f, code: '', swaps: 0, scope: 0 });
+      $<HTMLSelectElement>('.mf-sc').value = '0';
+      paint();
+    };
+    let caseCyl = 0;
+
+    const tasks: Task[] = [
+      {
+        id: 'order', title: 'סדר הצתה',
+        setup: () => reset({ kind: 'none', at: 0 }),
+        prompt: () => 'לחצו <b>התנעה</b> ועקבו אחרי ההבזקים. סדר ההצתה הוא <bdi dir="ltr">1‑3‑4‑2</bdi>. איזה צילינדר מצית <b>מיד אחרי צילינדר 4</b>?',
+        options: [
+          { t: 'צילינדר 2', ok: true, why: 'נכון. הסדר הוא 1, 3, 4, 2, ואז שוב 1. הגרף התחתון מסודר לפי אותו סדר.' },
+          { t: 'צילינדר 1', why: 'אחרי 4 בא 2, ורק אחריו חוזרים ל־1.' },
+          { t: 'צילינדר 3', why: 'צילינדר 3 מצית אחרי 1, לפני 4.' },
+        ],
+      },
+      {
+        id: 'code', title: 'איזה קוד?',
+        setup: () => { caseCyl = pick(0, 3); reset({ kind: 'coil', at: caseCyl }); },
+        prompt: () => 'יש עכשיו תקלה. התניעו ובדקו את גרף מהירות גל הארכובה ואת המחשב. איזה קוד נרשם?',
+        get options() {
+          const c = caseCyl + 1;
+          return [1, 2, 3, 4].map((n) => ({ t: `P030${n}`, ok: n === c, why: n === c ? `נכון. בתור של צילינדר ${c} הגל מאט, כי אין שם בעירה. המחשב רושם P030${c}.` : `הסתכלו איזה עמודה יורדת בגרף. היא בתור של צילינדר ${c}.` }));
+        },
+      },
+      {
+        id: 'swap', title: 'החלפת סלילים',
+        setup: () => {
+          const kind = Math.random() < 0.55 ? 'coil' : Math.random() < 0.5 ? 'plug' : 'inj';
+          caseCyl = pick(0, 3);
+          reset({ kind, at: caseCyl } as Fault);
+        },
+        prompt: () => 'יש החמצה בצילינדר אחד. מצאו אותו, <b>החליפו את הסליל שלו</b> עם סליל של צילינדר אחר, מחקו קודים והתניעו שוב. מה האשם?',
+        explore: (box) => {
+          box.innerHTML = `<div class="lab-opts">${[['coil', 'הסליל: הקוד עבר יחד איתו'], ['cyl', 'לא הסליל: הקוד נשאר באותו צילינדר']].map(([v, t]) => `<button type="button" class="option" data-v="${v}">${t}</button>`).join('')}</div>`;
+          box.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
+            if (!st.swaps) return lab.feedback(false, 'קודם מחליפים את הסליל של הצילינדר הבעייתי ומתניעים שוב. בלי זה זו רק ניחוש.');
+            const coil = st.fault.kind === 'coil', ok = (b.dataset.v === 'coil') === coil;
+            const msg = coil ? `הסליל ${L[st.fault.at]} פגום: הקוד עבר לצילינדר ${misfireCyl() + 1}. מחליפים סליל.` : `הקוד נשאר ב־P030${caseCyl + 1}, לכן הסליל תקין. ממשיכים לבדוק בצילינדר עצמו: מצת, מזרק, דחיסה.`;
+            lab.feedback(ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + msg);
+            lab.report(ok);
+          }));
+        },
+      },
+      {
+        id: 'scope', title: 'הסקופ על הסליל',
+        setup: () => { caseCyl = pick(0, 3); reset({ kind: 'coil', at: caseCyl }); st.scope = caseCyl; $<HTMLSelectElement>('.mf-sc').value = String(caseCyl); paint(); },
+        prompt: () => 'הסקופ מחובר לסליל של הצילינדר שמחמיץ. השוו לצילינדר אחר (בחרו אותו ב"סקופ על צילינדר"). מה רואים בסליל הפגום?',
+        options: [
+          { t: 'שיא מתח נמוך וקו ניצוץ קצר, כמעט בלי תנודות', ok: true, why: 'נכון. לסליל עם קצר בליפוף אין מספיק אנרגיה: השיא נמוך, הניצוץ קצר, והתנודות בסוף כמעט נעלמות.' },
+          { t: 'שיא מתח גבוה מאוד', why: 'שיא גבוה מאוד מתאים למצת שחוק או למרווח גדול, לא לסליל חלש.' },
+          { t: 'אותה צורה כמו בסליל תקין', why: 'השוו שוב: בסליל הפגום השיא נמוך בהרבה וקו הניצוץ קצר.' },
+        ],
+      },
+      {
+        id: 'plug', title: 'הקוד לא זז',
+        setup: () => { caseCyl = pick(0, 3); reset({ kind: 'plug', at: caseCyl }); },
+        prompt: () => 'החלפתם סלילים, והקוד <b>נשאר</b> באותו צילינדר. בסקופ רואים שיא גבוה מאוד וקו ניצוץ קצר. מה הצעד הבא?',
+        options: [
+          { t: 'לבדוק את המצת באותו צילינדר (מרווח, שחיקה, סדק)', ok: true, why: 'נכון. שיא גבוה = קשה לניצוץ לקפוץ. מצת שחוק או מרווח גדול. אפשר גם להחליף מצתים בין צילינדרים, כמו בבדיקת הסלילים.' },
+          { t: 'להחליף את מחשב המנוע', why: 'המחשב הוא כמעט אף פעם לא הסיבה. מתחילים מהבדיקות הפשוטות והזולות.' },
+          { t: 'להחליף את הסליל בכל זאת', why: 'הקוד לא עבר עם הסליל, לכן הסליל תקין. החלפה שלו לא תעזור.' },
+        ],
+      },
+      {
+        id: 'free', title: 'תרגול חופשי',
+        setup: () => { const kinds: Fault['kind'][] = ['coil', 'plug', 'inj']; const kind = kinds[pick(0, 2)]; reset({ kind, at: kind === 'coil' ? pick(0, 3) : pick(0, 3) }); },
+        prompt: () => 'תקלה אקראית: סליל, מצת או מזרק. השתמשו בקוד, בהחלפת סלילים ובסקופ. מה התקלה?',
+        explore: (box) => {
+          box.innerHTML = `<div class="lab-opts">${[['coil', 'סליל פגום'], ['plug', 'מצת פגום'], ['inj', 'לא הצתה: מזרק או דחיסה (הסקופ תקין)']].map(([v, t]) => `<button type="button" class="option" data-v="${v}">${t}</button>`).join('')}</div>`;
+          box.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
+            const f = st.fault, ok = b.dataset.v === f.kind;
+            const why = f.kind === 'coil' ? 'הקוד עובר עם הסליל, ובסקופ השיא נמוך.' : f.kind === 'plug' ? 'הקוד נשאר בצילינדר, ובסקופ שיא גבוה מאוד וקו ניצוץ קצר.' : 'הקוד נשאר בצילינדר, והסקופ תקין לגמרי: ההצתה עובדת. בודקים מזרק (החלפת מזרקים, איזון) ודחיסה.';
+            lab.feedback(ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + why);
+            lab.report(ok);
+          }));
+        },
+      },
+    ];
+    const lab = runLab(root, 'misfire', tasks);
+  }
+</script>
+
+<style is:global>
+  .mf text:not([dir="ltr"]) { direction: rtl; }
+  .mf .mf-wire { fill: none; stroke: #94a3b8; stroke-width: 2; }
+  .mf .mf-ecu { fill: #eff6ff; stroke: #2563eb; }
+  .mf .mf-dtc { font-family: ui-monospace, Consolas, monospace; }
+  .mf .mf-dtc.bad { fill: #dc2626; font-weight: 700; }
+  .mf .mf-block { fill: #e2e8f0; stroke: #94a3b8; }
+  .mf .mf-bore { fill: #f8fafc; stroke: #cbd5e1; }
+  .mf .mf-piston { fill: #cbd5e1; stroke: #64748b; transition: transform 0.2s; }
+  .mf .mf-cyl.on .mf-piston { transform: translateY(8px); }
+  .mf .mf-flash { fill: #facc15; opacity: 0; }
+  .mf .mf-cyl.on .mf-flash { opacity: 0.95; }
+  .mf .mf-coil rect { fill: #1e293b; stroke: #0f172a; }
+  .mf .mf-coil-t { font: 700 13px system-ui, sans-serif; fill: #fff; }
+  .mf .mf-wheel { fill: none; stroke: #64748b; stroke-width: 4; stroke-dasharray: 3 3; }
+  .mf .mf-ckp { fill: #7c3aed; }
+  .mf .mf-axis { stroke: #94a3b8; }
+  .mf .mf-bar rect { fill: #16a34a; transition: y 0.2s, height 0.2s; }
+  .mf .mf-bar.slow rect { fill: #dc2626; }
+  .mf .mf-bar.now rect { stroke: #0f172a; stroke-width: 2; }
+  .mf .mf-bar-n { font-weight: 700; }
+  .mf .mf-scope { fill: #0f2c5c; }
+  .mf .mf-scope-t { font: 600 11px "IBM Plex Sans Hebrew", sans-serif; fill: #cbd5e1; }
+  .mf .mf-grid { stroke: #33507f; }
+  .mf .mf-wave { fill: none; stroke: #fde047; stroke-width: 2; }
+  .mf-swap { flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mf-ctl select { font: inherit; padding: 2px 4px; }
+  @media (min-width: 900px) { .lab-on[data-lab="misfire"] .lab-grid { min-height: 640px; } }
+</style>
