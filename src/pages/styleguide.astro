@@ -1,0 +1,123 @@
+---
+// עמוד סגנון: כל הצבעים והכפתורים של האתר במקום אחד. משמש לבדיקה ולעבודה עם עוזר ה־AI:
+// כפתור חדש באתר משתמש רק במחלקות שמופיעות כאן. לא מקושר מהתפריט, ולא נסרק במנועי חיפוש.
+import Base from '../layouts/Base.astro';
+const steps = Array.from({ length: 12 }, (_, i) => i + 1);
+const roles = ['רקע עמוד', 'רקע עמוד', 'רקע רכיב', 'ריחוף', 'לחיצה', 'קו עדין', 'גבול לחיץ', 'גבול בריחוף', 'צבע מלא', 'ריחוף על מלא', 'טקסט בצבע', 'טקסט כהה'];
+const variants = [
+  { cls: 'btn btn-main', name: 'ראשי', use: 'הפעולה העיקרית באזור. אחד בלבד בכל אזור.' },
+  { cls: 'btn', name: 'משני', use: 'כל שאר הפעולות.' },
+  { cls: 'btn btn-quiet', name: 'שקט', use: 'פעולות משניות ליד תוכן, כמו "דיווח על טעות".' },
+];
+const states = [
+  { label: 'רגיל', attrs: {} },
+  { label: 'מיקוד מקלדת', attrs: { 'data-demo': 'focus' } },
+  { label: 'נבחר', attrs: { 'aria-pressed': 'true' } },
+  { label: 'לא זמין', attrs: { disabled: true } },
+];
+---
+
+<Base title="עמוד סגנון" noindex>
+  <h1>עמוד סגנון</h1>
+  <p class="muted sg-lead">כל הצבעים והכפתורים של מוטיטק במקום אחד. הערכים מוגדרים בקובץ <code dir="ltr">src/styles/tokens.css</code>, והכפתורים ב־<code dir="ltr">src/styles/global.css</code>.</p>
+
+  <section aria-labelledby="sg-colors">
+    <h2 id="sg-colors">צבעים</h2>
+    <p class="muted">סולם של 12 דרגות לכל צבע. לכל דרגה תפקיד קבוע, כך שכל רכיב חדש בוחר צבע לפי התפקיד ולא לפי הטעם.</p>
+    {['blue', 'slate'].map((name) => (
+      <div class="sg-scale" role="list" aria-label={name === 'blue' ? 'סולם כחול' : 'סולם אפור'}>
+        {steps.map((s) => (
+          <div class="sg-sw" role="listitem">
+            <i style={`background: var(--${name}-${s})`}></i>
+            <b dir="ltr">{name}-{s}</b>
+            <span>{roles[s - 1]}</span>
+          </div>
+        ))}
+      </div>
+    ))}
+  </section>
+
+  <section aria-labelledby="sg-buttons">
+    <h2 id="sg-buttons">כפתורים</h2>
+    <p class="muted">גובה 44 פיקסלים (34 בגרסה הקומפקטית), פינות 6 פיקסלים, טבעת מיקוד כחולה לכל ניווט במקלדת. אין כפתור "מושבת" בלי הסבר לידו למה.</p>
+    <div class="sg-table">
+      <div class="sg-row sg-head" aria-hidden="true">
+        <span></span>{states.map((s) => <span>{s.label}</span>)}
+      </div>
+      {variants.map((v) => (
+        <div class="sg-row">
+          <div class="sg-name"><b>{v.name}</b><small class="muted">{v.use}</small><code dir="ltr">.{v.cls.split(' ').join(' .')}</code></div>
+          {states.map((s) => <span class="sg-cell"><button type="button" class={v.cls} {...s.attrs}>{v.name}</button></span>)}
+        </div>
+      ))}
+      <div class="sg-row">
+        <div class="sg-name"><b>קומפקטי</b><small class="muted">טבלאות ולוחות מורה בלבד.</small><code dir="ltr">.btn .btn-sm</code></div>
+        {states.map((s) => <span class="sg-cell"><button type="button" class="btn btn-sm" {...s.attrs}>קומפקטי</button></span>)}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sg-groups">
+    <h2 id="sg-groups">קבוצות כפתורים</h2>
+    <h3>ניווט בין שלבים</h3>
+    <div class="sg-group"><button type="button" class="btn">→ הקודם</button><button type="button" class="btn btn-main">הבא ←</button></div>
+    <h3>בורר מצבים (כפתור לחוץ אחד)</h3>
+    <div class="sg-group" role="group" aria-label="דוגמה לבורר">
+      <button type="button" class="btn" aria-pressed="true">AC</button><button type="button" class="btn" aria-pressed="false">DC</button><button type="button" class="btn" aria-pressed="false">Ω</button>
+    </div>
+    <h3>רצועת שליטה באיור מונפש</h3>
+    <div class="motion-ctl">
+      <button type="button" class="motion-btn motion-prev">שלב קודם</button>
+      <button type="button" class="motion-btn motion-play">⏸ עצירה</button>
+      <button type="button" class="motion-btn motion-next">שלב הבא</button>
+      <label class="motion-time"><span class="motion-sr">זמן באנימציה</span><input class="motion-range" type="range" min="0" max="100" value="40" /></label>
+      <span class="motion-step">שלב 2 מתוך 4</span>
+    </div>
+    <h3>תשובה אמריקאית</h3>
+    <div class="sg-opts">
+      <button type="button" class="option">א. רגיל</button>
+      <button type="button" class="option" data-state="picked">ב. נבחר</button>
+      <button type="button" class="option" data-state="right">ג. נכון</button>
+      <button type="button" class="option" data-state="wrong">ד. שגוי</button>
+    </div>
+    <h3>דירוג ביטחון</h3>
+    <div class="sg-group"><button type="button" class="conf-btn">לא בטוח</button><button type="button" class="conf-btn" aria-pressed="true">די בטוח</button><button type="button" class="conf-btn">בטוח</button></div>
+  </section>
+
+  <section aria-labelledby="sg-rules">
+    <h2 id="sg-rules">כללים לכפתור חדש</h2>
+    <ol class="sg-rules">
+      <li>משתמשים רק במחלקות מהעמוד הזה. לא ממציאים צבע, פינה או גובה חדשים.</li>
+      <li>כפתור ראשי אחד בכל אזור. כל השאר משניים.</li>
+      <li>מתג או בחירה מסמנים ב־<code dir="ltr">aria-pressed</code>, לא בצבע בלבד.</li>
+      <li>כפתור עם אייקון בלבד מקבל <code dir="ltr">aria-label</code> בעברית.</li>
+      <li>במקום כפתור "לא זמין", עדיף להשאיר אותו פעיל ולהסביר מה חסר כשלוחצים.</li>
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .sg-lead { max-width: 70ch; }
+  section { margin-top: 2.2rem; }
+  .sg-scale { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 12px 0; }
+  .sg-sw { display: flex; flex-direction: column; gap: 2px; font-size: 0.78rem; }
+  .sg-sw i { display: block; height: 40px; border: 1px solid var(--slate-6); border-radius: var(--r-1); }
+  .sg-sw b { font: 500 0.78rem "IBM Plex Mono", monospace; text-align: start; }
+  .sg-sw span { color: var(--muted); }
+  .sg-table { border-top: 2px solid var(--blue-12); }
+  .sg-row { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .sg-head { font-size: 0.85rem; color: var(--muted); padding: 8px 0; }
+  .sg-name { display: flex; flex-direction: column; gap: 2px; }
+  .sg-name code { font-size: 0.78rem; color: var(--slate-11); }
+  .sg-cell { display: flex; }
+  .sg-cell :global([data-demo='focus']) { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (max-width: 720px) {
+    .sg-head { display: none; }
+    .sg-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sg-name { grid-column: 1 / -1; }
+  }
+  h3 { margin: 1.4rem 0 0.5rem; font-size: 1rem; }
+  .sg-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sg-opts { display: grid; gap: 8px; max-width: 520px; }
+  .sg-rules { max-width: 70ch; }
+</style>
