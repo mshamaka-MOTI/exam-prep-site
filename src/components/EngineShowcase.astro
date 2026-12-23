@@ -1,0 +1,105 @@
+---
+// דף הבית: המנוע בתלת־ממד כהדגמה כללית (public/labs/engine-3d/).
+// קודם תמונה וכפתור. three.js והמודל נטענים רק אחרי לחיצה, ולכן דף הבית נשאר קל גם בטלפון.
+// מתחת: הנושאים שבהם המעבדה מופיעה (לפי labs בדפי הנושא, רק שאלונים פעילים).
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+import { exams } from '../data/exams';
+
+const active = new Set(exams.filter((e) => e.active).map((e) => e.code));
+const rank = (code: string) => exams.findIndex((e) => e.code === code); // אותו סדר כמו בשאר דף הבית: מה"ט קודם
+const topics = (await getCollection('topics', (t) => !t.data.draft && t.data.labs.includes('engine-3d') && active.has(t.data.exam)))
+  .sort((a, b) => rank(a.data.exam) - rank(b.data.exam) || a.data.order - b.data.order);
+const base = url('/labs/engine-3d/');
+---
+
+<section class="card e3dh" data-e3d-home aria-labelledby="e3dh-title">
+  <div class="e3dh-grid">
+    <div class="e3dh-media">
+      <figure class="e3dh-poster">
+        <img src={base + 'poster.webp'} width="760" height="560" loading="lazy" decoding="async"
+          alt="מנוע בעל צילינדר אחד בחתך: בוכנה, טלטל וגל ארכובה למטה, שני גלי זיזים ושני שסתומים למעלה, ורצועת תזמון ביניהם" />
+        <div class="e3dh-start no-print" data-js-only hidden>
+          <button type="button" class="btn btn-main e3dh-load">▶ הפעלת המודל</button>
+          <span class="e3dh-size">נטען רק אחרי הלחיצה (כ־<bdi dir="ltr">210 KB</bdi>)</span>
+        </div>
+      </figure>
+      <div class="e3dh-frame no-print" hidden></div>
+      <p class="e3dh-nogl muted" hidden>הדפדפן או המחשב הזה לא תומכים בגרפיקה תלת־ממדית (WebGL), ולכן מוצגת תמונה.</p>
+    </div>
+    <div class="e3dh-text">
+      <h2 id="e3dh-title">המנוע בתלת־ממד</h2>
+      <p>
+        מנוע ארבע־פעימתי בחתך: בוכנה, טלטל וגל ארכובה, שני <b>גלי זיזים</b>, שסתומי יניקה ופליטה ו<b>רצועת תזמון</b>.
+        מפעילים, עוצרים בכל פעימה, מסובבים את המודל ורואים מתי כל שסתום נפתח, ולמה גל הזיזים מסתובב בחצי מהירות של גל הארכובה.
+      </p>
+      <a class="btn e3dh-full no-print" href={base + 'index.html?layout=sheet'} target="_blank" rel="noopener" hidden>מסך מלא: המודל עם כל הלוחות <span aria-hidden="true">↗</span></a>
+      {topics.length > 0 && <>
+        <h3>בשיעורים, עם שאלות תרגול</h3>
+        <ul class="e3dh-topics">
+          {topics.map((t) => (
+            <li><span class="e3dh-code">{t.data.exam}</span> <a href={url(`/topic/${t.id}/`)}>{t.data.title}</a></li>
+          ))}
+        </ul>
+      </>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .e3dh { margin-top: 36px; }
+  .e3dh-grid { display: grid; gap: 16px 24px; align-items: start; }
+  @media (min-width: 900px) {
+    .e3dh-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .e3dh.loaded .e3dh-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .e3dh-poster { margin: 0; position: relative; }
+  .e3dh-poster img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #f8f9fb; }
+  .e3dh-start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; }
+  .e3dh-start[hidden], .e3dh-full[hidden] { display: none; }
+  .e3dh-start .btn { pointer-events: auto; min-height: 48px; font-size: 1.05rem; padding: 10px 22px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.25); }
+  .e3dh-size { font-size: 0.85rem; background: rgba(255, 255, 255, 0.9); padding: 2px 8px; border-radius: 6px; }
+  .e3dh-frame :global(iframe) { display: block; width: 100%; height: clamp(580px, 86vh, 700px); border: 0; border-radius: 12px; background: #e7ebf1; }
+  .e3dh.loaded .e3dh-poster { display: none; }
+  .e3dh-text h2 { margin: 0 0 6px; font-size: 1.45rem; }
+  .e3dh-text p { margin: 0 0 12px; line-height: 1.7; }
+  .e3dh-text h3 { margin: 14px 0 6px; font-size: 1.02rem; }
+  .e3dh-topics { margin: 0; padding: 0; list-style: none; }
+  .e3dh-topics li { margin: 4px 0; }
+  .e3dh-code { display: inline-block; min-width: 4.2em; font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .e3dh-frame :global(iframe) { height: clamp(600px, 88vh, 700px); }
+  }
+  @media print {
+    .e3dh-frame, .e3dh-start, .e3dh-full { display: none !important; }
+    .e3dh.loaded .e3dh-poster { display: block; }
+    .e3dh-poster img { max-width: 120mm; }
+  }
+</style>
+
+<script>
+  import { url } from '../lib/url';
+  const root = document.querySelector<HTMLElement>('[data-e3d-home]');
+  if (root) {
+    const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    if (!hasGL) {
+      $('.e3dh-nogl').hidden = false;
+    } else {
+      $('.e3dh-start').hidden = false;
+      $('.e3dh-load').addEventListener('click', () => {
+        if (root.classList.contains('loaded')) return;
+        const frame = document.createElement('iframe');
+        frame.title = 'מודל תלת־ממדי של מנוע ארבע־פעימתי: שסתומים, גלי זיזים ורצועת תזמון';
+        frame.setAttribute('allow', 'fullscreen');
+        frame.src = url('/labs/engine-3d/index.html?layout=figure');
+        const box = $('.e3dh-frame');
+        box.append(frame);
+        box.hidden = false;
+        $('.e3dh-full').hidden = false;
+        root.classList.add('loaded');
+        frame.focus();
+      });
+    }
+  }
+</script>
