@@ -164,7 +164,7 @@ export default {
   },
 
   build(kit) {
-    const { THREE, part, ghost, toon, M, stream, scene, inkRing, ghostLine, lineMat } = kit;
+    const { THREE, part, ghost, toon, M, stream, scene, inkRing, ghostLine, lineMat, markLine } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -215,6 +215,9 @@ export default {
     const disc = part(annulus(0.3, 0.76, 0.07, 72), toon('#cbd3de'), { edges: 40 });
     disc.position.z = -0.24;
     rotor.add(disc);
+    // סימני סיבוב: פס אדום על המסב (ליד הטבעת) ופס דרך הדיסק, שניהם באותה זווית
+    const raceMark = markLine(0.1, 0.14, { normal: 'z', width: 0.06 }); raceMark.position.z = 0.027; rotor.add(raceMark);
+    const discMark = markLine(0.22, 0.52, { normal: 'z', width: 0.1, depth: 0.082 }); discMark.position.z = -0.24; rotor.add(discMark);
     // קליפר (קבוע): הצבע מאדים לפי הלחץ
     const calMat = toon('#94a3b8');
     const caliper = part(new THREE.BoxGeometry(0.2, 0.3, 0.2), calMat);

@@ -162,10 +162,11 @@ export default {
     [-0.21, 0.21].forEach((dx) => { const w = part(WEB, M.steel); w.position.x = dx; w.rotation.x = aimX(1, 0); crank.add(w); });
     const nose = part(xCyl(0.11, 0.42), M.steel); nose.position.x = 0.68; crank.add(nose);
     const crankGear = part(gearGeometry(CRANK_PULLEY, CRANK_TEETH, 0.14, 0.07, 0.035), M.dark, { edges: 40 }); crankGear.position.x = BELT_X; crank.add(crankGear);
-    const cpMark = markLine(0.16, 0.04); cpMark.position.x = BELT_X + 0.08; crank.add(cpMark);
+    // סימני סיבוב: פס אדום שעובר דרך כל עובי הגלגל, ונראה משני הצדדים
+    const cpMark = markLine(0.11, 0.07, { width: 0.075, depth: 0.155 }); cpMark.position.x = BELT_X; crank.add(cpMark);
     const flywheel = part(gearGeometry(0.9, 48, 0.12), M.dark, { edges: 40 }); flywheel.position.x = -0.66; crank.add(flywheel);
     const flyHub = part(xCyl(0.26, 0.18), M.steel); flyHub.position.x = -0.56; crank.add(flyHub);
-    const fwMark = markLine(0.45, 0.35); fwMark.position.x = -0.73; crank.add(fwMark);
+    const fwMark = markLine(0.47, 0.33, { width: 0.14, depth: 0.135 }); fwMark.position.x = -0.66; crank.add(fwMark);
 
     /* ---------- טלטל, בוכנה וגז ---------- */
     const rod = new THREE.Group();
@@ -205,7 +206,7 @@ export default {
       engine.add(g);
       const shaft = part(xCyl(0.07, 1.5, 16), M.steel); shaft.position.x = 0.2; g.add(shaft);
       const gear = part(gearGeometry(CAM_PULLEY, CAM_TEETH, 0.14, 0.09, 0.035), M.dark, { edges: 40 }); gear.position.x = BELT_X; g.add(gear);
-      if (side < 0) { const mk = markLine(0.3, 0.08); mk.position.x = BELT_X + 0.08; g.add(mk); }
+      const mk = markLine(0.28, 0.1, { width: 0.1, depth: 0.155 }); mk.position.x = BELT_X; g.add(mk);
       // האף של הזיז מצביע אל השסתום בדיוק כשהשסתום פתוח לגמרי
       const lobe = part(lobeGeo(VALVES[key]), M.steel);
       lobe.rotation.x = aimX(-Math.cos(VALVE_TILT), -side * Math.sin(VALVE_TILT)) - (VALVES[key].mid * D2R) / 2;
@@ -221,6 +222,7 @@ export default {
     };
     refLine(0, 0, CRANK_PULLEY);
     refLine(...camYZ(-1), CAM_PULLEY);
+    refLine(...camYZ(1), CAM_PULLEY);
 
     const SPRING = springGeometry(0.07, 6, 0.009);
     const STEM = new THREE.CylinderGeometry(0.025, 0.025, 0.8, 10).translate(0, 0.42, 0);

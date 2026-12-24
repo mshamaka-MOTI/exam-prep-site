@@ -177,7 +177,7 @@ export default {
   },
 
   build(kit) {
-    const { THREE, part, ghost, toon, M, xCyl, stream, scene, markLine, gearGeometry, springGeometry } = kit;
+    const { THREE, part, ghost, toon, M, xCyl, stream, scene, markLine, axialMark, gearGeometry, springGeometry } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -195,7 +195,9 @@ export default {
     const ring = part(gearGeometry(0.9, 80, 0.05, 0.84, 0.03), M.steel, { edges: 20 });
     ring.position.x = 0.6;
     engineG.add(ring);
-    engineG.add(atX(markLine(0.1, 0.72), 0.52));
+    // סימני סיבוב: פס אדום דרך כל עובי גלגל התנופה (נראה גם בשפה שלו, מעבר ללוחית הלחץ), ופס לאורך גל הארכובה
+    engineG.add(atX(markLine(0.6, 0.245, { width: 0.12, depth: 0.11 }), 0.58));
+    engineG.add(atX(axialMark(0.13, 0.26, { width: 0.1 }), 0.78));
     root.add(engineG);
     const FW = 0.53;             // פני גלגל התנופה
 
@@ -218,13 +220,13 @@ export default {
       arm.rotation.x = a;
       discG.add(arm);
     }
-    discG.add(atX(markLine(0.1, 0.62), -0.02));
+    discG.add(atX(markLine(0.18, 0.62, { width: 0.1, depth: 0.036 }), 0));   // בולט מעט מהרפידות, נראה ברווח שבין גלגל התנופה ללוחית
     root.add(discG);
     const shaftG = new THREE.Group();
     const shaft = part(xCyl(0.055, 1.75, 24), M.steel);
     shaft.position.x = -0.32;
     shaftG.add(shaft);
-    shaftG.add(atX(markLine(0.05, 0.055), -1.1));
+    shaftG.add(atX(axialMark(0.055, 0.75, { width: 0.065 }), -0.78));
     root.add(shaftG);
 
     /* ---------- מכסה, לוחית לחץ וקפיץ צלחת (מסתובבים עם המנוע) ---------- */
@@ -247,6 +249,7 @@ export default {
       pivot.position.set(XF, RF, 0);
       pivot.add(part(fingerGeo, DIA, { edges: 40 }));
       pivot.add(part(padGeo, DIA, { edges: 40 }));
+      if (k === 0) pivot.add(markLine(0.36, -0.42, { width: 0.055, depth: 0.022 }));   // אצבע אחת אדומה: רואים את המכסה מסתובב
       spoke.add(pivot);
       fingers.push(pivot);
       coverG.add(spoke);

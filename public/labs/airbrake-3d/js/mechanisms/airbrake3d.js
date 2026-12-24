@@ -177,9 +177,9 @@ export default {
       first: { label: 'זמן (שניות)' },
       shade: { color: C.fail, label: 'הקפיץ בולם', spans: SPRING_SPANS },
       curves: [
-        { label: 'לחץ במקסי', color: C.maxi, dash: [], f: (t) => pMaxi(mod(t, 360)) / 10, labelAt: 70 },
-        { label: 'לחץ בשירות', color: C.serv, dash: [7, 4], f: (t) => pServ(mod(t, 360), curPS) / 10, labelAt: 127 },
-        { label: 'מהירות', color: C.speed, dash: [2, 3], f: (t) => (speedAt(mod(t, 360), curPS) * 3.6) / 80, labelAt: 172 },
+        { label: 'לחץ במקסי', color: C.maxi, dash: [], f: (t) => pMaxi(mod(t, 360)) / 10, labelAt: 50 },
+        { label: 'לחץ בשירות', color: C.serv, dash: [7, 4], f: (t) => pServ(mod(t, 360), curPS) / 10, labelAt: 150 },
+        { label: 'מהירות', color: C.speed, dash: [2, 3], f: (t) => (speedAt(mod(t, 360), curPS) * 3.6) / 80, labelAt: 205 },
       ],
     },
   },
@@ -203,7 +203,7 @@ export default {
   },
 
   build(kit, { state }) {
-    const { THREE, part, ghost, toon, M, markLine, stream, flash, springGeometry, scene, lineMat } = kit;
+    const { THREE, part, ghost, toon, M, markLine, axialMark, stream, flash, springGeometry, scene, lineMat } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -233,7 +233,9 @@ export default {
     wheel.add(part(zCyl(R_DI, 0.4, 72, true), toon('#b8c2cf', { side: DS }), { edges: false, outline: false }));
     const ringF = new THREE.RingGeometry(R_DI, R_DO, 72); ringF.translate(0, 0, 0.2);
     wheel.add(part(ringF, toon('#9aa6b6', { side: DS }), { edges: false, outline: false }));
-    for (const a of [0, Math.PI]) { const m = markLine(R_DO - R_DI, R_DI); m.position.z = 0.202; m.rotation.z = a; wheel.add(m); }
+    // סימן סיבוב: פס אדום על שפת התוף ולאורך ההיקף שלו (נראה גם מהצד)
+    const dm = markLine(R_DO - R_DI + 0.02, R_DI - 0.01, { normal: 'z', width: 0.1, depth: 0.02 }); dm.position.z = 0.2; wheel.add(dm);
+    const dm2 = axialMark(R_DO, 0.4, { width: 0.1 }); dm2.rotation.y = Math.PI / 2; wheel.add(dm2);
     const hub = part(zCyl(0.2, 0.04, 40), M.steel);
     hub.position.z = 0.23;
     wheel.add(hub);

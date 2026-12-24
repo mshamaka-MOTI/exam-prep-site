@@ -143,7 +143,7 @@ export default {
   },
 
   build(kit) {
-    const { THREE, part, ghost, ghostRings, toon, M, xCyl, stream, scene, markLine, ghostFill } = kit;
+    const { THREE, part, ghost, ghostRings, toon, M, xCyl, stream, scene, markLine, axialMark, markMat, MARK_HEX, ghostFill } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -172,11 +172,12 @@ export default {
       back.position.x = -dir * 0.13 * s;
       g.add(back);
       const bg = bladeGeo(dir, s, twist);
-      for (let k = 0; k < count; k++) { const b = part(bg, mat, { edges: 50 }); b.rotation.x = (k / count) * Math.PI * 2; g.add(b); }
+      // להב אחד אדום ופס על הצלחת האחורית: סימני הסיבוב של הגלגל
+      for (let k = 0; k < count; k++) { const b = part(bg, k === 0 ? markMat(MARK_HEX) : mat, { edges: 50 }); b.rotation.x = (k / count) * Math.PI * 2; g.add(b); }
       const nut = part(xCyl(0.045, 0.06, 6), M.steel);
       nut.position.x = dir * 0.2 * s;
       g.add(nut);
-      const mk = markLine(0.12 * s, 0.1 * s); mk.position.x = -dir * 0.15 * s; g.add(mk);
+      const mk = markLine(0.2 * s, 0.1 * s, { width: 0.07 * s, depth: 0.037 }); mk.position.x = -dir * 0.13 * s; g.add(mk);
       return g;
     }
 
@@ -191,6 +192,7 @@ export default {
     const shaft = part(xCyl(0.04, 1.32, 24), M.steel);
     shaft.position.x = 0.02;
     root.add(shaft);
+    const shMark = axialMark(0.04, 0.22, { width: 0.05 }); shMark.position.x = -0.02; shaft.add(shMark);
     const spin = new THREE.Group();   // הציר מסתובב יחד עם הגלגלים: רק סימן
     root.add(spin);
     [-0.17, 0.17].forEach((x) => { const b = part(xCyl(0.075, 0.08, 32), M.copper); b.position.x = x; root.add(b); });

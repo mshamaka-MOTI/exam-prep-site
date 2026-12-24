@@ -112,7 +112,7 @@ export function side(s: St): string {
   o += `<text x="196" y="16" text-anchor="start" class="st-sm st-b">קסטר (קדם אופן) ${iso(f1(s.caster) + "°")}</text>`;
   o += `<text x="196" y="32" text-anchor="start" class="st-sm">גרירה ${Math.round(r.trail)} מ"מ</text>`;
   o += `<text x="4" y="16" text-anchor="end" class="st-sm">← חזית</text>`;
-  o += `<text x="100" y="168" text-anchor="middle" class="st-tiny">הציר פוגע בכביש לפני הצמיג</text>`;
+  o += `<text x="100" y="166" text-anchor="middle" class="st-tiny">הציר פוגע בכביש לפני הצמיג</text>`;
   if (r.torque > 1) o += `<text x="4" y="40" text-anchor="end" class="st-sm st-c2-t">מומנט מחזיר ${iso(Math.round(r.torque) + " N·m")}</text>`;
   return o;
 }
