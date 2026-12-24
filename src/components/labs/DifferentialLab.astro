@@ -54,10 +54,20 @@ const PRACTICE = {
     ['737913/2025-spring/q11', 'הדיפרנציאל ותצורות הנעה'],
     ['737913/2022-spring/q11', 'מדידת Backlash (חופש בין שיניים) בין סבבת לעטרה'],
   ],
+  // נושא עם שאלות משלו: הקישורים נשארים באותו דף
+  '737003/transmissions': [
+    ['737003/2025-spring/q11', 'דיפרנציאל פתוח כשגלגל שוקע בבוץ, ונעילת דיפרנציאל'],
+    ['737003/2022-spring/q10', 'סל"ד הגלגלים ודיפרנציאל עם גלגל מורם'],
+  ],
+  '737921/transmissions': [
+    ['737921/practice/tr-09', 'תפקיד הדיפרנציאל'],
+    ['737921/practice/tr-10', 'גלגל על קרח'],
+  ],
 } as const;
-const qHref = (id: string) => {
+const qHref = (id: string, group: string) => {
   const [exam, ...rest] = id.split('/');
-  return url(`/topic/${exam}/drivetrain/#q-${[exam, ...rest].join('-')}`);
+  const topic = group.includes('/') ? group : `${exam}/drivetrain`;
+  return url(`/topic/${topic}/#q-${[exam, ...rest].join('-')}`);
 };
 ---
 
@@ -256,7 +266,7 @@ const qHref = (id: string) => {
   <p class="df-practice">
     <b>לתרגול:</b>
     {Object.entries(PRACTICE).map(([g, list]) => (
-      <span data-group={g}>{list.map(([id, t]) => <a href={qHref(id)}>{t}</a>)}</span>
+      <span data-group={g}>{list.map(([id, t]) => <a href={qHref(id, g)}>{t}</a>)}</span>
     ))}
   </p>
 </section>
@@ -405,9 +415,11 @@ const qHref = (id: string) => {
       paint();
     };
 
-    // קישורי תרגול: מציגים את קבוצת השאלות של המקצוע הזה
-    const exam = location.pathname.split('/topic/')[1]?.split('/')[0] ?? '';
-    const group = exam === '97006' || exam === '97007' ? '97006' : '737913';
+    // קישורי תרגול: שאלות של הנושא הזה אם יש לו קבוצה משלו, אחרת של המקצוע
+    const topicId = (location.pathname.split('/topic/')[1] ?? '').replace(/\/$/, '');
+    const exam = topicId.split('/')[0];
+    const groups = [...root.querySelectorAll<HTMLElement>('.df-practice [data-group]')].map((g) => g.dataset.group);
+    const group = groups.includes(topicId) ? topicId : exam === '97006' || exam === '97007' ? '97006' : '737913';
     root.querySelectorAll<HTMLElement>('.df-practice [data-group]').forEach((g) => (g.hidden = g.dataset.group !== group));
 
     const tasks: Task[] = [
