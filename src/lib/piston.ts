@@ -143,11 +143,11 @@ function charts(s: Pk) {
     if (p.key === 'v') {
       const va = vMaxAngle(s.lam);
       o.push(`<circle cx="${f1(gx(va))}" cy="${f1(yy(vmx))}" r="4.5" class="pk-mark-v"/>`);
-      o.push(`<text x="${f1(gx(va) + 7)}" y="${f1(yy(vmx) + 4)}" class="pk-sm pk-v-t pk-ltr" text-anchor="start">v max @ ${Math.round(va)}°</text>`);
+      o.push(`<text x="${f1(gx(va) + 16)}" y="${f1(yy(vmx) + 5)}" class="pk-sm pk-v-t pk-ltr" text-anchor="start">v max @ ${Math.round(va)}°</text>`);
     }
     if (p.key === 'acc') {
       o.push(`<circle cx="${f1(gx(0))}" cy="${f1(yy(am))}" r="5" class="pk-mark-a"/><circle cx="${f1(gx(360))}" cy="${f1(yy(am))}" r="5" class="pk-mark-a"/>`);
-      o.push(`<text x="${f1(gx(0) + 9)}" y="${f1(yy(am) + 5)}" class="pk-sm pk-a-t" text-anchor="end">מרבית בנמ"ע</text>`);
+      o.push(`<text x="${f1(gx(360) - 10)}" y="${f1(yy(am) + 5)}" class="pk-sm pk-a-t" text-anchor="start">מרבית בנמ"ע</text>`);
       const ab = aBdc(s.S, s.lam, s.n);
       o.push(`<circle cx="${f1(gx(180))}" cy="${f1(yy(-ab))}" r="4" class="pk-mark-b"/>`);
       o.push(`<text x="${f1(gx(180))}" y="${f1(yy(-ab) - 9)}" class="pk-sm" text-anchor="middle">נמ"ת</text>`);

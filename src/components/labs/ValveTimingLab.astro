@@ -173,7 +173,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
           if (x === ok) return [true, `נכון! IO + 180° + IC = ${v.io} + 180 + ${v.ic} = ${ok}°`];
           if (x === v.io + v.ic) return [false, 'שכחתם את המהלך עצמו: בין נמ"ע לנמ"ת יש עוד 180°.'];
           if (x === v.io + 360 + v.ic) return [false, 'מהלך אחד (מנמ"ע לנמ"ת) הוא 180°, לא 360°.'];
-          return [false, 'רמז: זווית הפתיחה = IO + 180° + IC.'];
+          return [false, 'רמז: זווית הפתיחה = <bdi dir="ltr" style="white-space:nowrap">IO + 180° + IC</bdi>.'];
         },
       },
       {
@@ -201,17 +201,17 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
         },
       },
       {
-        id: 'time-in', title: 'זמן הפתיחה', field: 'אלפיות שנייה (ms)',
+        id: 'time-in', title: 'זמן הפתיחה', field: 'ms',
         setup: () => { random(); rpm = pick(2000, 7000, 500); },
-        prompt: () => `המנוע מסתובב ב־<b>${rpm.toLocaleString('en-US')} סל"ד</b>. כמה <b>אלפיות שנייה</b> <b class="c-in">שסתום היניקה</b> פתוח? גל הארכובה עושה <bdi dir="ltr">6·n</bdi> מעלות בשנייה, ולכן <bdi dir="ltr">t = α / (6·n)</bdi>.`,
+        prompt: () => `המנוע מסתובב ב־<b>${rpm.toLocaleString('en-US')} סל"ד</b>. כמה <b>אלפיות שנייה (ms)</b> <b class="c-in">שסתום היניקה</b> פתוח? גל הארכובה עושה <bdi dir="ltr">6·n</bdi> מעלות בשנייה, ולכן <bdi dir="ltr" style="white-space:nowrap">t = α / (6·n)</bdi>.`,
         check: (x) => {
           const a = v.io + 180 + v.ic, ms = (a / (6 * rpm)) * 1000;
-          const ok = `${a} / (6 · ${rpm}) = ${(ms / 1000).toFixed(4)} s ≈ ${fmt(ms)} ms`;
-          if (near(x, ms, 0.15)) return [true, `נכון! זווית הפתיחה α = ${v.io} + 180 + ${v.ic} = ${a}°, ולכן t = ${ok}. בסל"ד גבוה יש לגזים עוד פחות זמן למלא את הצילינדר.`];
-          if (near(x, ms / 1000, 0.0006)) return [false, `זה הזמן בשניות. כאן מבקשים אלפיות שנייה: כפול 1000. t = ${ok}.`];
+          const ok = `<bdi dir="ltr" style="white-space:nowrap">t = ${a} / (6 · ${rpm})</bdi> <bdi dir="ltr" style="white-space:nowrap">= ${(ms / 1000).toFixed(4)} s ≈ ${fmt(ms)} ms</bdi>`;
+          if (near(x, ms, 0.15)) return [true, `נכון! זווית הפתיחה <bdi dir="ltr" style="white-space:nowrap">α = ${v.io} + 180 + ${v.ic} = ${a}°</bdi>, ולכן ${ok}. בסל"ד גבוה יש לגזים עוד פחות זמן למלא את הצילינדר.`];
+          if (near(x, ms / 1000, 0.0006)) return [false, `זה הזמן בשניות. כאן מבקשים אלפיות שנייה: כפול 1000. ${ok}.`];
           if (near(x, ((v.io + v.ic) / (6 * rpm)) * 1000, 0.15)) return [false, 'שכחתם את 180° של המהלך עצמו. זווית הפתיחה = IO + 180° + IC.'];
-          if (near(x, (a / rpm) * 1000, 0.5) || near(x, (a / (360 * rpm)) * 1000, 0.05)) return [false, 'בדקו את ההמרה: n סיבובים בדקה = 6·n מעלות בשנייה (360° חלקי 60 שניות). t = α / (6·n).'];
-          return [false, 'רמז: קודם זווית הפתיחה (IO + 180° + IC), ואז t = α / (6·n) בשניות, וכפול 1000 לאלפיות שנייה.'];
+          if (near(x, (a / rpm) * 1000, 0.5) || near(x, (a / (360 * rpm)) * 1000, 0.05)) return [false, 'בדקו את ההמרה: n סיבובים בדקה = <bdi dir="ltr">6·n</bdi> מעלות בשנייה (360° חלקי 60 שניות). <bdi dir="ltr" style="white-space:nowrap">t = α / (6·n)</bdi>.'];
+          return [false, 'רמז: קודם זווית הפתיחה (<bdi dir="ltr" style="white-space:nowrap">IO + 180° + IC</bdi>), ואז <bdi dir="ltr" style="white-space:nowrap">t = α / (6·n)</bdi> בשניות, וכפול 1000 לאלפיות שנייה.'];
         },
       },
       {
@@ -277,3 +277,8 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     });
   }
 </script>
+
+<style is:global>
+  /* 10 משימות: המספר 10 לא נשבר לשתי שורות בכפתור העגול */
+  [data-lab="valve-timing"] .lab-dots button { padding: 0; white-space: nowrap; }
+</style>
