@@ -1,0 +1,256 @@
+---
+// מעבדה: גרף ה"משור" של תיבה ידנית (737911 ש7, מודגש במסמך ההדגשים). סל"ד המנוע מול מהירות הרכב בכל הילוך:
+// משנים את יחסי ההילוכים, את יחס ההינע הסופי ואת רדיוס הגלגל, ורואים לאיזה סל"ד המנוע יורד בכל החלפה.
+// דו־ממד (SVG + JS). הגרף מצויר כבר בשרת (src/lib/gearsaw.ts), ולכן גם בלי JavaScript רואים את הדוגמה מהשיעור.
+import Lesson2d from './Lesson2d.astro';
+import Icon from '../Icon.astro';
+import { START, draw, shifts, W, H } from '../../lib/gearsaw';
+const practice = {
+  '737911/drivetrain': [
+    { id: '737911/2021-spring/q05', t: 'יחס העברה כולל וסל"ד הגלגלים' },
+  ],
+};
+const sh = shifts(START);
+const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+---
+
+<Lesson2d
+  id="gear-saw"
+  stepTitle={'התנסות: גרף ה"משור" של תיבת ההילוכים'}
+  minutes={8}
+  goal="מאיצים מאפס, מחליפים הילוך בסל&quot;ד קבוע ורואים לאיזה סל&quot;ד המנוע <b>יורד</b> בכל החלפה. משנים <b>יחסי הילוכים</b>, <b>יחס הינע סופי</b> ו<b>רדיוס גלגל</b>, ובודקים את הנוסחה <bdi dir='ltr'>v = 2π·r·n / (60·i<sub>g</sub>·i<sub>0</sub>)</bdi>."
+  partsText="ציר X: <b>מהירות הרכב</b> בקמ&quot;ש. ציר Y: <b>סל&quot;ד המנוע</b>. כל קו דק שיוצא מהראשית הוא <b>הילוך אחד</b>: באותו הילוך הסל&quot;ד והמהירות עולים יחד, ביחס קבוע. הקו העבה הוא מה שהמנוע עובר בפועל: עולה עד <b>סל&quot;ד ההחלפה</b> (הקו המקווקו), <b>צונח אנכית</b> בהחלפה, וממשיך בהילוך הבא. לכן הוא נראה כמו שיני משור. המספר ליד כל צניחה הוא <b>הירידה בסל&quot;ד</b>."
+  question={{
+    q: 'הילוך 1 ביחס 3.5, הילוך 2 ביחס 2.1. מחליפים ב־6,000 סל&quot;ד. לאיזה סל&quot;ד המנוע יורד?',
+    options: [
+      { label: '3,600 סל"ד', ok: true },
+      { label: '4,000 סל"ד', ok: false },
+      { label: '2,100 סל"ד', ok: false },
+      { label: 'נשאר 6,000 סל"ד', ok: false },
+    ],
+    right: 'נכון. המהירות לא משתנה ברגע ההחלפה, ולכן הסל"ד יורד ביחס בין ההילוכים: 6,000 × 2.1 / 3.5 = 3,600. בגרף זו הצניחה הראשונה.',
+    wrong: 'לא בדיוק. ברגע ההחלפה מהירות הרכב לא משתנה, ולכן הסל"ד יורד ביחס בין ההילוכים: n חדש = 6,000 × 2.1 / 3.5 = 3,600 סל"ד.',
+  }}
+  motionText="לחצו <b>הפעלה</b>: הרכב מאיץ מאפס. הנקודה עולה על הקו של הילוך 1, וכשהיא מגיעה לסל&quot;ד ההחלפה היא <b>צונחת</b> להילוך 2, וכן הלאה. שימו לב: הצניחות <b>קטנות</b> בהילוכים הגבוהים, כי היחסים שם קרובים יותר. אחר כך שנו את <b>רדיוס הגלגל</b> או את <b>יחס ההינע הסופי</b>, וראו איך כל הקווים נוטים יחד."
+  keysTitle="מצבים חשובים"
+  keys={[
+    { key: 'example', label: 'הדוגמה מהשיעור', note: '4 הילוכים, החלפה ב־6,000' },
+    { key: 'eco', label: 'נהיגה חסכונית', note: 'החלפה ב־2,500 סל"ד' },
+    { key: 'close', label: '6 הילוכים צפופים', note: 'צניחות קטנות' },
+    { key: 'wide', label: '4 הילוכים רחוקים', note: 'צניחות גדולות' },
+    { key: 'wheel', label: 'גלגל גדול יותר', note: 'r = 0.36 מ׳' },
+    { key: 'final', label: 'הינע סופי ארוך', note: 'i₀ = 3.2' },
+  ]}
+  practice={practice}
+>
+  <div class="gs" data-gs>
+    <figure class="gs-fig st-fig">
+      <svg class="gs-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="gs-t">
+        <title id="gs-t">גרף המשור: סל"ד המנוע מול מהירות הרכב. בכל הילוך קו ישר מהראשית; בהחלפה הסל"ד צונח אנכית לקו של ההילוך הבא</title>
+        <g class="gs-g" set:html={draw(START)} />
+      </svg>
+      <figcaption class="muted gs-cap">הנוסחה: <bdi dir="ltr">v [km/h] = 2π·r·n / (60·i<sub>g</sub>·i<sub>0</sub>) × 3.6</bdi>. <bdi dir="ltr">r</bdi> הרדיוס הדינמי במטרים, <bdi dir="ltr">n</bdi> סל"ד, <bdi dir="ltr">i<sub>g</sub></bdi> יחס ההילוך, <bdi dir="ltr">i<sub>0</sub></bdi> יחס ההינע הסופי. בהחלפה: <bdi dir="ltr">n<sub>new</sub> = n<sub>old</sub> · i<sub>new</sub> / i<sub>old</sub></bdi>.</figcaption>
+    </figure>
+
+    <div class="gs-panel">
+      <div class="motion-ctl" data-js-only hidden>
+        <button type="button" class="motion-btn motion-play gs-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+        <label class="motion-time gs-vl"><span class="gs-lab">מהירות הרכב <b class="gs-v-v" dir="ltr"></b></span>
+          <input type="range" class="motion-range gs-v" min="0" max="200" step="1" value="0" /></label>
+      </div>
+      <dl class="l2d-reads" data-js-only hidden>
+        <div><dt>הילוך</dt><dd class="gs-r-gear"></dd></div>
+        <div><dt>סל"ד המנוע</dt><dd class="gs-r-n"></dd></div>
+        <div><dt>יחס כולל <small>(i<sub>g</sub> × i<sub>0</sub>)</small></dt><dd class="gs-r-it"></dd></div>
+        <div><dt>מהירות הגלגל</dt><dd class="gs-r-nw"></dd></div>
+      </dl>
+      <p class="gs-calc" data-js-only hidden aria-live="polite"></p>
+      <table class="gs-table">
+        <caption>מה קורה בכל החלפה</caption>
+        <thead><tr><th>החלפה</th><th>מהירות</th><th>סל"ד אחרי</th><th>ירידה</th></tr></thead>
+        <tbody class="gs-tb">
+          {sh.map((x) => <tr><td>{x.from} ← {x.from + 1}</td><td><bdi dir="ltr">{fmt(x.v)} km/h</bdi></td><td>{fmt(x.nAfter)}</td><td>−{fmt(x.drop)}</td></tr>)}
+        </tbody>
+      </table>
+      <div class="gs-opts" data-js-only hidden>
+        <fieldset class="l2d-seg"><legend>מספר הילוכים</legend>
+          <label><input type="radio" name="gs-n" value="4" checked /> 4</label>
+          <label><input type="radio" name="gs-n" value="5" /> 5</label>
+          <label><input type="radio" name="gs-n" value="6" /> 6</label>
+        </fieldset>
+        <fieldset class="gs-ratios"><legend>יחסי ההילוכים <small>(i<sub>g</sub>)</small></legend><div class="gs-rb"></div></fieldset>
+        <label class="gs-rng"><span>יחס הינע סופי <bdi dir="ltr">i<sub>0</sub></bdi> <b class="gs-i0-v" dir="ltr"></b></span><input type="range" class="gs-i0" min="2.8" max="5" step="0.05" value={START.i0} /></label>
+        <label class="gs-rng"><span>רדיוס הגלגל <bdi dir="ltr">r</bdi> <b class="gs-r-v" dir="ltr"></b></span><input type="range" class="gs-r" min="0.26" max="0.40" step="0.005" value={START.r} /></label>
+        <label class="gs-rng gs-wide"><span>סל"ד ההחלפה <b class="gs-ns-v" dir="ltr"></b></span><input type="range" class="gs-ns" min="2000" max="7000" step="100" value={START.nShift} /></label>
+      </div>
+      <p class="gs-why" data-js-only hidden aria-live="polite"></p>
+    </div>
+  </div>
+</Lesson2d>
+
+<style is:global>
+  .gs { display: grid; grid-template-columns: minmax(280px, 1.2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .gs > * { min-width: 0; }
+  .gs-fig { margin: 0; }
+  .gs-fig svg { display: block; width: 100%; height: auto; background: var(--figure-bg); border: 1px solid var(--line); border-radius: var(--r-3); direction: ltr; }
+  @media (max-width: 640px) { .gs-fig svg { width: calc(100% + 44px); margin-inline: -22px; border-radius: 0; border-inline: 0; } }
+  .gs-cap { font-size: 0.85rem; margin: 6px 0 0; }
+  .gs-panel .motion-ctl { margin: 0 0 10px; justify-content: flex-start; }
+  .gs-vl { flex-direction: column; align-items: stretch; flex: 1 1 200px; }
+  .gs-lab { font-size: 0.9rem; }
+  .gs-calc { margin: 0 0 8px; padding: 6px 10px; border-radius: var(--r-2); background: var(--surface-2); border-inline-start: 4px solid var(--accent); font-size: 0.9rem; }
+  .gs-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+  .gs-table caption { text-align: start; font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
+  .gs-table th, .gs-table td { border-bottom: 1px solid var(--line); padding: 3px 4px; text-align: start; }
+  .gs-table th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+  .gs-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+  .gs-opts > .l2d-seg, .gs-ratios, .gs-wide { grid-column: 1 / -1; }
+  .gs-opts label, .gs-opts fieldset { font-size: 0.88rem; }
+  .gs-ratios { border: 1px solid var(--line); border-radius: var(--r-2); padding: 4px 8px 8px; margin: 0; }
+  .gs-ratios legend { padding: 0 4px; color: var(--muted); font-size: 0.8rem; }
+  .gs-rb { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .gs-rb label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
+  .gs-rk { border-bottom: 4px solid; padding-bottom: 1px; white-space: nowrap; }
+  .gs-rb input { width: 100%; min-width: 0; min-height: 40px; font: inherit; padding: 4px; border: 1px solid var(--line-strong); border-radius: var(--r-2); text-align: center; direction: ltr; }
+  .gs-rng { display: flex; flex-direction: column; gap: 2px; }
+  .gs-rng input { min-height: 36px; accent-color: var(--accent); }
+  .gs-why { font-size: 0.9rem; margin: 10px 0 0; }
+  @media (max-width: 760px) { .gs { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .gs-rb { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media print { .gs { grid-template-columns: 1fr; } .gs-fig svg { max-width: 130mm; margin: 0 auto; } }
+  /* ציור */
+  .gs svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
+  .gs-bg { fill: #fff; }
+  .gs-grid { stroke: #e2e8f0; stroke-width: 1; }
+  .gs-axis { fill: none; stroke: #0f172a; stroke-width: 2; }
+  .gs-tick { font-size: 15px; font-weight: 600; fill: #334155; direction: ltr !important; }
+  .gs-ax { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .gs-band { fill: #dcfce7; }
+  .gs-band-t { font-size: 15px; font-weight: 600; fill: #15803d; }
+  .gs-shift { stroke: #c62828; stroke-width: 1.6; stroke-dasharray: 6 4; }
+  .gs-ray { stroke-width: 1.4; stroke-dasharray: 3 4; opacity: 0.75; }
+  .gs-saw { fill: none; stroke: #0f172a; stroke-width: 3.5; stroke-linejoin: round; }
+  .gs-gear-c { stroke: #fff; stroke-width: 1.5; }
+  .gs-gear { font-size: 15px; font-weight: 700; fill: #fff; direction: ltr !important; }
+  .gs-drop { font-size: 15px; font-weight: 700; fill: #c62828; direction: ltr !important; }
+  .gs-sm { font-size: 15px; font-weight: 600; fill: #c62828; }
+  .gs-now { stroke: #0f172a; stroke-width: 2.5; }
+  .gs-now-l { stroke: #475569; stroke-width: 1.5; stroke-dasharray: 2 3; }
+</style>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { still } from '../../lib/lab';
+  import { START, SETS, draw, shifts, speedKmh, rpmAt, gearAt, vTop, gearColor, type Gs } from '../../lib/gearsaw';
+  const root = document.querySelector<HTMLElement>('[data-lab="gear-saw"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const st: Gs = { ...START, ratios: [...START.ratios] };
+    const vIn = $<HTMLInputElement>('.gs-v'), i0In = $<HTMLInputElement>('.gs-i0'), rIn = $<HTMLInputElement>('.gs-r');
+    const nsIn = $<HTMLInputElement>('.gs-ns'), play = $<HTMLButtonElement>('.gs-play'), rb = $('.gs-rb');
+    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+    const f2 = (n: number) => (Math.round(n * 100) / 100).toString();
+
+    // תיבות היחסים: אחת לכל הילוך
+    const buildRatios = () => {
+      rb.innerHTML = st.ratios.map((i, k) => `<label><span class="gs-rk" style="border-color:${gearColor(k)}">הילוך ${k + 1}</span><input type="number" inputmode="decimal" min="0.5" max="5" step="0.05" value="${i}" data-k="${k}" aria-label="יחס הילוך ${k + 1}"></label>`).join('');
+      rb.querySelectorAll<HTMLInputElement>('input').forEach((inp) => inp.addEventListener('input', () => {
+        const x = Number(inp.value);
+        if (!(x >= 0.4 && x <= 6)) return;
+        st.ratios[Number(inp.dataset.k)] = x;
+        drawAll(false);
+      }));
+    };
+    const why = (s: Gs) => {
+      const sh = shifts(s);
+      if (s.ratios.some((x, k) => k > 0 && x >= s.ratios[k - 1])) return 'שימו לב: כל הילוך צריך יחס קטן יותר מההילוך שלפניו. אחרת בהחלפה הסל"ד עולה במקום לרדת.';
+      const big = Math.max(...sh.map((x) => x.drop)), small = Math.min(...sh.map((x) => x.drop));
+      if (s.nShift <= 3000) return `החלפה בסל"ד נמוך: המנוע עובד בסל"ד נמוך וחסכוני, אבל אחרי ההחלפה הוא יורד עד ${fmt(Math.min(...sh.map((x) => x.nAfter)))} סל"ד, וקרוב לגבול שבו הוא "נחנק" ומאבד מומנט.`;
+      return `הצניחה הגדולה (${fmt(big)} סל"ד) היא בין ההילוכים הנמוכים, והקטנה (${fmt(small)}) בין העליונים: שם היחסים קרובים יותר. ככל שהצניחה קטנה, המנוע נשאר בתחום המומנט הגבוה, ולכן בתיבות מודרניות יש 6–10 הילוכים.`;
+    };
+    const drawAll = (syncInputs = true) => {
+      const top = vTop(st);
+      vIn.max = String(Math.ceil(top));
+      st.v = Math.min(st.v, top);
+      $('.gs-g').innerHTML = draw(st);
+      const g = gearAt(st, st.v), i = st.ratios[g], n = rpmAt(st.v, i, st.i0, st.r);
+      vIn.value = String(Math.round(st.v));
+      $('.gs-v-v').textContent = `${Math.round(st.v)} km/h`;
+      $('.gs-r-gear').textContent = String(g + 1);
+      $('.gs-r-n').textContent = fmt(n);
+      $('.gs-r-it').textContent = `${f2(i)} × ${f2(st.i0)} = ${f2(i * st.i0)}`;
+      $('.gs-r-nw').textContent = `${fmt(n / (i * st.i0))} סל"ד`;
+      const vs = speedKmh(st.nShift, i, st.i0, st.r);
+      $('.gs-calc').innerHTML = `בהילוך ${g + 1}, בסל"ד ההחלפה: <bdi dir="ltr">v = 2π·${st.r.toFixed(3).replace(/0$/, '')}·${fmt(st.nShift)} / (60·${f2(i)}·${f2(st.i0)}) × 3.6 ≈ <b>${vs.toFixed(1)} km/h</b></bdi>`;
+      $('.gs-tb').innerHTML = shifts(st).map((x) => `<tr><td>${x.from} ← ${x.from + 1}</td><td><bdi dir="ltr">${fmt(x.v)} km/h</bdi></td><td>${fmt(x.nAfter)}</td><td>−${fmt(x.drop)}</td></tr>`).join('');
+      $('.gs-i0-v').textContent = f2(st.i0);
+      $('.gs-r-v').textContent = `${st.r.toFixed(3)} m`;
+      $('.gs-ns-v').textContent = fmt(st.nShift);
+      if (syncInputs) {
+        i0In.value = String(st.i0); rIn.value = String(st.r); nsIn.value = String(st.nShift);
+        root.querySelectorAll<HTMLInputElement>('[name="gs-n"]').forEach((x) => (x.checked = Number(x.value) === st.ratios.length));
+        buildRatios();
+      }
+      $('.gs-why').textContent = why(st);
+    };
+
+    // ---- הפעלה: הרכב מאיץ מאפס עד הקצה, ושוב ----
+    let raf = 0, last = 0, playing = false, seen = false, hold = 0;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      const top = vTop(st);
+      if (hold > 0) { hold -= dt; if (hold <= 0) st.v = 0; }
+      else { st.v += dt * top / 9; if (st.v >= top) { st.v = top; hold = 1.2; } }
+      drawAll(false);
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = playing && seen && !document.hidden;
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.innerHTML = still() ? icon('skip-forward') + ' צעד' : playing ? icon('pause') + ' עצירה' : icon('play') + ' הפעלה';
+      play.setAttribute('aria-pressed', String(playing));
+    };
+    const stop = () => { playing = false; sync(); };
+    play.addEventListener('click', () => {
+      if (still()) { // בלי תנועה: קופצים לנקודת ההחלפה הבאה
+        const sh = shifts(st), nxt = sh.find((x) => x.v > st.v + 0.5);
+        st.v = nxt ? nxt.v + 0.01 : 0; drawAll(false); return;
+      }
+      playing = !playing; if (playing && st.v >= vTop(st) - 0.5) st.v = 0; sync();
+    });
+    vIn.addEventListener('input', () => { stop(); st.v = Number(vIn.value); drawAll(false); });
+    i0In.addEventListener('input', () => { st.i0 = Number(i0In.value); drawAll(false); });
+    rIn.addEventListener('input', () => { st.r = Number(rIn.value); drawAll(false); });
+    nsIn.addEventListener('input', () => { st.nShift = Number(nsIn.value); drawAll(false); });
+    root.querySelectorAll<HTMLInputElement>('[name="gs-n"]').forEach((x) => x.addEventListener('change', () => { st.ratios = [...SETS[Number(x.value)]]; drawAll(); }));
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('.gs-svg'));
+    document.addEventListener('visibilitychange', sync);
+
+    // ---- שלבי השיעור ----
+    const set = (p: Partial<Gs>) => { stop(); Object.assign(st, START, { ratios: [...START.ratios] }, p); drawAll(); };
+    root.addEventListener('l2d-step', (e) => {
+      const s = (e as CustomEvent).detail.step;
+      if (s === 0) set({ v: 60 });
+      if (s === 1) set({ v: 0 });
+      if (s === 2) { set({ v: 0 }); if (!still()) { playing = true; sync(); } }
+    });
+    root.addEventListener('l2d-key', (e) => {
+      const k = (e as CustomEvent).detail.key as string;
+      const P: Record<string, Partial<Gs>> = {
+        example: { v: 48 },
+        eco: { nShift: 2500, v: 40 },
+        close: { ratios: [3.3, 2.3, 1.7, 1.3, 1.0, 0.82], v: 70 },
+        wide: { ratios: [3.8, 1.9, 1.15, 0.78], v: 70 },
+        wheel: { r: 0.36, v: 60 },
+        final: { i0: 3.2, v: 60 },
+      };
+      set(P[k] ?? {});
+      $('.gs-svg').scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+    });
+    drawAll(); sync();
+  }
+</script>

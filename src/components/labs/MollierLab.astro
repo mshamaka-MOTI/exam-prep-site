@@ -1,0 +1,248 @@
+---
+// מעבדה: דיאגרמת מולייר (לחץ–אנתלפיה) של מחזור הקירור (737003 ש7). ארבעת השלבים: מדחס, מעבה, שסתום התפשטות, מאייד,
+// איפה הקרר נוזל, גז או תערובת, ואיפה הוא חם או קר. משנים טמפרטורת אידוי ועיבוי, שיחון יתר וקירור יתר.
+// דו־ממד (SVG + JS). הדיאגרמה מצוירת כבר בשרת (src/lib/mollier.ts), ולכן גם בלי JavaScript רואים את המחזור.
+import Lesson2d from './Lesson2d.astro';
+import Icon from '../Icon.astro';
+import { START, draw, cycle, PARTS, psi, W, H, type Part } from '../../lib/mollier';
+const practice = {
+  '737003/air-conditioning': [
+    { id: '737003/2024-spring/q05', t: 'מחזור קירור בדיאגרמת מולייר: ששת המקטעים' },
+    { id: '737003/2025-spring/q05', t: 'שיחון יתר, קירור יתר ומושגים' },
+    { id: '737003/2022-spring/q07', t: 'דיאגרמת מולייר של HFO-1234yf' },
+    { id: '737003/2022-spring/q08', t: 'מצב הקרר בכל צינור' },
+    { id: '737003/2026-spring/q07', t: 'ארבע נקודות ואבחון לפי מדי לחץ' },
+    { id: '737003/practice/mol-03', t: 'חוסר קרר' },
+  ],
+};
+const c = cycle(START);
+const parts = Object.entries(PARTS) as [Part, (typeof PARTS)[Part]][];
+const r0 = (n: number) => Math.round(n);
+---
+
+<Lesson2d
+  id="mollier"
+  stepTitle="התנסות: מחזור הקירור בדיאגרמת מולייר"
+  minutes={8}
+  goal="עוקבים אחרי הקרר במחזור הקירור על <b>דיאגרמת מולייר</b> (לחץ מול אנתלפיה), ומזהים את <b>ארבעת השלבים</b>: מדחס, מעבה, שסתום התפשטות ומאייד. רואים איפה הקרר <b>נוזל</b>, <b>גז</b> או <b>תערובת</b>, ואיפה הוא <b>חם</b> ואיפה <b>קר</b>."
+  partsText="ציר X: <b>אנתלפיה</b> h, כמות האנרגיה בכל ק&quot;ג קרר. ציר Y: <b>לחץ</b> P (בסולם לוגריתמי). <b>הפעמון</b> מפריד בין <b>נוזל</b> (משמאל), <b>תערובת נוזל וגז</b> (בפנים) ו<b>גז</b> (מימין). המחזור הוא ארבעה קווים, כל רכיב בצבע שלו: <b class='ml-c-comp'>מדחס</b>, <b class='ml-c-cond'>מעבה</b>, <b class='ml-c-valve'>שסתום התפשטות</b> ו<b class='ml-c-evap'>מאייד</b>. הקו העליון הוא <b>הלחץ הגבוה</b>, והתחתון <b>הלחץ הנמוך</b>. המספרים 1–6 הם הנקודות מהטבלה בשיעור."
+  question={{
+    q: 'באיזה רכיב הקרר הופך מגז לנוזל?',
+    options: [
+      { label: 'במעבה', ok: true },
+      { label: 'במאייד', ok: false },
+      { label: 'במדחס', ok: false },
+      { label: 'בשסתום ההתפשטות', ok: false },
+    ],
+    right: 'נכון. במעבה הגז החם מוסר חום לאוויר שבחוץ ומתעבה לנוזל, בלחץ גבוה. בדיאגרמה זה הקו העליון, שחוצה את הפעמון מימין לשמאל.',
+    wrong: 'לא בדיוק. במאייד קורה ההפך (נוזל הופך לגז). הקרר מתעבה ב<b>מעבה</b>: הקו העליון, שחוצה את הפעמון מהגז (מימין) אל הנוזל (משמאל).',
+  }}
+  motionText="לחצו <b>הפעלה</b>: הנקודה העגולה היא קרר שזורם במחזור. עקבו אחרי מה שכתוב מתחת לדיאגרמה: באיזה רכיב הוא נמצא, מה הלחץ והטמפרטורה, והאם הוא נוזל, גז או תערובת. שימו לב: <b>החם ביותר</b> ביציאת המדחס (נקודה 3), ו<b>הקר ביותר</b> מיד אחרי שסתום ההתפשטות (נקודה 6). לחצו על רכיב כדי להדגיש אותו."
+  keysTitle="מצבים חשובים"
+  keys={[
+    { key: 'normal', label: 'מחזור תקין', note: 'אידוי 0°C, עיבוי 55°C' },
+    { key: 'hot', label: 'יום חם / מעבה סתום', note: 'הלחץ הגבוה עולה' },
+    { key: 'nosh', label: 'בלי שיחון יתר', note: 'סכנה: נוזל במדחס' },
+    { key: 'nosc', label: 'בלי קירור יתר', note: 'פחות קירור במאייד' },
+    { key: 'low', label: 'חוסר קרר', note: 'שני הלחצים נמוכים' },
+    { key: 'over', label: 'עודף קרר', note: 'שני הלחצים גבוהים' },
+  ]}
+  practice={practice}
+>
+  <div class="ml" data-ml>
+    <figure class="ml-fig st-fig">
+      <svg class="ml-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="ml-t">
+        <title id="ml-t">דיאגרמת מולייר: לחץ מול אנתלפיה. עקומת הפעמון מפרידה בין נוזל, תערובת וגז. המחזור: דחיסה במדחס (2 ל־3), עיבוי במעבה (3 ל־5), הפלת לחץ בשסתום ההתפשטות (5 ל־6), אידוי במאייד (6 ל־2)</title>
+        <g class="ml-g" set:html={draw(START)} />
+      </svg>
+      <p class="ml-now" aria-live="polite" data-js-only hidden></p>
+      <figcaption class="muted ml-cap">קרר R134a, ערכים מקורבים. הלחץ בציר הוא <b>מוחלט</b>; מד הלחץ במוסך מראה <b>פחות 1 bar</b> (לחץ יחסי). אנתלפיה: 200 kJ/kg לנוזל ב־0°C.</figcaption>
+    </figure>
+
+    <div class="ml-panel">
+      <div class="ml-chips" role="group" aria-label="ארבעת הרכיבים" data-js-only hidden>
+        {parts.map(([k, p]) => <button type="button" class="ml-chip" data-sel={k} aria-pressed="false" style={`--c:${p.color}`}>{p.name}</button>)}
+      </div>
+      <p class="ml-info" aria-live="polite" data-js-only hidden></p>
+      <div class="motion-ctl" data-js-only hidden>
+        <button type="button" class="motion-btn motion-play ml-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+        <label class="motion-time ml-tl"><span class="motion-sr">מיקום הקרר במחזור</span>
+          <input type="range" class="motion-range ml-t" min="0" max="1000" step="1" value={Math.round(START.t * 1000)} /></label>
+      </div>
+      <dl class="l2d-reads">
+        <div><dt>לחץ נמוך <small>(במד)</small></dt><dd class="ml-r-pl">{r0(psi(c.pl))} psi</dd></div>
+        <div><dt>לחץ גבוה <small>(במד)</small></dt><dd class="ml-r-ph">{r0(psi(c.ph))} psi</dd></div>
+        <div><dt>החם ביותר <small>(נקודה 3)</small></dt><dd class="ml-r-t3">{r0(c.pts[2].T)}°C</dd></div>
+        <div><dt>הקר ביותר <small>(נקודה 6)</small></dt><dd class="ml-r-t6">{r0(c.pts[5].T)}°C</dd></div>
+        <div><dt>קירור במאייד <small>(<bdi dir="ltr">h₂ − h₆</bdi>)</small></dt><dd class="ml-r-q0">{r0(c.q0)} kJ/kg</dd></div>
+        <div><dt>עבודת המדחס <small>(<bdi dir="ltr">h₃ − h₂</bdi>)</small></dt><dd class="ml-r-w">{r0(c.w)} kJ/kg</dd></div>
+      </dl>
+      <div class="ml-opts" data-js-only hidden>
+        <label class="ml-rng"><span>טמפרטורת אידוי <b class="ml-te-v" dir="ltr"></b></span><input type="range" class="ml-te" min="-10" max="10" step="1" value={START.te} /></label>
+        <label class="ml-rng"><span>טמפרטורת עיבוי <b class="ml-tc-v" dir="ltr"></b></span><input type="range" class="ml-tc" min="35" max="65" step="1" value={START.tc} /></label>
+        <label class="ml-rng"><span>שיחון יתר <b class="ml-sh-v" dir="ltr"></b></span><input type="range" class="ml-sh" min="0" max="15" step="1" value={START.sh} /></label>
+        <label class="ml-rng"><span>קירור יתר <b class="ml-sc-v" dir="ltr"></b></span><input type="range" class="ml-sc" min="0" max="12" step="1" value={START.sc} /></label>
+      </div>
+      <p class="ml-why" aria-live="polite" data-js-only hidden></p>
+      <details class="ml-pts">
+        <summary>שש הנקודות: לחץ, טמפרטורה ומצב צבירה</summary>
+        <table>
+          <thead><tr><th>נק׳</th><th>איפה</th><th>לחץ <small>(psi)</small></th><th>°C</th><th>מצב</th></tr></thead>
+          <tbody class="ml-tb">
+            {c.pts.map((p) => <tr><td>{p.n}</td><td>{p.where}</td><td>{r0(psi(p.p))}</td><td>{r0(p.T)}</td><td>{p.phase}</td></tr>)}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </div>
+</Lesson2d>
+
+<style is:global>
+  .ml { display: grid; grid-template-columns: minmax(280px, 1.2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .ml > * { min-width: 0; }
+  .ml-fig { margin: 0; }
+  .ml-fig svg { display: block; width: 100%; height: auto; background: var(--figure-bg); border: 1px solid var(--line); border-radius: var(--r-3); direction: ltr; touch-action: manipulation; }
+  @media (max-width: 640px) { .ml-fig svg { width: calc(100% + 44px); margin-inline: -22px; border-radius: 0; border-inline: 0; } }
+  .ml-cap { font-size: 0.85rem; margin: 6px 0 0; }
+  .ml-now { margin: 8px 0 0; padding: 6px 10px; border-radius: var(--r-2); background: var(--surface-2); border-inline-start: 4px solid var(--c, var(--accent)); font-weight: 600; min-height: 3em; }
+  .ml-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
+  .ml-chip { font: inherit; font-size: 0.88rem; font-weight: 700; min-height: 44px; padding: 4px 6px; border: 2px solid var(--c); border-inline-start-width: 8px; border-radius: var(--r-2); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .ml-chip[aria-pressed="true"] { background: var(--c); color: #fff; }
+  .ml-info { margin: 0 0 10px; font-size: 0.92rem; min-height: 4.2em; }
+  .ml-panel .motion-ctl { margin: 0 0 10px; justify-content: flex-start; }
+  .ml-tl { flex: 1 1 180px; }
+  .ml-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+  .ml-opts label { font-size: 0.88rem; }
+  .ml-rng { display: flex; flex-direction: column; gap: 2px; }
+  .ml-rng input { min-height: 36px; accent-color: var(--accent); }
+  .ml-why { font-size: 0.9rem; margin: 10px 0 0; }
+  .ml-pts { margin-top: 10px; font-size: 0.85rem; }
+  .ml-pts summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+  .ml-pts table { width: 100%; border-collapse: collapse; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .ml-pts th, .ml-pts td { border-bottom: 1px solid var(--line); padding: 3px 4px; text-align: start; vertical-align: top; }
+  .ml-pts th { color: var(--muted); font-weight: 600; }
+  .ml-c-comp { color: var(--fig-exhaust-ink); } .ml-c-cond { color: var(--fig-fault-ink); } .ml-c-valve { color: var(--fig-overlap-ink); } .ml-c-evap { color: var(--fig-intake-ink); }
+  @media (max-width: 760px) { .ml { grid-template-columns: 1fr; } }
+  @media (max-width: 380px) { .ml-chips { grid-template-columns: 1fr 1fr; } }
+  @media print { .ml { grid-template-columns: 1fr; } .ml-fig svg { max-width: 130mm; margin: 0 auto; } .ml-pts { display: none; } }
+  /* ציור */
+  .ml svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
+  .ml-bg { fill: #fff; }
+  .ml-grid { stroke: #e2e8f0; stroke-width: 1; }
+  .ml-axis { fill: none; stroke: #0f172a; stroke-width: 2; }
+  .ml-tick { font-size: 15px; font-weight: 600; fill: #334155; direction: ltr !important; }
+  .ml-ax { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .ml-dome { fill: #f1f5f9; stroke: #475569; stroke-width: 2.2; }
+  .ml-reg { font-size: 15px; font-weight: 700; fill: #475569; }
+  .ml-seg { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke-width var(--dur, 0.15s), opacity var(--dur, 0.15s); pointer-events: none; }
+  .ml-seg.on { stroke-width: 7.5; }
+  .ml-seg.dim { opacity: 0.3; }
+  .ml-hit { fill: none; stroke: transparent; stroke-width: 22; cursor: pointer; pointer-events: stroke; }
+  .ml-part { font-size: 15px; font-weight: 700; }
+  .ml-part.dim { opacity: 0.45; }
+  .ml-side { font-size: 15px; font-weight: 600; }
+  .ml-side.hi { fill: #c62828; } .ml-side.lo { fill: #1d4ed8; }
+  .ml-pt { fill: #0f172a; }
+  .ml-n { font-size: 15px; font-weight: 700; fill: #0f172a; direction: ltr !important; }
+  .ml-dot { stroke: #fff; stroke-width: 2.5; pointer-events: none; }
+</style>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { still } from '../../lib/lab';
+  import { START, draw, cycle, particle, phaseAt, tempAt, PARTS, psi, gaugeBar, type Ml, type Part } from '../../lib/mollier';
+  const root = document.querySelector<HTMLElement>('[data-lab="mollier"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const st: Ml = { ...START };
+    const tIn = $<HTMLInputElement>('.ml-t'), play = $<HTMLButtonElement>('.ml-play');
+    const ins = { te: $<HTMLInputElement>('.ml-te'), tc: $<HTMLInputElement>('.ml-tc'), sh: $<HTMLInputElement>('.ml-sh'), sc: $<HTMLInputElement>('.ml-sc') };
+    const r0 = (n: number) => Math.round(n);
+    const bar = (p: number) => (Math.round(gaugeBar(p) * 10) / 10).toFixed(1);
+    const why = (s: Ml) => {
+      const c = cycle(s);
+      if (s.sh < 1) return 'אין שיחון יתר: הקרר יוצא מהמאייד בדיוק על קו הפעמון, ואם יש בו עוד טיפות נוזל הן נכנסות למדחס. נוזל לא נדחס, והוא שובר את שסתומי המדחס. שסתום ההתפשטות קוצב את הקרר כדי לשמור על שיחון יתר.';
+      if (s.tc >= 58 && s.sc >= 9) return `עודף קרר: יותר מדי נוזל נאגר במעבה (קירור יתר גדול), והלחץ הגבוה עולה ל־${r0(psi(c.ph))} psi. המדחס עובד קשה יותר והקירור לא משתפר.`;
+      if (s.tc >= 58) return `טמפרטורת עיבוי גבוהה (יום חם, מאוורר שלא עובד או מעבה מלוכלך): הלחץ הגבוה עולה ל־${r0(psi(c.ph))} psi, עבודת המדחס גדלה ל־${r0(c.w)} kJ/kg, והקירור במאייד קטן ל־${r0(c.q0)} kJ/kg.`;
+      if (s.te <= -6 && s.sh >= 10) return `חוסר קרר: מעט קרר מגיע למאייד, הוא מתאדה מהר ומתחמם הרבה (שיחון יתר גדול). הלחץ הנמוך יורד ל־${r0(psi(c.pl))} psi, והאוויר בתא לא מתקרר מספיק.`;
+      if (s.sc < 1) return `אין קירור יתר: הקרר מגיע לשסתום על קו הפעמון, ויותר ממנו הופך לגז מיד בהפלת הלחץ (${Math.round(c.x6 * 100)}% גז בנקודה 6). נשאר פחות נוזל שיכול לקלוט חום במאייד.`;
+      return `מחזור תקין. הלחץ הגבוה בערך ${r0(psi(c.ph))} psi והנמוך ${r0(psi(c.pl))} psi, כמו בטבלה בשיעור. כל ק"ג קרר לוקח מהתא ${r0(c.q0)} kJ, והמדחס משקיע ${r0(c.w)} kJ: פי ${(c.q0 / c.w).toFixed(1)} (מקדם הביצוע, COP).`;
+    };
+    const info = (k: Part | '') => {
+      const el = $('.ml-info');
+      if (!k) { el.innerHTML = 'לחצו על רכיב (כאן או על הקו בדיאגרמה) כדי לראות מה קורה בו.'; el.style.removeProperty('--c'); return; }
+      el.innerHTML = `<b class="ml-c-${k}">${PARTS[k].name}:</b> ${PARTS[k].what}`;
+    };
+    const drawAll = (syncInputs = true) => {
+      $('.ml-g').innerHTML = draw(st);
+      const c = cycle(st), q = particle(st), ph = phaseAt(q.h, q.p), T = tempAt(st, q.part, q.h, q.p);
+      const now = $('.ml-now');
+      now.style.setProperty('--c', PARTS[q.part].color);
+      now.innerHTML = `<span class="ml-c-${q.part}">${PARTS[q.part].name}</span> · <bdi dir="ltr">${bar(q.p)} bar · ${r0(psi(q.p))} psi · ${r0(T)}°C</bdi> · ${ph.t}`;
+      tIn.value = String(Math.round((((st.t % 1) + 1) % 1) * 1000));
+      $('.ml-r-pl').textContent = `${bar(c.pl)} bar · ${r0(psi(c.pl))} psi`;
+      $('.ml-r-ph').textContent = `${bar(c.ph)} bar · ${r0(psi(c.ph))} psi`;
+      $('.ml-r-t3').textContent = `${r0(c.pts[2].T)}°C`;
+      $('.ml-r-t6').textContent = `${r0(c.pts[5].T)}°C`;
+      $('.ml-r-q0').textContent = `${r0(c.q0)} kJ/kg`;
+      $('.ml-r-w').textContent = `${r0(c.w)} kJ/kg`;
+      $('.ml-te-v').textContent = `${st.te}°C`; $('.ml-tc-v').textContent = `${st.tc}°C`;
+      $('.ml-sh-v').textContent = `${st.sh} K`; $('.ml-sc-v').textContent = `${st.sc} K`;
+      $('.ml-tb').innerHTML = c.pts.map((p) => `<tr><td>${p.n}</td><td>${p.where}</td><td>${r0(psi(p.p))}</td><td>${r0(p.T)}</td><td>${p.phase}</td></tr>`).join('');
+      if (syncInputs) (Object.keys(ins) as (keyof typeof ins)[]).forEach((k) => (ins[k].value = String(st[k])));
+      root.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sel === st.sel)));
+      $('.ml-why').textContent = why(st);
+    };
+    const select = (k: Part | '') => { st.sel = st.sel === k ? '' : k; info(st.sel); drawAll(false); };
+    root.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => select(b.dataset.sel as Part)));
+    $('.ml-svg').addEventListener('click', (e) => {
+      const t = (e.target as Element).closest('[data-part]') as SVGElement | null;
+      if (t) select(t.dataset.part as Part);
+    });
+
+    // ---- הפעלה: הקרר זורם במחזור ----
+    let raf = 0, last = 0, playing = false, seen = false;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now; st.t = (st.t + dt / 12) % 1;
+      drawAll(false);
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = playing && seen && !document.hidden;
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.innerHTML = still() ? icon('skip-forward') + ' צעד' : playing ? icon('pause') + ' עצירה' : icon('play') + ' הפעלה';
+      play.setAttribute('aria-pressed', String(playing));
+    };
+    const stop = () => { playing = false; sync(); };
+    play.addEventListener('click', () => {
+      if (still()) { st.t = (st.t + 0.0625) % 1; drawAll(false); return; }
+      playing = !playing; sync();
+    });
+    tIn.addEventListener('input', () => { stop(); st.t = Number(tIn.value) / 1000; drawAll(false); });
+    (Object.keys(ins) as (keyof typeof ins)[]).forEach((k) => ins[k].addEventListener('input', () => { st[k] = Number(ins[k].value); drawAll(false); }));
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('.ml-svg'));
+    document.addEventListener('visibilitychange', sync);
+
+    // ---- שלבי השיעור ----
+    const set = (p: Partial<Ml>) => { stop(); Object.assign(st, START, p); info(st.sel); drawAll(); };
+    root.addEventListener('l2d-step', (e) => {
+      const s = (e as CustomEvent).detail.step;
+      if (s === 0 || s === 1) set({});
+      if (s === 2) { set({ t: 0 }); if (!still()) { playing = true; sync(); } }
+    });
+    root.addEventListener('l2d-key', (e) => {
+      const k = (e as CustomEvent).detail.key as string;
+      const P: Record<string, Partial<Ml>> = {
+        normal: {}, hot: { tc: 62, sel: 'cond' }, nosh: { sh: 0, sel: 'comp', t: 0.02 }, nosc: { sc: 0, sel: 'valve' },
+        low: { te: -8, tc: 44, sh: 13, sc: 1, sel: 'evap' }, over: { tc: 61, sc: 11, sh: 2, sel: 'cond' },
+      };
+      set(P[k] ?? {});
+      $('.ml-svg').scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+    });
+    info(''); drawAll(); sync();
+  }
+</script>

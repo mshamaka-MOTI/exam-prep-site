@@ -1,0 +1,228 @@
+---
+// מעבדה: קינמטיקת הבוכנה (737913 ש8). מיקום, מהירות ותאוצה של הבוכנה לפי זווית הארכובה, למהלך, סל"ד ויחס טלטל λ = R/L.
+// מדגישה: התאוצה המרבית בנמ"ע, המהירות המרבית לפני 90°, וחצי המהלך כבר לפני 90°.
+// דו־ממד (SVG + JS). האיור מצויר כבר בשרת (src/lib/piston.ts), ולכן גם בלי JavaScript רואים את הדוגמה מהשיעור.
+import Lesson2d from './Lesson2d.astro';
+import Icon from '../Icon.astro';
+import { START, draw, W, H } from '../../lib/piston';
+const practice = {
+  '737913/engine-calc': [
+    { id: '737913/2024-spring/q06', t: 'תאוצת הבוכנה בנמ"ע ובנמ"ת' },
+    { id: '737913/2022-spring/q09', t: 'מעתק הבוכנה בזווית 35°' },
+    { id: '737913/2026-spring/q08', t: 'מהלך ומהירות בוכנה ממנגנון ארכובה־טלטל' },
+    { id: '737913/2023-spring/q09', t: 'כוח התמדה של המסות הנעות' },
+  ],
+};
+---
+
+<Lesson2d
+  id="piston-kin"
+  stepTitle="התנסות: מהירות ותאוצה של הבוכנה"
+  minutes={8}
+  goal="מסובבים את גל הארכובה ורואים בשלושה גרפים את <b>המיקום</b>, <b>המהירות</b> ו<b>התאוצה</b> של הבוכנה. משנים <b>מהלך</b>, <b>סל&quot;ד</b> ו<b>יחס טלטל</b> <bdi dir='ltr'>λ = R/L</bdi>, ורואים למה <b>התאוצה מרבית בנמ&quot;ע</b> (נקודה מתה עליונה)."
+  partsText="משמאל: <b>מנגנון ארכובה־טלטל</b>. גל הארכובה (רדיוס <bdi dir='ltr'>R = S/2</bdi>) מסובב את <b>הטלטל</b> (אורך <bdi dir='ltr'>L</bdi>), והטלטל דוחף את <b>הבוכנה</b> בין <b>נמ&quot;ע</b> (נקודה מתה עליונה) ל<b>נמ&quot;ת</b> (נקודה מתה תחתונה). החץ הירוק הוא <b>המהירות</b> של הבוכנה והחץ הסגול <b>התאוצה</b> שלה (למטה = לכיוון גל הארכובה). מימין, שלושה גרפים לפי <b>זווית הארכובה</b> α מנמ&quot;ע: <b class='pk-x-t'>מיקום X</b>, <b class='pk-v-t'>מהירות v</b> ו<b class='pk-a-t'>תאוצה a</b>. הקו האנכי הוא הזווית עכשיו."
+  question={{
+    q: 'באיזו נקודה תאוצת הבוכנה הגדולה ביותר?',
+    options: [
+      { label: 'בנמ"ע (0°)', ok: true },
+      { label: 'בנמ"ת (180°)', ok: false },
+      { label: 'ב־90°, באמצע הדרך', ok: false },
+      { label: 'איפה שהמהירות הכי גדולה', ok: false },
+    ],
+    right: 'נכון. בנמ"ע הבוכנה עוצרת והופכת כיוון, ושני האיברים בנוסחה מצטרפים: a = ω²R(1 + λ). בנמ"ת הם מחסירים זה מזה: ω²R(1 − λ). לכן בנמ"ע התאוצה וכוחות ההתמדה הכי גדולים.',
+    wrong: 'לא בדיוק. איפה שהמהירות מרבית התאוצה דווקא אפס. התאוצה הגדולה ביותר בנמ"ע: a = ω²R(1 + λ). בנמ"ת היא קטנה יותר: ω²R(1 − λ), כי הטלטל מוסיף בנמ"ע ומחסיר בנמ"ת.',
+  }}
+  motionText="לחצו <b>הפעלה</b>: הארכובה מסתובבת (לאט, כדי שאפשר יהיה לעקוב; המספרים לפי הסל&quot;ד שבחרתם). שימו לב: כש<b>המהירות</b> מרבית (בערך 75°), <b>התאוצה אפס</b>. בנמ&quot;ע המהירות אפס, אבל התאוצה <b>הכי גדולה</b>. אחר כך הכפילו את <b>הסל&quot;ד</b>: המהירות גדלה פי 2, והתאוצה <b>פי 4</b> (<bdi dir='ltr'>a ~ n²</bdi>)."
+  keysTitle="מצבים חשובים"
+  keys={[
+    { key: 'tdc', label: 'נמ"ע (0°)', note: 'v = 0, התאוצה מרבית' },
+    { key: 'bdc', label: 'נמ"ת (180°)', note: 'v = 0, התאוצה קטנה יותר' },
+    { key: 'vmax', label: 'מהירות מרבית', note: 'כ־75°, התאוצה אפס' },
+    { key: 'half', label: 'חצי מהלך', note: 'לפני 90° בגלל הטלטל' },
+    { key: 'example', label: 'הדוגמה מהשיעור', note: '90 מ"מ, λ = 0.3, 4,000 סל"ד, 75°' },
+    { key: 'rpm', label: 'סל"ד כפול', note: '8,000: התאוצה פי 4' },
+    { key: 'harm', label: 'בלי טלטל', note: 'השוואה לתנועה הרמונית' },
+    { key: 'short', label: 'טלטל קצר', note: 'λ = 0.4: הפער בין נמ"ע לנמ"ת גדל' },
+  ]}
+  practice={practice}
+>
+  <div class="pk" data-pk>
+    <figure class="pk-fig st-fig">
+      <svg class="pk-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="pk-t">
+        <title id="pk-t">מנגנון ארכובה־טלטל ושלושה גרפים לפי זווית הארכובה: מיקום הבוכנה, מהירותה ותאוצתה. התאוצה מרבית בנמ"ע, המהירות מרבית בערך ב־75°</title>
+        <g class="pk-g" set:html={draw(START)} />
+      </svg>
+      <figcaption class="muted pk-cap">הנוסחאות (כמו בשיעור): <bdi dir="ltr">X = R[(1 − cos α) + λ/4·(1 − cos 2α)]</bdi>, <bdi dir="ltr">v = ωR(sin α + λ/2·sin 2α)</bdi>, <bdi dir="ltr">a = ω²R(cos α + λ·cos 2α)</bdi>, עם <bdi dir="ltr">ω = 2πn/60</bdi>. סימן התאוצה הוא הכיוון: חיובית = לכיוון גל הארכובה.</figcaption>
+    </figure>
+
+    <div class="pk-panel">
+      <div class="motion-ctl" data-js-only hidden>
+        <button type="button" class="motion-btn motion-play pk-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+        <label class="motion-time pk-al"><span class="pk-lab">זווית הארכובה <b class="pk-a-v" dir="ltr"></b></span>
+          <input type="range" class="motion-range pk-a" min="0" max="360" step="1" value={START.a} /></label>
+      </div>
+      <dl class="l2d-reads" data-js-only hidden>
+        <div><dt>מיקום <small>(מנמ"ע)</small></dt><dd class="pk-r-x"></dd></div>
+        <div><dt>מהירות רגעית</dt><dd class="pk-r-v"></dd></div>
+        <div><dt>תאוצה</dt><dd class="pk-r-a"></dd></div>
+        <div><dt>מהירות ממוצעת <small>(<bdi dir="ltr">S·n/30</bdi>)</small></dt><dd class="pk-r-vm"></dd></div>
+        <div><dt>תאוצה בנמ"ע <small>(<bdi dir="ltr">ω²R(1+λ)</bdi>)</small></dt><dd class="pk-r-tdc"></dd></div>
+        <div><dt>תאוצה בנמ"ת <small>(<bdi dir="ltr">ω²R(1−λ)</bdi>)</small></dt><dd class="pk-r-bdc"></dd></div>
+      </dl>
+      <p class="pk-calc" data-js-only hidden aria-live="polite"></p>
+      <div class="pk-opts" data-js-only hidden>
+        <label class="pk-rng"><span>מהלך <bdi dir="ltr">S</bdi> <b class="pk-s-v" dir="ltr"></b></span><input type="range" class="pk-s" min="60" max="110" step="2" value={START.S} /></label>
+        <label class="pk-rng"><span>סל"ד <bdi dir="ltr">n</bdi> <b class="pk-n-v" dir="ltr"></b></span><input type="range" class="pk-n" min="1000" max="8000" step="250" value={START.n} /></label>
+        <label class="pk-rng"><span>יחס טלטל <bdi dir="ltr">λ = R/L</bdi> <b class="pk-l-v" dir="ltr"></b></span><input type="range" class="pk-l" min="0.2" max="0.4" step="0.01" value={START.lam} /></label>
+        <label class="pk-chk"><input type="checkbox" class="pk-h" /> להשוות לתנועה בלי טלטל (λ = 0, קו מקווקו)</label>
+      </div>
+      <p class="pk-why" data-js-only hidden aria-live="polite"></p>
+    </div>
+  </div>
+</Lesson2d>
+
+<style is:global>
+  .pk { display: grid; grid-template-columns: minmax(280px, 1.2fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .pk > * { min-width: 0; }
+  .pk-fig { margin: 0; }
+  .pk-fig svg { display: block; width: 100%; height: auto; background: var(--figure-bg); border: 1px solid var(--line); border-radius: var(--r-3); direction: ltr; }
+  @media (max-width: 640px) { .pk-fig svg { width: calc(100% + 44px); margin-inline: -22px; border-radius: 0; border-inline: 0; } }
+  .pk-cap { font-size: 0.85rem; margin: 6px 0 0; }
+  .pk-panel .motion-ctl { margin: 0 0 10px; justify-content: flex-start; }
+  .pk-al { flex-direction: column; align-items: stretch; flex: 1 1 200px; }
+  .pk-lab { font-size: 0.9rem; }
+  .pk-calc { margin: 0 0 8px; padding: 6px 10px; border-radius: var(--r-2); background: var(--surface-2); border-inline-start: 4px solid var(--fig-overlap); font-size: 0.9rem; }
+  .pk-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+  .pk-opts label { font-size: 0.88rem; }
+  .pk-rng { display: flex; flex-direction: column; gap: 2px; }
+  .pk-rng input { min-height: 36px; accent-color: var(--accent); }
+  .pk-chk { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; }
+  .pk-chk input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .pk-why { font-size: 0.9rem; margin: 10px 0 0; }
+  .pk-x-t { color: var(--fig-intake-ink); } .pk-v-t { color: var(--fig-ok-ink); } .pk-a-t { color: var(--fig-overlap-ink); }
+  @media (max-width: 760px) { .pk { grid-template-columns: 1fr; } }
+  @media print { .pk { grid-template-columns: 1fr; } .pk-fig svg { max-width: 130mm; margin: 0 auto; } }
+  /* ציור */
+  .pk svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
+  .pk-bg { fill: #fff; }
+  .pk-head { fill: #475569; }
+  .pk-wall { stroke: #334155; stroke-width: 3; fill: none; }
+  .pk-dc { stroke: #64748b; stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .pk-lbl { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .pk-sm { font-size: 15px; font-weight: 600; fill: #334155; }
+  .pk-web { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.5; }
+  .pk-arm { stroke: #334155; stroke-width: 10; stroke-linecap: round; }
+  .pk-main { fill: #0f172a; }
+  .pk-rod { stroke: #64748b; stroke-width: 9; stroke-linecap: round; }
+  .pk-pin { fill: #fff; stroke: #0f172a; stroke-width: 2; }
+  .pk-piston { fill: #94a3b8; stroke: #0f172a; stroke-width: 1.8; }
+  .pk-ring { stroke: #334155; stroke-width: 1.5; }
+  .pk-va { stroke: #15803d; stroke-width: 4; } .pk-va-f { fill: #15803d; }
+  .pk-aa { stroke: #6d28d9; stroke-width: 4; } .pk-aa-f { fill: #6d28d9; }
+  svg .pk-v-t { fill: #15803d; font-weight: 700; } svg .pk-a-t { fill: #6d28d9; font-weight: 700; }
+  .pk-title { font-size: 15px; font-weight: 700; }
+  .pk-plot { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; }
+  .pk-grid { stroke: #e2e8f0; stroke-width: 1; }
+  .pk-zero { stroke: #94a3b8; stroke-width: 1.2; }
+  .pk-tick { font-size: 15px; font-weight: 600; fill: #334155; direction: ltr !important; }
+  .pk svg text.pk-ltr { direction: ltr; }
+  .pk-curve { fill: none; stroke-width: 3; stroke-linejoin: round; }
+  .pk-harm { fill: none; stroke: #64748b; stroke-width: 1.8; stroke-dasharray: 5 4; }
+  .pk-ref { stroke: #1d4ed8; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+  .pk-mark-x { fill: #1d4ed8; } .pk-mark-v { fill: #fff; stroke: #15803d; stroke-width: 2.5; }
+  .pk-mark-a { fill: #fff; stroke: #6d28d9; stroke-width: 3; } .pk-mark-b { fill: #fff; stroke: #6d28d9; stroke-width: 2; }
+  .pk-cur { stroke: #c62828; stroke-width: 1.8; }
+  .pk-dot { stroke: #fff; stroke-width: 2; }
+</style>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { still } from '../../lib/lab';
+  import { START, draw, kin, vMean, vMaxAngle, aTdc, aBdc, halfAngle, omega, type Pk } from '../../lib/piston';
+  const root = document.querySelector<HTMLElement>('[data-lab="piston-kin"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const st: Pk = { ...START };
+    const aIn = $<HTMLInputElement>('.pk-a'), sIn = $<HTMLInputElement>('.pk-s'), nIn = $<HTMLInputElement>('.pk-n');
+    const lIn = $<HTMLInputElement>('.pk-l'), hIn = $<HTMLInputElement>('.pk-h'), play = $<HTMLButtonElement>('.pk-play');
+    const num = (n: number) => Math.round(n).toLocaleString('en-US');
+    const f2 = (n: number) => (Math.round(n * 100) / 100).toString();
+    const G = 9.81;
+    const why = (s: Pk) => {
+      const a = ((s.a % 360) + 360) % 360, va = vMaxAngle(s.lam), k = kin(s.S, s.lam, s.n, a);
+      if (a < 4 || a > 356) return `נמ"ע: הבוכנה עוצרת והופכת כיוון. המהירות אפס, אבל התאוצה הכי גדולה: ${num(aTdc(s.S, s.lam, s.n))} m/s², פי ${num(aTdc(s.S, s.lam, s.n) / G)} מתאוצת הכובד. לכן כוח ההתמדה (F = m·a) מושך את הבוכנה ואת הטלטל הכי חזק בנמ"ע, בסוף מהלך הפליטה.`;
+      if (Math.abs(a - 180) < 4) return `נמ"ת: גם כאן המהירות אפס, אבל התאוצה קטנה יותר: ω²R(1 − λ) = ${num(aBdc(s.S, s.lam, s.n))} m/s². הטלטל הנטוי "מחסיר" בנמ"ת ו"מוסיף" בנמ"ע.`;
+      if (Math.abs(a - va) < 3 || Math.abs(a - (360 - va)) < 3) return `המהירות מרבית (${f2(Math.abs(k.v))} m/s) והתאוצה כמעט אפס: הבוכנה מפסיקה להאיץ ומתחילה להאט. זה קורה ב־${Math.round(va)}°, לפני 90°, כי הטלטל כמעט ניצב לזרוע הארכובה.`;
+      if (Math.abs(a - 90) < 3) return `ב־90° הבוכנה כבר עברה יותר מחצי מהלך: X = ${f2(k.x)} מ"מ מתוך ${s.S}. בגלל הטלטל, חצי המהלך מגיע כבר ב־${Math.round(halfAngle(s.lam))}°.`;
+      return a < 180 ? 'מהלך מטה (מנמ"ע לנמ"ת): הבוכנה מאיצה עד שהמהירות מרבית, ואז מאטה עד שהיא עוצרת בנמ"ת.' : 'מהלך מעלה (מנמ"ת לנמ"ע): המהירות שלילית (הבוכנה עולה). ליד נמ"ע היא מאטה בחדות, ושם התאוצה הכי גדולה.';
+    };
+    const drawAll = (syncInputs = true) => {
+      const a = ((st.a % 360) + 360) % 360;
+      $('.pk-g').innerHTML = draw({ ...st, a });
+      const k = kin(st.S, st.lam, st.n, a), w = omega(st.n);
+      $('.pk-a-v').textContent = `${Math.round(a)}°`;
+      $('.pk-r-x').textContent = `${f2(k.x)} מ"מ`;
+      $('.pk-r-v').textContent = `${f2(k.v)} m/s`;
+      $('.pk-r-a').textContent = `${num(k.acc)} m/s²`;
+      $('.pk-r-vm').textContent = `${f2(vMean(st.S, st.n))} m/s`;
+      $('.pk-r-tdc').textContent = `${num(aTdc(st.S, st.lam, st.n))} m/s²`;
+      $('.pk-r-bdc').textContent = `${num(aBdc(st.S, st.lam, st.n))} m/s²`;
+      $('.pk-calc').innerHTML = `<bdi dir="ltr">ω = 2π·${num(st.n)}/60 = ${f2(w)} rad/s · R = ${st.S / 2} mm · L = R/λ = ${num(st.S / 2 / st.lam)} mm</bdi><br><bdi dir="ltr">a = ω²R(cos ${Math.round(a)}° + ${f2(st.lam)}·cos ${Math.round(2 * a)}°) = <b>${num(k.acc)} m/s²</b> (${f2(k.acc / G)} g)</bdi>`;
+      $('.pk-s-v').textContent = `${st.S} mm`;
+      $('.pk-n-v').textContent = num(st.n);
+      $('.pk-l-v').textContent = f2(st.lam);
+      aIn.value = String(Math.round(a));
+      if (syncInputs) { sIn.value = String(st.S); nIn.value = String(st.n); lIn.value = String(st.lam); hIn.checked = st.harm; }
+      $('.pk-why').textContent = why({ ...st, a });
+    };
+
+    // ---- הפעלה: הארכובה מסתובבת לאט (כ־60° בשנייה) ----
+    let raf = 0, last = 0, playing = false, seen = false;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now; st.a = (st.a + dt * 60) % 360;
+      drawAll(false);
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = playing && seen && !document.hidden;
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.innerHTML = still() ? icon('skip-forward') + ' צעד' : playing ? icon('pause') + ' עצירה' : icon('play') + ' הפעלה';
+      play.setAttribute('aria-pressed', String(playing));
+    };
+    const stop = () => { playing = false; sync(); };
+    play.addEventListener('click', () => {
+      if (still()) { st.a = (Math.floor(st.a / 30) * 30 + 30) % 360; drawAll(false); return; } // בלי תנועה: צעדים של 30°
+      playing = !playing; sync();
+    });
+    aIn.addEventListener('input', () => { stop(); st.a = Number(aIn.value); drawAll(false); });
+    sIn.addEventListener('input', () => { st.S = Number(sIn.value); drawAll(false); });
+    nIn.addEventListener('input', () => { st.n = Number(nIn.value); drawAll(false); });
+    lIn.addEventListener('input', () => { st.lam = Number(lIn.value); drawAll(false); });
+    hIn.addEventListener('change', () => { st.harm = hIn.checked; drawAll(false); });
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('.pk-svg'));
+    document.addEventListener('visibilitychange', sync);
+
+    // ---- שלבי השיעור ----
+    const set = (p: Partial<Pk>) => { stop(); Object.assign(st, START, p); drawAll(); };
+    root.addEventListener('l2d-step', (e) => {
+      const s = (e as CustomEvent).detail.step;
+      if (s === 0) set({ a: 60 });
+      if (s === 1) set({ a: 0 });
+      if (s === 2) { set({ a: 0 }); if (!still()) { playing = true; sync(); } }
+    });
+    root.addEventListener('l2d-key', (e) => {
+      const k = (e as CustomEvent).detail.key as string;
+      const P: Record<string, Partial<Pk>> = {
+        tdc: { a: 0 }, bdc: { a: 180 }, vmax: { a: Math.round(vMaxAngle(START.lam)) }, half: { a: Math.round(halfAngle(START.lam)) },
+        example: { a: 75 }, rpm: { n: 8000, a: 0 }, harm: { harm: true, a: 90 }, short: { lam: 0.4, a: 0, harm: true },
+      };
+      set(P[k] ?? {});
+      $('.pk-svg').scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+    });
+    drawAll(); sync();
+  }
+</script>
