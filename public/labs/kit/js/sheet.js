@@ -114,6 +114,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     setPlaying(false);
   }
   const stepPhase = (dir) => {
+    // מנגנון שהשלבים שלו אינם זוויות (למשל תיבת הילוכים: "הבא" = העלאת הילוך) מטפל בזה בעצמו
+    if (mech.step) return mech.step(dir, state, api);
     const b = bounds(), phi = state.phi[state.focus], k = phaseOf(phi, b);
     if (dir > 0) jumpTo(b[(k + 1) % b.length] + EPS, 1);
     else {
@@ -148,6 +150,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
 
   const phaseListEls = [...document.querySelectorAll('#phaseList li')];
   phaseListEls.forEach((li) => {
+    if (mech.phaseOf) return;      // השלב נקבע לפי מצב המנגנון, לא לפי זווית: אין לאן לקפוץ
     li.tabIndex = 0;
     const go = () => jumpTo(bounds()[+li.dataset.s] + EPS);
     li.addEventListener('click', go);
@@ -210,7 +213,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     return row.lastChild;
   });
   function updatePanel() {
-    const i = state.focus, phi = state.phi[i], s = phaseOf(phi);
+    const i = state.focus, phi = state.phi[i], s = mech.phaseOf ? mech.phaseOf(state) : phaseOf(phi);
     if (s !== shownPhase) {
       shownPhase = s;
       const d = P[s];
@@ -437,6 +440,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   }
 
   function drawChart() {
+    // מנגנון יכול לצייר גרף משלו (למשל גרף המסור של תיבת ההילוכים)
+    if (mech.chart?.draw) { if (chartW) mech.chart.draw(cctx, chartW, chartH, state); return; }
     if (LIFT) return drawLiftChart();
     const W = chartW, H = chartH, ctx = cctx;
     if (!W) return;
@@ -502,7 +507,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     if (d > CYCLE / 2) d -= CYCLE; if (d < -CYCLE / 2) d += CYCLE;
     state.theta += d;
   }
-  if (chart) {
+  if (chart && !mech.chart?.draw) {
     chart.addEventListener('pointerdown', (e) => {
       const r = chart.getBoundingClientRect();
       if (!LIFT && e.clientX - r.left < GUT) {   // row label: follow that instance
@@ -815,6 +820,8 @@ function buildDom(mech, figure) {
       <span class="motion-step" id="tStep" aria-hidden="true"></span>
     </div>`;
   const D = mech.driver;
+  // לוח משלו של המנגנון (HTML קבוע שהמנגנון בונה), למשל בורר הילוכים ומד משולב
+  const panel = mech.panel ? `<div class="mech-panel">${mech.panel(figure)}</div>` : '';
   const actions = (mech.actions || []).map((a, k) => `<button class="act motion-btn" id="act${k}" type="button">${esc(a.label)}</button>`).join('');
   const stage = `<div class="stage" id="stage" dir="ltr"><canvas id="gl" role="img" aria-label="${esc(m.alt || STR.model3d)}"></canvas><svg class="leaders" id="leaders" aria-hidden="true"></svg><div class="callouts" id="callouts" dir="rtl"></div></div>`;
   const chartEl = `<canvas id="chart" class="${mech.chart?.lift ? 'lift' : ''}" role="img" aria-label="${esc(mech.chart?.aria || STR.chartAria)}"></canvas>`;
@@ -832,7 +839,8 @@ function buildDom(mech, figure) {
           <div class="fig-title"><div class="toggles" role="group" aria-label="${STR.layers}">${layerBtns}</div></div>
         </header>
         <footer class="fig-foot">
-          ${mech.chart ? `<div class="fig-chart">${chartEl}</div>` : ''}
+          ${mech.chart && mech.chart.figure !== false ? `<div class="fig-chart">${chartEl}</div>` : ''}
+          ${panel}
           ${transport}
           <div class="fig-row">
             <div class="motion-speed" id="slowSeg" role="group" aria-label="${STR.speed}">${speeds}</div>
@@ -874,6 +882,7 @@ function buildDom(mech, figure) {
       </section>
       <section class="block instr-panel">
         <div class="block-head"><span class="ph-n">B</span><span>${STR.instruments}</span></div>
+        ${panel}
         ${mech.gauge ? `<div class="gauge-wrap" dir="ltr"><svg class="gauge" id="gauge" viewBox="0 0 200 150" aria-hidden="true"></svg><div class="gauge-read"><b id="gaugeVal"></b><span>${esc(mech.gauge.unit)}</span></div></div>` : ''}
         <div class="ctrl">
           <div class="ctrl-row"><label for="drive">${esc(D.inputLabel)}</label><span id="driveVal"></span></div>
@@ -898,7 +907,9 @@ function buildDom(mech, figure) {
       </section>
       <section class="block chart-panel" style="--rows:${N}">
         <div class="block-head"><span class="ph-n">C</span><span>${esc(mech.chart?.label || STR.cycleChart)}</span>
-          <ul class="key" aria-label="${STR.key}">${mech.chart?.lift
+          <ul class="key" aria-label="${STR.key}">${mech.chart?.key
+            ? mech.chart.key.map((k) => `<li><i class="${k.dash ? 'dash' : ''}" style="--c:${k.color};background:${k.color}"></i>${esc(k.label)}</li>`).join('')
+            : mech.chart?.lift
             ? [...mech.chart.lift.curves.map((c) => `<li><i class="${c.dash?.length ? 'dash' : ''}" style="--c:${c.color}"></i>${esc(c.label)}</li>`), mech.chart.lift.shade ? `<li><i class="hatch" style="--c:${mech.chart.lift.shade.color}"></i>${esc(mech.chart.lift.shade.label)}</li>` : ''].join('')
             : P.map((p) => `<li><i style="background:${p.color}"></i>${esc(p.key || p.name)}</li>`).join('')}</ul>
         </div>

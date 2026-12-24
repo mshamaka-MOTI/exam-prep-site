@@ -5,7 +5,7 @@ exam: "737911"
 course: systems
 order: 5
 draft: false
-labs: ["suspension", "leaf-3d"]
+labs: ["suspension-types", "suspension", "leaf-3d"]
 mustKnow:
   - "לחשב ולהסביר סכנת התהפכות בפנייה: גובה מרכז הכובד מול רוחב העקבה"
   - "להשוות צמיג רדיאלי לדיאגונלי, ולקרוא תווית צמיג (מידות ורדיוס דינמי)"

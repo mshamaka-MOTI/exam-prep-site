@@ -22,10 +22,13 @@ interface Props {
   partsText: string;
   question: { q: string; options: { label: string; ok: boolean }[]; right: string; wrong: string };
   motionText: string;
-  keys: { at: number; label: string; note: string }[];
+  // at = זווית במחזור; cmd = פקודה למנגנון (model.command), למשל הילוך בתיבת ההילוכים
+  keys: { at?: number; cmd?: string; label: string; note: string }[];
   keysTitle: string;
   // שאלות לתרגול לפי נושא: אותה מעבדה מופיעה בכמה נושאים, ובכל דף מקשרים רק לשאלות שמוצגות בו
   practice: Record<string, { id: string; t: string }[]>;
+  // live: מנגנון שמפעילים בעצמכם (למשל תיבת ההילוכים). המודל רץ מיד, וגם בשלבי השיעור הראשונים הוא לא נעצר
+  live?: boolean;
 }
 const p = Astro.props;
 const base = url(`/labs/${p.dir}/`);
@@ -35,7 +38,7 @@ const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] |
 const practice = p.practice[topicId] || [];
 ---
 
-<section class="lab card l3d" data-lab={p.id} data-l3d data-src={url(`/labs/${p.dir}/index.html?layout=figure&still=1`)} data-frame-title={p.frameTitle}
+<section class="lab card l3d" data-lab={p.id} data-l3d data-src={url(`/labs/${p.dir}/index.html?layout=figure${p.live ? '' : '&still=1'}`)} data-live={p.live ? '' : undefined} data-frame-title={p.frameTitle}
   data-right={p.question.right} data-wrong={p.question.wrong} data-step-title={p.stepTitle}>
   <h2>{p.stepTitle}</h2>
   <p class="lab-meta"><span class="chip">כ־{p.minutes} דקות</span> <span set:html={p.goal} /></p>
@@ -72,7 +75,7 @@ const practice = p.practice[topicId] || [];
     <div class="l3d-step" data-step="3" hidden>
       <p>לחצו על רגע כדי להעביר אליו את המודל:</p>
       <ul class="l3d-keys">
-        {p.keys.map((k) => <li><button type="button" class="l3d-key" data-at={k.at}><b>{k.label}</b><span>{k.note}</span></button></li>)}
+        {p.keys.map((k) => <li><button type="button" class="l3d-key" data-at={k.at} data-cmd={k.cmd}><b>{k.label}</b><span>{k.note}</span></button></li>)}
       </ul>
     </div>
     <div class="lab-btns">
@@ -176,8 +179,9 @@ const practice = p.practice[topicId] || [];
       stepBtns.forEach((b, k) => (k === step ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
       $<HTMLButtonElement>('.l3d-prev').disabled = step === 0;
       $<HTMLButtonElement>('.l3d-next').hidden = step === steps.length - 1;
-      if (step === 0) call((s) => { s.setPlaying(false); s.setLayer('callouts', true); });
-      if (step === 1) call((s) => s.setPlaying(false));
+      const live = root.hasAttribute('data-live');
+      if (step === 0) call((s) => { if (!live) s.setPlaying(false); s.setLayer('callouts', true); });
+      if (step === 1 && !live) call((s) => s.setPlaying(false));
       if (step === 2) call((s) => s.setPlaying(!reduced()));
     };
     stepBtns.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.go))));
@@ -194,7 +198,7 @@ const practice = p.practice[topicId] || [];
     }));
 
     root.querySelectorAll<HTMLButtonElement>('.l3d-key').forEach((b) => b.addEventListener('click', () => {
-      call((s) => { s.setPlaying(false); s.jumpTo(Number(b.dataset.at), 0); });
+      call((s) => { if (b.dataset.cmd) s.model.command?.(b.dataset.cmd); else { s.setPlaying(false); s.jumpTo(Number(b.dataset.at), 0); } });
       frame?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     }));
 

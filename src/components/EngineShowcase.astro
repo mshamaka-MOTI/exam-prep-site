@@ -93,7 +93,9 @@ const base = url('/labs/engine-3d/');
         const frame = document.createElement('iframe');
         frame.title = 'מודל תלת־ממדי של מנוע ארבע־פעימתי: שסתומים, גלי זיזים ורצועת תזמון';
         frame.setAttribute('allow', 'fullscreen');
-        frame.src = url('/labs/engine-3d/index.html?layout=figure');
+        // "פחות תנועה" במערכת או "עצירת אנימציות" בתפריט הנגישות: המודל נפתח עצור
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+        frame.src = url(`/labs/engine-3d/index.html?layout=figure${still ? '&still=1' : ''}`);
         const box = $('.e3dh-frame');
         box.append(frame);
         box.hidden = false;
