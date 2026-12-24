@@ -4,6 +4,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import PrintBar from '../../../components/PrintBar.astro';
 import PrintQuestion from '../../../components/PrintQuestion.astro';
+import RebaseLinks from '../../../components/RebaseLinks.astro';
 import { url } from '../../../lib/url';
 import { exams } from '../../../data/exams';
 import { printable } from '../../../lib/print';
@@ -59,7 +60,7 @@ const questions = (await getCollection('questions', (q) => q.data.topic === topi
       )}
 
       <section class="summary">
-        {hasSummary ? <Content /> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+        {hasSummary ? <RebaseLinks topicPath={url(`/topic/${topic.id}/`)}><Content /></RebaseLinks> : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
       </section>
     </article>
 
@@ -70,12 +71,4 @@ const questions = (await getCollection('questions', (q) => q.data.topic === topi
       </section>
     )}
   </div>
-  <script is:inline>
-    // הסיכומים מפנים לאיורים בנתיב יחסי שנכתב לדף הנושא (/topic/<סמל>/<נושא>/).
-    // דף ההדפסה עמוק ברמה אחת יותר, ולכן מוסיפים עוד "../" כדי שהאיורים ייטענו.
-    document.querySelectorAll('img[src^="../../../figures/"], .summary a[href^="../../../figures/"]').forEach((el) => {
-      const attr = el.tagName === 'A' ? 'href' : 'src';
-      el.setAttribute(attr, '../' + el.getAttribute(attr));
-    });
-  </script>
 </Base>
