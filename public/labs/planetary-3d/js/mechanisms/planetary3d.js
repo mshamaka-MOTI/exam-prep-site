@@ -125,10 +125,10 @@ export default {
       const Y = (v) => padT + (H - padT - padB) * (1 - (v + top) / (2 * top));
       ctx.clearRect(0, 0, W, H);
       ctx.direction = 'ltr';
-      ctx.font = '500 9.5px "IBM Plex Mono", Consolas, monospace';
+      ctx.font = '600 12px "IBM Plex Mono", Consolas, monospace';
       ctx.strokeStyle = 'rgba(22,27,38,.25)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL - 6, Y(0)); ctx.lineTo(W - padR + 4, Y(0)); ctx.stroke();
-      ctx.fillStyle = 'rgba(22,27,38,.6)'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(22,27,38,.8)'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText('0', padL - 10, Y(0));
       ctx.fillText('rpm', padL - 10, padT + 4);
       for (const k of MEMBERS) {
@@ -144,7 +144,7 @@ export default {
         ctx.fillStyle = '#161b26'; ctx.textAlign = k === 'r' ? 'right' : 'left';
         ctx.fillText(fmt(Math.round(n[k])), X[k] + (k === 'r' ? -9 : 9), Y(n[k]) - 9);
       }
-      ctx.fillStyle = 'rgba(22,27,38,.55)'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(22,27,38,.8)'; ctx.textAlign = 'center';
       ctx.fillText(`Zr = ${Z.r}`, (X.s + X.c) / 2, H - 5);
       ctx.fillText(`Zs = ${Z.s}`, (X.c + X.r) / 2, H - 5);
     },

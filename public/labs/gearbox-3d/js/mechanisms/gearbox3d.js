@@ -153,7 +153,7 @@ export default {
       const X = (v) => padL + (W - padL - padR) * v / VMAX, Y = (n) => H - padB - (H - padB - padT) * n / NMAX;
       ctx.clearRect(0, 0, W, H);
       ctx.direction = 'ltr';
-      ctx.font = '500 9.5px "IBM Plex Mono", Consolas, monospace';
+      ctx.font = '600 12px "IBM Plex Mono", Consolas, monospace';
       // האזור האדום: קווקוו אלכסוני
       ctx.save(); ctx.beginPath(); ctx.rect(X(0), Y(NMAX), X(VMAX) - X(0), Y(CFG.red) - Y(NMAX)); ctx.clip();
       ctx.fillStyle = 'rgba(220,38,38,.08)'; ctx.fillRect(0, 0, W, H);
@@ -161,10 +161,10 @@ export default {
       for (let x = -H; x < W; x += 6) { ctx.beginPath(); ctx.moveTo(x, Y(CFG.red)); ctx.lineTo(x + 30, Y(NMAX)); ctx.stroke(); }
       ctx.restore();
       // צירים ושנתות
-      ctx.strokeStyle = 'rgba(22,27,38,.15)'; ctx.fillStyle = 'rgba(22,27,38,.6)'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle = 'rgba(22,27,38,.15)'; ctx.fillStyle = 'rgba(22,27,38,.8)'; ctx.textBaseline = 'middle';
       for (let n = 0; n <= NMAX; n += 1000) { ctx.beginPath(); ctx.moveTo(X(0), Y(n)); ctx.lineTo(X(VMAX), Y(n)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(`${n / 1000}k`, X(0) - 4, Y(n)); }
-      for (let v = 0; v <= VMAX; v += 20) { ctx.textAlign = 'center'; ctx.fillText(String(v), X(v), H - padB + 10); }
-      ctx.textAlign = 'left'; ctx.fillText('km/h', X(VMAX) - 26, Y(0) - 8);
+      for (let v = 0; v <= VMAX; v += W < 520 ? 40 : 20) { ctx.textAlign = 'center'; ctx.fillText(String(v), X(v), H - padB + 10); }
+      ctx.textAlign = 'right'; ctx.fillText('km/h', X(VMAX), Y(0) - 9);
       // קו לכל הילוך, מהסרק עד המגביל
       for (const g of ['1', '2', '3', '4', '5']) {
         const c = COL[g] || '#475569', v0 = kmhFor(CFG.idle, g), v1 = kmhFor(CFG.limit, g);
@@ -172,9 +172,9 @@ export default {
         ctx.strokeStyle = c; ctx.lineWidth = act ? 3.4 : 1.8; ctx.globalAlpha = act ? 1 : 0.6; ctx.setLineDash(g === '4' ? [5, 3] : []);
         ctx.beginPath(); ctx.moveTo(X(v0), Y(CFG.idle)); ctx.lineTo(X(Math.min(v1, VMAX)), Y(Math.min(CFG.limit, rpmFor(VMAX, g)))); ctx.stroke();
         ctx.setLineDash([]); ctx.globalAlpha = 1;
-        ctx.fillStyle = c; ctx.font = '700 11px "IBM Plex Mono", Consolas, monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = c; ctx.font = '700 13px "IBM Plex Mono", Consolas, monospace'; ctx.textAlign = 'center';
         ctx.fillText(g, X(Math.min(v1, VMAX - 4)) + 7, Y(CFG.limit) - 1);
-        ctx.font = '500 9.5px "IBM Plex Mono", Consolas, monospace';
+        ctx.font = '600 12px "IBM Plex Mono", Consolas, monospace';
       }
       // הנקודה של עכשיו
       const x = X(Math.min(Math.abs(m.v), VMAX)), y = Y(Math.min(m.rpm, NMAX));
@@ -216,7 +216,8 @@ export default {
     for (let v = 0; v <= CFG.gaugeMax; v += 500) {
       const major = v % 1000 === 0, [x0, y0] = pt(v, major ? 64 : 69), [x1, y1] = pt(v, 76);
       ticks += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${v >= CFG.red ? '#dc2626' : '#161b26'}" stroke-width="${major ? 1.6 : 0.8}"/>`;
-      if (major) { const [tx, ty] = pt(v, 54); ticks += `<text x="${tx}" y="${(+ty + 3.5).toFixed(1)}" text-anchor="middle">${v / 1000}</text>`; }
+      // המספרים מחוץ לקשת, כדי שלא יתנגשו בקריאת המהירות ובתיבת ההילוך שבמרכז המד
+      if (major) { const [tx, ty] = pt(v, 87); ticks += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central">${v / 1000}</text>`; }
     }
     const [r0x, r0y] = pt(CFG.red, 73), [r1x, r1y] = pt(CFG.gaugeMax, 73);
     const [a0x, a0y] = pt(0, 77), [a1x, a1y] = pt(CFG.gaugeMax, 77);

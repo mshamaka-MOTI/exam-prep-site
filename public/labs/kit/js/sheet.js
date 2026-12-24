@@ -293,9 +293,9 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       const major = Math.abs(v / G.major - Math.round(v / G.major)) < 1e-6;
       const [x0, y0] = gPt(v, major ? 78 : 83), [x1, y1] = gPt(v, 91);
       s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${G.red != null && v >= G.red ? '#e5482f' : INK_HEX}" stroke-width="${major ? 1.6 : 0.8}"/>`;
-      if (major) { const [tx, ty] = gPt(v, 66); s += `<text x="${tx}" y="${ty + 3.5}" text-anchor="middle" font-family='IBM Plex Mono, Consolas, monospace' font-size="10" fill="rgba(22,27,38,.8)">${G.tick ? G.tick(v) : v}</text>`; }
+      if (major) { const [tx, ty] = gPt(v, 66); s += `<text x="${tx}" y="${ty + 3.5}" text-anchor="middle" font-family='IBM Plex Mono, Consolas, monospace' font-size="13" font-weight="600" fill="rgba(22,27,38,.88)">${G.tick ? G.tick(v) : v}</text>`; }
     }
-    s += `<text x="100" y="58" text-anchor="middle" font-family='IBM Plex Mono, Consolas, monospace' font-size="7" letter-spacing="1.2" fill="rgba(22,27,38,.45)">${esc(G.label)}</text>`;
+    s += `<text x="100" y="58" text-anchor="middle" font-family='IBM Plex Mono, Consolas, monospace' font-size="12" font-weight="600" letter-spacing=".8" fill="rgba(22,27,38,.75)">${esc(G.label)}</text>`;
     s += `<g id="needle"><line x1="100" y1="100" x2="100" y2="22" stroke="#e5482f" stroke-width="2" stroke-linecap="round"/><line x1="100" y1="100" x2="100" y2="114" stroke="#e5482f" stroke-width="2.2"/></g>`;
     s += `<circle cx="100" cy="100" r="6" fill="${PAPER_HEX}" stroke="${INK_HEX}" stroke-width="1.3"/>`;
     $('gauge').innerHTML = s;
@@ -338,13 +338,15 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const W = chartW, H = chartH, ctx = cctx;
     if (!W) return;
     ctx.clearRect(0, 0, W, H);
-    const bandH = 15, topAxis = 15, botAxis = 15;
+    const bandH = 17, topAxis = 17, botAxis = 17;
     const y0 = bandH + topAxis + 4, y1 = H - botAxis - 4;        // אזור העקומות
     const X = (d) => xOfDeg(d, W);
     const b = bounds();
+    // כיתוב בתוך הגרף: הילה בצבע הנייר מתחת לאותיות, כדי שיבלוט גם על קו, קווקוו או הצללה
+    const haloText = (t, x, y) => { ctx.save(); ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(248,249,251,.94)'; ctx.setLineDash([]); ctx.strokeText(t, x, y); ctx.restore(); ctx.fillText(t, x, y); };
     ctx.textBaseline = 'middle';
     // רצועת הפעימות למעלה
-    ctx.font = `600 10.5px ${SANS}`;
+    ctx.font = `700 12px ${SANS}`;
     for (let s = 0; s < P.length; s++) {
       const a = b[s], z = b[s + 1] ?? CYCLE, x0 = X(a), x1 = X(z);
       ctx.fillStyle = P[s].color; ctx.globalAlpha = 0.9;
@@ -356,7 +358,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       ctx.direction = 'inherit';
     }
     // ציר גל ארכובה (מעלות) מתחת לרצועה
-    ctx.font = `500 9.5px ${MONO}`; ctx.fillStyle = 'rgba(22,27,38,.6)'; ctx.strokeStyle = 'rgba(22,27,38,.35)'; ctx.lineWidth = 1;
+    ctx.font = `600 12px ${MONO}`; ctx.fillStyle = 'rgba(22,27,38,.8)'; ctx.strokeStyle = 'rgba(22,27,38,.35)'; ctx.lineWidth = 1;
     const narrow = W < 520;
     const tick = LIFT.tick ?? 90;
     for (let d = 0; d <= CYCLE + 1e-6; d += tick) {
@@ -370,14 +372,14 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       const x = X(d * div);
       if (!narrow || d % 90 === 0) { ctx.textAlign = d === 0 ? 'left' : d * div === CYCLE ? 'right' : 'center'; ctx.fillText(`${d}°`, x, H - botAxis / 2); }
     }
-    ctx.textAlign = 'right'; ctx.font = `500 9.5px ${SANS}`; ctx.fillStyle = 'rgba(22,27,38,.75)';
+    ctx.textAlign = 'right'; ctx.font = `600 12px ${SANS}`; ctx.fillStyle = 'rgba(22,27,38,.82)';
     // שמות הצירים (בעברית) בפינה
     ctx.textAlign = 'left';
     // מקום שמות הצירים: ברירת המחדל 40% מהמחזור (במנוע: 288°), או labelAt של המנגנון
     const LX = X(LIFT.labelAt ?? CYCLE * 0.4);
     ctx.textAlign = "center";
-    if (LIFT.first?.label) ctx.fillText(`↑ ${LIFT.first.label}`, LX, y0 + 7);
-    if (LIFT.second?.label) ctx.fillText(`↓ ${LIFT.second.label}`, LX, y1 - 6);
+    if (LIFT.first?.label) haloText(`↑ ${LIFT.first.label}`, LX, y0 + 7);
+    if (LIFT.second?.label) haloText(`↓ ${LIFT.second.label}`, LX, y1 - 6);
     // חפיפה: הצללה סגולה עם קווקוו (סימן שאינו צבע)
     const sh = LIFT.shade;
     if (sh) {
@@ -390,10 +392,10 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
         ctx.restore();
       });
       const [a] = sh.spans[0];
-      ctx.fillStyle = sh.color; ctx.font = `700 10px ${SANS}`; ctx.textAlign = 'right';
+      ctx.fillStyle = sh.color; ctx.font = `700 12px ${SANS}`; ctx.textAlign = 'right';
       // בגרף צר אין מקום לשם: הקווקוו הסגול נשאר, והקריאה "חפיפה" מוצגת מתחת למודל
       if (narrow) { /* בלי תווית */ }
-      else ctx.fillText(sh.label, X(a) - 3, y0 + 7);
+      else haloText(sh.label, X(a) - 3, y0 + 7);
     }
     // עקומות ההרמה
     // טווח העקומות: ברירת המחדל 0..1 (הרמה). range: [-1, 1] לזרם חילופין, עם קו אפס
@@ -402,7 +404,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     if (lo < 0) {
       ctx.strokeStyle = 'rgba(22,27,38,.55)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(X(0), yOf(0)); ctx.lineTo(X(CYCLE), yOf(0)); ctx.stroke();
-      if (LIFT.zeroLabel) { ctx.fillStyle = 'rgba(22,27,38,.6)'; ctx.font = `500 9px ${MONO}`; ctx.textAlign = 'left'; ctx.fillText(LIFT.zeroLabel, X(0) + 2, yOf(0) - 6); }
+      if (LIFT.zeroLabel) { ctx.fillStyle = 'rgba(22,27,38,.8)'; ctx.font = `600 12px ${MONO}`; ctx.textAlign = 'left'; haloText(LIFT.zeroLabel, X(0) + 2, yOf(0) - 6); }
     }
     LIFT.curves.forEach((c) => {
       ctx.strokeStyle = c.color; ctx.lineWidth = 2.4; ctx.setLineDash(c.dash || []);
@@ -413,16 +415,17 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       let best = 0, bd = 0;
       best = -Infinity;
       for (let d = 0; d < CYCLE; d += 4) { const f = c.f(d); if (f > best) { best = f; bd = d; } }
-      ctx.fillStyle = c.color; ctx.font = `700 10.5px ${SANS}`; ctx.textAlign = 'center';
-      if (c.label) ctx.fillText(c.label, X(c.labelAt ?? bd), yOf(c.labelAt != null ? c.f(c.labelAt) : best) - 7);
+      ctx.fillStyle = c.color; ctx.font = `700 12px ${SANS}`; ctx.textAlign = 'center';
+      // השם נשאר כולו בתוך הגרף, גם כשהשיא קרוב לקצה
+      if (c.label) { const hw = ctx.measureText(c.label).width / 2 + 3, lx = Math.min(Math.max(X(c.labelAt ?? bd), X(0) + hw), X(CYCLE) - hw); haloText(c.label, lx, yOf(c.labelAt != null ? c.f(c.labelAt) : best) - 7); }
     });
     // סימני IO/IC/EO/EC
-    ctx.font = `600 9px ${MONO}`; ctx.fillStyle = 'rgba(22,27,38,.7)';
+    ctx.font = `700 12px ${MONO}`; ctx.fillStyle = 'rgba(22,27,38,.8)';
     (LIFT.marks || []).forEach((m) => {
       const x = X(m.at);
       ctx.strokeStyle = 'rgba(22,27,38,.6)'; ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y1 + 4); ctx.stroke();
       ctx.textAlign = 'center';
-      if (!narrow) ctx.fillText(m.label, Math.min(Math.max(x, GUT + 8), W - PADR - 8), y1 - 5);
+      if (!narrow) haloText(m.label, Math.min(Math.max(x, GUT + 8), W - PADR - 8), y1 - 5);
     });
     // הצתה
     for (const m of mech.chart?.markers || []) {
@@ -449,13 +452,13 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const top = 4, axisH = 16, rowH = (H - top - axisH) / rowCount();
     const xOf = (deg) => GUT + (W - GUT - 6) * deg / CYCLE;
     const b = bounds();
-    ctx.font = `500 10px ${MONO}`;
+    ctx.font = `600 12px ${MONO}`;
     ctx.textBaseline = 'middle';
     for (let i = 0; i < N; i++) {
       const y = top + i * rowH;
       const focus = i === state.focus;
       const off = mech.instances.offset?.[i] ?? 0;
-      ctx.fillStyle = focus ? INK_HEX : 'rgba(22,27,38,.5)';
+      ctx.fillStyle = focus ? INK_HEX : 'rgba(22,27,38,.72)';
       ctx.fillText(N > 1 ? `${mech.instances.short.toUpperCase()} ${i + 1}` : mech.instances.short.toUpperCase(), 4, y + rowH / 2);
       for (let s = 0; s < P.length; s++) {
         const len = mod((b[(s + 1) % b.length] ?? CYCLE) - b[s], CYCLE) || CYCLE;
@@ -468,7 +471,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
           ctx.fillRect(x0 + 1, y + 3, Math.max(0, x1 - x0 - 2), rowH - 6);
           ctx.globalAlpha = 1;
           if (x1 - x0 > ctx.measureText(P[s].short).width + 14) {
-            ctx.fillStyle = focus ? '#ffffff' : 'rgba(22,27,38,.6)';
+            ctx.fillStyle = focus ? '#ffffff' : 'rgba(22,27,38,.82)';
             ctx.fillText(P[s].short, x0 + 7, y + rowH / 2 + 0.5);
           }
         });
@@ -484,7 +487,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       }
     }
     ctx.strokeStyle = 'rgba(22,27,38,.4)'; ctx.lineWidth = 1;
-    ctx.fillStyle = 'rgba(22,27,38,.5)';
+    ctx.fillStyle = 'rgba(22,27,38,.8)';
     ctx.textAlign = 'center';
     const step = CYCLE / 8;
     for (let d = 0; d <= CYCLE + 1e-6; d += step) {
@@ -543,8 +546,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     for (let k = 0; k <= 4; k++) { const y = padT + (H - padB - padT) * k / 4; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); }
     ctx.strokeStyle = 'rgba(22,27,38,.6)';
     ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
-    ctx.fillStyle = 'rgba(22,27,38,.55)';
-    ctx.font = `500 19px ${MONO}`;
+    ctx.fillStyle = 'rgba(22,27,38,.78)';
+    ctx.font = `600 19px ${MONO}`;
     ctx.textAlign = 'right';
     ctx.fillText(plotMax >= 10 ? `${Math.round(plotMax)}` : plotMax.toFixed(1), padL - 8, padT + 6);
     ctx.fillText('0', padL - 8, H - padB + 2);
@@ -582,6 +585,8 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   const leaderSvg = $('leaders');
   const SVGNS = 'http://www.w3.org/2000/svg';
   CALLOUTS.forEach((c) => {
+    // short (לא חובה): שם קצר יותר למסך צר, למשל "משאבה (Impeller)" במקום "משאבה (Impeller): מסתובבת עם המנוע"
+    c.short = c.short || c.name;
     c.el = h(`<div class="callout"><span class="bn">${c.n}</span><span class="nm">${esc(c.name)}</span></div>`);
     calloutLayer.appendChild(c.el);
     c.line = document.createElementNS(SVGNS, 'polyline');
@@ -609,7 +614,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const { minX, maxX, minY, maxY } = footprint(W, H);
     const compact = W < 700;
     const items = CALLOUTS.filter((c) => !compact || !mech.compactCallouts || mech.compactCallouts.includes(c.n));
-    CALLOUTS.forEach((c) => { c.el.style.opacity = 0; c.line.style.opacity = 0; c.dot.style.opacity = 0; });
+    CALLOUTS.forEach((c) => { c.el.style.opacity = 0; c.line.style.opacity = 0; c.dot.style.opacity = 0; const nm = c.el.querySelector('.nm'), t = compact ? c.short : c.name; if (nm.textContent !== t) nm.textContent = t; });
     const shown = [];
     items.forEach((c) => {
       c.at(cv3, state); cv3.project(camera);
@@ -619,10 +624,13 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     });
     shown.sort((a, b) => a.ax - b.ax);
     const half = Math.ceil(shown.length / 2);
-    const sides = { L: shown.slice(0, half), R: shown.slice(half) };
-    const gap = compact ? 22 : 27;
-    const wL = Math.max(0, ...sides.L.map((c) => c.el.offsetWidth));
-    const wR = Math.max(0, ...sides.R.map((c) => c.el.offsetWidth));
+    let sides = { L: shown.slice(0, half), R: shown.slice(half) };
+    // מרווח בין שורות התוויות: מספיק לכיתוב בגודל 12.5–13 פיקסלים ולעיגול המספר
+    const gap = compact ? 26 : 30;
+    let wL = Math.max(0, ...sides.L.map((c) => c.el.offsetWidth));
+    let wR = Math.max(0, ...sides.R.map((c) => c.el.offsetWidth));
+    // מסך צר ושתי עמודות לא נכנסות זו ליד זו: כל התוויות בעמודה אחת, כדי שלא יעלו זו על זו (רק כשיש לעמודה מקום לגובה)
+    if (compact && wL + wR + 16 > W && shown.length * gap <= free.h - 16) { sides = { L: [], R: shown.slice() }; wL = 0; wR = Math.max(0, ...shown.map((c) => c.el.offsetWidth)); }
     const fL = compact ? 4 : free.x, fR = compact ? W - 4 : free.x + free.w;
     const reach = figure ? 70 : 36;
     const colL = Math.max(fL + wL + 4, minX - (compact ? 4 : reach));

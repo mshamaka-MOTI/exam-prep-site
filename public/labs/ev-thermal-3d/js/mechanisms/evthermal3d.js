@@ -163,7 +163,7 @@ export default {
       first: { label: 'זמן (שניות)' },
       curves: [
         { label: 'טמפרטורת הסוללה', color: C.hot, dash: [], f: (t) => clamp01((batteryT(mod(t, 360), 0.4) + 20) / 70), labelAt: 20 },
-        { label: 'חשמל למערכת החום', color: C.cool, dash: [7, 4], f: (t) => clamp01(thermalKW(mod(t, 360), 0.4) / 6), labelAt: 135 },
+        { label: 'חשמל למערכת החום', color: C.cool, dash: [7, 4], f: (t) => clamp01(thermalKW(mod(t, 360), 0.4) / 6), labelAt: 200 },
       ],
     },
   },

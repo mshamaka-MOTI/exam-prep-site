@@ -339,8 +339,8 @@ export default {
         if (key === 'flow') flow.visible = on;
       },
       callouts: [
-        { n: 1, name: 'משאבה (Impeller): מסתובבת עם המנוע', at: (v) => v.set(-0.12, R + 0.16, 0.06) },
-        { n: 2, name: 'טורבינה (Turbine): מסובבת את התיבה', at: (v) => v.set(0.12, R + 0.16, -0.06) },
+        { n: 1, name: 'משאבה (Impeller): מסתובבת עם המנוע', short: 'משאבה (Impeller)', at: (v) => v.set(-0.12, R + 0.16, 0.06) },
+        { n: 2, name: 'טורבינה (Turbine): מסובבת את התיבה', short: 'טורבינה (Turbine)', at: (v) => v.set(0.12, R + 0.16, -0.06) },
         { n: 3, name: 'סטטור (Stator)', at: (v) => v.set(0, 0, R - (r + rc) / 2 + 0.02) },
         { n: 4, name: 'מצמד חד־כיווני (מצבט חופשי)', at: (v) => v.set(0.05, -0.19, 0) },
         { n: 5, name: 'מצמד גישור (TCC, Torque Converter Clutch)', at: (v) => v.set(0.36, 0.7, 0) },

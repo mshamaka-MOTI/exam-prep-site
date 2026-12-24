@@ -177,9 +177,9 @@ export default {
       first: { label: 'זמן (שניות)' },
       shade: { color: C.fail, label: 'הקפיץ בולם', spans: SPRING_SPANS },
       curves: [
-        { label: 'לחץ במקסי', color: C.maxi, dash: [], f: (t) => pMaxi(mod(t, 360)) / 10, labelAt: 70 },
-        { label: 'לחץ בשירות', color: C.serv, dash: [7, 4], f: (t) => pServ(mod(t, 360), curPS) / 10, labelAt: 127 },
-        { label: 'מהירות', color: C.speed, dash: [2, 3], f: (t) => (speedAt(mod(t, 360), curPS) * 3.6) / 80, labelAt: 172 },
+        { label: 'לחץ במקסי', color: C.maxi, dash: [], f: (t) => pMaxi(mod(t, 360)) / 10, labelAt: 50 },
+        { label: 'לחץ בשירות', color: C.serv, dash: [7, 4], f: (t) => pServ(mod(t, 360), curPS) / 10, labelAt: 150 },
+        { label: 'מהירות', color: C.speed, dash: [2, 3], f: (t) => (speedAt(mod(t, 360), curPS) * 3.6) / 80, labelAt: 205 },
       ],
     },
   },
