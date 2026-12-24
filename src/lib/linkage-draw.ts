@@ -144,7 +144,7 @@ export function scene(s: Su): string {
   const k = ind ? 2.5 : 1;
   o += wheel(st.l, -1, st.zl, k) + wheel(st.r, 1, st.zr, k);
   // ערכים ליד הגלגלים
-  const lab = (sx: 1 | -1, pose: Pose) => `<text x="${CX + sx * 0.78 * S}" y="18" text-anchor="middle" class="su-val">קמבר ${iso(f1(pose.camber) + "°")}</text>`;
+  const lab = (sx: 1 | -1, pose: Pose) => `<text x="${CX + sx * 0.73 * S}" y="18" text-anchor="middle" class="su-val">קמבר ${iso(f1(pose.camber) + "°")}</text>`;
   o += lab(-1, st.l) + lab(1, st.r);
   o += `<text x="${CX}" y="18" text-anchor="middle" class="su-lbl">מבט מאחור</text>`;
   o += `<text x="${CX}" y="${GY + 22}" text-anchor="middle" class="su-lbl">${ind ? 'מתלה נפרד (בלתי תלוי)' : s.type === 'twist' ? 'מתלה חצי תלוי' : 'מתלה תלוי'} · ${UNSPRUNG[s.type]} ק"ג לא מוקפצים לגלגל</text>`;

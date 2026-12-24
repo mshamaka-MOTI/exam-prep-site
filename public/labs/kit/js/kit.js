@@ -17,6 +17,9 @@ export const INK_HEX = '#161b26';
 export const PAPER_HEX = '#f8f9fb';
 /** The four phase hues. Re-map their meaning per mechanism, keep the hues. */
 export const HUES = { blue: '#2f7de1', ochre: '#d98e04', red: '#e5482f', grey: '#7b8494' };
+/** Rotation marks: red stripe; ink-dark on parts that are themselves red, orange or yellow (also when shown pale). */
+export const MARK_HEX = '#e5482f';
+export const MARK_ON_RED = INK_HEX;
 
 export function makeKit(canvas) {
   const INK = new THREE.Color(INK_HEX);
@@ -111,10 +114,35 @@ export function makeKit(canvas) {
     }
     return g;
   }
-  /** A short red line: timing marks that make rotation visible. */
-  function markLine(len, r0, color = 0xe5482f) {
-    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, r0, 0), new THREE.Vector3(0, r0 + len, 0)]);
-    return new THREE.Line(g, new THREE.LineBasicMaterial({ color }));
+  /* ---------- rotation marks ----------
+     One style on every spinning part: a bold red stripe with an ink border, sized to the part,
+     so the eye can follow the rotation. A plain line is always 1 px in WebGL, too thin to see.
+     On a part that is itself red, orange or yellow pass { color: MARK_ON_RED } (a dark stripe). */
+  const markMats = new Map();
+  const markMat = (hex) => {
+    if (!markMats.has(hex)) markMats.set(hex, new THREE.MeshBasicMaterial({ color: hex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    return markMats.get(hex);
+  };
+  const markOpts = (o) => (typeof o === 'object' && o !== null ? o : o === undefined ? {} : { color: o });
+  /**
+   * Radial mark on the face of a disc or gear: a stripe from radius r0 out to r0 + len along local +Y.
+   * It lies on a face whose normal is local X (normal: 'x', the default) or local Z (normal: 'z').
+   * width defaults to 0.32 · len. Half of its thickness stands proud of the point where you place it.
+   */
+  function markLine(len, r0, o) {
+    const { color = MARK_HEX, normal = 'x', width = len * 0.32, depth = Math.max(0.014, width * 0.3) } = markOpts(o);
+    const geo = normal === 'z' ? new THREE.BoxGeometry(width, len, depth) : new THREE.BoxGeometry(depth, len, width);
+    geo.translate(0, r0 + len / 2, 0);
+    return part(geo, markMat(color));
+  }
+  /**
+   * Axial mark on the outside of a shaft, drum or rim: a stripe of length len along local X,
+   * lying at radius r on the top (+Y) of a part whose axis is X. width defaults to r (the part's radius).
+   */
+  function axialMark(r, len, o) {
+    const { color = MARK_HEX, width = r, depth = Math.max(0.014, width * 0.3) } = markOpts(o);
+    const geo = new THREE.BoxGeometry(len, depth, width).translate(0, r, 0);
+    return part(geo, markMat(color));
   }
   /** Ink ring (LineLoop) in the XZ plane. */
   function inkRing(r, y = 0, mat = lineMat, seg = 48) {
@@ -227,7 +255,7 @@ export function makeKit(canvas) {
   return {
     THREE, renderer, scene, camera, controls, INK,
     toon, M, lineMat, ghostLine, ghostFill, outlineMat,
-    part, ghost, ghostRings, markLine, inkRing,
+    part, ghost, ghostRings, markLine, axialMark, markMat, MARK_HEX, MARK_ON_RED, inkRing,
     xCyl, aimX, gearGeometry, springGeometry, hull,
     flash, flashTexture, stream,
     D2R, mod, clamp01, smooth, HUES,

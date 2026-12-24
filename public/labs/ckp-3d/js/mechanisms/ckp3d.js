@@ -127,7 +127,7 @@ export default {
   },
 
   build(kit) {
-    const { THREE, part, ghost, toon, M, stream, scene, inkRing, ghostLine } = kit;
+    const { THREE, part, ghost, toon, M, stream, scene, inkRing, ghostLine, markLine } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -151,6 +151,10 @@ export default {
     const wheel = part(wheelGeo, toon('#c3ccd8'), { edges: 40 });
     wheel.rotation.z = G * D2R;
     crank.add(wheel);
+    // סימן סיבוב: פס אדום דרך עובי הגלגל, מצביע על המרווח של שתי השיניים החסרות (בין החורים)
+    const gapMark = markLine(0.48, 0.12, { normal: 'z', width: 0.08, depth: W_T + 0.012 });
+    gapMark.rotation.z = (6 - 90) * D2R;
+    wheel.add(gapMark);
     // גל וזרועות הארכובה
     const shaft = part(zCyl(0.1, 1.05, 28), M.steel, { edges: 40 });
     shaft.position.z = -0.37;

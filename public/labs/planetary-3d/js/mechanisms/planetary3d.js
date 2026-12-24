@@ -125,10 +125,10 @@ export default {
       const Y = (v) => padT + (H - padT - padB) * (1 - (v + top) / (2 * top));
       ctx.clearRect(0, 0, W, H);
       ctx.direction = 'ltr';
-      ctx.font = '500 9.5px "IBM Plex Mono", Consolas, monospace';
+      ctx.font = '600 12px "IBM Plex Mono", Consolas, monospace';
       ctx.strokeStyle = 'rgba(22,27,38,.25)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL - 6, Y(0)); ctx.lineTo(W - padR + 4, Y(0)); ctx.stroke();
-      ctx.fillStyle = 'rgba(22,27,38,.6)'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(22,27,38,.8)'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText('0', padL - 10, Y(0));
       ctx.fillText('rpm', padL - 10, padT + 4);
       for (const k of MEMBERS) {
@@ -144,7 +144,7 @@ export default {
         ctx.fillStyle = '#161b26'; ctx.textAlign = k === 'r' ? 'right' : 'left';
         ctx.fillText(fmt(Math.round(n[k])), X[k] + (k === 'r' ? -9 : 9), Y(n[k]) - 9);
       }
-      ctx.fillStyle = 'rgba(22,27,38,.55)'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(22,27,38,.8)'; ctx.textAlign = 'center';
       ctx.fillText(`Zr = ${Z.r}`, (X.s + X.c) / 2, H - 5);
       ctx.fillText(`Zs = ${Z.s}`, (X.c + X.r) / 2, H - 5);
     },
@@ -192,7 +192,7 @@ export default {
   },
 
   build(kit, api) {
-    const { THREE, part, ghost, toon, M, scene, markLine, gearGeometry } = kit;
+    const { THREE, part, ghost, toon, M, scene, markLine, axialMark, MARK_ON_RED, gearGeometry } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const S = api.state;
@@ -207,8 +207,10 @@ export default {
     sunG.add(part(gearGeometry(R.s + TH / 2, Z.s, GW, 0.05, TH), toon(COL.s), { edges: 40 }));
     const sunShaft = part(cyl(0.05, 1.35, 24), M.steel); sunShaft.position.x = 0.67; sunG.add(sunShaft);
     const sunDrum = part(cyl(0.13, 0.12, 32), toon(COL.s)); sunDrum.position.x = 1.25; sunG.add(sunDrum);
-    const sMark = markLine(0.06, 0.07); sMark.position.x = GW / 2 + 0.002; sunG.add(sMark);
-    const sMark2 = markLine(0.04, 0.13); sMark2.position.x = 1.315; sunG.add(sMark2);
+    // סימני סיבוב: פס דרך כל עובי הגלגל (נראה משני הצדדים). על השמש הכתומה הפס כהה
+    const sMark = markLine(0.13, 0.145, { width: 0.08, depth: GW + 0.012, color: MARK_ON_RED }); sunG.add(sMark);
+    const sMark2 = markLine(0.07, 0.055, { width: 0.06, color: MARK_ON_RED }); sMark2.position.x = 1.312; sunG.add(sMark2);
+    const sMark3 = axialMark(0.13, 0.12, { width: 0.08, color: MARK_ON_RED }); sMark3.position.x = 1.25; sunG.add(sMark3);
 
     /* ---------- נושא המזלות: צלחת אחורית, זרועות, פינים וציר חלול ---------- */
     const carG = new THREE.Group(); root.add(carG);
@@ -217,7 +219,8 @@ export default {
     const hub = part(cyl(0.13, 0.05, 32), carMat); hub.position.x = GW / 2 + 0.035; carG.add(hub);
     const carShaft = part(cyl(0.09, 0.6, 32), carMat); carShaft.position.x = GW / 2 + 0.33; carG.add(carShaft);
     const carDrum = part(cyl(0.24, 0.12, 40), carMat); carDrum.position.x = 0.72; carG.add(carDrum);
-    const cMark = markLine(0.05, 0.24); cMark.position.x = 0.785; carG.add(cMark);
+    const cMark = markLine(0.16, 0.07, { width: 0.08 }); cMark.position.x = 0.782; carG.add(cMark);
+    const cMark2 = axialMark(0.24, 0.12, { width: 0.1 }); cMark2.position.x = 0.72; carG.add(cMark2);
     const planets = [];
     const planetMat = toon(COL.p);
     for (let i = 0; i < PLANETS; i++) {
@@ -227,7 +230,7 @@ export default {
       const pin = part(cyl(0.035, GW + 0.11, 16), M.steel); pin.position.set(0, y, z); carG.add(pin);
       const pg = new THREE.Group(); pg.position.set(0, y, z); carG.add(pg);
       pg.add(part(gearGeometry(R.p + TH / 2, Z.p, GW * 0.92, 0.045, TH), planetMat, { edges: 40 }));
-      const pm = markLine(0.05, 0.06); pm.position.x = GW * 0.46 + 0.002; pg.add(pm);
+      const pm = markLine(0.15, 0.06, { width: 0.07, depth: GW * 0.92 + 0.012 }); pg.add(pm);
       planets.push(pg);
     }
 
@@ -249,7 +252,8 @@ export default {
     const disc = part(new THREE.RingGeometry(0.08, RING_OUT, 48).rotateY(-Math.PI / 2), toon(COL.r, { side: THREE.DoubleSide, transparent: true, opacity: 0.35, depthWrite: false }), { edges: 40, outline: false });
     disc.position.x = -GW / 2 - 0.42; ringG.add(disc);
     const ringShaft = part(cyl(0.07, 0.5, 24), M.steel); ringShaft.position.x = -GW / 2 - 0.65; ringG.add(ringShaft);
-    const rMark = markLine(0.07, RING_OUT - 0.08); rMark.position.x = GW / 2 + 0.002; ringG.add(rMark);
+    const rMark = markLine(0.08, RING_OUT - 0.085, { width: 0.1, depth: GW + 0.012 }); ringG.add(rMark);
+    const rMark2 = axialMark(0.07, 0.35, { width: 0.075 }); rMark2.position.x = -GW / 2 - 0.65; ringG.add(rMark2);
 
     /* ---------- בלמי רצועה (לא מסתובבים): אפור = משוחרר, אדום = בלום ---------- */
     const brakes = new THREE.Group(); root.add(brakes);

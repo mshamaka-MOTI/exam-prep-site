@@ -36,7 +36,8 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
             </g>
           );
         })}
-        <text x="262" y="190" text-anchor="middle" class="dp-s">מסנן חלקיקים: הגזים עוברים דרך הדפנות, הפיח נשאר בתעלות הכניסה</text>
+        <text x="262" y="191" text-anchor="middle" class="dp-s">מסנן חלקיקים: הגזים עוברים דרך הדפנות</text>
+        <text x="262" y="206" text-anchor="middle" class="dp-s">והפיח נשאר בתעלות הכניסה</text>
         <g class="dp-flow"></g>
         <!-- חיישן טמפרטורה וחיישן לחץ הפרשי -->
         <rect x="116" y="60" width="8" height="30" class="dp-sen" />
@@ -53,17 +54,18 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
           <path d="M8 27 H18 M56 27 H66 M18 12 H56 V42 H18 Z" class="dp-icon" />
           <g class="dp-icon-dots">{[0, 1, 2, 3].map((i) => [0, 1, 2].map((j) => <circle cx={25 + i * 8} cy={19 + j * 8} r="2.2" />))}</g>
         </g>
-        <text x="120" y="244" class="dp-dash-t dp-state"></text>
-        <text x="120" y="264" class="dp-dash-s dp-hint"></text>
-        <text x="30" y="306" class="dp-dash-s">פיח</text>
+        {/* בעברית text-anchor="end" הוא הקצה השמאלי: הכיתוב מתחיל מימין לנורה ונמשך ימינה */}
+        <text x="120" y="244" text-anchor="end" class="dp-dash-t dp-state"></text>
+        <text x="120" y="264" text-anchor="end" class="dp-dash-s dp-hint"></text>
+        <text x="22" y="306" text-anchor="end" class="dp-dash-s">פיח</text>
         <rect x="70" y="296" width="240" height="12" rx="6" class="dp-bar-bg" />
         <rect x="70" y="296" width="0" height="12" rx="6" class="dp-bar dp-bar-soot" />
         <text x="320" y="306" class="dp-dash-s dp-sootv" dir="ltr"></text>
-        <text x="30" y="330" class="dp-dash-s">אפר</text>
+        <text x="22" y="330" text-anchor="end" class="dp-dash-s">אפר</text>
         <rect x="70" y="320" width="240" height="12" rx="6" class="dp-bar-bg" />
         <rect x="70" y="320" width="0" height="12" rx="6" class="dp-bar dp-bar-ash" />
         <text x="320" y="330" class="dp-dash-s dp-ashv" dir="ltr"></text>
-        <text x="30" y="356" class="dp-dash-s dp-km"></text>
+        <text x="22" y="356" text-anchor="end" class="dp-dash-s dp-km"></text>
         <text x="398" y="356" text-anchor="end" class="dp-dash-s dp-dtc" dir="ltr"></text>
         {[75, 95].map((v) => <line x1={70 + v * 2.4} x2={70 + v * 2.4} y1="292" y2="312" class="dp-th" />)}
       </svg>
@@ -165,7 +167,11 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
       $('.dp-dpv').textContent = `${dpRead().toFixed(1)} kPa`;
       const s = stage();
       $('.dp-state').textContent = s.t;
-      $('.dp-hint').textContent = s.h;
+      // ההסבר בשתי שורות לכל היותר, כדי שלא ייחתך בצד המסך
+      const hint = $('.dp-hint');
+      const lines: string[] = [];
+      for (const w of s.h.split(' ')) { const last = lines[lines.length - 1]; if (last !== undefined && (last + ' ' + w).length <= 34) lines[lines.length - 1] = last + ' ' + w; else lines.push(w); }
+      hint.replaceChildren(...lines.filter(Boolean).map((ln, i) => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t.setAttribute('x', '120'); if (i) t.setAttribute('dy', '17'); t.textContent = ln; return t; }));
       const lamp = $('.dp-lamp');
       lamp.setAttribute('data-l', s.lamp);
       $('.dp-bar-soot').setAttribute('width', String(2.4 * st.soot));
@@ -303,7 +309,7 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
   .dp .dp-soot { fill: #1f2937; opacity: 0.85; transition: fill 0.4s; }
   .dp.dp-hot .dp-soot { fill: #ea580c; }
   .dp .dp-ash { fill: #a8a29e; }
-  .dp .dp-s { font: 500 10px "IBM Plex Sans Hebrew", sans-serif; fill: #475569; }
+  .dp .dp-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #3f4b5e; }
   .dp .dp-sen { fill: #b45309; }
   .dp .dp-hose { fill: none; stroke: #0f766e; stroke-width: 3; }
   .dp.dp-hoseoff .dp-hose-a { stroke-dasharray: 4 6; stroke: #dc2626; }
@@ -321,8 +327,8 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
   .dp .dp-lamp[data-l="red"] .dp-icon-dots circle { fill: #ef4444; }
   .dp .dp-lamp[data-l="blink"] { animation: dp-blink 1s steps(2) infinite; }
   @keyframes dp-blink { 50% { opacity: 0.3; } }
-  .dp .dp-dash-t { font: 700 15px "IBM Plex Sans Hebrew", sans-serif; fill: #f8fafc; }
-  .dp .dp-dash-s { font: 500 11px "IBM Plex Sans Hebrew", sans-serif; fill: #cbd5e1; }
+  .dp .dp-dash-t { font: 700 16px "IBM Plex Sans Hebrew", sans-serif; fill: #f8fafc; stroke: #0f172a; }
+  .dp .dp-dash-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #e2e8f0; stroke: #0f172a; }
   .dp .dp-dtc { font-family: ui-monospace, Consolas, monospace; fill: #fca5a5; }
   .dp .dp-bar-bg { fill: #1e293b; }
   .dp .dp-bar-soot { fill: #94a3b8; }

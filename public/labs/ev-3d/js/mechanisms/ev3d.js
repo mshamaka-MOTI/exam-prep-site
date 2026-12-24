@@ -145,8 +145,8 @@ export default {
       g.position.set(x, WR, side * TRACK);
       root.add(g);
       g.add(part(TIRE, M.rubber), part(RIM, M.steel));
-      const m = markLine(WR * 0.36, WR * 0.62); m.position.z = side * 0.13; g.add(m);
-      const m2 = markLine(WR * 0.36, WR * 0.62); m2.position.z = side * 0.13; m2.rotation.z = Math.PI; g.add(m2);
+      // סימן סיבוב: פס אדום אחד דרך כל רוחב הגלגל (נראה בשני הצדדים), מהטבור עד קרוב לקצה הצמיג
+      const m = markLine(WR * 0.82, WR * 0.12, { normal: 'z', width: WR * 0.26, depth: 0.262 }); g.add(m);
       wheels.push(g);
     });
     // צירים: קדמי חופשי, אחורי מונע
@@ -172,7 +172,7 @@ export default {
     motor.position.set(-WB, WR, 0.18);
     root.add(motor);
     motor.add(part(new THREE.CylinderGeometry(0.2, 0.2, 0.42, 32).rotateX(Math.PI / 2), toon('#a4afbe'), { edges: 24 }));
-    const rotorMark = markLine(0.08, 0.1); rotorMark.position.z = 0.22; motor.add(rotorMark);
+    const rotorMark = markLine(0.15, 0.03, { normal: 'z', width: 0.065 }); rotorMark.position.z = 0.213; motor.add(rotorMark);
     const reducer = part(new THREE.BoxGeometry(0.34, 0.36, 0.2), M.steel);
     reducer.position.set(0, 0, -0.3);
     motor.add(reducer);
