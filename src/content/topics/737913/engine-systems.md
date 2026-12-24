@@ -10,7 +10,7 @@ mustKnow:
   - "לפרש מתח חיישן MAP ושני אותות של חיישן דוושה (VPA / VPA2)"
   - "לבדוק ממיר קטליטי בפירומטר ובחיישני חמצן"
   - "לתאר את שלבי הבעירה בדיזל, פיגור הצתה, ואיזון גל הארכובה"
-labs: ["engine-3d"]
+labs: ["engine-3d", "common-rail"]
 ---
 
 ## רקע: ניהול מנוע ובקרת פליטה
@@ -49,6 +49,10 @@ labs: ["engine-3d"]
 - **אופן פעולה:** הלחץ במסילה **לא תלוי בסל"ד**, ולכן אפשר כמה הזרקות במחזור: **הזרקת פיילוט** (מקצרת את פיגור ההצתה ומפחיתה נקישות), הזרקה **ראשית**, והזרקה **מאוחרת** (לניקוי מסנן החלקיקים).
 
 <div class="yt" data-yt="AgJRIIMdIM0"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Bosch Common-rail system with solenoid injectors"><img src="https://i.ytimg.com/vi/AgJRIIMdIM0/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:06</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:06 דק׳ · באנגלית</span><span class="yt-title">Bosch Common-rail system with solenoid injectors</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי מסלול הדלק: משאבת לחץ גבוה, מסילה, מזרקים, ואיך המחשב שולט בהזרקה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=AgJRIIMdIM0" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
+
+<div data-lab-slot="common-rail"></div>
+
+**תרגול אחרי המעבדה:** [מסילה משותפת (Common Rail) ומערכת EGR](#q-737913-2025-spring-q06) · [שלבי הבעירה במנוע דיזל ופיגור ההצתה](#q-737913-2024-spring-q09).
 
 ## החזרת גזי פליטה (EGR)
 

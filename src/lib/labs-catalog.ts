@@ -53,6 +53,19 @@ function parseLab(src: string): Meta | null {
       posterH: Number(block.match(/posterH=\{(\d+)\}/)?.[1]) || undefined,
     };
   }
+  if (src.includes('<Lesson2d')) {
+    // מעבדת דו־ממד שעטופה ב־Lesson2d (SteeringLab, SuspTypesLab): אותם שדות כמו Lab3d, בלי תמונה
+    const block = src.slice(src.indexOf('<Lesson2d'));
+    const id = attr(block, 'id');
+    if (!id) return null;
+    return {
+      id,
+      title: plain(attr(block, 'stepTitle') ?? id),
+      goal: plain(attr(block, 'goal') ?? ''),
+      minutes: Number(block.match(/minutes=\{(\d+)\}/)?.[1]) || undefined,
+      kind: '2d',
+    };
+  }
   const tag = src.match(/<section[^>]*\bdata-lab="([^"]+)"[^>]*>/);
   if (!tag) return null;
   const meta = src.match(/class="lab-meta"[^>]*>([\s\S]*?)<\/(?:p|div)>/)?.[1] ?? '';

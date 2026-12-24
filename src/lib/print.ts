@@ -14,5 +14,21 @@ export const scopeHeadingIds = (html: string, prefix: string) => {
   return out.replace(/href="#([^"]+)"/g, (m, id: string) => (renamed.has(id) ? `href="#${prefix}${id}"` : m));
 };
 
+// הסיכומים נכתבו לדף הנושא (/topic/<סמל>/<נושא>/), ולכן קישור יחסי בהם (איור, נושא אחר, מילון) נשבר
+// בדף הדפסה שיושב בנתיב אחר. כאן הופכים כל קישור יחסי לנתיב מלא לפי כתובת דף הנושא.
+// קישור לשאלה (href="#q-…") מפנה לדף הנושא, כי בדפי ההדפסה לשאלות אין מזהים.
+export const rebaseLinks = (html: string, topicPath: string) => {
+  const origin = 'http://x';
+  const resolve = (v: string) => {
+    const u = new URL(v, origin + topicPath);
+    return u.pathname + u.search + u.hash;
+  };
+  return html.replace(/(\s(?:href|src))="([^"]+)"/g, (m, attr: string, v: string) => {
+    if (v.startsWith('#')) return v.startsWith('#q-') ? `${attr}="${topicPath}${v}"` : m;
+    if (/^(\/|[a-z][a-z0-9+.-]*:)/i.test(v)) return m;
+    return `${attr}="${resolve(v)}"`;
+  });
+};
+
 // קידומת למזהים מתוך מזהה הנושא (למשל 737001/engine-block → 737001-engine-block-)
 export const topicIdPrefix = (topicId: string) => topicId.replace(/[^\p{L}\p{N}_-]+/gu, '-') + '-';

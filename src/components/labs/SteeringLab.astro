@@ -1,0 +1,306 @@
+---
+// מעבדה: גאומטריית היגוי בפנייה. אקרמן (התבדרות אופנים בפנייה), רדיוס סיבוב, זוויות החלקה, תת־היגוי והיגוי יתר,
+// וקסטר, KPI ורדיוס גלגול: איך כל אחד משתנה כשמסובבים את ההגה. דו־ממד (SVG + JS): המבט מלמעלה הוא מישורי,
+// והמספרים מחושבים בכל רגע (src/lib/steering.ts). האיור מצויר כבר בשרת, ולכן גם בלי JavaScript רואים את מצב ההתחלה.
+import Lesson2d from './Lesson2d.astro';
+import Icon from '../Icon.astro';
+import { SW_MAX } from '../../lib/steering';
+import { START, top, side, front } from '../../lib/steering-draw';
+const practice = {
+  '97006/steering-tires-suspension': [
+    { id: '97006/2026-spring-a/q26', t: 'גאומטריית אקרמן והתבדרות בפנייה' },
+    { id: '97006/bank-o21/q07', t: 'טרפז ההיגוי (אקרמן)' },
+    { id: '97006/practice/mol-50', t: 'קדם אופן (Caster)' },
+    { id: '97006/2024-spring-b/q17', t: 'כוח צידי וזווית החלקה' },
+  ],
+  '97006/vehicle-dynamics': [
+    { id: '97006/2026-summer-a/q31', t: 'היגוי נייטרלי, תת־היגוי ויתר־היגוי' },
+    { id: '97006/bank-v24/q15', t: 'זיהוי היגוי יתר לפי זוויות ההחלקה' },
+    { id: '97006/bank-v24/q16', t: 'זיהוי היגוי חסר' },
+    { id: '97006/2025-spring-b/q02', t: 'היגוי יתר וזוויות החלקה' },
+    { id: '97006/2025-summer-a/q09', t: 'בסיס גלגלים, עקבה וקוטר סיבוב' },
+  ],
+  '97007/steering-alignment': [
+    { id: '97007/2026-summer-b/q27', t: 'בדיקת Caster בכיוון פרונט' },
+    { id: '97007/2022-spring-a/q15', t: 'הגה כבד' },
+  ],
+  '737003/chassis': [{ id: '737003/2024-spring/q10', t: 'גאומטריית היגוי: זווית הגלגל החיצוני' }],
+  '737913/chassis': [
+    { id: '737913/2024-spring/q01', t: 'זווית אקרמן ובדיקתה' },
+    { id: '737913/2023-spring/q02', t: 'זווית היגוי, זווית החלקה ומרכז הכובד' },
+    { id: '737913/2024-spring/q02', t: 'ESP ו־ABS: היגוי חסר ויתר' },
+  ],
+  '737923/chassis': [
+    { id: '737923/2026-spring/q03', t: 'התבדרות אופנים (אקרמן)' },
+    { id: '737923/2026-spring/q01', t: 'ESP: היגוי חסר והיגוי יתר' },
+  ],
+  '773701/chassis': [{ id: '773701/2025-spring/q17', t: 'זוויות היגוי וטרפז ההיגוי' }],
+};
+---
+
+<Lesson2d
+  id="steering-geo"
+  stepTitle="התנסות: גאומטריית היגוי בפנייה"
+  minutes={8}
+  goal="מסובבים את ההגה ורואים למה <b>הגלגל הפנימי פונה יותר</b> (אקרמן), איפה <b>מרכז הסיבוב</b>, מה קורה במהירות (<b>זוויות החלקה</b>, תת־היגוי והיגוי יתר), ואיך <b>קסטר</b>, <b>KPI</b> ו<b>רדיוס הגלגול</b> משתנים בפנייה."
+  partsText="למעלה: הרכב <b>במבט מלמעלה</b>, חזית למעלה. הגלגל <b class='st-c-in-t'>הפנימי (α)</b> והגלגל <b class='st-c-out-t'>החיצוני (β)</b>. הקווים הדקים יוצאים מכל גלגל קדמי בניצב אליו, ונפגשים ב<b>מרכז הסיבוב</b> על המשך <b>קו הסרן האחורי</b>. למטה: <b>מבט מהצד</b> (קסטר, קדם אופן: הטיית ציר ההיגוי לאחור) ו<b>מבט מלפנים</b> (KPI, צידוד: הטיית ציר ההיגוי פנימה, ו<b>רדיוס הגלגול</b>, Scrub radius: המרחק על הכביש בין ציר ההיגוי למרכז הצמיג)."
+  question={{
+    q: 'פונים שמאלה. איזה גלגל קדמי צריך לפנות בזווית גדולה יותר?',
+    options: [
+      { label: 'השמאלי, הפנימי בפנייה', ok: true },
+      { label: 'הימני, החיצוני בפנייה', ok: false },
+      { label: 'שניהם באותה זווית', ok: false },
+    ],
+    right: 'נכון. הגלגל הפנימי עובר על מעגל קטן יותר, ולכן הוא חייב לפנות יותר. ההפרש הזה נקרא התבדרות אופנים בפנייה (Toe-out on turns), וטרפז ההיגוי (אקרמן) יוצר אותו.',
+    wrong: 'לא בדיוק. הגלגל הפנימי עובר על מעגל קטן יותר, ולכן הוא חייב לפנות יותר. אם שני הגלגלים פונים באותה זווית, הצמיגים נגררים הצידה ונשחקים. נסו "היגוי מקביל" באיור.',
+  }}
+  motionText="לחצו <b>הפעלה</b>: ההגה מסתובב לשני הצדדים. עקבו אחרי <b>α</b> ו־<b>β</b> ואחרי <b>רדיוס הסיבוב</b>. אחר כך הגבירו <b>מהירות</b> ובחרו <b>מרכז כובד</b>: במהירות הצמיגים נעים בזווית קטנה מהכיוון שאליו הם מכוונים (<b>זווית החלקה</b>, Slip angle). אם ההחלקה הקדמית גדולה יותר, הרכב בורח החוצה (<b>תת־היגוי</b>, Understeer). אם האחורית גדולה יותר, הזנב בורח (<b>היגוי יתר</b>, Oversteer)."
+  keysTitle="מצבים חשובים"
+  keys={[
+    { key: 'straight', label: 'ישר', note: 'שני הגלגלים 0°' },
+    { key: 'test20', label: 'בדיקת 20°', note: 'החיצוני 20°, הפנימי יותר' },
+    { key: 'lock', label: 'נעילה מלאה', note: 'רדיוס הסיבוב הקטן ביותר' },
+    { key: 'parallel', label: 'בלי אקרמן', note: 'אין מרכז אחד, הצמיגים נגררים' },
+    { key: 'under', label: 'תת־היגוי', note: 'מרכז כובד קדמי, 70 קמ"ש' },
+    { key: 'over', label: 'היגוי יתר', note: 'מרכז כובד אחורי, 70 קמ"ש' },
+    { key: 'caster', label: 'קסטר בפנייה', note: 'קמבר שלילי בגלגל החיצוני' },
+    { key: 'scrub', label: 'רדיוס גלגול שלילי', note: 'יציבות בבלימה' },
+  ]}
+  practice={practice}
+>
+  <div class="st" data-st>
+    <figure class="st-fig">
+      <svg class="st-top" viewBox="0 0 420 380" role="img" aria-labelledby="st-top-t">
+        <title id="st-top-t">מבט מלמעלה על רכב בפנייה: זווית הגלגל הפנימי והחיצוני, הקווים הניצבים לגלגלים שנפגשים במרכז הסיבוב על קו הסרן האחורי, והמעגלים שכל גלגל עובר עליהם</title>
+        <g class="st-top-g" set:html={top(START)} />
+      </svg>
+      <div class="st-insets">
+        <svg class="st-side" viewBox="0 0 200 170" role="img" aria-labelledby="st-side-t">
+          <title id="st-side-t">מבט מהצד: ציר ההיגוי נוטה לאחור (קסטר), ופוגע בכביש לפני מרכז שטח המגע. המרחק ביניהם הוא הגרירה שמחזירה את ההגה</title>
+          <g class="st-side-g" set:html={side(START)} />
+        </svg>
+        <svg class="st-front" viewBox="0 0 200 170" role="img" aria-labelledby="st-front-t">
+          <title id="st-front-t">מבט מלפנים: ציר ההיגוי נוטה פנימה (KPI), המרחק על הכביש בין הציר למרכז הצמיג (רדיוס הגלגול), והקמבר של הגלגל הפנימי והחיצוני בפנייה</title>
+          <g class="st-front-g" set:html={front(START)} />
+        </svg>
+      </div>
+      <figcaption class="muted st-cap">רכב נוסעים לדוגמה: רוחק סרנים 2.7 מ׳, יחס היגוי 16:1. באיורים הקטנים הזוויות מוגדלות כדי שיראו אותן; הערך האמיתי כתוב לידן.</figcaption>
+    </figure>
+
+    <div class="st-panel" data-js-only hidden>
+      <div class="motion-ctl">
+        <button type="button" class="motion-btn motion-play st-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+        <button type="button" class="motion-btn st-minus" aria-label="פחות שמאלה (30° בהגה)">→ 30°</button>
+        <button type="button" class="motion-btn st-plus" aria-label="יותר שמאלה (30° בהגה)">30° ←</button>
+        <label class="motion-time st-swl"><span class="st-lab">זווית ההגה <b class="st-sw-v" dir="ltr"></b></span>
+          <input type="range" class="motion-range st-sw" dir="rtl" min={-SW_MAX} max={SW_MAX} step="5" value={START.sw} aria-describedby="st-sw-h" /></label>
+        <span id="st-sw-h" class="motion-sr">ימינה = פנייה שמאלה</span>
+      </div>
+      <dl class="l2d-reads">
+        <div><dt>גלגל פנימי <span class="st-c-in-t">α</span></dt><dd class="st-r-in"></dd></div>
+        <div><dt>גלגל חיצוני <span class="st-c-out-t">β</span></dt><dd class="st-r-out"></dd></div>
+        <div><dt>התבדרות בפנייה <small>(α − β)</small></dt><dd class="st-r-diff"></dd></div>
+        <div><dt>רדיוס סיבוב <small>(גלגל קדמי חיצוני)</small></dt><dd class="st-r-rad"></dd></div>
+        <div><dt>קמבר: פנימי / חיצוני</dt><dd class="st-r-cam"></dd></div>
+        <div><dt>זוויות החלקה: קדמי / אחורי</dt><dd class="st-r-slip"></dd></div>
+      </dl>
+      <p class="st-beh" aria-live="polite"></p>
+      <div class="st-opts">
+        <fieldset class="l2d-seg"><legend>טרפז ההיגוי</legend>
+          <label><input type="radio" name="st-ack" value="1" checked /> אקרמן</label>
+          <label><input type="radio" name="st-ack" value="0" /> היגוי מקביל</label>
+        </fieldset>
+        <label class="st-rng"><span>מהירות <b class="st-v-v" dir="ltr"></b></span><input type="range" class="st-v" min="0" max="100" step="5" value="0" /></label>
+        <label class="st-sel"><span>מרכז הכובד</span>
+          <select class="st-bal"><option value="under">קדמי (60% מלפנים)</option><option value="neutral">באמצע (50%)</option><option value="over">אחורי (42% מלפנים)</option></select></label>
+        <label class="st-rng"><span>קסטר (קדם אופן) <b class="st-c-v" dir="ltr"></b></span><input type="range" class="st-caster" min="0" max="10" step="0.5" value={START.caster} /></label>
+        <label class="st-rng"><span>KPI (צידוד) <b class="st-k-v" dir="ltr"></b></span><input type="range" class="st-kpi" min="6" max="16" step="0.5" value={START.kpi} /></label>
+        <fieldset class="l2d-seg"><legend>רדיוס גלגול (Scrub radius)</legend>
+          <label><input type="radio" name="st-scrub" value="40" /> חיובי</label>
+          <label><input type="radio" name="st-scrub" value="15" checked /> קטן</label>
+          <label><input type="radio" name="st-scrub" value="-15" /> שלילי</label>
+        </fieldset>
+      </div>
+      <p class="st-why" aria-live="polite"></p>
+    </div>
+    <details class="sus-formula st-formula">
+      <summary>הנוסחאות שמאחורי האיור</summary>
+      <ul>
+        <li><b>אקרמן:</b> <bdi dir="ltr">1/tan β − 1/tan α = a/ℓ</bdi>. <bdi dir="ltr">a</bdi> = המרחק בין צירי ההיגוי, <bdi dir="ltr">ℓ</bdi> = רוחק הסרנים (Wheelbase).</li>
+        <li><b>רדיוס סיבוב:</b> <bdi dir="ltr">R = √(ℓ² + (X + b/2)²)</bdi>. <bdi dir="ltr">X</bdi> = המרחק ממרכז הסיבוב לאמצע הסרן האחורי, <bdi dir="ltr">b</bdi> = רוחב העקבה (Track).</li>
+        <li><b>במהירות:</b> <bdi dir="ltr">δ = ℓ/R + (α<sub>f</sub> − α<sub>r</sub>)</bdi>. כשזווית ההחלקה הקדמית <bdi dir="ltr">α<sub>f</sub></bdi> גדולה מהאחורית <bdi dir="ltr">α<sub>r</sub></bdi>, צריך לסובב יותר (תת־היגוי).</li>
+        <li><b>קסטר בפנייה:</b> הגלגל החיצוני מקבל קמבר שלילי של בערך <bdi dir="ltr">קסטר × sin δ</bdi>. <b>KPI:</b> שני הגלגלים מקבלים קמבר חיובי של <bdi dir="ltr">KPI × (1 − cos δ)</bdi>, והרכב מתרומם. משקל הרכב מחזיר את ההגה למרכז.</li>
+      </ul>
+    </details>
+  </div>
+</Lesson2d>
+
+<style is:global>
+  .st { display: grid; grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .st > * { min-width: 0; }
+  .st-fig { margin: 0; }
+  .st-fig svg { display: block; width: 100%; height: auto; background: var(--figure-bg); border: 1px solid var(--line); border-radius: var(--r-3); direction: ltr; }
+  .st-insets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .st-cap { font-size: 0.85rem; margin: 6px 0 0; }
+  .st-formula { grid-column: 1 / -1; }
+  .st-panel .motion-ctl { margin: 0 0 10px; justify-content: flex-start; }
+  .st-swl { flex-direction: column; align-items: stretch; flex-basis: 100%; }
+  .st-lab { font-size: 0.9rem; }
+  .st-beh { margin: 0 0 8px; padding: 6px 10px; border-radius: var(--r-2); background: var(--surface-2); border-inline-start: 4px solid var(--slate-8); font-weight: 600; }
+  .st-beh.ok { border-color: var(--good); } .st-beh.warn { border-color: var(--partial); } .st-beh.bad { border-color: var(--bad); color: var(--bad-ink); background: var(--bad-bg); }
+  .st-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+  .st-opts label, .st-opts fieldset { font-size: 0.88rem; }
+  .st-rng, .st-sel { display: flex; flex-direction: column; gap: 2px; }
+  .st-rng input { min-height: 36px; accent-color: var(--accent); }
+  .st-sel select { min-height: 40px; font: inherit; width: 100%; min-width: 0; }
+  .st-why { font-size: 0.9rem; margin: 10px 0 0; }
+  @media (max-width: 760px) { .st { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .st-opts, .l2d-reads { grid-template-columns: 1fr 1fr; } .l2d-seg { grid-column: 1 / -1; } }
+  @media print { .st { grid-template-columns: 1fr; } .st-fig svg { max-width: 120mm; margin: 0 auto; } .st-panel { display: none !important; } }
+  /* ציור */
+  .st svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
+  .st svg text.st-ltr { direction: ltr; }
+  .st-bg { fill: #fff; }
+  .st-car { fill: var(--slate-3); stroke: var(--slate-8); stroke-width: 1.5; }
+  .st-axle { stroke: var(--fig-ink); stroke-width: 3; }
+  .st-axline { stroke: var(--fig-overlap); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .st-tyre { fill: #334155; stroke: var(--fig-ink); stroke-width: 1; }
+  .st-tyre.st-in { fill: var(--fig-fault); } .st-tyre.st-out { fill: var(--fig-intake); }
+  .st-tread { stroke: #fff; stroke-width: 1; opacity: 0.6; }
+  .st-perp { stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .st-c-in { stroke: var(--fig-fault); } .st-c-out { stroke: var(--fig-intake); }
+  .st-c-in-f { fill: var(--fig-fault); } .st-c-out-f { fill: var(--fig-intake); }
+  .st-c-in-t { fill: var(--fig-fault-ink); color: var(--fig-fault-ink); } .st-c-out-t { fill: var(--fig-intake-ink); color: var(--fig-intake-ink); }
+  .st-paths circle { fill: none; stroke-width: 1; opacity: 0.55; }
+  .st-p-out { stroke: var(--fig-intake); } .st-p-in { stroke: var(--fig-fault); } .st-p-rear { stroke: var(--fig-aux); stroke-dasharray: 2 3; }
+  .st-miss { stroke: var(--fig-fault); stroke-width: 4; }
+  .st-centre { fill: var(--fig-overlap); } .st-centre-t { fill: var(--fig-overlap-ink); font-weight: 700; }
+  .st-real { fill: none; stroke: var(--fig-amber); stroke-width: 2.5; stroke-dasharray: 8 5; }
+  .st-real-t { fill: var(--fig-amber); }
+  .st-head-dir { stroke: var(--fig-aux); stroke-width: 1.5; fill: var(--fig-aux); }
+  .st-vel { stroke: var(--fig-ok); stroke-width: 2.5; fill: var(--fig-ok); }
+  .st-vel-t { fill: var(--fig-ok-ink); }
+  .st-head { stroke-width: 1; }
+  .st-ref { stroke: var(--slate-7); stroke-width: 1; stroke-dasharray: 3 3; }
+  .st-arc { fill: none; stroke-width: 2.2; }
+  .st-lbl { font-size: 13px; fill: var(--fig-ink); }
+  .st-bad { fill: var(--fig-fault-ink); font-weight: 700; }
+  .st-val { font-size: 15px; font-weight: 700; }
+  .st-sm { font-size: 11.5px; fill: var(--fig-ink); }
+  .st-tiny { font-size: 10.5px; fill: var(--fig-ink); }
+  .st-b { font-weight: 700; }
+  .st-ground { stroke: var(--fig-ink); stroke-width: 2; }
+  .st-wheel { fill: #475569; stroke: var(--fig-ink); stroke-width: 1.2; }
+  .st-wheel.st-in { fill: var(--fig-fault); } .st-wheel.st-out { fill: var(--fig-intake); }
+  .st-hub { fill: #fff; }
+  .st-axis { stroke-width: 2.5; }
+  .st-c2 { stroke: var(--fig-amber); } .st-c2-f { fill: var(--fig-amber); } .st-c2-t { fill: var(--fig-amber); font-weight: 700; }
+  .st-c4 { stroke: var(--fig-overlap); } .st-c4-t { fill: var(--fig-overlap-ink); font-weight: 700; }
+  .st-dim { stroke-width: 3; }
+  .st-dot { fill: var(--fig-ink); }
+  .st-body { fill: var(--slate-4); stroke: var(--slate-8); }
+</style>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { still } from '../../lib/lab';
+  import { wheels, SW_MAX, type Balance } from '../../lib/steering';
+  import { START, top, side, front, readouts, behaviour, type St } from '../../lib/steering-draw';
+  const root = document.querySelector<HTMLElement>('[data-lab="steering-geo"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const st: St = { ...START };
+    const sw = $<HTMLInputElement>('.st-sw'), vIn = $<HTMLInputElement>('.st-v'), bal = $<HTMLSelectElement>('.st-bal');
+    const cIn = $<HTMLInputElement>('.st-caster'), kIn = $<HTMLInputElement>('.st-kpi'), play = $<HTMLButtonElement>('.st-play');
+    const deg = (n: number) => `${n.toFixed(1)}°`;
+    const signed = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}°`;
+    const why = (s: St) => {
+      const w = wheels(s.sw, s.ack);
+      if (s.ack === 0 && Math.abs(s.sw) > 20) return 'בהיגוי מקביל הקווים הניצבים לא נפגשים בנקודה אחת: כל גלגל "רוצה" לנסוע על מעגל אחר, ולכן אחד הצמיגים נגרר הצידה ונשחק, וההגה כבד בחניה.';
+      if (s.scrub < 0) return 'רדיוס גלגול שלילי: ציר ההיגוי פוגע בכביש מחוץ למרכז הצמיג. כשבולמים וצד אחד אוחז יותר, כוח הבלימה מסובב את הגלגל נגד הסטייה, והרכב נשאר ישר. לכן הוא נפוץ ברכבים עם מערכת בלמים אלכסונית.';
+      if (s.scrub > 30) return 'רדיוס גלגול חיובי וגדול: בבלימה כשצד אחד אוחז יותר, הגלגלים נמשכים לצד הזה, וההגה "קופץ" בידיים. מצד שני, בחניה קל יותר לסובב.';
+      if (Math.abs(s.sw) < 3) return 'בנסיעה ישרה שני הגלגלים באותה זווית. סובבו את ההגה כדי לראות את מרכז הסיבוב.';
+      return `הגלגל הפנימי פונה ${w.diff.toFixed(1)}° יותר מהחיצוני. בפנייה הקסטר נותן לגלגל החיצוני קמבר שלילי (טוב לאחיזה), וה־KPI מרים מעט את הרכב: כשמשחררים את ההגה, המשקל והגרירה מחזירים אותו לישר.`;
+    };
+    const draw = () => {
+      $('.st-top-g').innerHTML = top(st);
+      $('.st-side-g').innerHTML = side(st);
+      $('.st-front-g').innerHTML = front(st);
+      const r = readouts(st);
+      sw.value = String(st.sw);
+      $('.st-sw-v').textContent = `${Math.abs(st.sw)}° ${st.sw > 0 ? 'שמאלה' : st.sw < 0 ? 'ימינה' : ''}`.trim();
+      $('.st-r-in').textContent = deg(r.w.inner);
+      $('.st-r-out').textContent = deg(r.w.outer);
+      $('.st-r-diff').textContent = deg(r.w.diff);
+      $('.st-r-rad').textContent = isFinite(r.w.R) ? `${r.w.R.toFixed(1)} מ׳ (קוטר ${(2 * r.w.R).toFixed(1)} מ׳)` : '∞';
+      $('.st-r-cam').textContent = `${signed(r.i.camber)} / ${signed(r.o.camber)}`;
+      $('.st-r-slip').textContent = st.v >= 5 && Math.abs(st.sw) >= 3 ? `${deg(r.dy.af)} / ${deg(r.dy.ar)}` : '0° / 0°';
+      const b = behaviour(st, r.dy), be = $('.st-beh');
+      be.textContent = b.t; be.className = 'st-beh ' + b.cls;
+      $('.st-v-v').textContent = `${st.v} km/h`;
+      $('.st-c-v').textContent = `${st.caster}°`;
+      $('.st-k-v').textContent = `${st.kpi}°`;
+      vIn.value = String(st.v); bal.value = st.bal; cIn.value = String(st.caster); kIn.value = String(st.kpi);
+      root.querySelectorAll<HTMLInputElement>('[name="st-ack"]').forEach((i) => (i.checked = Number(i.value) === st.ack));
+      root.querySelectorAll<HTMLInputElement>('[name="st-scrub"]').forEach((i) => (i.checked = Number(i.value) === st.scrub));
+      $('.st-why').textContent = why(st);
+    };
+
+    // ---- הפעלה: ההגה מסתובב לשני הצדדים ----
+    let raf = 0, last = 0, ph = Math.asin(Math.max(-1, Math.min(1, st.sw / 360))), playing = false, seen = false;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now; ph += dt * 0.7;
+      st.sw = Math.round(Math.sin(ph) * 400 / 5) * 5;
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = playing && seen && !document.hidden;
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.innerHTML = still() ? icon('skip-forward') + ' צעד' : playing ? icon('pause') + ' עצירה' : icon('play') + ' הפעלה';
+      play.setAttribute('aria-pressed', String(playing));
+    };
+    const stop = () => { playing = false; sync(); };
+    const nudge = (d: number) => { stop(); st.sw = Math.max(-SW_MAX, Math.min(SW_MAX, st.sw + d)); draw(); };
+    play.addEventListener('click', () => {
+      if (still()) { nudge(st.sw >= SW_MAX ? -2 * SW_MAX : 60); return; } // בלי תנועה: צעדים של 60° בהגה
+      playing = !playing; if (playing) ph = Math.asin(Math.max(-1, Math.min(1, st.sw / 400))); sync();
+    });
+    $('.st-plus').addEventListener('click', () => nudge(30));
+    $('.st-minus').addEventListener('click', () => nudge(-30));
+    sw.addEventListener('input', () => { stop(); st.sw = Number(sw.value); draw(); });
+    vIn.addEventListener('input', () => { st.v = Number(vIn.value); draw(); });
+    bal.addEventListener('change', () => { st.bal = bal.value as Balance; draw(); });
+    cIn.addEventListener('input', () => { st.caster = Number(cIn.value); draw(); });
+    kIn.addEventListener('input', () => { st.kpi = Number(kIn.value); draw(); });
+    root.querySelectorAll<HTMLInputElement>('[name="st-ack"]').forEach((i) => i.addEventListener('change', () => { st.ack = Number(i.value); draw(); }));
+    root.querySelectorAll<HTMLInputElement>('[name="st-scrub"]').forEach((i) => i.addEventListener('change', () => { st.scrub = Number(i.value); draw(); }));
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('.st-top'));
+    document.addEventListener('visibilitychange', sync);
+
+    // ---- שלבי השיעור ----
+    const set = (p: Partial<St>) => { stop(); Object.assign(st, START, p); draw(); };
+    // זווית ההגה שבה הגלגל החיצוני בדיוק 20° (כמו בבדיקה על פלטות מסתובבות)
+    const swFor20 = () => { let lo = 0, hi = SW_MAX; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (wheels(m).outer < 20) lo = m; else hi = m; } return Math.round(hi); };
+    root.addEventListener('l2d-step', (e) => {
+      const s = (e as CustomEvent).detail.step;
+      if (s === 0 || s === 1) set({ sw: s === 0 ? 200 : 0 });
+      if (s === 2) { set({ sw: 0 }); if (!still()) { playing = true; ph = 0; sync(); } }
+    });
+    root.addEventListener('l2d-key', (e) => {
+      const k = (e as CustomEvent).detail.key as string;
+      const P: Record<string, Partial<St>> = {
+        straight: { sw: 0 }, test20: { sw: swFor20() }, lock: { sw: SW_MAX }, parallel: { sw: 320, ack: 0 },
+        under: { sw: 90, v: 70, bal: 'under' }, over: { sw: 90, v: 70, bal: 'over' },
+        caster: { sw: 400, caster: 10 }, scrub: { sw: 120, scrub: -15 },
+      };
+      set(P[k] ?? {});
+      $('.st-top').scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+    });
+    draw(); sync();
+  }
+</script>
