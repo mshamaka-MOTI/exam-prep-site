@@ -91,7 +91,7 @@ export const DBS: Db[] = [
   { cat: 'oem', n: 'Hyundai Service', u: 'https://service.hyundai-motor.com/', cost: 'paid', brands: ['Hyundai'], d: 'מידע שירות, תרשימי חשמל ועלונים טכניים של Hyundai.' },
   { cat: 'oem', n: 'Kia Global Service Way', u: 'https://www.kia-hotline.com/euro5/login.tiles', cost: 'paid', brands: ['Kia'], d: 'פורטל המידע הטכני של Kia למוסכים עצמאיים באירופה, על אותה מערכת של Hyundai.' },
   { cat: 'oem', n: 'Mitsubishi Techinfo Europe', u: 'https://www.mitsubishitechinfo.eu/', cost: 'paid', brands: ['Mitsubishi'], d: 'פורטל המידע הטכני של Mitsubishi באירופה.' },
-  { cat: 'oem', n: 'Volvo Cars Techinfo', u: 'https://volvotechinfo.com/', cost: 'paid', brands: ['Volvo'], d: 'מידע שירות רשמי של Volvo Cars, כולל ספרי שירות ותרשימי חשמל.' },
+  { cat: 'oem', n: 'Volvo Workshop Support Platform', u: 'https://gold.volvocars.biz/', cost: 'paid', brands: ['Volvo'], d: 'פורטל התיקון הרשמי של Volvo Cars למוסכים עצמאיים: נהלי עבודה, חלפים ומידע אבחון. נדרשת הרשמה.' },
   { cat: 'oem', n: 'Jaguar TOPIx', u: 'https://topix.jaguar.jlrext.com/', cost: 'paid', brands: ['Jaguar / Land Rover'], d: 'ספרי שירות, תרשימי חשמל ואבחון Pathfinder של Jaguar.' },
   { cat: 'oem', n: 'Land Rover TOPIx', u: 'https://topix.landrover.jlrext.com/', cost: 'paid', brands: ['Jaguar / Land Rover'], d: 'אותו פורטל, ל־Land Rover ו־Range Rover.' },
   { cat: 'oem', n: 'ACEA – רשימת כל פורטלי היצרנים', u: 'https://www.acea.auto/fact/rmi-service-information/', cost: 'free', d: 'הרשימה הרשמית של כתובות פורטלי RMI לכל יצרני הרכב והמשאיות באירופה, כולל Ferrari, Iveco, MAN, Scania, DAF ו־Volvo Trucks.' },
@@ -121,7 +121,7 @@ export const DBS: Db[] = [
   { cat: 'ssp', n: 'Ross-Tech Wiki', u: 'https://wiki.ross-tech.com/', cost: 'free', brands: ['VW', 'Audi', 'Skoda', 'SEAT / Cupra'], d: 'קודי תקלה של VAG עם סיבות ופתרונות, בלוקי מדידה, קידוד ונהלי התאמה. הבסיס של VCDS.', k: 'קוד תקלה' },
 
   // יצרני רכיבים
-  { cat: 'suppliers', n: 'HELLA TECH WORLD', u: 'https://www.hella.com/techworld/', cost: 'free', d: 'מאות עלוני אבחון ותיקון, מדריכי בדיקה לחיישנים ורכיבי חשמל, תאורה, מיזוג וקירור, וסרטוני התקנה. בלי הרשמה.', k: 'חיישן' },
+  { cat: 'suppliers', n: 'HELLA TECH WORLD', u: 'https://www.hella.com/techworld/en/', cost: 'free', d: 'מאות עלוני אבחון ותיקון, מדריכי בדיקה לחיישנים ורכיבי חשמל, תאורה, מיזוג וקירור, וסרטוני התקנה. בלי הרשמה.', k: 'חיישן' },
   { cat: 'suppliers', n: 'Bosch Automotive Aftermarket', u: 'https://www.boschaftermarket.com/', cost: 'free', d: 'קטלוג ומידע טכני על חיישנים, הזרקה, הצתה, בלמים ומצברים.' },
   { cat: 'suppliers', n: 'DENSO Aftermarket Europe', u: 'https://www.denso-am.eu/', cost: 'free', d: 'קטלוג ודפי מידע על חיישני למבדה, מצתים, מערכות מנוע ומיזוג.', k: 'למבדה' },
   { cat: 'suppliers', n: 'Continental Aftermarket (Siemens VDO)', u: 'https://www.continental-aftermarket.com/', cost: 'free', d: 'חיישנים, משאבות דלק, מכלולי מצערת, TPMS ומכשירי מחוונים, כולל הוראות בדיקה.' },
