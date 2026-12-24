@@ -30,6 +30,15 @@ mustKnow:
 
 **Plug-in:** סוללה גדולה, **טעינה מהרשת**, ונסיעה חשמלית ארוכה. **היברידי רגיל:** הסוללה נטענת רק מהמנוע ומבלימה.
 
+### היברידי מתון 48 V (Mild Hybrid)
+
+**מערכת 48 V** היא הצעד הקטן והזול ביותר לחשמול. במקום אלטרנטור ומתנע רגילים יש **מתנע־גנרטור** (BSG, Belt Starter Generator) שמחובר לרצועה, וסוללת ליתיום קטנה של **48 V**. ממיר DC-DC מזין ממנה את רשת ה־12 V.
+
+- **מה המערכת עושה:** **התנעה שקטה ומהירה** ב־Start-Stop, **בלימה רגנרטיבית** (הגנרטור טוען בהאטה), **עזרה בתאוצה** (מוסיף בערך 10–15 kW בזינוק), ו**שיוט כשהמנוע כבוי** לזמן קצר.
+- **למה 48 V:** אותו הספק בזרם **פי 4 קטן** מ־12 V, ולכן כבלים דקים והפסדים קטנים יותר. והמתח **מתחת ל־60 V DC**, ולכן הוא **לא נחשב מתח גבוה**, ולא צריך את כל אמצעי הבטיחות של מתח גבוה (כבלים כתומים, הסמכה, ניתוק חירום).
+- **החיסכון בדלק:** בערך **10–15%** בעיר. אין נסיעה חשמלית אמיתית.
+- **אבחון:** מצבר 48 V נבדק דרך **BMS** שלו בסורק. כשהמערכת לא זמינה, Start-Stop ועזרת התאוצה מפסיקים, אבל הרכב ממשיך לנסוע.
+
 <div class="yt" data-yt="i7Rq0bN8eig"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Hybrid vehicles introduction: Series, parallel"><img src="https://i.ytimg.com/vi/i7Rq0bN8eig/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">9:56</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 9:56 דק׳ · באנגלית</span><span class="yt-title">Hybrid vehicles introduction: Series, parallel</span><span class="yt-note"><b>על מה לשים לב:</b> השוו בין טורי למקבילי: מי מסובב את הגלגלים בכל מבנה, ואיפה נמצא הגנרטור.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=i7Rq0bN8eig" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## מחזור אטקינסון
