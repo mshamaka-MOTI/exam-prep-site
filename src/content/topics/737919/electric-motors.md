@@ -1,5 +1,5 @@
 ---
-labs: ["inverter", "motor-3d"]
+labs: ["inverter", "motor-3d", "ev-drive"]
 title: "מנוע ההנעה החשמלי והמהפך"
 exam: "737919"
 course: tech
@@ -72,6 +72,8 @@ $$n_s = \frac{60 \cdot 200}{4} = 3000\ rpm$$
 <div class="yt" data-yt="jxlDt2NfP4Y"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Why Axial Flux Motor is Considered the Best Solution for Electrification"><img src="https://i.ytimg.com/vi/jxlDt2NfP4Y/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">2:35</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 2:35 דק׳ · באנגלית</span><span class="yt-title">Why Axial Flux Motor is Considered the Best Solution for Electrification</span><span class="yt-note"><b>על מה לשים לב:</b> המשך לסרטון הקודם: למה מנוע שטף צירי קצר וקל יותר, ואיפה משתמשים בו.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=jxlDt2NfP4Y" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## מומנט, מהירות והספק
+
+<div data-lab-slot="ev-drive"></div>
 
 $$P = \frac{M \cdot n}{9550}\quad [kW]$$
 

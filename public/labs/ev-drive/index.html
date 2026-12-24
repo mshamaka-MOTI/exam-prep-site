@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רכב חשמלי בנסיעה: מנוע, ממיר, תא סוללה וגרפים</title>
+<meta name="description" content="אנימציה של רכב חשמלי בנסיעה, בחמישה מסכים: המנוע והשדה המסתובב, רגל אחת של הממיר וה־PWM, מה קורה בתוך תא הסוללה, גרף מהירות הספק וזרם, ומומנט מול סל&quot;ד.">
+<style>
+/* =========================================================================
+   רכב חשמלי בנסיעה, בחמישה מסכים. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   רכב אחד בנסיעה (מבט מלמעלה) תמיד למעלה, ומתחתיו מסך אחד מתוך חמישה, כולם מסונכרנים לאותה נסיעה:
+   1 מנוע · 2 ממיר (אינוורטר) · 3 תא סוללה · 4 מהירות, הספק וזרם · 5 מומנט מול סל"ד.
+   הנתונים מחושבים מחוקי ניוטון ומהספק, ברכב לדוגמה (ראו CAR למטה). המספרים לדוגמה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --hv:#f08a00; --gen:#16a34a; --u:#e5482f; --v:#16a34a; --w:#2f7de1; --acc:#2f7de1; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; }
+svg { direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.gen { color: var(--gen); }
+.reads dd.hot { color: #c2410c; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .tabs button span { display: none; }
+  .tabs button[aria-selected="true"] span { display: inline; }
+  .info { font-size: .78rem; }
+  #car { max-height: 30vh; }
+  body[data-layout="figure"] .info { display: none; }   /* בשיעור ההסבר מופיע ליד המודל */
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>רכב חשמלי בנסיעה: מה קורה בכל רגע</h1>
+    <p>רכב לדוגמה: 1800 ק"ג, סוללה 400 V, מנוע 8 קטבים, תמסורת 9:1. בחרו מסך: כולם מראים את אותה נסיעה.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="מסכים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b><span>מנוע</span></button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b><span>ממיר</span></button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b><span>תא סוללה</span></button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b><span>מהירות, הספק וזרם</span></button>
+    <button role="tab" data-s="4" aria-selected="false"><b>5</b><span>מומנט מול סל"ד</span></button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הרכב מלמעלה">
+      <h2><span id="phaseName">עומד</span><small id="flowNote">אין זרימת אנרגיה</small></h2>
+      <svg id="car" viewBox="0 0 400 200" role="img" aria-label="מבט מלמעלה על רכב חשמלי: סוללה ברצפה, ממיר ומנוע בסרן האחורי, כבלי מתח גבוה כתומים. הנקודות בכבלים מראות לאן זורמת האנרגיה"></svg>
+    </section>
+    <section class="card" aria-live="off">
+      <h2><span id="scrTitle">מנוע</span><small id="scrNote"></small></h2>
+      <svg id="scr" viewBox="0 0 400 230" role="img" aria-label=""></svg>
+      <p class="info" id="scrInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="24" step="0.02" value="0" aria-label="זמן בנסיעה">
+    <span class="t" id="clock">0.0 s</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- הרכב לדוגמה ---------------- */
+const CAR = { m: 1800, r: 0.32, i: 9, poles: 8, crr: 0.01, cda: 0.6, rho: 1.2, voc: 400, rpack: 0.1,
+  tMax: 300, pMax: 150000, tGen: 250, pGen: 80000, etaG: 0.97, etaM: 0.94, etaI: 0.97, series: 108, par: 4 };
+const T = 24, G = 9.81, PP = CAR.poles / 2;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rpmOf = (w) => w * 60 / (2 * Math.PI);
+
+/* ---------------- הנסיעה: מהירות לפי זמן ---------------- */
+function vAt(t) {
+  if (t < 2) return 0;
+  if (t < 9) return 20 * sm(2, 9, t);                 // האצה ל־72 קמ"ש
+  if (t < 14) return 20;                              // שיוט
+  if (t < 19) return 20 - 14.44 * sm(14, 19, t);       // בלימה רגנרטיבית ל־20 קמ"ש
+  if (t < 21.5) return 5.56 * (1 - sm(19, 21.5, t));   // עצירה: הרגנרציה דועכת, בלמי החיכוך משלימים
+  return 0;
+}
+const PH = [
+  { name: 'עומד', nick: 'אין זרם', color: '#7b8494', text: 'הרכב עומד. המנוע לא מסתובב, הממיר לא ממתג, ואין זרם מהסוללה (בלי צרכנים נוספים).' },
+  { name: 'האצה', nick: 'הספק גבוה', color: '#e5482f', text: 'הנהג לוחץ על הדוושה. הממיר מזרים זרם גדול למנוע, המנוע נותן מומנט גבוה, והסוללה מוסרת עשרות קילוואטים. האנרגיה זורמת מהסוללה לגלגלים.' },
+  { name: 'שיוט', nick: 'הספק קטן', color: '#2f7de1', text: 'מהירות קבועה של 72 קמ"ש. צריך רק להתגבר על גרר האוויר ועל התנגדות הגלגול, ולכן ההספק והזרם קטנים בהרבה מאשר בהאצה.' },
+  { name: 'בלימה רגנרטיבית', nick: 'הסוללה נטענת', color: '#16a34a', text: 'הנהג מרפה מהדוושה ובולם. הגלגלים מסובבים את המנוע, והוא עובד כגנרטור. הממיר מחזיר את הזרם לסוללה: המומנט, ההספק והזרם שליליים.' },
+  { name: 'עצירה', nick: 'בלמי חיכוך', color: '#d98e04', text: 'במהירות נמוכה הגנרטור כמעט לא מייצר, והרגנרציה דועכת. בלמי החיכוך משלימים את העצירה.' },
+];
+const phaseOf = (t) => (t < 2 ? 0 : t < 9 ? 1 : t < 14 ? 2 : t < 19 ? 3 : t < 22 ? 4 : 0);
+
+/* ---------------- חישוב לכל רגע: כוח, מומנט, הספק, זרם ---------------- */
+function solve(t) {
+  const dt = 0.01, v = vAt(t), a = (vAt(t + dt) - vAt(t - dt)) / (2 * dt);
+  const fRoll = v > 0.05 ? CAR.crr * CAR.m * G : 0, fAir = 0.5 * CAR.rho * CAR.cda * v * v;
+  const F = CAR.m * a + fRoll + fAir;                 // הכוח שהגלגלים צריכים לתת (N)
+  const tw = F * CAR.r;                               // מומנט בגלגלים
+  const wW = v / CAR.r, w = wW * CAR.i;               // מהירות זוויתית: גלגל ומנוע (rad/s)
+  const n = rpmOf(w);
+  let tm, fric = 0;
+  if (tw >= 0) tm = Math.min(tw / (CAR.i * CAR.etaG), CAR.tMax, w > 1 ? CAR.pMax / w : CAR.tMax);
+  else {
+    const req = tw * CAR.etaG / CAR.i;
+    const lim = -Math.min(CAR.tGen, w > 1 ? CAR.pGen / w : CAR.tGen) * clamp(n / 700, 0, 1);
+    tm = Math.max(req, lim);
+    fric = (req - tm) * CAR.i / CAR.etaG / CAR.r;     // מה שבלמי החיכוך לוקחים (N, שלילי)
+  }
+  const pm = tm * w;                                  // הספק על ציר המנוע
+  const eta = CAR.etaM * CAR.etaI;
+  const pb = pm >= 0 ? pm / eta : pm * eta;           // הספק הסוללה (חיובי = פריקה)
+  const disc = CAR.voc * CAR.voc - 4 * CAR.rpack * pb;
+  const ib = (CAR.voc - Math.sqrt(Math.max(disc, 0))) / (2 * CAR.rpack);
+  const vb = CAR.voc - ib * CAR.rpack;
+  const fe = n * PP / 60;                             // תדר חשמלי (Hz)
+  return { t, v, a, F, fAir, fRoll, tw, w, n, tm, pm, pb, ib, vb, fe, fric, k: phaseOf(t) };
+}
+const DT = 0.02, N = Math.round(T / DT) + 1;
+const TAB = Array.from({ length: N }, (_, j) => solve(j * DT));
+const at = (t) => TAB[clamp(Math.round(t / DT), 0, N - 1)];
+const PBmax = Math.max(...TAB.map((s) => s.pb)), PBmin = Math.min(...TAB.map((s) => s.pb));
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// ה־SVG בכיוון LTR (העוגנים start/end לפי הגאומטריה). טקסט עם עברית נעטף בסימני כיוון RTL (RLE ... PDF),
+// כדי שמשפט מעורב (עברית ומספרים) ייקרא נכון. זה חל על כל טקסט ב־SVG, גם כשמחליפים אותו בזמן הריצה.
+const RT = /[\u0590-\u05FF]/;
+const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tc.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    // מספר ויחידה (400 V, 72 A, 3.86 V) נשארים יחד משמאל לימין גם בתוך משפט בעברית
+    if (RT.test(v)) v = '\u202B' + v.replace(/[-+−]?\d[\d.,:]*(?:\s?(?:kW|V|A|Hz|N·m|rpm|km\/h|°|%))?/g, (m) => '\u2066' + m + '\u2069') + '\u202C';
+    tc.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, ...(o.attrs || {}) }, p, s);
+
+/* =========================================================================
+   הרכב מלמעלה. החזית משמאל, הרכב נוסע שמאלה (הכביש זז ימינה). הנעה אחורית: ממיר ומנוע בסרן האחורי.
+   ========================================================================= */
+const car = document.getElementById('car');
+const C = {};
+(function buildCar() {
+  // כביש: קווי נתיב שזזים
+  const road = el('g', {}, car);
+  C.dash = [];
+  for (const y of [8, 192]) {
+    const l = el('line', { x1: -40, y1: y, x2: 440, y2: y, stroke: '#c3ccd8', 'stroke-width': 3, 'stroke-dasharray': '22 18' }, road);
+    C.dash.push(l);
+  }
+  // מרכב
+  el('path', { d: 'M52 30 Q30 30 24 60 L22 140 Q30 170 52 170 L340 170 Q372 168 378 140 L380 60 Q372 32 340 30 Z', fill: '#fbfcfe', stroke: '#1c2333', 'stroke-width': 1.6 }, car);
+  el('path', { d: 'M120 38 L290 38 M120 162 L290 162', stroke: '#e3e8ef', 'stroke-width': 1 }, car);
+  // גלגלים, עם פסי צמיג שזזים
+  C.wheels = [];
+  for (const [x, y] of [[92, 22], [92, 178], [318, 22], [318, 178]]) {
+    const g = el('g', { transform: `translate(${x} ${y})` }, car);
+    el('rect', { x: -24, y: -9, width: 48, height: 18, rx: 5, fill: '#2b3140' }, g);
+    const clip = 'w' + x + y;
+    const cp = el('clipPath', { id: clip }, g); el('rect', { x: -24, y: -9, width: 48, height: 18, rx: 5 }, cp);
+    const tr = el('g', { 'clip-path': `url(#${clip})` }, g);
+    const lines = el('g', {}, tr);
+    for (let k = -8; k <= 8; k++) el('line', { x1: k * 6, y1: -9, x2: k * 6, y2: 9, stroke: '#4a5263', 'stroke-width': 2 }, lines);
+    C.wheels.push(lines);
+  }
+  // סרנים: קדמי חופשי, אחורי מונע
+  el('line', { x1: 92, y1: 31, x2: 92, y2: 169, stroke: '#9aa5b6', 'stroke-width': 2 }, car);
+  el('line', { x1: 318, y1: 31, x2: 318, y2: 169, stroke: '#1c2333', 'stroke-width': 3 }, car);
+  // סוללה ברצפה: 4 מודולים
+  C.pack = el('rect', { x: 118, y: 52, width: 160, height: 96, rx: 6, fill: '#eef2f7', stroke: '#1c2333', 'stroke-width': 1.4 }, car);
+  for (let m = 0; m < 4; m++) {
+    const y = 58 + m * 22;
+    el('rect', { x: 124, y, width: 148, height: 18, rx: 3, fill: '#dfe6ef', stroke: '#9aa5b6' }, car);
+    for (let c = 0; c < 18; c++) el('circle', { cx: 130 + c * 8, cy: y + 9, r: 3, fill: '#b9c3d1' }, car);
+  }
+  lbl(car, 198, 100, 'סוללה 400 V', { size: 10, bold: true, fill: '#1c2333', attrs: { 'paint-order': 'stroke', stroke: '#eef2f7', 'stroke-width': 4 } });
+  C.packTxt = lbl(car, 198, 113, '', { size: 9, fill: '#5b6576', attrs: { 'paint-order': 'stroke', stroke: '#eef2f7', 'stroke-width': 4 } });
+  // ממיר, מנוע, תמסורת
+  C.inv = el('rect', { x: 290, y: 58, width: 34, height: 28, rx: 4, fill: '#e8eefb', stroke: '#1c2333', 'stroke-width': 1.4 }, car);
+  lbl(car, 307, 75, 'ממיר', { size: 8, fill: '#1c2333', bold: true });
+  C.mot = el('rect', { x: 330, y: 74, width: 30, height: 52, rx: 8, fill: '#fdeee7', stroke: '#1c2333', 'stroke-width': 1.4 }, car);
+  lbl(car, 345, 103, 'מנוע', { size: 8, fill: '#1c2333', bold: true });
+  C.rotorMark = el('line', { x1: 345, y1: 82, x2: 345, y2: 118, stroke: '#e5482f', 'stroke-width': 2 }, car);
+  el('rect', { x: 306, y: 92, width: 24, height: 16, rx: 3, fill: '#f1f3f6', stroke: '#1c2333' }, car);
+  lbl(car, 318, 120, '9:1', { size: 7 });
+  // צד 12 V
+  el('rect', { x: 52, y: 120, width: 34, height: 22, rx: 3, fill: '#f1f3f6', stroke: '#1c2333' }, car);
+  lbl(car, 69, 134, 'DC-DC', { size: 7, fill: '#1c2333' });
+  el('rect', { x: 52, y: 62, width: 34, height: 24, rx: 3, fill: '#2b3140' }, car);
+  lbl(car, 69, 77, '12 V', { size: 8, fill: '#fff', bold: true });
+  el('rect', { x: 366, y: 128, width: 10, height: 14, rx: 2, fill: '#1c2333' }, car);
+  lbl(car, 360, 156, 'שקע טעינה', { size: 7 });
+  // כבלי מתח גבוה (כתום) וזרימה
+  const hv = 'M278 72 L290 72';
+  const cab = (d, w = 3) => {
+    el('path', { d, stroke: '#f08a00', 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round' }, car);
+    return el('path', { d, stroke: '#fff', 'stroke-width': w - 1.6, fill: 'none', 'stroke-dasharray': '2 7', 'stroke-linecap': 'round' }, car);
+  };
+  C.flows = [cab('M278 66 L290 66'), cab('M278 78 L290 78')];
+  C.phases = [cab('M324 64 L338 64 L338 76', 2.4), cab('M324 72 L334 72 L334 76', 2.4), cab('M324 80 L330 80 L330 76', 2.4)];
+  C.dcdc = cab('M118 130 L86 130', 2.4);
+  el('path', { d: 'M52 74 L40 74 L40 128 L52 128', stroke: '#9aa5b6', 'stroke-width': 1.5, fill: 'none' }, car);
+  // חץ אנרגיה מעל
+  C.arrow = el('g', {}, car);
+  C.arrowPath = el('path', { d: '', fill: '#f08a00' }, C.arrow);
+  C.arrowTxt = lbl(car, 200, 193, '', { size: 9, bold: true });
+  C.fric = el('g', { opacity: 0 }, car);
+  for (const [x, y] of [[92, 22], [92, 178], [318, 22], [318, 178]]) el('rect', { x: x - 26, y: y - 11, width: 52, height: 22, rx: 6, fill: 'none', stroke: '#d98e04', 'stroke-width': 2.4 }, C.fric);
+})();
+let roadOff = 0, flowOff = 0;
+function drawCar(s, dt) {
+  roadOff = (roadOff + s.v * dt * 14) % 40;
+  C.dash.forEach((l) => l.setAttribute('stroke-dashoffset', String(-roadOff)));
+  C.wheels.forEach((g) => g.setAttribute('transform', `translate(${((roadOff * 0.6) % 6) - 3} 0)`));
+  const dir = Math.sign(s.pb), sp = Math.min(Math.abs(s.pb) / 2500, 40);
+  flowOff += dir * sp * dt;
+  const off = String(-flowOff);
+  [...C.flows, ...C.phases].forEach((p) => { p.setAttribute('stroke-dashoffset', off); p.style.opacity = Math.abs(s.pb) > 200 ? 1 : 0; });
+  C.dcdc.setAttribute('stroke-dashoffset', String(-(flowOff * 0.2)));
+  C.rotorMark.setAttribute('transform', `rotate(${(rotor * 57.3) % 360} 345 100)`);
+  C.packTxt.textContent = Math.abs(s.ib) < 1 ? 'אין זרם' : `${s.ib >= 0 ? 'יוצאים' : 'נכנסים'} ${Math.abs(s.ib).toFixed(0)} A`;
+  C.packTxt.setAttribute('fill', s.ib < -1 ? '#16a34a' : '#5b6576');
+  C.fric.setAttribute('opacity', s.fric < -50 ? Math.min(1, -s.fric / 1500) : 0);
+  const gen = s.pb < -200, on = Math.abs(s.pb) > 200;
+  C.arrowTxt.textContent = !on ? '' : gen ? 'אנרגיה: גלגלים ← מנוע ← ממיר ← סוללה' : 'אנרגיה: סוללה ← ממיר ← מנוע ← גלגלים';
+  C.arrowTxt.setAttribute('fill', gen ? '#16a34a' : '#c2410c');
+  document.getElementById('flowNote').textContent = !on ? 'אין זרימת אנרגיה' : gen ? 'הסוללה נטענת' : 'הסוללה נפרקת';
+}
+
+/* =========================================================================
+   חמשת המסכים
+   ========================================================================= */
+const scr = document.getElementById('scr');
+const SCREENS = [];
+
+/* ---------- 1. המנוע: מבט מהקצה, השדה מסתובב ---------- */
+SCREENS.push({
+  title: 'המנוע: השדה מסתובב', note: 'מוצג לאט פי 150',
+  aria: 'מנוע סינכרוני עם מגנטים קבועים, מבט מהקצה: סטטור עם 24 חריצים בשלוש פאזות, רוטור עם 8 מגנטים, וחץ שמראה את כיוון השדה המסתובב',
+  info: 'זרמי שלוש הפאזות בסטטור יוצרים שדה מגנטי מסתובב (החץ). המגנטים ברוטור נמשכים אחריו. בהנעה השדה מקדים את הרוטור, וברגנרציה הרוטור מקדים את השדה, והמנוע הופך לגנרטור. מהירות השדה: f = n · p ÷ 60.',
+  build(g) {
+    const cx = 118, cy = 115;
+    el('circle', { cx, cy, r: 102, fill: '#eef2f7', stroke: '#9aa5b6' }, g);
+    el('circle', { cx, cy, r: 98, fill: '#d5dbe5', stroke: '#1c2333' }, g);
+    el('circle', { cx, cy, r: 66, fill: '#fff', stroke: '#1c2333' }, g);
+    this.slots = [];
+    for (let k = 0; k < 24; k++) {
+      const a = k / 24 * 2 * Math.PI;
+      const r1 = 70, r2 = 90, w = 0.09;
+      const p = (r, d) => `${cx + r * Math.cos(a + d)} ${cy + r * Math.sin(a + d)}`;
+      const s = el('path', { d: `M${p(r1, -w)} L${p(r2, -w * 0.8)} L${p(r2, w * 0.8)} L${p(r1, w)} Z`, fill: '#ccc', stroke: '#1c2333', 'stroke-width': 0.6 }, g);
+      this.slots.push({ s, ph: Math.floor(k / 2) % 3, sign: (Math.floor(k / 6) % 2) ? -1 : 1, a });
+    }
+    this.rotor = el('g', {}, g);
+    el('circle', { cx, cy, r: 62, fill: '#8f98a7', stroke: '#1c2333' }, this.rotor);
+    for (let k = 0; k < 8; k++) {
+      const a0 = k / 8 * 360;
+      const mg = el('g', { transform: `rotate(${a0} ${cx} ${cy})` }, this.rotor);
+      el('rect', { x: cx + 44, y: cy - 10, width: 14, height: 20, rx: 2, fill: k % 2 ? '#2f7de1' : '#e5482f', stroke: '#1c2333', 'stroke-width': 0.6 }, mg);
+      lbl(mg, cx + 51, cy + 3.5, k % 2 ? 'S' : 'N', { size: 9, fill: '#fff', bold: true });
+    }
+    el('circle', { cx, cy, r: 14, fill: '#5b6576', stroke: '#1c2333' }, this.rotor);
+    el('circle', { cx, cy, r: 5, fill: '#1c2333' }, g);
+    this.field = el('g', {}, g);
+    el('line', { x1: cx, y1: cy, x2: cx + 84, y2: cy, stroke: '#7c3aed', 'stroke-width': 3.2 }, this.field);
+    el('path', { d: `M${cx + 94} ${cy} L${cx + 80} ${cy - 7} L${cx + 80} ${cy + 7} Z`, fill: '#7c3aed' }, this.field);
+    // מקרא
+    const x = 240;
+    lbl(g, x, 26, 'שדה הסטטור (מסתובב)', { anchor: 'start', fill: '#7c3aed', size: 9.5, bold: true });
+    for (const [i, nm, c] of [[0, 'פאזה U', '#e5482f'], [1, 'פאזה V', '#16a34a'], [2, 'פאזה W', '#2f7de1']]) {
+      el('rect', { x, y: 36 + i * 14, width: 10, height: 10, fill: c }, g);
+      lbl(g, x + 14, 45 + i * 14, nm, { anchor: 'start', size: 9 });
+    }
+    lbl(g, x, 92, 'רוטור: 8 מגנטים (4 זוגות קטבים)', { anchor: 'start', size: 9 });
+    this.big = lbl(g, x, 124, '', { anchor: 'start', size: 18, bold: true, fill: '#1c2333', attrs: { direction: 'ltr' } });
+    this.f = lbl(g, x, 142, '', { anchor: 'start', size: 10, fill: '#1c2333', attrs: { direction: 'ltr' } });
+    this.tq = lbl(g, x, 162, '', { anchor: 'start', size: 12, bold: true, attrs: { direction: 'ltr' } });
+    this.mode = lbl(g, x, 182, '', { anchor: 'start', size: 9.5, bold: true });
+    this.lead = lbl(g, x, 198, '', { anchor: 'start', size: 9 });
+  },
+  draw(s) {
+    const cx = 118, cy = 115;
+    const th = rotor * PP;                     // זווית חשמלית (מצויר)
+    const lead = s.tm >= 0 ? 1 : -1;           // השדה מקדים (הנעה) או מפגר (גנרטור)
+    const amp = Math.min(Math.abs(s.tm) / CAR.tMax, 1);
+    const fieldEl = th + lead * Math.PI / 2 * (amp > 0.02 ? 1 : 0);
+    this.rotor.setAttribute('transform', `rotate(${(rotor * 57.2958) % 360} ${cx} ${cy})`);
+    this.field.setAttribute('transform', `rotate(${(fieldEl / PP * 57.2958) % 360} ${cx} ${cy})`);
+    this.field.style.opacity = amp > 0.02 ? 0.35 + 0.65 * amp : 0.12;
+    const cols = [[229, 72, 47], [22, 163, 74], [47, 125, 225]];
+    for (const o of this.slots) {
+      const cur = Math.cos(fieldEl - o.ph * 2 * Math.PI / 3) * o.sign;
+      const k = clamp(Math.abs(cur) * (0.25 + amp), 0, 1);
+      const c = cols[o.ph];
+      o.s.setAttribute('fill', `rgb(${Math.round(255 - (255 - c[0]) * k)},${Math.round(255 - (255 - c[1]) * k)},${Math.round(255 - (255 - c[2]) * k)})`);
+    }
+    this.big.textContent = `${Math.round(s.n)} rpm`;
+    this.f.textContent = `f = ${Math.round(s.n)} × 4 ÷ 60 = ${s.fe.toFixed(0)} Hz`;
+    this.tq.textContent = `T = ${s.tm.toFixed(0)} N·m`;
+    this.tq.setAttribute('fill', s.tm < -1 ? '#16a34a' : '#c2410c');
+    this.mode.textContent = Math.abs(s.tm) < 1 ? 'אין מומנט' : s.tm > 0 ? 'מנוע: השדה מקדים ומושך' : 'גנרטור: הרוטור מקדים את השדה';
+    this.mode.setAttribute('fill', s.tm < -1 ? '#16a34a' : '#1c2333');
+    this.lead.textContent = Math.abs(s.tm) < 1 ? '' : `הפרש: 90° חשמליות = ${90 / PP}° בציר`;
+  },
+});
+
+/* ---------- 2. הממיר: רגל אחת, PWM וזרמי הפאזות ---------- */
+SCREENS.push({
+  title: 'הממיר: רגל אחת מתוך שלוש', note: 'מוצג לאט מאוד',
+  aria: 'רגל אחת של הממיר: שני מתגים בין +400 V ל־0 V, ולידה גרף של מתח הייחוס, אות ה־PWM ושלושת זרמי הפאזות',
+  info: 'הממיר הופך את המתח הישר של הסוללה לשלוש פאזות. בכל רגל שני מתגים (IGBT או SiC MOSFET) נפתחים ונסגרים אלפי פעמים בשנייה (PWM). רוחב הפולסים קובע את גובה המתח, וקצב השינוי קובע את התדר, ולכן את מהירות המנוע. ברגנרציה הזרם הפוך: הוא חוזר לסוללה דרך המתגים והדיודות.',
+  build(g) {
+    // סכמה
+    el('line', { x1: 20, y1: 22, x2: 120, y2: 22, stroke: '#c2410c', 'stroke-width': 2.4 }, g);
+    el('line', { x1: 20, y1: 208, x2: 120, y2: 208, stroke: '#1c2333', 'stroke-width': 2.4 }, g);
+    lbl(g, 22, 15, '+400 V', { anchor: 'start', fill: '#c2410c', bold: true, attrs: { direction: 'ltr' } });
+    lbl(g, 22, 224, '0 V', { anchor: 'start', fill: '#1c2333', bold: true, attrs: { direction: 'ltr' } });
+    el('line', { x1: 34, y1: 22, x2: 34, y2: 106, stroke: '#1c2333' }, g); el('line', { x1: 34, y1: 124, x2: 34, y2: 208, stroke: '#1c2333' }, g);
+    el('line', { x1: 24, y1: 106, x2: 44, y2: 106, stroke: '#1c2333', 'stroke-width': 2.4 }, g); el('line', { x1: 24, y1: 124, x2: 44, y2: 124, stroke: '#1c2333', 'stroke-width': 2.4 }, g);
+    lbl(g, 34, 140, 'קבל', { size: 8 });
+    el('line', { x1: 84, y1: 22, x2: 84, y2: 58, stroke: '#1c2333' }, g);
+    el('line', { x1: 84, y1: 172, x2: 84, y2: 208, stroke: '#1c2333' }, g);
+    el('line', { x1: 84, y1: 98, x2: 84, y2: 132, stroke: '#1c2333' }, g);
+    this.s1 = el('rect', { x: 70, y: 58, width: 28, height: 40, rx: 4, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.4 }, g);
+    lbl(g, 84, 82, 'S1', { size: 10, bold: true, fill: '#1c2333' });
+    this.s2 = el('rect', { x: 70, y: 132, width: 28, height: 40, rx: 4, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.4 }, g);
+    lbl(g, 84, 156, 'S2', { size: 10, bold: true, fill: '#1c2333' });
+    el('line', { x1: 84, y1: 115, x2: 128, y2: 115, stroke: '#1c2333', 'stroke-width': 1.6 }, g);
+    el('circle', { cx: 134, cy: 115, r: 7, fill: '#fff', stroke: '#e5482f', 'stroke-width': 1.6 }, g);
+    lbl(g, 134, 118.5, 'U', { size: 8, bold: true, fill: '#e5482f' });
+    lbl(g, 134, 134, 'למנוע', { size: 8 });
+    this.curArrow = el('path', { d: '', fill: 'none', stroke: '#c2410c', 'stroke-width': 2.2, 'stroke-dasharray': '4 4' }, g);
+    // גרפים
+    const X0 = 160, X1 = 392;
+    this.X0 = X0; this.X1 = X1;
+    el('rect', { x: X0, y: 10, width: X1 - X0, height: 112, fill: '#fafbfd', stroke: '#e3e8ef' }, g);
+    el('rect', { x: X0, y: 128, width: X1 - X0, height: 92, fill: '#fafbfd', stroke: '#e3e8ef' }, g);
+    lbl(g, X1 - 2, 22, 'מתח רצוי (כחול), נושא (אפור), PWM ביציאה (כתום)', { anchor: 'end', size: 8, fill: '#2f7de1' });
+    lbl(g, X1 - 2, 140, 'זרמי הפאזות U, V, W', { anchor: 'end', size: 8.5 });
+    this.carrier = el('path', { d: '', fill: 'none', stroke: '#b9c3d1', 'stroke-width': 0.8 }, g);
+    this.ref = el('path', { d: '', fill: 'none', stroke: '#2f7de1', 'stroke-width': 1.8 }, g);
+    this.pwm = el('path', { d: '', fill: 'none', stroke: '#c2410c', 'stroke-width': 1.4 }, g);
+    this.iu = el('path', { d: '', fill: 'none', stroke: '#e5482f', 'stroke-width': 1.8 }, g);
+    this.iv = el('path', { d: '', fill: 'none', stroke: '#16a34a', 'stroke-width': 1.4 }, g);
+    this.iw = el('path', { d: '', fill: 'none', stroke: '#2f7de1', 'stroke-width': 1.4 }, g);
+    this.cur = el('line', { x1: X0, y1: 10, x2: X0, y2: 220, stroke: '#1c2333', 'stroke-width': 1 }, g);
+    this.duty = lbl(g, 392, 229, '', { anchor: 'end', size: 8.5 });
+  },
+  draw(s) {
+    const { X0, X1 } = this;
+    const W = X1 - X0, NC = 14;              // 14 פולסים במחזור (מצויר; במציאות כ־10,000 בשנייה)
+    const m = clamp(0.06 + 0.88 * s.n / 9000, 0, 0.95) * (s.n > 1 ? 1 : 0);   // מקדם האפנון: גדל עם המהירות (כא"מ נגדי)
+    const ia = Math.abs(s.tm) / CAR.tMax;    // זרם יחסי
+    const sgn = s.tm >= 0 ? 1 : -1;
+    const th0 = rotor * PP;                  // הזווית החשמלית עכשיו
+    const yR = (u) => 66 - u * 38, yP = (on) => (on ? 92 : 114);
+    let dr = '', dc = '', dp = '', du = '', dv = '', dw = '';
+    const K = 240;
+    for (let j = 0; j <= K; j++) {
+      const f = j / K, ph = th0 - Math.PI * 2 * (1 - f);   // מחזור חשמלי אחד, העכשיו בקצה הימני
+      const x = X0 + f * W;
+      const ref = m * Math.sin(ph);
+      const cr = 1 - 4 * Math.abs(((ph / (2 * Math.PI)) * NC % 1 + 1) % 1 - 0.5);
+      const on = ref > cr;
+      dr += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + yR(ref).toFixed(1);
+      dc += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + yR(cr).toFixed(1);
+      dp += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + yP(on);
+      const ii = (k) => 175 - sgn * ia * 34 * Math.sin(ph - 0.35 - k * 2 * Math.PI / 3);
+      du += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + ii(0).toFixed(1);
+      dv += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + ii(1).toFixed(1);
+      dw += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + ii(2).toFixed(1);
+    }
+    this.ref.setAttribute('d', dr); this.carrier.setAttribute('d', dc); this.pwm.setAttribute('d', dp);
+    this.iu.setAttribute('d', du); this.iv.setAttribute('d', dv); this.iw.setAttribute('d', dw);
+    this.cur.setAttribute('x1', X1); this.cur.setAttribute('x2', X1);
+    const refNow = m * Math.sin(th0), crNow = 1 - 4 * Math.abs(((th0 / (2 * Math.PI)) * NC % 1 + 1) % 1 - 0.5);
+    const s1 = refNow > crNow && s.n > 1, s2 = !s1 && s.n > 1;
+    this.s1.setAttribute('fill', s1 ? '#fde68a' : '#fff');
+    this.s2.setAttribute('fill', s2 ? '#fde68a' : '#fff');
+    const iNow = sgn * ia * Math.sin(th0 - 0.35);
+    this.curArrow.setAttribute('d', ia < 0.02 ? '' : s1 ? 'M100 30 L108 30 L108 115 L124 115' : 'M100 200 L108 200 L108 115 L124 115');
+    this.curArrow.setAttribute('stroke', iNow * (s1 ? 1 : -1) < 0 ? '#16a34a' : '#c2410c');
+    const D = 0.5 * (1 + m * Math.sin(th0));
+    this.duty.textContent = s.n < 1 ? 'המתגים פתוחים: הרכב עומד' : `S1 סגור ${(D * 100).toFixed(0)}% מהזמן · f = ${s.fe.toFixed(0)} Hz · זרם שיא כ־${Math.round(Math.abs(s.tm) * 1.6)} A`;
+  },
+});
+
+/* ---------- 3. תא סוללה בחתך ---------- */
+SCREENS.push({
+  title: 'בתוך תא הסוללה', note: 'היונים מצוירים לאט',
+  aria: 'תא ליתיום־יון בחתך: גרפיט על נחושת משמאל, מפריד באמצע, תחמוצת מתכת על אלומיניום מימין. יוני ליתיום עוברים בין הצדדים, ואלקטרונים במעגל החיצוני',
+  info: 'בפריקה יוני ליתיום (סגול) יוצאים מהגרפיט, עוברים באלקטרוליט ודרך המפריד אל תחמוצת המתכת. האלקטרונים (כחול) לא עוברים במפריד: הם עוברים במעגל החיצוני, דרך המנוע. ברגנרציה ובטעינה הכיוון מתהפך. המתח של תא: כ־3.7 V. 108 תאים בטור נותנים 400 V.',
+  build(g) {
+    const L = 40, R = 360, top = 62, bot = 196;
+    el('rect', { x: L - 10, y: top, width: 10, height: bot - top, fill: '#c46a2b' }, g);
+    el('rect', { x: R, y: top, width: 10, height: bot - top, fill: '#aeb7c4' }, g);
+    el('rect', { x: L, y: top, width: R - L, height: bot - top, fill: '#eaf2fb', stroke: '#9aa5b6' }, g);
+    el('rect', { x: 192, y: top, width: 16, height: bot - top, fill: 'url(#sepP)', stroke: '#d98e04', 'stroke-width': 0.8 }, g);
+    const defs = el('defs', {}, g);
+    const pat = el('pattern', { id: 'sepP', width: 4, height: 4, patternUnits: 'userSpaceOnUse' }, defs);
+    el('rect', { width: 4, height: 4, fill: '#fff7e0' }, pat); el('circle', { cx: 2, cy: 2, r: 0.8, fill: '#d98e04' }, pat);
+    // גרפיט: אליפסות כהות. תחמוצת: עיגולים
+    const rnd = (k) => { const x = Math.sin(k * 127.1) * 43758.5453; return x - Math.floor(x); };
+    this.anode = []; this.cath = [];
+    for (let k = 0; k < 26; k++) this.anode.push(el('ellipse', { cx: 52 + rnd(k) * 128, cy: top + 10 + rnd(k + 50) * (bot - top - 20), rx: 9, ry: 5.5, transform: '', fill: '#4a5263' }, g));
+    for (let k = 0; k < 24; k++) this.cath.push(el('circle', { cx: 222 + rnd(k + 9) * 128, cy: top + 10 + rnd(k + 90) * (bot - top - 20), r: 6.5, fill: '#2f4f8f' }, g));
+    lbl(g, 115, top + (bot - top) + 14, 'גרפיט (אנודה, מינוס)', { size: 9, fill: '#1c2333' });
+    lbl(g, 285, top + (bot - top) + 14, 'תחמוצת מתכת (קתודה, פלוס)', { size: 9, fill: '#1c2333' });
+    lbl(g, 200, top + (bot - top) + 14, 'מפריד', { size: 8, fill: '#d98e04' });
+    lbl(g, L - 5, top - 4, 'נחושת', { size: 7.5 }); lbl(g, R + 5, top - 4, 'אלומיניום', { size: 7.5 });
+    // מעגל חיצוני
+    el('path', { d: `M${L - 5} ${top} L${L - 5} 22 L${R + 5} 22 L${R + 5} ${top}`, fill: 'none', stroke: '#1c2333', 'stroke-width': 1.6 }, g);
+    this.load = el('rect', { x: 165, y: 12, width: 70, height: 20, rx: 6, fill: '#fff', stroke: '#1c2333' }, g);
+    this.loadTxt = lbl(g, 200, 26, 'מנוע', { size: 9, bold: true, fill: '#1c2333' });
+    lbl(g, L - 5, 16, '−', { size: 14, bold: true, fill: '#1c2333' }); lbl(g, R + 5, 16, '+', { size: 14, bold: true, fill: '#1c2333' });
+    this.el = [];
+    for (let k = 0; k < 10; k++) this.el.push({ c: el('circle', { r: 2.6, fill: '#2f7de1' }, g), p: k / 10 });
+    this.ions = [];
+    for (let k = 0; k < 30; k++) this.ions.push({ c: el('circle', { r: 3.4, fill: '#a855f7', stroke: '#fff', 'stroke-width': 0.8 }, g), p: rnd(k + 300), y: top + 12 + rnd(k + 200) * (bot - top - 24), j: rnd(k + 400) * 6 });
+    this.top = top; this.bot = bot; this.L = L; this.R = R;
+    this.txt = lbl(g, 200, 50, '', { size: 9.5, bold: true });
+  },
+  draw(s, dt, time) {
+    const ic = s.ib / CAR.par;               // זרם של תא אחד (4 במקביל)
+    const v = 3.7 - ic * (CAR.rpack * CAR.par / CAR.series);
+    const rate = ic / 120;                   // קצב התנועה המצויר
+    const { L, R } = this;
+    for (const o of this.ions) {
+      o.p = ((o.p + rate * dt * (0.6 + 0.4 * Math.sin(o.j))) % 1 + 1) % 1;
+      const x = L + 10 + o.p * (R - L - 20);
+      const y = o.y + Math.sin(time * 2 + o.j) * 2.5;
+      o.c.setAttribute('cx', x.toFixed(1)); o.c.setAttribute('cy', y.toFixed(1));
+      const edge = Math.min(o.p, 1 - o.p);
+      o.c.setAttribute('opacity', Math.abs(rate) < 0.005 ? 0.85 : clamp(edge * 12, 0, 1));
+    }
+    // אלקטרונים במעגל החיצוני: בפריקה מהמינוס (שמאל) אל הפלוס (ימין) דרך המנוע
+    const pts = [[L - 5, this.top], [L - 5, 22], [R + 5, 22], [R + 5, this.top]];
+    const segs = [this.top - 22, R - L + 10, this.top - 22], tot = segs.reduce((a, b) => a + b);
+    for (const e of this.el) {
+      e.p = ((e.p + rate * 1.6 * dt) % 1 + 1) % 1;
+      let d = e.p * tot, k = 0;
+      while (k < 2 && d > segs[k]) { d -= segs[k]; k++; }
+      const f = d / segs[k], A = pts[k], B = pts[k + 1];
+      e.c.setAttribute('cx', (A[0] + (B[0] - A[0]) * f).toFixed(1));
+      e.c.setAttribute('cy', (A[1] + (B[1] - A[1]) * f).toFixed(1));
+      e.c.setAttribute('opacity', Math.abs(rate) < 0.005 ? 0 : 1);
+    }
+    const chg = ic < -0.5, dis = ic > 0.5;
+    this.loadTxt.textContent = chg ? 'מנוע מטעין' : 'מנוע';
+    this.load.setAttribute('fill', chg ? '#dcfce7' : dis ? '#ffedd5' : '#fff');
+    this.txt.textContent = dis ? `פריקה: היונים עוברים לקתודה · ${ic.toFixed(0)} A בתא · ${v.toFixed(2)} V` : chg ? `טעינה: היונים חוזרים לגרפיט · ${(-ic).toFixed(0)} A נכנסים · ${v.toFixed(2)} V` : `מנוחה: אין זרם · ${v.toFixed(2)} V`;
+    this.txt.setAttribute('fill', chg ? '#16a34a' : dis ? '#c2410c' : '#5b6576');
+  },
+});
+
+/* ---------- 4. גרף: מהירות, הספק וזרם ---------- */
+SCREENS.push({
+  title: 'מהירות, הספק וזרם בנסיעה', note: 'ירוק: הסוללה נטענת',
+  aria: 'גרף לאורך הנסיעה: מהירות בכחול, הספק הסוללה באדום. הפס הירוק הוא הזמן שבו הסוללה נטענת. קו אנכי מראה את הרגע הנוכחי',
+  info: 'בהאצה ההספק והזרם עולים מאוד. בשיוט מספיק הספק קטן נגד גרר האוויר והתנגדות הגלגול. ברגנרציה ההספק והזרם שליליים: הסוללה נטענת. הזרם בציר הימני: I = P ÷ U.',
+  build(g) {
+    const X0 = 38, X1 = 300, Y0 = 20, Y1 = 196;
+    Object.assign(this, { X0, X1, Y0, Y1 });
+    const pTop = Math.ceil(PBmax / 20000) * 20, pBot = Math.floor(PBmin / 20000) * 20;
+    this.pTop = pTop; this.pBot = pBot;
+    const yP = (kw) => Y1 - (kw - pBot) / (pTop - pBot) * (Y1 - Y0);
+    const yV = (kmh) => yP(0) - kmh / 90 * (yP(0) - Y0);   // מהירות: מקו האפס עד למעלה
+    this.yP = yP; this.yV = yV;
+    const xT = (t) => X0 + t / T * (X1 - X0);
+    this.xT = xT;
+    // פס הרגנרציה
+    let a = null;
+    for (let j = 0; j < N; j++) {
+      const neg = TAB[j].pb < -200;
+      if (neg && a == null) a = TAB[j].t;
+      if ((!neg || j === N - 1) && a != null) { el('rect', { x: xT(a), y: Y0, width: xT(TAB[j].t) - xT(a), height: Y1 - Y0, fill: '#dcfce7' }, g); a = null; }
+    }
+    el('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, fill: 'none', stroke: '#d5dbe5' }, g);
+    for (let kw = pBot; kw <= pTop; kw += 20) {
+      el('line', { x1: X0, y1: yP(kw), x2: X1, y2: yP(kw), stroke: kw === 0 ? '#9aa5b6' : '#eef1f5' }, g);
+      lbl(g, X0 - 3, yP(kw) + 3, String(kw), { anchor: 'end', size: 7.5, fill: '#c2410c' });
+      lbl(g, X1 + 3, yP(kw) + 3, String(Math.round(kw * 1000 / CAR.voc)), { anchor: 'start', size: 7.5, fill: '#7c3aed' });
+    }
+    for (let t = 0; t <= T; t += 4) lbl(g, xT(t), Y1 + 11, String(t), { size: 7.5 });
+    lbl(g, (X0 + X1) / 2, Y1 + 22, 'זמן (שניות)', { size: 8 });
+    lbl(g, X0, Y0 - 6, 'kW', { size: 8, fill: '#c2410c', anchor: 'end' });
+    lbl(g, X1 + 2, Y0 - 6, 'A', { size: 8, fill: '#7c3aed', anchor: 'start' });
+    let dv = '', dp = '';
+    for (let j = 0; j < N; j += 2) {
+      const s = TAB[j];
+      dv += (j ? 'L' : 'M') + xT(s.t).toFixed(1) + ' ' + yV(s.v * 3.6).toFixed(1);
+      dp += (j ? 'L' : 'M') + xT(s.t).toFixed(1) + ' ' + yP(s.pb / 1000).toFixed(1);
+    }
+    el('path', { d: dv, fill: 'none', stroke: '#2f7de1', 'stroke-width': 2 }, g);
+    el('path', { d: dp, fill: 'none', stroke: '#c2410c', 'stroke-width': 2 }, g);
+    this.cur = el('line', { y1: Y0, y2: Y1, stroke: '#1c2333' }, g);
+    this.dV = el('circle', { r: 4.5, fill: '#fff', stroke: '#2f7de1', 'stroke-width': 2 }, g);
+    this.dP = el('circle', { r: 4.5, fill: '#fff', stroke: '#c2410c', 'stroke-width': 2 }, g);
+    const x = 392;
+    lbl(g, x, 34, 'מהירות', { anchor: 'end', size: 9, fill: '#2f7de1' });
+    this.tv = lbl(g, x, 52, '', { anchor: 'end', size: 15, bold: true, fill: '#2f7de1', attrs: { direction: 'ltr' } });
+    lbl(g, x, 80, 'הספק סוללה', { anchor: 'end', size: 9, fill: '#c2410c' });
+    this.tp = lbl(g, x, 98, '', { anchor: 'end', size: 15, bold: true, fill: '#c2410c', attrs: { direction: 'ltr' } });
+    lbl(g, x, 126, 'זרם סוללה', { anchor: 'end', size: 9, fill: '#7c3aed' });
+    this.ti = lbl(g, x, 144, '', { anchor: 'end', size: 15, bold: true, fill: '#7c3aed', attrs: { direction: 'ltr' } });
+    lbl(g, x, 172, 'כחול: קמ"ש (0 עד 90)', { anchor: 'end', size: 7.5, fill: '#2f7de1' });
+  },
+  draw(s) {
+    const x = this.xT(s.t);
+    this.cur.setAttribute('x1', x); this.cur.setAttribute('x2', x);
+    this.dV.setAttribute('cx', x); this.dV.setAttribute('cy', this.yV(s.v * 3.6));
+    this.dP.setAttribute('cx', x); this.dP.setAttribute('cy', this.yP(s.pb / 1000));
+    this.tv.textContent = `${(s.v * 3.6).toFixed(0)} km/h`;
+    this.tp.textContent = `${(s.pb / 1000).toFixed(1)} kW`;
+    this.ti.textContent = `${s.ib.toFixed(0)} A`;
+  },
+});
+
+/* ---------- 5. מומנט מול סל"ד ---------- */
+SCREENS.push({
+  title: 'מומנט מול מהירות המנוע', note: 'מגבלות: 300 N·m, 150 kW',
+  aria: 'גרף מומנט מול סל"ד: מומנט קבוע עד מהירות הבסיס, ואחריה הספק קבוע ומומנט יורד. החצי התחתון הוא אזור הגנרטור. נקודה מראה את מצב המנוע עכשיו',
+  info: 'עד מהירות הבסיס המנוע יכול לתת מומנט מרבי קבוע, כי הוא מוגבל בזרם. מעליה ההספק מוגבל, ולכן המומנט יורד (T = P ÷ ω). בחצי התחתון המנוע עובד כגנרטור (רגנרציה). רכב חשמלי לא צריך תיבת הילוכים: הילוך אחד מכסה את כל התחום.',
+  build(g) {
+    const X0 = 40, X1 = 290, Y0 = 14, Y1 = 206, NMAX = 12000, TM = 320;
+    const xN = (n) => X0 + n / NMAX * (X1 - X0), yT = (t) => (Y0 + Y1) / 2 - t / TM * (Y1 - Y0) / 2;
+    Object.assign(this, { xN, yT });
+    const env = (n, tmax, pmax) => Math.min(tmax, n > 1 ? pmax / (n * 2 * Math.PI / 60) : tmax);
+    let up = `M${xN(0)} ${yT(0)}`, dn = `M${xN(0)} ${yT(0)}`, eu = '', ed = '';
+    for (let n = 0; n <= NMAX; n += 100) {
+      const a = env(n, CAR.tMax, CAR.pMax), b = env(n, CAR.tGen, CAR.pGen);
+      up += ` L${xN(n).toFixed(1)} ${yT(a).toFixed(1)}`; dn += ` L${xN(n).toFixed(1)} ${yT(-b).toFixed(1)}`;
+      eu += (n ? 'L' : 'M') + xN(n).toFixed(1) + ' ' + yT(a).toFixed(1); ed += (n ? 'L' : 'M') + xN(n).toFixed(1) + ' ' + yT(-b).toFixed(1);
+    }
+    el('path', { d: up + ` L${xN(NMAX)} ${yT(0)} Z`, fill: '#fff1ec' }, g);
+    el('path', { d: dn + ` L${xN(NMAX)} ${yT(0)} Z`, fill: '#e9f9ef' }, g);
+    el('path', { d: eu, fill: 'none', stroke: '#c2410c', 'stroke-width': 1.8, 'stroke-dasharray': '5 3' }, g);
+    el('path', { d: ed, fill: 'none', stroke: '#16a34a', 'stroke-width': 1.8, 'stroke-dasharray': '5 3' }, g);
+    el('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, fill: 'none', stroke: '#d5dbe5' }, g);
+    el('line', { x1: X0, y1: yT(0), x2: X1, y2: yT(0), stroke: '#9aa5b6' }, g);
+    for (const t of [-300, -150, 150, 300]) lbl(g, X0 - 3, yT(t) + 3, String(t), { anchor: 'end', size: 7.5 });
+    for (let n = 0; n <= NMAX; n += 3000) lbl(g, xN(n), Y1 + 11, String(n), { size: 7.5 });
+    lbl(g, (X0 + X1) / 2, Y1 + 22, 'מהירות המנוע (סל"ד)', { size: 8 });
+    lbl(g, X0 - 3, Y0 - 4, 'N·m', { anchor: 'end', size: 8 });
+    const nb = CAR.pMax / CAR.tMax * 60 / (2 * Math.PI);
+    el('line', { x1: xN(nb), y1: Y0, x2: xN(nb), y2: Y1, stroke: '#c3ccd8', 'stroke-dasharray': '2 3' }, g);
+    lbl(g, xN(nb / 2), yT(CAR.tMax) + 14, 'מומנט קבוע', { size: 8.5, fill: '#c2410c' });
+    lbl(g, xN(8500), yT(150) - 4, 'הספק קבוע', { size: 8.5, fill: '#c2410c' });
+    lbl(g, xN(nb), Y0 + 10, `מהירות בסיס ≈ ${Math.round(nb / 10) * 10}`, { size: 7.5, anchor: 'start', attrs: { dx: 3 } });
+    lbl(g, xN(9000), yT(60), 'הנעה', { size: 10, bold: true, fill: '#c2410c' });
+    lbl(g, xN(9000), yT(-60), 'גנרטור (רגנרציה)', { size: 10, bold: true, fill: '#16a34a' });
+    this.trail = el('path', { d: '', fill: 'none', stroke: '#1c2333', 'stroke-width': 1, opacity: 0.35 }, g);
+    this.dot = el('circle', { r: 6, fill: '#fff', stroke: '#1c2333', 'stroke-width': 2.4 }, g);
+    const x = 392;
+    lbl(g, x, 34, 'מומנט מנוע', { anchor: 'end', size: 9 });
+    this.tt = lbl(g, x, 52, '', { anchor: 'end', size: 15, bold: true, attrs: { direction: 'ltr' } });
+    lbl(g, x, 80, 'מהירות מנוע', { anchor: 'end', size: 9 });
+    this.tn = lbl(g, x, 98, '', { anchor: 'end', size: 15, bold: true, fill: '#1c2333', attrs: { direction: 'ltr' } });
+    lbl(g, x, 126, 'מהירות גלגל', { anchor: 'end', size: 9 });
+    this.tw = lbl(g, x, 144, '', { anchor: 'end', size: 12, bold: true, fill: '#5b6576', attrs: { direction: 'ltr' } });
+    lbl(g, x, 160, '÷ 9: הילוך אחד', { anchor: 'end', size: 7.5 });
+    this.tb = lbl(g, x, 186, '', { anchor: 'end', size: 8.5, bold: true, fill: '#d98e04' });
+  },
+  draw(s) {
+    this.dot.setAttribute('cx', this.xN(s.n)); this.dot.setAttribute('cy', this.yT(s.tm));
+    this.dot.setAttribute('stroke', s.tm < -1 ? '#16a34a' : s.tm > 1 ? '#c2410c' : '#1c2333');
+    let d = '';
+    for (let k = 40; k >= 0; k--) { const p = at(s.t - k * 0.08); d += (d ? 'L' : 'M') + this.xN(p.n).toFixed(1) + ' ' + this.yT(p.tm).toFixed(1); }
+    this.trail.setAttribute('d', d);
+    this.tt.textContent = `${s.tm.toFixed(0)} N·m`;
+    this.tt.setAttribute('fill', s.tm < -1 ? '#16a34a' : '#c2410c');
+    this.tn.textContent = `${Math.round(s.n)} rpm`;
+    this.tw.textContent = `${Math.round(s.n / CAR.i)} rpm`;
+    this.tb.textContent = s.fric < -50 ? 'בלמי החיכוך משלימים' : '';
+  },
+});
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1, rotor = 0, wall = 0;
+const groups = SCREENS.map(() => el('g', {}, null));
+function show(i) {
+  if (i === cur) return;
+  cur = i;
+  scr.replaceChildren();
+  if (!groups[i].childNodes.length) SCREENS[i].build(groups[i]);
+  scr.appendChild(groups[i]);
+  const S = SCREENS[i];
+  document.getElementById('scrTitle').textContent = S.title;
+  document.getElementById('scrNote').textContent = S.note;
+  document.getElementById('scrInfo').textContent = S.info;
+  scr.setAttribute('aria-label', S.aria);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render(0);
+}
+const reads = document.getElementById('reads');
+const nz = (x, d = 0) => { const t = x.toFixed(d); return /^-0(.0+)?$/.test(t) ? t.slice(1) : t; };   // בלי "-0"
+function readouts(s) {
+  const gen = (x) => (x < -0.5 ? 'gen' : '');
+  return [
+    { label: 'מהירות', text: `${(s.v * 3.6).toFixed(0)} km/h` },
+    { label: 'מומנט מנוע', text: `${nz(s.tm)} N·m`, cls: gen(s.tm) },
+    { label: 'מהירות מנוע', text: `${Math.round(s.n)} rpm` },
+    { label: 'הספק סוללה', text: `${nz(s.pb / 1000, 1)} kW`, cls: gen(s.pb) || (s.pb > 80000 ? 'hot' : '') },
+    { label: 'זרם סוללה', text: `${nz(s.ib)} A`, cls: gen(s.ib) },
+    { label: 'מתח סוללה', text: `${s.vb.toFixed(0)} V` },
+  ];
+}
+const FORM = [
+  (s) => `n = v ÷ (2π · r) · 60 · i = ${s.v.toFixed(1)} ÷ (2π · 0.32) · 60 · 9 = ${Math.round(s.n)} rpm · f = n · 4 ÷ 60 = ${s.fe.toFixed(0)} Hz`,
+  (s) => `f = ${s.fe.toFixed(0)} Hz · U<sub>DC</sub> = ${s.vb.toFixed(0)} V · זרם שיא בפאזה ≈ ${Math.round(Math.abs(s.tm) * 1.6)} A`,
+  (s) => `I<sub>תא</sub> = I ÷ 4 = ${s.ib.toFixed(0)} ÷ 4 = ${(s.ib / 4).toFixed(1)} A · U = 108 × 3.7 = 400 V`,
+  (s) => `P = T · ω ÷ η = ${s.tm.toFixed(0)} × ${s.w.toFixed(0)} ÷ η = ${(s.pb / 1000).toFixed(1)} kW · I = P ÷ U = ${s.ib.toFixed(0)} A`,
+  (s) => `T = F · r ÷ (i · η) = ${s.F.toFixed(0)} × 0.32 ÷ (9 × 0.97) = ${s.tm.toFixed(0)} N·m`,
+];
+let lastPost = 0;
+function render(dt) {
+  const s = at(time);
+  rotor += s.w / 150 * dt;
+  drawCar(s, dt);
+  SCREENS[cur].draw(s, dt, wall);
+  document.getElementById('phaseName').textContent = PH[s.k].name;
+  document.getElementById('phaseName').style.color = PH[s.k].color;
+  const r = readouts(s);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.2 || dt === 0) {
+    lastPost = wall;
+    const P = PH[s.k];
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: s.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${SCREENS[cur].title}: ${SCREENS[cur].info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${FORM[cur](s)}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time = (time + dt * speed) % T; render(dt * speed); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(0); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '5') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת מסך
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, T - 0.01); render(0); },
+  model: { command(c) { const m = /^s([1-5])$/.exec(c); if (m) show(+m[1] - 1); } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 4) : 0);
+time = q.has('t') ? +q.get('t') : playing ? 0 : 6;
+setPlaying(playing);
+render(0);
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+</body>
+</html>

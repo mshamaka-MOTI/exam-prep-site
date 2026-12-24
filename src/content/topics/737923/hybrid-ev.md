@@ -1,5 +1,5 @@
 ---
-labs: ["ev-3d"]
+labs: ["ev-3d", "ev-drive"]
 quizFrom: ["97006/electric-motors","97007/hybrid-ev"]
 title: "הנעה חשמלית: ממירים, מנועים וחיישנים"
 exam: "737923"
@@ -22,6 +22,8 @@ mustKnow:
 <div data-lab-slot="ev-3d"></div>
 
 ## המהפך (Inverter)
+
+<div data-lab-slot="ev-drive"></div>
 
 <figure class="fig"><img src="../../../figures/lessons/inverter.svg" alt="המהפך: שישה מפסקי הספק (IGBT או SiC), שניים לכל פאזה, מחוברים בין הפלוס למינוס של פס ה־DC. המחשב מדליק ומכבה אותם ב־PWM, וכך יוצאים שלושה זרמי חילופין U, V ו־W, מוזזים זה מזה ב־120 מעלות. משנים את התדר כדי לשנות מהירות, ואת הזרם כדי לשנות מומנט" width="780" height="360" loading="lazy"></figure>
 

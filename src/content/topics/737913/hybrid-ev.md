@@ -5,7 +5,7 @@ exam: "737913"
 course: hybrid
 order: 6
 draft: false
-labs: ["planetary-3d", "smr-3d"]
+labs: ["planetary-3d", "smr-3d", "ev-drive"]
 mustKnow:
   - "להשוות היברידי טורי, מקבילי ומשולב, וכן היברידי רגיל ונטען (plug-in)"
   - "להבחין בין ממיר DC/DC למהפך (inverter), ובין מנוע סינכרוני לאסינכרוני"
@@ -62,6 +62,8 @@ mustKnow:
 <div data-lab-slot="planetary-3d"></div>
 
 ## המרת החשמל
+
+<div data-lab-slot="ev-drive"></div>
 
 | רכיב | תפקיד | ממה למה |
 |---|---|---|
