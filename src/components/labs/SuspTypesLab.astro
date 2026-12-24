@@ -1,0 +1,304 @@
+---
+// מעבדה: סוגי קפיצים ומתלים. מקפרסון, משולשים כפולים, רב־זרועות, זרוע נגררת, קורת פיתול וסרן קשיח, עם קפיץ סליל,
+// עלים, מוט פיתול, כרית אוויר, גומי והידרו־פנאומטי, ומוט מייצב. כל מתלה עולה על מהמורה: שינוי הקמבר והמסה הלא מוקפצת.
+// דו־ממד (SVG + JS): התנועה של המנגנון במבט מאחור היא מישורית (src/lib/linkage.ts), וקל לראות בה את שינוי הקמבר.
+// קפיצי העלים כבר קיימים בתלת־ממד (Leaf3dLab). האיור מצויר בשרת, ולכן גם בלי JavaScript רואים את מצב ההתחלה.
+import Lesson2d from './Lesson2d.astro';
+import Icon from '../Icon.astro';
+import { TYPES, SPRINGS, FITS, UNSPRUNG, poses, type Type } from '../../lib/linkage';
+import { START, NAME, SNAME, scene, curve } from '../../lib/linkage-draw';
+const short: Record<Type, string> = { macpherson: 'מקפרסון', wishbone: 'משולשים כפולים', multilink: 'רב־זרועות', trailing: 'זרוע נגררת', twist: 'קורת פיתול', rigid: 'סרן קשיח' };
+const rows: Record<Type, { kind: string; room: string; use: string }> = {
+  macpherson: { kind: 'נפרד', room: 'זול, תופס מעט מקום לרוחב', use: 'סרן קדמי ברוב הרכבים הקטנים והבינוניים' },
+  wishbone: { kind: 'נפרד', room: 'יקר יותר, תופס מקום לגובה', use: 'רכבי ספורט ויוקרה, טנדרים (מלפנים)' },
+  multilink: { kind: 'נפרד', room: 'יקר ומורכב, הכי הרבה כיוונונים', use: 'סרן אחורי ברכבים בינוניים ומעלה' },
+  trailing: { kind: 'נפרד', room: 'פשוט, רצפה נמוכה בתא המטען', use: 'סרן אחורי ברכבים ישנים וקטנים' },
+  twist: { kind: 'חצי תלוי', room: 'זול מאוד, קומפקטי', use: 'סרן אחורי ברכבים קטנים עם הנעה קדמית' },
+  rigid: { kind: 'תלוי', room: 'חזק ופשוט, כבד', use: 'משאיות, טנדרים ורכבי שטח (מאחור)' },
+};
+// שינוי הקמבר כששני הגלגלים עולים 70 מ"מ, ושינוי הקמבר בצד השני כשרק גלגל אחד עולה
+const camb = Object.fromEntries(TYPES.map((t) => [t, { both: poses(t, 0.07, 0.07).l.camber, other: poses(t, 0.07, 0).r.camber }])) as Record<Type, { both: number; other: number }>;
+const f1 = (n: number) => (Math.abs(n) < 0.05 ? '0°' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}°`);
+const practice = {
+  '97006/steering-tires-suspension': [
+    { id: '97006/bank-v26/q16', t: 'תכונות המתלה הקשיח' },
+    { id: '97006/bank-v26/q17', t: 'חלקי מתלה נדנדים כפולים' },
+    { id: '97006/practice/mol-51', t: 'זרועות לא שוות במתלה' },
+    { id: '97006/bank-v26/q04', t: 'תכונות הקפיץ הבורגי' },
+    { id: '97006/bank-v26/q06', t: 'תכונות מוט הפיתול' },
+    { id: '97006/bank-v26/q07', t: 'תכונות קפיץ האוויר' },
+    { id: '97006/bank-v26/q12', t: 'תפקיד המייצב' },
+    { id: '97006/2025-spring-a/q12', t: 'מסה לא מוקפצת' },
+    { id: '97006/bank-v26/q24', t: 'זיהוי מתלה הידרופנאומטי' },
+  ],
+  '97007/suspension': [
+    { id: '97007/2024-summer-b/q15', t: 'מוט מייצב שהתעייף' },
+    { id: '97007/2026-spring-b/q15', t: 'מוט מייצב שבור' },
+    { id: '97007/2024-summer-a/q16', t: 'גלגול מוגבר בפנייה' },
+  ],
+  '737911/chassis': [
+    { id: '737911/2021-spring/q12', t: 'מתלה נפרד מול מתלה קשיח' },
+    { id: '737911/2022-spring/q02', t: 'גלגול (ROLL) ומוט מייצב' },
+    { id: '737911/2026-spring/q02', t: 'מתלה אוויר עם בקרת גובה' },
+  ],
+  '737003/chassis': [{ id: '737003/2026-spring/q12', t: 'קבוע קפיץ: קפיץ ליניארי מול פרוגרסיבי' }],
+  '773701/chassis': [{ id: '773701/2024-spring/q15', t: 'מתלה מקפרסון' }],
+};
+---
+
+<Lesson2d
+  id="suspension-types"
+  stepTitle="התנסות: סוגי קפיצים ומתלים"
+  minutes={8}
+  goal="בוחרים מתלה וקפיץ, ומעבירים את הגלגל על מהמורה. רואים איך כל מתלה <b>משנה את הקמבר</b> (שפיעת אופן, Camber), מה קורה <b>לגלגל השני</b>, וכמה <b>מסה לא מוקפצת</b> (Unsprung mass: מה שלא נשען על הקפיצים) יש בכל אחד."
+  partsText="מבט <b>מאחורי</b> הסרן. <b class='su-k-sp'>אפור</b>: המרכב, המסה המוקפצת. <b class='su-k-un'>כתום</b>: הגלגל, תושבת הגלגל (Knuckle) והסרן, המסה <b>הלא מוקפצת</b>. <b class='su-k-half'>כתום בהיר</b>: הזרועות, שחציין נחשב לא מוקפץ. <b class='su-k-spr'>כחול</b>: הקפיץ, ולידו בולם הזעזועים (Damper). הקו המקווקו ליד כל גלגל הוא האנך: לפיו רואים את הקמבר."
+  question={{
+    q: 'רק הגלגל השמאלי עולה על מהמורה. ב<b>סרן קשיח</b>, מה קורה לגלגל הימני?',
+    options: [
+      { label: 'גם הוא נוטה: הקמבר שלו משתנה', ok: true },
+      { label: 'הוא לא זז בכלל', ok: false },
+      { label: 'הוא עולה באותו גובה', ok: false },
+    ],
+    right: 'נכון. בסרן קשיח שני הגלגלים מחוברים בקורה אחת. כשצד אחד עולה הסרן נוטה, ושני הגלגלים נוטים איתו. במתלה נפרד (בלתי תלוי) הגלגל השני כמעט לא מרגיש את המהמורה.',
+    wrong: 'לא בדיוק. בסרן קשיח שני הגלגלים מחוברים בקורה אחת. כשצד אחד עולה, הסרן נוטה ושני הגלגלים נוטים איתו. בחרו "סרן קשיח" ו"מהמורה בצד אחד" ובדקו.',
+  }}
+  motionText="לחצו <b>הפעלה</b>: מהמורה עוברת מתחת לגלגל השמאלי, ואחריה בור קטן (הגלגל יורד, מתיחה). החליפו <b>מתלה</b> ו<b>קפיץ</b>, והשוו את <b>הקמבר</b> בשני הגלגלים. נסו גם <b>פס האטה בשני הצדדים</b>, והוסיפו <b>מוט מייצב</b> (Stabiliser bar): הוא מתפתל רק כששני הצדדים זזים בצורה שונה."
+  keysTitle="מצבים חשובים"
+  keys={[
+    { key: 'mac', label: 'מקפרסון', note: 'שינוי קמבר קטן, הגלגל השני לא זז' },
+    { key: 'dw', label: 'משולשים כפולים', note: 'זרוע עליונה קצרה: קמבר שלילי' },
+    { key: 'rigid', label: 'סרן קשיח', note: 'שני הגלגלים נוטים' },
+    { key: 'twist', label: 'קורת פיתול', note: 'הקורה מתפתלת: חצי תלוי' },
+    { key: 'bar', label: 'מוט מייצב', note: 'מתפתל בצד אחד, לא בשניים' },
+    { key: 'air', label: 'כרית אוויר', note: 'מתקשה בסוף המהלך' },
+    { key: 'leaf', label: 'קפיץ עלים', note: 'גם קפיץ וגם מוביל את הסרן' },
+    { key: 'rebound', label: 'מתיחה (בור)', note: 'הגלגל יורד, הקמבר הפוך' },
+  ]}
+  practice={practice}
+>
+  <div class="su2" data-su>
+    <figure class="su2-fig">
+      <svg class="su2-main" viewBox="0 0 420 300" role="img" aria-labelledby="su2-t">
+        <title id="su2-t">מבט מאחור על סרן עם שני גלגלים: המרכב, הזרועות, הקפיצים ובולמי הזעזועים. הגלגל השמאלי עולה על מהמורה, וליד כל גלגל כתוב הקמבר</title>
+        <g class="su2-g" set:html={scene(START)} />
+      </svg>
+      <figcaption class="muted su2-cap">מודל לימודי במישור אחד. ההטיה של הגלגלים במתלה נפרד מוגדלת פי 2.5 כדי שיראו אותה; הערך האמיתי כתוב מעל כל גלגל.</figcaption>
+    </figure>
+
+    <div class="su2-panel">
+      <div class="motion-ctl" data-js-only hidden>
+        <button type="button" class="motion-btn motion-play su2-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+        <button type="button" class="motion-btn su2-prev"><span aria-hidden="true">→</span> צעד</button>
+        <button type="button" class="motion-btn su2-next">צעד <span aria-hidden="true">←</span></button>
+        <label class="motion-time"><span class="motion-sr">מיקום המהמורה</span><input type="range" class="motion-range su2-t" dir="ltr" min="0" max="100" step="1" value={START.t * 100} /></label>
+      </div>
+      <div class="su2-opts" data-js-only hidden>
+        <label class="su2-sel"><span>מתלה</span><select class="su2-type">{TYPES.map((t) => <option value={t} selected={t === START.type}>{NAME[t]}</option>)}</select></label>
+        <label class="su2-sel"><span>קפיץ</span><select class="su2-spring">{SPRINGS.map((s) => <option value={s} selected={s === START.spring}>{SNAME[s]}</option>)}</select></label>
+        <fieldset class="l2d-seg"><legend>כביש</legend>
+          <label><input type="radio" name="su2-road" value="one" checked /> מהמורה בצד אחד</label>
+          <label><input type="radio" name="su2-road" value="both" /> פס האטה בשני הצדדים</label>
+        </fieldset>
+        <label class="su2-chk"><input type="checkbox" class="su2-bar" /> מוט מייצב (Stabiliser bar)</label>
+      </div>
+      <dl class="l2d-reads" data-js-only hidden>
+        <div><dt>קמבר שמאל / ימין</dt><dd class="su2-r-cam"></dd></div>
+        <div><dt>שינוי רוחב העקבה (שמאל)</dt><dd class="su2-r-track"></dd></div>
+        <div><dt>מסה לא מוקפצת לגלגל</dt><dd class="su2-r-un"></dd></div>
+        <div><dt>פיתול המוט המייצב</dt><dd class="su2-r-bar"></dd></div>
+      </dl>
+      <div class="su2-curve-box">
+        <svg class="su2-curve" viewBox="0 0 180 120" role="img" aria-labelledby="su2-ct"><title id="su2-ct">עקומת הקפיץ: הכוח לפי מהלך הגלגל. הקו הדק הוא קפיץ סליל ליניארי להשוואה</title><g class="su2-cg" set:html={curve(START)} /></svg>
+        <p class="su2-sp" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="su2-tablewrap">
+      <table class="su2-table">
+        <caption>השוואה קצרה (קמבר כששני הגלגלים עולים 70 מ"מ)</caption>
+        <thead><tr><th scope="col">מתלה</th><th scope="col">סוג</th><th scope="col">קמבר בדחיסה</th><th scope="col">הגלגל השני (מהמורה בצד אחד)</th><th scope="col">לא מוקפץ</th><th scope="col">מחיר ומקום</th><th scope="col">איפה נפוץ</th></tr></thead>
+        <tbody>
+          {TYPES.map((t) => (
+            <tr data-row={t} class={t === START.type ? 'on' : ''}>
+              <th scope="row">{short[t]}</th><td>{rows[t].kind}</td><td dir="ltr">{f1(camb[t].both)}</td><td dir="ltr">{f1(camb[t].other)}</td><td>{UNSPRUNG[t]} ק"ג</td><td>{rows[t].room}</td><td>{rows[t].use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="su2-springs">
+      <li><b>קפיץ סליל</b> (Coil): זול וקומפקטי, ליניארי. צריך זרועות שיובילו את הגלגל.</li>
+      <li><b>קפיץ עלים</b> (Leaf): גם קפיץ וגם מוביל את הסרן. חזק וכבד, עם חיכוך בין העלים. <span class="muted">ראו גם את המעבדה בתלת־ממד.</span></li>
+      <li><b>מוט פיתול</b> (Torsion bar): מוט שמתפתל לאורך הרכב. חוסך מקום לגובה, ואפשר לכוונן בו את הגובה.</li>
+      <li><b>כרית אוויר</b> (Air spring): מתקשה בסוף המהלך, ומדחס שומר על גובה קבוע בכל עומס.</li>
+      <li><b>גומי</b> (Rubber) ו<b>הידרו־פנאומטי</b> (Hydropneumatic): מתקשים מהר בסוף המהלך. בהידרו־פנאומטי גז בכדור דוחס את השמן דרך קרום.</li>
+      <li><b>מוט מייצב</b> (Stabiliser bar): לא נושא את המשקל. הוא מתפתל רק כשצד אחד זז יותר מהשני (בפנייה), ומקטין את הגלגול (Roll).</li>
+    </ul>
+  </div>
+</Lesson2d>
+
+<style is:global>
+  .su2 { display: grid; grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .su2 > * { min-width: 0; }
+  .su2-fig { margin: 0; }
+  .su2 svg { display: block; width: 100%; height: auto; background: var(--figure-bg); border: 1px solid var(--line); border-radius: var(--r-3); direction: ltr; }
+  .su2-cap { font-size: 0.85rem; margin: 6px 0 0; }
+  .su2-panel .motion-ctl { margin: 0 0 10px; justify-content: flex-start; }
+  .su2-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; margin-bottom: 10px; font-size: 0.88rem; }
+  .su2-sel { display: flex; flex-direction: column; gap: 2px; }
+  .su2-sel select { min-height: 40px; font: inherit; width: 100%; min-width: 0; }
+  .su2-opts .l2d-seg { grid-column: 1 / -1; }
+  .su2-chk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; grid-column: 1 / -1; cursor: pointer; }
+  .su2-chk input { width: 20px; height: 20px; }
+  .su2-curve-box { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center; }
+  .su2-sp { margin: 0; font-size: 0.9rem; }
+  .su2-tablewrap { grid-column: 1 / -1; overflow-x: auto; }
+  .su2-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
+  .su2-table caption { text-align: start; font-weight: 700; margin-bottom: 4px; }
+  .su2-table th, .su2-table td { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: start; vertical-align: top; }
+  .su2-table td[dir="ltr"] { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .su2-table tr.on { background: var(--accent-soft); }
+  .su2-springs { grid-column: 1 / -1; margin: 0; padding-inline-start: 1.2em; font-size: 0.92rem; }
+  .su-k-sp { color: var(--slate-11); } .su-k-un { color: var(--fig-exhaust-ink); } .su-k-half { color: #b45309; } .su-k-spr { color: var(--fig-intake-ink); }
+  @media (max-width: 760px) { .su2 { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .su2-opts { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 420px) { .su2-curve-box { grid-template-columns: 1fr; } .su2-curve { max-width: 240px; } }
+  @media print { .su2 { grid-template-columns: 1fr; } .su2-main { max-width: 120mm; margin: 0 auto; } .su2-panel { display: none !important; } }
+  /* ציור */
+  .su2 svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
+  .su-bg { fill: #fff; }
+  .su-road { fill: var(--slate-4); }
+  .su-bump { fill: var(--slate-7); }
+  .su-body { fill: var(--slate-3); stroke: var(--slate-8); stroke-width: 1.5; }
+  .su-sub { fill: var(--slate-5); stroke: var(--slate-8); }
+  .su-lbl { font-size: 12px; fill: var(--fig-ink); }
+  .su-b { font-weight: 700; }
+  .su-val { font-size: 13px; font-weight: 700; fill: var(--fig-overlap-ink); }
+  .su-tiny { font-size: 10.5px; fill: var(--fig-ink); }
+  .su-ref { stroke: var(--slate-8); stroke-width: 1; stroke-dasharray: 3 3; }
+  .su-tyre { fill: #334155; stroke: var(--fig-exhaust); stroke-width: 3; }
+  .su-rim { fill: #cbd5e1; stroke: var(--fig-exhaust); stroke-width: 1.5; }
+  .su-camb { stroke: var(--fig-overlap); stroke-width: 3; }
+  .su-hubc { fill: var(--fig-exhaust); }
+  .su-arm { stroke: #f59e0b; stroke-width: 7; stroke-linecap: round; }
+  .su-thin { stroke-width: 3.5; }
+  .su-upright, .su-strut { stroke: var(--fig-exhaust); stroke-width: 9; stroke-linecap: round; }
+  .su-axle { stroke: var(--fig-exhaust); stroke-width: 10; stroke-linecap: round; }
+  .su-diff { fill: var(--fig-exhaust); }
+  .su-beam { stroke: #f59e0b; stroke-width: 8; stroke-linecap: round; }
+  .su-twisted { stroke: var(--fig-fault); }
+  .su-rod { stroke: var(--slate-11); stroke-width: 3; stroke-linecap: round; }
+  .su-damper { stroke: var(--slate-9); stroke-width: 8; stroke-linecap: round; }
+  .su-mount { fill: #fff; stroke: var(--fig-ink); stroke-width: 2; }
+  .su-spring { fill: none; stroke: var(--fig-intake); stroke-width: 3; stroke-linejoin: round; }
+  .su-air { fill: #bfdbfe; stroke: var(--fig-intake); stroke-width: 2.5; }
+  .su-air-ring { stroke: var(--fig-intake); stroke-width: 2; }
+  .su-rubber { fill: #1e293b; stroke: var(--fig-intake); stroke-width: 2; }
+  .su-cyl { fill: var(--slate-9); }
+  .su-sphere { fill: #bbf7d0; stroke: var(--fig-intake); stroke-width: 2.5; }
+  .su-membrane { fill: none; stroke: var(--fig-amber); stroke-width: 2.5; }
+  .su-torsion { fill: #bfdbfe; stroke: var(--fig-intake); stroke-width: 3; }
+  .su-tick { stroke: var(--fig-intake); stroke-width: 3; }
+  .su-leaf { fill: #93c5fd; stroke: var(--fig-intake); stroke-width: 1; }
+  .su-shackle { stroke-width: 2; }
+  .su-bar { fill: none; stroke: var(--fig-ok); stroke-width: 4; stroke-linejoin: round; }
+  .su-bar-on { stroke: var(--fig-fault); stroke-width: 5; }
+  .su-axisl { stroke: var(--fig-ink); stroke-width: 1.5; }
+  .su-lin { fill: none; stroke: var(--slate-7); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .su-curve { fill: none; stroke: var(--fig-intake); stroke-width: 2.5; }
+  .su-pt { fill: var(--fig-fault); }
+</style>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { still } from '../../lib/lab';
+  import { FITS, UNSPRUNG, type Type, type Spring } from '../../lib/linkage';
+  import { START, scene, curve, state, type Su } from '../../lib/linkage-draw';
+  const root = document.querySelector<HTMLElement>('[data-lab="suspension-types"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const st: Su = { ...START };
+    const type = $<HTMLSelectElement>('.su2-type'), spring = $<HTMLSelectElement>('.su2-spring'), bar = $<HTMLInputElement>('.su2-bar');
+    const range = $<HTMLInputElement>('.su2-t'), play = $<HTMLButtonElement>('.su2-play');
+    const sg = (n: number) => (Math.abs(n) < 0.05 ? '0.0°' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}°`);
+    const SP: Record<Spring, string> = {
+      coil: 'קפיץ סליל: הקו ישר. כל מילימטר דחיסה מוסיף אותו כוח (ליניארי).',
+      leaf: 'קפיץ עלים: כמעט ליניארי, עם חיכוך בין העלים. הוא גם מוביל את הסרן, ולכן לא צריך זרועות.',
+      torsion: 'מוט פיתול: ליניארי כמו סליל. הזרוע מסובבת את המוט (העיגול הכחול) והוא מתפתל.',
+      air: 'כרית אוויר: בהתחלה רכה, ובסוף המהלך האוויר נדחס ומתקשה מהר (פרוגרסיבי). המדחס שומר על גובה קבוע.',
+      rubber: 'גומי: רך בהתחלה וקשה מאוד בסוף. קומפקטי, אבל הגומי מתעייף ומשנה גובה עם הזמן.',
+      hydro: 'הידרו־פנאומטי: השמן דוחס את הגז שבכדור דרך הקרום. פרוגרסיבי, ואפשר לשנות את הגובה בשאיבת שמן.',
+    };
+    const draw = () => {
+      const s = state(st);
+      $('.su2-g').innerHTML = scene(st);
+      $('.su2-cg').innerHTML = curve(st);
+      range.value = String(Math.round(st.t * 100));
+      type.value = st.type; spring.value = st.spring; bar.checked = st.bar;
+      [...spring.options].forEach((o) => (o.disabled = !FITS[st.type].includes(o.value as Spring)));
+      root.querySelectorAll<HTMLInputElement>('[name="su2-road"]').forEach((i) => (i.checked = (i.value === 'both') === st.both));
+      $('.su2-r-cam').textContent = `${sg(s.l.camber)} / ${sg(s.r.camber)}`;
+      $('.su2-r-track').textContent = `⁦${Math.abs(s.l.track) < 0.5 ? '0' : (s.l.track > 0 ? '+' : '−') + Math.abs(s.l.track).toFixed(0)}⁩ מ"מ`;
+      $('.su2-r-un').textContent = `כ־${UNSPRUNG[st.type]} ק"ג`;
+      $('.su2-r-bar').textContent = st.bar ? `${Math.abs(s.twist).toFixed(1)}°` : 'בלי מוט';
+      $('.su2-sp').textContent = SP[st.spring];
+      root.querySelectorAll<HTMLElement>('[data-row]').forEach((r) => r.classList.toggle('on', r.dataset.row === st.type));
+    };
+    // ---- הפעלה: מחזור של 3.6 שניות ----
+    let raf = 0, last = 0, playing = false, seen = false;
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now; st.t = (st.t + dt / 3.6) % 1;
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      const on = playing && seen && !document.hidden;
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.innerHTML = still() ? icon('skip-forward') + ' צעד' : playing ? icon('pause') + ' עצירה' : icon('play') + ' הפעלה';
+      play.setAttribute('aria-pressed', String(playing));
+    };
+    const stop = () => { playing = false; sync(); };
+    const stepBy = (d: number) => { stop(); st.t = ((st.t + d) % 1 + 1) % 1; draw(); };
+    play.addEventListener('click', () => { if (still()) { stepBy(0.05); return; } playing = !playing; sync(); });
+    $('.su2-next').addEventListener('click', () => stepBy(0.05));
+    $('.su2-prev').addEventListener('click', () => stepBy(-0.05));
+    range.addEventListener('input', () => { stop(); st.t = Number(range.value) / 100; draw(); });
+    type.addEventListener('change', () => {
+      st.type = type.value as Type;
+      if (!FITS[st.type].includes(st.spring)) st.spring = FITS[st.type][0];
+      draw();
+    });
+    spring.addEventListener('change', () => {
+      st.spring = spring.value as Spring;
+      // קפיץ עלים מגיע עם סרן קשיח
+      if (!FITS[st.type].includes(st.spring)) st.type = (Object.keys(FITS) as Type[]).find((t) => FITS[t].includes(st.spring))!;
+      draw();
+    });
+    bar.addEventListener('change', () => { st.bar = bar.checked; draw(); });
+    root.querySelectorAll<HTMLInputElement>('[name="su2-road"]').forEach((i) => i.addEventListener('change', () => { st.both = i.value === 'both'; draw(); }));
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('.su2-main'));
+    document.addEventListener('visibilitychange', sync);
+
+    const set = (p: Partial<Su>) => { stop(); Object.assign(st, START, p); draw(); };
+    root.addEventListener('l2d-step', (e) => {
+      const s = (e as CustomEvent).detail.step;
+      if (s === 0) set({ t: 0 });
+      if (s === 1) set({ type: 'rigid', t: 0 });
+      if (s === 2) { set({ t: 0 }); if (!still()) { playing = true; sync(); } }
+    });
+    root.addEventListener('l2d-key', (e) => {
+      const P: Record<string, Partial<Su>> = {
+        mac: { type: 'macpherson' }, dw: { type: 'wishbone', both: true }, rigid: { type: 'rigid' }, twist: { type: 'twist' },
+        bar: { type: 'wishbone', bar: true }, air: { type: 'multilink', spring: 'air', both: true }, leaf: { type: 'rigid', spring: 'leaf' },
+        rebound: { type: 'wishbone', both: true, t: 0.62 },
+      };
+      set(P[(e as CustomEvent).detail.key] ?? {});
+      $('.su2-main').scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+    });
+    draw(); sync();
+  }
+</script>
