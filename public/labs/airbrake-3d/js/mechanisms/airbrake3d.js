@@ -184,9 +184,9 @@ export default {
     },
   },
   layers: [{ key: 'cut', label: 'חתך', on: true }, { key: 'flow', label: 'זרימת אוויר', on: true }],
-  view: { target: [0.45, 0.4, -0.3], dir: [2.6, 1.7, 7], radius: 1.2, radiusCompact: 1.9, radiusFigure: 1.15, minDist: 3, maxDist: 20,
+  view: { target: [0.45, 0.4, -0.3], dir: [2.6, 1.7, 7], radius: 1.2, radiusCompact: 1.05, radiusFigure: 1.15, minDist: 1.2, maxDist: 20,
     box: [[-0.62, -0.62, -0.9], [1.62, 1.45, 0.34]] },
-  compactCallouts: [1, 2, 6, 9],
+  compactCallouts: [1, 2, 6],
   keyStates: [
     { at: 60, label: 'הקפיץ מכווץ' },
     { at: 132, label: 'בלימת שירות' },
