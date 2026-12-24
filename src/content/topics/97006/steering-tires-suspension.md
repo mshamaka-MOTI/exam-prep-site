@@ -4,7 +4,7 @@ exam: "97006"
 course: vehicle
 chapters: "4, 6–7"
 order: 12
-labs: ["alignment", "suspension", "leaf-3d"]
+labs: ["alignment", "steering-geo", "suspension-types", "suspension", "leaf-3d"]
 mustKnow:
   - "להכיר את זוויות כיוון הגלגלים ואת תפקיד כל אחת"
   - "להסביר גאומטריית אקרמן, הגה כוח הידראולי וחשמלי (EPS), והיגוי בשני סרנים"

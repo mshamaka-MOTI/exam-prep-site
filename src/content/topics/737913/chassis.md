@@ -5,7 +5,7 @@ exam: "737913"
 course: systems
 order: 4
 draft: false
-labs: ["alignment", "suspension"]
+labs: ["alignment", "steering-geo", "suspension"]
 mustKnow:
   - "להגדיר קמבר (שפיעת אופן), סטייה (התכנסות והתבדרות אופנים), קסטור (קדם אופן) וזווית אקרמן, ולתאר את בדיקתן"
   - "להסביר איך ESP מתקן תת־היגוי והיגוי־יתר, ומה תפקיד חיישן זווית ההגה"

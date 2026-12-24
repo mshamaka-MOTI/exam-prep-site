@@ -5,7 +5,7 @@ exam: "737921"
 course: adas
 order: 4
 draft: false
-labs: ["suspension"]
+labs: ["suspension-types", "suspension"]
 mustKnow:
   - "לפענח סימון צמיג (רוחב, יחס חתך, מבנה, קוטר, עומס ומהירות)"
   - "להסביר מבנה רדיאלי לעומת אלכסוני"

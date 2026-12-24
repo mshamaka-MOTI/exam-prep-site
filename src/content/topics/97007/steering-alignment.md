@@ -4,7 +4,7 @@ exam: "97007"
 course: vehicle
 order: 15
 draft: false
-labs: ["alignment"]
+labs: ["alignment", "steering-geo"]
 mustKnow:
   - "להגדיר סטייה (toe: התכנסות או התבדרות אופנים), קמבר (שפיעת אופן), קסטור (קדם אופן) וזווית ציר ההיגוי (צידוד, KPI)"
   - "לפרש דו\"ח כיוון גלגלים: לפני ואחרי, ערכים בתחום ומחוצה לו"
