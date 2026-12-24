@@ -79,11 +79,12 @@ const qHref = (id: string, group: string) => {
   </div>
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 400" role="img" aria-labelledby="lab-df-t" class="df">
-        <title id="lab-df-t">סרן מניע במבט מלמעלה: גל הינע וסבבת, עטרה, בית דיפרנציאל, סטליט, שני פלנטורים, צירים ושני גלגלים. למעלה מפת הפנייה, ולמטה עמודות סל"ד ומבט מהצד על הבית</title>
+      <svg viewBox="0 0 420 540" role="img" aria-labelledby="lab-df-t" class="df">
+        <title id="lab-df-t">סרן מניע במבט מלמעלה: גל הינע וסבבת, עטרה, בית דיפרנציאל, סטליט, שני פלנטורים, צירים ושני גלגלים. למעלה מפת הפנייה, למטה מאזניים של סל"ד הגלגלים, מבט לאורך הסרן, ומבט מתוך הבית שמראה את שני הפלנטורים זזים הפוך זה לזה ואת הסטליט שמסתובב ביניהם</title>
         <defs>
           {STRIPS.map((s) => <clipPath id={`df-c-${s.id}`}><rect x={s.x} y={s.y} width={s.w} height={s.h} rx="3" /></clipPath>)}
           <clipPath id="df-c-map"><rect x="0" y="0" width="272" height="132" /></clipPath>
+          <clipPath id="df-c-rk"><rect x="8" y="426" width="404" height="104" /></clipPath>
         </defs>
 
         <!-- מפת הפנייה -->
@@ -95,6 +96,8 @@ const qHref = (id: string, group: string) => {
         </g>
         <text x="264" y="16" class="df-s df-map-t" text-anchor="start"></text>
         <text x="264" y="124" class="df-s df-stuck" text-anchor="start"></text>
+        <text x="264" y="36" class="df-s df-rad df-rad-r" text-anchor="start"></text>
+        <text x="264" y="54" class="df-s df-rad df-rad-l" text-anchor="start"></text>
 
         <!-- קרח מתחת לגלגל ימין -->
         <rect x="356" y="162" width="58" height="108" rx="10" class="df-ice" />
@@ -169,20 +172,23 @@ const qHref = (id: string, group: string) => {
         <text x="385" y="168" class="df-s df-ice-t" text-anchor="middle">קרח</text>
         <text x="210" y="288" class="df-warn" text-anchor="middle"></text>
 
-        <!-- עמודות סל"ד -->
+        <!-- מאזניים: נקודת התמיכה = הבית, הקצוות = הגלגלים. המרכז תמיד בגובה הבית -->
         <rect x="8" y="296" width="270" height="100" rx="8" class="df-scr" />
-        <text x="270" y="310" class="df-s" text-anchor="start">סל"ד (סיבובים לדקה)</text>
-        <line x1="20" x2="266" y1="0" y2="0" class="df-avg" />
-        <rect x="40" y="380" width="44" height="1" class="df-bar df-bar-l" />
-        <rect x="120" y="380" width="44" height="1" class="df-bar df-bar-c" />
-        <rect x="200" y="380" width="44" height="1" class="df-bar df-bar-r" />
-        <text x="62" y="392" class="df-s" text-anchor="middle">שמאל</text>
-        <text x="142" y="392" class="df-s" text-anchor="middle">בית</text>
-        <text x="222" y="392" class="df-s" text-anchor="middle">ימין</text>
-        <text x="62" y="0" class="df-v df-bv-l" text-anchor="middle" dir="ltr"></text>
-        <text x="142" y="0" class="df-v df-bv-c" text-anchor="middle" dir="ltr"></text>
-        <text x="222" y="0" class="df-v df-bv-r" text-anchor="middle" dir="ltr"></text>
-        <text x="18" y="310" class="df-s df-avg-t" text-anchor="end">┅ ממוצע הגלגלים</text>
+        <text x="270" y="312" class="df-s" text-anchor="start">מאזניים: סל"ד הגלגלים</text>
+        <line x1="20" x2="266" y1="376" y2="376" class="df-zero" />
+        <text x="18" y="374" class="df-s df-zero-t" text-anchor="end">0</text>
+        <path d="M143 346 L136 376 L150 376 Z" class="df-fulcrum" />
+        <line x1="43" y1="354" x2="243" y2="354" class="df-beam" />
+        <circle cx="43" cy="354" r="6" class="df-bead df-bead-l" />
+        <circle cx="243" cy="354" r="6" class="df-bead df-bead-r" />
+        <circle cx="143" cy="354" r="4.5" class="df-bead df-bead-c" />
+        <text x="43" y="340" class="df-v df-bv-l" text-anchor="middle" dir="ltr"></text>
+        <text x="143" y="340" class="df-v df-bv-c" text-anchor="middle" dir="ltr"></text>
+        <text x="243" y="340" class="df-v df-bv-r" text-anchor="middle" dir="ltr"></text>
+        <text x="43" y="392" class="df-s df-k-l" text-anchor="middle">שמאל</text>
+        <text x="143" y="392" class="df-s df-mute" text-anchor="middle">בית</text>
+        <text x="243" y="392" class="df-s df-k-r" text-anchor="middle">ימין</text>
+        <text x="143" y="330" class="df-s df-mute df-beam-k" text-anchor="middle"></text>
 
         <!-- מבט לאורך הסרן: הבית מסתובב עם העטרה -->
         <rect x="288" y="296" width="126" height="100" rx="8" class="df-scr" />
@@ -196,6 +202,27 @@ const qHref = (id: string, group: string) => {
         </g>
         <circle cx="351" cy="350" r="4" class="df-hub" />
         <text x="351" y="309" class="df-s" text-anchor="middle">מבט לאורך הסרן</text>
+
+        <!-- מבט מתוך הבית: מסתובבים יחד עם הבית, ורואים רק את ההפרש -->
+        <rect x="8" y="402" width="404" height="132" rx="8" class="df-scr" />
+        <text x="404" y="418" class="df-s df-b" text-anchor="start">רוכבים על הבית: מה זז ביחס אליו</text>
+        <g clip-path="url(#df-c-rk)">
+          <rect x="150" y="410" width="16" height="130" class="df-rack df-c-l" />
+          <rect x="254" y="410" width="16" height="130" class="df-rack df-c-r" />
+          <path class="df-rk df-rk-l" d="M150 394h16M150 404h16M150 414h16M150 424h16M150 434h16M150 444h16M150 454h16M150 464h16M150 474h16M150 484h16M150 494h16M150 504h16M150 514h16M150 524h16M150 534h16M150 544h16M150 554h16" />
+          <path class="df-rk df-rk-r" d="M254 394h16M254 404h16M254 414h16M254 424h16M254 434h16M254 444h16M254 454h16M254 464h16M254 474h16M254 484h16M254 494h16M254 504h16M254 514h16M254 524h16M254 534h16M254 544h16M254 554h16" />
+        </g>
+        <g class="df-rk-sp">
+          <circle cx="210" cy="474" r="38" class="df-sp" />
+          {Array.from({ length: 12 }, (_, k) => k * 30).map((a) => <rect x="206" y="430" width="8" height="8" rx="1.5" class="df-sp" transform={`rotate(${a} 210 474)`} />)}
+          <rect x="206" y="440" width="8" height="18" rx="2" class="rot-mark" />
+          <circle cx="210" cy="474" r="5" class="df-hub" />
+        </g>
+        <text x="80" y="466" class="df-s df-k-l" text-anchor="middle">פלנטור שמאל</text>
+        <text x="80" y="488" class="df-v df-rv-l" text-anchor="middle" dir="ltr"></text>
+        <text x="340" y="466" class="df-s df-k-r" text-anchor="middle">פלנטור ימין</text>
+        <text x="340" y="488" class="df-v df-rv-r" text-anchor="middle" dir="ltr"></text>
+        <text x="210" y="528" class="df-s df-rk-note" text-anchor="middle"></text>
       </svg>
       <div class="motion-ctl df-motion" role="group" aria-label="שליטה באנימציה">
         <button type="button" class="motion-btn motion-play df-play"></button>
@@ -339,27 +366,41 @@ const qHref = (id: string, group: string) => {
       const [pl, pr] = map(st.ice ? Infinity : R);
       svg.querySelector('.df-path-l')!.setAttribute('d', pl);
       svg.querySelector('.df-path-r')!.setAttribute('d', pr);
-      set('.df-map-t', st.ice ? 'נסיעה ישרה, גלגל ימין על קרח' : isFinite(R) ? `פנייה שמאלה, רדיוס ${R.toFixed(0)} מ׳` : 'נסיעה ישרה');
+      set('.df-map-t', st.ice ? 'נסיעה ישרה, גלגל ימין על קרח' : isFinite(R) ? `פנייה שמאלה, רדיוס ${R.toFixed(1)} מ׳` : 'נסיעה ישרה');
       set('.df-stuck', d.stuck ? 'הרכב תקוע' : '');
       set('.df-warn', d.scrub ? '⚠ נעול בפנייה: הצמיגים נגררים וההינע במאמץ' : '');
-      // עמודות
-      const max = Math.max(d.nL, d.nR, d.nC, 1) * 1.08;
-      const H = 50, base = 380;
-      const bar = (cls: string, n: number, x: number, label: string) => {
-        const h = Math.max(1, (n / max) * H);
-        const r = svg.querySelector(cls)!;
-        r.setAttribute('y', String(base - h)); r.setAttribute('height', String(h));
-        const t = svg.querySelector(label)!;
-        t.setAttribute('y', String(base - h - 4));
-        return t;
-      };
-      bar('.df-bar-l', st.hide ? 0 : d.nL, 40, '.df-bv-l').textContent = st.hide ? '?' : String(Math.round(d.nL));
-      bar('.df-bar-c', d.nC, 120, '.df-bv-c').textContent = String(Math.round(d.nC));
-      bar('.df-bar-r', d.nR, 200, '.df-bv-r').textContent = String(Math.round(d.nR));
-      const avgY = base - (((d.nL + d.nR) / 2) / max) * H;
-      const avg = svg.querySelector('.df-avg')!;
-      avg.setAttribute('y1', avgY.toFixed(1)); avg.setAttribute('y2', avgY.toFixed(1));
-      svg.querySelector('.df-avg')!.classList.toggle('df-hidden', st.hide);
+      // רדיוסים במפה: כל גלגל עובר מעגל משלו
+      const kmhOf = (n: number) => (n * 2 * Math.PI * 0.31 * 60) / 1000;
+      if (isFinite(R) && !st.ice) {
+        set('.df-rad-r', `חיצוני: ${(R + TRACK / 2).toFixed(1)} מ׳ · ${Math.round(kmhOf(d.nR))} קמ״ש`);
+        set('.df-rad-l', `פנימי: ${(R - TRACK / 2).toFixed(1)} מ׳ · ${st.hide ? '?' : Math.round(kmhOf(d.nL))} קמ״ש`);
+      } else { set('.df-rad-r', ''); set('.df-rad-l', ''); }
+      // מאזניים: הגובה של כל קצה = סל"ד הגלגל, המרכז = הבית
+      const base = 376, k = 26 / Math.max(d.nC, 1);
+      const yL = base - d.nL * k, yR = base - d.nR * k, yC = base - d.nC * k;
+      const beam = svg.querySelector('.df-beam')!;
+      beam.setAttribute('y1', yL.toFixed(1)); beam.setAttribute('y2', yR.toFixed(1));
+      svg.querySelector('.df-bead-l')!.setAttribute('cy', yL.toFixed(1));
+      svg.querySelector('.df-bead-r')!.setAttribute('cy', yR.toFixed(1));
+      svg.querySelector('.df-bead-c')!.setAttribute('cy', yC.toFixed(1));
+      svg.querySelector('.df-fulcrum')!.setAttribute('d', `M143 ${yC.toFixed(1)} L136 ${base} L150 ${base} Z`);
+      const lbl = (sel: string, y: number, txt: string) => { const t = svg.querySelector(sel)!; t.setAttribute('y', String(Math.max(326, y - 10))); t.textContent = txt; };
+      lbl('.df-bv-l', yL, st.hide ? '?' : String(Math.round(d.nL)));
+      lbl('.df-bv-c', yC, String(Math.round(d.nC)));
+      lbl('.df-bv-r', yR, String(Math.round(d.nR)));
+      svg.querySelector('.df-bead-l')!.classList.toggle('df-hidden', st.hide);
+      set('.df-beam-k', '');
+      // רוכבים על הבית: הפלנטורים זזים הפוך זה לזה, והסטליט מסתובב ביניהם
+      const K = 70, relL = st.a.sl - st.a.c, relR = st.a.sr - st.a.c;
+      const offL = ((-relL * K) % 10 + 10) % 10, offR = ((-relR * K) % 10 + 10) % 10;
+      svg.querySelector('.df-rk-l')!.setAttribute('transform', `translate(0 ${offL.toFixed(2)})`);
+      svg.querySelector('.df-rk-r')!.setAttribute('transform', `translate(0 ${offR.toFixed(2)})`);
+      const th = ((relR * K) / 42) * (180 / Math.PI);
+      svg.querySelector('.df-rk-sp')!.setAttribute('transform', `rotate(${(-th % 360).toFixed(2)} 210 474)`);
+      const rel = (n: number) => { const r = Math.round(n - d.nC); return `${r > 0 ? '+' : ''}${r} rpm`; };
+      set('.df-rv-l', st.hide ? '?' : rel(d.nL));
+      set('.df-rv-r', rel(d.nR));
+      set('.df-rk-note', Math.abs(d.nS) < 0.5 ? 'אין הפרש: ביחס לבית הכול עומד, והמכלול מסתובב כגוש אחד' : 'מה שפלנטור אחד מרוויח, השני מפסיד, והסטליט מסתובב ביניהם');
       // טבלה
       set('.df-v-l', st.hide ? '?' : rpm(d.nL));
       set('.df-v-r', rpm(d.nR));
@@ -543,6 +584,17 @@ const qHref = (id: string, group: string) => {
   .df .df-avg { stroke: #111827; stroke-width: 1.5; stroke-dasharray: 4 3; }
   .df .df-avg.df-hidden { opacity: 0; }
   .df .df-avg-t { fill: #111827; }
+  .df .df-zero { stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .df .df-zero-t, .df .df-mute { fill: #64748b; }
+  .df .df-fulcrum { fill: #cbd5e1; stroke: #64748b; stroke-width: 1.2; }
+  .df .df-beam { stroke: #0f172a; stroke-width: 5; stroke-linecap: round; }
+  .df .df-bead-l { fill: #2563eb; } .df .df-bead-r { fill: #ea580c; } .df .df-bead-c { fill: #64748b; stroke: #fff; stroke-width: 1.5; }
+  .df .df-bead.df-hidden { opacity: 0.25; }
+  .df .df-rad-r { fill: #c2410c; font-size: 13px; } .df .df-rad-l { fill: #1d4ed8; font-size: 13px; }
+  .df .df-rack { stroke: #334155; stroke-width: 1; }
+  .df .df-rk { stroke: #334155; stroke-width: 3; }
+  .df.df-spin .df-rk-sp .df-sp { fill: #fcd34d; stroke: #b45309; }
+  .df .df-rk-note { fill: #334155; font-size: 14px; }
   .df .df-k-l { fill: #1d4ed8; } .df .df-k-r { fill: #c2410c; }
   .df-motion { margin-top: 8px; flex: none; }
   .lab-fig .df-motion svg, .lab-on .lab-fig .df-motion svg { flex: none; width: 18px; height: 18px; min-height: 0; background: none; }
