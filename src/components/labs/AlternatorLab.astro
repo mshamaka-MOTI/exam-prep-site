@@ -1,0 +1,494 @@
+---
+// מעבדה אינטראקטיבית: האלטרנטור. רוטור (שדה עירור) מסתובב בסטטור תלת־פאזי, גשר של 6 דיודות מיישר ל־DC,
+// הווסת שולט בזרם השדה בהפעלה ברוחב פולס (PWM), ונורית הטעינה מחוברת להדק L.
+// סקופ: שלוש הפאזות, B+ אחרי היישור, ו־B+ בצימוד AC (האדווה מוגדלת). תקלות: דיודה פתוחה או מקוצרת, פחמים, וסת, נתק בהדק L.
+// מודל פשוט ומואץ; הזרמים, המתחים והספים לדוגמה בלבד. איור מקורי.
+import '../../styles/labs.css';
+const PRACTICE: Record<string, { id: string; t: string }[]> = {
+  '97007/charging-starting': [
+    { id: '97007/2025-spring-a/q21', t: 'נורת טעינה לא נדלקת בהפעלת ההצתה' },
+    { id: '97007/2024-spring-b/q22', t: 'נתק בהדק L באלטרנטור' },
+    { id: '97007/2025-spring-b/q21', t: 'מתח טעינה נמוך עם 70% מחזור עבודה' },
+    { id: '97007/2026-spring-b/q21', t: 'טעינת יתר: וסת המתח' },
+    { id: '97007/2026-spring-b/q19', t: 'מדידת זרם יציאת האלטרנטור' },
+    { id: '97007/2022-summer-b/q22', t: 'נתק בווסת המתח' },
+  ],
+  '97006/charging': [
+    { id: '97006/bank-c33/q01', t: 'גרף תלת־פאזי באלטרנטור' },
+    { id: '97006/bank-c33/q09', t: 'תפקיד גשר הדיודות' },
+    { id: '97006/bank-c33/q19', t: 'חישוב תדירות' },
+    { id: '97006/2024-spring-a/q25', t: 'וסת המתח באלטרנטור' },
+    { id: '97006/2024-summer-a/q07', t: 'סליל השדה באלטרנטור' },
+    { id: '97006/practice/mol-13', t: 'נורת טעינה דולקת למרות טעינה תקינה' },
+    { id: '97006/2025-summer-a/q20', t: 'קבל אחרי גשר דיודות' },
+  ],
+  '737911/electrical': [
+    { id: '737911/2026-spring/q16', t: 'טעינה חכמה: PWM לשדה האלטרנטור' },
+    { id: '737911/2023-spring/q16', t: 'מערכת טעינה חכמה: האטה והאצה' },
+  ],
+};
+const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
+const practice = PRACTICE[topicId] || [];
+const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
+// שלוש פאזות: מיקום הכריכה בסטטור, עמודת הדיודות בגשר, וגובה הקו המחבר
+const PH = [
+  { k: 'U', a: -90, x: 190, y: 84, c: 'al-pu' },
+  { k: 'V', a: 30, x: 225, y: 92, c: 'al-pv' },
+  { k: 'W', a: 150, x: 260, y: 100, c: 'al-pw' },
+];
+const diode = (x: number, y: number) => `M${x - 6} ${y + 5} L${x + 6} ${y + 5} L${x} ${y - 5} Z M${x - 6} ${y - 5} H${x + 6}`;
+---
+
+<section class="lab card" data-lab="alternator" data-step-title="התנסות: האלטרנטור">
+  <h2>התנסות: איך האלטרנטור טוען, ואיך רואים דיודה פגועה</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בסוף תדעו להסביר איך נוצר זרם חילופין תלת־פאזי ואיך הוא מיושר, איך הווסת שולט במתח בעזרת זרם השדה, למה נורית הטעינה נדלקת, ואיך מזהים בסקופ דיודה פגועה.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 440" role="img" aria-labelledby="lab-al-t" class="al">
+        <title id="lab-al-t">אלטרנטור: רוטור מסתובב בתוך סטטור עם שלוש כריכות U, V ו־W, גשר של שש דיודות, הדק B+ למצבר, וסת ששולט בזרם השדה דרך הפחמים, ונורית טעינה בין מתג ההצתה להדק L. למטה: סקופ ואות הפיקוד של השדה</title>
+        <!-- סטטור ורוטור -->
+        <circle cx="78" cy="96" r="62" class="al-stator" />
+        <circle cx="78" cy="96" r="44" class="al-gap" />
+        {PH.map((p) => (
+          <g transform={`rotate(${p.a} 78 96)`}>
+            <rect x="122" y="84" width="16" height="24" rx="3" class={`al-wind ${p.c}`} />
+          </g>
+        ))}
+        {PH.map((p) => {
+          const r = (p.a * Math.PI) / 180;
+          const x = 78 + 70 * Math.cos(r), y = 96 + 70 * Math.sin(r);
+          return <text x={x.toFixed(0)} y={(y + 4).toFixed(0)} text-anchor="middle" class={`al-s al-b ${p.c}-t`} dir="ltr">{p.k}</text>;
+        })}
+        <g class="al-rotor">
+          <rect x="70" y="58" width="16" height="76" rx="5" class="al-rot" />
+          <rect x="70" y="58" width="16" height="34" rx="5" class="al-n" />
+          <rect x="70" y="100" width="16" height="34" rx="5" class="al-sp" />
+          <text x="78" y="80" text-anchor="middle" class="al-s al-b" dir="ltr">N</text>
+          <text x="78" y="122" text-anchor="middle" class="al-s al-b" dir="ltr">S</text>
+        </g>
+        <text x="78" y="20" text-anchor="middle" class="al-s al-b">סטטור ורוטור</text>
+        <!-- חיבור הפאזות לגשר -->
+        <path d="M138 84 H190" class="al-w al-u-w" />
+        <path d="M120 128 Q150 120 150 92 H225" class="al-w al-v-w" />
+        <path d="M36 128 Q60 176 160 100 H260" class="al-w al-w-w" />
+        <!-- גשר דיודות -->
+        <rect x="172" y="26" width="106" height="128" rx="6" class="al-box" />
+        <path d="M190 36 H340" class="al-w al-big al-bplus" />
+        <path d="M184 144 H266" class="al-w al-big" />
+        {PH.map((p, i) => (
+          <g>
+            <line x1={p.x} y1="36" x2={p.x} y2="144" class="al-w" />
+            <path d={diode(p.x, 62)} class={`al-dio al-d${i}p`} data-d={`${i}p`} />
+            <path d={diode(p.x, 120)} class={`al-dio al-d${i}n`} data-d={`${i}n`} />
+            <circle cx={p.x} cy={p.y} r="2.5" class="al-dot" />
+          </g>
+        ))}
+        <path d="M225 144 V160 M215 160 H235 M219 164 H231 M223 168 H227" class="al-gnd" />
+        <text x="225" y="182" text-anchor="middle" class="al-s">גשר 6 דיודות</text>
+        <text x="300" y="30" text-anchor="middle" class="al-s al-b" dir="ltr">B+</text>
+        <!-- מצבר -->
+        <rect x="340" y="20" width="64" height="36" rx="5" class="al-bat" />
+        <text x="372" y="42" text-anchor="middle" class="al-s al-b">מצבר</text>
+        <!-- וסת -->
+        <rect x="300" y="78" width="104" height="58" rx="6" class="al-reg" />
+        <text x="352" y="98" text-anchor="middle" class="al-s al-b">וסת</text>
+        <text x="352" y="112" text-anchor="middle" class="al-s" dir="ltr">PWM</text>
+        <text x="352" y="128" text-anchor="middle" class="al-s al-duty-t" dir="ltr"></text>
+        <path d="M320 36 V78" class="al-w" />
+        <text x="324" y="64" class="al-s">חישה</text>
+        <!-- שדה: וסת ← פחמים ← רוטור -->
+        <path d="M300 126 H286 V192 H78 V160" class="al-w al-field" />
+        <rect x="72" y="150" width="12" height="10" rx="2" class="al-brush" />
+        <text x="96" y="204" class="al-s">פחמים וטבעות החלקה</text>
+        <!-- נורית טעינה -->
+        <path d="M390 56 V172 H378" class="al-w al-lampw" />
+        <circle cx="372" cy="172" r="2.5" class="al-pin" />
+        <line x1="372" y1="172" x2="352" y2="166" class="al-ign" />
+        <circle cx="352" cy="172" r="2.5" class="al-pin" />
+        <text x="362" y="188" text-anchor="middle" class="al-s">הצתה</text>
+        <path d="M352 172 H330" class="al-w al-lampw" />
+        <circle cx="320" cy="172" r="10" class="al-lamp" />
+        <path d="M313 165 L327 179 M327 165 L313 179" class="al-lampx" />
+        <path d="M310 172 H298 V136" class="al-w al-lampw" />
+        <text x="296" y="150" text-anchor="end" class="al-s al-b" dir="ltr">L</text>
+        <text x="320" y="196" text-anchor="middle" class="al-s">נורית טעינה</text>
+        <!-- סקופ -->
+        <rect x="10" y="212" width="400" height="176" rx="8" class="al-scr" />
+        <text x="400" y="228" text-anchor="start" class="al-s al-ch"></text>
+        <text x="16" y="228" class="al-s al-tb" dir="ltr"></text>
+        <path class="al-grid" d="" />
+        <text x="36" y="246" text-anchor="end" class="al-s al-yt" dir="ltr"></text>
+        <text x="36" y="304" text-anchor="end" class="al-s al-ym" dir="ltr"></text>
+        <text x="36" y="384" text-anchor="end" class="al-s al-yb" dir="ltr"></text>
+        <path class="al-tr al-tr0" d="" />
+        <path class="al-tr al-tr1" d="" />
+        <path class="al-tr al-tr2" d="" />
+        <!-- פיקוד השדה -->
+        <text x="400" y="404" text-anchor="start" class="al-s al-pwm-t">פיקוד השדה (PWM) מהווסת</text>
+        <path class="al-pwm" d="" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>הרוטור</b> הוא אלקטרומגנט: זרם השדה (זרם עירור) נכנס דרך הפחמים וטבעות ההחלקה. כשהוא מסתובב, הוא משרה בשלוש כריכות <b>הסטטור</b> זרם חילופין (AC), בהפרש של 120° בין פאזה לפאזה.</span>
+        <span><b>גשר 6 הדיודות</b> (3 חיוביות ו־3 שליליות) מיישר את זרם החילופין לזרם ישר (DC) בהדק B+. נשארת אדווה (ripple) קטנה: 6 "גבעות" בכל מחזור חשמלי.</span>
+        <span><b>הווסת</b> מודד את המתח ומשנה את מחזור העבודה (PWM, הפעלה ברוחב פולס) של זרם השדה: יותר עומס = יותר פיקוד. כך המתח נשאר בסביבות <bdi dir="ltr">14.0–14.5 V</bdi>.</span>
+        <span><b>תדר:</b> <bdi dir="ltr">f = p · n / 60</bdi>, כש־p הוא מספר זוגות הקטבים ברוטור (כאן 6), ו־n הוא סל"ד האלטרנטור.</span>
+      </figcaption>
+      <div class="meter al-ctl" aria-label="פקדים ומדידות">
+        <div class="meter-row" role="group" aria-label="מנוע">
+          <button type="button" class="btn al-ignbtn" aria-pressed="false">הצתה</button>
+          <button type="button" class="btn al-engbtn" aria-pressed="false">מנוע מונע</button>
+        </div>
+        <label class="al-row">סל"ד מנוע <input type="range" min="800" max="6000" step="100" value="800" class="al-rpm-in lab-theta"> <b class="al-rpmv" dir="ltr">800</b></label>
+        <label class="al-row">עומס צרכנים <input type="range" min="10" max="120" step="5" value="30" class="al-load-in lab-theta"> <b class="al-loadv" dir="ltr">30 A</b></label>
+        <div class="meter-row" role="group" aria-label="ערוץ הסקופ">
+          <button type="button" class="btn" data-ch="ph" aria-pressed="true">3 פאזות</button>
+          <button type="button" class="btn" data-ch="dc" aria-pressed="false">B+ (DC)</button>
+          <button type="button" class="btn" data-ch="ac" aria-pressed="false">B+ בצימוד AC</button>
+        </div>
+        <table class="al-live" dir="rtl"><tbody>
+          <tr><td>מתח B+</td><td class="al-v-b" dir="ltr"></td><td>זרם יציאה</td><td class="al-v-i" dir="ltr"></td></tr>
+          <tr><td>פיקוד שדה</td><td class="al-v-d" dir="ltr"></td><td>זרם שדה</td><td class="al-v-if" dir="ltr"></td></tr>
+          <tr><td>סל"ד אלטרנטור</td><td class="al-v-n" dir="ltr"></td><td>תדר פאזה</td><td class="al-v-f" dir="ltr"></td></tr>
+          <tr><td>אדוות AC (שיא לשיא)</td><td class="al-v-r" dir="ltr"></td><td>נורית טעינה</td><td class="al-v-l"></td></tr>
+        </tbody></table>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  {practice.length > 0 && (
+    <div class="al-practice">
+      <h3>שאלות לתרגול על מה שראיתם</h3>
+      <ul>
+        {practice.map((p) => <li><a href={qHash(p.id)}>{p.t}</a> <span class="muted">(<bdi dir="ltr">{p.id}</bdi>)</span></li>)}
+      </ul>
+    </div>
+  )}
+</section>
+
+<script>
+  import { runLab, still, pick, type Task } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="alternator"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector('svg')!;
+    const q = <T extends Element = Element>(s: string) => root.querySelector<T>(s)!;
+    type Fault = 'none' | 'd-open' | 'd-short' | 'brushes' | 'reg' | 'lamp';
+    type Ch = 'ph' | 'dc' | 'ac';
+    const P = 6, RATIO = 2.7, TARGET = 14.3, TAU = Math.PI * 2;
+    const st = {
+      ign: false, eng: false, rpm: 800, load: 30, ch: 'ph' as Ch, fault: 'none' as Fault, ratio: RATIO,
+      duty: 0, ang: 0, v: 12.6, iout: 0, hideF: false, bad: 0, sawHigh: false,
+    };
+    const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const nAlt = () => (st.eng ? st.rpm * st.ratio : 0);
+    // כמה דיודות עובדות: [חיובית, שלילית] לכל פאזה. הדיודה הפגועה: החיובית של פאזה U
+    const okD = () => [[st.fault !== 'd-open' && st.fault !== 'd-short', st.fault !== 'd-short'], [true, true], [true, true]];
+    const env = (th: number) => {
+      const d = okD();
+      let hi = -9, lo = 9;
+      for (let k = 0; k < 3; k++) {
+        const s = Math.sin(th - (k * TAU) / 3);
+        if (d[k][0]) hi = Math.max(hi, s);
+        if (d[k][1]) lo = Math.min(lo, s);
+      }
+      return hi - lo;
+    };
+    const envMean = () => { let s = 0; for (let i = 0; i < 120; i++) s += env((i / 120) * TAU); return s / 120; };
+    const envPP = () => { let a = 9, b = -9; for (let i = 0; i < 240; i++) { const e = env((i / 240) * TAU); a = Math.min(a, e); b = Math.max(b, e); } return b - a; };
+
+    const model = () => {
+      const n = nAlt();
+      const imax = n > 1000 ? 110 * (1 - Math.exp(-(n - 1000) / 2000)) : 0;
+      const df = st.fault === 'd-open' ? 0.72 : st.fault === 'd-short' ? 0.4 : 1;
+      const fieldOk = st.ign && st.fault !== 'brushes' && st.fault !== 'lamp';
+      const cap = fieldOk ? imax * df : 0;
+      const need = st.load + 5;
+      let dutyT = 0, v = 12.6, iout = 0;
+      if (!st.ign) { dutyT = 0; v = 12.6; iout = 0; }
+      else if (!fieldOk) { dutyT = st.fault === 'lamp' ? 0 : 1; v = st.eng ? 12.6 - st.load * 0.012 : 12.6; iout = 0; }
+      else if (st.fault === 'reg') { dutyT = 1; iout = cap; v = st.eng ? Math.min(16.4, TARGET + Math.max(0, cap - st.load) * 0.04 + 0.6) : 12.6; }
+      else if (!st.eng) { dutyT = 0.25; v = 12.6; iout = 0; } // הצתה בלי מנוע: עירור מוקדם קטן
+      else if (cap >= need) { dutyT = need / Math.max(1, imax * df); iout = need; v = TARGET; }
+      else { dutyT = 1; iout = cap; v = 12.6 - (need - cap) * 0.015; }
+      return { dutyT: clamp(dutyT), v, iout, fieldOk };
+    };
+    const ripplePP = (iout: number) => (st.eng && iout > 1 ? envPP() * 0.65 * (0.4 + iout / 80) * (st.fault === 'd-short' ? 2 : 1) : 0);
+    const lamp = () => {
+      if (!st.ign || st.fault === 'lamp') return 'off';
+      if (st.fault === 'd-short' && st.eng) return 'dim';
+      return model().iout > 2 ? 'off' : 'on';
+    };
+
+    let t = 0;
+    const step = (dt: number) => {
+      t += dt;
+      const m = model();
+      st.duty += (m.dutyT - st.duty) * clamp(dt / 0.3);
+      st.v += (m.v - st.v) * clamp(dt / 0.5);
+      st.iout += (m.iout - st.iout) * clamp(dt / 0.4);
+      if (st.v > 15) st.sawHigh = true;
+      // סיבוב לתצוגה: מואט מאוד
+      st.ang = (st.ang + nAlt() * dt * 0.05) % 360;
+    };
+    const settle = () => { const m = model(); st.duty = m.dutyT; st.v = m.v; st.iout = m.iout; };
+
+    const X0 = 40, X1 = 404, YT = 240, YB = 380;
+    const paint = () => {
+      const m = model();
+      const n = nAlt(), f = (P * n) / 60;
+      svg.classList.toggle('al-still', still());
+      if (!still()) q('.al-rotor').setAttribute('transform', `rotate(${st.ang.toFixed(1)} 78 96)`);
+      const gen = st.iout > 2 && st.eng;
+      svg.classList.toggle('al-gen', gen);
+      svg.classList.toggle('al-fon', m.fieldOk && st.duty > 0.02);
+      (q('.al-field') as SVGElement).style.strokeWidth = String(1.5 + 3 * st.duty);
+      q('.al-duty-t').textContent = st.ign ? `${Math.round(st.duty * 100)}%` : '';
+      q('.al-ign').setAttribute('y2', st.ign ? '172' : '160');
+      const L = lamp();
+      svg.classList.toggle('al-lamp-on', L === 'on');
+      svg.classList.toggle('al-lamp-dim', L === 'dim');
+      svg.classList.toggle('al-lamp-cut', st.fault === 'lamp');
+      svg.classList.toggle('al-lampflow', st.ign && L !== 'off');
+      // דיודה פגועה: מסמנים אותה רק אחרי שהתלמיד זיהה (או במצב חופשי)
+      svg.querySelectorAll('.al-dio').forEach((d) => d.classList.toggle('al-dbad', st.bad > 0 && (d as SVGElement).dataset.d === '0p'));
+      // סקופ
+      const W = X1 - X0;
+      const th0 = still() ? 0 : ((st.ang * P) / 180) * Math.PI * 0.5;
+      const trs = [q('.al-tr0'), q('.al-tr1'), q('.al-tr2')];
+      trs.forEach((p) => p.setAttribute('d', ''));
+      let grid = '';
+      for (let i = 0; i <= 10; i++) grid += `M${X0 + (W * i) / 10} ${YT} V${YB}`;
+      for (let j = 0; j <= 4; j++) grid += `M${X0} ${YT + ((YB - YT) * j) / 4} H${X1}`;
+      q('.al-grid').setAttribute('d', grid);
+      const NPT = 180, CYC = 3;
+      const ms = f > 0 ? ((CYC / f) * 1000) / 10 : 0;
+      q('.al-tb').textContent = f > 0 ? `${ms.toFixed(ms < 1 ? 2 : 1)} ms/div` : '';
+      const pp = ripplePP(st.iout);
+      if (st.ch === 'ph') {
+        q('.al-ch').textContent = 'ערוץ: מתח הפאזות U, V, W (מול הארקה)';
+        q('.al-yt').textContent = '20 V'; q('.al-ym').textContent = '10'; q('.al-yb').textContent = '0';
+        const Y = (v: number) => YB - (clamp(v, -2, 20) / 20) * (YB - YT);
+        if (n > 0 && (st.iout > 0.5 || st.fault === 'reg')) {
+          const d = okD();
+          for (let k = 0; k < 3; k++) {
+            let s = '';
+            for (let i = 0; i <= NPT; i++) {
+              const th = (i / NPT) * CYC * TAU + th0;
+              const A = (st.v / 2 + 0.7) * 1.25;
+              let u = st.v / 2 + A * Math.sin(th - (k * TAU) / 3);
+              const hiClip = d[k][0] ? st.v + 0.7 : 99, loClip = d[k][1] ? -0.7 : -99;
+              u = Math.max(loClip, Math.min(hiClip, u));
+              if (!d[k][1] && !d[k][0]) u = Math.max(0, u * 0.6);
+              s += `${i ? 'L' : 'M'}${(X0 + (W * i) / NPT).toFixed(1)} ${Y(u).toFixed(1)}`;
+            }
+            trs[k].setAttribute('d', s);
+          }
+        } else trs[0].setAttribute('d', `M${X0} ${Y(0)} H${X1}`);
+      } else if (st.ch === 'dc') {
+        q('.al-ch').textContent = 'ערוץ: מתח B+ (DC)';
+        q('.al-yt').textContent = '20 V'; q('.al-ym').textContent = '10'; q('.al-yb').textContent = '0';
+        const Y = (v: number) => YB - (clamp(v, 0, 20) / 20) * (YB - YT);
+        const mean = envMean();
+        let s = '';
+        for (let i = 0; i <= NPT; i++) {
+          const th = (i / NPT) * CYC * TAU + th0;
+          const r = pp ? ((env(th) - mean) / envPP()) * pp : 0;
+          s += `${i ? 'L' : 'M'}${(X0 + (W * i) / NPT).toFixed(1)} ${Y(st.v + r).toFixed(1)}`;
+        }
+        trs[0].setAttribute('d', s);
+      } else {
+        q('.al-ch').textContent = 'ערוץ: B+ בצימוד AC (רק האדווה, מוגדלת)';
+        q('.al-yt').textContent = '+1 V'; q('.al-ym').textContent = '0'; q('.al-yb').textContent = '−1 V';
+        const Y = (v: number) => (YT + YB) / 2 - (clamp(v, -1.1, 1.1) / 1) * ((YB - YT) / 2);
+        const mean = envMean();
+        let s = '';
+        for (let i = 0; i <= NPT; i++) {
+          const th = (i / NPT) * CYC * TAU + th0;
+          const r = pp ? ((env(th) - mean) / envPP()) * pp : 0;
+          s += `${i ? 'L' : 'M'}${(X0 + (W * i) / NPT).toFixed(1)} ${Y(r).toFixed(1)}`;
+        }
+        trs[0].setAttribute('d', s);
+      }
+      // PWM
+      const D = clamp(st.duty);
+      const yH = 412, yL = 434, per = 36;
+      let pw = `M${X0} ${yL}`;
+      if (D > 0.995) pw = `M${X0} ${yH} H${X1}`;
+      else if (D > 0.005) for (let x = X0; x + per <= X1; x += per) pw += ` V${yH} H${(x + per * D).toFixed(1)} V${yL} H${x + per}`;
+      else pw += ` H${X1}`;
+      q('.al-pwm').setAttribute('d', st.ign ? pw : `M${X0} ${yL} H${X1}`);
+      // מדידות
+      q('.al-v-b').textContent = `${st.v.toFixed(2)} V`;
+      q('.al-v-i').textContent = `${Math.round(st.iout)} A`;
+      q('.al-v-d').textContent = `${Math.round(D * 100)}%`;
+      q('.al-v-if').textContent = `${(m.fieldOk ? 4.5 * D : 0).toFixed(1)} A`;
+      q('.al-v-n').textContent = String(Math.round(n));
+      q('.al-v-f').textContent = st.hideF ? '?' : `${Math.round(f)} Hz`;
+      q('.al-v-r').textContent = `${pp.toFixed(2)} V`;
+      q('.al-v-l').textContent = { on: 'דולקת', dim: 'דולקת חלש', off: 'כבויה' }[L];
+      q('.al-rpmv').textContent = String(st.rpm);
+      q('.al-loadv').textContent = `${st.load} A`;
+      q('.al-ignbtn').setAttribute('aria-pressed', String(st.ign));
+      q('.al-engbtn').setAttribute('aria-pressed', String(st.eng));
+      root.querySelectorAll<HTMLElement>('[data-ch]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ch === st.ch)));
+    };
+    let last = 0;
+    const loop = (now: number) => {
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+      if (root.isConnected) { if (still()) settle(); else step(dt); paint(); }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+
+    const sync = () => { q<HTMLInputElement>('.al-rpm-in').value = String(st.rpm); q<HTMLInputElement>('.al-load-in').value = String(st.load); };
+    q<HTMLInputElement>('.al-rpm-in').addEventListener('input', (e) => { st.rpm = Number((e.target as HTMLInputElement).value); });
+    q<HTMLInputElement>('.al-load-in').addEventListener('input', (e) => { st.load = Number((e.target as HTMLInputElement).value); });
+    q<HTMLElement>('.al-ignbtn').addEventListener('click', () => { st.ign = !st.ign; if (!st.ign) st.eng = false; });
+    q<HTMLElement>('.al-engbtn').addEventListener('click', () => { st.eng = !st.eng; if (st.eng) st.ign = true; });
+    root.querySelectorAll<HTMLElement>('[data-ch]').forEach((b) => b.addEventListener('click', () => { st.ch = b.dataset.ch as Ch; }));
+
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { ign: true, eng: true, rpm: 2000, load: 30, ch: 'ph', fault: 'none', ratio: RATIO, hideF: false, bad: 0, sawHigh: false }, s);
+      sync(); settle();
+    };
+    const FAULTS: Fault[] = ['d-open', 'brushes', 'reg', 'lamp'];
+    let mystery: Fault = 'd-open';
+    let fq = { rpm: 2000, ratio: 2.5 };
+
+    const tasks: Task[] = [
+      {
+        id: 'pwm', title: 'הווסת ו־PWM',
+        setup: () => reset({ rpm: 900, load: 20 }),
+        prompt: () => 'המנוע בסרק. הגדילו לאט את <b>עומס הצרכנים</b> (אורות, מאוורר, חימום חלון) עד 120 A, והסתכלו על פיקוד השדה ועל המתח. מה נכון?',
+        options: [
+          { t: 'הפיקוד עולה כדי לשמור על המתח. בעומס גבוה בסרק הוא מגיע ל־100%, והמתח מתחיל לרדת', ok: true, why: 'נכון. הווסת מגדיל את מחזור העבודה, זרם השדה גדל, השדה המגנטי חזק יותר, והסטטור נותן יותר זרם. בסרק לאלטרנטור יש גבול: ב־100% הוא לא יכול לתת יותר, והמצבר משלים את החסר (ומתרוקן). העלו את הסל"ד וראו שהמתח חוזר ל־14.3 V.' },
+          { t: 'הפיקוד יורד, כי צריך פחות מתח', why: 'הפוך: יותר צרכנים מושכים יותר זרם, והמתח נוטה לרדת. הווסת מגיב בהגדלת הפיקוד.' },
+          { t: 'הפיקוד לא משתנה, הסל"ד קובע הכול', why: 'הסל"ד משפיע, אבל בכל סל"ד הווסת משנה את זרם השדה. זו הדרך היחידה לשלוט במתח של אלטרנטור.' },
+        ],
+      },
+      {
+        id: 'freq', title: 'חישוב תדר',
+        field: 'Hz',
+        setup: () => { fq = { rpm: pick(8, 30) * 100, ratio: pick(20, 30) / 10 }; reset({ rpm: fq.rpm, ratio: fq.ratio, hideF: true }); },
+        prompt: () => `לרוטור 12 קטבים (6 זוגות). המנוע מסתובב ב־<bdi dir="ltr">${fq.rpm}</bdi> סל"ד, ויחס הגלגלות בין המנוע לאלטרנטור הוא <bdi dir="ltr">${fq.ratio}:1</bdi>. מה התדר של מתח הפאזה?`,
+        check: (x) => {
+          const n = fq.rpm * fq.ratio, f = (6 * n) / 60;
+          const ok = Math.abs(x - f) <= Math.max(2, f * 0.02);
+          return [ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + `קודם סל"ד האלטרנטור: <bdi dir="ltr">n = ${fq.rpm} · ${fq.ratio} = ${Math.round(n)}</bdi>. אחר כך <bdi dir="ltr">f = p · n / 60 = 6 · ${Math.round(n)} / 60 = ${Math.round(f)} Hz</bdi>. זמן מחזור: <bdi dir="ltr">T = 1 / f ≈ ${(1000 / f).toFixed(2)} ms</bdi>.`];
+        },
+      },
+      {
+        id: 'lamp', title: 'נורית הטעינה',
+        setup: () => reset({ eng: false }),
+        prompt: () => 'ההצתה פתוחה והמנוע עוד לא מונע: נורית הטעינה דולקת. לחצו על "מנוע מונע" ושימו לב מה קורה לנורית. למה היא נכבית?',
+        options: [
+          { t: 'כשהאלטרנטור מייצר, גם בהדק L יש מתח של כ־14 V. אין הפרש מתח על הנורית, ולכן אין זרם', ok: true, why: 'נכון. הנורית מחוברת בין מתג ההצתה להדק L. כשהאלטרנטור עומד, הדק L קרוב לאפס, וזורם זרם דרך הנורית (ובאלטרנטורים רבים הוא גם נותן את העירור המוקדם לרוטור). כשהאלטרנטור טוען, הדק L עולה למתח הטעינה, והנורית נכבית. נורית שלא נדלקת בכלל בהצתה = נורה שרופה או נתק בהדק L, ואז באלטרנטור כזה אין עירור ואין טעינה.' },
+          { t: 'המחשב מכבה אותה אחרי כמה שניות בכל מקרה', why: 'הנורית לא כבית לפי זמן. היא כבית כי יש עכשיו מתח בהדק L. אם האלטרנטור לא טוען, היא נשארת דולקת.' },
+          { t: 'המצבר מתמלא, ואז הנורית נכבית', why: 'הנורית נכבית מיד כשהאלטרנטור מתחיל לייצר, הרבה לפני שהמצבר מתמלא.' },
+        ],
+      },
+      {
+        id: 'diode', title: 'דיודה פגועה בסקופ',
+        setup: () => reset({ fault: 'd-open', rpm: 1800, load: 50, ch: 'ac' }),
+        prompt: () => 'מתח הטעינה נמוך מעט, והאלטרנטור לא מגיע לזרם הנקוב. בסקופ על B+ בצימוד AC (רק האדווה) רואים "שן" חסרה בכל מחזור, והאדווה מעל <bdi dir="ltr">0.5 V</bdi>. החליפו גם לערוץ "3 פאזות". מה התקלה?',
+        options: [
+          { t: 'דיודה פגועה בגשר (כאן: הדיודה החיובית של פאזה U פתוחה)', ok: true, why: 'נכון. בגשר תקין יש 6 גבעות שוות בכל מחזור. כשדיודה אחת פתוחה, חצי גל של פאזה אחת לא מגיע ל־B+, ונוצר "חור" קבוע בגל. בערוץ הפאזות רואים שהפאזה U עולה מעל מתח B+ (אין מי שיגביל אותה). מחליפים את גשר הדיודות. בודקים במצב דיודה במודד: כל דיודה מוליכה רק בכיוון אחד.' },
+          { t: 'רצועה מחליקה', why: 'רצועה מחליקה מורידה את הסל"ד והזרם, אבל הגל נשאר סימטרי, בלי "שן" חסרה שחוזרת בכל מחזור.' },
+          { t: 'וסת תקול', why: 'וסת משנה את גובה המתח כולו, לא את צורת האדווה. "שן" חסרה היא סימן של דיודה.' },
+        ],
+      },
+      {
+        id: 'mystery', title: 'מה התקלה?',
+        setup: () => { mystery = FAULTS[Math.floor(Math.random() * FAULTS.length)]; reset({ fault: mystery, ign: false, eng: false }); },
+        prompt: () => 'תקלה אקראית. פתחו את ההצתה (מה הנורית עושה?), הניעו את המנוע, שנו סל"ד ועומס, והסתכלו על המתח, הפיקוד, זרם השדה והסקופ. מה התקלה?',
+        explore: (box) => {
+          const opts: [Fault, string][] = [['d-open', 'דיודה פתוחה בגשר'], ['brushes', 'פחמים שחוקים (אין זרם שדה)'], ['reg', 'וסת תקול: טעינת יתר'], ['lamp', 'נתק בהדק L או נורה שרופה']];
+          box.innerHTML = `<div class="lab-opts">${opts.map(([v, t]) => `<button type="button" class="option" data-v="${v}">${t}</button>`).join('')}</div>`;
+          box.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
+            const ok = b.dataset.v === mystery;
+            const why: Record<string, string> = {
+              'd-open': 'האלטרנטור טוען, אבל האדווה גדולה ויש "שן" חסרה בכל מחזור: דיודה פתוחה.',
+              brushes: 'הנורית דולקת גם כשהמנוע מונע, הווסת נותן פיקוד 100% אבל זרם השדה אפס: הפחמים לא מגיעים לטבעות ההחלקה.',
+              reg: 'המתח עולה מעל 15 V והפיקוד תקוע ב־100% גם בעומס קטן: הווסת לא מווסת. זה מסכן את המצבר ואת המחשבים.',
+              lamp: 'בהצתה הנורית לא נדלקת בכלל, ואחרי ההנעה אין טעינה: בלי זרם דרך הנורית אין עירור מוקדם, והאלטרנטור לא "מתעורר".',
+            };
+            st.bad = mystery === 'd-open' ? 1 : 0;
+            lab.feedback(ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + why[mystery]);
+            lab.report(ok);
+          }));
+        },
+      },
+    ];
+    const lab = runLab(root, 'alternator', tasks);
+  }
+</script>
+
+<style is:global>
+  .al text:not([dir="ltr"]) { direction: rtl; }
+  .al .al-s { font: 500 10px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  .al .al-b { font-weight: 700; }
+  .al .al-stator { fill: #e2e8f0; stroke: #334155; stroke-width: 2; }
+  .al .al-gap { fill: #f8fafc; stroke: #94a3b8; }
+  .al .al-wind { fill: #fff; stroke-width: 2.5; }
+  .al .al-pu { stroke: #dc2626; } .al .al-pv { stroke: #059669; } .al .al-pw { stroke: #2563eb; }
+  .al .al-pu-t { fill: #b91c1c; } .al .al-pv-t { fill: #047857; } .al .al-pw-t { fill: #1d4ed8; }
+  .al.al-gen .al-wind.al-pu { fill: #fee2e2; } .al.al-gen .al-wind.al-pv { fill: #d1fae5; } .al.al-gen .al-wind.al-pw { fill: #dbeafe; }
+  .al .al-rot { fill: #e2e8f0; stroke: #334155; }
+  .al .al-n { fill: #fca5a5; } .al .al-sp { fill: #93c5fd; }
+  .al .al-w { fill: none; stroke: #64748b; stroke-width: 2; stroke-linejoin: round; }
+  .al .al-u-w { stroke: #dc2626; } .al .al-v-w { stroke: #059669; } .al .al-w-w { stroke: #2563eb; }
+  .al .al-big { stroke-width: 4; }
+  .al.al-gen .al-bplus { stroke: #dc2626; stroke-dasharray: 8 5; animation: al-flow 0.5s linear infinite; }
+  .al .al-field { stroke: #d6a35c; stroke-dasharray: 7 4; }
+  .al.al-fon .al-field { stroke: #b45309; animation: al-flow 0.8s linear infinite; }
+  .al.al-lampflow .al-lampw { stroke: #2563eb; stroke-dasharray: 5 4; animation: al-flow 0.7s linear infinite; }
+  .al.al-still .al-bplus, .al.al-still .al-field, .al.al-still .al-lampw { animation: none; }
+  @keyframes al-flow { to { stroke-dashoffset: -26; } }
+  .al .al-box { fill: #f8fafc; stroke: #475569; stroke-width: 1.5; }
+  .al .al-dio { fill: #334155; stroke: #0f172a; stroke-width: 1.5; }
+  .al .al-dio.al-dbad { fill: #fecaca; stroke: #dc2626; stroke-width: 2.5; }
+  .al .al-dot, .al .al-pin { fill: #0f172a; }
+  .al .al-gnd { stroke: #334155; stroke-width: 2; fill: none; }
+  .al .al-bat { fill: #f1f5f9; stroke: #334155; stroke-width: 2; }
+  .al .al-reg { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
+  .al .al-brush { fill: #334155; }
+  .al .al-ign { stroke: #0f172a; stroke-width: 3; stroke-linecap: round; }
+  .al .al-lamp { fill: #f1f5f9; stroke: #475569; stroke-width: 2; }
+  .al .al-lampx { stroke: #475569; stroke-width: 1.5; }
+  .al.al-lamp-on .al-lamp { fill: #f87171; stroke: #b91c1c; }
+  .al.al-lamp-dim .al-lamp { fill: #fecaca; stroke: #dc2626; }
+  .al.al-lamp-cut .al-lampx { stroke: #dc2626; stroke-dasharray: 2 2; }
+  .al .al-scr { fill: #0f172a; stroke: #334155; }
+  .al .al-scr ~ .al-s { fill: #cbd5e1; }
+  .al .al-grid { stroke: #1e293b; stroke-width: 1; fill: none; }
+  .al .al-tr { fill: none; stroke-width: 2; }
+  .al .al-tr0 { stroke: #fbbf24; } .al .al-tr1 { stroke: #34d399; } .al .al-tr2 { stroke: #60a5fa; }
+  .al .al-scr ~ .al-pwm-t { fill: #334155; }
+  .al .al-pwm { fill: none; stroke: #b45309; stroke-width: 2; }
+  .al .al-tb { font-family: ui-monospace, Consolas, monospace; }
+  .al-ctl .al-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .al-live { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+  .al-live td { padding: 2px 4px; border-bottom: 1px solid #334155; }
+  .al-live td:nth-child(even) { font-family: ui-monospace, Consolas, monospace; color: #fde68a; }
+  .al-practice { margin-top: 14px; }
+  .al-practice h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .al-practice ul { margin: 0; padding-inline-start: 1.2em; }
+  @media (min-width: 900px) { .lab-on[data-lab="alternator"] .lab-grid { min-height: 700px; } }
+</style>
