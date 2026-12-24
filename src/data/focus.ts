@@ -11,6 +11,10 @@ export type FocusItem = {
   topics: string[]; // מזהי שיעורים באתר (exam/slug)
   points: string[]; // מה לחזור עליו
   note?: string; // הערה (למשל הפניה לא ברורה במסמך)
+  // תרגול לסעיף: מזהי שאלות מהמאגר (src/content/questions/<id>.md), לפי סדר העדיפות:
+  // קודם מאותו שאלון, אחר כך שאלות דומות משאלונים אחרים. הבדיקה tests/focus-practice.test.ts מוודאת שכולן קיימות.
+  practice?: string[];
+  practiceNote?: string; // הסבר קצר על התרגול (למשל: למה נכתבו לסעיף שאלות חדשות לאתר)
 };
 export type FocusPart = { name: string; items: FocusItem[] };
 export type ExamFocus = {
@@ -35,6 +39,12 @@ export const focus: ExamFocus[] = [
           {
             n: 1, ref: 'עמ׳ 4 סעיף 2', title: 'תשתיות חכמות לתחבורה עתידית',
             topics: ['737001/smart-mobility'],
+            practice: [
+              '737001/2026-spring/q01', '737001/2024-spring/q01', '737001/2023-spring/q02',
+              '737001/2022-spring/q02', '737001/practice/mob-04', '737001/practice/mob-05',
+              '737001/practice/mob-06', '737001/practice/mob-10', '737923/2025-spring/q04',
+              '737923/practice/autonomous-08',
+            ],
             points: [
               'מערכות תחבורה נבונות (ITS): רמזורים חכמים, ניהול תנועה בזמן אמת, חניה חכמה.',
               'תקשורת V2V (רכב לרכב), V2I (רכב לתשתית) ו־V2X: מה עוברת בה ואיזו בעיה היא פותרת.',
@@ -44,6 +54,12 @@ export const focus: ExamFocus[] = [
           {
             n: 2, ref: 'עמ׳ 4 סעיף 4', title: 'ניידות כשירות: Mobility as a Service (MaaS)',
             topics: ['737001/smart-mobility'],
+            practice: [
+              '737001/2026-spring/q02', '737001/2024-spring/q02', '737001/2023-spring/q01',
+              '737001/practice/mob-01', '737001/practice/mob-02', '737001/practice/mob-03',
+              '737003/2025-spring/q01', '737003/2022-spring/q02', '737003/2023-spring/q02',
+              '737003/practice/mob-10',
+            ],
             points: [
               'MaaS: אפליקציה אחת שמתכננת, מזמינה ומשלמת על נסיעה שמשלבת כמה אמצעים (אוטובוס, רכבת, קורקינט, רכב שיתופי).',
               'ההבדל בין בעלות על רכב לבין שימוש לפי צורך, ומה המשתמש והעיר מרוויחים.',
@@ -53,6 +69,12 @@ export const focus: ExamFocus[] = [
           {
             n: 3, ref: 'עמ׳ 13 סעיף 2', title: 'כלכלה',
             topics: ['737001/business', '737001/people-management'],
+            practice: [
+              '737001/2023-spring/q04', '737001/2022-spring/q04', '737001/2023-spring/q03',
+              '737001/practice/biz-02', '737001/practice/biz-03', '737001/practice/biz-04',
+              '737001/practice/biz-05', '737001/practice/biz-06', '737001/practice/biz-07',
+              '737001/practice/biz-08', '737001/practice/mgmt-01',
+            ],
             points: [
               'מושגי יסוד: הכנסות, הוצאות קבועות ומשתנות, רווח, נקודת איזון.',
               'דוחות כספיים: מאזן ודוח רווח והפסד, ומה כל אחד מראה.',
@@ -62,6 +84,12 @@ export const focus: ExamFocus[] = [
           {
             n: 4, ref: 'עמ׳ 14 סעיף 7', title: 'נהלים של פתיחת עסק ומיקומו',
             topics: ['737001/garage-setup', '737001/business'],
+            practice: [
+              '737001/2026-spring/q04', '737001/2025-spring/q04', '737001/2022-spring/q03',
+              '737001/2026-spring/q03', '737001/2025-spring/q03', '737001/practice/biz-01',
+              '737001/practice/biz-10', '737001/practice/garage-01', '737001/practice/garage-06',
+              '737001/practice/garage-10', '737001/practice/lic-01', '737001/practice/lic-02',
+            ],
             points: [
               'רישוי עסק ורישיון מוסך: אילו גורמים מאשרים (רשות מקומית, משרד התחבורה, כיבוי אש, איכות הסביבה).',
               'שיקולים בבחירת מיקום: נגישות, חניה, תחרות, ייעוד הקרקע (תב"ע), עלות.',
@@ -76,6 +104,11 @@ export const focus: ExamFocus[] = [
           {
             n: 5, ref: 'עמ׳ 6 סעיפים 1.5–1.6', title: 'תהליכים תרמודינמיים',
             topics: ['737001/thermodynamics'],
+            practice: [
+              '737001/2026-spring/q05', '737001/2025-spring/q07', '737001/2024-spring/q08',
+              '737001/2023-spring/q07', '737001/2022-spring/q07', '737001/2021-spring/q03',
+              '737001/2021-spring/q05', '773701/2024-spring/q14', '773701/2026-spring/q12',
+            ],
             points: [
               'ארבעת התהליכים: איזוכורי (נפח קבוע), איזוברי (לחץ קבוע), איזותרמי (טמפרטורה קבועה), אדיאבטי (בלי מעבר חום).',
               'משוואת הגזים: p·V = m·R·T, ונוסחת הקשר בין שני מצבים לכל תהליך.',
@@ -86,6 +119,11 @@ export const focus: ExamFocus[] = [
           {
             n: 6, ref: 'עמ׳ 5 סעיף 1.6', title: 'מאמצים והטרחות',
             topics: ['737001/mechanics'],
+            practice: [
+              '737001/practice/stress-01', '737001/practice/stress-02', '737001/practice/stress-03',
+              '737001/2022-spring/q05', '737001/2023-spring/q05',
+            ],
+            practiceNote: 'נוספו לאתר שלוש שאלות על מאמצים (גזירה כפולה, מתיחה ומקדם ביטחון, סוגי הטרחות).',
             points: [
               'מאמץ = כוח חלקי שטח (σ = F/A), ביחידות N/mm² = MPa.',
               'סוגי הטרחות: מתיחה, לחיצה, גזירה, כפיפה ופיתול. לזהות כל אחת בחלק ברכב.',
@@ -96,6 +134,10 @@ export const focus: ExamFocus[] = [
           {
             n: 7, ref: 'עמ׳ 6 סעיפים 1.2–1.3', title: 'תכונות הגזים, חום סגולי',
             topics: ['737001/thermodynamics'],
+            practice: [
+              '737001/2023-spring/q08', '737001/2021-spring/q06', '737001/2021-spring/q05',
+              '773701/2026-spring/q14',
+            ],
             points: [
               'חום סגולי: כמה אנרגיה צריך כדי לחמם 1 ק"ג במעלה אחת. Q = m·c·ΔT.',
               'Cp (בלחץ קבוע) גדול מ־Cv (בנפח קבוע). ההפרש הוא R, והיחס ביניהם הוא k (באוויר בערך 1.4).',
@@ -105,6 +147,11 @@ export const focus: ExamFocus[] = [
           {
             n: 8, ref: 'עמ׳ 5 סעיף 1.8; עמ׳ 6 סעיף 1.12', title: 'חישובי מנוע, ההספקים השונים במנוע',
             topics: ['737001/engine-calc'],
+            practice: [
+              '737001/2026-spring/q06', '737001/2026-spring/q08', '737001/2025-spring/q06',
+              '737001/2025-spring/q08', '737001/2024-spring/q05', '737001/2024-spring/q06',
+              '737001/2024-spring/q07', '737001/2022-spring/q06', '737001/2022-spring/q08',
+            ],
             points: [
               'נפח עבודה: Vh = π·D²/4 · S, ונפח המנוע = Vh כפול מספר הצילינדרים. יחס דחיסה ε = (Vh + Vc)/Vc.',
               'הספק אינדיקטורי (בתוך הצילינדר), הספק יעיל (על הגל) והספק חיכוך: Ne = Ni − Nf.',
@@ -115,6 +162,11 @@ export const focus: ExamFocus[] = [
           {
             n: 9, ref: 'עמ׳ 7 סעיף 2', title: 'תהליך השריפה במנוע בנזין ודיזל, כולל תוצרי בעירה',
             topics: ['737001/chemistry'],
+            practice: [
+              '737001/2025-spring/q09', '737001/2026-spring/q09', '737001/2024-spring/q09',
+              '97006/2025-spring-a/q13', '97006/2024-summer-b/q15', '97006/2024-spring-a/q13',
+              '737913/2024-spring/q09',
+            ],
             points: [
               'שריפה מלאה של פחמימן נותנת CO₂ ו־H₂O. שריפה חסרה נותנת CO ו־HC.',
               'NOx נוצר בטמפרטורה גבוהה. בדיזל: גם חלקיקי פיח (PM).',
@@ -130,6 +182,11 @@ export const focus: ExamFocus[] = [
           {
             n: 10, ref: 'עמ׳ 8 סעיף 1.5', title: 'חלקי המערכת הפנאומטית',
             topics: ['737001/hydraulics-pneumatics', '737001/fluid-power-symbols'],
+            practice: [
+              '737001/2024-spring/q10', '737001/practice/sym-01', '737001/practice/sym-02',
+              '737001/practice/sym-03', '737001/practice/sym-04', '737001/2022-spring/q11',
+              '737911/practice/ebs-01',
+            ],
             points: [
               'מדחס, מייבש, מכל אוויר, יחידת טיפול (מסנן, וסת לחץ, משמן), שסתומים ובוכנות.',
               'שסתומי כיוון: לקרוא סימון כמו 3/2 או 5/2 (מספר פתחים / מספר מצבים).',
@@ -140,6 +197,11 @@ export const focus: ExamFocus[] = [
           {
             n: 11, ref: 'עמ׳ 8 סעיף 1.7', title: 'שימוש במערכות פנאומטיות והידראוליות ברכבים',
             topics: ['737001/hydraulics-pneumatics', '737001/air-brakes'],
+            practice: [
+              '737001/2025-spring/q10', '737001/2023-spring/q10', '737001/2022-spring/q10',
+              '737001/2026-spring/q11', '737001/2024-spring/q11', '737001/2023-spring/q11',
+              '97006/bank-o21/q19',
+            ],
             points: [
               'הידראוליקה: בלמים, הגה כוח, מגבהים, תיבה אוטומטית. חוק פסקל: הלחץ מתפשט שווה לכל הכיוונים.',
               'פנאומטיקה: בלמי אוויר ברכב כבד, מתלי אוויר, פתיחת דלתות באוטובוס.',
@@ -150,6 +212,10 @@ export const focus: ExamFocus[] = [
           {
             n: 12, ref: 'עמ׳ 10 סעיף 8', title: 'רכיבים חשמליים, בקרת מפעילים ברכב',
             topics: ['737001/electronics', '737001/electricity'],
+            practice: [
+              '737001/2023-spring/q13', '737001/2024-spring/q14', '737001/2025-spring/q13',
+              '737001/2026-spring/q14', '737001/2023-spring/q14', '737001/2022-spring/q13',
+            ],
             points: [
               'דיודה, דיודת זנר, טרנזיסטור כמתג, ממסר: תפקיד וסימון.',
               'בקרת מפעיל בצד חיובי או בצד שלילי (high side / low side).',
@@ -159,6 +225,11 @@ export const focus: ExamFocus[] = [
           {
             n: 13, ref: 'עמ׳ 10 סעיף 8', title: 'רכיבים חשמליים',
             topics: ['737001/electronics', '737001/electricity'],
+            practice: [
+              '737001/2026-spring/q14', '737001/2026-spring/q13', '737001/2026-spring/q12',
+              '737001/2025-spring/q12', '737001/2023-spring/q14', '737001/2022-spring/q14',
+              '737001/2022-spring/q12', '737001/2021-spring/q13',
+            ],
             points: [
               'נגד, קבל, סליל, דיודה, זנר, טרנזיסטור, ממסר: מה כל אחד עושה במעגל.',
               'חוק אוהם, חיבור טורי ומקבילי, וחישוב הספק P = U·I.',
@@ -168,6 +239,11 @@ export const focus: ExamFocus[] = [
           {
             n: 14, ref: 'עמ׳ 10 סעיף 8', title: 'בקרת מפעילים ברכב',
             topics: ['737001/electronics'],
+            practice: [
+              '737001/2024-spring/q14', '737001/2023-spring/q13', '737001/2024-spring/q13',
+              '737003/2025-spring/q06', '737911/2026-spring/q16', '737003/2026-spring/q16',
+              '97007/practice/calc-10', '97007/practice/osc-01',
+            ],
             points: [
               'מפעילים: מזרק, מנוע צעד, מנוע מצערת, שסתום סולנואיד, ממסר.',
               'יחידת הבקרה מפעילה דרך טרנזיסטור, לרוב בצד השלילי.',
@@ -182,6 +258,12 @@ export const focus: ExamFocus[] = [
           {
             n: 15, ref: 'עמ׳ 11 סעיף 1.6', title: 'Manufacturer Instructions & Industrial Relations',
             topics: ['737001/technical-english'],
+            practice: [
+              '737001/2026-spring/q15', '737001/2022-spring/q15', '737001/2024-spring/q15',
+              '737001/practice/eng-ir-01', '737001/practice/eng-ir-02', '737001/practice/eng-ir-03',
+              '737911/english/q01', '737911/english/q02',
+            ],
+            practiceNote: 'בבחינות היו קטעים על הוראות יצרן, אבל לא על יחסי עבודה. לכן נכתבו לאתר שלוש שאלות על חוזה עבודה וכללי סדנה באנגלית.',
             points: [
               'קריאת הוראות יצרן: warning, caution, torque specification, procedure.',
               'מונחי יחסי עבודה: employer, employee, contract, union, overtime, safety regulations.',
@@ -191,6 +273,12 @@ export const focus: ExamFocus[] = [
           {
             n: 16, ref: 'עמ׳ 11 סעיף 1.4', title: 'Flow Charts & Database',
             topics: ['737001/technical-english'],
+            practice: [
+              '737001/practice/eng-flow-01', '737001/practice/eng-flow-02', '737001/practice/eng-flow-03',
+              '737001/2021-spring/q21', '737001/2021-spring/q22', '737001/2021-spring/q23',
+              '737001/2021-spring/q24', '97007/practice/flow-02', '97007/practice/flow-01',
+            ],
+            practiceNote: 'בבחינות לא היו שאלות על מאגרי מידע באנגלית. לכן נכתבו לאתר שאלות על תרשים זרימה ועל מאגר מידע במוסך.',
             points: [
               'קריאת תרשים זרימה לאבחון: start, check, yes/no, replace, end.',
               'מונחי מאגר מידע: record, field, search, filter, update.',
@@ -212,6 +300,12 @@ export const focus: ExamFocus[] = [
           {
             n: 1, ref: 'עמ׳ 4 סעיף 3', title: 'חשמל בעולם התחבורה',
             topics: ['737003/smart-mobility'],
+            practice: [
+              '737003/2025-spring/q02', '737003/2024-spring/q02', '737003/2023-spring/q01',
+              '737003/2022-spring/q01', '737003/practice/mob-04', '737003/practice/mob-05',
+              '737003/practice/mob-06', '737003/practice/mob-07', '737003/practice/mob-09',
+              '737919/practice/chg-01', '737919/practice/chg-02',
+            ],
             points: [
               'רכב חשמלי, היברידי ופלאג־אין: ההבדלים ויתרונות וחסרונות.',
               'תשתית טעינה: טעינה ביתית (AC) וטעינה מהירה (DC), תקן Type 2 / CCS2 בישראל ובאירופה.',
@@ -221,6 +315,10 @@ export const focus: ExamFocus[] = [
           {
             n: 2, ref: 'עמ׳ 4 סעיף 4', title: 'איכות סביבה ואתיקה בעולם התחבורה',
             topics: ['737003/smart-mobility'],
+            practice: [
+              '737003/2024-spring/q01', '737003/2026-spring/q02', '737003/2024-spring/q16',
+              '737003/practice/mob-08',
+            ],
             points: [
               'תקני פליטה (יורו) ומה הם מגבילים: CO, HC, NOx, חלקיקים.',
               'מחזור חיים של רכב וסוללה: ייצור, שימוש, מחזור.',
@@ -230,6 +328,11 @@ export const focus: ExamFocus[] = [
           {
             n: 3, ref: 'עמ׳ 15 סעיף 3', title: 'ניהול מלאי במרכז השירות',
             topics: ['737003/service-center'],
+            practice: [
+              '737003/2026-spring/q03', '737003/2024-spring/q03', '737003/2022-spring/q03',
+              '737003/practice/svc-01', '737003/practice/svc-02', '737003/practice/svc-03',
+              '737003/practice/svc-04', '737003/practice/svc-08',
+            ],
             points: [
               'עקרון פארטו (ABC): מעט פריטים מהווים את רוב הערך. מנהלים אותם בהקפדה.',
               'מלאי מינימום, נקודת הזמנה מחדש ומלאי ביטחון.',
@@ -239,6 +342,13 @@ export const focus: ExamFocus[] = [
           {
             n: 4, ref: 'עמ׳ 16 סעיף 7', title: 'יחסי עובד־מעביד',
             topics: ['737003/labor-law'],
+            practice: [
+              '737003/2026-spring/q04', '737003/2025-spring/q03', '737003/2024-spring/q04',
+              '737003/2023-spring/q04', '737003/2023-spring/q03', '737003/practice/law-01',
+              '737003/practice/law-02', '737003/practice/law-03', '737003/practice/law-04',
+              '737003/practice/law-05', '737003/practice/law-06', '737003/practice/law-07',
+              '737003/practice/law-08', '737003/practice/law-09',
+            ],
             points: [
               'מבחנים ליחסי עובד־מעביד: השתלבות בארגון, פיקוח, מי מספק כלים, תלות כלכלית.',
               'זכויות: שכר מינימום, שעות עבודה ונוספות, חופשה שנתית, דמי מחלה, פיצויי פיטורים.',
@@ -253,6 +363,11 @@ export const focus: ExamFocus[] = [
           {
             n: 5, ref: 'עמ׳ 5 סעיפים 1.6–1.7', title: 'פיזיקה של רכב',
             topics: ['737003/vehicle-dynamics'],
+            practice: [
+              '737003/2026-spring/q06', '737003/2025-spring/q07', '737003/2022-spring/q05',
+              '97006/2026-summer-b/q27', '97006/2024-summer-b/q31', '97006/bank-o22/q07',
+              '97006/2024-spring-a/q31', '97006/2025-spring-a/q20',
+            ],
             points: [
               'התנגדויות לתנועה: גלגול (F = f·G), אוויר (F = ½·ρ·Cd·A·v²), עלייה (G·sinα) והתמדה (m·a).',
               'ההספק הנדרש: P = F·v (המהירות ב־m/s).',
@@ -262,6 +377,11 @@ export const focus: ExamFocus[] = [
           {
             n: 6, ref: 'עמ׳ 5 סעיף 1.9', title: 'פיזיקה של רכב',
             topics: ['737003/vehicle-dynamics'],
+            practice: [
+              '737003/2026-spring/q05', '737003/2025-spring/q08', '737003/2024-spring/q07',
+              '737003/2024-spring/q08', '737003/2023-spring/q06', '737003/2022-spring/q06',
+              '737003/2022-spring/q11',
+            ],
             points: [
               'בלימה: תאוטה, מרחק עצירה (מרחק תגובה ועוד מרחק בלימה), s = v²/(2a).',
               'העברת עומס בין הסרנים בבלימה ובהאצה לפי גובה מרכז הכובד.',
@@ -271,6 +391,12 @@ export const focus: ExamFocus[] = [
           {
             n: 7, ref: 'עמ׳ 6 סעיפים 1+2', title: 'מעבר חום, ומבוא למערכות מיזוג אוויר ברכב',
             topics: ['737003/heat-fluids', '737003/air-conditioning'],
+            practice: [
+              '737003/2026-spring/q08', '737003/2025-spring/q05', '737003/2024-spring/q05',
+              '737003/2022-spring/q07', '737003/2022-spring/q08', '737003/2023-spring/q07',
+              '737003/practice/ac-01', '737003/practice/ac-02', '737003/practice/mol-01',
+              '737003/practice/mol-02',
+            ],
             points: [
               'שלוש דרכי מעבר חום: הולכה, הסעה וקרינה, ודוגמה לכל אחת ברכב.',
               'מחזור הקירור: מדחס, מעבה, שסתום התפשטות, מאדה. איפה הגז חם ואיפה קר.',
@@ -280,6 +406,12 @@ export const focus: ExamFocus[] = [
           {
             n: 8, ref: 'עמ׳ 6 סעיף 3', title: 'בקרת אקלים',
             topics: ['737003/air-conditioning'],
+            practice: [
+              '737003/practice/climate-01', '737003/practice/climate-02', '737003/practice/climate-03',
+              '737003/2023-spring/q08', '737003/2025-spring/q06', '737003/2026-spring/q07',
+              '737003/2024-spring/q06',
+            ],
+            practiceNote: 'השאלות הקיימות עוסקות בעיקר במדחס ובמתגי הלחץ. לכן נכתבו לאתר שלוש שאלות על בקרת האקלים האוטומטית עצמה.',
             points: [
               'בקרת אקלים אוטומטית: חיישני טמפרטורה בתא, בחוץ, שמש ומאדה.',
               'מפעילים: מאוורר, דלתות ערבוב (בלנד), מצמד מדחס או מדחס משתנה.',
@@ -289,6 +421,11 @@ export const focus: ExamFocus[] = [
           {
             n: 9, ref: 'עמ׳ 7 סעיף 2', title: 'נוזל קירור',
             topics: ['737003/heat-fluids'],
+            practice: [
+              '737003/2023-spring/q09', '97006/bank-k15/q17', '97006/bank-k15/q09',
+              '97006/bank-k15/q08', '97006/bank-k15/q18', '97006/bank-k15/q25',
+              '97007/2024-summer-a/q08',
+            ],
             points: [
               'תפקידי הנוזל: העברת חום, הורדת נקודת הקיפאון, העלאת נקודת הרתיחה, מניעת קורוזיה.',
               'אתילן גליקול ומים, ולמה לא משתמשים במים בלבד.',
@@ -302,7 +439,11 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 10, ref: 'עמ׳ 8–9 סעיף 1.4', title: 'גלים וסרנים, כולל חישוב מהירות קריטית וחישובי פיתול',
-            topics: ['737003/machine-elements'],
+            topics: ['737003/machine-elements', '737003/transmissions'],
+            practice: [
+              '737003/2023-spring/q10', '737911/2025-spring/q07', '737911/2022-spring/q09',
+              '737911/2026-spring/q07', '737001/2022-spring/q05',
+            ],
             points: [
               'גל מעביר מומנט ומסתובב. סרן נושא עומס (לא תמיד מסתובב).',
               'מאמץ פיתול: τ = M/Wp. בגל מלא: Wp = π·d³/16.',
@@ -313,6 +454,10 @@ export const focus: ExamFocus[] = [
           {
             n: 11, ref: 'עמ׳ 10 סעיף 1.11', title: 'קפיצים',
             topics: ['737003/machine-elements'],
+            practice: [
+              '737003/2026-spring/q12', '737003/practice/me-02', '97006/bank-v26/q04',
+              '97006/bank-v26/q05', '97006/bank-v26/q07', '97006/2025-summer-a/q10',
+            ],
             points: [
               'סוגים: בורגי (לחיצה ומתיחה), עלים, פיתול.',
               'קבוע קפיץ: F = k·x.',
@@ -322,6 +467,11 @@ export const focus: ExamFocus[] = [
           {
             n: 12, ref: 'עמ׳ 9 סעיף 1.5', title: 'ממסרות במערכת ההיגוי',
             topics: ['737003/chassis'],
+            practice: [
+              '737003/practice/steergear-01', '737003/practice/steergear-02', '737003/practice/steergear-03',
+              '737003/2024-spring/q10', '773701/2025-spring/q18', '737913/practice/steer-02',
+              '737913/practice/steer-03',
+            ],
             points: [
               'תיבת היגוי מסוג משרה ותמסורת (Rack & Pinion) ובורג וכדורים.',
               'יחס היגוי: זווית גלגל ההגה חלקי זווית הגלגלים.',
@@ -331,6 +481,11 @@ export const focus: ExamFocus[] = [
           {
             n: 13, ref: 'עמ׳ 12 סעיף 1', title: 'חיישנים, אותות וחישה',
             topics: ['737003/sensors-control'],
+            practice: [
+              '737003/2026-spring/q14', '737003/2025-spring/q13', '737003/2024-spring/q13',
+              '737003/2024-spring/q14', '737003/2023-spring/q13', '737003/2023-spring/q14',
+              '737003/2022-spring/q13', '737003/2022-spring/q14',
+            ],
             points: [
               'חיישנים אקטיביים ופסיביים: השראה, הול, פוטנציומטר, תרמיסטור (NTC ו־PTC), פיזואלקטרי.',
               'סוגי אות: אנלוגי, דיגיטלי, PWM.',
@@ -340,6 +495,11 @@ export const focus: ExamFocus[] = [
           {
             n: 14, ref: 'עמ׳ 12 סעיף 2', title: 'מכשירי מדידה',
             topics: ['737003/sensors-control'],
+            practice: [
+              '737003/2025-spring/q14', '737003/2025-spring/q13', '737001/2025-spring/q14',
+              '737911/2024-spring/q16', '97007/practice/osc-01', '97007/practice/osc-02',
+              '97007/practice/osc-06', '97007/practice/mol-03', '97007/practice/calc-11',
+            ],
             points: [
               'רב־מודד: מדידת מתח (במקביל), זרם (בטור) והתנגדות (במעגל כבוי).',
               'משקף תנודות: לקרוא אות של חיישן, תדר ומחזור עבודה.',
@@ -354,6 +514,10 @@ export const focus: ExamFocus[] = [
           {
             n: 15, ref: 'עמ׳ 13 סעיף 4', title: 'Internal Combustion Engine Air Pollution',
             topics: ['737003/technical-english'],
+            practice: [
+              '737003/2024-spring/q16', '737003/2026-spring/q15', '737003/2023-spring/q15',
+              '97006/2026-summer-a/q30',
+            ],
             points: [
               'מונחים: emissions, exhaust gases, catalytic converter, particulate filter, NOx, CO, HC.',
               'לקרוא קטע על זיהום אוויר ממנוע, ולענות על שאלות הבנה.',
@@ -362,6 +526,12 @@ export const focus: ExamFocus[] = [
           {
             n: 16, ref: 'עמ׳ 13 סעיף 1', title: 'Air Bags, Safety Systems',
             topics: ['737003/technical-english'],
+            practice: [
+              '737003/practice/eng-airbag-01', '737003/practice/eng-airbag-02', '737003/practice/eng-airbag-03',
+              '737913/2022-spring/q03', '737913/2025-spring/q03', '737913/2026-spring/q02',
+              '97007/2025-summer-a/q32',
+            ],
+            practiceNote: 'לא היו בבחינות קטעים באנגלית על כריות אוויר. נכתבו לאתר שלושה קטעים, ואחריהם שאלות בעברית על מערכת הכריות משאלון 737913.',
             points: [
               'מונחים: airbag, inflator, crash sensor, seat belt pretensioner, passive / active safety.',
               'סדר הפעולות בהתנגשות: חיישן, יחידת בקרה, ניפוח, ביחידות זמן של מילישניות.',
@@ -382,6 +552,11 @@ export const focus: ExamFocus[] = [
           {
             n: 1, ref: 'עמ׳ 5 סעיף 2.6', title: 'מתלה ממוחשב',
             topics: ['737911/electronic-suspension', '737911/chassis'],
+            practice: [
+              '737911/2026-spring/q02', '737911/2025-spring/q02', '737911/2023-spring/q02',
+              '737911/practice/susp-01', '737911/practice/susp-02', '737911/practice/susp-03',
+              '97007/2024-spring-b/q16',
+            ],
             points: [
               'מתלה פעיל ומתלה חצי־פעיל: בולמים עם שסתום משתנה או נוזל מגנטו־ראולוגי.',
               'חיישנים: גובה, תאוצה, זווית היגוי, מהירות. היחידה משנה את הקשיחות בזמן אמת.',
@@ -391,6 +566,11 @@ export const focus: ExamFocus[] = [
           {
             n: 2, ref: 'עמ׳ 6 סעיף 4.2.6', title: 'בלמי אוויר: בדיקות, איתור תקלות ואבחון',
             topics: ['737911/air-brakes-ebs', '737911/chassis', '737001/air-brakes'],
+            practice: [
+              '737911/2021-spring/q13', '737911/practice/ebs-01', '737911/practice/ebs-02',
+              '737001/2026-spring/q11', '737001/2022-spring/q11', '737001/2023-spring/q11',
+              '737001/2024-spring/q11', '97006/bank-o21/q13',
+            ],
             points: [
               'מבנה המערכת: מדחס, מייבש, שסתום הגנה ארבע־מעגלי, מכלים, שסתום רגל, גלילי בלם וקפיץ.',
               'בדיקות: זמן מילוי, דליפה בלחץ (ירידת לחץ בזמן), לחץ ניתוק של הווסת.',
@@ -400,6 +580,10 @@ export const focus: ExamFocus[] = [
           {
             n: 3, ref: 'עמ׳ 6 סעיף 4.2.7', title: 'מערכת בלמי אוויר EBS',
             topics: ['737911/air-brakes-ebs', '737911/chassis', '737001/air-brakes'],
+            practice: [
+              '737911/practice/ebs-03', '737911/practice/ebs-04', '737911/practice/ebs-02',
+              '737911/2021-spring/q13', '97006/2026-summer-b/q32',
+            ],
             points: [
               'EBS: בלם אוויר בשליטה חשמלית. הדוושה שולחת אות חשמלי, ומאפננים בכל סרן מפעילים את האוויר.',
               'יתרונות: תגובה מהירה, איזון בין הסרנים ובין הגורר לנגרר, שילוב ABS ו־ESC.',
@@ -414,6 +598,12 @@ export const focus: ExamFocus[] = [
           {
             n: 4, ref: 'עמ׳ 10 כל סעיף 2.1', title: 'הכוחות הפועלים במנגנון הארכובה',
             topics: ['737911/crank-dynamics', '737911/engine-calc'],
+            practice: [
+              '737911/2024-spring/q07', '737911/2023-spring/q08', '737911/2022-spring/q07',
+              '737911/2021-spring/q03', '737911/practice/dyn-01', '737911/practice/dyn-02',
+              '737911/practice/dyn-03', '737911/practice/dyn-04', '737913/2023-spring/q08',
+              '737913/2023-spring/q09', '737001/2023-spring/q06',
+            ],
             points: [
               'כוח הגזים על ראש הבוכנה: F = p·A.',
               'פירוק הכוח: כוח נורמלי לדופן הצילינדר, כוח לאורך הטלטל, כוח משיקי (שיוצר את המומנט) וכוח רדיאלי.',
@@ -424,6 +614,12 @@ export const focus: ExamFocus[] = [
           {
             n: 5, ref: 'עמ׳ 10 כל סעיף 2.1', title: 'הכוחות הפועלים במנגנון הארכובה (שאלה שנייה)',
             topics: ['737911/crank-dynamics', '737911/engine-calc'],
+            practice: [
+              '737911/2024-spring/q07', '737911/2023-spring/q08', '737911/2022-spring/q07',
+              '737911/2021-spring/q03', '737911/practice/dyn-01', '737911/practice/dyn-02',
+              '737911/practice/dyn-03', '737911/practice/dyn-04', '737913/2023-spring/q08',
+              '737913/2023-spring/q09', '737001/2023-spring/q06',
+            ],
             points: [
               'שתי שאלות בבחינה על אותו סעיף, ולכן כדאי לשלוט בכל החישובים, א׳ עד ט׳.',
               'לתרגל את כל המשולש: זווית הארכובה, זווית הטלטל, ואיך כל כוח נגזר מהם.',
@@ -433,6 +629,11 @@ export const focus: ExamFocus[] = [
           {
             n: 6, ref: 'עמ׳ 11 סעיפים 1.3 + 1.4', title: 'ממיר מומנט וחישובי מצמדים',
             topics: ['737911/drivetrain'],
+            practice: [
+              '737911/2026-spring/q06', '737911/2025-spring/q06', '737911/2024-spring/q05',
+              '737911/2023-spring/q09', '737911/2023-spring/q07', '737911/2022-spring/q10',
+              '737911/2021-spring/q04', '97006/2025-spring-b/q23',
+            ],
             points: [
               'ממיר מומנט: משאבה, טורבינה וסטטור. הסטטור מגדיל מומנט במהירות נמוכה. מצמד גישור נועל בשיוט.',
               'כוח הצמדה במצמד חיכוך: M = μ·F·r·i (i = מספר משטחי החיכוך).',
@@ -442,6 +643,12 @@ export const focus: ExamFocus[] = [
           {
             n: 7, ref: 'עמ׳ 11 סעיפים 2.1.2 עד 2.1.3 (כולל)', title: 'יחסי התמסורת בתיבה וגרף ה"משור"',
             topics: ['737911/drivetrain'],
+            practice: [
+              '737911/practice/gear-01', '737911/practice/gear-02', '737911/practice/gear-03',
+              '737911/2021-spring/q05', '737003/2025-spring/q10', '737003/2025-spring/q09',
+              '97006/2024-spring-a/q31', '97006/practice/mol-40',
+            ],
+            practiceNote: 'לא היו בבחינות שאלות על גרף המשור. לכן נכתבו לאתר שלוש שאלות, כולל שרטוט הגרף וקריאה ממנו.',
             points: [
               'יחס תמסורת = מספר שיני הגלגל המונע חלקי שיני המניע (גם מהירות כניסה חלקי מהירות יציאה).',
               'יחס כולל = יחס ההילוך × יחס ההינע הסופי. מהירות הרכב לפי סל"ד, יחס כולל ורדיוס הגלגל.',
@@ -457,6 +664,10 @@ export const focus: ExamFocus[] = [
           {
             n: 8, ref: 'עמ׳ 7 סעיף 4', title: 'מערכת שמירה על הנתיב (LKS)',
             topics: ['737911/adas'],
+            practice: [
+              '737911/2026-spring/q08', '737911/2022-spring/q04', '737913/practice/adas-03',
+              '737911/english/q01',
+            ],
             points: [
               'מבנה: מצלמה קדמית שמזהה קווי נתיב, יחידת בקרה, היגוי חשמלי שמתקן.',
               'סוגים: התרעת סטייה (LDW) מול תיקון פעיל (LKA) ומרכוז בנתיב.',
@@ -467,6 +678,11 @@ export const focus: ExamFocus[] = [
           {
             n: 9, ref: 'עמ׳ 7 סעיף 3', title: 'בקרת שיוט אדפטיבית (ACC)',
             topics: ['737911/adas'],
+            practice: [
+              '737911/2023-spring/q05', '737911/2021-spring/q21', '737911/2021-spring/q22',
+              '737911/2021-spring/q23', '737911/2021-spring/q24', '737913/practice/adas-02',
+              '773701/2025-spring/q04', '737911/english/q04', '737911/english/q11',
+            ],
             points: [
               'שומרת מרחק מהרכב שלפנים: מאיטה ומאיצה לבד.',
               'חיישנים: רדאר (מרחק ומהירות יחסית), מצלמה (זיהוי), לידאר. יתרונות ומגבלות של כל אחד.',
@@ -476,6 +692,11 @@ export const focus: ExamFocus[] = [
           {
             n: 10, ref: 'עמ׳ 13 סעיף 1', title: 'הרכב ההיברידי',
             topics: ['737911/hybrid-ev', '737911/hv-safety'],
+            practice: [
+              '737911/2024-spring/q11', '737911/2024-spring/q12', '737911/2023-spring/q12',
+              '737911/2021-spring/q07', '737911/2021-spring/q08', '737911/2023-spring/q11',
+              '737911/2022-spring/q11',
+            ],
             points: [
               'מבנה בסיסי והחלקים העיקריים: מנוע בעירה, מנוע־גנרטור, ממיר, סוללת מתח גבוה.',
               'הוראת נוהל 146.',
@@ -485,6 +706,11 @@ export const focus: ExamFocus[] = [
           {
             n: 11, ref: 'עמ׳ 13 סעיפים 1.2 עד 1.2.4', title: 'קטגוריות של רכב היברידי',
             topics: ['737911/hybrid-ev'],
+            practice: [
+              '737911/2026-spring/q11', '737911/2025-spring/q11', '737911/2023-spring/q12',
+              '737913/2023-spring/q14', '737913/2022-spring/q14', '737919/practice/typ-01',
+              '737919/practice/typ-02',
+            ],
             points: [
               'Micro Hybrid: עצירה והתנעה בלבד. Mild Hybrid: מסייע למנוע, לא נוסע לבד בחשמל.',
               'Strong (Full) Hybrid: יכול לנסוע בחשמל בלבד. Plug-in Hybrid: נטען מהשקע, טווח חשמלי ארוך יותר.',
@@ -494,6 +720,11 @@ export const focus: ExamFocus[] = [
           {
             n: 12, ref: 'עמ׳ 13 סעיפים 1.2.7 עד 1.2.8 (כולל) + 1.3', title: 'עמדות טעינה, תקני מחברים ובטיחות במתח גבוה',
             topics: ['737911/hybrid-ev', '737911/hv-safety'],
+            practice: [
+              '737911/2026-spring/q12', '737911/2025-spring/q12', '737911/2022-spring/q12',
+              '737911/2022-spring/q11', '737003/2022-spring/q01', '737919/practice/chg-03',
+              '737919/practice/chg-04', '737003/practice/mob-09', '737911/english/q06',
+            ],
             points: [
               'עמדות טעינה: AC ביתית וציבורית, DC מהירה. בטיחות ונהלים בעמדה.',
               'תקן המחברים בישראל ובאירופה: Type 2 ל־AC, CCS2 ל־DC. השוואה לתקנים בעולם.',
@@ -508,6 +739,11 @@ export const focus: ExamFocus[] = [
           {
             n: 13, ref: 'עמ׳ 14 סעיף 1.6', title: 'תקשורת ברכב',
             topics: ['737911/networks', '737911/cyber'],
+            practice: [
+              '737911/2026-spring/q14', '737911/2023-spring/q13', '737911/2023-spring/q14',
+              '737911/2022-spring/q16', '737911/2024-spring/q13', '737913/2026-spring/q15',
+              '737913/2024-spring/q15',
+            ],
             points: [
               'פרוטוקולי LIN ו־CAN: מהירות, חיווט, מי משתמש בכל אחד.',
               'השוואה בסיסית לתקשורת מחשבים.',
@@ -518,6 +754,10 @@ export const focus: ExamFocus[] = [
           {
             n: 14, ref: 'עמ׳ 14 סעיף 5', title: 'טופולוגיה: שיטות לחיבור יחידות הבקרה',
             topics: ['737911/networks'],
+            practice: [
+              '737911/2025-spring/q14', '737911/2024-spring/q14', '737911/2026-spring/q13',
+              '737911/2022-spring/q15', '737913/2023-spring/q15', '737913/2022-spring/q15',
+            ],
             points: [
               'טופולוגיות: קו (Bus), כוכב, טבעת, ושער (Gateway) בין רשתות.',
               'יתרונות וחסרונות של כל טופולוגיה: מה קורה כשיחידה אחת או חוט אחד נפגעים.',
@@ -527,6 +767,10 @@ export const focus: ExamFocus[] = [
           {
             n: 15, ref: 'עמ׳ 16 סעיף 3.4', title: 'מנגנון כיוון אורות',
             topics: ['737911/lighting'],
+            practice: [
+              '737911/practice/light-01', '737911/practice/light-02', '737911/practice/light-03',
+              '737911/practice/light-04', '737913/2026-spring/q04', '97006/2026-summer-b/q11',
+            ],
             points: [
               'כיוון ידני מתא הנהג וכיוון אוטומטי לפי חיישני גובה בסרנים (חובה בפנסי קסנון ו־LED חזקים).',
               'בדיקת כיוון אורות במכשיר או מול קיר, לפי התקן.',
@@ -536,6 +780,11 @@ export const focus: ExamFocus[] = [
           {
             n: 16, ref: 'עמ׳ 15 סעיפים 2.1 עד 2.2 (כולל)', title: 'המתנע ותמסורות ההפחתה במתנע',
             topics: ['737911/electrical'],
+            practice: [
+              '737911/2025-spring/q16', '773701/2025-spring/q14', '97006/2026-spring-a/q07',
+              '97006/bank-c32/q15', '97006/bank-c32/q21', '97006/2023-summer-a/q25',
+              '97007/2023-spring-a/q22',
+            ],
             points: [
               'מבנה המתנע: מנוע DC, סולנואיד (ממסר משיכה ואחיזה), מצמד חד־כיווני, גלגל שיניים.',
               'אופן הפעולה: הסולנואיד דוחף את הגלגל לגלגל התנופה וסוגר את מגעי הזרם הגבוה.',
@@ -557,6 +806,10 @@ export const focus: ExamFocus[] = [
           {
             n: 1, ref: 'עמ׳ 4 סעיף 1.5', title: 'מערכת יציבות ESP: בדיקות, איתור תקלות ואבחון',
             topics: ['737913/chassis'],
+            practice: [
+              '737913/2026-spring/q01', '737913/2024-spring/q02', '737913/2022-spring/q01',
+              '737913/2023-spring/q02', '773701/2025-spring/q15',
+            ],
             points: [
               'רכיבים: חיישני מהירות גלגלים, חיישן זווית הגה, חיישן סבסוב ותאוצה צידית, יחידה הידראולית.',
               'בדיקות: קריאת קודי תקלה, נתונים חיים (השוואת מהירויות הגלגלים), בדיקת חיישן במשקף תנודות.',
@@ -566,6 +819,11 @@ export const focus: ExamFocus[] = [
           {
             n: 2, ref: 'עמ׳ 5 סעיף 2.6.1.2', title: 'תהליכי כיול של מערכת ההיגוי החשמלי',
             topics: ['737913/steering-systems'],
+            practice: [
+              '737913/2025-spring/q02', '737913/2023-spring/q03', '737913/practice/steer-01',
+              '737913/practice/steer-04', '737913/2026-spring/q01', '97007/2025-summer-a/q16',
+              '97007/2026-spring-a/q16',
+            ],
             points: [
               'מתי מכיילים: אחרי החלפת עמוד ההגה או המשרה, כיוון פרונט, או ניתוק המצבר.',
               'כיול חיישן הזווית (נקודת אפס) וחיישן המומנט, בעזרת מחשב אבחון.',
@@ -575,6 +833,11 @@ export const focus: ExamFocus[] = [
           {
             n: 3, ref: 'עמ׳ 5 סעיף 3.3', title: 'כריות אוויר (SRS): בדיקות, איתור תקלות ואבחון',
             topics: ['737913/body-systems'],
+            practice: [
+              '737913/2026-spring/q02', '737913/2025-spring/q03', '737913/2022-spring/q03',
+              '773701/2025-spring/q06', '97007/2024-spring-a/q23', '97007/2026-spring-a/q31',
+              '97007/2025-summer-a/q32',
+            ],
             points: [
               'בטיחות: מנתקים את המצבר ומחכים לפריקת הקבל לפני עבודה. לא מודדים התנגדות על המצית.',
               'בדיקה בעזרת מחשב אבחון וקודי תקלה. סליל השעון (Clock spring) בהגה.',
@@ -584,6 +847,11 @@ export const focus: ExamFocus[] = [
           {
             n: 4, ref: 'עמ׳ 6 סעיף 9', title: 'מערכות סיוע לנהג: בדיקות, איתור תקלות ואבחון',
             topics: ['737913/adas'],
+            practice: [
+              '737913/practice/adas-03', '737913/english/q01', '737913/english/q04',
+              '737913/english/q11', '737913/practice/adas-01', '737913/practice/adas-02',
+              '737911/2022-spring/q04',
+            ],
             points: [
               'כיול סטטי (מטרות מול הרכב בסדנה) וכיול דינמי (נסיעה בכביש).',
               'מתי מכיילים: החלפת שמשה, תיקון פגוש, כיוון פרונט, שינוי גובה.',
@@ -593,6 +861,12 @@ export const focus: ExamFocus[] = [
           {
             n: 5, ref: 'עמ׳ 6 סעיפים 1 עד 7', title: 'מערכות סיוע לנהג ביד',
             topics: ['737913/adas', '737913/body-systems'],
+            practice: [
+              '737913/2026-spring/q05', '737913/2026-spring/q04', '737913/2025-spring/q05',
+              '737913/2025-spring/q04', '737913/2024-spring/q05', '737913/2024-spring/q04',
+              '737913/2023-spring/q05', '737913/2023-spring/q04', '737913/2022-spring/q05',
+              '737913/2022-spring/q04', '737911/2024-spring/q09',
+            ],
             points: [
               'תאורה אדפטיבית (AFS), סיוע לנגרר בנסיעה לאחור (TA), חיישן גשם ומגבים אוטומטיים, זיהוי עייפות.',
               'ניטור לחץ אוויר בצמיגים (TPMS): מדידה ישירה (חיישן בגלגל) מול עקיפה (לפי מהירות הגלגל ב־ABS).',
@@ -608,6 +882,10 @@ export const focus: ExamFocus[] = [
           {
             n: 6, ref: 'עמ׳ 9 סעיפים 5.4 + 5.5', title: 'חישוב הספקי מנוע ומומנט מנוע',
             topics: ['737913/engine-calc'],
+            practice: [
+              '737913/2026-spring/q06', '737913/2026-spring/q09', '737913/2025-spring/q08',
+              '737913/2024-spring/q08', '737913/2023-spring/q08', '737913/2023-spring/q07',
+            ],
             points: [
               'הספק אינדיקטורי לפי הלחץ האפקטיבי הממוצע: Ni = pi·Vh·i·n/(60·2) במנוע ארבע־פעימות.',
               'הספק יעיל Ne, ומומנט: M = Ne/ω, או M[Nm] = 9550·Ne[kW]/n[rpm].',
@@ -617,6 +895,10 @@ export const focus: ExamFocus[] = [
           {
             n: 7, ref: 'עמ׳ 9 כל סעיף 5.8 + 5.8.3', title: 'חישובים במנגנון השסתומים',
             topics: ['737913/engine-calc'],
+            practice: [
+              '737913/2025-spring/q09', '737913/2022-spring/q08', '737913/practice/valve-01',
+              '737913/practice/valve-02', '737913/practice/valve-03', '737911/2026-spring/q05',
+            ],
             points: [
               'שטח המעבר החופשי של הגזים בשסתום, ומהירות זרימת הגזים (ספיקה = שטח × מהירות).',
               'זוויות פתיחה וסגירה מתוך דיאגרמת שסתומים: הקדמת פתיחה, איחור סגירה, חפיפה.',
@@ -626,6 +908,10 @@ export const focus: ExamFocus[] = [
           {
             n: 8, ref: 'עמ׳ 9 כל סעיף 5.2', title: 'חישובי בוכנה',
             topics: ['737913/engine-calc'],
+            practice: [
+              '737913/2026-spring/q08', '737913/2024-spring/q06', '737913/2022-spring/q09',
+              '737913/2023-spring/q09', '97006/2025-summer-a/q17',
+            ],
             points: [
               'מהירות בוכנה ממוצעת: Vm = 2·S·n/60.',
               'מהירות רגעית ומקסימלית, ומיקום הבוכנה בצילינדר לפי זווית הארכובה.',
@@ -635,6 +921,11 @@ export const focus: ExamFocus[] = [
           {
             n: 9, ref: 'עמ׳ 9 סעיף 5.3.1 + 5.6', title: 'תצרוכת דלק ונצילויות',
             topics: ['737913/engine-calc'],
+            practice: [
+              '737913/2026-spring/q07', '737913/2025-spring/q07', '737913/2023-spring/q06',
+              '737913/2023-spring/q07', '737913/2022-spring/q06', '737001/2024-spring/q07',
+              '737001/2026-spring/q06',
+            ],
             points: [
               'תצרוכת דלק שעתית וסגולית (גרם לקוט"ש).',
               'נצילות יעילה: הספק יעיל חלקי האנרגיה של הדלק (תצרוכת × ערך חום).',
@@ -644,6 +935,11 @@ export const focus: ExamFocus[] = [
           {
             n: 10, ref: 'מנועים: עמ׳ 7 סעיף 1', title: 'ניהול מנוע בנזין',
             topics: ['737913/engine-systems', '737913/engine-sensors'],
+            practice: [
+              '737913/2026-spring/q10', '737913/2025-spring/q10', '737913/2024-spring/q11',
+              '737913/2023-spring/q10', '737913/2022-spring/q10', '737913/practice/sens-01',
+              '737913/practice/sens-02', '737913/practice/sens-03',
+            ],
             points: [
               'ניהול מנוע Motronic: אותות מבוא, יחידת בקרה ומפעילים.',
               'הצתה DIS וסליל לכל צילינדר (COP). הזרקה רב־נקודתית (MPI) והזרקה ישירה (GDI/FSI), מרובדת והומוגנית.',
@@ -654,6 +950,10 @@ export const focus: ExamFocus[] = [
           {
             n: 11, ref: 'העברת כוח: עמ׳ 10 סעיף 1', title: 'ממסרת הינע סופי: הדיפרנציאל',
             topics: ['737913/drivetrain'],
+            practice: [
+              '737913/2026-spring/q11', '737913/2025-spring/q11', '737913/2024-spring/q10',
+              '737913/2023-spring/q11', '737913/2022-spring/q11', '737003/2025-spring/q11',
+            ],
             points: [
               'תפקיד: מאפשר לגלגלים להסתובב במהירויות שונות בפנייה, ומוריד את המהירות.',
               'מבנה: פיניון, גלגל כתר, גלגלי לוויין וגלגלי ציר.',
@@ -668,6 +968,10 @@ export const focus: ExamFocus[] = [
           {
             n: 12, ref: 'עמ׳ 11 סעיף 1.5.2.1', title: 'מעגלי ממסרי הסוללה (SMR)',
             topics: ['737913/hybrid-ev', '737913/hv-safety'],
+            practice: [
+              '737913/2026-spring/q12', '737923/2025-spring/q13', '737919/practice/sys-03',
+              '737919/practice/sys-04',
+            ],
             points: [
               'שלושה ממסרים: חיובי, שלילי, וממסר טעינה מוקדמת עם נגד.',
               'סדר ההפעלה: טעינה מוקדמת דרך הנגד כדי לטעון את קבלי הממיר בלי זרם פתאומי, ורק אז הממסר הראשי.',
@@ -677,6 +981,12 @@ export const focus: ExamFocus[] = [
           {
             n: 13, ref: 'עמ׳ 11 סעיף 1.5', title: 'סוללת המתח הגבוה',
             topics: ['737913/hybrid-ev'],
+            practice: [
+              '737913/2024-spring/q13', '737913/2026-spring/q14', '737913/english/q07',
+              '737911/2021-spring/q08', '737911/2026-spring/q15', '737919/practice/bat-03',
+              '737919/practice/bat-04', '737919/practice/bat-05', '737919/practice/ion-06',
+              '737919/practice/ion-07',
+            ],
             points: [
               'סוגים: ליתיום־יון, ליתיום־פולימר, ניקל־מטאל־הידריד. השוואה בצפיפות אנרגיה ובאורך חיים.',
               'BMS: ניטור מתחים וטמפרטורות, איזון תאים, הגנה.',
@@ -687,6 +997,11 @@ export const focus: ExamFocus[] = [
           {
             n: 14, ref: 'עמ׳ 11 סעיף 1.5', title: 'סוללת המתח הגבוה (שאלה שנייה)',
             topics: ['737913/hybrid-ev'],
+            practice: [
+              '737913/2025-spring/q13', '737911/2026-spring/q15', '737919/practice/bat-01',
+              '737919/practice/bat-02', '737919/practice/ion-01', '737919/practice/ion-03',
+              '737919/practice/ion-04', '737919/practice/ion-05',
+            ],
             points: [
               'שתי שאלות על הסוללה, ולכן כדאי לתרגל גם חישובים: מתח, קיבול ואנרגיה (kWh = V·Ah/1000).',
               'איזון תאים: פסיבי (פריקה בנגד) ואקטיבי (העברת מטען).',
@@ -701,6 +1016,11 @@ export const focus: ExamFocus[] = [
           {
             n: 15, ref: 'עמ׳ 13–14 סעיף 6', title: 'ממשקי אבחון',
             topics: ['737913/networks', '737913/cyber'],
+            practice: [
+              '737913/2025-spring/q16', '737923/2025-spring/q03', '97007/2024-spring-a/q26',
+              '97007/2023-spring-a/q26', '97007/practice/hevi-14', '97007/2023-spring-b/q24',
+              '97007/2024-spring-a/q01', '97007/2025-spring-a/q26',
+            ],
             points: [
               'מבנה שקע האבחון (16 פינים) ותפקיד הפינים העיקריים: CAN-H 6, CAN-L 14, מצבר 16, הארקות 4 ו־5.',
               'תקן OBD: קודי תקלה סטנדרטיים (P, C, B, U) ונתונים חיים.',
@@ -710,6 +1030,11 @@ export const focus: ExamFocus[] = [
           {
             n: 16, ref: 'עמ׳ 14 סעיף 7', title: 'קישוריות וסייבר',
             topics: ['737913/cyber'],
+            practice: [
+              '737913/2026-spring/q16', '737913/2025-spring/q16', '737913/practice/cyber-01',
+              '737913/practice/cyber-02', '737913/practice/cyber-04', '737913/practice/cyber-07',
+              '737913/practice/cyber-10', '737923/2025-spring/q04', '737911/2025-spring/q13',
+            ],
             points: [
               'תקשורת רכב לרכב (V2V) ורכב לכל דבר (V2X).',
               'הגנת סייבר: שער מאובטח (Secure Gateway), הפרדת רשתות, הצפנה, עדכון תוכנה מרחוק (OTA).',
@@ -728,28 +1053,85 @@ export const focus: ExamFocus[] = [
         name: 'פרק ראשון: שאלות סגורות',
         items: [
           { n: 1, ref: 'עמ׳ 3 סעיף 1', title: 'יחס הדחיסה במנוע', topics: ['773701/engine-principles'],
+            practice: [
+              '773701/2023-spring/q05', '773701/2024-spring/q11', '773701/2023-spring/q13',
+              '97006/2026-summer-a/q15', '97006/practice/mol-27', '97006/practice/mol-70',
+              '97006/2025-summer-b/q28',
+            ],
             points: ['ε = (Vh + Vc)/Vc: נפח העבודה ועוד נפח תא השריפה, חלקי נפח תא השריפה.', 'יחס דחיסה גבוה מעלה נצילות. בבנזין מוגבל בגלל נקישות, בדיזל גבוה בהרבה.'] },
           { n: 2, ref: 'עמ׳ 4 סעיף 4', title: 'תפקידי תיבת ההילוכים', topics: ['773701/drivetrain'],
+            practice: [
+              '773701/2025-spring/q11', '773701/2026-spring/q10', '773701/2023-spring/q03',
+            ],
             points: ['להגדיל מומנט בהתחלת נסיעה ובעלייה, לאפשר מהירות גבוהה בסל"ד נמוך, נסיעה לאחור ומצב סרק.'] },
           { n: 3, ref: 'עמ׳ 4 סעיף 6', title: 'מושגי יסוד', topics: ['773701/engine-principles'],
+            practice: [
+              '773701/2025-spring/q12', '773701/2023-spring/q01', '773701/2023-spring/q02',
+              '773701/2026-spring/q11', '773701/2023-spring/q13', '97006/2025-spring-a/q23',
+              '97006/2025-summer-b/q06', '97006/2026-summer-b/q22', '97006/2024-spring-b/q05',
+            ],
             points: ['נקודה מתה עליונה ותחתונה, מהלך, קדח, נפח עבודה, פעימה, סל"ד.'] },
           { n: 4, ref: 'עמ׳ 5 סעיף 7', title: 'יסודות החשמל', topics: ['773701/electric-circuits'],
+            practice: [
+              '773701/2026-spring/q01', '773701/2025-spring/q01', '773701/2024-spring/q04',
+              '773701/2023-spring/q15', '773701/2025-spring/q14', '737001/2025-spring/q12',
+              '737001/2022-spring/q12',
+            ],
             points: ['חוק אוהם U = I·R, הספק P = U·I.', 'חיבור טורי ומקבילי של נגדים.'] },
           { n: 5, ref: 'עמ׳ 5 סעיף 8', title: 'רכיבים אלקטרוניים', topics: ['773701/components-sensors'],
+            practice: [
+              '773701/2026-spring/q03', '773701/2026-spring/q02', '773701/2025-spring/q03',
+              '773701/2025-spring/q02', '773701/2024-spring/q08', '773701/2023-spring/q06',
+              '773701/2024-spring/q13', '773701/2023-spring/q15', '737001/2026-spring/q14',
+            ],
             points: ['ממסר, דיודה, דיודת זנר, טרנזיסטור, תרמיסטור: תפקיד וסימון.'] },
           { n: 6, ref: 'עמ׳ 5 סעיף 9', title: 'תהליכים תרמודינמיים', topics: ['773701/thermodynamics'],
+            practice: [
+              '773701/2026-spring/q12', '773701/2024-spring/q14', '773701/2023-spring/q11',
+              '97006/bank-k11/q01', '97006/bank-k11/q02', '97006/2022-spring-a/q14',
+              '737001/2026-spring/q05', '737001/2025-spring/q07',
+            ],
             points: ['איזוכורי, איזוברי, איזותרמי ואדיאבטי, ומה קבוע בכל אחד.', 'חוק הגזים p·V/T = קבוע.'] },
           { n: 7, ref: 'עמ׳ 6 סעיף 1', title: 'סוגי חיישנים והכרתם', topics: ['773701/components-sensors'],
+            practice: [
+              '773701/2026-spring/q02', '773701/2025-spring/q02', '773701/2024-spring/q03',
+              '773701/2024-spring/q01', '773701/2023-spring/q08', '773701/2023-spring/q12',
+              '737001/2026-spring/q13', '737003/2024-spring/q14',
+            ],
             points: ['חיישן השראה, הול, פוטנציומטר, תרמיסטור (NTC), חיישן חמצן: מה כל אחד מודד.'] },
           { n: 8, ref: 'עמ׳ 6 סעיף 4', title: 'מערכת העברת הכוח', topics: ['773701/drivetrain'],
+            practice: [
+              '773701/2025-spring/q09', '773701/2024-spring/q12', '773701/2023-spring/q07',
+              '773701/2025-spring/q11', '773701/2023-spring/q14',
+            ],
             points: ['מצמד, תיבת הילוכים, גל הינע, דיפרנציאל: הסדר ותפקיד כל אחד.'] },
           { n: 9, ref: 'עמ׳ 7 סעיף 7', title: 'מערכות לבטיחות פסיבית ואקטיבית', topics: ['773701/brakes-safety'],
+            practice: [
+              '773701/practice/safety-01', '773701/practice/safety-02', '773701/practice/safety-03',
+              '773701/2026-spring/q16', '773701/2023-spring/q09', '773701/2026-spring/q08',
+              '737911/2023-spring/q04', '97006/2025-summer-b/q14',
+            ],
+            practiceNote: 'בבחינות לא הייתה שאלה סגורה על ההבדל בין בטיחות פסיבית לאקטיבית. לכן נכתבו לאתר שלוש שאלות אמריקאיות.',
             points: ['אקטיבית מונעת תאונה (ABS, ESP, ADAS). פסיבית מגינה בזמן תאונה (כריות, חגורות, אזורי קריסה).'] },
           { n: 10, ref: 'עמ׳ 7 סעיף 9', title: 'מערכות בלמים', topics: ['773701/brakes-safety'],
+            practice: [
+              '773701/2026-spring/q07', '773701/2025-spring/q08', '773701/2025-spring/q07',
+              '773701/2024-spring/q10', '773701/2024-spring/q18', '97006/bank-o21/q19',
+              '97006/bank-o21/q12',
+            ],
             points: ['בלם דיסק ובלם תוף, משאבה ראשית, מגבר בלם, ABS.', 'חוק פסקל במערכת ההידראולית.'] },
           { n: 11, ref: 'עמ׳ 8 סעיף 11', title: 'מערכת היגוי', topics: ['773701/chassis'],
+            practice: [
+              '773701/2025-spring/q18', '773701/2025-spring/q17', '737003/practice/steergear-01',
+              '737003/practice/steergear-02', '737003/practice/steergear-03', '97006/practice/mol-80',
+              '97007/2022-spring-a/q15',
+            ],
             points: ['תיבת היגוי (משרה ותמסורת), הגה כוח הידראולי וחשמלי, זוויות פרונט בסיסיות.'] },
           { n: 12, ref: 'עמ׳ 8 סעיף 10', title: 'מערכות יציבות ברכב', topics: ['773701/brakes-safety', '773701/chassis'],
+            practice: [
+              '773701/2026-spring/q08', '773701/2023-spring/q09', '773701/2025-spring/q15',
+              '737913/2024-spring/q02', '737913/2022-spring/q01', '97006/bank-v24/q18',
+            ],
             points: ['ESP: בולם גלגל בודד כדי לתקן החלקה. תת־היגוי ועל־היגוי.', 'בקרת אחיזה (TCS) ו־ABS כבסיס למערכת היציבות.'] },
         ],
       },
@@ -757,16 +1139,45 @@ export const focus: ExamFocus[] = [
         name: 'פרק שני: שאלות פתוחות',
         items: [
           { n: 13, ref: 'עמ׳ 4 סעיפים 3.4–3.5', title: 'מצמד הידראולי וממיר מומנט', topics: ['773701/drivetrain'],
+            practice: [
+              '773701/2026-spring/q17', '737911/2026-spring/q06', '737911/2025-spring/q06',
+              '737911/2023-spring/q09', '97006/2025-summer-b/q03', '97006/2026-summer-b/q03',
+              '97006/2025-spring-b/q23',
+            ],
             points: ['מצמד הידראולי: משאבה וטורבינה, מעביר מומנט בלי להגדיל אותו.', 'ממיר מומנט: נוסף סטטור שמגדיל מומנט במהירות נמוכה. מצמד גישור.'] },
           { n: 14, ref: 'עמ׳ 4 סעיף 5.6', title: 'סוגי ממסרות הינע סופי, כולל חישובים', topics: ['773701/drivetrain'],
+            practice: [
+              '737913/2024-spring/q10', '737913/2025-spring/q11', '737913/2023-spring/q11',
+              '737003/2025-spring/q10', '737911/2021-spring/q05', '97006/2024-summer-a/q31',
+              '97006/2024-spring-a/q31',
+            ],
             points: ['הינע סופי: פיניון וגלגל כתר. יחס = שיני הכתר חלקי שיני הפיניון.', 'יחס כולל = יחס ההילוך × יחס ההינע הסופי, ומהירות הגלגל.', 'הדיפרנציאל ותפקידו בפנייה.'] },
           { n: 15, ref: 'עמ׳ 6 סעיף 3', title: 'מערכת טעינה והתנעה', topics: ['773701/electric-circuits', '773701/components-sensors'],
+            practice: [
+              '773701/2025-spring/q14', '97006/2022-spring-a/q04', '97006/2024-spring-b/q21',
+              '97006/2024-spring-a/q25', '97006/bank-c33/q08', '97007/2023-spring-a/q22',
+            ],
             points: ['מתנע: מנוע DC, סולנואיד ומצמד חד־כיווני.', 'אלטרנטור: מייצר זרם חילופין, גשר דיודות מיישר, וסת שומר על כ־14 וולט.'] },
           { n: 16, ref: 'עמ׳ 6 סעיף 4.4', title: 'רכיבי המתח הגבוה ברכב היברידי וחשמלי', topics: ['773701/hybrid-ev'],
+            practice: [
+              '773701/2026-spring/q06', '773701/2026-spring/q05', '773701/2025-spring/q05',
+              '773701/2025-spring/q16', '773701/2026-spring/q15', '773701/2024-spring/q16',
+              '737919/practice/str-02',
+            ],
             points: ['סוללת מתח גבוה, ממיר (Inverter), ממיר DC/DC, מנוע־גנרטור, כבלים כתומים, מטען מובנה.', 'בטיחות: ניתוק שירות ואינטרלוק.'] },
           { n: 17, ref: 'עמ׳ 7 סעיף 6', title: 'סוגי שלדות וחומרים', topics: ['773701/chassis'],
+            practice: [
+              '773701/2026-spring/q16', '97006/2025-spring-a/q17', '97006/bank-v27/q08',
+              '97006/2024-summer-a/q15', '97006/2024-summer-b/q11', '97006/2026-spring-a/q21',
+              '97006/2026-spring-b/q18', '97006/2026-summer-a/q02', '737911/2021-spring/q10',
+              '737911/2025-spring/q01',
+            ],
             points: ['שלדת סולם ומרכב נושא (Monocoque): יתרונות וחסרונות.', 'חומרים: פלדה, פלדה בחוזק גבוה, אלומיניום, חומרים מרוכבים.', 'אזורי קריסה.'] },
           { n: 18, ref: 'עמ׳ 8 סעיף 12.3', title: 'דיאגרמת מלבנים: דוגמאות למערכות בקרה', topics: ['773701/control-systems'],
+            practice: [
+              '773701/2026-spring/q13', '773701/2026-spring/q04', '773701/2025-spring/q13',
+              '773701/2024-spring/q02', '773701/2023-spring/q10', '737003/2024-spring/q13',
+            ],
             points: ['לשרטט דיאגרמת מלבנים: קלט (חיישן), יחידת בקרה, מפעיל, ובחוג סגור גם משוב.', 'דוגמאות: בקרת שיוט, בקרת סרק, מערכת קירור, בקרת תערובת עם חיישן חמצן.'] },
         ],
       },
