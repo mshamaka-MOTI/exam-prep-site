@@ -2,6 +2,8 @@
 // לא צריך לעדכן כאן כלום כשמוסיפים מעבדה: הקטלוג קורא את קובצי המעבדות (src/components/labs),
 // את רשימת המעבדות ב־content.config.ts (הסדר שם = סדר ההוספה, החדשות בסוף),
 // ואת שדה labs בדפי הנושא. מעבדה שלא מופיעה באף נושא פעיל לא נכנסת לקטלוג.
+// תמונה מייצגת: public/labs/<id>/poster.webp (בתלת־ממד: public/labs/<dir>/poster.webp), 760 רוחב.
+// כשמוסיפים מעבדה מוסיפים גם תמונה. בלעדיה הכרטיס בדף האנימציות מציג סמל כללי, והבנייה מדפיסה אזהרה.
 import { getCollection } from 'astro:content';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +32,8 @@ const files = import.meta.glob('../components/labs/*.astro', { query: '?raw', im
 
 const decode = (s: string) =>
   s.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
+const posterOf = (dir: string) =>
+  fs.existsSync(path.join(process.cwd(), 'public', 'labs', dir, 'poster.webp')) ? `/labs/${dir}/poster.webp` : undefined;
 const plain = (s: string) => decode(s.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 const attr = (src: string, name: string) => src.match(new RegExp('(?:^|\\s)' + name + '="([^"]*)"'))?.[1];
 
@@ -41,20 +45,19 @@ function parseLab(src: string): Meta | null {
     const id = attr(block, 'id');
     if (!id) return null;
     const dir = attr(block, 'dir') ?? id;
-    const has = fs.existsSync(path.join(process.cwd(), 'public', 'labs', dir, 'poster.webp'));
     return {
       id,
       title: plain(attr(block, 'stepTitle') ?? id),
       goal: plain(attr(block, 'goal') ?? ''),
       minutes: Number(block.match(/minutes=\{(\d+)\}/)?.[1]) || undefined,
       kind: '3d',
-      poster: has ? `/labs/${dir}/poster.webp` : undefined,
+      poster: posterOf(dir),
       posterW: Number(block.match(/posterW=\{(\d+)\}/)?.[1]) || undefined,
       posterH: Number(block.match(/posterH=\{(\d+)\}/)?.[1]) || undefined,
     };
   }
   if (src.includes('<Lesson2d')) {
-    // מעבדת דו־ממד שעטופה ב־Lesson2d (SteeringLab, SuspTypesLab): אותם שדות כמו Lab3d, בלי תמונה
+    // מעבדת דו־ממד שעטופה ב־Lesson2d (SteeringLab, SuspTypesLab): אותם שדות כמו Lab3d
     const block = src.slice(src.indexOf('<Lesson2d'));
     const id = attr(block, 'id');
     if (!id) return null;
@@ -64,6 +67,7 @@ function parseLab(src: string): Meta | null {
       goal: plain(attr(block, 'goal') ?? ''),
       minutes: Number(block.match(/minutes=\{(\d+)\}/)?.[1]) || undefined,
       kind: '2d',
+      poster: posterOf(id),
     };
   }
   const tag = src.match(/<section[^>]*\bdata-lab="([^"]+)"[^>]*>/);
@@ -75,7 +79,7 @@ function parseLab(src: string): Meta | null {
     goal: plain(meta.replace(/<span class="chip">[\s\S]*?<\/span>/, '')),
     minutes: Number(meta.match(/כ[־-]?(\d+)\s*דקות/)?.[1]) || undefined,
     kind: tag[1].endsWith('-3d') ? '3d' : '2d',
-    poster: fs.existsSync(path.join(process.cwd(), 'public', 'labs', tag[1], 'poster.webp')) ? `/labs/${tag[1]}/poster.webp` : undefined,
+    poster: posterOf(tag[1]),
   };
 }
 
@@ -114,6 +118,8 @@ export async function labCatalog(): Promise<LabEntry[]> {
   }
   out.sort((a, b) => b.rank - a.rank);
   out.slice(0, NEW_COUNT).forEach((e) => (e.isNew = true));
+  const noPoster = out.filter((e) => !e.poster).map((e) => e.id);
+  if (noPoster.length) console.warn(`[labs-catalog] מעבדות בלי תמונה מייצגת (public/labs/<id>/poster.webp): ${noPoster.join(', ')}`);
   cache = out;
   return out;
 }
