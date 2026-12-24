@@ -89,6 +89,54 @@ mustKnow:
 | engine control module | יחידת בקרת מנוע |
 | ground | הארקה |
 
+## Internal Combustion Engine Air Pollution (זיהום אוויר ממנוע בעירה)
+
+| מילה | משמעות |
+|---|---|
+| **exhaust gases / emissions** | גזי פליטה / פליטות |
+| **pollutant** | מזהם |
+| **CO – carbon monoxide** | פחמן חד־חמצני: **רעיל**, מבעירה **חסרה** (תערובת עשירה) |
+| **HC – hydrocarbons** | פחמימנים: דלק **שלא נשרף** (הצתה חסרה, תערובת עשירה) |
+| **NOx – nitrogen oxides** | תחמוצות חנקן: נוצרות ב**טמפרטורה גבוהה** של בעירה |
+| **PM – particulate matter / soot** | חלקיקים / פיח: בעיקר בדיזל |
+| **CO₂ – carbon dioxide** | פחמן דו־חמצני: לא רעיל, אבל **גז חממה** |
+| **greenhouse effect / global warming** | אפקט החממה / התחממות גלובלית |
+| **smog** | ערפיח |
+| **catalytic converter** | ממיר קטליטי |
+| **three-way catalyst** | ממיר תלת־כיווני: מטפל ב־CO, HC ו־NOx |
+| **oxidation / reduction** | חמצון / חיזור |
+| **EGR – Exhaust Gas Recirculation** | החזרת גזי פליטה: **מורידה טמפרטורה** ולכן NOx |
+| **DPF – Diesel Particulate Filter** | מסנן חלקיקים בדיזל |
+| **regeneration** | ריענון: שריפת הפיח שהצטבר במסנן |
+| **SCR / AdBlue / urea** | הזרקת **אוריאה** שמפרקת NOx לחנקן ומים |
+| **lean / rich mixture** | תערובת דלה / עשירה |
+| **stoichiometric (λ = 1)** | יחס סטויכיומטרי: בדיוק מספיק אוויר לשריפה מלאה |
+| **emission standard (Euro 6)** | תקן פליטה |
+
+**משפט טיפוסי בבחינה:** *"NOx is formed at high combustion temperatures; EGR reduces it by lowering the peak temperature."* כלומר: NOx נוצר בטמפרטורת בעירה גבוהה, ו־EGR מקטין אותו כי הוא מוריד את טמפרטורת השיא.
+
+## Air Bags & Safety Systems (כריות אוויר ומערכות בטיחות)
+
+| מילה | משמעות |
+|---|---|
+| **SRS – Supplemental Restraint System** | מערכת ריסון **משלימה**: משלימה את חגורת הבטיחות, לא מחליפה אותה |
+| **air bag module** | מודול כרית אוויר |
+| **inflator / gas generator** | מנפח / מחולל גז |
+| **igniter / squib** | נפץ (מצת) |
+| **crash sensor / impact sensor** | חיישן התנגשות |
+| **acceleration sensor / accelerometer** | חיישן תאוצה (תאוטה) |
+| **deploy / deployment** | להתנפח / התנפחות |
+| **clock spring / spiral cable** | **סליל מגע** בעמוד ההגה: מחבר את הכרית בזמן שההגה מסתובב |
+| **seat belt pretensioner** | **קדם מותחן** לחגורה: מותח אותה ברגע ההתנגשות |
+| **load limiter** | מגביל עומס בחגורה |
+| **curtain air bag / side air bag / knee air bag** | כרית וילון / צד / ברכיים |
+| **passenger occupancy sensor** | חיישן נוכחות נוסע (מנטרל את הכרית אם אין נוסע או שיש מושב תינוק) |
+| **active safety / passive safety** | בטיחות **פעילה** (מונעת תאונה: ABS, ESP, AEB) / **סבילה** (מגינה בתאונה: כריות, חגורות, כלוב בטיחות) |
+| **crumple zone** | אזור **קריסה** מתוכנן |
+| **disconnect the battery and wait** | לנתק מצבר **ולחכות** (בדרך כלל כמה דקות) לפני עבודה על המערכת |
+
+**אזהרה טיפוסית בהוראות:** *"WARNING: Never measure the resistance of an air bag igniter with an ohmmeter. Doing so may cause deployment."* כלומר: **אסור** למדוד התנגדות של מצת כרית במולטימטר, זה עלול לגרום להתנפחות.
+
 ## קריאת מסמך טכני ושליפת מידע
 
 במוסך לא קוראים "טקסט", קוראים **מסמך עם מבנה קבוע**. ברגע שמזהים את סוג המסמך, יודעים איפה מחפשים כל נתון:

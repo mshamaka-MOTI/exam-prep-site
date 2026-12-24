@@ -129,3 +129,64 @@ mustKnow:
 | clear DTCs | **למחוק קודי תקלה** |
 
 בשאלות **"קריאה ושליפת מידע"** בסוף הפרק יש קטעים באורך של מסמך אמיתי. ענו בעברית, וציינו בכל תשובה את **מספר השורה**.
+
+## Flow Charts & Database (תרשימי זרימה ומאגרי מידע)
+
+**Flow chart** (תרשים זרימה) מתאר תהליך אבחון צעד אחר צעד. בבחינה נותנים תרשים באנגלית ושואלים "מה הצעד הבא" או "מה המסקנה".
+
+| צורה / מילה | משמעות |
+|---|---|
+| **Oval – Start / End** | התחלה או סוף |
+| **Rectangle – Process / Action** | פעולה: "Measure the voltage at pin 2" |
+| **Diamond – Decision** | שאלה עם שתי יציאות: **Yes / No**, או **OK / Not OK** |
+| **Arrow** | הכיוון לצעד הבא |
+| **Go to step 5** | עברו לשלב 5 |
+| **If ... then ... otherwise** | אם ... אז ... אחרת |
+| **Replace / Repair** | להחליף / לתקן |
+| **Check for continuity / short to ground** | לבדוק רציפות / קצר להארקה |
+| **Within specification** | בטווח התקין |
+
+**Database** (מאגר מידע): מערכת מידע טכני של היצרן או של חברה חיצונית. מילים שחוזרות:
+
+| מילה | משמעות |
+|---|---|
+| **search / filter / query** | חיפוש / סינון / שאילתה |
+| **record / field** | רשומה (שורה) / שדה (עמודה) |
+| **VIN lookup** | חיפוש לפי מספר שלדה |
+| **TSB – Technical Service Bulletin** | עלון שירות טכני: תקלה ידועה ופתרון מהיצרן |
+| **recall** | קריאה לתיקון (ריקול) |
+| **wiring diagram / component location** | תרשים חשמלי / מיקום רכיב |
+| **service history** | היסטוריית טיפולים |
+| **update / upload / download** | עדכון / העלאה / הורדה |
+
+## Manufacturer Instructions & Industrial Relations (הוראות יצרן ויחסי עבודה)
+
+**Manufacturer instructions** (הוראות יצרן) הן המקור **המחייב** לעבודה. מילים שחוזרות:
+
+| מילה | משמעות |
+|---|---|
+| **must / shall** | **חובה** |
+| **should / recommended** | **מומלץ** |
+| **do not / never / prohibited** | **אסור** |
+| **WARNING** | סכנה לאדם (פציעה) |
+| **CAUTION** | סכנה לרכב או לציוד (נזק) |
+| **NOTE** | הערה, מידע נוסף |
+| **tightening torque** | מומנט הידוק |
+| **special tool** | כלי מיוחד |
+| **discard / do not reuse** | לזרוק / לא להשתמש שוב (למשל ברגים מתיחה, אטמים) |
+| **warranty** | אחריות |
+
+**Industrial relations** (יחסי עבודה): הקשר בין **עובדים**, **מעסיקים** ו**ארגוני עובדים**.
+
+| מילה | משמעות |
+|---|---|
+| **employer / employee** | מעסיק / עובד |
+| **trade union / labor union** | ארגון עובדים |
+| **collective agreement** | הסכם קיבוצי |
+| **wage / salary / overtime** | שכר (לשעה) / משכורת / שעות נוספות |
+| **working conditions** | תנאי עבודה |
+| **strike** | שביתה |
+| **dispute / negotiation** | סכסוך / משא ומתן |
+| **health and safety** | בטיחות וגיהות |
+| **dismissal / resignation** | פיטורים / התפטרות |
+| **training / qualification** | הכשרה / הסמכה |
