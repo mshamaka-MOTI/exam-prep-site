@@ -1,5 +1,5 @@
 ---
-labs: ["differential"]
+labs: ["differential", "differential-3d"]
 quizFrom: ["97006/drivetrain","97007/drivetrain"]
 title: "מערכות העברת כוח"
 exam: "737913"
@@ -61,6 +61,8 @@ $$n_1 + n_2 = 2 \cdot n_{ring}$$
 צמיג רך יותר = **רדיוס גלגול קטן** יותר, ולכן הוא מסתובב מהר יותר **גם בקו ישר**. הדיפרנציאל עובד **כל הזמן** → בלאי וחום בלוויינים, ומשיכה לצד. ברכב 4×4 זה מעמיס גם את **הדיפרנציאל המרכזי**.
 
 <div data-lab-slot="differential"></div>
+
+<div data-lab-slot="differential-3d"></div>
 
 ## ממסרת היפואידית
 

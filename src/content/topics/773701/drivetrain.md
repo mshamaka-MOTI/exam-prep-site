@@ -4,7 +4,7 @@ exam: "773701"
 course: vehicle
 order: 5
 draft: false
-labs: ["gearbox-3d", "differential", "clutch-3d", "tc-3d"]
+labs: ["gearbox-3d", "differential", "differential-3d", "clutch-3d", "tc-3d"]
 quizFrom: ["97006/drivetrain", "97007/drivetrain"]
 mustKnow:
   - "להסביר את מיקום המצמד ותפקידו, ואת השפעת מקדם החיכוך וקפיצי הדיסקה"
@@ -120,6 +120,8 @@ Engine – מנוע · Transmission – תיבת הילוכים · Drive Shaft �
 **תפקיד**: להעביר את התנועה **ב־90°** לשני הגלגלים, להקטין את הסל"ד (הגברת מומנט סופית), ו**לאפשר לגלגלים להסתובב במהירויות שונות** בפנייה – הגלגל החיצוני עובר דרך ארוכה יותר.
 
 <div data-lab-slot="differential"></div>
+
+<div data-lab-slot="differential-3d"></div>
 
 ### ממסרת הינע סופי: סוגים וחישוב
 
