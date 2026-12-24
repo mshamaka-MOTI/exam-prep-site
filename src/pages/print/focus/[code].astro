@@ -1,0 +1,134 @@
+---
+// חוברת עזר להדפסה לפי מיקוד הפיקוח: טבלת המיקוד עם משבצות לסימון עצמי, נקודות לחזרה לכל שאלה, ותוכנית הכנה.
+// הנתונים: src/data/focus.ts
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PrintBar from '../../../components/PrintBar.astro';
+import { url } from '../../../lib/url';
+import { exams } from '../../../data/exams';
+import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../../data/focus';
+
+export function getStaticPaths() {
+  return focus.map((f) => ({ params: { code: f.code }, props: { f } }));
+}
+
+const { f } = Astro.props;
+const exam = exams.find((e) => e.code === f.code)!;
+const items = focusItems(f);
+const topics = await getCollection('topics', (t) => items.some((i) => i.topics.includes(t.id)));
+const title = (id: string) => topics.find((t) => t.id === id)?.data.title ?? id;
+const chunks: (typeof items)[] = [[], [], [], []];
+items.forEach((it, i) => chunks[Math.min(3, Math.floor((i * 4) / items.length))].push(it));
+---
+
+<Base title={`חוברת מיקוד ${exam.code} – ${FOCUS_SEASON}`}>
+  <PrintBar
+    back={url(`/focus/${f.code}/`)}
+    backLabel="חזרה למיקוד"
+    options={[
+      { id: 'full', label: 'חוברת מלאה: מיקוד, נקודות לחזרה ותוכנית', checked: true },
+      { id: 'short', label: 'דף מיקוד בלבד (עמוד אחד)' },
+    ]}
+  />
+
+  <div class="print-doc pf mode-full">
+    <article class="print-sheet">
+      <header class="print-head">
+        <p class="print-meta">מיקוד הפיקוח לבחינות {FOCUS_SEASON} · מוטיטק</p>
+        <h1>{f.label}</h1>
+        {exam.rule && <p class="pf-rule"><b>מבנה הבחינה:</b> {exam.rule}</p>}
+      </header>
+
+      <table class="pf-table">
+        <thead>
+          <tr><th>שאלה</th><th>נושא</th><th>בתכנית</th><th>יודע</th><th>חלקית</th><th>לא</th></tr>
+        </thead>
+        {f.parts.map((p) => (
+          <tbody>
+            <tr class="pf-part"><th colspan="6">{p.name}</th></tr>
+            {p.items.map((it) => (
+              <tr>
+                <td class="pf-n">{it.n}</td>
+                <td>{it.title}</td>
+                <td class="pf-ref">{it.ref}</td>
+                <td class="pf-box">☐</td><td class="pf-box">☐</td><td class="pf-box">☐</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p class="pf-tip">
+        {f.code === '773701'
+          ? 'טיפ: בפרק הראשון כל השאלות ידועות מראש. בפרק השני מכינים 4 נושאים לעומק, כדי שיהיה מרווח לבחירת 3.'
+          : 'טיפ: עונים על 10 מתוך 16 (אחת מכל פרק ועוד שש). מכינים לעומק לפחות שתיים בכל פרק, 12 בסך הכול.'}
+      </p>
+      <p class="print-meta">מקור: {FOCUS_SOURCE}. המסמך המחייב הוא מסמך ההדגשים של הפיקוח.</p>
+    </article>
+
+    <article class="print-sheet pf-detail">
+      <header class="print-head">
+        <p class="print-meta">{exam.code} · {exam.name}</p>
+        <h2 class="print-title">מה לחזור עליו בכל שאלה</h2>
+      </header>
+      {f.parts.map((p) => (
+        <section>
+          <h3 class="pf-part-h">{p.name}</h3>
+          {p.items.map((it) => (
+            <div class="print-box pf-item">
+              <h4><span class="pf-badge">{it.n}</span> {it.title} <span class="pf-ref">({it.ref})</span></h4>
+              <ul>{it.points.map((pt) => <li>{pt}</li>)}</ul>
+              {it.note && <p class="pf-note">שימו לב: {it.note}</p>}
+              <p class="pf-lessons">שיעור באתר: {it.topics.map(title).join(' · ')}</p>
+            </div>
+          ))}
+        </section>
+      ))}
+    </article>
+
+    <article class="print-sheet pf-detail">
+      <header class="print-head">
+        <h2 class="print-title">תוכנית הכנה בשישה שבועות</h2>
+      </header>
+      <table class="pf-plan">
+        <thead><tr><th>שבוע</th><th>מה עושים</th><th>בוצע</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>אבחון: קוראים את המיקוד, ממלאים את טבלת הסימון העצמי, ופותרים בחינת עבר אחת בלי להתכונן.</td><td class="pf-box">☐</td></tr>
+          {chunks.map((c, i) => (
+            <tr>
+              <td>{i + 2}</td>
+              <td>שאלות {c.map((it) => it.n).join(', ')}: קוראים את השיעור ופותרים שאלות תרגול לכל שאלה.</td>
+              <td class="pf-box">☐</td>
+            </tr>
+          ))}
+          <tr><td>6</td><td>בוחרים את השאלות שלכם, פותרים בחינת עבר מלאה עם שעון, וחוזרים רק על הטעויות.</td><td class="pf-box">☐</td></tr>
+        </tbody>
+      </table>
+      <h3>הערות שלי</h3>
+      <div class="pf-lines" aria-hidden="true">{Array.from({ length: 8 }, () => <div></div>)}</div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .pf-rule { margin: 4px 0 0; font-size: 0.92rem; }
+  .pf-table, .pf-plan { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 10px 0; }
+  .pf-table th, .pf-table td, .pf-plan th, .pf-plan td { border: 1px solid #999; padding: 3px 6px; text-align: start; vertical-align: top; }
+  .pf-table thead th, .pf-plan thead th { background: #eef2f7; }
+  .pf-part th { background: #f6f6f6; font-weight: 700; }
+  .pf-n { text-align: center !important; font-weight: 700; width: 2.6rem; }
+  .pf-ref { color: #555; font-size: 0.82rem; white-space: nowrap; font-weight: 400; }
+  .pf-box { text-align: center !important; width: 2.8rem; font-size: 1.1rem; }
+  .pf-tip { font-weight: 600; margin: 6px 0; }
+  .pf-part-h { margin: 14px 0 4px; }
+  .pf-item h4 { margin: 4px 0; font-size: 1rem; }
+  .pf-item ul { margin: 2px 0 4px; }
+  .pf-badge { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #1f2a44; color: #fff; font-size: 0.85rem; }
+  .pf-note { margin: 2px 0; font-size: 0.88rem; font-style: italic; }
+  .pf-lessons { margin: 2px 0; font-size: 0.82rem; color: #555; }
+  .pf-lines div { border-bottom: 1px solid #bbb; height: 1.9rem; }
+  .pf.mode-short .pf-detail { display: none; }
+  @media print {
+    .pf-detail { break-before: page; }
+    .pf-table, .pf-plan { font-size: 9.5pt; }
+  }
+</style>

@@ -8,6 +8,7 @@ import CarArt from '../components/CarArt.astro';
 import ScopeArt from '../components/ScopeArt.astro';
 import EngineShowcase from '../components/EngineShowcase.astro';
 import AnimShortcut from '../components/AnimShortcut.astro';
+import { focus, FOCUS_SEASON } from '../data/focus';
 import { quizPool, QUIZ_SIZE } from '../lib/quiz';
 const trackArt = { mahat: 'network', college: 'top', hv: 'battery' } as const;
 
@@ -68,6 +69,17 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
       </form>
     </div>
     <ScopeArt class="hero-art" />
+  </section>
+
+  <section class="card focus-card" aria-labelledby="focus-title">
+    <div>
+      <h2 id="focus-title">מיקוד לבחינות {FOCUS_SEASON}</h2>
+      <p class="muted">הפיקוח פרסם על מה תהיה כל שאלה בבחינות משרד החינוך. בחרו שאלון: מיקוד, תוכנית הכנה וחוברת עזר להדפסה.</p>
+    </div>
+    <p class="focus-links">
+      {focus.map((f) => <a class="btn" href={url(`/focus/${f.code}/`)}>{f.code}</a>)}
+      <a class="btn btn-main" href={url('/focus/')}>לכל המיקודים</a>
+    </p>
   </section>
 
   <AnimShortcut />
@@ -275,3 +287,10 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     if (ev.key === 'Escape') { ev.preventDefault(); q.focus(); }
   });
 </script>
+
+<style>
+  .focus-card { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; border: 2px solid var(--accent); }
+  .focus-card h2 { margin: 0 0 4px; }
+  .focus-card p { margin: 0; }
+  .focus-links { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>

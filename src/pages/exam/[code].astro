@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams, tracks, OLD_SITE, GUIDE_EXAMS } from '../../data/exams';
 import { printable } from '../../lib/print';
+import { focusFor, FOCUS_SEASON } from '../../data/focus';
 
 export function getStaticPaths() {
   return exams.map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -56,6 +57,13 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
           </a>
         )}
       </div>
+
+      {focusFor(exam.code) && (
+        <a class="card guide-cta" href={url(`/focus/${exam.code}/`)}>
+          <b><Icon name="file" /> מיקוד לבחינות {FOCUS_SEASON}</b>
+          <span>על מה תהיה כל שאלה בבחינה לפי הפיקוח, השיעור שמכסה כל נושא, תוכנית הכנה וחוברת עזר להדפסה.</span>
+        </a>
+      )}
 
       {GUIDE_EXAMS.includes(exam.code) && (
         <a class="card guide-cta" href={url(`/guide/${exam.code}/`)}>

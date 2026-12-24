@@ -1,0 +1,193 @@
+---
+// מיקוד אביב תשפ"ז לשאלון אחד: מה תהיה כל שאלה בבחינה, השיעור שמכסה אותה, ותוכנית הכנה עם סימון התקדמות.
+// הנתונים: src/data/focus.ts. ההתקדמות נשמרת בדפדפן (localStorage, rp:focus:<קוד>).
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams } from '../../data/exams';
+import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../data/focus';
+
+export function getStaticPaths() {
+  return focus.map((f) => ({ params: { code: f.code }, props: { f } }));
+}
+
+const { f } = Astro.props;
+const exam = exams.find((e) => e.code === f.code)!;
+const items = focusItems(f);
+const topics = await getCollection('topics', (t) => t.data.exam === f.code || items.some((i) => i.topics.includes(t.id)));
+const title = (id: string) => topics.find((t) => t.id === id)?.data.title ?? id;
+
+// תוכנית: שבוע אבחון, ארבעה שבועות לימוד (השאלות לפי הסדר, בערך שווה), ושבוע חזרה
+const chunks: (typeof items)[] = [[], [], [], []];
+items.forEach((it, i) => chunks[Math.min(3, Math.floor((i * 4) / items.length))].push(it));
+const closedOpen = f.code === '773701';
+---
+
+<Base title={`מיקוד ${FOCUS_SEASON} – ${exam.code} ${exam.name}`} description={`על מה תהיה כל שאלה בבחינה ${exam.code}, ותוכנית הכנה לפי מיקוד הפיקוח לשנת ${FOCUS_SEASON}.`}>
+  <p class="crumbs no-print"><a href={url('/')}>בית</a> › <a href={url('/focus/')}>מיקוד {FOCUS_SEASON}</a> › {exam.code}</p>
+
+  <section class="fx-head">
+    <p class="eyebrow">מיקוד הפיקוח לבחינות {FOCUS_SEASON}</p>
+    <h1>{f.label}</h1>
+    <p class="lead">
+      הפיקוח על המגמה פרסם על מה תהיה <b>כל שאלה</b> בבחינה. כאן המיקוד שאלה אחרי שאלה, עם השיעור באתר שמכסה אותה,
+      ותוכנית הכנה שאפשר לסמן בה את ההתקדמות.
+    </p>
+    {exam.rule && <p class="fx-rule"><b>מבנה הבחינה:</b> {exam.rule}</p>}
+    <p class="fx-actions no-print">
+      <a class="btn btn-main" href={url(`/print/focus/${f.code}/`)}>חוברת עזר להדפסה</a>
+      <a class="btn" href={url(`/exam/${exam.code}/`)}>לדף השאלון</a>
+      {f.syllabus && <a class="btn" href={url(`/docs/${f.syllabus.file}`)} target="_blank" rel="noopener">תכנית הלימודים (PDF) ↗</a>}
+    </p>
+    <p class="muted fx-src">
+      מקור: {FOCUS_SOURCE}. מספרי העמודים והסעיפים מפנים ל{f.syllabus ? `תכנית "${f.syllabus.name}"` : 'תכנית הלימודים'}.
+      המסמך המחייב הוא מסמך ההדגשים של הפיקוח, ובכל ספק שואלים את המורה.
+    </p>
+  </section>
+
+  <section class="card fx-strategy">
+    <h2>איך לנצל את המיקוד</h2>
+    {closedOpen ? (
+      <ul>
+        <li>בפרק הראשון כל 12 השאלות הסגורות ידועות מראש. עוברים על כולן: כל אחת שווה 4 נקודות.</li>
+        <li>בפרק השני עונים על 3 מתוך 6. בוחרים <b>4 נושאים</b> ומכינים אותם לעומק, כך שיש מרווח אם שאלה אחת קשה.</li>
+      </ul>
+    ) : (
+      <ul>
+        <li>עונים על 10 שאלות מתוך 16: שאלה אחת מכל פרק ועוד שש לבחירה.</li>
+        <li>לכן לא חייבים לשלוט בכל 16. מכינים לעומק <b>לפחות שתי שאלות בכל פרק</b>, וסך הכול <b>12 שאלות</b>. כך יש מרווח אם שאלה אחת יוצאת קשה.</li>
+        <li>שימו לב לנושאים שמופיעים פעמיים במיקוד: הכנה אחת שווה שתי שאלות.</li>
+      </ul>
+    )}
+    <p class="fx-progress no-print" data-fx-progress hidden>
+      <span class="fx-bar"><span data-fx-fill></span></span>
+      <span data-fx-text></span>
+    </p>
+  </section>
+
+  <section>
+    <h2>המיקוד, שאלה אחרי שאלה</h2>
+    {f.parts.map((p) => (
+      <div class="fx-part">
+        <h3>{p.name}</h3>
+        <ol class="fx-list">
+          {p.items.map((it) => {
+            return (
+              <li class="fx-item card" data-fx-item={it.n} id={`q${it.n}`}>
+                <div class="fx-num" aria-hidden="true">{it.n}</div>
+                <div class="fx-body">
+                  <p class="fx-title"><span class="sr-only">שאלה {it.n}: </span><b>{it.title}</b></p>
+                  <p class="fx-meta muted">
+                    <span>{it.ref}</span>
+                  </p>
+                  <details>
+                    <summary>מה לחזור עליו</summary>
+                    <ul class="fx-points">{it.points.map((pt) => <li>{pt}</li>)}</ul>
+                    {it.note && <p class="fx-note">{it.note}</p>}
+                  </details>
+                  <p class="fx-links"><span class="muted">בשיעור:</span>
+                    {it.topics.map((t) => <a href={url(`/topic/${t}/`)}>{title(t)}</a>)}
+                  </p>
+                  <fieldset class="fx-checks no-print">
+                    <legend class="sr-only">ההתקדמות שלי בשאלה {it.n}</legend>
+                    <label><input type="checkbox" data-fx-key={`${it.n}:learn`} /> למדתי</label>
+                    <label><input type="checkbox" data-fx-key={`${it.n}:practice`} /> תרגלתי</label>
+                    <label><input type="checkbox" data-fx-key={`${it.n}:pick`} /> אבחר בה בבחינה</label>
+                  </fieldset>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    ))}
+  </section>
+
+  <section class="card fx-plan" id="plan">
+    <h2>תוכנית הכנה בשישה שבועות</h2>
+    <p class="muted">אפשר לדחוס לשלושה שבועות (שבועיים כל שבוע) אם הבחינה קרובה. מומלץ ללמוד מתוך השיעור ואז לפתור את שאלות התרגול שבו.</p>
+    <ol class="fx-weeks">
+      <li>
+        <b>שבוע 1: אבחון.</b> קוראים את כל המיקוד. ליד כל שאלה מסמנים לעצמכם: יודע, חלקית, או לא יודע. פותרים בחינת עבר אחת מדף השאלון, בלי להתכונן.
+      </li>
+      {chunks.map((c, i) => (
+        <li>
+          <b>שבוע {i + 2}: שאלות {c[0].n}–{c[c.length - 1].n}.</b>{' '}
+          {c.map((it, j) => <>{j > 0 && ' · '}<a href={`#q${it.n}`}>{it.n}. {it.title}</a></>)}
+          <span class="muted"> לכל שאלה: קוראים את השיעור, פותרים שאלות תרגול, ומסמנים "למדתי" ו"תרגלתי".</span>
+        </li>
+      ))}
+      <li>
+        <b>שבוע 6: חזרה ובחינה.</b> בוחרים את 12 השאלות שלכם ומסמנים "אבחר בה בבחינה". פותרים בחינת עבר מלאה עם שעון.
+        חוזרים רק על הטעויות, ועל חוברת העזר המודפסת.
+      </li>
+    </ol>
+  </section>
+</Base>
+
+<script>
+  // סימון ההתקדמות נשמר בדפדפן של הסטודנט/ית
+  const code = location.pathname.split('/').filter(Boolean).pop()!;
+  const KEY = `rp:focus:${code}`;
+  let state: Record<string, boolean> = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { state = {}; }
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-fx-key]')];
+  const items = document.querySelectorAll('[data-fx-item]').length;
+  const bar = document.querySelector<HTMLElement>('[data-fx-progress]');
+  const update = () => {
+    const learned = boxes.filter((b) => b.dataset.fxKey!.endsWith(':learn') && b.checked).length;
+    const practiced = boxes.filter((b) => b.dataset.fxKey!.endsWith(':practice') && b.checked).length;
+    const picked = boxes.filter((b) => b.dataset.fxKey!.endsWith(':pick') && b.checked).length;
+    if (!bar) return;
+    bar.hidden = false;
+    bar.querySelector<HTMLElement>('[data-fx-fill]')!.style.width = `${Math.round(((learned + practiced) / (2 * items)) * 100)}%`;
+    bar.querySelector<HTMLElement>('[data-fx-text]')!.textContent =
+      `למדתי ${learned} מתוך ${items} · תרגלתי ${practiced} · בחרתי ${picked} לבחינה`;
+  };
+  boxes.forEach((b) => {
+    b.checked = !!state[b.dataset.fxKey!];
+    b.closest('.fx-item')?.classList.toggle('fx-done', isDone(b));
+    b.addEventListener('change', () => {
+      state[b.dataset.fxKey!] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* מצב פרטי */ }
+      b.closest('.fx-item')?.classList.toggle('fx-done', isDone(b));
+      update();
+    });
+  });
+  function isDone(b: HTMLInputElement) {
+    const n = b.dataset.fxKey!.split(':')[0];
+    return !!state[`${n}:learn`] && !!state[`${n}:practice`];
+  }
+  update();
+</script>
+
+<style>
+  .fx-head { margin-block: 1.25rem 1rem; }
+  .fx-head h1 { margin: 0.2rem 0 0.5rem; }
+  .fx-head .lead { max-width: 65ch; }
+  .fx-rule { max-width: 75ch; }
+  .fx-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .fx-src { font-size: 0.88rem; max-width: 75ch; }
+  .fx-strategy ul { margin: 0.4rem 0; }
+  .fx-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 0; font-weight: 600; }
+  .fx-bar { flex: 0 0 min(260px, 100%); height: 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+  .fx-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+  .fx-part h3 { margin: 1.4rem 0 0.6rem; }
+  .fx-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .fx-item { display: grid; grid-template-columns: 2.6rem 1fr; gap: 12px; margin: 0; padding: 12px 14px; }
+  .fx-item.fx-done { border-color: #2e8b57; }
+  .fx-item.fx-done .fx-num { background: #2e8b57; }
+  .fx-num { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--ink-strong); color: var(--surface); font-weight: 700; }
+  .fx-body > p { margin: 0 0 4px; }
+  .fx-title { font-size: 1.05rem; }
+  .fx-meta { font-size: 0.88rem; }
+  .fx-body details { margin: 4px 0; }
+  .fx-body summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  .fx-points { margin: 6px 0; }
+  .fx-note { background: #fff6dd; border-inline-start: 4px solid #d98e04; padding: 6px 10px; margin: 6px 0; color: #3d2c00; }
+  .fx-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .fx-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 0; padding: 0; margin: 6px 0 0; }
+  .fx-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .fx-weeks { padding-inline-start: 1.3rem; display: grid; gap: 10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

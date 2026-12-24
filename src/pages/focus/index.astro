@@ -1,0 +1,53 @@
+---
+// כל המיקודים לבחינות משרד החינוך לשנה הנוכחית, לפי שאלון. הנתונים: src/data/focus.ts
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { exams } from '../../data/exams';
+import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../data/focus';
+
+const rows = focus.map((f) => ({ f, exam: exams.find((e) => e.code === f.code)!, n: focusItems(f).length }));
+---
+
+<Base title={`מיקוד לבחינות ${FOCUS_SEASON}`} description={`מיקוד הפיקוח לבחינות משרד החינוך בתחבורה מתקדמת ${FOCUS_SEASON}: על מה כל שאלה, תוכנית הכנה וחוברת עזר להדפסה.`}>
+  <p class="crumbs no-print"><a href={url('/')}>בית</a> › מיקוד {FOCUS_SEASON}</p>
+  <section class="fi-head">
+    <p class="eyebrow">בחינות משרד החינוך · {FOCUS_SEASON}</p>
+    <h1>מיקוד הנושאים לבחינות</h1>
+    <p class="lead">
+      הפיקוח על המגמה פרסם לכל שאלון על מה תהיה כל שאלה בבחינה. בחרו את השאלון שלכם: תקבלו את המיקוד שאלה אחרי שאלה,
+      קישור לשיעור שמכסה כל נושא, תוכנית הכנה עם סימון התקדמות, וחוברת עזר להדפסה.
+    </p>
+  </section>
+
+  <ul class="fi-grid">
+    {rows.map(({ f, exam, n }) => (
+      <li class="card fi-card">
+        <p class="fi-code">{exam.code}</p>
+        <h2>{exam.name}</h2>
+        <p class="muted">{n} שאלות במיקוד, ב־{f.parts.length} פרקים</p>
+        <p class="fi-actions">
+          <a class="btn btn-main" href={url(`/focus/${f.code}/`)}>למיקוד ולתוכנית</a>
+          <a class="btn" href={url(`/print/focus/${f.code}/`)}>חוברת להדפסה</a>
+        </p>
+      </li>
+    ))}
+  </ul>
+
+  <p class="muted fi-src">
+    מקור: {FOCUS_SOURCE}. המסמך המחייב הוא מסמך ההדגשים של הפיקוח, ובכל ספק שואלים את המורה או את רכז המגמה.
+    הנקודות לחזרה ליד כל שאלה נכתבו לאתר כעזר.
+  </p>
+</Base>
+
+<style>
+  .fi-head { margin-block: 1.25rem 1rem; }
+  .fi-head h1 { margin: 0.2rem 0 0.5rem; }
+  .fi-head .lead { max-width: 65ch; }
+  .fi-grid { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .fi-card { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  .fi-card h2 { font-size: 1.1rem; margin: 0; }
+  .fi-card p { margin: 0; }
+  .fi-code { font-weight: 700; color: var(--accent); }
+  .fi-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto !important; padding-top: 10px; }
+  .fi-src { font-size: 0.88rem; max-width: 75ch; }
+</style>
