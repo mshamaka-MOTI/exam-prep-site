@@ -1,5 +1,5 @@
 ---
-labs: ["charging"]
+labs: ["dc-charge-3d", "charging"]
 title: "טעינת רכב חשמלי: AC, DC ולחיצת היד"
 exam: "737919"
 course: tech
@@ -76,6 +76,8 @@ $$t \approx \frac{44}{11} = 4\ h$$
 
 - **Type 2** (מנעקס): המחבר האירופי לטעינת AC, חד־פאזי ותלת־פאזי. 7 פינים: **L1, L2, L3, N, PE**, ועוד **PP** ו־**CP**.
 - **CCS2** (Combo 2): Type 2 עם **שני פינים גדולים** נוספים למטה (**DC+ ו־DC−**). אותו שקע ברכב משמש לטעינת AC ולטעינת DC מהירה.
+
+<div data-lab-slot="dc-charge-3d"></div>
 
 ## לחיצת היד בטעינת AC (IEC 61851)
 

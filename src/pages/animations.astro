@@ -1,0 +1,161 @@
+---
+// כל האנימציות והמעבדות באתר, במקום אחד. הרשימה נבנית לבד מהמעבדות שבדפי הנושא (src/lib/labs-catalog.ts),
+// ולכן מעבדה חדשה מופיעה כאן בבנייה הבאה, בלי לעדכן את הדף.
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+import { labCatalog, labHref } from '../lib/labs-catalog';
+import { exams } from '../data/exams';
+
+const labs = await labCatalog();
+const n3d = labs.filter((l) => l.kind === '3d').length;
+const examCodes = exams.map((e) => e.code).filter((c) => labs.some((l) => l.topics.some((t) => t.exam === c)));
+const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
+---
+
+<Base title="אנימציות ומעבדות" description="כל האנימציות, המודלים בתלת־ממד והמעבדות האינטראקטיביות של מוטיטק במקום אחד, עם קישור לשיעור שבו כל אחת מופיעה.">
+  <section class="anim-head">
+    <p class="eyebrow">ללמוד מתוך תנועה</p>
+    <h1>אנימציות ומעבדות</h1>
+    <p class="lead">
+      {labs.length} אנימציות ומעבדות, מהן {n3d} מודלים בתלת־ממד. כל אחת פותחת את השלב שלה בתוך שיעור, עם הסבר, שאלת חיזוי ושאלות תרגול.
+      אנימציות חדשות מסומנות ב<span class="new-inline">חדש</span>.
+    </p>
+  </section>
+
+  <form class="anim-tools" role="search" aria-label="סינון האנימציות" data-anim-filter>
+    <label class="anim-search">
+      <span>חיפוש</span>
+      <input type="search" name="q" placeholder="למשל: טורבו, סוללה, בלמים" autocomplete="off" aria-describedby="anim-count" />
+    </label>
+    <fieldset class="anim-chips">
+      <legend>סוג</legend>
+      <label><input type="radio" name="kind" value="" checked /> הכול</label>
+      <label><input type="radio" name="kind" value="3d" /> תלת־ממד</label>
+      <label><input type="radio" name="kind" value="2d" /> מעבדה אינטראקטיבית</label>
+      <label><input type="checkbox" name="fresh" /> רק חדשות</label>
+    </fieldset>
+    <label class="anim-exam">
+      <span>שאלון</span>
+      <select name="exam">
+        <option value="">כל השאלונים</option>
+        {examCodes.map((c) => <option value={c}>{c} · {examName(c)}</option>)}
+      </select>
+    </label>
+  </form>
+  <p id="anim-count" class="anim-count muted" aria-live="polite"></p>
+
+  <ul class="anim-grid" data-anim-grid>
+    {labs.map((l) => {
+      const first = l.topics[0];
+      return (
+        <li class="anim-card card" data-id={l.id} data-kind={l.kind} data-new={l.isNew ? '1' : undefined}
+          data-exams={l.topics.map((t) => t.exam).join(' ')}
+          data-text={`${l.title} ${l.goal} ${l.topics.map((t) => `${t.title} ${t.exam}`).join(' ')}`.toLowerCase()}>
+          <a class="anim-media" href={url(labHref(first.id, l.id))} tabindex="-1" aria-hidden="true">
+            {l.poster ? (
+              <img src={url(l.poster)} width={l.posterW ?? 760} height={l.posterH ?? 360} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <span class={`anim-ph anim-ph-${l.kind}`}>
+                <svg viewBox="0 0 48 48"><path d="M6 34l10-12 8 8 8-14 10 18" /><circle cx="36" cy="12" r="4" /></svg>
+              </span>
+            )}
+            <span class="anim-new" hidden>חדש</span>
+          </a>
+          <div class="anim-body">
+            <p class="anim-tags">
+              <span class="chip">{l.kind === '3d' ? 'תלת־ממד' : 'מעבדה'}</span>
+              {l.minutes && <span class="chip chip-soft">כ־{l.minutes} דקות</span>}
+            </p>
+            <h2><a href={url(labHref(first.id, l.id))}>{l.title.replace(/^התנסות:\s*/, '')}</a></h2>
+            {l.goal && <p class="anim-goal">{l.goal}</p>}
+            <p class="anim-where">
+              <span class="muted">בשיעור:</span>{" "}
+              {l.topics.map((t, i) => (
+                <>{i > 0 && ' · '}<a href={url(labHref(t.id, l.id))}>{t.title} <bdi class="muted">({t.exam})</bdi></a></>
+              ))}
+            </p>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+  <p class="anim-empty muted" hidden>לא נמצאו אנימציות. נסו מילה אחרת או בטלו את הסינון.</p>
+</Base>
+
+<script>
+  // "חדש": מה שנוסף מאז הביקור הקודם בדף. בביקור הראשון: האחרונות שנוספו לאתר.
+  const KEY = 'rp:labs-seen';
+  const cards = [...document.querySelectorAll<HTMLElement>('.anim-card')];
+  let seen: string[] | null = null;
+  try { seen = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { seen = null; }
+  const isNew = (c: HTMLElement) => (seen ? !seen.includes(c.dataset.id!) : c.dataset.new === '1');
+  cards.forEach((c) => {
+    const fresh = isNew(c);
+    c.toggleAttribute('data-fresh', fresh);
+    c.querySelector<HTMLElement>('.anim-new')!.hidden = !fresh;
+  });
+  try { localStorage.setItem(KEY, JSON.stringify(cards.map((c) => c.dataset.id))); } catch { /* מצב פרטי */ }
+
+  const form = document.querySelector<HTMLFormElement>('[data-anim-filter]')!;
+  const count = document.getElementById('anim-count')!;
+  const empty = document.querySelector<HTMLElement>('.anim-empty')!;
+  const apply = () => {
+    const f = new FormData(form);
+    const q = String(f.get('q') || '').trim().toLowerCase();
+    const kind = String(f.get('kind') || '');
+    const exam = String(f.get('exam') || '');
+    const fresh = f.get('fresh') === 'on';
+    let n = 0;
+    cards.forEach((c) => {
+      const ok = (!q || q.split(/\s+/).every((w) => c.dataset.text!.includes(w)))
+        && (!kind || c.dataset.kind === kind)
+        && (!exam || c.dataset.exams!.split(' ').includes(exam))
+        && (!fresh || c.hasAttribute('data-fresh'));
+      c.hidden = !ok;
+      if (ok) n++;
+    });
+    count.textContent = n === cards.length ? `${n} אנימציות ומעבדות` : `נמצאו ${n} מתוך ${cards.length}`;
+    empty.hidden = n > 0;
+  };
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  apply();
+</script>
+
+<style>
+  .anim-head { margin-block: 1.5rem 1rem; }
+  .anim-head h1 { margin: 0.2rem 0 0.5rem; }
+  .anim-head .lead { max-width: 62ch; }
+  .new-inline, .anim-new {
+    display: inline-block; background: #e5482f; color: #fff; font-weight: 700;
+    font-size: 0.8rem; padding: 0.05rem 0.5rem; border-radius: 999px;
+  }
+  .anim-tools { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: end; margin-bottom: 0.4rem; }
+  .anim-search, .anim-exam { display: grid; gap: 0.2rem; font-weight: 600; }
+  .anim-search input { min-width: min(20rem, 80vw); }
+  .anim-search input, .anim-exam select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; }
+  .anim-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; border: 0; padding: 0; margin: 0; }
+  .anim-chips legend { font-weight: 600; margin-bottom: 0.2rem; }
+  .anim-chips label { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+  .anim-chips label:has(input:checked) { background: var(--ink-strong); color: var(--surface); border-color: transparent; }
+  .anim-chips label:has(input:focus-visible) { box-shadow: var(--focus); }
+  .anim-count { margin: 0.4rem 0 0.8rem; }
+  .anim-grid { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  .anim-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; margin: 0; }
+  .anim-card[hidden] { display: none; }
+  .anim-media { position: relative; display: block; aspect-ratio: 760 / 360; background: var(--surface-2); overflow: hidden; }
+  .anim-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .anim-new { position: absolute; top: 0.5rem; inset-inline-start: 0.5rem; }
+  .anim-ph { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(135deg, #e0ecfb, #fdf2dc); }
+  .anim-ph svg { width: 4.5rem; height: 4.5rem; fill: none; stroke: #2f7de1; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .anim-ph-2d svg circle { stroke: #d98e04; }
+  .anim-body { padding: 0.8rem 1rem 1rem; display: grid; gap: 0.4rem; }
+  .anim-body h2 { font-size: 1.1rem; margin: 0; }
+  .anim-body h2 a { color: inherit; text-decoration: none; }
+  .anim-body h2 a::after { content: ' ←'; color: var(--accent); }
+  .anim-body h2 a:hover, .anim-body h2 a:focus-visible { text-decoration: underline; }
+  .anim-tags { display: flex; gap: 0.35rem; margin: 0; }
+  .chip-soft { background: transparent; border: 1px solid var(--line); }
+  .anim-goal { margin: 0; font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .anim-where { margin: 0; font-size: 0.88rem; }
+</style>

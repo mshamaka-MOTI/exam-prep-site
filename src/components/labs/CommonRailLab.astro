@@ -1,0 +1,549 @@
+---
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: הזרקה ישירה בדיזל במסילה משותפת (Common Rail).
+// צד לחץ נמוך (מכל, משאבת הזנה, מסנן עם מפריד מים), משאבת לחץ גבוה עם שסתום מינון (MU), מסילה עם חיישן לחץ (RPS)
+// ושסתום בקרת לחץ (PCV), מזרקים סולנואיד או פייזו עם קו החזר, ומחשב מנוע (ECU).
+// גרף קצב הזרקה לפי זווית ארכובה: מקדימה, ראשית ומאוחרת. אבחון: לחץ נמוך מהרצוי, בדיקת החזר, אוויר במערכת.
+// המודל ב־src/lib/commonrail.ts (נבדק ב־tests/commonrail.test.ts). הערכים לדוגמה בלבד.
+import '../../styles/labs.css';
+import { shots, steady, ratePath, rpsVolt, peak, type Inputs } from '../../lib/commonrail';
+import { url } from '../../lib/url';
+
+// מצב פתיחה (וגם האיור הסטטי בלי JS): עומס 30%, 1500 סל"ד
+const INP: Inputs = { load: 0.3, rpm: 1500, fault: 'none', bad: 1, type: 'sol' };
+const S0 = steady(INP);
+const SH0 = shots(INP, S0.P);
+const X = (d: number) => 40 + ((d + 40) / 130) * 360;
+const Y = (v: number) => 446 - v * 110;
+const PATH0 = ratePath(SH0, S0.P, INP.type, X, Y);
+const INJ = [70, 112, 154, 196]; // מיקום המזרקים (צילינדרים 1–4)
+const TICKS = [-30, -15, 0, 15, 30, 45, 60, 75, 90];
+const NAME = { pilot: 'מקדימה', main: 'ראשית', post: 'מאוחרת' } as const;
+const flow = url('/topic/97007/flowcharts/');
+---
+
+<section class="lab card" data-lab="common-rail" data-step-title="התנסות: מסילה משותפת בדיזל" data-flow={flow}>
+  <h2>התנסות: הזרקה ישירה בדיזל במסילה משותפת (Common Rail)</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    בסוף תבינו את מסלול הסולר מהמכל ועד המזרק, איך המחשב שולט בלחץ במסילה, למה יש כמה הזרקות במחזור, ואיך מאבחנים לחץ מסילה נמוך, מזרק שמחזיר יותר מדי ואוויר במערכת.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 420 480" role="img" aria-labelledby="lab-cr-t" class="cr">
+        <title id="lab-cr-t">מערכת מסילה משותפת: מכל עם משאבת הזנה, מסנן סולר עם מפריד מים, משאבת לחץ גבוה עם שסתום מינון, מסילה עם חיישן לחץ ושסתום בקרת לחץ, ארבעה מזרקים עם קו החזר, מחשב מנוע, וגרף קצב הזרקה לפי זווית ארכובה עם הזרקה מקדימה, ראשית ומאוחרת</title>
+        <!-- צנרת: לחץ נמוך (כחול), לחץ גבוה (אדום), החזר (אפור) -->
+        <path id="cr-p-ret" d="M64 66 H400 V212" class="cr-pipe cr-ret" />
+        <path d="M287 50 V66" class="cr-pipe cr-ret" />
+        <path id="cr-p-low" d="M350 226 V99 H306" class="cr-pipe cr-low" />
+        <path id="cr-p-hp" d="M262 82 V52" class="cr-pipe cr-hp" />
+        {INJ.map((x) => <path d={`M${x} 52 V60`} class="cr-pipe cr-hp cr-feed" />)}
+        <!-- קווי אות ופיקוד -->
+        <path d="M36 52 V196" class="cr-sig cr-sig-in" />
+        <path d="M102 208 H226 V84 H202" class="cr-sig" />
+        <path d="M102 226 H299 V106" class="cr-sig" />
+        <!-- מכל ומשאבת הזנה -->
+        <g class="lab-hot" data-part="tank"><rect x="320" y="212" width="90" height="44" rx="6" class="cr-tank" /><rect x="321" y="234" width="88" height="21" rx="5" class="cr-fuel" /><text x="392" y="228" text-anchor="middle" class="cr-s">מכל</text></g>
+        <g class="lab-hot" data-part="lift"><circle cx="350" cy="236" r="9" class="cr-lift" /><path d="M345 236 h10 M350 231 v10" class="cr-lift-x" /></g>
+        <text x="350" y="272" text-anchor="middle" class="cr-s">משאבת הזנה</text>
+        <!-- מסנן עם מפריד מים -->
+        <g class="lab-hot" data-part="filter"><rect x="333" y="126" width="34" height="50" rx="5" class="cr-filter" /><path d="M338 134 H362 M338 141 H362 M338 148 H362 M338 155 H362" class="cr-pleat" /><rect x="334" y="163" width="32" height="12" rx="3" class="cr-water" /></g>
+        <text x="350" y="194" text-anchor="middle" class="cr-s">מסנן + מפריד מים</text>
+        <g class="cr-bubbles"></g>
+        <!-- משאבת לחץ גבוה ושסתום מינון -->
+        <g class="lab-hot" data-part="pump"><rect x="232" y="82" width="60" height="44" rx="6" class="cr-pump" /><text x="262" y="101" text-anchor="middle" class="cr-s cr-b">משאבת</text><text x="262" y="114" text-anchor="middle" class="cr-s">לחץ גבוה</text></g>
+        <g class="lab-hot" data-part="mu"><rect x="292" y="92" width="14" height="14" rx="2" class="cr-mu" /><rect x="294" y="98" width="10" height="3" class="cr-mu-gap" /></g>
+        <text x="335" y="84" text-anchor="middle" class="cr-s">שסתום מינון (MU)</text>
+        <!-- מסילה, חיישן, שסתום בקרת לחץ -->
+        <g class="lab-hot" data-part="rail"><rect x="44" y="36" width="236" height="16" rx="8" class="cr-rail" /></g>
+        <g class="cr-dots"></g>
+        <text x="130" y="26" text-anchor="middle" class="cr-s cr-b">מסילה משותפת</text>
+        <text x="222" y="27" text-anchor="middle" class="cr-pv" dir="ltr">{Math.round(S0.P)} bar</text>
+        <g class="lab-hot" data-part="rps"><circle cx="36" cy="44" r="8" class="cr-rps" /><text x="36" y="47" text-anchor="middle" class="cr-xs" dir="ltr">P</text></g>
+        <text x="44" y="12" text-anchor="middle" class="cr-s">חיישן לחץ (RPS)</text>
+        <text x="16" y="66" class="cr-xs cr-volt" dir="ltr">{rpsVolt(S0.P).toFixed(2)} V</text>
+        <g class="lab-hot" data-part="pcv"><rect x="280" y="38" width="14" height="12" rx="2" class="cr-pcv" /></g>
+        <text x="335" y="20" text-anchor="middle" class="cr-s">שסתום בקרת לחץ (PCV)</text>
+        <text x="362" y="60" text-anchor="middle" class="cr-s">החזר (leak-off)</text>
+        <!-- צילינדרים ומזרקים -->
+        <rect x="48" y="112" width="170" height="48" rx="5" class="cr-head" />
+        {INJ.map((x, i) => <text x={x} y="154" text-anchor="middle" class="cr-xs">{i + 1}</text>)}
+        <g class="lab-hot" data-part="inj">
+          {INJ.map((x, i) => (
+            <g class="cr-inj" data-i={i}>
+              <path d={`M${x} 116 L${x - 13} 142 M${x} 116 L${x - 5} 145 M${x} 116 L${x + 5} 145 M${x} 116 L${x + 13} 142`} class="cr-spray" />
+              <rect x={x - 6} y="60" width="12" height="48" rx="3" class="cr-body" />
+              <rect x={x - 5} y="70" width="10" height="12" rx="2" class="cr-act" />
+              <path d={`M${x - 3} 108 L${x} 116 L${x + 3} 108 Z`} class="cr-tip" />
+            </g>
+          ))}
+        </g>
+        <text x="133" y="176" text-anchor="middle" class="cr-s cr-injname">מזרקים (סולנואיד)</text>
+        <!-- מחשב -->
+        <g class="lab-hot" data-part="ecu"><rect x="10" y="196" width="92" height="46" rx="6" class="cr-ecu" /><text x="56" y="215" text-anchor="middle" class="cr-s cr-b">מחשב מנוע</text><text x="56" y="230" text-anchor="middle" class="cr-s" dir="ltr">ECU</text></g>
+        <text x="56" y="258" text-anchor="middle" class="cr-xs">סל"ד · דוושה · טמפ' · MAF</text>
+        <text x="164" y="220" text-anchor="middle" class="cr-xs cr-sigl">פיקוד מזרקים</text>
+        <text x="200" y="240" text-anchor="middle" class="cr-xs cr-sigl">פיקוד MU</text>
+        <!-- מסך: גרף קצב הזרקה או מבחנות בדיקת החזר -->
+        <rect x="8" y="280" width="404" height="194" rx="8" class="cr-scr" />
+        <text x="404" y="296" class="cr-s cr-b cr-scr-t">קצב הזרקה · צילינדר 1</text>
+        <text x="120" y="296" text-anchor="middle" class="cr-s cr-msg"></text>
+        <g class="cr-plot">
+          <text x="404" y="314" class="cr-xs">פיקוד</text>
+          <g class="cr-cmd">{SH0.map((s) => <rect x={X(s.cmd)} y="305" width={Math.max(1.5, X(s.cmd + s.cmdDur) - X(s.cmd))} height="8" />)}</g>
+          <path d="M40 446 H400" class="cr-axis" />
+          <path d={`M${X(0)} 320 V446`} class="cr-tdc" />
+          {TICKS.map((t) => t === 0 ? <text x={X(t)} y="460" text-anchor="middle" class="cr-xs cr-tdcl">נמ"ע</text> : <text x={X(t)} y="460" text-anchor="middle" class="cr-xs" dir="ltr">{t}</text>)}
+          <text x="404" y="472" class="cr-xs">מעלות ארכובה (°CA) · לפני נמ"ע ← → אחרי</text>
+          <path class="cr-rate" d={PATH0} />
+          <g class="cr-lbl">{SH0.map((s) => <text x={X(s.soi + s.dur / 2)} y={Y(peak(s, Math.sqrt(S0.P / 2000))) - 6} text-anchor="middle" class="cr-xs cr-b">{NAME[s.kind]}</text>)}</g>
+          <line x1="0" x2="0" y1="300" y2="446" class="cr-cur" />
+        </g>
+        <g class="cr-tubes">
+          {INJ.map((_, i) => (
+            <g transform={`translate(${70 + i * 84} 0)`}>
+              <rect x="-15" y="316" width="30" height="124" rx="4" class="cr-tube" />
+              <rect x="-14" y="439" width="28" height="0" class="cr-tube-f" data-i={i} />
+              <path d="M-15 409 h6 M-15 378 h6 M-15 347 h6" class="cr-tick" />
+              <text y="456" text-anchor="middle" class="cr-xs">מזרק {i + 1}</text>
+              <text y="470" text-anchor="middle" class="cr-xs cr-b cr-tube-v" dir="ltr" data-i={i}>0 ml</text>
+            </g>
+          ))}
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>שני צדדים:</b> משאבת ההזנה (lift pump) מביאה סולר בלחץ נמוך דרך המסנן ומפריד המים. משאבת הלחץ הגבוה מונעת מהמנוע ודוחסת את הסולר למסילה. <b>שסתום המינון</b> (MU, Metering Unit) קובע כמה סולר נכנס למשאבה, וכך את הלחץ.</span>
+        <span><b>המחשב סוגר מעגל:</b> חיישן לחץ המסילה (RPS, Rail Pressure Sensor) מדווח בערך 0.5–4.5 V. המחשב משווה ללחץ הרצוי ומתקן ב־MU. <b>שסתום בקרת הלחץ</b> (PCV, Pressure Control Valve) מחזיר סולר למכל כשצריך להוריד לחץ מהר.</span>
+        <span><b>הזרקות:</b> הלחץ במסילה לא תלוי בסל"ד, ולכן המחשב יכול להזריק כמה פעמים במחזור. מזרק <b>פייזו</b> נפתח ונסגר מהר יותר מ<b>סולנואיד</b>, ולכן אפשר הזרקות קטנות וצפופות יותר. ההדמיה מואטת, והערכים לדוגמה.</span>
+      </figcaption>
+      <div class="meter cr-ctl" aria-label="פקדים">
+        <label class="cr-row">עומס (דוושה) <input type="range" min="0" max="100" value="30" class="cr-load lab-theta"> <b class="cr-loadv" dir="ltr">30%</b></label>
+        <label class="cr-row">סל"ד <input type="range" min="800" max="4500" step="100" value="1500" class="cr-rpm lab-theta"> <b class="cr-rpmv" dir="ltr">1500</b></label>
+        <div class="meter-row" role="group" aria-label="מצב ובדיקות">
+          <button type="button" class="btn cr-crank" aria-pressed="false"><Icon name="bolt" /> התנעה</button>
+          <button type="button" class="btn cr-test" aria-pressed="false"><Icon name="tool" /> בדיקת החזר</button>
+          <button type="button" class="btn cr-regen" aria-pressed="false">ריגנרציה של DPF</button>
+        </div>
+        <div class="meter-row" role="group" aria-label="סוג מזרק">
+          <button type="button" class="btn" data-type="sol" aria-pressed="true">מזרק סולנואיד</button>
+          <button type="button" class="btn" data-type="piezo" aria-pressed="false">מזרק פייזו</button>
+        </div>
+        <table class="cr-live" dir="rtl"><tbody>
+          <tr><td>לחץ רצוי</td><td class="cr-v-des" dir="ltr"></td><td>לחץ בפועל</td><td class="cr-v-act" dir="ltr"></td></tr>
+          <tr><td>מתח RPS</td><td class="cr-v-rps" dir="ltr"></td><td>פתיחת MU</td><td class="cr-v-mu" dir="ltr"></td></tr>
+          <tr><td>כמות ראשית</td><td class="cr-v-q" dir="ltr"></td><td>פיקוד PCV</td><td class="cr-v-pcv" dir="ltr"></td></tr>
+          <tr><td>תחילת ראשית</td><td class="cr-v-soi" dir="ltr"></td><td>משך ראשית</td><td class="cr-v-dur" dir="ltr"></td></tr>
+        </tbody></table>
+      </div>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { runLab, still, type Task } from '../../lib/lab';
+  import { shots, steady, ratePath, rpsVolt, leakOff, peak, START_MIN, type Fault, type Inputs, type Shot } from '../../lib/commonrail';
+  const root = document.querySelector<HTMLElement>('[data-lab="common-rail"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.cr')!;
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const NAME = { pilot: 'מקדימה', main: 'ראשית', post: 'מאוחרת' } as const;
+    const INJ = [70, 112, 154, 196];
+    const TDC = [0, 540, 180, 360]; // סדר הצתה 1-3-4-2: נמ"ע של כל צילינדר במחזור של 720°
+    const X = (d: number) => 40 + ((d + 40) / 130) * 360;
+    const Y = (v: number) => 446 - v * 110;
+    const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const st = {
+      load: 0.3, rpm: 1500, crank: false, crankT: 0, started: false, fault: 'none' as Fault, bad: 1,
+      type: 'sol' as 'sol' | 'piezo', regen: false, P: 0, noise: 0, ang: 640, playing: !still(),
+      test: -1, testDone: false, t: 0, msg: '',
+    };
+    const inputs = (): Inputs => ({ load: st.crank ? 0 : st.load, rpm: st.crank ? 200 : st.rpm, fault: st.fault, bad: st.bad, type: st.type, regen: st.regen });
+    st.P = steady(inputs()).P;
+    const rel = (a: number, i = 0) => ((a - TDC[i] + 360 + 7200) % 720) - 360; // זווית יחסית לנמ"ע של צילינדר i
+
+    // ---- רצועת שליטה משותפת (motion-ctl): הפעלה/עצירה, צעד קודם/הבא, מחוון זווית ----
+    const bar = document.createElement('div');
+    bar.className = 'motion-ctl';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'שליטה באנימציה');
+    bar.innerHTML = `
+      <button type="button" class="motion-btn motion-play"></button>
+      <button type="button" class="motion-btn motion-prev"><span aria-hidden="true">→</span> צעד קודם</button>
+      <button type="button" class="motion-btn motion-next">צעד הבא <span aria-hidden="true">←</span></button>
+      <label class="motion-time"><span class="motion-sr">זווית ארכובה</span>
+        <input type="range" class="motion-range" dir="ltr" min="0" max="719" step="1" value="0" /></label>
+      <span class="motion-step" aria-hidden="true"></span>`;
+    svg.after(bar);
+    const play = bar.querySelector<HTMLButtonElement>('.motion-play')!;
+    const range = bar.querySelector<HTMLInputElement>('.motion-range')!;
+    const stepOut = bar.querySelector<HTMLElement>('.motion-step')!;
+
+    let list: Shot[] = [];
+    let key = '';
+    const step = (dt: number) => {
+      st.t += dt;
+      const inp = inputs();
+      const target = steady(inp).P;
+      st.P += (target - st.P) * clamp(dt / (st.crank ? 0.8 : 0.5));
+      // אוויר במערכת: הלחץ קופץ
+      st.noise = st.fault === 'air' ? Math.sin(st.t * 9) * 0.5 + Math.sin(st.t * 23) * 0.5 : 0;
+      if (st.crank) {
+        st.crankT += dt;
+        if (st.crankT > 1.2 && pNow() >= START_MIN) {
+          st.crank = false; st.started = true; st.msg = 'המנוע הניע';
+          syncBtns();
+        } else st.msg = st.crankT > 3 ? `מסתובב ולא מניע: ${Math.round(pNow())} בר, צריך ${START_MIN}` : 'מתנע מסובב…';
+      }
+      if (st.playing && !still()) st.ang = (st.ang + dt * (st.crank ? 60 : 150)) % 720;
+      if (st.test >= 0 && st.test < 1) st.test = still() ? 1 : Math.min(1, st.test + dt / 3);
+      if (st.test >= 1) st.testDone = true;
+    };
+    const pNow = () => Math.max(0, st.P * (1 + 0.12 * st.noise));
+
+    const paint = () => {
+      const inp = inputs(), s = steady(inp), P = pNow();
+      const k2 = `${inp.load}|${inp.rpm}|${st.type}|${st.regen}|${Math.round(P / 10)}`;
+      if (k2 !== key) {
+        key = k2;
+        list = shots(inp, P);
+        svg.querySelector('.cr-rate')!.setAttribute('d', ratePath(list, P, st.type, X, Y));
+        svg.querySelector('.cr-cmd')!.innerHTML = list.map((x) => `<rect x="${X(x.cmd).toFixed(1)}" y="305" width="${Math.max(1.5, X(x.cmd + x.cmdDur) - X(x.cmd)).toFixed(1)}" height="8"/>`).join('');
+        const h = Math.sqrt(P / 2000);
+        let lastX = -99, lastY = 0;
+        svg.querySelector('.cr-lbl')!.innerHTML = list.map((x) => {
+          const lx = Math.min(392, Math.max(52, X(x.soi + x.dur / 2)));
+          let ly = Y(peak(x, h)) - 6;
+          if (lx - lastX < 40 && Math.abs(ly - lastY) < 12) ly = lastY - 12; // תוויות צפופות: לא על אותו גובה
+          lastX = lx; lastY = ly;
+          return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="cr-xs cr-b">${NAME[x.kind]}</text>`;
+        }).join('');
+      }
+      // סמן הזווית (רק כשהוא בתחום הגרף)
+      const r1 = rel(st.ang);
+      const cur = svg.querySelector('.cr-cur')!;
+      cur.setAttribute('transform', `translate(${X(r1).toFixed(1)} 0)`);
+      cur.classList.toggle('cr-off', r1 < -40 || r1 > 90);
+      // מזרקים פועלים לפי הזווית
+      svg.querySelectorAll<SVGGElement>('.cr-inj').forEach((g, i) => {
+        const a = rel(st.ang, i);
+        const on = list.some((x) => a >= x.soi && a <= x.soi + x.dur);
+        const cmd = list.some((x) => a >= x.cmd && a <= x.cmd + x.cmdDur);
+        g.classList.toggle('on', on && !still());
+        g.classList.toggle('cmd', cmd && !still());
+        g.classList.toggle('bad', st.fault === 'inj' && i === st.bad && st.test >= 0);
+      });
+      // מסילה וחיישן
+      const rail = svg.querySelector<SVGRectElement>('.cr-rail')!;
+      rail.style.fill = `hsl(0 ${50 + 40 * clamp(P / 2000)}% ${92 - 40 * clamp(P / 2000)}%)`;
+      svg.querySelector('.cr-pv')!.textContent = `${Math.round(P)} bar`;
+      svg.querySelector('.cr-volt')!.textContent = `${rpsVolt(P).toFixed(2)} V`;
+      const mu = st.crank ? 100 : s.mu;
+      svg.querySelector('.cr-mu-gap')!.setAttribute('width', String(1 + 9 * mu / 100));
+      svg.querySelector('.cr-injname')!.textContent = st.type === 'piezo' ? 'מזרקים (פייזו)' : 'מזרקים (סולנואיד)';
+      // בועות אוויר בצד הנמוך
+      const low = svg.querySelector<SVGPathElement>('#cr-p-low')!, L = low.getTotalLength();
+      let b = '';
+      if (st.fault === 'air') for (let k = 0; k < 7; k++) {
+        const pt = low.getPointAtLength((k * L / 7 + (still() ? 0 : st.t * 22)) % L);
+        b += `<circle cx="${(pt.x + (k % 2 ? 1.5 : -1.5)).toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${k % 3 ? 2.2 : 3}"/>`;
+      }
+      svg.querySelector('.cr-bubbles')!.innerHTML = b;
+      // זרימה בצנרת
+      let d = '';
+      if (!still()) {
+        const run = !st.crank || P > 20;
+        for (const [id, cls, sp] of [['cr-p-low', 'cr-dl', 18], ['cr-p-hp', 'cr-dh', 30], ['cr-p-ret', 'cr-dr', 10]] as const) {
+          if (!run && id !== 'cr-p-low') continue;
+          const p = svg.querySelector<SVGPathElement>('#' + id)!, LL = p.getTotalLength();
+          const v = sp * (st.crank ? 0.3 : 0.4 + st.rpm / 3000);
+          for (let k = 0; k < Math.max(2, LL / 24); k++) {
+            const pt = p.getPointAtLength((k * 24 + st.t * v) % LL);
+            d += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2" class="${cls}"/>`;
+          }
+        }
+      }
+      svg.querySelector('.cr-dots')!.innerHTML = d;
+      // מסך: גרף או בדיקת החזר
+      const testing = st.test >= 0;
+      svg.classList.toggle('cr-testing', testing);
+      svg.querySelector('.cr-scr-t')!.textContent = testing ? `בדיקת החזר · 60 שניות · ${Math.round(P)} בר` : 'קצב הזרקה · צילינדר 1';
+      if (testing) {
+        const v = leakOff(inp, Math.max(P, 0), 60 * st.test);
+        const full = 40; // ml בראש המבחנה
+        svg.querySelectorAll<SVGRectElement>('.cr-tube-f').forEach((r, i) => {
+          const h = 123 * clamp(v[i] / full);
+          r.setAttribute('y', (439 - h).toFixed(1)); r.setAttribute('height', h.toFixed(1));
+        });
+        svg.querySelectorAll('.cr-tube-v').forEach((t, i) => (t.textContent = `${v[i].toFixed(1)} ml`));
+      }
+      svg.querySelector('.cr-msg')!.textContent = testing ? '' : st.msg;
+      svg.classList.toggle('cr-bad', /לא מניע/.test(st.msg));
+      // נתונים חיים
+      const main = list.find((x) => x.kind === 'main');
+      q('.cr-v-des').textContent = `${s.D} bar`;
+      q('.cr-v-act').textContent = `${Math.round(P)} bar`;
+      q('.cr-v-rps').textContent = `${rpsVolt(P).toFixed(2)} V`;
+      q('.cr-v-mu').textContent = `${Math.round(mu)}%`;
+      q('.cr-v-q').textContent = main ? `${main.q.toFixed(1)} mm³` : '—';
+      q('.cr-v-pcv').textContent = `${Math.round(15 + 70 * s.D / 2000)}%`;
+      q('.cr-v-soi').textContent = main ? `${main.soi.toFixed(1)}°` : '—';
+      q('.cr-v-dur').textContent = main ? `${(main.dur / ((Math.max(inp.rpm, 200) * 6) / 1000)).toFixed(2)} ms` : '—';
+      // רצועת השליטה
+      range.value = String(Math.round(st.ang) % 720);
+      const ph = list.find((x) => r1 >= x.soi && r1 <= x.soi + x.dur);
+      const txt = `${Math.round(r1)}° · ${ph ? 'הזרקה ' + NAME[ph.kind] : !list.length ? 'אין הזרקה: הלחץ נמוך' : r1 >= -40 && r1 <= 90 ? 'בין הזרקות' : 'צילינדר 1 לא מזריק'}`;
+      stepOut.innerHTML = `<bdi dir="ltr">${Math.round(r1)}°</bdi>${txt.slice(txt.indexOf(' ·'))}`;
+      range.setAttribute('aria-valuetext', txt);
+      play.innerHTML = st.playing ? `${icon('pause')}<span>עצירה</span>` : `${icon('play')}<span>הפעלה</span>`;
+      play.setAttribute('aria-label', st.playing ? 'עצירת האנימציה' : 'הפעלת האנימציה');
+    };
+
+    let last = 0, visible = true;
+    const loop = (now: number) => {
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+      if (root.isConnected && visible) { step(dt); paint(); }
+      requestAnimationFrame(loop);
+    };
+    // מחוץ למסך: לא מחשבים
+    if ('IntersectionObserver' in window) new IntersectionObserver((e) => { visible = e[0].isIntersecting; last = 0; }).observe(svg);
+    const settle = () => { for (let i = 0; i < 60; i++) step(0.1); paint(); };
+    if (still()) {
+      // בלי תנועה: עוצרים על ההזרקה הראשית של צילינדר 1
+      st.playing = false;
+      const m = shots(inputs(), st.P).find((x) => x.kind === 'main');
+      if (m) st.ang = (m.soi + 1 + 720) % 720;
+      settle();
+    } else requestAnimationFrame(loop);
+    const after = () => { if (still()) settle(); else paint(); };
+
+    // ---- פקדים ----
+    const syncBtns = () => {
+      const cb = q<HTMLButtonElement>('.cr-crank');
+      cb.setAttribute('aria-pressed', String(st.crank));
+      q('.cr-test').setAttribute('aria-pressed', String(st.test >= 0));
+      q('.cr-regen').setAttribute('aria-pressed', String(st.regen));
+      root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === st.type)));
+      q<HTMLInputElement>('.cr-load').value = String(Math.round(st.load * 100));
+      q<HTMLInputElement>('.cr-rpm').value = String(st.rpm);
+      q('.cr-loadv').textContent = `${Math.round(st.load * 100)}%`;
+      q('.cr-rpmv').textContent = st.crank ? '200' : String(st.rpm);
+    };
+    q<HTMLInputElement>('.cr-load').addEventListener('input', (e) => { st.load = Number((e.target as HTMLInputElement).value) / 100; st.crank = false; syncBtns(); after(); });
+    q<HTMLInputElement>('.cr-rpm').addEventListener('input', (e) => { st.rpm = Number((e.target as HTMLInputElement).value); st.crank = false; syncBtns(); after(); });
+    q('.cr-crank').addEventListener('click', () => {
+      st.crank = !st.crank; st.crankT = 0; st.msg = st.crank ? 'מתנע מסובב…' : '';
+      if (st.crank) { st.P = 0; st.started = false; }
+      syncBtns(); after();
+    });
+    q('.cr-test').addEventListener('click', () => { st.test = st.test >= 0 ? -1 : 0; syncBtns(); after(); });
+    q('.cr-regen').addEventListener('click', () => { st.regen = !st.regen; syncBtns(); after(); });
+    root.querySelectorAll<HTMLElement>('[data-type]').forEach((b) => b.addEventListener('click', () => { st.type = b.dataset.type as 'sol'; syncBtns(); after(); }));
+    play.addEventListener('click', () => { st.playing = !st.playing; paint(); });
+    range.addEventListener('input', () => { st.playing = false; st.ang = Number(range.value); paint(); });
+    // צעד: מעבר לתחילת ההזרקה הבאה (או הקודמת) של צילינדר 1
+    const jump = (dir: 1 | -1) => {
+      st.playing = false;
+      const marks = list.map((x) => x.soi).sort((a, b) => a - b);
+      if (!marks.length) return paint();
+      const r1 = rel(st.ang);
+      const nxt = dir > 0 ? marks.find((m) => m > r1 + 0.5) ?? marks[0] : [...marks].reverse().find((m) => m < r1 - 0.5) ?? marks[marks.length - 1];
+      st.ang = (nxt + 0.3 + 720) % 720;
+      paint();
+    };
+    bar.querySelector('.motion-next')!.addEventListener('click', () => jump(1));
+    bar.querySelector('.motion-prev')!.addEventListener('click', () => jump(-1));
+
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { load: 0.3, rpm: 1500, crank: false, crankT: 0, started: false, fault: 'none', bad: 1, type: 'sol', regen: false, test: -1, testDone: false, msg: '' }, s);
+      st.P = st.crank ? 0 : steady(inputs()).P;
+      key = '';
+      syncBtns();
+      after();
+    };
+    const atMain = () => { const m = shots(inputs(), steady(inputs()).P).find((x) => x.kind === 'main'); if (m) st.ang = (m.soi + 1 + 720) % 720; };
+    const flow = root.dataset.flow!;
+    const pickBad = () => Math.floor(Math.random() * 4);
+    let mystery: Fault = 'inj';
+
+    const PARTS: Record<string, [boolean, string]> = {
+      mu: [true, 'נכון. <b>שסתום המינון</b> (MU, Metering Unit) נמצא בכניסה למשאבת הלחץ הגבוה. המחשב פותח אותו יותר כשצריך לחץ גבוה יותר, וסוגר כשצריך פחות. כך המשאבה לא דוחסת סולר מיותר.'],
+      pcv: [false, 'זה <b>שסתום בקרת הלחץ</b> (PCV). הוא משחרר סולר מהמסילה בחזרה למכל, למשל בהאטה פתאומית. את הכמות שנכנסת למשאבה קובע רכיב אחר, בכניסה למשאבה.'],
+      rps: [false, 'זה <b>חיישן לחץ המסילה</b> (RPS). הוא רק מודד ומדווח למחשב. המחשב משתמש במדידה כדי לפקד על רכיב אחר.'],
+      pump: [false, 'המשאבה דוחסת, אבל היא מונעת מהמנוע ומסתובבת כל הזמן. את הכמות שהיא מקבלת קובע רכיב קטן שצמוד אליה.'],
+      rail: [false, 'המסילה רק אוגרת את הלחץ ומחלקת אותו לכל המזרקים.'],
+      inj: [false, 'המזרקים קובעים כמה סולר נכנס לצילינדר, לא כמה נכנס למשאבה.'],
+      filter: [false, 'המסנן מנקה את הסולר ומפריד ממנו מים. הוא לא נשלט בידי המחשב.'],
+      lift: [false, 'משאבת ההזנה מביאה סולר בלחץ נמוך. את הכמות שעוברת הלאה לצד הגבוה קובע רכיב אחר.'],
+      tank: [false, 'המכל רק מחזיק את הסולר, וגם מקבל את ההחזר.'],
+      ecu: [false, 'המחשב מחליט, אבל הוא מפקד על רכיב אחר שקובע בפועל כמה סולר נכנס למשאבה.'],
+    };
+
+    const tasks: Task[] = [
+      {
+        id: 'path', title: 'מי קובע את הלחץ?',
+        setup: () => reset(),
+        prompt: () => 'עקבו אחרי הסולר: מכל, משאבת הזנה, מסנן, משאבת לחץ גבוה, מסילה, מזרקים, וההחזר למכל. עכשיו <b>לחצו באיור</b> על הרכיב שבעזרתו המחשב קובע <b>כמה סולר נכנס למשאבת הלחץ הגבוה</b>.',
+        find: PARTS,
+      },
+      {
+        id: 'pilot', title: 'הזרקה מקדימה',
+        setup: () => { reset({ load: 0.3, rpm: 1500 }); atMain(); st.playing = false; after(); },
+        prompt: () => 'בגרף יש הזרקה קטנה <b>לפני</b> הראשית: ההזרקה המקדימה (pilot). למה היא שם?',
+        options: [
+          { t: 'היא מחממת את התא ומקצרת את פיגור ההצתה, ולכן הבעירה של ההזרקה הראשית רכה יותר: פחות נקישות דיזל ופחות NOx', ok: true, why: 'נכון. בלי מקדימה כל הסולר של הראשית מצטבר בזמן פיגור ההצתה ונשרף בבת אחת: הלחץ קופץ ושומעים נקישות. נסו את <b>מזרק הפייזו</b>: הוא מהיר יותר, ולכן אפשר שתי מקדימות קטנות.' },
+          { t: 'כדי לחמם ולנקות את מסנן החלקיקים (DPF)', why: 'זה תפקיד של הזרקה <b>מאוחרת</b> מאוד (נסו את הכפתור "ריגנרציה של DPF"). המקדימה באה לפני הנמ"ע.' },
+          { t: 'כדי להגדיל את ההספק המרבי', why: 'הכמות במקדימה קטנה מאוד (בערך 1–2 mm³). בעומס מלא ובסל"ד גבוה המחשב בדרך כלל מוותר עליה, כמו כאן במעבדה.' },
+        ],
+      },
+      {
+        id: 'map', title: 'עומס וסל"ד',
+        setup: () => { reset({ load: 0.3, rpm: 1500 }); atMain(); },
+        prompt: () => 'הזיזו את <b>העומס</b> ל־100% וראו מה קורה ללחץ במסילה ולכמות. אחר כך, בעומס קבוע, העלו את <b>הסל"ד</b> ל־4000 והסתכלו על "תחילת ראשית" ועל הגרף. מה קורה לתחילת ההזרקה כשהסל"ד עולה?',
+        options: [
+          { t: 'היא מוקדמת יותר (יותר מעלות לפני נמ"ע), כי בכל מעלה יש פחות זמן ופיגור ההצתה נמדד בזמן', ok: true, why: 'נכון. פיגור ההצתה הוא בערך כמה אלפיות שנייה. בסל"ד גבוה הארכובה עוברת יותר מעלות באותו זמן, ולכן המחשב מקדים את ההזרקה. בעומס גבוה הוא מעלה את <b>הלחץ</b> (ריסוס דק יותר) ואת <b>משך</b> ההזרקה.' },
+          { t: 'היא מאוחרת יותר, כדי לתת לבוכנה זמן לעלות', why: 'להפך: בסל"ד גבוה יש פחות זמן לכל מעלה, ולכן מתחילים מוקדם יותר. הסתכלו על "תחילת ראשית" בטבלה.' },
+          { t: 'היא לא משתנה. רק הכמות משתנה', why: 'הסתכלו על "תחילת ראשית" בטבלה כשמזיזים את הסל"ד: הערך נעשה שלילי יותר, כלומר מוקדם יותר.' },
+        ],
+      },
+      {
+        id: 'low', title: 'לחץ מסילה נמוך',
+        setup: () => { reset({ load: 1, rpm: 3000, fault: 'filter' }); },
+        prompt: () => 'לקוח מתלונן על חוסר כוח בעלייה. בסרק הכול תקין. בעומס מלא: הלחץ בפועל נמוך בהרבה מהרצוי, ו<b>שסתום המינון פתוח 100%</b>. נסו גם סרק. מה הצעד הבא?',
+        options: [
+          { t: 'לבדוק את צד הלחץ הנמוך: מסנן סולר, משאבת הזנה וצנרת (מד ואקום או לחץ לפני משאבת הלחץ הגבוה)', ok: true, why: 'נכון. המחשב כבר פתח את ה־MU עד הסוף, כלומר הוא מבקש עוד סולר ולא מקבל. בסרק צריך מעט ולכן הכול נראה תקין. כאן המסנן סתום. אחרי שהצד הנמוך תקין, ממשיכים לבדיקת החזר של המזרקים ורק אחר כך למשאבה.' },
+          { t: 'להחליף את חיישן לחץ המסילה', why: 'החיישן מראה לחץ נמוך, וגם המנוע באמת חלש. זה מתאים ללחץ נמוך אמיתי. בודקים קודם את אספקת הסולר.' },
+          { t: 'להחליף מיד את משאבת הלחץ הגבוה', why: 'יקר ולא בטוח. המשאבה לא יכולה לדחוס סולר שלא מגיע אליה. בודקים קודם מה נכנס אליה.' },
+        ],
+      },
+      {
+        id: 'leak', title: 'בדיקת החזר',
+        setup: () => { reset({ load: 0.05, rpm: 800, fault: 'inj', bad: pickBad() }); },
+        prompt: () => 'התנעה ארוכה במנוע חם, ולפעמים לחץ נמוך בעומס. מחברים מבחנה לקו ההחזר של כל מזרק. לחצו על <b>"בדיקת החזר"</b> בפקדים וחכו שהמבחנות יתמלאו. איזה מזרק תקול?',
+        explore: (box) => {
+          box.innerHTML = `<div class="lab-opts">${[0, 1, 2, 3].map((i) => `<button type="button" class="option" data-v="${i}">מזרק ${i + 1}</button>`).join('')}<button type="button" class="option" data-v="-1">כולם תקינים</button></div>`;
+          box.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
+            if (!st.testDone) return lab.feedback(false, 'קודם הריצו את בדיקת ההחזר (הכפתור "בדיקת החזר" בפקדים) וחכו שהמבחנות יתמלאו.');
+            const ok = Number(b.dataset.v) === st.bad;
+            lab.feedback(ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + `מזרק ${st.bad + 1} מחזיר פי כמה מהאחרים: השסתום הפנימי שלו בלוי ודולף. משווים בין המזרקים ולפי ערכי היצרן. בגלל הדליפה המחשב צריך לפתוח את ה־MU יותר כדי להחזיק לחץ, ובהתנעה (סל"ד נמוך) הלחץ לא מספיק. אחרי החלפה מזינים את <b>קוד המזרק</b> (IMA/IQA).`);
+            lab.report(ok);
+          }));
+        },
+      },
+      {
+        id: 'air', title: 'אוויר במערכת',
+        setup: () => { reset({ fault: 'air', crank: true, crankT: 0 }); },
+        prompt: () => 'אחרי החלפת מסנן סולר המנוע מסתובב ולא מניע. בצינור השקוף בצד הנמוך רואים <b>בועות</b>, ולחץ המסילה בהתנעה קופץ ונשאר מתחת ל־150 bar. לחצו שוב על "התנעה" אם צריך. מה עושים?',
+        options: [
+          { t: 'מנקזים אוויר (משאבת יד או הפעלת משאבת ההזנה החשמלית, לפי היצרן) ובודקים אטימות של צד היניקה: מכסה המסנן, אטמים וחבקים', ok: true, why: `נכון. אוויר נדחס, ולכן משאבת הלחץ הגבוה לא בונה לחץ. אחרי החלפת מסנן צריך למלא ולנקז. אם הבועות חוזרות, יש דליפה בצד היניקה. השלבים המלאים בתרשים <a href="${flow}">מנוע דיזל לא מניע</a>.` },
+          { t: 'מחליפים את המזרקים', why: 'הבועות בצד הנמוך מראות שהבעיה לפני המשאבה. מזרקים חדשים לא יעזרו כשמגיע אוויר במקום סולר.' },
+          { t: 'מאריכים את זמן החימום של מצתי הלהט', why: 'מצתי להט עוזרים בהתנעה בקור, אבל בלי לחץ של 150 bar המחשב בכלל לא מזריק.' },
+        ],
+      },
+      {
+        id: 'mystery', title: 'לא מניע: מה התקלה?',
+        setup: () => { const F: Fault[] = ['inj', 'air', 'pcv']; mystery = F[Math.floor(Math.random() * F.length)]; reset({ fault: mystery, bad: pickBad(), crank: true, crankT: 0 }); },
+        prompt: () => `דיזל מסתובב ולא מניע, ולחץ המסילה בהתנעה נמוך. בדקו בעצמכם: "התנעה", "בדיקת החזר", והצינור השקוף בצד הנמוך. מה התקלה? (השלבים המלאים בתרשים <a href="${flow}">מנוע דיזל לא מניע</a>.)`,
+        explore: (box) => {
+          const opts: [Fault, string][] = [['inj', 'מזרק שמחזיר יותר מדי'], ['air', 'אוויר בצד הנמוך'], ['pcv', 'שסתום בקרת הלחץ (PCV) דולף']];
+          box.innerHTML = `<div class="lab-opts">${opts.map(([v, t]) => `<button type="button" class="option" data-v="${v}">${t}</button>`).join('')}</div>`;
+          box.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
+            const ok = b.dataset.v === mystery;
+            const why = {
+              inj: `בבדיקת ההחזר מזרק ${st.bad + 1} מילא את המבחנה מהר בהרבה מהאחרים, ואין בועות.`,
+              air: 'בצינור השקוף יש בועות, והלחץ קופץ. ההחזר מכל המזרקים דומה.',
+              pcv: 'אין בועות, וההחזר מכל המזרקים דומה, אבל הלחץ לא נבנה: הסולר בורח דרך שסתום בקרת הלחץ. בודקים לפי היצרן, למשל בחסימה זמנית של קו ההחזר שלו בכלי ייעודי, ורואים אם הלחץ עולה.',
+            }[mystery as 'inj'];
+            lab.feedback(ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + why);
+            lab.report(ok);
+          }));
+        },
+      },
+    ];
+    const lab = runLab(root, 'common-rail', tasks);
+  }
+</script>
+
+<style is:global>
+  .cr text:not([dir="ltr"]) { direction: rtl; }
+  .cr .cr-pipe { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .cr .cr-low { stroke: #bfdbfe; stroke-width: 7; }
+  .cr .cr-hp { stroke: #fca5a5; stroke-width: 6; }
+  .cr .cr-feed { stroke-width: 4; }
+  .cr .cr-ret { stroke: #cbd5e1; stroke-width: 4; stroke-dasharray: 6 4; }
+  .cr .cr-sig { fill: none; stroke: #6d28d9; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .cr .cr-sig-in { stroke: #7c3aed; }
+  .cr .cr-sigl { fill: #5b21b6; }
+  .cr .cr-dl { fill: #1d4ed8; } .cr .cr-dh { fill: #991b1b; } .cr .cr-dr { fill: #475569; }
+  .cr .cr-bubbles circle { fill: #fff; stroke: #1d4ed8; stroke-width: 1.2; }
+  .cr .cr-tank { fill: #f1f5f9; stroke: #475569; stroke-width: 1.5; }
+  .cr .cr-fuel { fill: #fde68a; opacity: 0.7; }
+  .cr .cr-lift { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.5; }
+  .cr .cr-lift-x { stroke: #1d4ed8; stroke-width: 1.5; }
+  .cr .cr-filter { fill: #fefce8; stroke: #475569; stroke-width: 1.5; }
+  .cr .cr-pleat { stroke: #a16207; stroke-width: 1; }
+  .cr .cr-water { fill: #7dd3fc; }
+  .cr .cr-pump { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; }
+  .cr .cr-mu { fill: #fef3c7; stroke: #b45309; stroke-width: 1.5; }
+  .cr .cr-mu-gap { fill: #1d4ed8; }
+  .cr .cr-rail { fill: #fecaca; stroke: #b91c1c; stroke-width: 2; }
+  .cr .cr-rps { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; }
+  .cr .cr-pcv { fill: #fef3c7; stroke: #b45309; stroke-width: 1.5; }
+  .cr .cr-head { fill: #e2e8f0; stroke: #64748b; }
+  .cr .cr-body { fill: #cbd5e1; stroke: #334155; stroke-width: 1.5; }
+  .cr .cr-act { fill: #94a3b8; }
+  .cr .cr-tip { fill: #334155; }
+  .cr .cr-spray { stroke: #ca8a04; stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+  .cr .cr-inj.cmd .cr-act { fill: #6d28d9; }
+  .cr .cr-inj.on .cr-spray { opacity: 1; }
+  .cr .cr-inj.bad .cr-body { stroke: #dc2626; stroke-width: 2.5; }
+  .cr .cr-ecu { fill: #e0e7ff; stroke: #4338ca; stroke-width: 2; }
+  .cr .cr-s { font: 500 10px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  .cr .cr-xs { font: 500 9px "IBM Plex Sans Hebrew", sans-serif; fill: #475569; }
+  .cr .cr-b { font-weight: 700; fill: #0f172a; }
+  .cr .cr-pv { font: 700 12px ui-monospace, Consolas, monospace; fill: #991b1b; }
+  .cr .cr-volt { font-family: ui-monospace, Consolas, monospace; fill: #5b21b6; }
+  .cr .cr-scr { fill: #f8fafc; stroke: #cbd5e1; }
+  .cr .cr-axis { stroke: #475569; stroke-width: 1.5; }
+  .cr .cr-tdc { stroke: #94a3b8; stroke-dasharray: 4 3; }
+  .cr .cr-tdcl { fill: #334155; font-weight: 700; }
+  .cr .cr-cmd rect { fill: #6d28d9; }
+  .cr .cr-rate { fill: #fde68a; fill-opacity: 0.55; stroke: #b45309; stroke-width: 2; }
+  .cr .cr-cur { stroke: #0f172a; stroke-width: 1.5; }
+  .cr .cr-cur.cr-off { display: none; }
+  .cr .cr-msg { font-weight: 700; fill: #15803d; }
+  .cr.cr-bad .cr-msg { fill: #dc2626; }
+  .cr .cr-tubes { display: none; }
+  .cr.cr-testing .cr-tubes { display: inline; }
+  .cr.cr-testing .cr-plot { display: none; }
+  .cr .cr-tube { fill: #fff; stroke: #64748b; stroke-width: 1.5; }
+  .cr .cr-tube-f { fill: #facc15; }
+  .cr .cr-tick { stroke: #64748b; }
+  .cr-ctl .cr-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cr-live { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+  .cr-live td { padding: 2px 4px; border-bottom: 1px solid #334155; }
+  .cr-live td:nth-child(even) { font-family: ui-monospace, Consolas, monospace; color: #fde68a; white-space: nowrap; }
+  [data-lab="common-rail"] .motion-ctl { margin-top: 6px; }
+  /* במסך רחב: האיור בגודלו הטבעי (גבוה), והעמודה של המשימות נגללת לידו */
+  @media (min-width: 900px) {
+    .lab-on[data-lab="common-rail"] .lab-grid { height: auto; max-height: none; grid-template-columns: minmax(0, 1.05fr) minmax(340px, 1fr); }
+    .lab-on[data-lab="common-rail"] .lab-fig svg { flex: none; height: auto; max-height: 78vh; }
+    .lab-on[data-lab="common-rail"] .lab-side { max-height: calc(100dvh - 140px); position: sticky; top: 120px; }
+  }
+</style>

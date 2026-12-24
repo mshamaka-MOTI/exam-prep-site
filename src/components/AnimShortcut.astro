@@ -1,0 +1,75 @@
+---
+// דף הבית: קיצור דרך לדף האנימציות. מציג את האנימציות האחרונות שנוספו, ומונה כמה חדשות מאז הביקור הקודם בדף האנימציות.
+// הכול נבנה לבד מקטלוג המעבדות (src/lib/labs-catalog.ts).
+import { url } from '../lib/url';
+import { labCatalog, labHref } from '../lib/labs-catalog';
+
+const labs = await labCatalog();
+const latest = labs.slice(0, 4);
+const n3d = labs.filter((l) => l.kind === '3d').length;
+---
+
+{labs.length > 0 && (
+  <section class="card ash" aria-labelledby="ash-title" data-anim-shortcut
+    data-ids={labs.map((l) => l.id).join(' ')} data-new={labs.filter((l) => l.isNew).map((l) => l.id).join(' ')}>
+    <div class="ash-head">
+      <div>
+        <h2 id="ash-title">אנימציות ומודלים בתלת־ממד</h2>
+        <p class="muted">{labs.length} אנימציות ומעבדות, מהן {n3d} בתלת־ממד. סובבים, עוצרים, משנים ורואים מה קורה.</p>
+      </div>
+      <a class="btn btn-main ash-all" href={url('/animations/')}>
+        לכל האנימציות <span class="ash-fresh" hidden></span> <span aria-hidden="true">←</span>
+      </a>
+    </div>
+    <p class="ash-sub">נוספו לאחרונה</p>
+    <ul class="ash-list">
+      {latest.map((l) => (
+        <li>
+          <a href={url(labHref(l.topics[0].id, l.id))}>
+            <span class="ash-img">
+              {l.poster
+                ? <img src={url(l.poster)} width={l.posterW ?? 760} height={l.posterH ?? 360} alt="" loading="lazy" decoding="async" />
+                : <span class="ash-ph" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 34l10-12 8 8 8-14 10 18" /><circle cx="36" cy="12" r="4" /></svg></span>}
+            </span>
+            <span class="ash-t">{l.title.replace(/^התנסות:\s*/, '')}</span>
+            <span class="ash-k muted">{l.kind === '3d' ? 'תלת־ממד' : 'מעבדה'} · {l.topics[0].exam}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script>
+  // כמה אנימציות חדשות מאז הביקור הקודם בדף האנימציות (בביקור הראשון: האחרונות שנוספו)
+  const box = document.querySelector<HTMLElement>('[data-anim-shortcut]');
+  if (box) {
+    let seen: string[] | null = null;
+    try { seen = JSON.parse(localStorage.getItem('rp:labs-seen') || 'null'); } catch { seen = null; }
+    const ids = box.dataset.ids!.split(' ');
+    const n = seen ? ids.filter((id) => !seen!.includes(id)).length : box.dataset.new!.split(' ').filter(Boolean).length;
+    const pill = box.querySelector<HTMLElement>('.ash-fresh')!;
+    if (n > 0) {
+      pill.textContent = n === 1 ? 'אחת חדשה' : `${n} חדשות`;
+      pill.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .ash-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+  .ash-head h2 { margin: 0 0 4px; }
+  .ash-head p { margin: 0; }
+  .ash-all { white-space: nowrap; }
+  .ash-fresh { background: #e5482f; color: #fff; border-radius: 999px; padding: 0 8px; font-size: 0.82rem; font-weight: 700; }
+  .ash-sub { margin: 16px 0 8px; font-weight: 600; }
+  .ash-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+  .ash-list a { display: grid; gap: 4px; text-decoration: none; color: inherit; border-radius: var(--r-1); }
+  .ash-list a:hover .ash-t, .ash-list a:focus-visible .ash-t { text-decoration: underline; }
+  .ash-img { display: block; aspect-ratio: 760 / 360; border: 1px solid var(--line); border-radius: var(--r-1); overflow: hidden; background: var(--surface-2); }
+  .ash-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ash-ph { display: grid; place-items: center; height: 100%; }
+  .ash-ph svg { width: 3rem; height: 3rem; fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ash-t { font-weight: 600; }
+  .ash-k { font-size: 0.85rem; }
+</style>
