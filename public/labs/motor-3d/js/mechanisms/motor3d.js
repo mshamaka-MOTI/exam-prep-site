@@ -223,7 +223,9 @@ export default {
     const shaft = part(xCyl(R_SHAFT, 2.9, 32), M.steel);
     shaft.position.x = -0.5;
     rotor.add(shaft);
-    const mk = markLine(0.1, R_SHAFT * 0.2); mk.position.x = 0.96; rotor.add(mk);
+    // סימני סיבוב: פס אדום על פני הרוטור לאורך ציר q (מעבר הפלדה בין שני קטבים, בלי להסתיר מגנט), ופס על קצה הציר
+    const mk = markLine(0.46, 0.17, { width: 0.08 }); mk.position.x = LEN / 2 + 0.002; mk.rotation.x = (90 / P) * D2R; rotor.add(mk);
+    const mkShaft = markLine(0.11, 0.02, { width: 0.06 }); mkShaft.position.x = 0.952; rotor.add(mkShaft);
     [-0.74, 0.62].forEach((x) => { const b = part(xCyl(0.24, 0.12, 32), M.dark); b.position.x = x; root.add(b); });
 
     /* ---------- מהפך, קופסת חיבורים וכבלים ---------- */

@@ -188,7 +188,7 @@ export default {
   },
 
   build(kit, { state }) {
-    const { THREE, part, ghost, toon, M, markLine, scene } = kit;
+    const { THREE, part, ghost, toon, M, markLine, markMat, MARK_ON_RED, scene } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const V3 = (x, z, y = Y) => new THREE.Vector3(x, y, z);
@@ -302,7 +302,8 @@ export default {
     const compMat = toon('#a4afbe');
     compressor.add(part(new THREE.CylinderGeometry(0.13, 0.13, 0.36, 28).rotateZ(Math.PI / 2), compMat, { edges: 24 }));
     const compMarkGroup = new THREE.Group(); compMarkGroup.position.set(0.185, 0, 0); compMarkGroup.rotation.y = Math.PI / 2;
-    const cm = markLine(0.08, 0.03); compMarkGroup.add(cm); compressor.add(compMarkGroup);
+    // סימני סיבוב. המדחס והמנוע מתחממים לכתום כשהם עובדים, ולכן הפס עליהם כהה
+    const cm = markLine(0.095, 0.015, { normal: 'z', width: 0.05, color: MARK_ON_RED }); compMarkGroup.add(cm); compressor.add(compMarkGroup);
 
     // מחליף חום חיצוני (מעבה / מאייד) ורדיאטור בחזית, ומאווררים
     const ohxMat = toon('#dbe4ee'), radMat = toon('#dbe4ee');
@@ -317,7 +318,7 @@ export default {
       const f = new THREE.Group(); add(f, 2.16, z, 0.35);
       f.add(part(new THREE.TorusGeometry(0.2, 0.012, 6, 32).rotateY(Math.PI / 2), M.dark, { edges: false }));
       const hub = new THREE.Group(); f.add(hub);
-      for (let k = 0; k < 4; k++) { const b = part(box(0.01, 0.17, 0.06).translate(0, 0.09, 0), M.steel, { outline: false }); b.rotation.x = k * Math.PI / 2; hub.add(b); }
+      for (let k = 0; k < 4; k++) { const b = part(box(0.01, 0.17, 0.06).translate(0, 0.09, 0), k === 0 ? markMat(MARK_ON_RED) : M.steel, { outline: k === 0 }); b.rotation.x = k * Math.PI / 2; hub.add(b); }   // להב אחד כהה (מאחוריו מחליף חום שנצבע אדום או כחול)
       fans.push(hub);
     }
 
@@ -346,7 +347,7 @@ export default {
 
     // משאבות מים (Pump)
     const pump = (x, z) => { const g = new THREE.Group(); add(g, x, z); g.add(part(new THREE.CylinderGeometry(0.08, 0.08, 0.14, 24), M.steel));
-      const imp = new THREE.Group(); imp.position.y = 0.072; imp.add(markLine(0.06, 0.0)); imp.children[0].rotation.x = -Math.PI / 2; g.add(imp); return imp; };
+      const imp = new THREE.Group(); imp.position.y = 0.072; imp.add(markLine(0.072, 0.0, { normal: 'z', width: 0.04 })); imp.children[0].rotation.x = -Math.PI / 2; g.add(imp); return imp; };
     const impB = pump(0.3, 0.4), impM = pump(1.3, 1.1);
 
     // מהפך (Inverter) ומנוע חשמלי
@@ -354,7 +355,7 @@ export default {
     const inverter = add(part(box(0.32, 0.14, 0.26), invMat), 0.5, 1.1, 0.32);
     const motor = new THREE.Group(); add(motor, -0.45, 1.1);
     motor.add(part(new THREE.CylinderGeometry(0.15, 0.15, 0.46, 28).rotateZ(Math.PI / 2), motMat, { edges: 24 }));
-    const rotor = new THREE.Group(); rotor.position.x = -0.235; rotor.rotation.y = Math.PI / 2; rotor.add(markLine(0.08, 0.03)); motor.add(rotor);
+    const rotor = new THREE.Group(); rotor.position.x = -0.235; rotor.rotation.y = Math.PI / 2; rotor.add(markLine(0.11, 0.015, { normal: 'z', width: 0.055, color: MARK_ON_RED })); motor.add(rotor);
 
     // שסתום ארבע־דרכי (Four-Way Valve): הפס מראה אם המעגלים נפרדים או בטור
     const valve = new THREE.Group(); add(valve, 0.75, 0.45);

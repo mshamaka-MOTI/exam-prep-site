@@ -157,7 +157,7 @@ export default {
   },
 
   build(kit) {
-    const { THREE, part, ghost, toon, M, xCyl, stream, scene, markLine, gearGeometry } = kit;
+    const { THREE, part, ghost, toon, M, xCyl, stream, scene, markLine, axialMark, markMat, MARK_HEX, gearGeometry } = kit;
     const root = new THREE.Group();
     scene.add(root);
     const R = 0.55, r = 0.22, rc = 0.45 * r;     // מרכז הטבעת, רדיוס החתך, רדיוס הליבה
@@ -181,13 +181,11 @@ export default {
     function wheel(side, count, mat) {
       const g = new THREE.Group();
       const bg = bladeGeo(side);
-      for (let k = 0; k < count; k++) { const b = part(bg, mat, { edges: 40 }); b.rotation.x = (k / count) * Math.PI * 2; g.add(b); }
+      // להב אחד אדום: סימן הסיבוב של הגלגל
+      for (let k = 0; k < count; k++) { const b = part(bg, k === 0 ? markMat(MARK_HEX) : mat, { edges: 40 }); b.rotation.x = (k / count) * Math.PI * 2; g.add(b); }
       const core = part(new THREE.TorusGeometry(R, 0.012, 8, 64).rotateY(Math.PI / 2), mat, { edges: false });
       core.position.x = side * rc * 0.7;
       g.add(core);
-      const mk = markLine(0.1, R + r - 0.02);
-      mk.position.x = side * (r + 0.02);
-      g.add(mk);
       return g;
     }
 
@@ -201,6 +199,8 @@ export default {
     const pumpDisk = part(new THREE.CylinderGeometry(R - r, R - r, 0.02, 40, 1, false).rotateZ(Math.PI / 2), toon('#a9c1df'), { edges: 40 });
     pumpDisk.position.x = -0.22;
     pump.add(pumpDisk);
+    const pdMark = markLine(0.2, 0.12, { width: 0.08, depth: 0.03 }); pdMark.position.x = -0.22; pump.add(pdMark);
+    const phMark = axialMark(0.17, 0.3, { width: 0.12 }); phMark.position.x = -0.45; pump.add(phMark);
     root.add(pump);
 
     /* ---------- טורבינה (מחוברת לגל הכניסה של התיבה) ---------- */
@@ -213,7 +213,7 @@ export default {
     const shaft = part(xCyl(0.07, 1.55, 24), M.steel);
     shaft.position.x = -0.5;
     turb.add(shaft);
-    const smk = markLine(0.05, 0.07); smk.position.x = -1.2; turb.add(smk);
+    const smk = axialMark(0.07, 0.4, { width: 0.075 }); smk.position.x = -1.03; turb.add(smk);
     root.add(turb);
 
     /* ---------- מצמד הגישור: לוחית עם רפידה, מסתובבת עם הטורבינה ---------- */
@@ -225,7 +225,7 @@ export default {
     const lining = part(ann(0.6, 0.77, 0.012), LINING, { edges: 40 });
     lining.position.x = 0.022;
     lockG.add(lining);
-    const lmk = markLine(0.08, 0.5); lmk.position.x = 0.03; lockG.add(lmk);
+    const lmk = markLine(0.43, 0.15, { width: 0.09, depth: 0.034 }); lmk.position.x = 0.011; lockG.add(lmk);
     root.add(lockG);
 
     /* ---------- סטטור על מצמד חד־כיווני ---------- */
@@ -234,7 +234,7 @@ export default {
     const sBlade = new THREE.BoxGeometry(0.085, r - rc - 0.02, 0.012);
     for (let k = 0; k < 13; k++) {
       const arm = new THREE.Group();
-      const b = part(sBlade, ST, { edges: 40 });
+      const b = part(sBlade, k === 0 ? markMat(MARK_HEX) : ST, { edges: 40 });   // להב אחד אדום
       b.position.y = R - (r + rc) / 2;
       b.rotation.y = 0.65;
       arm.add(b);
@@ -246,7 +246,6 @@ export default {
     const outerRace = part(ann(0.21, R - r, 0.05), ST, { edges: 40 });
     outerRace.position.x = -0.025;
     statorG.add(outerRace);
-    const stmk = markLine(0.06, 0.24); stmk.position.x = 0.03; statorG.add(stmk);
     root.add(statorG);
     // גופי הנעילה (גלילים) והמסלול הפנימי: המסלול הפנימי מחובר לצינור תמיכה קבוע בבית התיבה
     const ROLL = toon('#f5c542');
@@ -279,7 +278,7 @@ export default {
     const crank = part(xCyl(0.13, 0.3, 24), M.steel);
     crank.position.x = 0.66;
     engineG.add(crank);
-    const cmk = markLine(0.06, 0.13); cmk.position.x = 0.7; engineG.add(cmk);
+    const cmk = axialMark(0.13, 0.24, { width: 0.1 }); cmk.position.x = 0.68; engineG.add(cmk);
     root.add(engineG);
 
     /* ---------- שמן: מעגל סגור משאבה ← טורבינה ← סטטור ← משאבה ---------- */
