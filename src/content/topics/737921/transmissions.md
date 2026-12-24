@@ -5,7 +5,7 @@ exam: "737921"
 course: engines
 order: 3
 draft: false
-labs: ["planetary-3d"]
+labs: ["planetary-3d", "tc-3d"]
 mustKnow:
   - "לחשב יחס העברה, מומנט וסל\"ד ביציאה"
   - "להשוות תיבה ידנית, אוטומטית פלנטרית, CVT ו־DSG"
@@ -76,6 +76,8 @@ $$i = \frac{n_{in}}{n_{out}} = \frac{z_{out}}{z_{in}} \qquad M_{out} = M_{in} \c
 ## ממיר מומנט
 
 <figure class="fig"><img src="../../../figures/lessons/torque-converter.svg" alt="ממיר מומנט: המשאבה מחוברת למנוע וזורקת שמן על הטורבינה שמחוברת לתיבה. הסטטור באמצע, על מצמד חד־כיווני, מכוון את השמן החוזר ומגביר את המומנט עד פי 2 עד 2.5 בזינוק. כשיחס הסיבובים מגיע לכ־0.85 עד 0.9 הסטטור משתחרר ואין הגברה" width="780" height="380" loading="lazy"></figure>
+
+<div data-lab-slot="tc-3d"></div>
 
 ### תפקיד
 לחבר בין המנוע לתיבה **בלי מצמד** – לאפשר עצירה עם הילוך משולב, ו**להגביר מומנט** בזינוק.

@@ -10,6 +10,7 @@ mustKnow:
   - "להסביר את תפקיד תיבת ההילוכים ואת תפקיד הסנכרון"
   - "לתאר את ממיר המומנט: תפקידי השמן, הסטטור והמצמד החד־כיווני"
   - "להסביר גל הינע עם מפרקים, דיפרנציאל, וחישוב יחס תמסורת"
+labs: ["clutch-3d", "tc-3d"]
 ---
 
 ## רקע: מהמנוע לגלגלים
@@ -21,6 +22,8 @@ mustKnow:
 ## מצמד
 
 <figure class="fig"><img src="../../../figures/lessons/clutch.svg" alt="מצמד חיכוך בחתך: קפיץ הצלחת לוחץ את לוחית הלחץ, שלוחצת את דיסקת המצמד אל גלגל התנופה, והמומנט עובר מהמנוע לתיבת ההילוכים. כשלוחצים על הדוושה מסב השחרור דוחף את קצות הקפיץ, לוחית הלחץ מתרחקת והדיסקה משתחררת" width="760" height="380" loading="lazy"></figure>
+
+<div data-lab-slot="clutch-3d"></div>
 
 <div class="yt" data-yt="PmQnV1oxfe8"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Clutch – how does it work? (3D animation)"><img src="https://i.ytimg.com/vi/PmQnV1oxfe8/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">7:31</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 7:31 דק׳ · באנגלית</span><span class="yt-title">Clutch – how does it work? (3D animation)</span><span class="yt-note"><b>על מה לשים לב:</b> עקבו אחרי לוחית הלחץ והקפיץ: מה קורה כשלוחצים על הדוושה ומה כשמשחררים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=PmQnV1oxfe8" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
@@ -63,6 +66,8 @@ $$n_{engine} = 4000 \cdot \frac{10}{120} \approx 333\ rpm$$
 ## ממיר מומנט (בתיבה אוטומטית)
 
 <figure class="fig"><img src="../../../figures/lessons/torque-converter.svg" alt="ממיר מומנט: המשאבה מחוברת למנוע וזורקת שמן על הטורבינה שמחוברת לתיבה. הסטטור באמצע, על מצמד חד־כיווני, מכוון את השמן החוזר ומגביר את המומנט עד פי 2 עד 2.5 בזינוק. כשיחס הסיבובים מגיע לכ־0.85 עד 0.9 הסטטור משתחרר ואין הגברה" width="780" height="380" loading="lazy"></figure>
+
+<div data-lab-slot="tc-3d"></div>
 
 ### תפקיד
 מחליף את המצמד: מעביר את הכוח מהמנוע לתיבה **דרך שמן**, מאפשר עמידה בהילוך, ו**מגביר מומנט** בזינוק.
