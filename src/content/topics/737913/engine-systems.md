@@ -10,7 +10,7 @@ mustKnow:
   - "לפרש מתח חיישן MAP ושני אותות של חיישן דוושה (VPA / VPA2)"
   - "לבדוק ממיר קטליטי בפירומטר ובחיישני חמצן"
   - "לתאר את שלבי הבעירה בדיזל, פיגור הצתה, ואיזון גל הארכובה"
-labs: ["engine-3d", "common-rail"]
+labs: ["engine-3d", "common-rail", "cat-eff", "misfire"]
 ---
 
 ## רקע: ניהול מנוע ובקרת פליטה
@@ -76,6 +76,8 @@ labs: ["engine-3d", "common-rail"]
 
 ## ממיר קטליטי
 
+<div data-lab-slot="cat-eff"></div>
+
 <div class="yt" data-yt="AnbWDVQ9aCw"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Emission control systems (Gasoline engine), How they work?"><img src="https://i.ytimg.com/vi/AnbWDVQ9aCw/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">8:35</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 8:35 דק׳ · באנגלית</span><span class="yt-title">Emission control systems (Gasoline engine), How they work?</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב אילו גזים כל מערכת מטפלת בהם: ממיר קטליטי, EGR וחיישן למבדה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=AnbWDVQ9aCw" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ### תפקיד
@@ -134,6 +136,8 @@ labs: ["engine-3d", "common-rail"]
   - **שכבתית** (מרובדת): מזריקים מאוחר בדחיסה, ויוצרים "ענן" עשיר ליד המצת בתוך אוויר דל. חוסך דלק בעומס נמוך, אבל מייצר יותר NOx.
 
 ### הצתה: DIS ו־COP
+
+<div data-lab-slot="misfire"></div>
 - **DIS:** סליל אחד לכל **שני** צילינדרים שבאותו מצב (למשל 1 ו־4). הניצוץ קופץ בשניהם – אחד בדחיסה ואחד ב"ניצוץ מבוזבז" בפליטה.
 - **COP** (סליל על מצת): סליל נפרד **מעל כל מצת**, בלי כבלים. מדויק ומאפשר למחשב לאבחן כל צילינדר בנפרד.
 

@@ -4,6 +4,7 @@ exam: "773701"
 course: engine
 order: 2
 draft: false
+labs: ["thermo-pv"]
 quizFrom: ["97006/thermodynamics", "97006/engine-calculations"]
 mustKnow:
   - "לחשב כמות חום ושינוי טמפרטורה בנוסחה Q = m·c·ΔT"
@@ -74,6 +75,8 @@ $$P_2 = \frac{P_1 \cdot V_1}{V_2} = \frac{1 \cdot 125664}{37699} \approx 3.33\ b
 **קיצור דרך**: הנפח ירד פי $\frac{10}{3}$, ולכן הלחץ עלה פי $\frac{10}{3}$.
 
 ## מחזור אוטו (גרף P–V)
+
+<div data-lab-slot="thermo-pv"></div>
 
 <figure class="fig"><img src="../../../figures/lessons/otto-pv.svg" alt="מחזור אוטו בגרף לחץ־נפח: דחיסה אדיאבטית 1 ל־2, הוספת חום בנפח קבוע 2 ל־3, התפשטות אדיאבטית 3 ל־4 ופליטת חום בנפח קבוע 4 ל־1. השטח בתוך הלולאה הוא העבודה. נקודה נעה על המחזור, ובוכנה בפינה זזה איתה" width="680" height="400" loading="lazy"></figure>
 

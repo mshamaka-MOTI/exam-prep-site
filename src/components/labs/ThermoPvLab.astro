@@ -1,0 +1,377 @@
+---
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: ארבעת התהליכים התרמודינמיים בצילינדר ובדיאגרמת p–V.
+// בוחרים תהליך, מזיזים את הבוכנה (או מחממים), ורואים את הקו בגרף, את שטח העבודה, ואת הלחץ והטמפרטורה.
+// בלי JavaScript ובהדפסה מוצג האיור הסטטי עם מקרא.
+import '../../styles/labs.css';
+---
+
+<section class="lab card" data-lab="thermo-pv" data-step-title="התנסות: תהליכים בגז ודיאגרמת p–V">
+  <h2>התנסות: תהליכים בגז ודיאגרמת p–V</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־8 דקות</span>
+    בסוף תזהו כל תהליך לפי הקו שלו בגרף, תדעו מה קבוע ומה משתנה, ותחשבו לחץ וטמפרטורה בסוף דחיסה.
+  </p>
+  <div class="lab-grid">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 300" role="img" aria-labelledby="lab-tp-t">
+        <title id="lab-tp-t">צילינדר עם בוכנה ומדחום, ולידו דיאגרמת לחץ מול נפח</title>
+        <!-- צילינדר -->
+        <rect x="14" y="40" width="8" height="200" class="lab-metal" />
+        <rect x="92" y="40" width="8" height="200" class="lab-metal" />
+        <rect x="14" y="240" width="86" height="8" class="lab-metal" />
+        <rect class="lab-gas tp-gas" x="22" y="120" width="70" height="120" />
+        <g class="lab-piston tp-piston" transform="translate(0 120)">
+          <rect x="22" y="-14" width="70" height="14" rx="2" />
+          <rect x="52" y="-60" width="10" height="46" class="lab-metal" />
+        </g>
+        <!-- בידוד / להבה -->
+        <rect class="tp-insul" x="8" y="36" width="98" height="216" rx="4" />
+        <path class="tp-flame" d="M45,276 q12,-22 12,-6 q4,-14 10,0 q4,8 -10,14 h-2 q-14,-6 -10,-8z" />
+        <text class="lab-t tp-st" x="57" y="22" text-anchor="middle"></text>
+        <!-- גרף p–V -->
+        <g class="tp-plot">
+          <line x1="140" y1="260" x2="350" y2="260" class="tp-axis" />
+          <line x1="140" y1="260" x2="140" y2="20" class="tp-axis" />
+          <text class="tp-ax" x="350" y="276" text-anchor="end">V</text>
+          <text class="tp-ax" x="132" y="24" text-anchor="end">p</text>
+          <path class="tp-area" d="" />
+          <path class="tp-ref" d="" />
+          <path class="tp-curve" d="" />
+          <circle class="tp-p1" r="4" cx="0" cy="0" />
+          <circle class="tp-p2" r="5" cx="0" cy="0" />
+          <text class="tp-lbl tp-l1" x="0" y="0">1</text>
+          <text class="tp-lbl tp-l2" x="0" y="0">2</text>
+          <g class="tp-ticks"></g>
+        </g>
+      </svg>
+      <div class="lab-controls" hidden>
+        <div class="tp-procs" role="radiogroup" aria-label="התהליך">
+          <button type="button" class="option" data-proc="v">איזוכורי</button>
+          <button type="button" class="option" data-proc="p">איזוברי</button>
+          <button type="button" class="option" data-proc="t">איזותרמי</button>
+          <button type="button" class="option" data-proc="a">אדיאבטי</button>
+        </div>
+        <label><span class="tp-slab">נפח סופי</span>
+          <input type="range" class="lab-theta tp-x" min="0" max="100" step="1" value="50" aria-describedby="lab-tp-out" />
+        </label>
+        <output id="lab-tp-out" class="lab-theta-out" dir="ltr"></output>
+        <button type="button" class="btn lab-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+      </div>
+      <p class="tp-read" dir="ltr" hidden></p>
+      <figcaption class="lab-cap">
+        <span><b>איזוכורי:</b> נפח קבוע, קו אנכי, אין עבודה.</span>
+        <span><b>איזוברי:</b> לחץ קבוע, קו אופקי, <bdi dir="ltr">W = p·ΔV</bdi>.</span>
+        <span><b>איזותרמי:</b> טמפרטורה קבועה, <bdi dir="ltr">p·V = const</bdi>.</span>
+        <span><b>אדיאבטי:</b> בלי מעבר חום, <bdi dir="ltr">p·V<sup>k</sup> = const</bdi>, תלול יותר מהאיזותרמי.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" hidden>
+      <p class="lab-formula" dir="ltr">p₁V₁/T₁ = p₂V₂/T₂ &nbsp;·&nbsp; p₂ = p₁·ε<sup>k</sup> &nbsp;·&nbsp; T₂ = T₁·ε<sup>k−1</sup></p>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { send } from '../../lib/track';
+  const root = document.querySelector<HTMLElement>('[data-lab="thermo-pv"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const LAB = 'thermo-pv';
+    const topic = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const svg = $<SVGSVGElement>('svg:not(.ico-i)');
+    const x = $<HTMLInputElement>('.tp-x');
+    const out = $<HTMLOutputElement>('.lab-theta-out');
+    const play = $<HTMLButtonElement>('.lab-play');
+    const read = $('.tp-read');
+    const prompt = $('.lab-prompt'), input = $('.lab-input'), fb = $('.lab-fb'), dots = $('.lab-dots');
+    const btnCheck = $<HTMLButtonElement>('.lab-check'), btnNext = $<HTMLButtonElement>('.lab-next');
+    const btnPrev = $<HTMLButtonElement>('.lab-prev'), btnNew = $<HTMLButtonElement>('.lab-new');
+    $('.lab-controls').hidden = false;
+    $('.lab-side').hidden = false;
+    read.hidden = false;
+    $('.lab-cap').classList.add('lab-cap-js');
+    root.classList.add('lab-on');
+
+    // ---- מצב הגז: 1 ליטר, 1 בר, 300 K בהתחלה ----
+    const K = 1.4, P1 = 1, V1 = 1, T1 = 300;
+    type Proc = 'v' | 'p' | 't' | 'a';
+    let proc: Proc = 'a';
+    let show = true; // להציג את שם התהליך ואת הקריאה
+    const NAMES: Record<Proc, string> = { v: 'איזוכורי', p: 'איזוברי', t: 'איזותרמי', a: 'אדיאבטי' };
+    // ערך המחוון 0..100 → V2 בין 0.1 ל־2 ליטר, או T2 בין 300 ל־900 K באיזוכורי
+    const v2 = () => 0.1 + (1.9 * Number(x.value)) / 100;
+    const t2v = () => 300 + (600 * Number(x.value)) / 100;
+    const state = (pr: Proc, V: number, Tv: number) => {
+      if (pr === 'v') return { V: V1, p: (P1 * Tv) / T1, T: Tv };
+      if (pr === 'p') return { V, p: P1, T: (T1 * V) / V1 };
+      if (pr === 't') return { V, p: (P1 * V1) / V, T: T1 };
+      return { V, p: P1 * (V1 / V) ** K, T: T1 * (V1 / V) ** (K - 1) };
+    };
+    const work = (pr: Proc, s2: { V: number; p: number }) => {
+      // J, עם p ב־bar ו־V בליטר: 1 bar·L = 100 J
+      if (pr === 'v') return 0;
+      if (pr === 'p') return 100 * P1 * (s2.V - V1);
+      if (pr === 't') return 100 * P1 * V1 * Math.log(s2.V / V1);
+      return (100 * (P1 * V1 - s2.p * s2.V)) / (K - 1);
+    };
+
+    // ---- גרף: ציר V 0..2.1 ליטר, ציר p לוגריתמי־רך (שורש) כדי שגם 25 בר ייכנס ----
+    const X0 = 140, Y0 = 260, W = 205, H = 235, VMAX = 2.1, PMAX = 26;
+    const gx = (V: number) => X0 + (V / VMAX) * W;
+    const gy = (p: number) => Y0 - Math.sqrt(Math.min(p, PMAX) / PMAX) * H;
+    const ticks = svg.querySelector('.tp-ticks')!;
+    ticks.innerHTML = [1, 5, 10, 25].map((p) => `<line x1="${X0 - 4}" x2="${X0}" y1="${gy(p)}" y2="${gy(p)}" class="tp-axis"/><text class="tp-tk" x="${X0 - 6}" y="${gy(p) + 4}" text-anchor="end">${p}</text>`).join('')
+      + [0.5, 1, 1.5, 2].map((v) => `<line x1="${gx(v)}" x2="${gx(v)}" y1="${Y0}" y2="${Y0 + 4}" class="tp-axis"/><text class="tp-tk" x="${gx(v)}" y="${Y0 + 15}" text-anchor="middle">${v}</text>`).join('')
+      + `<text class="tp-tk" x="${X0 - 6}" y="14" text-anchor="end">bar</text><text class="tp-tk" x="${X0 + W}" y="${Y0 + 28}" text-anchor="end">ליטר</text>`;
+    const path = (pr: Proc, to: number) => {
+      const pts: string[] = [];
+      for (let i = 0; i <= 40; i++) {
+        const f = i / 40;
+        const s = pr === 'v' ? state('v', 0, T1 + (to - T1) * f) : state(pr, V1 + (to - V1) * f, 0);
+        pts.push(`${gx(s.V).toFixed(1)},${gy(s.p).toFixed(1)}`);
+      }
+      return pts;
+    };
+    const set = (sel: string, a: Record<string, string | number>) => { const el = svg.querySelector(sel)!; for (const k in a) el.setAttribute(k, String(a[k])); };
+    const fmt = (n: number, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString('en-US');
+
+    const draw = () => {
+      const isV = proc === 'v';
+      const to = isV ? t2v() : v2();
+      const s2 = isV ? state('v', 0, to) : state(proc, to, 0);
+      const pts = path(proc, to);
+      set('.tp-curve', { d: 'M' + pts.join(' L') });
+      // שטח העבודה מתחת לקו
+      set('.tp-area', { d: isV ? '' : `M${gx(V1)},${Y0} L${pts.join(' L')} L${gx(s2.V)},${Y0} Z` });
+      svg.querySelector('.tp-area')!.classList.toggle('neg', s2.V < V1);
+      // קו השוואה: איזותרמי כשבוחרים אדיאבטי
+      set('.tp-ref', { d: proc === 'a' ? 'M' + path('t', to).join(' L') : '' });
+      set('.tp-p1', { cx: gx(V1), cy: gy(P1) });
+      set('.tp-p2', { cx: gx(s2.V), cy: gy(s2.p) });
+      set('.tp-l1', { x: gx(V1) - 12, y: gy(P1) - 6 });
+      set('.tp-l2', { x: gx(s2.V) + 7, y: gy(s2.p) - 6 });
+      // צילינדר: גובה הגז לפי הנפח (2 ליטר = 200 פיקסלים)
+      const top = 240 - Math.max(8, s2.V * 100);
+      set('.tp-gas', { y: top, height: 240 - top });
+      set('.tp-piston', { transform: `translate(0 ${top})` });
+      const heat = Math.max(0, Math.min(1, (s2.T - 250) / 650));
+      (svg.querySelector('.tp-gas') as SVGElement).style.fill = `rgb(${Math.round(60 + 190 * heat)},${Math.round(130 - 60 * heat)},${Math.round(250 - 200 * heat)})`;
+      svg.querySelector('.tp-insul')!.classList.toggle('on', proc === 'a');
+      svg.querySelector('.tp-flame')!.classList.toggle('on', proc === 'v' || proc === 'p' ? to > (isV ? T1 : V1) : false);
+      svg.querySelector('.tp-st')!.textContent = show ? NAMES[proc] : '?';
+      out.textContent = isV ? `T₂ = ${Math.round(to)} K` : `V₂ = ${fmt(to)} L`;
+      const w = work(proc, s2);
+      read.innerHTML = show
+        ? `p₂ = ${fmt(s2.p)} bar · V₂ = ${fmt(s2.V)} L · T₂ = ${Math.round(s2.T)} K (${Math.round(s2.T - 273)}°C) · W = ${fmt(w, 0)} J`
+        : `p₂ = ? · V₂ = ${fmt(s2.V)} L · T₂ = ?`;
+      root.querySelectorAll<HTMLElement>('[data-proc]').forEach((b) => (b.dataset.state = b.dataset.proc === proc ? 'picked' : ''));
+      $('.tp-slab').textContent = isV ? 'טמפרטורה סופית (חימום)' : 'נפח סופי';
+    };
+    const setProc = (p: Proc) => { proc = p; draw(); };
+    root.querySelectorAll<HTMLButtonElement>('[data-proc]').forEach((b) => b.addEventListener('click', () => setProc(b.dataset.proc as Proc)));
+    x.addEventListener('input', draw);
+
+    // ---- הפעלה: הלוך ושוב ----
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+    let raf = 0, dir = -1;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + ' הפעלה'; };
+    play.addEventListener('click', () => {
+      if (raf) return stop();
+      if (still()) { x.value = String((Number(x.value) + 25) % 101); draw(); return; }
+      play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
+      const step = () => {
+        let v = Number(x.value) + dir * 0.6;
+        if (v <= 0 || v >= 100) dir = -dir, (v = Math.max(0, Math.min(100, v)));
+        x.value = String(v); draw(); raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    });
+
+    // ---- משימות ----
+    const pick = (a: number, b: number, st: number) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
+    const num = () => Number((input.querySelector('input')?.value ?? '').replace(/,/g, '').trim());
+    const near = (a: number, b: number, rel: number) => Math.abs(a - b) <= Math.abs(b) * rel + 0.01;
+    type Task = { id: string; title: string; prompt: () => string; setup?: () => void; field?: string; options?: { t: string; ok?: boolean; why: string }[]; check?: () => [boolean, string]; explore?: boolean };
+    let n: Record<string, number> = {};
+    let hidden: Proc = 'a';
+    const tasks: Task[] = [
+      {
+        id: 'which', title: 'זהו את התהליך',
+        setup: () => { hidden = (['v', 'p', 't', 'a'] as Proc[])[pick(0, 3, 1)]; proc = hidden; x.value = hidden === 'v' ? '80' : '20'; show = false; },
+        prompt: () => 'בגרף מוצג תהליך, והשם שלו מוסתר. <b>איזה תהליך זה?</b> אפשר להזיז את המחוון ולראות איך הקו מתנהג.',
+        options: (['v', 'p', 't', 'a'] as Proc[]).map((p) => ({ t: NAMES[p], ok: false, why: '' })),
+        check: () => [true, ''],
+      },
+      {
+        id: 'engine', title: 'דחיסה במנוע',
+        setup: () => { show = true; setProc('a'); x.value = '0'; },
+        prompt: () => 'במהלך הדחיסה במנוע הבוכנה עולה מהר מאוד, ולחום אין זמן לעבור לדפנות. איזה תהליך מתאר את זה הכי טוב?',
+        options: [
+          { t: 'אדיאבטי', ok: true, why: 'נכון! בלי מעבר חום, כל עבודת הדחיסה הופכת לחום בגז. לכן הטמפרטורה עולה מאוד, ובדיזל היא מספיקה להצתה.' },
+          { t: 'איזותרמי', why: 'באיזותרמי הטמפרטורה קבועה, וזה דורש דחיסה איטית מאוד שבה החום מספיק לצאת. במנוע הדחיסה מהירה מדי.' },
+          { t: 'איזוכורי', why: 'באיזוכורי הנפח קבוע. בדחיסה הנפח קטן. איזוכורי מתאים לשריפה בנמ"ע במחזור אוטו.' },
+          { t: 'איזוברי', why: 'באיזוברי הלחץ קבוע. בדחיסה הלחץ עולה. איזוברי מתאים לשריפה במחזור דיזל.' },
+        ],
+      },
+      {
+        id: 'steeper', title: 'מי תלול יותר',
+        setup: () => { show = true; setProc('a'); x.value = '0'; },
+        prompt: () => 'דחסו לנפח קטן. הקו המקווקו הוא <b>איזותרמי</b>. למה האדיאבטי עולה תלול יותר?',
+        options: [
+          { t: 'כי באדיאבטי הגז גם מתחמם, ולכן הלחץ עולה גם בגלל הנפח וגם בגלל הטמפרטורה', ok: true, why: 'נכון! באיזותרמי החום יוצא והטמפרטורה קבועה. באדיאבטי החום נשאר בגז.' },
+          { t: 'כי באדיאבטי המסה של הגז גדלה', why: 'המסה קבועה בשני התהליכים: זה אותו גז בצילינדר סגור.' },
+          { t: 'כי באדיאבטי מוסיפים חום מבחוץ', why: 'הפוך: באדיאבטי אין מעבר חום בכלל (Q = 0). החימום בא מעבודת הדחיסה.' },
+        ],
+      },
+      {
+        id: 'calc-p2', title: 'לחץ בסוף דחיסה', field: 'bar',
+        setup: () => { show = true; setProc('a'); n = { e: [8, 9, 10, 11, 12, 16, 18][pick(0, 6, 1)], p1: [0.9, 1, 1.1][pick(0, 2, 1)] }; },
+        prompt: () => `מנוע עם יחס דחיסה <b>ε = ${n.e}</b>. בתחילת הדחיסה הלחץ <b>${n.p1} bar</b>. בהנחה של דחיסה אדיאבטית (k = 1.4), מה הלחץ בסוף הדחיסה?`,
+        check: () => {
+          const ok = n.p1 * n.e ** K;
+          if (near(num(), ok, 0.02)) return [true, `נכון! p₂ = ${n.p1} · ${n.e}^1.4 = ${fmt(ok, 1)} bar`];
+          if (near(num(), n.p1 * n.e, 0.02)) return [false, 'זה היה נכון בדחיסה איזותרמית (p·V קבוע). באדיאבטית מעלים בחזקת k: p₂ = p₁ · ε^k.'];
+          return [false, 'רמז: p₂ = p₁ · ε^k, עם k = 1.4.'];
+        },
+      },
+      {
+        id: 'calc-t2', title: 'טמפרטורה בסוף דחיסה', field: '°C',
+        setup: () => { show = true; setProc('a'); n = { e: [9, 10, 11, 16, 18, 20][pick(0, 5, 1)], t1: pick(20, 50, 5) }; },
+        prompt: () => `יחס דחיסה <b>ε = ${n.e}</b>, ובתחילת הדחיסה <b>${n.t1}°C</b>. מה הטמפרטורה בסוף דחיסה אדיאבטית, ב־°C?`,
+        check: () => {
+          const T = (n.t1 + 273) * n.e ** (K - 1), ok = T - 273;
+          if (Math.abs(num() - ok) <= Math.max(4, ok * 0.015)) return [true, `נכון! T₁ = ${n.t1 + 273} K, T₂ = ${n.t1 + 273} · ${n.e}^0.4 = ${Math.round(T)} K = ${Math.round(ok)}°C`];
+          if (Math.abs(num() - n.t1 * n.e ** (K - 1)) < 5) return [false, 'הצבתם °C. בנוסחאות יחס חייבים קלווין: T₁ = t₁ + 273. בסוף מחסירים 273.'];
+          if (Math.abs(num() - T) < 5) return [false, `זה בקלווין (${Math.round(T)} K). השאלה ב־°C: מחסירים 273.`];
+          return [false, 'רמז: T₂ = T₁ · ε^(k−1), עם T בקלווין.'];
+        },
+      },
+      {
+        id: 'calc-iso', title: 'חימום בכלי סגור', field: 'bar',
+        setup: () => { show = true; setProc('v'); n = { p1: pick(1, 4, 1), t1: pick(10, 30, 5), t2: pick(80, 200, 10) }; },
+        prompt: () => `גז בכלי סגור ב־<b>${n.p1} bar</b> ו־<b>${n.t1}°C</b>. מחממים אותו ל־<b>${n.t2}°C</b>. מה הלחץ החדש?`,
+        check: () => {
+          const ok = (n.p1 * (n.t2 + 273)) / (n.t1 + 273);
+          if (near(num(), ok, 0.01)) return [true, `נכון! איזוכורי: p₂ = p₁ · T₂/T₁ = ${n.p1} · ${n.t2 + 273}/${n.t1 + 273} = ${fmt(ok)} bar`];
+          if (near(num(), (n.p1 * n.t2) / n.t1, 0.01)) return [false, 'הצבתם °C. ביחס חייבים קלווין: מוסיפים 273 לשתי הטמפרטורות.'];
+          return [false, 'רמז: בנפח קבוע p₁/T₁ = p₂/T₂, עם T בקלווין.'];
+        },
+      },
+      { id: 'explore', title: 'מצב חופשי', explore: true, setup: () => { show = true; }, prompt: () => 'בחרו תהליך והזיזו את המחוון. שימו לב לשטח הצבוע: זו העבודה. בדחיסה הוא בצבע אחר, כי העבודה נעשית <b>על</b> הגז.' },
+    ];
+
+    // ---- נקודות והצגה ----
+    const KEY = (id: string) => `rp:lab:${LAB}:${id}`;
+    tasks.forEach((t, i) => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.textContent = String(i + 1); b.title = t.title;
+      b.addEventListener('click', () => showTask(i)); li.append(b); dots.append(li);
+    });
+    let cur = 0, chosen: string | null = null;
+    const paintDots = () => dots.querySelectorAll('button').forEach((b, i) => { b.dataset.state = localStorage.getItem(KEY(tasks[i].id)) ?? ''; b.setAttribute('aria-current', String(i === cur)); });
+    const report = (t: Task, ok: boolean) => {
+      const first = localStorage.getItem(KEY(t.id)) ? '' : '1';
+      send('practice', { question: `lab/${LAB}/${t.id}`, topic, heading: 'התנסות: ' + t.title, qkind: 'lab', result: ok ? 'good' : 'bad', how: 'auto', first });
+      if (ok || first) localStorage.setItem(KEY(t.id), ok ? 'good' : 'bad');
+      paintDots();
+    };
+    const feedback = (ok: boolean, html: string) => { fb.hidden = false; fb.dataset.ok = String(ok); fb.innerHTML = html; };
+    const lockProcs = (lock: boolean) => root.querySelectorAll<HTMLButtonElement>('[data-proc]').forEach((b) => (b.disabled = lock));
+
+    const showTask = (i: number) => {
+      stop();
+      cur = Math.max(0, Math.min(tasks.length - 1, i));
+      const t = tasks[cur];
+      chosen = null; fb.hidden = true;
+      t.setup?.();
+      lockProcs(t.id === 'which');
+      draw();
+      prompt.innerHTML = `<span class="lab-n">משימה ${cur + 1} מתוך ${tasks.length}:</span> ${t.prompt()}`;
+      input.innerHTML = '';
+      if (t.options) {
+        input.innerHTML = `<div class="lab-opts" role="radiogroup">${t.options.map((o, k) => `<button type="button" class="option" data-k="${k}">${o.t}</button>`).join('')}</div>`;
+        input.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => b.addEventListener('click', () => {
+          chosen = b.dataset.k!;
+          input.querySelectorAll<HTMLElement>('[data-k]').forEach((q) => (q.dataset.state = q === b ? 'picked' : ''));
+        }));
+      } else if (t.field !== undefined) {
+        input.innerHTML = `<label class="lab-num">התשובה שלי <input type="text" inputmode="decimal" dir="ltr" autocomplete="off"> <span>${t.field}</span></label>`;
+        input.querySelector('input')!.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnCheck.click(); });
+      }
+      btnCheck.hidden = !!t.explore;
+      btnNew.hidden = t.field === undefined && t.id !== 'which';
+      btnPrev.disabled = cur === 0;
+      btnNext.hidden = cur === tasks.length - 1;
+      paintDots();
+    };
+
+    const WHY: Record<Proc, string> = {
+      v: 'איזוכורי: הקו <b>אנכי</b>, הנפח לא משתנה, והבוכנה לא זזה. אין עבודה.',
+      p: 'איזוברי: הקו <b>אופקי</b>, הלחץ קבוע, והגז מתחמם כשהוא מתפשט.',
+      t: 'איזותרמי: עקומה יורדת (היפרבולה). הטמפרטורה קבועה, ו־p·V קבוע.',
+      a: 'אדיאבטי: עקומה <b>תלולה</b> יותר מהאיזותרמית (הקו המקווקו). אין מעבר חום, והגז מתחמם בדחיסה.',
+    };
+    btnCheck.addEventListener('click', () => {
+      const t = tasks[cur];
+      if (t.id === 'which') {
+        if (chosen === null) return feedback(false, 'בחרו קודם תשובה אחת.');
+        const want = (['v', 'p', 't', 'a'] as Proc[]).indexOf(hidden), ok = Number(chosen) === want;
+        input.querySelectorAll<HTMLElement>('[data-k]').forEach((q) => (q.dataset.state = Number(q.dataset.k) === want ? 'right' : q.dataset.k === chosen ? 'wrong' : ''));
+        show = true; draw();
+        feedback(ok, (ok ? 'נכון! ' : 'לא בדיוק. ') + WHY[hidden]);
+        return report(t, ok);
+      }
+      if (t.options) {
+        if (chosen === null) return feedback(false, 'בחרו קודם תשובה אחת.');
+        const o = t.options[Number(chosen)];
+        input.querySelectorAll<HTMLElement>('[data-k]').forEach((q) => { const k = Number(q.dataset.k); q.dataset.state = t.options![k].ok ? 'right' : q.dataset.k === chosen ? 'wrong' : ''; });
+        feedback(!!o.ok, o.why);
+        return report(t, !!o.ok);
+      }
+      if (!(input.querySelector('input')?.value ?? '').trim()) return feedback(false, 'כתבו קודם מספר.');
+      const [ok, why] = t.check!();
+      feedback(ok, why); report(t, ok);
+    });
+    btnNew.addEventListener('click', () => showTask(cur));
+    btnNext.addEventListener('click', () => showTask(cur + 1));
+    btnPrev.addEventListener('click', () => showTask(cur - 1));
+
+    showTask(0);
+  }
+</script>
+
+<style is:global>
+  [data-lab='thermo-pv'] .tp-axis { stroke: #475569; stroke-width: 1.5; }
+  [data-lab='thermo-pv'] .tp-ax { font: 700 15px sans-serif; fill: #334155; }
+  [data-lab='thermo-pv'] .tp-tk { font: 11px sans-serif; fill: #475569; }
+  [data-lab='thermo-pv'] .tp-curve { fill: none; stroke: #c2410c; stroke-width: 3; }
+  [data-lab='thermo-pv'] .tp-ref { fill: none; stroke: #2563eb; stroke-width: 2; stroke-dasharray: 5 4; }
+  [data-lab='thermo-pv'] .tp-area { fill: #f97316; fill-opacity: 0.22; }
+  [data-lab='thermo-pv'] .tp-area.neg { fill: #2563eb; fill-opacity: 0.2; }
+  [data-lab='thermo-pv'] .tp-p1 { fill: #475569; }
+  [data-lab='thermo-pv'] .tp-p2 { fill: #c2410c; }
+  [data-lab='thermo-pv'] .tp-lbl { font: 700 13px sans-serif; fill: #1e293b; }
+  [data-lab='thermo-pv'] .tp-gas { fill-opacity: 0.55; transition: fill 0.2s; }
+  [data-lab='thermo-pv'] .tp-insul { fill: none; stroke: #a16207; stroke-width: 5; stroke-dasharray: 2 4; opacity: 0; }
+  [data-lab='thermo-pv'] .tp-insul.on { opacity: 1; }
+  [data-lab='thermo-pv'] .tp-flame { fill: #f97316; opacity: 0; }
+  [data-lab='thermo-pv'] .tp-flame.on { opacity: 1; }
+  [data-lab='thermo-pv'] .tp-procs { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+  [data-lab='thermo-pv'] .tp-procs .option { padding: 4px 10px; width: auto; flex: 1 1 auto; text-align: center; }
+  [data-lab='thermo-pv'] .tp-read { font-size: 0.9rem; font-weight: 600; margin: 6px 0 0; }
+</style>

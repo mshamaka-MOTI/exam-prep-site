@@ -4,6 +4,7 @@ exam: "773701"
 course: electrical
 order: 8
 draft: false
+labs: ["starter", "alternator", "voltage-drop"]
 quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs"]
 mustKnow:
   - "לחשב מתח, זרם והתנגדות בחוק אוהם, ומתח כולל במעגל טורי"
@@ -92,6 +93,8 @@ $$\frac{1}{R_T} = \frac{1}{R_1} + \frac{1}{R_2}$$
 $$P = V \cdot I$$
 
 ### דוגמה (בחינה 2025): מתנע
+
+<div data-lab-slot="starter"></div>
 מתח 12 V, זרם 150 A:
 
 $$P = 12 \cdot 150 = 1800\ W = 1.8\ kW$$

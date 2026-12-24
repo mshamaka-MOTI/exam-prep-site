@@ -5,6 +5,7 @@ exam: "737911"
 course: comms
 order: 8
 draft: false
+labs: ["network-topo"]
 mustKnow:
   - "להשוות תצורות רשת: כוכב, טבעת ואפיק (Bus), ומה קורה בכשל"
   - "להכיר CAN, LIN, MOST, FlexRay ו־Ethernet ולמה כל אחת משמשת"
@@ -26,6 +27,8 @@ mustKnow:
 - **קצב העברה** – כמה ביטים בשנייה (bit/s). זמן של ביט אחד: $t_{bit} = \frac{1}{\text{baud rate}}$.
 
 ## תצורות רשת (טופולוגיה)
+
+<div data-lab-slot="network-topo"></div>
 
 | תצורה | איך מחוברים | איך עובר המידע | חיסרון |
 |---|---|---|---|
