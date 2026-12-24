@@ -1,0 +1,445 @@
+---
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: פירוק כוח הגזים במנגנון הארכובה (737911, סעיף 2.1.1 א–ו).
+// מנגנון בחתך עם חצים לכוחות: כוח על הבוכנה, נורמלי, לאורך הטלטל, משיקי ורדיאלי.
+// מחוון זווית, משימות קצרות ("מצא באיור", בחירה וחישוב), ומצב חופשי עם כל הערכים.
+// בלי JavaScript ובהדפסה מוצג האיור בזווית 40° עם מקרא.
+import '../../styles/labs.css';
+const CX = 150, CY = 300, R = 60, L = 170, PH = 30;
+const A0 = (40 * Math.PI) / 180;
+const px0 = CX + R * Math.sin(A0), py0 = CY - R * Math.cos(A0);
+const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
+---
+
+<section class="lab card" data-lab="crank-forces" data-step-title="התנסות: הכוחות במנגנון הארכובה">
+  <h2>התנסות: הכוחות במנגנון הארכובה</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    בסוף תדעו לפרק את <b class="cf-c-f">הכוח על הבוכנה</b> ל<b class="cf-c-n">כוח נורמלי</b>, <b class="cf-c-s">כוח בטלטל</b>,
+    <b class="cf-c-t">כוח משיקי</b> ו<b class="cf-c-r">כוח רדיאלי</b>, ולחשב מומנט מנוע ומומנט התהפכות.
+  </p>
+  <div class="lab-grid">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 300 390" role="img" aria-labelledby="lab-cf-t">
+        <title id="lab-cf-t">מנגנון ארכובה בחתך: בוכנה, טלטל וזרוע ארכובה, עם חצים לכוחות</title>
+        <defs>
+          {['f', 'n', 's', 't', 'r'].map((k) => (
+            <marker id={`cf-m-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class={`cf-head cf-${k}`} />
+            </marker>
+          ))}
+        </defs>
+        <!-- דפנות הצילינדר -->
+        <rect x="96" y="20" width="10" height="200" class="lab-metal" />
+        <rect x="194" y="20" width="10" height="200" class="lab-metal" />
+        <rect class="lab-gas" x="106" y="20" width="88" height={wy0 - PH / 2 - 20} data-cf="gas" />
+        <!-- ארכובה -->
+        <circle cx={CX} cy={CY} r={R + 10} class="lab-crankcase" />
+        <line class="cf-arm" x1={CX} y1={CY} x2={px0} y2={py0} />
+        <line class="lab-rod" x1={CX} y1={wy0} x2={px0} y2={py0} />
+        <g class="lab-piston" data-cf="piston" transform={`translate(0 ${wy0})`}>
+          <rect x="108" y={-PH / 2} width="84" height={PH} rx="3" />
+        </g>
+        <circle class="lab-pin" cx={CX} cy={wy0} r="5" data-cf="wpin" />
+        <circle class="lab-pin" cx={px0} cy={py0} r="6" data-cf="cpin" />
+        <circle cx={CX} cy={CY} r="8" class="lab-metal" />
+        <!-- קשת הזווית -->
+        <path class="cf-arc" d="" />
+        <text class="lab-t cf-phi" x={CX + 8} y={CY - R - 16}>φ</text>
+        <!-- חצי הכוחות -->
+        <g class="cf-vec lab-hot" data-part="f"><line class="cf-f" marker-end="url(#cf-m-f)" x1="150" y1="60" x2="150" y2="110" /><text class="cf-lbl cf-c-f" x="156" y="70">F</text></g>
+        <g class="cf-vec lab-hot" data-part="n"><line class="cf-n" marker-end="url(#cf-m-n)" x1="150" y1={wy0} x2="110" y2={wy0} /><text class="cf-lbl cf-c-n" x="110" y={wy0 - 8}>F<tspan baseline-shift="sub">N</tspan></text></g>
+        <g class="cf-vec lab-hot" data-part="s"><line class="cf-s" marker-end="url(#cf-m-s)" x1={px0} y1={py0} x2={px0} y2={py0} /><text class="cf-lbl cf-c-s" x={px0} y={py0}>F<tspan baseline-shift="sub">S</tspan></text></g>
+        <g class="cf-vec lab-hot" data-part="t"><line class="cf-t" marker-end="url(#cf-m-t)" x1={px0} y1={py0} x2={px0} y2={py0} /><text class="cf-lbl cf-c-t" x={px0} y={py0}>F<tspan baseline-shift="sub">T</tspan></text></g>
+        <g class="cf-vec lab-hot" data-part="r"><line class="cf-r" marker-end="url(#cf-m-r)" x1={px0} y1={py0} x2={px0} y2={py0} /><text class="cf-lbl cf-c-r" x={px0} y={py0}>F<tspan baseline-shift="sub">R</tspan></text></g>
+        <text class="lab-t cf-read" x="150" y="384" text-anchor="middle"></text>
+      </svg>
+      <div class="lab-controls" hidden>
+        <label>זווית הארכובה אחרי נמ"ע
+          <input type="range" class="lab-theta" min="0" max="180" step="1" value="40" aria-describedby="lab-cf-out" />
+        </label>
+        <output id="lab-cf-out" class="lab-theta-out" dir="ltr">40°</output>
+        <button type="button" class="btn lab-play" aria-pressed="false"><Icon name="play" /> הפעלה</button>
+      </div>
+      <figcaption class="lab-cap">
+        <span><b class="cf-c-f">F</b>: הכוח על ראש הבוכנה, <bdi dir="ltr">F = p · A</bdi></span>
+        <span><b class="cf-c-n">F<sub>N</sub></b>: כוח נורמלי על דופן הצילינדר, <bdi dir="ltr">F · tan β</bdi></span>
+        <span><b class="cf-c-s">F<sub>S</sub></b>: כוח לאורך הטלטל, <bdi dir="ltr">F / cos β</bdi></span>
+        <span><b class="cf-c-t">F<sub>T</sub></b>: כוח משיקי שמסובב את הגל, <bdi dir="ltr">F<sub>S</sub> · sin(φ + β)</bdi></span>
+        <span><b class="cf-c-r">F<sub>R</sub></b>: כוח רדיאלי על המסבים, <bdi dir="ltr">F<sub>S</sub> · cos(φ + β)</bdi></span>
+        <span>זווית הטלטל: <bdi dir="ltr">sin β = λ · sin φ</bdi>, כאשר <bdi dir="ltr">λ = r / ℓ</bdi></span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" hidden>
+      <p class="lab-formula" dir="ltr">sin β = λ·sin φ &nbsp;·&nbsp; F<sub>T</sub> = F·sin(φ+β)/cos β &nbsp;·&nbsp; M = F<sub>T</sub>·r</p>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { send } from '../../lib/track';
+  const root = document.querySelector<HTMLElement>('[data-lab="crank-forces"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const LAB = 'crank-forces';
+    const topic = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const svg = $<SVGSVGElement>('svg:not(.ico-i)');
+    const theta = $<HTMLInputElement>('.lab-theta');
+    const out = $<HTMLOutputElement>('.lab-theta-out');
+    const play = $<HTMLButtonElement>('.lab-play');
+    const prompt = $('.lab-prompt'), input = $('.lab-input'), fb = $('.lab-fb'), dots = $('.lab-dots');
+    const btnCheck = $<HTMLButtonElement>('.lab-check'), btnNext = $<HTMLButtonElement>('.lab-next');
+    const btnPrev = $<HTMLButtonElement>('.lab-prev'), btnNew = $<HTMLButtonElement>('.lab-new');
+    $('.lab-controls').hidden = false;
+    $('.lab-side').hidden = false;
+    $('.lab-cap').classList.add('lab-cap-js');
+    root.classList.add('lab-on');
+
+    // ---- גאומטריה וכוחות ----
+    const CX = 150, CY = 300, R = 60, L = 170, PH = 30, LAMBDA = R / L;
+    const rad = (d: number) => (d * Math.PI) / 180, deg = (r: number) => (r * 180) / Math.PI;
+    // F בניוטונים; מחזיר את כל הכוחות בזווית phi (מעלות)
+    const forces = (phiDeg: number, F: number, lambda: number) => {
+      const phi = rad(phiDeg);
+      const beta = Math.asin(lambda * Math.sin(phi));
+      const FN = F * Math.tan(beta), FS = F / Math.cos(beta);
+      return { beta, FN, FS, FT: FS * Math.sin(phi + beta), FR: FS * Math.cos(phi + beta) };
+    };
+    const SCALE = 70; // אורך החץ של F בפיקסלים
+    const setLine = (k: string, x1: number, y1: number, x2: number, y2: number) => {
+      const g = svg.querySelector(`[data-part="${k}"]`)!;
+      const ln = g.querySelector('line')!, tx = g.querySelector('text')!;
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      g.classList.toggle('cf-zero', len < 3);
+      ln.setAttribute('x1', String(x1)); ln.setAttribute('y1', String(y1));
+      ln.setAttribute('x2', String(x2)); ln.setAttribute('y2', String(y2));
+      tx.setAttribute('x', String(x2 + (x2 >= x1 ? 4 : -18))); tx.setAttribute('y', String(y2 + (y2 >= y1 ? 12 : -4)));
+    };
+    let showRead = true;
+    const draw = (phiDeg: number) => {
+      const a = rad(phiDeg);
+      const px = CX + R * Math.sin(a), py = CY - R * Math.cos(a);
+      const wy = py - Math.sqrt(L * L - (px - CX) ** 2);
+      svg.querySelector('.lab-piston')!.setAttribute('transform', `translate(0 ${wy})`);
+      svg.querySelector('.lab-gas')!.setAttribute('height', String(Math.max(0, wy - PH / 2 - 20)));
+      const rod = svg.querySelector('.lab-rod')!;
+      rod.setAttribute('y1', String(wy)); rod.setAttribute('x2', String(px)); rod.setAttribute('y2', String(py));
+      const arm = svg.querySelector('.cf-arm')!;
+      arm.setAttribute('x2', String(px)); arm.setAttribute('y2', String(py));
+      svg.querySelector('[data-cf="wpin"]')!.setAttribute('cy', String(wy));
+      const cp = svg.querySelector('[data-cf="cpin"]')!;
+      cp.setAttribute('cx', String(px)); cp.setAttribute('cy', String(py));
+      // קשת φ מנמ"ע
+      const ar = 26, ex = CX + ar * Math.sin(a), ey = CY - ar * Math.cos(a);
+      svg.querySelector('.cf-arc')!.setAttribute('d', phiDeg < 1 ? '' : `M${CX},${CY - ar} A${ar},${ar} 0 ${phiDeg > 180 ? 1 : 0} 1 ${ex},${ey}`);
+      // חצים (יחסיים ל־F)
+      const f = forces(phiDeg, 1, LAMBDA);
+      const top = wy - PH / 2;
+      setLine('f', CX, top - 48, CX, top - 4);
+      const side = Math.sin(a) >= 0 ? -1 : 1; // הבוכנה נלחצת לדופן שמול פין הארכובה
+      setLine('n', CX, wy, CX + side * Math.abs(f.FN) * SCALE * 1.4, wy);
+      const ux = (px - CX) / L, uy = (py - wy) / L; // כיוון הטלטל, מהבוכנה אל פין הארכובה
+      setLine('s', px, py, px + ux * f.FS * SCALE, py + uy * f.FS * SCALE);
+      setLine('t', px, py, px + Math.cos(a) * f.FT * SCALE, py + Math.sin(a) * f.FT * SCALE);
+      setLine('r', px, py, px - Math.sin(a) * f.FR * SCALE, py + Math.cos(a) * f.FR * SCALE);
+      out.textContent = `${Math.round(phiDeg)}°`;
+      svg.querySelector('.cf-read')!.textContent = showRead
+        ? `β = ${deg(f.beta).toFixed(1)}° · FT = ${(f.FT * 100).toFixed(0)}% מ־F · FN = ${(Math.abs(f.FN) * 100).toFixed(0)}% מ־F`
+        : '';
+    };
+    const setTheta = (t: number) => { theta.value = String(t); draw(t); };
+    theta.addEventListener('input', () => { draw(Number(theta.value)); onExploreAngle(); });
+
+    // ---- הפעלה ----
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; };
+    play.addEventListener('click', () => {
+      if (raf) return stop();
+      if (still()) { setTheta((Number(theta.value) + 30) % 181); return; }
+      play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
+      const step = () => { setTheta((Number(theta.value) + 1) % 181); onExploreAngle(); raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    });
+
+    // ---- עזרים ----
+    const pick = (a: number, b: number, st: number) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
+    const fmt = (n: number, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString('en-US');
+    const num = () => Number((input.querySelector('input')?.value ?? '').replace(/,/g, '').trim());
+    const near = (x: number, y: number, rel: number) => Math.abs(x - y) <= Math.abs(y) * rel + 0.05;
+
+    type Task = {
+      id: string; title: string; prompt: () => string;
+      setup?: () => void; field?: string;
+      options?: { t: string; ok?: boolean; why: string }[];
+      check?: () => [boolean, string];
+      find?: Record<string, [boolean, string]>;
+      explore?: boolean;
+    };
+    let nums: Record<string, number> = {};
+    let onExploreAngle = () => {};
+    const tasks: Task[] = [
+      {
+        id: 'find-t', title: 'מצא את הכוח המשיקי',
+        prompt: () => 'לחצו באיור על <b>הכוח שמסובב את גל הארכובה</b> ויוצר את מומנט המנוע.',
+        setup: () => setTheta(40),
+        find: {
+          t: [true, 'נכון! הכוח המשיקי ניצב לזרוע הארכובה. רק הוא יוצר מומנט: M = F<sub>T</sub> · r.'],
+          r: [false, 'זה הכוח הרדיאלי: הוא לאורך הזרוע, ולוחץ על מסבי הגל. כוח שעובר דרך הציר לא מסובב.'],
+          s: [false, 'זה הכוח לאורך הטלטל. בפין הארכובה מפרקים אותו לשניים: משיקי ורדיאלי.'],
+          n: [false, 'זה הכוח הנורמלי: הוא לוחץ את הבוכנה לדופן הצילינדר, ויוצר מומנט התהפכות על גוף המנוע.'],
+          f: [false, 'זה הכוח על ראש הבוכנה, p·A. ממנו מתחילים את הפירוק.'],
+        },
+      },
+      {
+        id: 'tdc', title: 'בנמ"ע',
+        prompt: () => 'הביאו את הארכובה ל<b>נמ"ע</b> (0°). מה קורה לכוח המשיקי? אחר כך לחצו "בדיקה".',
+        setup: () => setTheta(60),
+        check: () => {
+          const t = Number(theta.value);
+          if (t <= 2) return [true, 'נכון! בנמ"ע הטלטל והזרוע על קו אחד: F<sub>T</sub> = 0, וכל הכוח הולך למסבים (רדיאלי). לכן המצת מצית קצת <b>לפני</b> נמ"ע, והלחץ המרבי מגיע בערך 10°–15° <b>אחרי</b> נמ"ע.'];
+          return [false, 'עוד לא. גררו את המחוון עד 0°.'];
+        },
+      },
+      {
+        id: 'max', title: 'מומנט מרבי',
+        prompt: () => 'באותו לחץ, באיזו זווית <b>הכוח המשיקי הכי גדול</b>? גררו את המחוון לשם, ולחצו "בדיקה".',
+        setup: () => setTheta(20),
+        check: () => {
+          let best = 0, bestV = -1;
+          for (let p = 0; p <= 180; p++) { const v = forces(p, 1, LAMBDA).FT; if (v > bestV) { bestV = v; best = p; } }
+          const t = Number(theta.value);
+          if (Math.abs(t - best) <= 6) return [true, `נכון! המרבי בערך ב־${best}°: שם הטלטל כמעט ניצב לזרוע (φ + β ≈ 90°). מעט <b>לפני</b> 90°, כי הטלטל נוטה.`];
+          return [false, t < best ? 'קצת יותר. הכוח המשיקי גדל כל עוד הזווית בין הטלטל לזרוע מתקרבת ל־90°.' : 'עברתם. הכוח המשיקי מתחיל לקטון כשהזווית בין הטלטל לזרוע עוברת 90°.'];
+        },
+      },
+      {
+        id: 'which-n', title: 'מי לוחץ על הדופן',
+        prompt: () => 'איזה כוח גורם ל<b>שחיקת דופן הצילינדר</b> ול"נקישת בוכנה"?',
+        options: [
+          { t: 'הכוח הנורמלי F<sub>N</sub>', ok: true, why: 'נכון! הוא לוחץ את חצאית הבוכנה לדופן. הצד שנלחץ במהלך העבודה נקרא "צד הדחף".' },
+          { t: 'הכוח הרדיאלי F<sub>R</sub>', why: 'הרדיאלי פועל בפין הארכובה, על מסבי הגל, לא על הדופן.' },
+          { t: 'הכוח המשיקי F<sub>T</sub>', why: 'המשיקי מסובב את הגל. הוא לא נוגע בדופן הצילינדר.' },
+          { t: 'הכוח הצנטריפוגלי', why: 'הצנטריפוגלי פועל על החלקים המסתובבים (הארכובה), לא על הבוכנה.' },
+        ],
+      },
+      {
+        id: 'calc-f', title: 'כוח על הבוכנה (א)', field: 'N',
+        setup: () => { nums = { d: pick(70, 100, 2), p: pick(30, 70, 5) }; },
+        prompt: () => `קוטר הבוכנה <b>D = ${nums.d} מ"מ</b>, והלחץ בצילינדר <b>p = ${nums.p} בר</b>. חשבו את הכוח על ראש הבוכנה.`,
+        check: () => {
+          const A = (Math.PI * (nums.d / 1000) ** 2) / 4, ok = nums.p * 1e5 * A;
+          if (near(num(), ok, 0.02)) return [true, `נכון! A = π·${nums.d / 1000}²/4 = ${fmt(A * 1e4, 2)} סמ"ר, F = ${nums.p}·10⁵ · ${fmt(A, 5)} = ${fmt(ok, 0)} N`];
+          if (near(num(), ok / 10, 0.03) || near(num(), ok * 10, 0.03)) return [false, 'סדר גודל לא נכון. בדקו את היחידות: 1 בר = 10⁵ Pa, ואת הקוטר במטרים.'];
+          return [false, 'רמז: F = p · A, כאשר A = π·D²/4. הלחץ בפסקל (בר כפול 10⁵) והקוטר במטרים.'];
+        },
+      },
+      {
+        id: 'calc-beta', title: 'זווית הטלטל', field: '°',
+        setup: () => { nums = { r: pick(40, 50, 2), l: pick(140, 170, 5), phi: pick(20, 80, 5) }; setTheta(nums.phi); },
+        prompt: () => `רדיוס הארכובה <b>r = ${nums.r} מ"מ</b>, אורך הטלטל <b>ℓ = ${nums.l} מ"מ</b>, וזווית הארכובה <b>φ = ${nums.phi}°</b>. חשבו את זווית הטלטל β.`,
+        check: () => {
+          const ok = deg(Math.asin((nums.r / nums.l) * Math.sin(rad(nums.phi))));
+          if (Math.abs(num() - ok) <= 0.15) return [true, `נכון! λ = ${nums.r}/${nums.l} = ${fmt(nums.r / nums.l, 3)}, sin β = ${fmt(nums.r / nums.l, 3)} · sin ${nums.phi}° → β = ${fmt(ok, 2)}°`];
+          return [false, 'רמז: sin β = λ · sin φ, כאשר λ = r / ℓ. בסוף מחשבים arcsin.'];
+        },
+      },
+      {
+        id: 'calc-n', title: 'כוח נורמלי ובטלטל (ב, ג)', field: 'N',
+        setup: () => { nums = { F: pick(15, 40, 1) * 1000, beta: pick(5, 14, 1) }; },
+        prompt: () => `הכוח על הבוכנה <b>F = ${fmt(nums.F, 0)} N</b>, וזווית הטלטל <b>β = ${nums.beta}°</b>. חשבו את <b>הכוח הנורמלי</b> F<sub>N</sub>.`,
+        check: () => {
+          const ok = nums.F * Math.tan(rad(nums.beta)), FS = nums.F / Math.cos(rad(nums.beta));
+          if (near(num(), ok, 0.02)) return [true, `נכון! F<sub>N</sub> = ${fmt(nums.F, 0)} · tan ${nums.beta}° = ${fmt(ok, 0)} N. ובאותה הזדמנות: F<sub>S</sub> = F / cos β = ${fmt(FS, 0)} N.`];
+          if (near(num(), nums.F * Math.sin(rad(nums.beta)), 0.02)) return [false, 'השתמשתם ב־sin. במשולש הכוחות על הבוכנה F הוא הניצב, ולכן F<sub>N</sub> = F · tan β.'];
+          return [false, 'רמז: F<sub>N</sub> = F · tan β.'];
+        },
+      },
+      {
+        id: 'calc-t', title: 'כוח משיקי ומומנט (ד, ו)', field: 'N·m',
+        setup: () => { nums = { F: pick(15, 35, 1) * 1000, phi: pick(20, 70, 5), r: pick(40, 48, 2), l: pick(140, 160, 10) }; setTheta(nums.phi); },
+        prompt: () => `F = <b>${fmt(nums.F, 0)} N</b>, φ = <b>${nums.phi}°</b>, r = <b>${nums.r} מ"מ</b>, ℓ = <b>${nums.l} מ"מ</b>. חשבו את <b>מומנט המנוע</b> ברגע הזה (מצילינדר אחד).`,
+        check: () => {
+          const f = forces(nums.phi, nums.F, nums.r / nums.l), ok = f.FT * (nums.r / 1000);
+          if (near(num(), ok, 0.02)) return [true, `נכון! β = ${fmt(deg(f.beta), 2)}°, F<sub>T</sub> = F · sin(φ+β) / cos β = ${fmt(f.FT, 0)} N, M = F<sub>T</sub> · r = ${fmt(f.FT, 0)} · ${nums.r / 1000} = ${fmt(ok, 1)} N·m`];
+          if (near(num(), f.FT, 0.02)) return [false, `זה הכוח המשיקי (${fmt(f.FT, 0)} N). עכשיו כפלו ברדיוס הארכובה במטרים.`];
+          if (near(num(), nums.F * (nums.r / 1000), 0.02)) return [false, 'כפלתם את F ברדיוס. רק הכוח המשיקי יוצר מומנט: קודם β, אחר כך F<sub>T</sub>.'];
+          return [false, 'רמז: 1) sin β = λ·sin φ. 2) F<sub>T</sub> = F·sin(φ+β)/cos β. 3) M = F<sub>T</sub>·r.'];
+        },
+      },
+      {
+        id: 'mh', title: 'מומנט התהפכות',
+        prompt: () => 'מה נכון לגבי <b>מומנט ההתהפכות</b> M<sub>H</sub> = F<sub>N</sub> · H?',
+        options: [
+          { t: 'הוא שווה בגודלו למומנט המנוע ומנוגד לו בכיוון, ופועל על גוף המנוע', ok: true, why: 'נכון! לכן המנוע "מתהפך" לצד הפוך לכיוון הסיבוב, ותושבות המנוע קולטות את המומנט.' },
+          { t: 'הוא חלק מהמומנט שמגיע לגלגלים', why: 'לא. המומנט שמגיע לגלגלים הוא F<sub>T</sub>·r. מומנט ההתהפכות פועל על גוף המנוע, והתושבות קולטות אותו.' },
+          { t: 'הוא קיים רק בנמ"ע', why: 'בנמ"ע דווקא F<sub>N</sub> = 0, ולכן גם מומנט ההתהפכות אפס.' },
+        ],
+      },
+      { id: 'explore', title: 'מצב חופשי', explore: true, prompt: () => 'שנו קדח, לחץ, רדיוס ואורך טלטל, והזיזו את הזווית. שימו לב: M<sub>H</sub> תמיד שווה ל־M.' },
+    ];
+
+    // ---- נקודות התקדמות ----
+    const KEY = (id: string) => `rp:lab:${LAB}:${id}`;
+    tasks.forEach((t, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = String(i + 1); b.title = t.title;
+      b.addEventListener('click', () => show(i));
+      li.append(b); dots.append(li);
+    });
+    let cur = 0;
+    let chosen: string | null = null;
+    const paintDots = () => dots.querySelectorAll('button').forEach((b, i) => {
+      b.dataset.state = localStorage.getItem(KEY(tasks[i].id)) ?? '';
+      b.setAttribute('aria-current', String(i === cur));
+    });
+    const report = (t: Task, ok: boolean) => {
+      const first = localStorage.getItem(KEY(t.id)) ? '' : '1';
+      send('practice', { question: `lab/${LAB}/${t.id}`, topic, heading: 'התנסות: ' + t.title, qkind: 'lab', result: ok ? 'good' : 'bad', how: 'auto', first });
+      if (ok || first) localStorage.setItem(KEY(t.id), ok ? 'good' : 'bad');
+      paintDots();
+    };
+    const feedback = (ok: boolean, html: string) => { fb.hidden = false; fb.dataset.ok = String(ok); fb.innerHTML = html; };
+
+    // ---- "מצא באיור" ----
+    svg.querySelectorAll<SVGElement>('.lab-hot').forEach((el) => {
+      el.setAttribute('tabindex', '-1');
+      const hit = () => {
+        const t = tasks[cur];
+        if (!t.find) return;
+        const [ok, why] = t.find[el.dataset.part!];
+        svg.querySelectorAll('.lab-hot').forEach((x) => x.classList.remove('picked'));
+        el.classList.add('picked');
+        feedback(ok, why);
+        report(t, ok);
+      };
+      el.addEventListener('click', hit);
+      el.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); hit(); } });
+    });
+
+    // ---- מצב חופשי ----
+    const explore = () => {
+      input.innerHTML = `
+        <div class="lab-explore">
+          <label>קדח D <input type="range" min="60" max="110" value="80" data-x="d"> <output dir="ltr"></output></label>
+          <label>לחץ p <input type="range" min="5" max="90" value="40" data-x="p"> <output dir="ltr"></output></label>
+          <label>רדיוס ארכובה r <input type="range" min="30" max="60" value="40" data-x="r"> <output dir="ltr"></output></label>
+          <label>אורך טלטל ℓ <input type="range" min="110" max="200" value="140" data-x="l"> <output dir="ltr"></output></label>
+          <table class="cf-table" dir="ltr"><tbody></tbody></table>
+        </div>`;
+      const calc = () => {
+        const v = (k: string) => Number(input.querySelector<HTMLInputElement>(`[data-x="${k}"]`)!.value);
+        const d = v('d'), p = v('p'), r = v('r'), l = v('l'), phi = Number(theta.value);
+        const os = input.querySelectorAll('output');
+        os[0].textContent = `${d} mm`; os[1].textContent = `${p} bar`; os[2].textContent = `${r} mm`; os[3].textContent = `${l} mm`;
+        const A = (Math.PI * (d / 1000) ** 2) / 4, F = p * 1e5 * A;
+        const f = forces(phi, F, r / l);
+        const H = (r * Math.cos(rad(phi)) + l * Math.cos(f.beta)) / 1000;
+        const rows: [string, string, string][] = [
+          ['λ = r/ℓ', fmt(r / l, 3), ''], ['β', fmt(deg(f.beta), 2), '°'], ['F = p·A', fmt(F, 0), 'N'],
+          ['F<sub>N</sub>', fmt(Math.abs(f.FN), 0), 'N'], ['F<sub>S</sub>', fmt(f.FS, 0), 'N'], ['F<sub>T</sub>', fmt(f.FT, 0), 'N'],
+          ['F<sub>R</sub>', fmt(f.FR, 0), 'N'], ['M = F<sub>T</sub>·r', fmt(f.FT * r / 1000, 1), 'N·m'],
+          ['M<sub>H</sub> = F<sub>N</sub>·H', fmt(Math.abs(f.FN) * H, 1), 'N·m'],
+        ];
+        input.querySelector('tbody')!.innerHTML = rows.map(([a, b, c]) => `<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join('');
+      };
+      input.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
+      onExploreAngle = calc;
+      calc();
+    };
+
+    // ---- הצגת משימה ----
+    const show = (i: number) => {
+      stop();
+      cur = Math.max(0, Math.min(tasks.length - 1, i));
+      const t = tasks[cur];
+      chosen = null;
+      fb.hidden = true;
+      onExploreAngle = () => {};
+      t.setup?.();
+      showRead = t.id !== 'max';
+      draw(Number(theta.value));
+      root.classList.toggle('lab-finding', !!t.find);
+      svg.querySelectorAll<SVGElement>('.lab-hot').forEach((x) => { x.classList.remove('picked'); x.setAttribute('tabindex', t.find ? '0' : '-1'); });
+      prompt.innerHTML = `<span class="lab-n">משימה ${cur + 1} מתוך ${tasks.length}:</span> ${t.prompt()}`;
+      input.innerHTML = '';
+      if (t.options) {
+        input.innerHTML = `<div class="lab-opts" role="radiogroup">${t.options.map((o, k) => `<button type="button" class="option" data-k="${k}">${o.t}</button>`).join('')}</div>`;
+        input.querySelectorAll<HTMLButtonElement>('[data-k]').forEach((b) => b.addEventListener('click', () => {
+          chosen = b.dataset.k!;
+          input.querySelectorAll<HTMLElement>('[data-k]').forEach((x) => (x.dataset.state = x === b ? 'picked' : ''));
+        }));
+      } else if (t.field !== undefined) {
+        input.innerHTML = `<label class="lab-num">התשובה שלי <input type="text" inputmode="decimal" dir="ltr" autocomplete="off"> <span>${t.field}</span></label>`;
+        input.querySelector('input')!.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnCheck.click(); });
+      } else if (t.explore) explore();
+      btnCheck.hidden = !!t.find || !!t.explore;
+      btnNew.hidden = t.field === undefined;
+      btnPrev.disabled = cur === 0;
+      btnNext.hidden = cur === tasks.length - 1;
+      paintDots();
+    };
+
+    btnCheck.addEventListener('click', () => {
+      const t = tasks[cur];
+      if (t.options) {
+        if (chosen === null) return feedback(false, 'בחרו קודם תשובה אחת.');
+        const o = t.options[Number(chosen)];
+        input.querySelectorAll<HTMLElement>('[data-k]').forEach((x) => {
+          const k = Number(x.dataset.k);
+          x.dataset.state = t.options![k].ok ? 'right' : x.dataset.k === chosen ? 'wrong' : '';
+        });
+        feedback(!!o.ok, o.why);
+        return report(t, !!o.ok);
+      }
+      if (t.field !== undefined && !(input.querySelector('input')?.value ?? '').trim()) return feedback(false, 'כתבו קודם מספר.');
+      const [ok, why] = t.check!();
+      feedback(ok, why);
+      report(t, ok);
+    });
+    btnNew.addEventListener('click', () => show(cur));
+    btnNext.addEventListener('click', () => show(cur + 1));
+    btnPrev.addEventListener('click', () => show(cur - 1));
+
+    show(0);
+  }
+</script>
+
+<style>
+  [data-lab='crank-forces'] .cf-arm { stroke: var(--ink-strong, #233); stroke-width: 9; stroke-linecap: round; }
+  [data-lab='crank-forces'] .cf-arc { fill: none; stroke: #777; stroke-width: 1.5; stroke-dasharray: 3 2; }
+  [data-lab='crank-forces'] .cf-vec line { stroke-width: 3.5; stroke-linecap: round; }
+  [data-lab='crank-forces'] .cf-vec.cf-zero { opacity: 0.15; }
+  [data-lab='crank-forces'] .cf-lbl { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--surface, #fff); stroke-width: 3px; }
+  [data-lab='crank-forces'] .cf-read { font-size: 11px; }
+  .cf-f, .cf-head.cf-f { stroke: #c0392b; fill: #c0392b; }
+  .cf-n, .cf-head.cf-n { stroke: #8e44ad; fill: #8e44ad; }
+  .cf-s, .cf-head.cf-s { stroke: #d35400; fill: #d35400; }
+  .cf-t, .cf-head.cf-t { stroke: #1e7d32; fill: #1e7d32; }
+  .cf-r, .cf-head.cf-r { stroke: #1f5fbf; fill: #1f5fbf; }
+  .cf-head { stroke: none !important; }
+  .cf-c-f { color: #c0392b; fill: #c0392b; }
+  .cf-c-n { color: #8e44ad; fill: #8e44ad; }
+  .cf-c-s { color: #b34700; fill: #b34700; }
+  .cf-c-t { color: #1e7d32; fill: #1e7d32; }
+  .cf-c-r { color: #1f5fbf; fill: #1f5fbf; }
+  [data-lab='crank-forces'] .lab-hot.picked line { stroke-width: 5.5; }
+  .cf-table { border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
+  .cf-table th, .cf-table td { border: 1px solid var(--line, #ccc); padding: 2px 8px; text-align: left; }
+  .cf-table th { font-weight: 600; background: var(--surface-2, #f4f4f4); }
+</style>

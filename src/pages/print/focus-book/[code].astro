@@ -1,0 +1,170 @@
+---
+// חוברת סיכומים לבחינה לפי המיקוד: לכל שאלון, השיעורים שהמיקוד מפנה אליהם, בסדר שאלות הבחינה.
+// כל שיעור מופיע פעם אחת (פרק), ובראשו השאלות שהוא מכסה והנקודות לחזרה מהמיקוד. אחריו הסיכום המלא, כולל האיורים.
+// בסוף: דפי העזר המרוכזים של השאלון (אם יש). מיועד להדפסה ולהכנסה לבחינה בחומר פתוח.
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PrintBar from '../../../components/PrintBar.astro';
+import ScopedIds from '../../../components/ScopedIds.astro';
+import RebaseLinks from '../../../components/RebaseLinks.astro';
+import { url } from '../../../lib/url';
+import { topicIdPrefix } from '../../../lib/print';
+import { exams } from '../../../data/exams';
+import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../../data/focus';
+
+export function getStaticPaths() {
+  return focus.map((f) => ({ params: { code: f.code }, props: { f } }));
+}
+
+const { f } = Astro.props;
+const exam = exams.find((e) => e.code === f.code)!;
+const items = focusItems(f);
+
+// פרקים: השיעורים לפי סדר ההופעה הראשונה במיקוד
+const order: string[] = [];
+for (const it of items) for (const t of it.topics) if (!order.includes(t)) order.push(t);
+const all = await getCollection('topics', (t) => order.includes(t.id));
+const chapters = order
+  .map((id) => all.find((t) => t.id === id))
+  .filter((t): t is (typeof all)[number] => !!t)
+  .map((t, i) => ({ t, n: i + 1, qs: items.filter((it) => it.topics.includes(t.id)) }));
+const chapterOf = (id: string) => chapters.find((c) => c.t.id === id)?.n;
+const rendered = new Map(await Promise.all(chapters.map(async ({ t }) => [t.id, (await render(t)).Content] as const)));
+const hasSummary = (t: (typeof all)[number]) => (t.body ?? '').trim().length > 0;
+const otherExam = (id: string) => (id.startsWith(f.code + '/') ? '' : ` (משאלון ${id.split('/')[0]})`);
+
+const sheets = (await getCollection('sheets', (s) => s.data.exams.includes(f.code))).sort((a, b) => a.data.order - b.data.order);
+const sheetBodies = await Promise.all(sheets.map(async (s) => ({ s, Content: (await render(s)).Content })));
+---
+
+<Base title={`חוברת סיכומים לפי המיקוד – ${exam.code} ${exam.name}`}>
+  <PrintBar
+    back={url(`/focus/${f.code}/`)}
+    backLabel="חזרה למיקוד"
+    options={[
+      { id: 'full', label: 'חוברת מלאה: תקציר המיקוד וסיכום מלא עם איורים', checked: true },
+      { id: 'brief', label: 'תקציר בלבד: מפתח, נקודות לחזרה ודפי עזר (חוסך דפים)' },
+    ]}
+  />
+
+  <div class="print-doc fb mode-full">
+    <header class="print-head print-cover">
+      <p class="print-meta">חוברת סיכומים לבחינה · מיקוד {FOCUS_SEASON} · מוטיטק</p>
+      <h1>{f.label}</h1>
+      {exam.rule && <p class="fb-rule"><b>מבנה הבחינה:</b> {exam.rule}</p>}
+      <p class="fb-how">
+        החוברת בנויה לפי <b>שאלות הבחינה</b> שבמיקוד. בטבלה: כל שאלה, הנושא שלה ו<b>הפרק בחוברת</b> שמכסה אותה.
+        בראש כל פרק מופיעות השאלות שהוא מכסה והנקודות שכדאי לחזור עליהן, ואחריהן הסיכום המלא עם האיורים והנוסחאות.
+      </p>
+
+      <h2 class="fb-h">מפתח: שאלה ← פרק</h2>
+      <table class="fb-key">
+        <thead><tr><th>שאלה</th><th>נושא</th><th>בתכנית</th><th>פרק בחוברת</th></tr></thead>
+        {f.parts.map((p) => (
+          <tbody>
+            <tr class="fb-part"><th colspan="4">{p.name}</th></tr>
+            {p.items.map((it) => (
+              <tr>
+                <td class="fb-n">{it.n}</td>
+                <td>{it.title}</td>
+                <td class="fb-ref">{it.ref}</td>
+                <td class="fb-ch">{it.topics.map((t) => chapterOf(t)).filter(Boolean).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+
+      <h2 class="fb-h">הפרקים</h2>
+      <ol class="fb-toc">
+        {chapters.map((c) => (
+          <li>
+            <b>{c.t.data.title}</b>{otherExam(c.t.id)}
+            <span class="fb-toc-q"> · שאלות {c.qs.map((q) => q.n).join(', ')}</span>
+          </li>
+        ))}
+        {sheetBodies.length > 0 && <li><b>דפי עזר מרוכזים</b></li>}
+      </ol>
+      <p class="print-meta">מקור המיקוד: {FOCUS_SOURCE}. הסיכומים מאתר מוטיטק. לפני הבחינה בדקו מה מותר להכניס לפי הנחיות הבחינה.</p>
+    </header>
+
+    {chapters.map(({ t, n, qs }) => {
+      const Content = rendered.get(t.id)!;
+      return (
+        <article class="print-sheet print-break fb-ch-sheet">
+          <header class="print-head">
+            <p class="print-meta">{exam.code} · {exam.name} · פרק {n}</p>
+            <h2 class="print-title">פרק {n}: {t.data.title}{otherExam(t.id)}</h2>
+          </header>
+
+          <section class="print-box fb-focus">
+            <h3>מה ישאלו מהפרק הזה</h3>
+            {qs.map((it) => (
+              <div class="fb-q">
+                <p class="fb-q-h"><span class="fb-badge">{it.n}</span> <b>{it.title}</b> <span class="fb-ref">({it.ref})</span></p>
+                <ul>{it.points.map((pt) => <li>{pt}</li>)}</ul>
+                {it.note && <p class="fb-note">שימו לב: {it.note}</p>}
+              </div>
+            ))}
+          </section>
+
+          <div class="fb-full">
+            {t.data.mustKnow.length > 0 && (
+              <section class="must-know print-box">
+                <h3>מה צריך לדעת לבחינה</h3>
+                <ul>{t.data.mustKnow.map((m) => <li>{m}</li>)}</ul>
+              </section>
+            )}
+            <section class="summary">
+              {hasSummary(t)
+                ? <RebaseLinks topicPath={url(`/topic/${t.id}/`)}><ScopedIds prefix={topicIdPrefix(t.id)}><Content /></ScopedIds></RebaseLinks>
+                : <p class="muted">הסיכום לנושא הזה בהכנה.</p>}
+            </section>
+          </div>
+        </article>
+      );
+    })}
+
+    {sheetBodies.length > 0 && (
+      <article class="print-sheet print-break fb-sheets">
+        <header class="print-head">
+          <p class="print-meta">{exam.code} · {exam.name}</p>
+          <h2 class="print-title">דפי עזר מרוכזים</h2>
+        </header>
+        {sheetBodies.map(({ s, Content }) => (
+          <section class="print-box">
+            <h3>{s.data.title}</h3>
+            <Content />
+          </section>
+        ))}
+      </article>
+    )}
+  </div>
+</Base>
+
+<style>
+  .fb-rule, .fb-how { margin: 6px 0; font-size: 0.95rem; max-width: 80ch; }
+  .fb-h { font-size: 1.1rem; margin: 14px 0 6px; }
+  .fb-key { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .fb-key th, .fb-key td { border: 1px solid #999; padding: 3px 6px; text-align: start; vertical-align: top; }
+  .fb-key thead th { background: #eef2f7; }
+  .fb-part th { background: #f6f6f6; }
+  .fb-n, .fb-ch { text-align: center !important; font-weight: 700; width: 3.2rem; }
+  .fb-ref { color: #555; font-size: 0.82rem; white-space: nowrap; font-weight: 400; }
+  .fb-toc { columns: 2; column-gap: 28px; font-size: 0.92rem; }
+  .fb-toc li { break-inside: avoid; margin-bottom: 2px; }
+  .fb-toc-q { color: #555; font-size: 0.85rem; }
+  .fb-focus { border: 2px solid var(--accent, #1f5fbf); }
+  .fb-q { margin: 6px 0 8px; }
+  .fb-q-h { margin: 0 0 2px; }
+  .fb-q ul { margin: 2px 0; }
+  .fb-badge { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #1f2a44; color: #fff; font-size: 0.85rem; }
+  .fb-note { font-style: italic; font-size: 0.88rem; margin: 2px 0; }
+  .fb.mode-brief .fb-full { display: none; }
+  .fb.mode-brief .fb-ch-sheet { break-before: auto; }
+  @media print {
+    .fb-key { font-size: 9pt; }
+    .fb-focus { break-inside: auto; }
+    .fb-q { break-inside: avoid; }
+  }
+</style>
