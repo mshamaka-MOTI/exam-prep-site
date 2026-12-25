@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מיזוג בלימה ברכב חשמלי: גנרטור ובלמי חיכוך</title>
+<meta name="description" content="אנימציה של מיזוג בלימה ברכב חשמלי: המחשב מחלק את התאוטה שהנהג מבקש בין הבלימה הרגנרטיבית לבלמי החיכוך. ארבעה תרחישים: בלימה רגילה, סוללה מלאה, בלימת חירום עם ABS ונהיגה בדוושה אחת.">
+<style>
+/* =========================================================================
+   מיזוג בלימה ברכב חשמלי. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: הרכב מהצד (החזית משמאל). ירוק: הגנרטור והאנרגיה שחוזרת לסוללה. כתום: בלמי החיכוך.
+   למטה: התאוטה הרצויה ואיך המחשב מחלק אותה, בארבעה תרחישים. המספרים לדוגמה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --reg:#16a34a; --fr:#ea7a12; --hv:#f08a00; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.reg { color: var(--reg); }
+.reads dd.fr { color: #c2410c; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>מיזוג בלימה: מי בולם, הגנרטור או הרפידות?</h1>
+    <p>רכב לדוגמה: 1800 ק"ג, מנוע בסרן הקדמי, רגנרציה עד 80 kW ועד 0.3 g. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>בלימה רגילה</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>סוללה מלאה</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>בלימת חירום</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>דוושה אחת</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הרכב מהצד">
+      <h2><span id="phaseName">שיוט</span><small id="note"></small></h2>
+      <svg id="car" viewBox="0 0 400 180" role="img" aria-label="רכב חשמלי מהצד, החזית משמאל: מנוע בסרן הקדמי, סוללה ברצפה, דיסקים וקליפרים בשני הגלגלים ופנס בלם מאחור. ירוק: הגנרטור והאנרגיה שחוזרת לסוללה. כתום: בלמי החיכוך"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>תאוטה (m/s²) לאורך הזמן</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף התאוטה לאורך הזמן: הקו השחור המקווקו הוא מה שהנהג מבקש, השטח הירוק הוא הבלימה הרגנרטיבית, השטח הכתום מעליו הוא בלמי החיכוך, והקו הכחול הוא המהירות"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="12" step="0.02" value="0" aria-label="זמן">
+    <span class="t" id="clock">0.0 s</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- הרכב לדוגמה ---------------- */
+// pGen: הספק רגנרציה מרבי בגלגלים · cap: גבול המיזוג (0.3 g) · eta: נצילות מהגלגלים לסוללה (הערכה) · front: חלק הבלימה ההידראולית בגלגלים הקדמיים
+const CAR = { m: 1800, pGen: 80000, cap: 0.3 * 9.81, eta: 0.8, front: 0.65 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const fade = (v) => clamp((v - 0.8) / (3 - 0.8), 0, 1);          // מתחת לכ־10 קמ"ש הרגנרציה דועכת
+
+const SC = [
+  { title: 'בלימה רגילה', v0: 60 / 3.6, T: 11, pedal: true, pLim: CAR.pGen,
+    demand: (t) => 2.0 * sm(1, 1.6, t),
+    info: 'הנהג בולם ב־2 m/s². הגנרטור נותן כמעט את כל הבלימה, והמחשב שולח את האנרגיה לסוללה. רק בסוף, מתחת לכ־10 קמ"ש, הרגנרציה דועכת ובלמי החיכוך משלימים בהדרגה. התאוטה לא משתנה.' },
+  { title: 'סוללה מלאה', v0: 60 / 3.6, T: 11, pedal: true, pLim: 8000,
+    demand: (t) => 2.0 * sm(1, 1.6, t),
+    info: 'אותה בלימה, אבל הסוללה כמעט מלאה, ומערכת ניהול הסוללה מרשה רק 8 kW. הגנרטור נותן מעט, ובלמי החיכוך עושים את רוב העבודה. הנהג לא מרגיש הבדל בדוושה.' },
+  { title: 'בלימת חירום', v0: 60 / 3.6, T: 5, pedal: true, pLim: CAR.pGen, abs: true,
+    demand: (t) => 9.0 * sm(1, 1.7, t),
+    info: 'הנהג בולם בכל הכוח, כ־0.9 g. הגנרטור מוגבל ל־0.3 g ול־80 kW, ולכן בלמי החיכוך נותנים את רוב הבלימה. כשהגלגלים מתחילים להינעל, ABS נכנס לפעולה והמחשב מנתק את הרגנרציה.' },
+  { title: 'דוושה אחת', v0: 50 / 3.6, T: 12, pedal: false, pLim: CAR.pGen,
+    demand: (t) => 1.5 * sm(1, 1.8, t),
+    info: 'הנהג רק מרים את הרגל מהגז, ברמת רגנרציה גבוהה. הרכב מאט ב־1.5 m/s² בלי לגעת בבלם, ומעל 1.3 m/s² פנס הבלם נדלק. בעצירה הבלמים ההידראוליים מחזיקים את הרכב.' },
+];
+function simulate(S) {
+  const DT = 0.02, n = Math.round(S.T / DT) + 1, out = [];
+  let v = S.v0, x = 0, E = 0;
+  for (let j = 0; j < n; j++) {
+    const t = j * DT;
+    let d = v > 0.01 ? S.demand(t) : 0;
+    const absOn = !!S.abs && t >= 1.75 && v > 1;            // הגלגלים מתחילים להינעל כחצי שנייה אחרי הלחיצה
+    let r = 0;
+    if (d > 0 && v > 0.1) r = Math.min(d, CAR.cap, S.pLim / (CAR.m * v)) * fade(v) * (absOn ? 0 : 1);
+    const f = Math.max(0, d - r);
+    const pReg = CAR.m * r * v;                                   // הספק הבלימה הרגנרטיבית בגלגלים
+    out.push({ t, v, d, r, f, pReg, pBat: pReg * CAR.eta, E, x, absOn, stop: v <= 0.01 && t > 1, lamp: S.pedal ? d > 0.05 || (v <= 0.01 && t > 1) : d >= 1.3 });
+    E += pReg * CAR.eta * DT; x += v * DT; v = Math.max(0, v - d * DT);
+  }
+  return out;
+}
+const TABS = SC.map(simulate);
+const PH = [
+  { name: 'שיוט', nick: 'אין בלימה', color: '#7b8494', text: 'הרכב נוסע במהירות קבועה. אין בלימה, והגנרטור לא עובד.' },
+  { name: 'רגנרציה', nick: 'רק הגנרטור', color: '#16a34a', text: 'כל הבלימה מהגנרטור: המנוע הפוך לגנרטור, הממיר מיישר את הזרם והאנרגיה חוזרת לסוללה. הרפידות לא נוגעות בדיסק.' },
+  { name: 'מיזוג בלימה', nick: 'גנרטור וחיכוך', color: '#0f766e', text: 'הגנרטור נותן את מה שהוא יכול, והמגבר החשמלי בונה לחץ הידראולי רק להפרש. סכום שני החלקים שווה לתאוטה שהנהג ביקש.' },
+  { name: 'חיכוך', nick: 'בלמים הידראוליים', color: '#ea7a12', text: 'כמעט כל הבלימה מבלמי החיכוך: הגנרטור מוגבל (מהירות נמוכה, סוללה מלאה, ABS או הספק), והרפידות לוחצות על הדיסקים.' },
+  { name: 'עצירה', nick: 'החזקה', color: '#1c2333', text: 'הרכב עומד. הגנרטור לא יכול להחזיק רכב עומד, ולכן הבלמים ההידראוליים (או בלם החניה) מחזיקים אותו.' },
+];
+const phaseOf = (s) => (s.stop ? 4 : s.d < 0.05 ? 0 : s.f < 0.05 * s.d ? 1 : s.r < 0.1 * s.d ? 3 : 2);
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tc.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−]?\d[\d.,:]*(?:\s?(?:kW|Wh|km\/h|m\/s²|g|%))?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tc.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const mix = (a, b, f) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - f) + parseInt(b.slice(1 + i, 3 + i), 16) * f).toString(16).padStart(2, '0')).join('');
+
+/* =========================================================================
+   הרכב מהצד. החזית משמאל, הכביש זז ימינה.
+   ========================================================================= */
+const car = document.getElementById('car');
+const C = {};
+(function build() {
+  const s = car;
+  el('line', { x1: 0, y1: 150, x2: 400, y2: 150, stroke: '#9aa3b2', 'stroke-width': 2 }, s);
+  C.dash = Array.from({ length: 9 }, () => el('rect', { y: 158, width: 22, height: 3, fill: '#c9ced8' }, s));
+  // גוף הרכב: צללית חשמלית חלקה
+  el('path', { d: 'M40,118 C42,100 60,92 92,88 L132,84 C156,62 190,52 236,52 C276,52 304,62 326,82 L356,90 C368,93 372,104 372,118 L372,126 C372,130 368,132 364,132 L326,132 A30,30 0 0 0 264,132 L136,132 A30,30 0 0 0 74,132 L46,132 C42,132 40,128 40,124 Z', fill: '#e8edf5', stroke: '#3a4152', 'stroke-width': 1.6 }, s);
+  el('path', { d: 'M140,86 C160,66 190,58 232,58 L234,86 Z', fill: '#c9d6ea', stroke: '#3a4152', 'stroke-width': 1 }, s);
+  el('path', { d: 'M242,58 C274,58 298,66 316,84 L242,86 Z', fill: '#c9d6ea', stroke: '#3a4152', 'stroke-width': 1 }, s);
+  el('rect', { x: 40, y: 104, width: 10, height: 6, rx: 2, fill: '#fff7c2', stroke: '#3a4152', 'stroke-width': 0.6 }, s);
+  C.lamp = el('rect', { x: 364, y: 98, width: 8, height: 10, rx: 2, fill: '#7a1f1f', stroke: '#3a4152', 'stroke-width': 0.6 }, s);
+  C.lampGlow = el('circle', { cx: 372, cy: 103, r: 14, fill: '#ff3b30', opacity: 0 }, s);
+  // סוללה ברצפה, ממיר ומנוע בסרן הקדמי, כבל מתח גבוה
+  C.bat = el('rect', { x: 138, y: 120, width: 124, height: 12, rx: 2, fill: '#dfe6f1', stroke: '#3a4152', 'stroke-width': 1 }, s);
+  C.soc = el('rect', { x: 139, y: 121, height: 10, fill: '#86c99a' }, s);
+  C.socTxt = lbl(s, 200, 129.5, '', { size: 7.5, bold: true, fill: '#1c2333', halo: false });
+  el('path', { d: 'M152,110 C158,110 156,118 160,121', fill: 'none', stroke: '#f08a00', 'stroke-width': 3 }, s);
+  C.cableDots = Array.from({ length: 4 }, () => el('circle', { r: 1.6, fill: '#fff' }, s));
+  C.motor = el('rect', { x: 128, y: 99, width: 24, height: 17, rx: 4, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
+  lbl(s, 140, 110.5, 'M/G', { size: 7.5, bold: true, fill: '#1c2333', halo: false });
+  // גלגלים: דיסק, קליפר וחישורים
+  C.wheels = [105, 295].map((cx) => {
+    const g = el('g', {}, s);
+    el('circle', { cx, cy: 132, r: 24, fill: '#2a2f3a' }, g);
+    el('circle', { cx, cy: 132, r: 16, fill: '#aab2bf' }, g);
+    const disc = el('circle', { cx, cy: 132, r: 12.5, fill: '#8a93a3', stroke: '#5b6576', 'stroke-width': 1 }, g);
+    const spokes = el('g', {}, g);
+    for (let k = 0; k < 5; k++) el('line', { x1: cx, y1: 132, x2: cx, y2: 118, stroke: '#e6e9ef', 'stroke-width': 2.2, transform: `rotate(${k * 72} ${cx} 132)` }, spokes);
+    const cal = el('path', { d: `M${cx + 8},${117} a16,16 0 0 1 9,8 l-5,3 a11,11 0 0 0 -6,-6 z`, fill: '#6b7280' }, g);
+    const glow = el('circle', { cx, cy: 132, r: 14, fill: '#ea7a12', opacity: 0 }, g);
+    return { cx, disc, spokes, cal, glow };
+  });
+  C.motorGlow = el('rect', { x: 124, y: 95, width: 32, height: 25, rx: 7, fill: '#16a34a', opacity: 0 }, s);
+  car.insertBefore(C.motorGlow, C.motor);
+  // תוויות
+  lbl(s, 150, 78, 'מנוע־גנרטור', { size: 8 }); el('line', { x1: 146, y1: 81, x2: 141, y2: 98, stroke: '#9aa3b2', 'stroke-width': 0.8 }, s);
+  lbl(s, 200, 145, 'סוללת מתח גבוה', { size: 7.5 });
+  C.fTxtF = lbl(s, 105, 172, '', { size: 8, bold: true, fill: '#c2410c' });
+  C.fTxtR = lbl(s, 295, 172, '', { size: 8, bold: true, fill: '#c2410c' });
+  C.regTxt = lbl(s, 70, 30, '', { size: 9, bold: true, fill: '#16a34a', anchor: 'start' });
+  C.batTxt = lbl(s, 70, 43, '', { size: 8.5, fill: '#16a34a', anchor: 'start' });
+  C.absChip = el('g', { opacity: 0 }, s);
+  el('rect', { x: 300, y: 10, width: 92, height: 16, rx: 8, fill: '#f59e0b' }, C.absChip);
+  lbl(C.absChip, 346, 21.5, 'ABS פעיל: אין רגנרציה', { size: 8, bold: true, fill: '#1c2333', halo: false });
+  C.pedal = el('g', {}, s);
+  el('rect', { x: 8, y: 10, width: 54, height: 16, rx: 8, fill: '#eef1f6', stroke: '#c9ced8' }, C.pedal);
+  C.pedalTxt = lbl(C.pedal, 35, 21.5, '', { size: 8, bold: true, fill: '#1c2333', halo: false });
+})();
+let roll = 0, road = 0;
+function drawCar(s, S, dt, wall) {
+  road = (road + s.v * dt * 6) % 44;
+  C.dash.forEach((d, i) => d.setAttribute('x', ((i * 44 + road) % 396) - 22));
+  roll += s.v * dt / 0.32;
+  C.wheels.forEach((w, i) => {
+    w.spokes.setAttribute('transform', `rotate(${(-roll * 57.3) % 360} ${w.cx} 132)`);
+    const share = i === 0 ? CAR.front : 1 - CAR.front, fr = s.f * share;
+    w.glow.setAttribute('opacity', clamp(fr / 4, 0, 0.75));
+    w.cal.setAttribute('fill', fr > 0.05 ? '#ea7a12' : '#6b7280');
+    w.disc.setAttribute('fill', mix('#8a93a3', '#f97316', clamp(fr / 5, 0, 1)));
+  });
+  C.fTxtF.textContent = s.f > 0.05 ? `חיכוך ${(s.f * CAR.front).toFixed(1)} m/s²` : '';
+  C.fTxtR.textContent = s.f > 0.05 ? `חיכוך ${(s.f * (1 - CAR.front)).toFixed(1)} m/s²` : '';
+  C.motorGlow.setAttribute('opacity', clamp(s.r / 2.5, 0, 0.6));
+  C.regTxt.textContent = s.r > 0.05 ? `רגנרציה ${s.r.toFixed(1)} m/s² · ${(s.pBat / 1000).toFixed(0)} kW לסוללה` : '';
+  C.batTxt.textContent = s.E > 1 ? `חזרו לסוללה: ${(s.E / 3600).toFixed(0)} Wh` : '';
+  const flow = s.r > 0.05;
+  C.cableDots.forEach((d, i) => {
+    const u = (i / 4 + wall * 1.2) % 1;
+    const x = 152 + u * 8, y = 110 + u * 11;
+    d.setAttribute('cx', x); d.setAttribute('cy', y); d.style.display = flow ? '' : 'none';
+  });
+  const soc = S.pLim < CAR.pGen ? 0.97 : 0.62;
+  C.soc.setAttribute('width', 122 * soc);
+  C.socTxt.textContent = `${Math.round(soc * 100)}%`;
+  C.lamp.setAttribute('fill', s.lamp ? '#ff3b30' : '#7a1f1f'); C.lampGlow.setAttribute('opacity', s.lamp ? 0.35 : 0);
+  C.absChip.setAttribute('opacity', s.absOn ? 1 : 0);
+  C.pedalTxt.textContent = S.pedal ? (s.d > 0.05 || s.stop ? 'דוושת בלם' : 'בלי בלם') : (s.d > 0.05 ? 'בלי גז' : 'גז');
+}
+
+/* =========================================================================
+   הגרף: תאוטה רצויה, רגנרציה (ירוק) וחיכוך (כתום), ומהירות (כחול)
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 40, x1: 362, y0: 186, y1: 22 };
+let G = {};
+function buildGraph(i) {
+  gsvg.replaceChildren();
+  const S = SC[i], tab = TABS[i], yMax = i === 2 ? 10 : 3;
+  const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (a) => GW.y0 - (GW.y0 - GW.y1) * a / yMax, YV = (v) => GW.y0 - (GW.y0 - GW.y1) * v / 17;
+  const step = yMax > 5 ? 2 : 0.5;
+  for (let a = 0; a <= yMax + 1e-9; a += step) { el('line', { x1: GW.x0, y1: Y(a), x2: GW.x1, y2: Y(a), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(a) + 3, `${a}`, { size: 7.5, anchor: 'end', halo: false }); }
+  for (let t = 0; t <= S.T; t += S.T > 6 ? 2 : 1) lbl(gsvg, X(t), GW.y0 + 11, `${t}`, { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 22, 's', { size: 8, anchor: 'end' });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'm/s²', { size: 8, anchor: 'end' });
+  for (let k = 0; k <= 60; k += 20) lbl(gsvg, GW.x1 + 4, YV(k / 3.6) + 3, `${k}`, { size: 7.5, anchor: 'start', fill: '#2f6fd6', halo: false });
+  lbl(gsvg, GW.x1 + 4, GW.y1 - 8, 'km/h', { size: 8, anchor: 'start', fill: '#2f6fd6' });
+  if (i === 2) { el('line', { x1: GW.x0, y1: Y(CAR.cap), x2: GW.x1, y2: Y(CAR.cap), stroke: '#16a34a', 'stroke-dasharray': '3 3' }, gsvg); lbl(gsvg, GW.x1 - 2, Y(CAR.cap) - 3, 'גבול רגנרציה 0.3 g', { size: 7.5, anchor: 'end', fill: '#16a34a' }); }
+  if (!S.pedal) { el('line', { x1: GW.x0, y1: Y(1.3), x2: GW.x1, y2: Y(1.3), stroke: '#b42318', 'stroke-dasharray': '3 3' }, gsvg); lbl(gsvg, GW.x1 - 2, Y(1.3) - 3, 'מעל 1.3: פנס בלם', { size: 7.5, anchor: 'end', fill: '#b42318' }); }
+  let reg = '', tot = '', dem = '', vel = '';
+  tab.forEach((s, j) => { if (j % 2) return; reg += `${X(s.t)},${Y(s.r)} `; tot += `${X(s.t)},${Y(s.r + s.f)} `; dem += `${j ? 'L' : 'M'}${X(s.t)},${Y(s.d)}`; vel += `${j ? 'L' : 'M'}${X(s.t)},${YV(s.v)}`; });
+  el('polygon', { points: `${GW.x0},${GW.y0} ${tot} ${GW.x1},${GW.y0}`, fill: '#fde3c8', stroke: '#ea7a12', 'stroke-width': 1.2 }, gsvg);
+  el('polygon', { points: `${GW.x0},${GW.y0} ${reg} ${GW.x1},${GW.y0}`, fill: '#c9ecd3', stroke: '#16a34a', 'stroke-width': 1.2 }, gsvg);
+  el('path', { d: dem, fill: 'none', stroke: '#1c2333', 'stroke-width': 1.4, 'stroke-dasharray': '5 3' }, gsvg);
+  el('path', { d: vel, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.6 }, gsvg);
+  const lg = [['#16a34a', 'רגנרציה'], ['#ea7a12', 'חיכוך'], ['#1c2333', 'רצוי'], ['#2f6fd6', 'מהירות']];
+  lg.forEach(([c, t], k) => { const x = GW.x1 - 8 - k * 74; el('rect', { x: x - 2, y: 6, width: 10, height: 8, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 6, 13.5, t, { size: 8, anchor: 'end' }); });
+  G = { X, Y, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dot: el('circle', { r: 3.5, fill: '#1c2333', stroke: '#fff' }, gsvg) };
+}
+function drawGraph(s) {
+  const x = G.X(s.t);
+  G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+  G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', G.Y(s.r + s.f));
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1, wall = 0;
+const at = (t) => TABS[cur][clamp(Math.round(t / 0.02), 0, TABS[cur].length - 1)];
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = Math.min(time, SC[i].T - 0.01);
+  buildGraph(i);
+  const S = SC[i];
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = S.info;
+  document.getElementById('time').max = S.T;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render(0);
+}
+const reads = document.getElementById('reads');
+function readouts(s) {
+  return [
+    { label: 'מהירות', text: `${(s.v * 3.6).toFixed(0)} km/h` },
+    { label: 'תאוטה רצויה', text: `${s.d.toFixed(1)} m/s²` },
+    { label: 'רגנרציה', text: `${s.r.toFixed(1)} m/s²`, cls: s.r > 0.05 ? 'reg' : '' },
+    { label: 'חיכוך', text: `${s.f.toFixed(1)} m/s²`, cls: s.f > 0.05 ? 'fr' : '' },
+    { label: 'הספק לסוללה', text: `${(s.pBat / 1000).toFixed(0)} kW`, cls: s.pBat > 500 ? 'reg' : '' },
+    { label: 'חזרו לסוללה', text: `${(s.E / 3600).toFixed(0)} Wh`, cls: s.E > 1 ? 'reg' : '' },
+  ];
+}
+let lastPost = 0;
+function render(dt) {
+  const s = at(time), S = SC[cur];
+  drawCar(s, S, dt, wall);
+  drawGraph(s);
+  const k = phaseOf(s), P = PH[k];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.title;
+  const r = readouts(s);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.2 || dt === 0) {
+    lastPost = wall;
+    const formula = `a<sub>friction</sub> = a<sub>demand</sub> − a<sub>regen</sub> = ${s.d.toFixed(1)} − ${s.r.toFixed(1)} = ${s.f.toFixed(1)} m/s² · P<sub>regen</sub> = m · a<sub>regen</sub> · v = 1800 × ${s.r.toFixed(1)} × ${s.v.toFixed(1)} = ${(s.pReg / 1000).toFixed(0)} kW`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time = (time + dt * speed) % SC[cur].T; render(dt * speed); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(0); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T - 0.01); render(0); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+time = q.has('t') ? +q.get('t') : playing ? 0 : 4;
+setPlaying(playing);
+render(0);
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
