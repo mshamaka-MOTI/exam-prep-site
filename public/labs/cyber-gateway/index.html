@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סייבר ברכב: רשת שטוחה, שער מאובטח, SecOC ומתקפת ממסר</title>
+<meta name="description" content="אנימציה של הודעות ברשת הרכב: תוקף שנכנס דרך המולטימדיה ברשת בלי הפרדה, שער מאובטח עם רשימה לבנה, אימות הודעות SecOC נגד זיוף והקלטה, ומתקפת ממסר על מפתח חכם עם מדידת זמן מעבר.">
+<style>
+/* =========================================================================
+   סייבר ברכב. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   ההודעות, המזהים והזמנים במתקפת הממסר הם דוגמה להמחשה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>סייבר ברכב</h1>
+    <p>רשת בלי הפרדה, שער מאובטח, אימות הודעות ומתקפת ממסר. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>בלי הפרדה</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>שער מאובטח</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>SecOC</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>מתקפת ממסר</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="רשת הרכב">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="שתי רשתות ברכב: רשת המולטימדיה למעלה ורשת השלדה למטה, וביניהן חיבור או שער מאובטח. נקודות צבעוניות הן הודעות שעוברות ברשת: ירוקות מורשות ואדומות של תוקף. בתרחיש 4 רכב, בית עם מפתח ושני מכשירי ממסר ביניהם"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="יומן אירועים: כל הודעה, מאיפה הגיעה, ומה קרה לה: התקבלה, נחסמה בשער או נדחתה"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="12" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- התרחישים ---------------- */
+const TOP = 62, BOT = 196, MID = 200;
+const P_MM = [80, TOP], P_ABS = [100, BOT], P_ENG = [300, BOT], P_TAP = [360, BOT];
+const up = (from) => [from, [from[0], BOT], [MID, BOT], [MID, TOP], P_MM];
+const down = (to, stopAtGw) => stopAtGw ? [P_MM, [MID, TOP], [MID, 129]] : [P_MM, [MID, TOP], [MID, BOT], to];
+const DUR = 1.8;
+const SC = [
+  { title: 'רשת בלי הפרדה', T: 12, gw: false,
+    info: 'ברכב ישן כל המודולים על רשת אחת. CAN לא בודק מי שלח הודעה ולא מצפין: כל מודול יכול לשלוח כל הודעה, והיא מגיעה לכולם. תוקף שפרץ למולטימדיה מרחוק (דרך הסלולר או ה־Bluetooth) יכול לשלוח הודעה מזויפת שמגיעה ישר לבלמים ולמנוע, והן מבצעות אותה.',
+    ev: [
+      { t: 0.5, path: up(P_ABS), who: 'ABS', msg: 'מהירות לתצוגה', kind: 'ok', res: 'התקבלה' },
+      { t: 4, path: down(P_ABS), who: 'תוקף', msg: 'פקודת בלימה מזויפת', kind: 'bad', res: 'בוצעה!', at: 'abs' },
+      { t: 7.5, path: down(P_ENG), who: 'תוקף', msg: 'כיבוי מנוע מזויף', kind: 'bad', res: 'בוצעה!', at: 'eng' },
+    ] },
+  { title: 'שער מאובטח (SGW)', T: 12, gw: true,
+    info: 'אותה מתקפה, אבל הרשתות מופרדות ושער מאובטח עומד ביניהן, כמו חומת אש. הוא עובד לפי רשימה לבנה: רק הודעות שהוגדרו מראש עוברות מרשת לרשת (למשל המהירות לתצוגה), וכל השאר נחסם ונרשם. התוקף נשאר ברשת המולטימדיה ולא מגיע לבלמים.',
+    ev: [
+      { t: 0.5, path: up(P_ABS), who: 'ABS', msg: 'מהירות לתצוגה', kind: 'ok', res: 'עברה (ברשימה הלבנה)' },
+      { t: 4, path: down(P_ABS, true), who: 'תוקף', msg: 'פקודת בלימה מזויפת', kind: 'bad', res: 'נחסמה ונרשמה', at: 'gw' },
+      { t: 7.5, path: down(P_ENG, true), who: 'תוקף', msg: 'כיבוי מנוע מזויף', kind: 'bad', res: 'נחסמה ונרשמה', at: 'gw' },
+    ] },
+  { title: 'אימות הודעות (SecOC)', T: 12, gw: true, tap: true,
+    info: 'הפעם התוקף חיבר התקן ישר לחוטי רשת השלדה, אחרי השער. כאן עוזר SecOC: לכל הודעה מוסיפים קוד אימות (MAC) שמחושב במפתח סודי, ומונה רעננות. המקבל מחשב בעצמו ומשווה. הודעה מזויפת (בלי המפתח) או הקלטה ישנה שמשודרת שוב (Replay) נדחות.',
+    ev: [
+      { t: 0.5, path: [P_ENG, P_ABS], who: 'מנוע', msg: 'מומנט · MAC ✓ · מונה 57', kind: 'ok', res: 'התקבלה' },
+      { t: 4, path: [P_TAP, P_ABS], who: 'התקן', msg: 'בלימה מזויפת · MAC שגוי', kind: 'bad', res: 'נדחתה: MAC שגוי', at: 'abs' },
+      { t: 7.5, path: [P_TAP, P_ABS], who: 'התקן', msg: 'הקלטה ישנה · מונה 57', kind: 'bad', res: 'נדחתה: מונה ישן', at: 'abs' },
+    ] },
+  { title: 'מתקפת ממסר על מפתח חכם', T: 12, relay: true,
+    info: 'המפתח בתוך הבית, רחוק מהרכב. מכשיר אחד ליד הרכב ומכשיר שני ליד הבית מעבירים את האות ביניהם, והרכב "חושב" שהמפתח קרוב ונפתח. לא מפצחים שום קוד. ההגנה: מדידת זמן המעבר של האות (UWB). האור עובר כ־30 ס"מ בננו־שנייה, והממסר מוסיף עיכוב, ולכן הרכב מזהה שהמפתח רחוק. הזמנים כאן לדוגמה.' },
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-z][A-Za-z0-9]*|\d[\d.,:]*(?:\s?(?:ns|m|s))?)(?:\s?[=·/]\s?\d[\d.,]*(?:\s?(?:ns|m|s))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const node = (g, x, y, w, name, col = '#e2e8f0') => { const r = el('rect', { x: x - w / 2, y: y - 12, width: w, height: 24, rx: 5, fill: col, stroke: '#1c2333' }, g); lbl(g, x, y + 3.5, name, { size: 8.5, bold: true, fill: '#1c2333' }); return r; };
+function along(path, u) {
+  const segs = []; let L = 0;
+  for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(d); L += d; }
+  let s = u * L;
+  for (let i = 0; i < segs.length; i++) { if (s <= segs[i]) { const k = segs[i] ? s / segs[i] : 0; return [lerp(path[i][0], path[i + 1][0], k), lerp(path[i][1], path[i + 1][1], k)]; } s -= segs[i]; }
+  return path[path.length - 1];
+}
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+let D = {};
+function build() {
+  cv.replaceChildren(); D = {};
+  const S = SC[cur];
+  if (S.relay) { buildRelay(); return; }
+  el('rect', { x: 14, y: 22, width: 372, height: 64, rx: 8, fill: '#eef2ff' }, cv);
+  el('rect', { x: 14, y: 164, width: 372, height: 76, rx: 8, fill: '#ecfdf5' }, cv);
+  lbl(cv, 380, 34, 'רשת המולטימדיה', { size: 8.5, bold: true, fill: '#4338ca', anchor: 'end' });
+  lbl(cv, 380, 176, 'רשת השלדה וההנעה', { size: 8.5, bold: true, fill: '#047857', anchor: 'end' });
+  el('line', { x1: 30, x2: 370, y1: TOP, y2: TOP, stroke: '#4338ca', 'stroke-width': 3 }, cv);
+  el('line', { x1: 30, x2: 370, y1: BOT, y2: BOT, stroke: '#047857', 'stroke-width': 3 }, cv);
+  el('line', { x1: MID, x2: MID, y1: TOP, y2: BOT, stroke: '#64748b', 'stroke-width': 3 }, cv);
+  // מודולים
+  el('line', { x1: 80, x2: 80, y1: 48, y2: TOP, stroke: '#4338ca', 'stroke-width': 2 }, cv);
+  el('line', { x1: 280, x2: 280, y1: 48, y2: TOP, stroke: '#4338ca', 'stroke-width': 2 }, cv);
+  node(cv, 80, 40, 70, 'מולטימדיה'); node(cv, 280, 40, 62, 'טלמטיקה');
+  [[100, 'ABS בלמים', 'abs'], [200, 'היגוי EPS', 'eps'], [300, 'מחשב מנוע', 'eng']].forEach(([x, n, k]) => { el('line', { x1: x, x2: x, y1: BOT, y2: 212, stroke: '#047857', 'stroke-width': 2 }, cv); D[k] = node(cv, x, 222, 68, n); });
+  if (S.gw) { D.gw = el('rect', { x: MID - 42, y: 112, width: 84, height: 34, rx: 6, fill: '#fef3c7', stroke: '#b45309', 'stroke-width': 1.6 }, cv); lbl(cv, MID, 126, 'שער מאובטח', { size: 9, bold: true, fill: '#b45309' }); lbl(cv, MID, 139, 'רשימה לבנה', { size: 7.5, fill: '#b45309' }); }
+  else lbl(cv, MID + 6, 132, 'חיבור ישיר: אין הפרדה', { size: 8.5, bold: true, fill: '#64748b', anchor: 'start' });
+  // התוקף
+  const hk = el('g', {}, cv);
+  if (!S.tap) { el('path', { d: 'M22,12 a8,8 0 0 1 16,0 M18,12 a12,12 0 0 1 24,0', fill: 'none', stroke: '#b91c1c', 'stroke-width': 1.5 }, hk); lbl(hk, 48, 14, 'תוקף מרחוק (סלולר)', { size: 8, bold: true, fill: '#b91c1c', anchor: 'start' }); el('path', { d: 'M30,16 V28', stroke: '#b91c1c', 'stroke-width': 1.5, 'stroke-dasharray': '2 2' }, hk); }
+  else { el('rect', { x: 348, y: 140, width: 26, height: 18, rx: 3, fill: '#fee2e2', stroke: '#b91c1c' }, hk); el('line', { x1: 361, x2: 361, y1: 158, y2: BOT, stroke: '#b91c1c', 'stroke-width': 2 }, hk); lbl(hk, 361, 134, 'התקן תוקף', { size: 8, bold: true, fill: '#b91c1c' }); }
+  D.msgs = S.ev.map(() => { const g = el('g', { opacity: 0 }, cv); el('circle', { r: 6, fill: '#fff', stroke: '#1c2333' }, g); const c = el('circle', { r: 4, fill: '#16a34a' }, g); return { g, c }; });
+  D.badge = el('g', {}, cv);
+}
+function buildRelay() {
+  // רכב
+  el('rect', { x: 0, y: 206, width: 400, height: 44, fill: '#e2e8f0' }, cv);
+  D.car = el('path', { d: 'M20,200 L20,180 Q22,168 40,166 L58,150 Q64,146 74,146 L100,146 Q110,146 116,154 L126,166 Q138,168 140,178 L140,200 Z', fill: '#cbd5e1', stroke: '#1c2333' }, cv);
+  el('circle', { cx: 46, cy: 202, r: 10, fill: '#1c2333' }, cv); el('circle', { cx: 116, cy: 202, r: 10, fill: '#1c2333' }, cv);
+  D.lock = lbl(cv, 80, 136, '', { size: 9.5, bold: true });
+  // בית ומפתח
+  el('path', { d: 'M290,206 V140 L340,104 L390,140 V206 Z', fill: '#fef3c7', stroke: '#1c2333' }, cv);
+  el('rect', { x: 330, y: 166, width: 22, height: 14, rx: 3, fill: '#475569' }, cv);
+  lbl(cv, 341, 160, 'מפתח', { size: 8.5, bold: true, fill: '#1c2333' });
+  // מכשירי הממסר
+  el('rect', { x: 156, y: 176, width: 22, height: 16, rx: 3, fill: '#fee2e2', stroke: '#b91c1c' }, cv);
+  el('rect', { x: 256, y: 176, width: 22, height: 16, rx: 3, fill: '#fee2e2', stroke: '#b91c1c' }, cv);
+  lbl(cv, 167, 206, 'ממסר A', { size: 8, bold: true, fill: '#b91c1c' }); lbl(cv, 267, 206, 'ממסר B', { size: 8, bold: true, fill: '#b91c1c' });
+  D.sig = el('path', { fill: 'none', stroke: '#2f6fd6', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, cv);
+  D.dot = el('circle', { r: 4.5, fill: '#2f6fd6', stroke: '#fff' }, cv);
+  D.uwb = lbl(cv, 200, 40, '', { size: 10, bold: true });
+  D.uwb2 = lbl(cv, 200, 56, '', { size: 8.5 });
+  D.badge = el('g', {}, cv);
+}
+const RELAY_PATH = [[130, 170], [167, 184], [267, 184], [341, 173], [267, 184], [167, 184], [130, 170]];
+function evState(e, t) { const u = (t - e.t) / DUR; return { u, live: u >= 0 && u <= 1.6 }; }
+function draw(t) {
+  const S = SC[cur];
+  D.badge.replaceChildren();
+  if (S.relay) {
+    const uwb = t >= 6, tt = uwb ? t - 6 : t, u = clamp(tt / 3, 0, 1);
+    D.sig.setAttribute('d', 'M' + RELAY_PATH.map((p) => p.join(',')).join(' L'));
+    const [x, y] = along(RELAY_PATH, u); D.dot.setAttribute('cx', x); D.dot.setAttribute('cy', y); D.dot.setAttribute('opacity', u < 1 ? 1 : 0);
+    const done = u >= 1;
+    const open = done && !uwb;
+    D.lock.textContent = !done ? 'הרכב שואל: המפתח קרוב?' : open ? 'נפתח והותנע!' : 'נשאר נעול';
+    D.lock.setAttribute('fill', !done ? '#5b6576' : open ? '#b91c1c' : '#16a34a');
+    D.uwb.textContent = uwb ? 'עם מדידת זמן מעבר (UWB)' : 'בלי מדידת זמן';
+    D.uwb.setAttribute('fill', uwb ? '#16a34a' : '#b91c1c');
+    D.uwb2.textContent = uwb ? (done ? 'נמדד כ־300 ns, מעל הסף (20 ns): המפתח רחוק' : 'מודד כמה זמן לוקח לאות לחזור') : 'הרכב בודק רק שהמפתח ענה';
+    return { uwb, done, open };
+  }
+  let stats = { sent: 0, ok: 0, blocked: 0, rejected: 0, danger: 0 };
+  S.ev.forEach((e, i) => {
+    const { u, live } = evState(e, t), m = D.msgs[i];
+    if (u >= 0) stats.sent++;
+    if (u >= 1) { if (e.kind === 'ok') stats.ok++; else if (e.at === 'gw') stats.blocked++; else if (S.tap) stats.rejected++; else stats.danger++; }
+    m.g.setAttribute('opacity', live ? (u > 1.3 ? (1.6 - u) / 0.3 : 1) : 0);
+    m.c.setAttribute('fill', e.kind === 'ok' ? '#16a34a' : '#dc2626');
+    const [x, y] = along(e.path, clamp(u, 0, 1)); m.g.setAttribute('transform', `translate(${x},${y})`);
+    if (live && u >= 1) {
+      const end = e.path[e.path.length - 1];
+      const bad = e.kind !== 'ok', danger = bad && !S.gw;
+      const col = !bad ? '#16a34a' : danger ? '#b91c1c' : '#b45309';
+      el('circle', { cx: end[0], cy: end[1], r: 10 + 8 * (u - 1), fill: 'none', stroke: col, 'stroke-width': 2.5, opacity: (1.6 - u) / 0.6 }, D.badge);
+      const bx = clamp(end[0], 70, 330), by = end[1] === BOT ? 154 : end[1] < 100 ? 98 : 104;
+      lbl(D.badge, bx, by, e.res, { size: 9.5, bold: true, fill: col });
+    }
+  });
+  if (D.abs) D.abs.setAttribute('fill', S.ev.some((e) => e.at === 'abs' && !S.gw && evState(e, t).live && evState(e, t).u >= 1) ? '#fecaca' : '#e2e8f0');
+  if (D.eng) D.eng.setAttribute('fill', S.ev.some((e) => e.at === 'eng' && !S.gw && evState(e, t).live && evState(e, t).u >= 1) ? '#fecaca' : '#e2e8f0');
+  return stats;
+}
+
+/* =========================================================================
+   יומן האירועים
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+let G = {};
+function buildLog() {
+  gsvg.replaceChildren(); G = {};
+  const S = SC[cur];
+  document.getElementById('gTitle').textContent = S.relay ? 'זמן מעבר האות' : 'יומן אירועים';
+  if (S.relay) {
+    // גרף עמודות: זמן מעבר נמדד מול הסף
+    const Y = (ns) => 180 - 140 * Math.log10(1 + ns) / Math.log10(1 + 400);
+    [0, 10, 20, 50, 100, 200, 400].forEach((ns) => { el('line', { x1: 60, x2: 380, y1: Y(ns), y2: Y(ns), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, 56, Y(ns) + 3, String(ns), { size: 7.5, anchor: 'end', halo: false }); });
+    lbl(gsvg, 56, 26, 'ns', { size: 8, anchor: 'end', bold: true });
+    el('line', { x1: 60, x2: 380, y1: Y(20), y2: Y(20), stroke: '#b91c1c', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }, gsvg);
+    lbl(gsvg, 210, Y(20) - 5, 'הסף לדוגמה: 20 ns', { size: 8, bold: true, fill: '#b91c1c' });
+    G.bars = [[130, 7, 'מפתח אמיתי במרחק 1 m', '#16a34a'], [290, 300, 'דרך ממסר (לדוגמה)', '#b91c1c']].map(([x, ns, t, c]) => {
+      const r = el('rect', { x: x - 26, y: Y(ns), width: 52, height: 180 - Y(ns), rx: 3, fill: c, opacity: 0.25 }, gsvg);
+      lbl(gsvg, x, Y(ns) - 5, `${ns} ns`, { size: 9, bold: true, fill: c });
+      lbl(gsvg, x, 196, t, { size: 8.5, bold: true, fill: c });
+      return r;
+    });
+    lbl(gsvg, 220, 212, 'הלוך וחזור למרחק 1 m לוקח בערך 7 ns', { size: 8 });
+    return;
+  }
+  el('line', { x1: 14, x2: 386, y1: 30, y2: 30, stroke: '#cbd5e1' }, gsvg);
+  [[384, 'זמן'], [330, 'מקור'], [250, 'הודעה'], [90, 'תוצאה']].forEach(([x, t]) => lbl(gsvg, x, 22, t, { size: 8.5, bold: true, fill: '#1c2333', anchor: x === 90 ? 'middle' : 'end' }));
+  G.rows = S.ev.map((e, i) => {
+    const y = 54 + i * 36, g = el('g', { opacity: 0 }, gsvg);
+    el('rect', { x: 14, y: y - 15, width: 372, height: 28, rx: 5, fill: e.kind === 'ok' ? '#f0fdf4' : (S.gw || S.tap) ? '#fffbeb' : '#fef2f2' }, g);
+    lbl(g, 384, y + 3, `${fmt(e.t + DUR, 1)} s`, { size: 8.5, anchor: 'end' });
+    lbl(g, 330, y + 3, e.who, { size: 8.5, anchor: 'end', bold: true, fill: e.kind === 'ok' ? '#16a34a' : '#b91c1c' });
+    lbl(g, 250, y + 3, e.msg, { size: 8.5, anchor: 'end', fill: '#1c2333' });
+    lbl(g, 90, y + 3, e.res, { size: 8.5, bold: true, fill: e.kind === 'ok' ? '#16a34a' : (S.gw || S.tap) ? '#b45309' : '#b91c1c' });
+    return { g, e };
+  });
+  G.sum = lbl(gsvg, 200, 186, '', { size: 9.5, bold: true });
+}
+function drawLog(t, st) {
+  const S = SC[cur];
+  if (S.relay) { G.bars[0].setAttribute('opacity', st.uwb ? 0.85 : 0.25); G.bars[1].setAttribute('opacity', st.uwb && st.done ? 0.85 : 0.25); return; }
+  G.rows.forEach((r) => r.g.setAttribute('opacity', t >= r.e.t + DUR ? 1 : 0));
+  G.sum.textContent = !S.gw ? 'אין שכבת הגנה: ההודעות המזויפות בוצעו' : S.tap ? 'SecOC: המקבל בודק MAC ומונה, והזיוף נדחה' : 'השער חוסם כל מה שלא ברשימה הלבנה';
+  G.sum.setAttribute('fill', !S.gw ? '#b91c1c' : '#16a34a');
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*(?:\s[A-Z][A-Za-z0-9]*)*|\d[\d.,]*\s?(?:ns|m)?/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  build(); buildLog();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = iso(S.title);
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur], st = draw(time); drawLog(time, st);
+  let P, r, formula;
+  if (S.relay) {
+    P = st.open ? { name: 'הרכב נפתח', nick: 'מתקפת ממסר הצליחה', color: '#b91c1c', text: 'הממסר העביר את האות, והרכב חשב שהמפתח קרוב. לא פוצח שום קוד.', k: 31 } : st.uwb && st.done ? { name: 'המתקפה נכשלה', nick: 'זמן המעבר ארוך מדי', color: '#16a34a', text: 'הרכב מדד את זמן המעבר של האות. הממסר הוסיף עיכוב, והרכב הבין שהמפתח רחוק.', k: 32 } : { name: 'האות עובר בממסר', nick: st.uwb ? 'עם UWB' : 'בלי UWB', color: '#2f6fd6', text: 'הרכב שולח שאלה, והממסרים מעבירים אותה למפתח שבבית ואת התשובה חזרה.', k: 30 };
+    r = [{ label: 'הגנה', text: st.uwb ? 'UWB' : 'אין' }, { label: 'מרחק המפתח', text: 'רחוק (בבית)' }, { label: 'זמן נמדד', text: st.uwb && st.done ? 'כ־300 ns' : '–' }, { label: 'סף', text: st.uwb ? '20 ns' : '–' }, { label: 'החלטה', text: !st.done ? '…' : st.open ? 'לפתוח' : 'לא לפתוח', cls: st.done ? (st.open ? 'hi' : 'ok') : '' }, { label: 'קוד פוצח?', text: 'לא' }];
+    formula = st.uwb ? 't נמדד ≈ 300 ns > 20 ns → המפתח רחוק → נשאר נעול' : 'המפתח ענה → פותחים (בלי לבדוק מרחק)';
+  } else {
+    const live = S.ev.filter((e) => evState(e, time).u >= 0).pop();
+    P = !live ? { name: 'הרשת עובדת', nick: 'הודעות רגילות', color: '#16a34a', text: 'הודעות רגילות עוברות ברשת.', k: 0 } : live.kind === 'ok' ? { name: 'הודעה מורשית', nick: live.msg, color: '#16a34a', text: `${live.who} שולח: ${live.msg}.`, k: 1 } : { name: !S.gw ? 'המתקפה הצליחה' : S.tap ? 'SecOC דוחה' : 'השער חוסם', nick: live.msg, color: !S.gw ? '#b91c1c' : '#b45309', text: !S.gw ? 'ההודעה המזויפת הגיעה למודול והוא ביצע אותה: CAN לא בודק מי שלח.' : S.tap ? 'ההודעה הגיעה, אבל המקבל בודק את קוד האימות והמונה ודוחה אותה.' : 'ההודעה לא ברשימה הלבנה, ולכן השער חוסם אותה ורושם אותה ביומן.', k: 2 };
+    r = [{ label: 'נשלחו', text: String(st.sent) }, { label: 'התקבלו (מורשות)', text: String(st.ok), cls: 'ok' }, { label: 'בוצעו (מזויפות)', text: String(st.danger), cls: st.danger ? 'hi' : '' }, { label: 'נחסמו בשער', text: String(st.blocked) }, { label: 'נדחו (SecOC)', text: String(st.rejected) }, { label: 'נקודת כניסה', text: S.tap ? 'חוטי הרשת' : 'מולטימדיה' }];
+    formula = !S.gw ? 'רשת אחת → כל הודעה מגיעה לכולם → אין בדיקה מי שלח' : S.tap ? 'MAC = f(מפתח סודי, הודעה, מונה) → המקבל מחשב ומשווה' : 'רשימה לבנה: רק מזהים מוגדרים עוברים → השאר נחסם ונרשם';
+  }
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="rtl" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; render(); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

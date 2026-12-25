@@ -6,7 +6,7 @@ export type LabCategory = { id: string; title: string; blurb: string; labs: stri
 export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'engine', title: 'מנוע', blurb: 'מנוע בעירה: מחזור, הזרקה ודלק, תזמון, סיכה וקירור, פליטה וטורבו.',
-    labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'bore-stroke', 'wankel', 'crank-forces', 'stress-strain', 'coolant', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire',
+    labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'bore-stroke', 'wankel', 'crank-forces', 'stress-strain', 'coolant', 'combustion', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire',
       'fuel-intro', 'common-rail', 'venturi', 'turbo', 'turbo-3d', 'oil-system', 'oil-wedge', 'water-pump',
       'cat-chem', 'cat-eff', 'dpf', 'crank-current', 'thermo-pv', 'otto-diesel'],
   },
@@ -19,7 +19,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'electric', title: 'חשמל ואלקטרוניקה', blurb: 'מעגלים, מדידות וסקופ, רכיבים, התנעה וטעינה, חיישנים ותקשורת ברכב.',
     labs: ['resistor-net', 'wiring', 'voltage-drop', 'scope', 'vref', 'comp-circuit', 'pn-junction', 'logic-gates', 'control-loop',
-      'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'abs-3d', 'network-topo', 'obd-dlc', 'eps-3d', 'headlight-level'],
+      'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'abs-3d', 'network-topo', 'cyber-gateway', 'obd-dlc', 'eps-3d', 'headlight-level'],
   },
   {
     id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית וניהול חום.',
@@ -28,11 +28,11 @@ export const LAB_CATEGORIES: LabCategory[] = [
   },
   {
     id: 'adas', title: 'ADAS ומערכות עזר לנהג', blurb: 'בקרת שיוט ושמירה על נתיב, חיישני תנועה, בקרה בחוג סגור, היגוי ומתלים חכמים.',
-    labs: ['adas-3d', 'imu-3d', 'control-loop', 'abs-3d', 'eps-3d', 'susp-active', 'network-topo', 'ml-learn'],
+    labs: ['adas-3d', 'imu-3d', 'control-loop', 'abs-3d', 'eps-3d', 'susp-active', 'network-topo', 'cyber-gateway', 'ml-learn'],
   },
   {
     id: 'thermo', title: 'תרמודינמיקה, מיזוג וזורמים', blurb: 'מחזורים תרמודינמיים, מיזוג אוויר ומשאבת חום, קירור, זרימה ולחות.',
-    labs: ['thermo-pv', 'otto-diesel', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'coolant', 'venturi', 'oil-wedge', 'lift-hydraulic'],
+    labs: ['thermo-pv', 'otto-diesel', 'combustion', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'coolant', 'venturi', 'oil-wedge', 'lift-hydraulic'],
   },
 ];
 

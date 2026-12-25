@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שריפה במנוע: למבדה, תערובת עשירה ודלה, ותוצרי בעירה</title>
+<meta name="description" content="אנימציה של מולקולות בתא השריפה: שריפה מושלמת של אוקטן ב־λ = 1, תערובת עשירה שנותנת CO, תערובת דלה עם עודף חמצן ו־NOx, ושריפה בדיזל עם פיח. כל המשוואות מאוזנות.">
+<style>
+/* =========================================================================
+   שריפה במנוע. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   כל תרחיש הוא משוואה מאוזנת (בודקים C, H ו־O). מספרי המולקולות לדוגמה, כדי שיהיה אפשר לספור.
+   תרחיש 1 הוא הדוגמה מהשיעור 737001: 2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O.
+   החנקן מהאוויר מצויר רק בחלקו (באוויר יש בערך 3.76 מולקולות N₂ לכל O₂).
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>שריפה במנוע</h1>
+    <p>למבדה, תערובת עשירה ודלה, ותוצרי הבעירה בבנזין ובדיזל. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>λ = 1</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>עשירה</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>דלה</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>דיזל</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="תא השריפה">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="תא שריפה עם בוכנה ומצת, ובתוכו מולקולות: שרשראות של דלק, זוגות חמצן אדומים וזוגות חנקן כחולים. אחרי ההצתה הן הופכות ל־CO₂, מים, ולפי התערובת גם CO, עודף חמצן, NO או פיח. מימין מקרא עם מספר המולקולות"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף עמודות: כמה מולקולות מכל סוג לפני השריפה ואחריה, ומתחת בדיקת איזון של אטומי פחמן, מימן וחמצן"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="12" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ss = (a, b, t) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- הכימיה ---------------- */
+// אטומים בכל מולקולה
+const SP = {
+  oct: { name: 'C₈H₁₈', he: 'אוקטן (בנזין)', at: { C: 8, H: 18 } },
+  cet: { name: 'C₁₆H₃₄', he: 'צטאן (סולר)', at: { C: 16, H: 34 } },
+  O2: { name: 'O₂', he: 'חמצן', at: { O: 2 } },
+  N2: { name: 'N₂', he: 'חנקן', at: { N: 2 } },
+  CO2: { name: 'CO₂', he: 'פחמן דו־חמצני', at: { C: 1, O: 2 } },
+  H2O: { name: 'H₂O', he: 'מים', at: { H: 2, O: 1 } },
+  CO: { name: 'CO', he: 'פחמן חד־חמצני', at: { C: 1, O: 1 } },
+  NO: { name: 'NO', he: 'תחמוצת חנקן', at: { N: 1, O: 1 } },
+  C: { name: 'C', he: 'פיח', at: { C: 1 } },
+};
+const SC = [
+  { title: 'שריפה מושלמת, λ = 1', T: 12, fuel: 'oct', lam: 1, afr: 14.7, N2: [12, 12],
+    before: { oct: 2, O2: 25 }, after: { CO2: 16, H2O: 18 },
+    eq: '2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O',
+    info: 'הדוגמה מהשיעור: שתי מולקולות אוקטן ו־25 מולקולות חמצן, בדיוק כמה שצריך. כל הפחמן הופך ל־CO₂ וכל המימן למים. זה היחס הסטויכיומטרי, בערך 14.7 ק"ג אוויר לכל ק"ג בנזין, כלומר λ = 1. החנקן מהאוויר עובר כמעט בלי שינוי (רק חלק ממנו מצויר).' },
+  { title: 'תערובת עשירה, λ < 1', T: 12, fuel: 'oct', lam: 21 / 25, afr: 14.7 * 21 / 25, N2: [12, 12],
+    before: { oct: 2, O2: 21 }, after: { CO2: 8, CO: 8, H2O: 18 },
+    eq: '2C₈H₁₈ + 21O₂ → 8CO₂ + 8CO + 18H₂O',
+    info: 'אותו דלק, אבל רק 21 מולקולות חמצן (λ ≈ 0.84). אין מספיק חמצן לכל הפחמן: חלק מאטומי הפחמן מקבלים רק אטום חמצן אחד, ונוצר CO, גז רעיל. בפועל נשאר גם קצת דלק לא שרוף (HC). המשוואה כאן מאוזנת בלי HC כדי שיהיה קל לספור.' },
+  { title: 'תערובת דלה, λ > 1', T: 12, fuel: 'oct', lam: 30 / 25, afr: 14.7 * 30 / 25, N2: [12, 11],
+    before: { oct: 2, O2: 30 }, after: { CO2: 16, H2O: 18, O2: 4, NO: 2 },
+    eq: '2C₈H₁₈ + 30O₂ + N₂ → 16CO₂ + 18H₂O + 4O₂ + 2NO',
+    info: '30 מולקולות חמצן (λ = 1.2): יש עודף אוויר. כל הפחמן נשרף ל־CO₂, ונשאר חמצן חופשי בפליטה. בטמפרטורה הגבוהה של השריפה חלק מהחנקן שבאוויר מתחבר לחמצן ונוצר NOx (כאן NO). תערובת דלה מדי גורמת למיסים ול־HC.' },
+  { title: 'דיזל: עודף אוויר, פיח ו־NOx', T: 12, fuel: 'cet', lam: 70 / 49, afr: 14.5 * 70 / 49, N2: [12, 11],
+    before: { cet: 2, O2: 70 }, after: { CO2: 28, H2O: 34, C: 4, O2: 24, NO: 2 },
+    eq: '2C₁₆H₃₄ + 70O₂ + N₂ → 28CO₂ + 34H₂O + 4C + 24O₂ + 2NO',
+    info: 'בדיזל מזריקים סולר לאוויר חם ודחוס, והוא נדלק מעצמו. בסך הכול יש הרבה עודף אוויר (λ ≈ 1.4 בדוגמה), אבל הסולר לא מתערבב בבת אחת: בלב הסילון חסר חמצן ונוצר פיח (חלקיקים, PM), ובשולי הלהבה החמים נוצר NOx. המספרים לדוגמה, והמשוואה מאוזנת.' },
+];
+const atoms = (set, N2 = 0) => { const a = { C: 0, H: 0, O: 0, N: 2 * N2 }; for (const k in set) for (const e in SP[k].at) a[e] += SP[k].at[e] * set[k]; return a; };
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-zλ][A-Za-z₀-₉]*|[-+−]?\d[\d.,]*)(?:\s?[=·/:]\s?[-+−]?\d[\d.,]*)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+// צבעי האטומים
+const AC = { C: '#374151', O: '#ef4444', H: '#ffffff', N: '#3b82f6' };
+const atom = (g, x, y, e, r) => el('circle', { cx: x, cy: y, r: r || { C: 3.2, O: 3, H: 1.9, N: 3 }[e], fill: AC[e], stroke: e === 'H' ? '#64748b' : 'none', 'stroke-width': 0.6 }, g);
+// ציור מולקולה סביב (0,0)
+function glyph(g, k) {
+  if (k === 'O2') { atom(g, -2.6, 0, 'O'); atom(g, 2.6, 0, 'O'); }
+  else if (k === 'N2') { atom(g, -2.6, 0, 'N'); atom(g, 2.6, 0, 'N'); }
+  else if (k === 'CO2') { atom(g, -5, 0, 'O'); atom(g, 0, 0, 'C'); atom(g, 5, 0, 'O'); }
+  else if (k === 'H2O') { atom(g, 0, 0, 'O'); atom(g, -3.6, 2.6, 'H'); atom(g, 3.6, 2.6, 'H'); }
+  else if (k === 'CO') { atom(g, -2.6, 0, 'C'); atom(g, 2.6, 0, 'O'); }
+  else if (k === 'NO') { atom(g, -2.6, 0, 'N'); atom(g, 2.6, 0, 'O'); }
+  else if (k === 'C') { atom(g, -2, -1.5, 'C', 3.4); atom(g, 2.4, -0.6, 'C', 3.4); atom(g, 0, 2.6, 'C', 3.4); atom(g, -3, 2.4, 'C', 2.6); }
+  else { const n = k === 'oct' ? 8 : 16, w = 4.2; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w, y = i % 2 ? 1.8 : -1.8; atom(g, x, y + (i % 2 ? 2.6 : -2.6), 'H', 1.4); atom(g, x, y, 'C', 2.6); } }
+}
+// מספרים פסאודו־אקראיים קבועים
+let seed = 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+const BOX = { x0: 26, x1: 284, top: 46 };
+let D = {};
+function build() {
+  cv.replaceChildren(); D = {};
+  const S = SC[cur];
+  el('rect', { x: 18, y: 36, width: 8, height: 194, fill: '#94a3b8' }, cv); el('rect', { x: 284, y: 36, width: 8, height: 194, fill: '#94a3b8' }, cv);
+  el('rect', { x: 18, y: 28, width: 274, height: 10, fill: '#94a3b8' }, cv);
+  // מצת או מזרק
+  el('rect', { x: 148, y: 12, width: 14, height: 22, rx: 2, fill: '#e2e8f0', stroke: '#1c2333' }, cv);
+  lbl(cv, 172, 22, S.fuel === 'cet' ? 'מזרק' : 'מצת', { size: 8.5, bold: true, fill: '#1c2333', anchor: 'start' });
+  D.flash = el('circle', { cx: 155, cy: 60, r: 0, fill: '#fde047', opacity: 0 }, cv);
+  D.glow = el('rect', { x: BOX.x0, y: BOX.top, width: BOX.x1 - BOX.x0, height: 150, fill: '#fb923c', opacity: 0 }, cv);
+  D.piston = el('g', {}, cv);
+  el('rect', { x: 27, y: 0, width: 256, height: 24, rx: 3, fill: '#64748b', stroke: '#1c2333' }, D.piston);
+  el('rect', { x: 140, y: 24, width: 30, height: 12, fill: '#94a3b8', stroke: '#1c2333' }, D.piston);
+  // חלקיקים
+  seed = 7 + cur * 13;
+  const mk = (k, phase) => { const g = el('g', {}, cv); glyph(g, k); return { g, k, phase, x: rnd(), y: rnd(), a: rnd() * 6.28, w: 0.4 + rnd() * 0.8, rot: rnd() * 360 }; };
+  D.parts = [];
+  for (const k in S.before) for (let i = 0; i < S.before[k]; i++) D.parts.push(mk(k, 'b'));
+  for (let i = 0; i < S.N2[0]; i++) D.parts.push(mk('N2', i < S.N2[1] ? 'n' : 'b'));
+  for (const k in S.after) for (let i = 0; i < S.after[k]; i++) D.parts.push(mk(k, 'a'));
+  // מקרא
+  const keys = [...new Set([...Object.keys(S.before), 'N2', ...Object.keys(S.after)])];
+  D.leg = keys.map((k, i) => {
+    const y = 48 + i * 19, g = el('g', { transform: `translate(310,${y})` }, cv); glyph(g, k);
+    if (k === 'cet') g.setAttribute('transform', `translate(318,${y}) scale(0.55)`);
+    if (k === 'oct') g.setAttribute('transform', `translate(312,${y}) scale(0.8)`);
+    const t = lbl(cv, 396, y + 3, '', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
+    return { k, t };
+  });
+  D.eq = lbl(cv, 155, 248, '', { size: 8.5, bold: true, fill: '#1c2333' });
+}
+function draw(t) {
+  const S = SC[cur];
+  const comp = ss(0, 3, t) - ss(4, 8, t);                    // דחיסה ואז התפשטות
+  const pY = lerp(206, 140, comp);
+  D.piston.setAttribute('transform', `translate(0,${pY})`);
+  const u = ss(3, 4.2, t);                                   // התקדמות התגובה
+  const fl = t >= 3 && t < 4 ? 1 - (t - 3) : 0;
+  D.flash.setAttribute('r', 10 + 60 * (1 - fl)); D.flash.setAttribute('opacity', (fl * 0.8).toFixed(2));
+  if (S.fuel === 'cet') D.flash.setAttribute('cy', 90);
+  D.glow.setAttribute('opacity', (0.28 * (ss(3, 3.6, t) - ss(4.5, 7, t))).toFixed(2)); D.glow.setAttribute('height', Math.max(0, pY - BOX.top));
+  const H = pY - BOX.top - 10;
+  D.parts.forEach((p) => {
+    const op = p.phase === 'b' ? 1 - u : p.phase === 'a' ? u : 1;
+    const x = BOX.x0 + 10 + (BOX.x1 - BOX.x0 - 20) * ((((p.x + 0.04 * Math.sin(wall * p.w + p.a)) % 1) + 1) % 1);
+    const y = BOX.top + 8 + H * clamp(p.y + 0.04 * Math.cos(wall * p.w * 1.3 + p.a), 0.02, 0.98);
+    const sc = p.phase === 'a' && u < 1 ? 0.6 + 0.4 * u : 1;
+    p.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(p.rot + wall * 20 * p.w).toFixed(0)}) scale(${sc.toFixed(2)})`);
+    p.g.setAttribute('opacity', op.toFixed(2));
+  });
+  const after = u > 0.5;
+  D.leg.forEach((o) => {
+    const n = o.k === 'N2' ? S.N2[after ? 1 : 0] : (after ? S.after[o.k] : S.before[o.k]) || 0;
+    o.t.textContent = `${SP[o.k].name} ${n}`;
+    o.t.setAttribute('opacity', n ? 1 : 0.3);
+  });
+  D.eq.textContent = S.eq;
+  return { u, after };
+}
+
+/* =========================================================================
+   הגרף: עמודות לפני ואחרי
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+let G = {};
+function buildGraph() {
+  gsvg.replaceChildren(); G = {};
+  const S = SC[cur];
+  document.getElementById('gTitle').textContent = 'מולקולות לפני ואחרי';
+  const bars = [...Object.keys(S.before).map((k) => ['b', k, S.before[k]]), ...Object.keys(S.after).map((k) => ['a', k, S.after[k]])];
+  const max = Math.max(...bars.map((b) => b[2])), y0 = 150, hMax = 110;
+  const nb = Object.keys(S.before).length, na = Object.keys(S.after).length;
+  const W = 330 / (nb + na + 1), x0 = 50;
+  el('line', { x1: 40, x2: 390, y1: y0, y2: y0, stroke: '#94a3b8' }, gsvg);
+  const col = { oct: '#a16207', cet: '#a16207', O2: '#ef4444', CO2: '#374151', H2O: '#0ea5e9', CO: '#b91c1c', NO: '#7c3aed', C: '#111827' };
+  G.bars = bars.map(([ph, k, n], i) => {
+    const x = x0 + (i + (ph === 'a' ? 1 : 0)) * W, h = hMax * n / max;
+    const r = el('rect', { x: x + W * 0.15, y: y0 - h, width: W * 0.7, height: h, rx: 2, fill: col[k], opacity: 0.85 }, gsvg);
+    lbl(gsvg, x + W / 2, y0 - h - 4, String(n), { size: 9, bold: true, fill: '#1c2333' });
+    lbl(gsvg, x + W / 2, y0 + 12, SP[k].name, { size: 8.5, bold: true, fill: col[k] });
+    return { r, ph };
+  });
+  lbl(gsvg, x0 + nb * W / 2, 22, 'לפני', { size: 10, bold: true, fill: '#1c2333' });
+  lbl(gsvg, x0 + (nb + 1 + na / 2) * W, 22, 'אחרי', { size: 10, bold: true, fill: '#1c2333' });
+  el('line', { x1: x0 + (nb + 0.5) * W, x2: x0 + (nb + 0.5) * W, y1: 26, y2: y0 + 16, stroke: '#cbd5e1', 'stroke-dasharray': '3 3' }, gsvg);
+  lbl(gsvg, x0 + (nb + 0.5) * W, 88, '→', { size: 16, bold: true, fill: '#94a3b8', halo: false });
+  const A = atoms(S.before, S.N2[0]), B = atoms(S.after, S.N2[1]);
+  const t = el('text', { x: 215, y: 186, 'font-size': 9.5, 'font-weight': 700, fill: '#16a34a', 'text-anchor': 'middle', direction: 'ltr' }, gsvg);
+  t.textContent = `C ${A.C} = ${B.C} · H ${A.H} = ${B.H} · O ${A.O} = ${B.O}` + (S.N2[1] !== S.N2[0] ? ` · N ${A.N} = ${B.N}` : '');
+  lbl(gsvg, 215, 204, 'בדיקת איזון: אותו מספר אטומים משני הצדדים', { size: 8.5 });
+}
+function drawGraph(u) { G.bars.forEach((b) => b.r.setAttribute('opacity', (b.ph === 'b' ? 0.35 + 0.5 * (1 - u) : 0.35 + 0.5 * u).toFixed(2))); }
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/λ\s?[=≈<>]\s?\d[\d.,]*|λ\s?[<>=]\s?1|[A-Z][A-Za-z₀-₉]*|\d[\d.,]*/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  build(); buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = iso(S.title);
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur], st = draw(time); drawGraph(st.u);
+  let P;
+  if (time < 3) P = { name: S.fuel === 'cet' ? 'דחיסת אוויר' : 'דחיסת התערובת', nick: 'לפני ההצתה', color: '#2f6fd6', text: S.fuel === 'cet' ? 'הבוכנה דוחסת אוויר בלבד, והוא מתחמם מאוד. הסולר יוזרק בסוף הדחיסה.' : 'הבוכנה דוחסת את תערובת הדלק והאוויר.', k: 0 };
+  else if (time < 4.5) P = { name: S.fuel === 'cet' ? 'הזרקה והצתה עצמית' : 'הצתה', nick: 'התגובה', color: '#ea580c', text: S.fuel === 'cet' ? 'הסולר מוזרק לאוויר החם ונדלק מעצמו. המולקולות נשברות ומתחברות לחמצן.' : 'הניצוץ מצית את התערובת. המולקולות נשברות והאטומים מתחברים מחדש.', k: 1 };
+  else P = { name: 'תוצרי הבעירה', nick: 'מה יוצא בפליטה', color: '#1c2333', text: 'הגזים החמים דוחפים את הבוכנה. אלה המולקולות שיצאו לפליטה.', k: 2 };
+  const A = S.after;
+  const r = [
+    { label: 'λ', text: fmt(S.lam, 2), cls: Math.abs(S.lam - 1) < 0.01 ? 'ok' : '' },
+    { label: 'יחס אוויר־דלק', text: `${fmt(S.afr, 1)} : 1` },
+    { label: 'CO₂', text: String(A.CO2 || 0) },
+    { label: 'CO', text: String(A.CO || 0), cls: A.CO ? 'hi' : '' },
+    { label: 'O₂ עודף', text: String(A.O2 || 0) },
+    S.fuel === 'cet' ? { label: 'NO / פיח', text: `${A.NO || 0} / ${A.C || 0}`, cls: 'hi' } : { label: 'NO', text: String(A.NO || 0), cls: A.NO ? 'hi' : '' },
+  ];
+  const formula = `${S.eq} · λ = ${fmt(S.lam, 2)}`;
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
