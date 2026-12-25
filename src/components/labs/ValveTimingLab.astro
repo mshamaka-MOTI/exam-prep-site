@@ -19,7 +19,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
   <h2>התנסות: דיאגרמת תזמון שסתומים</h2>
   <p class="lab-meta">
     <span class="chip">כ־8 דקות</span>
-    בסוף תדעו לקרוא דיאגרמת תזמון, לחשב את זווית הפתיחה של <b class="c-in">שסתום היניקה</b> ושל <b class="c-ex">שסתום הפליטה</b>, ולחשב את <b class="c-ov">החפיפה</b>.
+    בסוף תדעו לקרוא דיאגרמת תזמון, לחשב את זווית הפתיחה של <b class="c-in">שסתום היניקה</b> ושל <b class="c-ex">שסתום הפליטה</b>, לחשב את <b class="c-ov">החפיפה</b>, ולחשב כמה זמן השסתום פתוח בסל"ד נתון: <bdi dir="ltr">t = α / (6·n)</bdi>.
   </p>
   <div class="lab-grid">
     <figure class="lab-fig">
@@ -76,7 +76,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
 
 <script>
   import { icon } from '../../lib/icons';
-  import { runLab, pick, near, still, type Task } from '../../lib/lab';
+  import { runLab, pick, near, fmt, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="valve-timing"]');
   if (root) init(root);
 
@@ -140,6 +140,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     });
 
     const random = () => { v = { io: pick(8, 30, 2), ic: pick(36, 64, 2), eo: pick(40, 62, 2), ec: pick(6, 28, 2) }; paint(); };
+    let rpm = 6000; // לחישוב זמן הפתיחה
     const deg = '°';
     const tasks: Task[] = [
       {
@@ -172,7 +173,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
           if (x === ok) return [true, `נכון! IO + 180° + IC = ${v.io} + 180 + ${v.ic} = ${ok}°`];
           if (x === v.io + v.ic) return [false, 'שכחתם את המהלך עצמו: בין נמ"ע לנמ"ת יש עוד 180°.'];
           if (x === v.io + 360 + v.ic) return [false, 'מהלך אחד (מנמ"ע לנמ"ת) הוא 180°, לא 360°.'];
-          return [false, 'רמז: זווית הפתיחה = IO + 180° + IC.'];
+          return [false, 'רמז: זווית הפתיחה = <bdi dir="ltr" style="white-space:nowrap">IO + 180° + IC</bdi>.'];
         },
       },
       {
@@ -197,6 +198,20 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
           if (x === v.ic + v.eo) return [false, 'IC ו־EO נמצאים סביב <b>נמ"ת</b>, ושם אין חפיפה. החפיפה היא סביב נמ"ע: IO + EC.'];
           if (x === Math.abs(v.io - v.ec)) return [false, 'IO לפני נמ"ע ו־EC אחריו, ולכן מחברים ולא מחסירים.'];
           return [false, 'רמז: החפיפה מתחילה ב־IO (לפני נמ"ע) ונגמרת ב־EC (אחרי נמ"ע).'];
+        },
+      },
+      {
+        id: 'time-in', title: 'זמן הפתיחה', field: 'ms',
+        setup: () => { random(); rpm = pick(2000, 7000, 500); },
+        prompt: () => `המנוע מסתובב ב־<b>${rpm.toLocaleString('en-US')} סל"ד</b>. כמה <b>אלפיות שנייה (ms)</b> <b class="c-in">שסתום היניקה</b> פתוח? גל הארכובה עושה <bdi dir="ltr">6·n</bdi> מעלות בשנייה, ולכן <bdi dir="ltr" style="white-space:nowrap">t = α / (6·n)</bdi>.`,
+        check: (x) => {
+          const a = v.io + 180 + v.ic, ms = (a / (6 * rpm)) * 1000;
+          const ok = `<bdi dir="ltr" style="white-space:nowrap">t = ${a} / (6 · ${rpm})</bdi> <bdi dir="ltr" style="white-space:nowrap">= ${(ms / 1000).toFixed(4)} s ≈ ${fmt(ms)} ms</bdi>`;
+          if (near(x, ms, 0.15)) return [true, `נכון! זווית הפתיחה <bdi dir="ltr" style="white-space:nowrap">α = ${v.io} + 180 + ${v.ic} = ${a}°</bdi>, ולכן ${ok}. בסל"ד גבוה יש לגזים עוד פחות זמן למלא את הצילינדר.`];
+          if (near(x, ms / 1000, 0.0006)) return [false, `זה הזמן בשניות. כאן מבקשים אלפיות שנייה: כפול 1000. ${ok}.`];
+          if (near(x, ((v.io + v.ic) / (6 * rpm)) * 1000, 0.15)) return [false, 'שכחתם את 180° של המהלך עצמו. זווית הפתיחה = IO + 180° + IC.'];
+          if (near(x, (a / rpm) * 1000, 0.5) || near(x, (a / (360 * rpm)) * 1000, 0.05)) return [false, 'בדקו את ההמרה: n סיבובים בדקה = <bdi dir="ltr">6·n</bdi> מעלות בשנייה (360° חלקי 60 שניות). <bdi dir="ltr" style="white-space:nowrap">t = α / (6·n)</bdi>.'];
+          return [false, 'רמז: קודם זווית הפתיחה (<bdi dir="ltr" style="white-space:nowrap">IO + 180° + IC</bdi>), ואז <bdi dir="ltr" style="white-space:nowrap">t = α / (6·n)</bdi> בשניות, וכפול 1000 לאלפיות שנייה.'];
         },
       },
       {
@@ -237,15 +252,19 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
         explore: (box) => {
           box.innerHTML = `<div class="lab-explore">
             ${(['io', 'ic', 'eo', 'ec'] as const).map((k) => `<label>${{ io: 'IO פתיחת יניקה', ic: 'IC סגירת יניקה', eo: 'EO פתיחת פליטה', ec: 'EC סגירת פליטה' }[k]} <input type="range" min="0" max="${k === 'io' || k === 'ec' ? 40 : 70}" value="${v[k]}" data-x="${k}"> <output dir="ltr"></output></label>`).join('')}
+            <label>סל"ד המנוע <input type="range" min="1000" max="8000" step="250" value="${rpm}" data-rpm> <output dir="ltr"></output></label>
             <p class="lab-result"></p></div>`;
           const calc = () => {
             box.querySelectorAll<HTMLInputElement>('[data-x]').forEach((i) => {
               v[i.dataset.x as 'io'] = Number(i.value);
               i.nextElementSibling!.textContent = `${i.value}°`;
             });
+            const r = box.querySelector<HTMLInputElement>('[data-rpm]')!;
+            rpm = Number(r.value); r.nextElementSibling!.textContent = rpm.toLocaleString('en-US');
+            const ms = (a: number) => fmt((a / (6 * rpm)) * 1000);
             paint();
             box.querySelector('.lab-result')!.innerHTML =
-              `<span class="c-in">יניקה פתוח <bdi dir="ltr">${v.io + 180 + v.ic}°</bdi></span> · <span class="c-ex">פליטה פתוח <bdi dir="ltr">${v.eo + 180 + v.ec}°</bdi></span> · <b class="c-ov">חפיפה <bdi dir="ltr">${v.io + v.ec}°</bdi></b>`;
+              `<span class="c-in">יניקה פתוח <bdi dir="ltr">${v.io + 180 + v.ic}°</bdi> (<bdi dir="ltr">${ms(v.io + 180 + v.ic)} ms</bdi>)</span> · <span class="c-ex">פליטה פתוח <bdi dir="ltr">${v.eo + 180 + v.ec}°</bdi> (<bdi dir="ltr">${ms(v.eo + 180 + v.ec)} ms</bdi>)</span> · <b class="c-ov">חפיפה <bdi dir="ltr">${v.io + v.ec}°</bdi> (<bdi dir="ltr">${ms(v.io + v.ec)} ms</bdi>)</b>`;
           };
           box.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
           calc();
@@ -258,3 +277,8 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     });
   }
 </script>
+
+<style is:global>
+  /* 10 משימות: המספר 10 לא נשבר לשתי שורות בכפתור העגול */
+  [data-lab="valve-timing"] .lab-dots button { padding: 0; white-space: nowrap; }
+</style>

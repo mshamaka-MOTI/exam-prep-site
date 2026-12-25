@@ -1,0 +1,247 @@
+---
+// מעבדה: שקע האבחון בעל 16 הפינים (737913 ש15). לחיצה על פין מציגה את תפקידו (CAN-H 6, CAN-L 14, מצבר 16, הארקות 4 ו־5,
+// קו K 7 ועוד), מדידות בסיסיות כשהסורק לא מתחבר (12.6 V, 60 Ω) עם תקלות לדוגמה, ופענוח קוד תקלה (P, C, B, U).
+// דו־ממד (SVG + JS). השקע מצויר כבר בשרת (src/lib/obd.ts), ולכן גם בלי JavaScript רואים את הפינים והמקרא.
+import Lesson2d from './Lesson2d.astro';
+import Icon from '../Icon.astro';
+import { PINS, GROUPS, CHECKS, FAULTS, DTC_EXAMPLES, draw, W, H, type Group } from '../../lib/obd';
+const practice = {
+  '737913/networks': [
+    { id: '737913/2022-spring/q15', t: 'בדיקות CAN במצב שינה: התנגדות וזליגה' },
+    { id: '737913/2023-spring/q15', t: 'CAN: חוטים שזורים ונגדי סיום' },
+    { id: '737913/2023-spring/q16', t: 'רמות המתח ב־CAN: ביט 0 וקצר בין הקווים' },
+    { id: '737913/2022-spring/q16', t: 'מתח הפרשי של ביט 0 וביט 1' },
+  ],
+};
+const groups = Object.entries(GROUPS) as [Group, (typeof GROUPS)[Group]][];
+const pinsOf = (g: Group) => PINS.filter((p) => p.group === g).map((p) => p.n).join(', ');
+---
+
+<Lesson2d
+  id="obd-dlc"
+  stepTitle="התנסות: שקע האבחון (16 פינים)"
+  minutes={7}
+  goal="לוחצים על פין בשקע האבחון ורואים <b>מה יש בו</b>: <bdi dir='ltr'>CAN-H</bdi> בפין 6, <bdi dir='ltr'>CAN-L</bdi> בפין 14, <b>מצבר</b> בפין 16 ו<b>הארקות</b> בפינים 4 ו־5. מודדים כמו במוסך כשהסורק לא מתחבר, ומפענחים קוד תקלה לפי האותיות <b>P, C, B, U</b>."
+  partsText="השקע (DLC, Data Link Connector: מחבר קישור נתונים) בתקן <b>SAE J1962</b>, במבט מהצד שאליו מכניסים את התקע של הסורק. הצלע הרחבה למעלה. בשורה העליונה פינים <b>1–8</b> משמאל לימין, ובתחתונה <b>9–16</b>. כל צבע הוא סוג אחר של פין (ראו המקרא). פינים אפורים הם <b>לשימוש היצרן</b>: התקן לא קובע מה יש בהם."
+  question={{
+    q: 'מחברים סורק לשקע, והוא לא נדלק בכלל. מה בודקים קודם?',
+    options: [
+      { label: 'מתח בפין 16 מול הארקה (פין 4)', ok: true },
+      { label: 'התנגדות בין פין 6 לפין 14', ok: false },
+      { label: 'מתח בפין 7 (קו K)', ok: false },
+      { label: 'קוד תקלה U0100', ok: false },
+    ],
+    right: 'נכון. הסורק מקבל את המתח שלו מפין 16 (+12 V מהמצבר) והארקה מפינים 4 ו־5. אם אין מתח, בודקים את הנתיך של השקע. רק אם הסורק נדלק ולא מתקשר, בודקים את קווי ה־CAN (6 ו־14).',
+    wrong: 'לא בדיוק. אם הסורק לא נדלק בכלל, הבעיה היא בהזנה: פין 16 (+12 V מהמצבר) מול הארקה בפינים 4 ו־5. בדרך כלל זה נתיך שרוף. את ה־CAN בודקים רק כשהסורק נדלק ולא מתקשר.',
+  }}
+  motionText="לחצו <b>סיור</b>: האיור עובר מפין לפין חשוב ומסביר כל אחד. אחר כך בחרו <b>בדיקה</b>: חודי המודד (<b class='od-r-t'>אדום +</b>, <b>שחור −</b>) מתחברים לשני פינים, והמודד מראה את הקריאה. בחרו <b>תקלה</b> וראו איך הקריאה משתנה."
+  keysTitle="מצבים חשובים"
+  keys={[
+    { key: 'p16', label: 'פין 16', note: '+12 V קבוע מהמצבר' },
+    { key: 'gnd', label: 'פינים 4 ו־5', note: 'הארקת שלדה והארקת אות' },
+    { key: 'can', label: 'פינים 6 ו־14', note: 'CAN‑H ו־CAN‑L' },
+    { key: 'k', label: 'פין 7', note: 'קו K ברכבים ישנים' },
+    { key: 'term', label: '60 Ω בין 6 ל־14', note: 'שני נגדי סיום, מצבר מנותק' },
+    { key: 'term1', label: '120 Ω', note: 'נגד סיום אחד חסר' },
+    { key: 'short', label: 'קצר CAN‑H ו־CAN‑L', note: '0 Ω, הרשת לא עובדת' },
+    { key: 'fuse', label: 'אין 12 V בפין 16', note: 'הנתיך שרוף, הסורק לא נדלק' },
+  ]}
+  practice={practice}
+>
+  <div class="od" data-od>
+    <figure class="od-fig st-fig">
+      <svg class="od-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="od-t">
+        <title id="od-t">שקע האבחון: 16 פינים בשתי שורות. 4 ו־5 הארקות, 6 CAN High, 14 CAN Low, 7 ו־15 קווי K ו־L, 2 ו־10 J1850, 16 מתח מצבר, ושאר הפינים לשימוש היצרן. לחצו על פין כדי לראות את תפקידו</title>
+        <g class="od-g" set:html={draw(16, null)} />
+      </svg>
+      <ul class="od-legend">
+        {groups.map(([g, x]) => <li><span class="od-sw" style={`background:${x.fill}`}></span><span>{x.name}: <bdi dir="ltr">{pinsOf(g)}</bdi></span></li>)}
+      </ul>
+    </figure>
+
+    <div class="od-panel">
+      <div class="od-info" aria-live="polite">
+        <p class="od-info-h"><b>פין 16: +12 V מהמצבר</b></p>
+        <p class="od-info-b" set:html={PINS[15].role} />
+      </div>
+      <div class="motion-ctl" data-js-only hidden>
+        <button type="button" class="motion-btn motion-play od-play" aria-pressed="false"><Icon name="play" /> סיור</button>
+      </div>
+      <fieldset class="od-box" data-js-only hidden>
+        <legend>מדידה עם רב־מודד</legend>
+        <label class="od-sel"><span>בדיקה</span>
+          <select class="od-check">
+            <option value="">(בלי מדידה)</option>
+            {Object.entries(CHECKS).map(([k, c]) => <option value={k}>{c.title}</option>)}
+          </select></label>
+        <label class="od-sel"><span>תקלה לדוגמה</span>
+          <select class="od-fault">
+            {Object.entries(FAULTS).map(([k, t]) => <option value={k}>{t}</option>)}
+          </select></label>
+        <div class="od-meter" hidden>
+          <div class="od-lcd" dir="ltr"><span class="od-val">--</span></div>
+          <p class="od-cond muted"></p>
+          <p class="od-verdict"></p>
+        </div>
+      </fieldset>
+      <fieldset class="od-box od-dtc" data-js-only hidden>
+        <legend>פענוח קוד תקלה (DTC)</legend>
+        <div class="od-ex" role="group" aria-label="קודים לדוגמה">
+          {Object.keys(DTC_EXAMPLES).map((c) => <button type="button" class="od-code" data-code={c} dir="ltr">{c}</button>)}
+        </div>
+        <label class="od-sel od-in"><span>או הקלידו קוד</span><input type="text" class="od-dtc-in" dir="ltr" maxlength="5" placeholder="P0301" autocomplete="off" spellcheck="false" /></label>
+        <div class="od-dtc-out" aria-live="polite"></div>
+      </fieldset>
+    </div>
+  </div>
+</Lesson2d>
+
+<style is:global>
+  .od { display: grid; grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .od > * { min-width: 0; }
+  .od-fig { margin: 0; }
+  .od-fig svg { display: block; width: 100%; height: auto; background: var(--figure-bg); border: 1px solid var(--line); border-radius: var(--r-3); direction: ltr; touch-action: manipulation; }
+  @media (max-width: 640px) { .od-fig svg { width: calc(100% + 44px); margin-inline: -22px; border-radius: 0; border-inline: 0; } }
+  .od-legend { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 3px; font-size: 0.85rem; }
+  .od-legend li { display: flex; align-items: center; gap: 6px; }
+  .od-sw { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #475569; }
+  .od-info { margin: 0 0 10px; padding: 8px 10px; border-radius: var(--r-2); background: var(--surface-2); border-inline-start: 4px solid var(--c, #c62828); min-height: 6.5em; }
+  .od-info p { margin: 0 0 4px; } .od-info-b { font-size: 0.92rem; }
+  .od-panel .motion-ctl { margin: 0 0 10px; justify-content: flex-start; }
+  .od-box { border: 1px solid var(--line); border-radius: var(--r-2); padding: 6px 10px 10px; margin: 0 0 10px; display: grid; gap: 8px; }
+  .od-box legend { padding: 0 4px; font-weight: 700; font-size: 0.9rem; }
+  .od-sel { display: flex; flex-direction: column; gap: 2px; font-size: 0.88rem; }
+  .od-sel select, .od-sel input { font: inherit; min-height: 40px; width: 100%; min-width: 0; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); color: var(--ink); }
+  .od-meter { display: grid; gap: 4px; }
+  .od-lcd { background: #1e293b; color: #a7f3d0; border-radius: var(--r-2); padding: 6px 12px; font: 700 1.6rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; text-align: center; }
+  .od-cond { margin: 0; font-size: 0.85rem; }
+  .od-verdict { margin: 0; font-size: 0.92rem; padding: 6px 10px; border-radius: var(--r-2); border-inline-start: 4px solid var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface)); }
+  .od-verdict.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--bad-ink); }
+  .od-ex { display: flex; flex-wrap: wrap; gap: 6px; }
+  .od-code { font: 700 0.95rem ui-monospace, "Cascadia Mono", Consolas, monospace; min-height: 40px; min-width: 64px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .od-code[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .od-in input { max-width: 10em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; text-transform: uppercase; }
+  .od-dtc-out ol { margin: 4px 0 0; padding-inline-start: 1.3em; font-size: 0.9rem; }
+  .od-dtc-out .od-big { font: 700 1.3rem ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.08em; margin: 0; }
+  .od-dtc-out .od-big span { padding: 0 2px; border-bottom: 3px solid; }
+  .od-dtc-out p { margin: 4px 0 0; }
+  .od-r-t { color: var(--fig-fault-ink); }
+  @media (max-width: 760px) { .od { grid-template-columns: 1fr; } }
+  @media print { .od { grid-template-columns: 1fr; } .od-fig svg { max-width: 130mm; margin: 0 auto; } }
+  /* ציור */
+  .od svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
+  .od svg text.od-ltr { direction: ltr; }
+  .od-bg { fill: #fff; }
+  .od-body { fill: #334155; stroke: #0f172a; stroke-width: 2; }
+  .od-face { fill: #1e293b; }
+  .od-pin { cursor: pointer; outline: none; }
+  .od-hit { fill: transparent; }
+  .od-slot { stroke: #f8fafc; stroke-width: 1.5; }
+  .od-pin:hover .od-hit, .od-pin:focus-visible .od-hit { fill: #fbbf24; }
+  .od-pin.on .od-hit { fill: #fde047; }
+  .od-num { font-size: 15px; font-weight: 700; direction: ltr !important; }
+  .od-lead { stroke: #94a3b8; stroke-width: 1.2; }
+  .od-tag { font-size: 15px; font-weight: 700; }
+  .od-pr-r { fill: none; stroke: #ef4444; stroke-width: 3.5; } .od-pr-r-c { fill: #c62828; }
+  .od-pr-b { fill: none; stroke: #f8fafc; stroke-width: 3.5; stroke-dasharray: 5 3; } .od-pr-b-c { fill: #0f172a; stroke: #f8fafc; stroke-width: 1.5; }
+  .od-pr-t { font-size: 15px; font-weight: 700; fill: #fff; direction: ltr !important; }
+</style>
+
+<script>
+  import { icon } from '../../lib/icons';
+  import { still } from '../../lib/lab';
+  import { PINS, GROUPS, CHECKS, reading, decode, DTC_EXAMPLES, draw, type Check, type Fault } from '../../lib/obd';
+  const root = document.querySelector<HTMLElement>('[data-lab="obd-dlc"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const st = { pin: 16, check: '' as Check | '', fault: 'none' as Fault, code: '' };
+    const chk = $<HTMLSelectElement>('.od-check'), flt = $<HTMLSelectElement>('.od-fault'), play = $<HTMLButtonElement>('.od-play');
+    const dIn = $<HTMLInputElement>('.od-dtc-in');
+    const drawAll = () => {
+      const c = st.check ? CHECKS[st.check] : null;
+      $('.od-g').innerHTML = draw(st.pin, c ? [c.a, c.b] : null);
+      const p = PINS[st.pin - 1], g = GROUPS[p.group];
+      const info = $('.od-info');
+      info.style.setProperty('--c', p.group === 'oem' ? '#64748b' : g.fill);
+      $('.od-info-h').innerHTML = `<b>פין ${p.n}: <bdi>${p.name}</bdi></b>`;
+      $('.od-info-b').innerHTML = p.role;
+      chk.value = st.check; flt.value = st.fault;
+      const m = $('.od-meter');
+      m.hidden = !c;
+      if (c && st.check) {
+        const r = reading(st.check, st.fault);
+        $('.od-val').textContent = r.v;
+        $('.od-cond').textContent = `${c.mode === 'V' ? 'מתח (V DC)' : 'התנגדות (Ω)'} · ${c.cond}`;
+        const v = $('.od-verdict');
+        v.textContent = r.why; v.classList.toggle('bad', !r.ok);
+      }
+      const out = $('.od-dtc-out'), d = st.code ? decode(st.code) : null;
+      root.querySelectorAll<HTMLButtonElement>('[data-code]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.code === st.code)));
+      if (!st.code) out.innerHTML = '<p class="muted">בחרו קוד לדוגמה או הקלידו קוד בן 5 תווים (אות ו־4 ספרות).</p>';
+      else if (!d) out.innerHTML = '<p>קוד תקלה בנוי מ<b>אות</b> (P, C, B או U) ו<b>ארבע ספרות</b>, למשל <bdi dir="ltr">P0301</bdi>.</p>';
+      else {
+        const cols = ['var(--fig-intake-ink)', 'var(--fig-fault-ink)', 'var(--fig-ok-ink)', 'var(--fig-overlap-ink)'];
+        const seg = [d.code[0], d.code[1], d.code[2], d.code.slice(3)];
+        out.innerHTML = `<p class="od-big" dir="ltr">${seg.map((s, i) => `<span style="border-color:${cols[i]}">${s}</span>`).join('')}</p>
+          <ol>${d.parts.map((t, i) => `<li style="--m:${cols[i]}"><span style="color:${cols[i]}">■</span> ${t}</li>`).join('')}</ol>
+          ${d.meaning ? `<p><b>המשמעות:</b> ${d.meaning}</p>` : ''}`;
+      }
+    };
+    const pick = (n: number) => { st.pin = n; drawAll(); };
+    $('.od-svg').addEventListener('click', (e) => {
+      const g = (e.target as Element).closest('[data-pin]') as SVGGElement | null;
+      if (g) { stop(); pick(Number(g.dataset.pin)); }
+    });
+    $('.od-svg').addEventListener('keydown', (e) => {
+      const g = (e.target as Element).closest('[data-pin]') as SVGGElement | null;
+      if (!g) return;
+      const n = Number(g.dataset.pin);
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stop(); pick(n); focusPin(n); }
+      const mv: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 8, ArrowUp: -8 };
+      if (mv[e.key]) { e.preventDefault(); const t = n + mv[e.key]; if (t >= 1 && t <= 16) { stop(); pick(t); focusPin(t); } }
+    });
+    const focusPin = (n: number) => root.querySelector<SVGGElement>(`[data-pin="${n}"]`)?.focus();
+    chk.addEventListener('change', () => { st.check = chk.value as Check | ''; if (st.check) st.pin = CHECKS[st.check].a; drawAll(); });
+    flt.addEventListener('change', () => { st.fault = flt.value as Fault; if (!st.check) { st.check = st.fault === 'fuse' ? 'bat' : 'term'; st.pin = CHECKS[st.check].a; } drawAll(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-code]').forEach((b) => b.addEventListener('click', () => { st.code = b.dataset.code!; dIn.value = ''; drawAll(); }));
+    dIn.addEventListener('input', () => { st.code = dIn.value.trim().toUpperCase(); drawAll(); });
+
+    // ---- סיור בפינים החשובים ----
+    const TOUR = [16, 4, 5, 6, 14, 7, 15, 2, 10, 1];
+    let timer = 0, ti = 0, playing = false;
+    const sync = () => {
+      play.innerHTML = playing ? icon('pause') + ' עצירה' : icon(still() ? 'skip-forward' : 'play') + ' סיור';
+      play.setAttribute('aria-pressed', String(playing));
+    };
+    const stop = () => { playing = false; clearInterval(timer); timer = 0; sync(); };
+    const step = () => { pick(TOUR[ti % TOUR.length]); ti++; };
+    play.addEventListener('click', () => {
+      if (still()) { step(); return; } // בלי תנועה: פין אחד בכל לחיצה
+      if (playing) return stop();
+      playing = true; step(); timer = window.setInterval(step, 3200); sync();
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+
+    // ---- שלבי השיעור ----
+    const set = (p: Partial<typeof st>) => { stop(); Object.assign(st, { pin: 16, check: '', fault: 'none' }, p); drawAll(); };
+    root.addEventListener('l2d-step', (e) => {
+      const s = (e as CustomEvent).detail.step;
+      if (s === 0 || s === 1) set({});
+      if (s === 2) { set({}); ti = 0; if (!still()) { playing = true; step(); timer = window.setInterval(step, 3200); sync(); } }
+    });
+    root.addEventListener('l2d-key', (e) => {
+      const k = (e as CustomEvent).detail.key as string;
+      const P: Record<string, Partial<typeof st>> = {
+        p16: { pin: 16, check: 'bat' }, gnd: { pin: 5, check: 'gnd' }, can: { pin: 6, check: 'canh' }, k: { pin: 7 },
+        term: { pin: 6, check: 'term' }, term1: { pin: 14, check: 'term', fault: 'term1' }, short: { pin: 6, check: 'term', fault: 'short' },
+        fuse: { pin: 16, check: 'bat', fault: 'fuse' },
+      };
+      set(P[k] ?? {});
+      $('.od-svg').scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+    });
+    st.code = Object.keys(DTC_EXAMPLES)[0];
+    drawAll(); sync();
+  }
+</script>
