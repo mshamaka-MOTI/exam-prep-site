@@ -62,7 +62,7 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <p>רכב לדוגמה: 1800 ק"ג, מנוע בסרן הקדמי, רגנרציה עד 80 kW ועד 0.3 g. בחרו תרחיש.</p>
   </header>
   <nav class="tabs" role="tablist" aria-label="תרחישים">
-    <button role="tab" data-s="0" aria-selected="true"><b>1</b>בלימה רגילה</button>
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>בלימה משולבת</button>
     <button role="tab" data-s="1" aria-selected="false"><b>2</b>סוללה מלאה</button>
     <button role="tab" data-s="2" aria-selected="false"><b>3</b>בלימת חירום</button>
     <button role="tab" data-s="3" aria-selected="false"><b>4</b>דוושה אחת</button>
@@ -70,7 +70,7 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   <main>
     <section class="card" aria-label="הרכב מהצד">
       <h2><span id="phaseName">שיוט</span><small id="note"></small></h2>
-      <svg id="car" viewBox="0 0 400 180" role="img" aria-label="רכב חשמלי מהצד, החזית משמאל: מנוע בסרן הקדמי, סוללה ברצפה, דיסקים וקליפרים בשני הגלגלים ופנס בלם מאחור. ירוק: הגנרטור והאנרגיה שחוזרת לסוללה. כתום: בלמי החיכוך"></svg>
+      <svg id="car" viewBox="0 -34 400 214" role="img" aria-label="רכב חשמלי מהצד, החזית משמאל: מנוע בסרן הקדמי, סוללה ברצפה, דיסקים וקליפרים בשני הגלגלים ופנס בלם מאחור. ירוק: הגנרטור והאנרגיה שחוזרת לסוללה. כתום: בלמי החיכוך"></svg>
     </section>
     <section class="card">
       <h2><span id="scTitle"></span><small>תאוטה (m/s²) לאורך הזמן</small></h2>
@@ -97,12 +97,12 @@ const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t
 const fade = (v) => clamp((v - 0.8) / (3 - 0.8), 0, 1);          // מתחת לכ־10 קמ"ש הרגנרציה דועכת
 
 const SC = [
-  { title: 'בלימה רגילה', v0: 60 / 3.6, T: 11, pedal: true, pLim: CAR.pGen,
-    demand: (t) => 2.0 * sm(1, 1.6, t),
-    info: 'הנהג בולם ב־2 m/s². הגנרטור נותן כמעט את כל הבלימה, והמחשב שולח את האנרגיה לסוללה. רק בסוף, מתחת לכ־10 קמ"ש, הרגנרציה דועכת ובלמי החיכוך משלימים בהדרגה. התאוטה לא משתנה.' },
-  { title: 'סוללה מלאה', v0: 60 / 3.6, T: 11, pedal: true, pLim: 8000,
-    demand: (t) => 2.0 * sm(1, 1.6, t),
-    info: 'אותה בלימה, אבל הסוללה כמעט מלאה, ומערכת ניהול הסוללה מרשה רק 8 kW. הגנרטור נותן מעט, ובלמי החיכוך עושים את רוב העבודה. הנהג לא מרגיש הבדל בדוושה.' },
+  { title: 'בלימה משולבת', v0: 60 / 3.6, T: 7.5, pedal: true, pLim: CAR.pGen,
+    demand: (t) => 3.5 * sm(1, 1.6, t),
+    info: 'הנהג בולם ב־3.5 m/s². הגנרטור נותן את המקסימום שלו (עד 80 kW ועד 0.3 g, כ־2.7 עד 2.9 m/s²), ובאותו זמן המגבר החשמלי בונה לחץ הידראולי ומוסיף את ההפרש בבלמים. שני הבלמים עובדים יחד: רגנרציה + הידראולי = מה שהנהג ביקש. מתחת לכ־10 קמ"ש הרגנרציה דועכת והבלם ההידראולי משלים לבד.' },
+  { title: 'סוללה מלאה', v0: 60 / 3.6, T: 7.5, pedal: true, pLim: 8000,
+    demand: (t) => 3.5 * sm(1, 1.6, t),
+    info: 'אותה בלימה של 3.5 m/s², אבל הסוללה כמעט מלאה, ומערכת ניהול הסוללה מרשה רק 8 kW. הרגנרציה נותנת רק חלק קטן, והבלם ההידראולי מוסיף כמעט את כל השאר. הנהג לא מרגיש הבדל בדוושה, כי המחשב משלים את ההפרש.' },
   { title: 'בלימת חירום', v0: 60 / 3.6, T: 5, pedal: true, pLim: CAR.pGen, abs: true,
     demand: (t) => 9.0 * sm(1, 1.7, t),
     info: 'הנהג בולם בכל הכוח, כ־0.9 g. הגנרטור מוגבל ל־0.3 g ול־80 kW, ולכן בלמי החיכוך נותנים את רוב הבלימה. כשהגלגלים מתחילים להינעל, ABS נכנס לפעולה והמחשב מנתק את הרגנרציה.' },
@@ -201,8 +201,15 @@ const C = {};
   lbl(s, 200, 145, 'סוללת מתח גבוה', { size: 7.5 });
   C.fTxtF = lbl(s, 105, 172, '', { size: 8, bold: true, fill: '#c2410c' });
   C.fTxtR = lbl(s, 295, 172, '', { size: 8, bold: true, fill: '#c2410c' });
-  C.regTxt = lbl(s, 70, 30, '', { size: 9, bold: true, fill: '#16a34a', anchor: 'start' });
-  C.batTxt = lbl(s, 70, 43, '', { size: 8.5, fill: '#16a34a', anchor: 'start' });
+  // פס החלוקה: כל הפס = מה שהנהג מבקש; ירוק = הגנרטור, כתום = הבלם ההידראולי. שניהם יחד באותו רגע.
+  C.splitTitle = lbl(s, 200, -24, 'המחשב מחלק את הבלימה שהנהג מבקש', { size: 8.5, bold: true, fill: '#1c2333' });
+  el('rect', { x: 40, y: -18, width: 320, height: 14, rx: 4, fill: '#eef1f6', stroke: '#c9ced8' }, s);
+  C.segR = el('rect', { x: 40, y: -18, height: 14, fill: '#16a34a' }, s);
+  C.segF = el('rect', { y: -18, height: 14, fill: '#ea7a12' }, s);
+  C.segRt = lbl(s, 0, -8, '', { size: 8, bold: true, fill: '#fff', halo: false });
+  C.segFt = lbl(s, 0, -8, '', { size: 8, bold: true, fill: '#fff', halo: false });
+  C.regTxt = lbl(s, 200, 38, '', { size: 9.5, bold: true, fill: '#1c2333' });
+  C.batTxt = lbl(s, 200, 50, '', { size: 8, fill: '#16a34a' });
   C.absChip = el('g', { opacity: 0 }, s);
   el('rect', { x: 300, y: 10, width: 92, height: 16, rx: 8, fill: '#f59e0b' }, C.absChip);
   lbl(C.absChip, 346, 21.5, 'ABS פעיל: אין רגנרציה', { size: 8, bold: true, fill: '#1c2333', halo: false });
@@ -222,11 +229,17 @@ function drawCar(s, S, dt, wall) {
     w.cal.setAttribute('fill', fr > 0.05 ? '#ea7a12' : '#6b7280');
     w.disc.setAttribute('fill', mix('#8a93a3', '#f97316', clamp(fr / 5, 0, 1)));
   });
-  C.fTxtF.textContent = s.f > 0.05 ? `חיכוך ${(s.f * CAR.front).toFixed(1)} m/s²` : '';
-  C.fTxtR.textContent = s.f > 0.05 ? `חיכוך ${(s.f * (1 - CAR.front)).toFixed(1)} m/s²` : '';
+  C.fTxtF.textContent = s.f > 0.05 ? `הידראולי ${(s.f * CAR.front).toFixed(1)} m/s²` : '';
+  C.fTxtR.textContent = s.f > 0.05 ? `הידראולי ${(s.f * (1 - CAR.front)).toFixed(1)} m/s²` : '';
   C.motorGlow.setAttribute('opacity', clamp(s.r / 2.5, 0, 0.6));
-  C.regTxt.textContent = s.r > 0.05 ? `רגנרציה ${s.r.toFixed(1)} m/s² · ${(s.pBat / 1000).toFixed(0)} kW לסוללה` : '';
-  C.batTxt.textContent = s.E > 1 ? `חזרו לסוללה: ${(s.E / 3600).toFixed(0)} Wh` : '';
+  const tot = s.r + s.f, wR = tot > 0.05 ? 320 * s.r / tot : 0, wF = tot > 0.05 ? 320 - wR : 0;
+  C.segR.setAttribute('width', wR); C.segF.setAttribute('x', 40 + wR); C.segF.setAttribute('width', wF);
+  C.segRt.setAttribute('x', 40 + wR / 2); C.segFt.setAttribute('x', 40 + wR + wF / 2);
+  C.segRt.textContent = wR > 70 ? `רגנרציה ${s.r.toFixed(1)}` : wR > 28 ? s.r.toFixed(1) : '';
+  C.segFt.textContent = wF > 70 ? `הידראולי ${s.f.toFixed(1)}` : wF > 28 ? s.f.toFixed(1) : '';
+  C.splitTitle.textContent = tot > 0.05 ? (s.r > 0.05 && s.f > 0.05 ? 'בלימה משולבת: הגנרטור והבלם ההידראולי עובדים יחד' : s.r > 0.05 ? 'רק הגנרטור בולם' : 'רק הבלם ההידראולי בולם') : 'אין בלימה';
+  C.regTxt.textContent = tot > 0.05 ? `רגנרציה ${s.r.toFixed(1)} + הידראולי ${s.f.toFixed(1)} = ${tot.toFixed(1)} m/s²` : '';
+  C.batTxt.textContent = s.E > 1 ? `${(s.pBat / 1000).toFixed(0)} kW לסוללה · חזרו ${(s.E / 3600).toFixed(0)} Wh` : '';
   const flow = s.r > 0.05;
   C.cableDots.forEach((d, i) => {
     const u = (i / 4 + wall * 1.2) % 1;
@@ -249,7 +262,7 @@ const GW = { x0: 40, x1: 362, y0: 186, y1: 22 };
 let G = {};
 function buildGraph(i) {
   gsvg.replaceChildren();
-  const S = SC[i], tab = TABS[i], yMax = i === 2 ? 10 : 3;
+  const S = SC[i], tab = TABS[i], yMax = i === 2 ? 10 : 4;
   const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (a) => GW.y0 - (GW.y0 - GW.y1) * a / yMax, YV = (v) => GW.y0 - (GW.y0 - GW.y1) * v / 17;
   const step = yMax > 5 ? 2 : 0.5;
   for (let a = 0; a <= yMax + 1e-9; a += step) { el('line', { x1: GW.x0, y1: Y(a), x2: GW.x1, y2: Y(a), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(a) + 3, `${a}`, { size: 7.5, anchor: 'end', halo: false }); }
@@ -266,7 +279,7 @@ function buildGraph(i) {
   el('polygon', { points: `${GW.x0},${GW.y0} ${reg} ${GW.x1},${GW.y0}`, fill: '#c9ecd3', stroke: '#16a34a', 'stroke-width': 1.2 }, gsvg);
   el('path', { d: dem, fill: 'none', stroke: '#1c2333', 'stroke-width': 1.4, 'stroke-dasharray': '5 3' }, gsvg);
   el('path', { d: vel, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.6 }, gsvg);
-  const lg = [['#16a34a', 'רגנרציה'], ['#ea7a12', 'חיכוך'], ['#1c2333', 'רצוי'], ['#2f6fd6', 'מהירות']];
+  const lg = [['#16a34a', 'רגנרציה'], ['#ea7a12', 'הידראולי'], ['#1c2333', 'רצוי'], ['#2f6fd6', 'מהירות']];
   lg.forEach(([c, t], k) => { const x = GW.x1 - 8 - k * 74; el('rect', { x: x - 2, y: 6, width: 10, height: 8, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 6, 13.5, t, { size: 8, anchor: 'end' }); });
   G = { X, Y, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dot: el('circle', { r: 3.5, fill: '#1c2333', stroke: '#fff' }, gsvg) };
 }
@@ -299,7 +312,7 @@ function readouts(s) {
     { label: 'מהירות', text: `${(s.v * 3.6).toFixed(0)} km/h` },
     { label: 'תאוטה רצויה', text: `${s.d.toFixed(1)} m/s²` },
     { label: 'רגנרציה', text: `${s.r.toFixed(1)} m/s²`, cls: s.r > 0.05 ? 'reg' : '' },
-    { label: 'חיכוך', text: `${s.f.toFixed(1)} m/s²`, cls: s.f > 0.05 ? 'fr' : '' },
+    { label: 'בלם הידראולי', text: `${s.f.toFixed(1)} m/s²`, cls: s.f > 0.05 ? 'fr' : '' },
     { label: 'הספק לסוללה', text: `${(s.pBat / 1000).toFixed(0)} kW`, cls: s.pBat > 500 ? 'reg' : '' },
     { label: 'חזרו לסוללה', text: `${(s.E / 3600).toFixed(0)} Wh`, cls: s.E > 1 ? 'reg' : '' },
   ];
