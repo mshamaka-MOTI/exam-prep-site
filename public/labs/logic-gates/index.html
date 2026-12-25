@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שערים לוגיים: סמל, טבלת אמת ומעגל מתגים</title>
+<meta name="description" content="אנימציה של השערים הלוגיים AND, OR, NOT, NAND, NOR ו־XOR: הסמל, טבלת האמת שמתמלאת שורה אחרי שורה, דיאגרמת זמנים, ומעגל מתגים ברכב שעושה בדיוק את אותו הדבר.">
+<style>
+/* =========================================================================
+   שערים לוגיים. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   מימין: סמל השער עם הכניסות והמוצא, ומתחתיו מעגל מתגים פשוט ברכב שמתנהג כמו השער.
+   משמאל: טבלת האמת שמתמלאת שורה אחרי שורה, ודיאגרמת זמנים של A, B ו־Q.
+   המעגלים מפושטים להמחשה. ברכב מודרני ההיגיון כתוב לרוב בתוכנה של יחידת הבקרה.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --on:#ea580c; --off:#9aa3b2; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.ov { text-decoration: overline; }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; min-width: 0; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reads dd.on { color: var(--on); } .reads dd.off { color: #6b7280; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>שערים לוגיים: סמל, טבלת אמת ומעגל מתגים</h1>
+    <p>כל שער הוא החלטה של כן/לא. אותה החלטה אפשר לבנות גם ממתגים בטור ובמקביל. בחרו שער.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="שערים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>AND · וגם</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>OR · או</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>NOT · היפוך</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>NAND</button>
+    <button role="tab" data-s="4" aria-selected="false"><b>5</b>NOR</button>
+    <button role="tab" data-s="5" aria-selected="false"><b>6</b>XOR · או בלעדי</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="השער והמעגל">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="gs" viewBox="0 0 400 294" role="img" aria-label="למעלה: סמל השער הלוגי עם הכניסות A ו־B משמאל והמוצא Q מימין. חוט כתום הוא 1, חוט אפור הוא 0. למטה: מעגל ברכב עם מצבר, מתגים A ו־B ונורה, שמתנהג בדיוק כמו השער. כשהמעגל סגור הזרם זורם והנורה דולקת"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>טבלת אמת ודיאגרמת זמנים</small></h2>
+      <svg id="g" viewBox="0 0 400 270" role="img" aria-label="למעלה: טבלת האמת של השער, שמתמלאת שורה אחרי שורה. למטה: דיאגרמת זמנים, שלושה קווים של A, B ו־Q שעולים ל־1 ויורדים ל־0 לאורך הזמן, עם קו שמסמן את הרגע הנוכחי"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="12" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+    <button id="slow" aria-label="הילוך מהיר" title="הילוך מהיר">2×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   כל שער עובר על כל צירופי הכניסות, שורה אחרי שורה (3 s לשורה).
+   במעגל: מגע NO (פתוח במנוחה) מוליך כשהכניסה 1, מגע NC (סגור במנוחה) מוליך כשהכניסה 0.
+   מגעים באותו ענף מחוברים בטור (כולם חייבים להוליך), ענפים שונים מחוברים במקביל (מספיק ענף אחד).
+   הנורה דולקת (Q = 1) כשיש לפחות ענף אחד סגור. הדוגמאות מהרכב מפושטות להמחשה. */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const ROW = 3;
+// f: פונקציית השער. br: ענפי המעגל, כל ענף רשימת מגעים [כניסה, סוג]. fx: הנוסחה (טקסט ועוד האם יש קו היפוך מעליו)
+const GATES = [
+  { id: 'AND', he: 'וגם', n: 2, f: (a, b) => a & b, br: [[['A', 'NO'], ['B', 'NO']]],
+    fx: [['A · B', 0]], num: (a, b) => `${a} · ${b}`,
+    rule: 'מתגים בטור: כולם חייבים להיסגר', A: 'מפתח במתג', B: 'דלת נהג פתוחה', Q: 'זמזם "מפתח בפנים"',
+    info: 'AND: המוצא 1 רק כש־A וגם B הם 1. במעגל שני מתגים בטור: הזרם עובר רק כששניהם סגורים. דוגמה: הזמזם "המפתח בפנים" מצפצף רק כשהמפתח במתג ההצתה וגם דלת הנהג פתוחה. כך בנוי גם תנאי ההתנעה: כל התנאים חייבים להתקיים.' },
+  { id: 'OR', he: 'או', n: 2, f: (a, b) => a | b, br: [[['A', 'NO']], [['B', 'NO']]],
+    fx: [['A + B', 0]], num: (a, b) => `${a} + ${b}`,
+    rule: 'מתגים במקביל: מספיק אחד', A: 'דלת קדמית פתוחה', B: 'דלת אחורית פתוחה', Q: 'תאורת תקרה',
+    info: 'OR: המוצא 1 כשלפחות אחת מהכניסות 1. במעגל שני מתגים במקביל: מספיק שאחד מהם סגור כדי שהזרם יעבור. דוגמה: תאורת התקרה נדלקת כשהדלת הקדמית או הדלת האחורית פתוחה (או שתיהן).' },
+  { id: 'NOT', he: 'היפוך', n: 1, f: (a) => 1 - a, br: [[['A', 'NC']]],
+    fx: [['A', 1]], num: (a) => `NOT ${a}`,
+    rule: 'מגע NC: נפתח כשהכניסה 1', A: 'חגורה רכוסה', B: '', Q: 'נורית חגורה',
+    info: 'NOT: המוצא הפוך מהכניסה. במעגל מגע NC, שסגור במנוחה ונפתח כשהכניסה 1. דוגמה (כשההצתה פועלת): נורית החגורה דולקת כשהחגורה לא רכוסה, וכבה ברגע שרוכסים אותה.' },
+  { id: 'NAND', he: 'לא־וגם', n: 2, f: (a, b) => 1 - (a & b), br: [[['A', 'NC']], [['B', 'NC']]],
+    fx: [['A · B', 1]], num: (a, b) => `NOT(${a} · ${b})`,
+    rule: 'מגעי NC במקביל: ההפך מ־AND', A: 'דלת קדמית נעולה', B: 'דלת אחורית נעולה', Q: 'נורית "לא הכול נעול"',
+    info: 'NAND: ההפך מ־AND. המוצא 0 רק כששתי הכניסות 1. במעגל שני מגעי NC במקביל: הנורה כבה רק כששני המגעים נפתחו. דוגמה להמחשה: נורית "לא הכול נעול" דולקת כל עוד לפחות דלת אחת לא נעולה.' },
+  { id: 'NOR', he: 'לא־או', n: 2, f: (a, b) => 1 - (a | b), br: [[['A', 'NC'], ['B', 'NC']]],
+    fx: [['A + B', 1]], num: (a, b) => `NOT(${a} + ${b})`,
+    rule: 'מגעי NC בטור: ההפך מ־OR', A: 'דלת קדמית פתוחה', B: 'דלת אחורית פתוחה', Q: 'נורית "הכול סגור"',
+    info: 'NOR: ההפך מ־OR. המוצא 1 רק כששתי הכניסות 0. במעגל שני מגעי NC בטור: מספיק שאחד נפתח והזרם נקטע. דוגמה להמחשה: נורית "הכול סגור" דולקת רק כשאף דלת לא פתוחה.' },
+  { id: 'XOR', he: 'או בלעדי', n: 2, f: (a, b) => a ^ b, br: [[['A', 'NO'], ['B', 'NC']], [['A', 'NC'], ['B', 'NO']]],
+    fx: [['A', 0], ['·', 0], ['B', 1], [' + ', 0], ['A', 1], ['·', 0], ['B', 0]], num: (a, b) => `${a} ⊕ ${b}`,
+    rule: 'שני ענפים מוצלבים: רק אם שונים', A: 'מתג קדמי', B: 'מתג אחורי', Q: 'נורת תקרה',
+    info: 'XOR: המוצא 1 כשהכניסות שונות. במעגל שני ענפים: בכל ענף מגע NO של כניסה אחת בטור עם מגע NC של השנייה. דוגמה להמחשה: נורת תקרה עם שני מתגים, קדמי ואחורי. כל לחיצה על אחד מהם מחליפה את מצב הנורה, כמו מתג מדרגות בבית.' },
+];
+GATES.forEach((G) => { G.rows = G.n === 2 ? [[0, 0], [0, 1], [1, 0], [1, 1]] : [[0, 0], [1, 0]]; G.T = G.rows.length * ROW; });
+
+// מצב ברגע t: השורה, הכניסות (עם השהיה קצרה בזמן שהמתג זז) והמוצא
+function stateAt(G, t) {
+  const r = clamp(Math.floor(t / ROW), 0, G.rows.length - 1), tin = t - r * ROW;
+  const p = (r + G.rows.length - 1) % G.rows.length;
+  const [a, b] = G.rows[r], [pa, pb] = G.rows[p];
+  const u = sm(0, 0.35, tin), live = tin >= 0.3;
+  const ea = live ? a : pa, eb = live ? b : pb;
+  return { r, tin, a, b, pa, pb, u, ea, eb, q: G.f(ea, eb), shownQ: tin >= 0.6 };
+}
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[A-Za-z0-9][A-Za-z0-9 .=+()]*[A-Za-z0-9)]|[A-Za-z0-9]/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const ON = '#ea580c', OFF = '#9aa3b2', LAMP = '#facc15';
+// נוסחה עם קו היפוך מעל חלקים ממנה
+function formulaSvg(p, x, y, fx, size) {
+  const t = el('text', { x, y, 'font-size': size, fill: '#1c2333', 'text-anchor': 'middle', 'font-weight': 700 }, p);
+  el('tspan', {}, t).textContent = 'Q = ';
+  fx.forEach(([s, ov]) => { const ts = el('tspan', ov ? { 'text-decoration': 'overline', style: 'text-decoration:overline' } : {}, t); ts.textContent = s; });
+  return t;
+}
+const formulaHtml = (fx) => 'Q = ' + fx.map(([s, ov]) => (ov ? `<span class="ov">${s}</span>` : s)).join('');
+
+/* =========================================================================
+   סמל השער (למעלה) ומעגל המתגים (למטה)
+   ========================================================================= */
+const gs = document.getElementById('gs');
+let S = {};
+function buildGate(G) {
+  gs.replaceChildren();
+  S = { G };
+  const two = G.n === 2, yA = two ? 38 : 60, yB = 82, cy = 60;
+  // כניסות
+  const inBox = (y, name) => {
+    const g = el('g', {}, gs);
+    const box = el('rect', { x: 10, y: y - 12, width: 30, height: 24, rx: 6, fill: OFF }, g);
+    const v = el('text', { x: 25, y: y + 5, 'font-size': 14, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, g, '0');
+    lbl(gs, 50, y + 4, name, { size: 11, bold: true, fill: '#1c2333', anchor: 'start' });
+    return { box, v };
+  };
+  S.inA = inBox(yA, 'A');
+  if (two) S.inB = inBox(yB, 'B');
+  // גוף השער
+  const body = { stroke: '#1c2333', 'stroke-width': 2.2, fill: '#fff', 'stroke-linejoin': 'round' };
+  let inX = 150, outX = 222;
+  if (G.id === 'AND' || G.id === 'NAND') { el('path', { d: `M150,${cy - 32} H186 A32,32 0 0 1 186,${cy + 32} H150 Z`, ...body }, gs); outX = 218; }
+  if (G.id === 'OR' || G.id === 'NOR' || G.id === 'XOR') {
+    el('path', { d: `M144,${cy - 32} Q188,${cy - 32} 228,${cy} Q188,${cy + 32} 144,${cy + 32} Q162,${cy} 144,${cy - 32} Z`, ...body }, gs);
+    inX = 154; outX = 228;
+    if (G.id === 'XOR') { el('path', { d: `M134,${cy - 32} Q152,${cy} 134,${cy + 32}`, fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2 }, gs); }
+  }
+  if (G.id === 'NOT') { el('path', { d: `M156,${cy - 28} L212,${cy} L156,${cy + 28} Z`, ...body }, gs); inX = 156; outX = 212; }
+  if (G.id === 'NAND' || G.id === 'NOR' || G.id === 'NOT') { el('circle', { cx: outX + 6, cy, r: 6, ...body }, gs); outX += 12; }
+  lbl(gs, 182 + (G.id === 'NOT' ? -8 : 0), cy + 4, G.id, { size: G.id.length > 3 ? 9 : 10, bold: true, fill: '#1c2333', halo: false });
+  // חוטים
+  const wA = el('path', { d: `M40,${yA} H${G.id === 'XOR' ? 132 : inX}`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
+  S.wA = wA;
+  if (two) S.wB = el('path', { d: `M40,${yB} H${G.id === 'XOR' ? 132 : inX}`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
+  S.wQ = el('path', { d: `M${outX},${cy} H318`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
+  gs.insertBefore(wA, gs.firstChild); if (S.wB) gs.insertBefore(S.wB, gs.firstChild); gs.insertBefore(S.wQ, gs.firstChild);
+  // משמעות הכניסות והמוצא ברכב
+  lbl(gs, 92, yA - 8, G.A, { size: 9.5 });
+  if (two) lbl(gs, 92, yB + 17, G.B, { size: 9.5 });
+  S.glow = el('circle', { cx: 334, cy, r: 20, fill: LAMP, opacity: 0 }, gs);
+  S.led = el('circle', { cx: 334, cy, r: 13, fill: OFF, stroke: '#1c2333', 'stroke-width': 1.5 }, gs);
+  S.qv = el('text', { x: 334, y: cy + 5, 'font-size': 14, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, gs, '0');
+  lbl(gs, 360, cy + 4, 'Q', { size: 11, bold: true, fill: '#1c2333', anchor: 'start' });
+  lbl(gs, 330, cy + 33, G.Q, { size: 9.5 });
+  formulaSvg(gs, 270, 16, G.fx, 11);
+
+  // ---------- מעגל המתגים ----------
+  const top = 170, bot = 266, xL = 92, xR = 300, xB = 34, xLamp = 350;
+  el('line', { x1: 6, y1: 128, x2: 394, y2: 128, stroke: '#e3e7ee' }, gs);
+  lbl(gs, 200, 146, `אותו היגיון במעגל: ${G.rule}`, { size: 9, bold: true, fill: '#1c2333' });
+  const ys = G.br.length === 1 ? [top] : [top, top + 46];
+  const wire = (d) => el('path', { d, fill: 'none', stroke: '#8792a5', 'stroke-width': 2, 'stroke-linejoin': 'round' }, gs);
+  wire(`M${xB},206 V${top} H${xL}`); wire(`M${xR},${top} H${xLamp} V${206 - 13}`); wire(`M${xLamp},${206 + 13} V${bot} H${xB} V220`);
+  if (ys.length > 1) { wire(`M${xL},${top} V${ys[1]}`); wire(`M${xR},${top} V${ys[1]}`); }
+  // מצבר
+  el('line', { x1: xB - 12, y1: 206, x2: xB + 12, y2: 206, stroke: '#1c2333', 'stroke-width': 2.5 }, gs);
+  el('line', { x1: xB - 6, y1: 213, x2: xB + 6, y2: 213, stroke: '#1c2333', 'stroke-width': 4 }, gs);
+  el('line', { x1: xB - 12, y1: 220, x2: xB + 12, y2: 220, stroke: '#1c2333', 'stroke-width': 2.5 }, gs);
+  lbl(gs, xB + 16, 202, '+', { size: 10, bold: true, fill: '#1c2333' });
+  lbl(gs, xB, 238, 'מצבר', { size: 9 });
+  lbl(gs, 200, bot - 4, 'שלדה (−)', { size: 8 });
+  // ענפים ומגעים
+  S.contacts = []; S.branchY = ys;
+  G.br.forEach((cts, k) => {
+    const y = ys[k], xs = cts.length === 1 ? [196] : [160, 236];
+    let x0 = xL;
+    xs.forEach((cx) => { wire(`M${x0},${y} H${cx - 15}`); x0 = cx + 15; });
+    wire(`M${x0},${y} H${xR}`);
+    cts.forEach(([inp, type], j) => {
+      const cx = xs[j];
+      el('circle', { cx: cx - 15, cy: y, r: 2.6, fill: '#1c2333' }, gs);
+      el('circle', { cx: cx + 15, cy: y, r: 2.6, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.4 }, gs);
+      const blade = el('line', { x1: cx - 15, y1: y, x2: cx + 14, y2: y, stroke: '#1c2333', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, gs);
+      lbl(gs, cx, y - 12, inp, { size: 10, bold: true, fill: '#1c2333' });
+      lbl(gs, cx, y + 13, type, { size: 7.5, fill: type === 'NC' ? '#7c3aed' : '#5b6576', bold: true });
+      S.contacts.push({ inp, type, cx, y, blade, k });
+    });
+  });
+  // נורה
+  S.lglow = el('circle', { cx: xLamp, cy: 206, r: 22, fill: LAMP, opacity: 0 }, gs);
+  S.lamp = el('circle', { cx: xLamp, cy: 206, r: 13, fill: '#fff', stroke: '#1c2333', 'stroke-width': 2 }, gs);
+  el('path', { d: `M${xLamp - 9},197 L${xLamp + 9},215 M${xLamp + 9},197 L${xLamp - 9},215`, stroke: '#1c2333', 'stroke-width': 1.6 }, gs);
+  lbl(gs, xLamp + 2, 238, 'צרכן Q', { size: 9 });
+  // זרימת זרם (מסלול נפרד לכל ענף)
+  S.flows = ys.map((y) => el('path', { d: `M${xB},206 V${top} H${xL} V${y} H${xR} V${top} H${xLamp} V193 M${xLamp},219 V${bot} H${xB} V220`, fill: 'none', stroke: ON, 'stroke-width': 2.6, 'stroke-dasharray': '4 8', opacity: 0 }, gs));
+  lbl(gs, 300, 288, 'NO: פתוח במנוחה, נסגר כשהכניסה 1', { size: 8.5 });
+  lbl(gs, 100, 288, 'NC: סגור במנוחה, נפתח כשהכניסה 1', { size: 8.5, fill: '#7c3aed' });
+}
+let wall = 0;
+function drawGate(s) {
+  const G = S.G, col = (v) => (v ? ON : OFF);
+  const box = (b, v) => { b.box.setAttribute('fill', col(v)); b.v.textContent = String(v); };
+  box(S.inA, s.ea); S.wA.setAttribute('stroke', col(s.ea));
+  if (S.inB) { box(S.inB, s.eb); S.wB.setAttribute('stroke', col(s.eb)); }
+  S.wQ.setAttribute('stroke', col(s.q));
+  S.led.setAttribute('fill', s.q ? LAMP : OFF); S.qv.textContent = String(s.q); S.qv.setAttribute('fill', s.q ? '#1c2333' : '#fff');
+  S.glow.setAttribute('opacity', s.q ? 0.35 + 0.1 * Math.sin(wall * 5) : 0);
+  // מגעים: הזווית עוברת בהדרגה ממצב השורה הקודמת למצב החדש
+  const conducts = (type, v) => (type === 'NO' ? v === 1 : v === 0);
+  const closedNow = [];
+  S.contacts.forEach((c) => {
+    const vNew = c.inp === 'A' ? s.a : s.b, vOld = c.inp === 'A' ? s.pa : s.pb;
+    const angOf = (v) => (conducts(c.type, v) ? 0 : -30);
+    const ang = angOf(vOld) + (angOf(vNew) - angOf(vOld)) * s.u;
+    const rad = ang * Math.PI / 180;
+    c.blade.setAttribute('x2', (c.cx - 15 + 29 * Math.cos(rad)).toFixed(1));
+    c.blade.setAttribute('y2', (c.y + 29 * Math.sin(rad)).toFixed(1));
+    const ok = conducts(c.type, c.inp === 'A' ? s.ea : s.eb);
+    c.blade.setAttribute('stroke', ok ? ON : '#1c2333');
+    closedNow[c.k] = (closedNow[c.k] ?? true) && ok;
+  });
+  S.flows.forEach((f, k) => { const on = closedNow[k]; f.setAttribute('opacity', on ? 0.95 : 0); f.setAttribute('stroke-dashoffset', (-wall * 30).toFixed(1)); });
+  S.lamp.setAttribute('fill', s.q ? LAMP : '#fff');
+  S.lglow.setAttribute('opacity', s.q ? 0.4 + 0.1 * Math.sin(wall * 5) : 0);
+}
+
+/* =========================================================================
+   טבלת האמת (למעלה) ודיאגרמת הזמנים (למטה)
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+let TB = {};
+function buildTable(G) {
+  gsvg.replaceChildren();
+  const two = G.n === 2, cols = two ? ['A', 'B', 'Q'] : ['A', 'Q'], cw = 64, rh = 22;
+  const x0 = 200 - (cols.length * cw) / 2, y0 = 8;
+  TB = { G, rows: [], hl: el('rect', { x: x0, width: cols.length * cw, height: rh, fill: '#fff1e6', opacity: 0 }, gsvg) };
+  el('rect', { x: x0, y: y0, width: cols.length * cw, height: rh, fill: '#1c2333', rx: 3 }, gsvg);
+  cols.forEach((c, i) => lbl(gsvg, x0 + cw * i + cw / 2, y0 + 15, c === 'Q' ? `Q (${G.id})` : c, { size: 10, bold: true, fill: '#fff', halo: false }));
+  G.rows.forEach((row, j) => {
+    const y = y0 + rh * (j + 1);
+    el('rect', { x: x0, y, width: cols.length * cw, height: rh, fill: 'none', stroke: '#d5dbe5' }, gsvg);
+    const cells = cols.map((c, i) => el('text', { x: x0 + cw * i + cw / 2, y: y + 15.5, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: '#1c2333' }, gsvg, ''));
+    TB.rows.push({ y, cells, vals: two ? [row[0], row[1], G.f(row[0], row[1])] : [row[0], G.f(row[0])] });
+  });
+  for (let i = 1; i < cols.length; i++) el('line', { x1: x0 + cw * i, y1: y0 + rh, x2: x0 + cw * i, y2: y0 + rh * (G.rows.length + 1), stroke: '#d5dbe5' }, gsvg);
+  TB.arrow = lbl(gsvg, x0 - 10, 0, '◀', { size: 10, fill: ON, anchor: 'end', halo: false });
+  TB.side = lbl(gsvg, x0 + cols.length * cw + 8, 0, '', { size: 8.5, anchor: 'start', fill: ON, bold: true });
+  // דיאגרמת זמנים
+  const tx0 = 62, tx1 = 388, sig = two ? ['A', 'B', 'Q'] : ['A', 'Q'];
+  const ty0 = 136, gap = two ? 42 : 56, hh = 16;
+  lbl(gsvg, 200, ty0 - 4, 'דיאגרמת זמנים: 1 למעלה, 0 למטה', { size: 8.5, fill: '#5b6576' });
+  const X = (t) => tx0 + (tx1 - tx0) * t / G.T;
+  for (let j = 0; j <= G.rows.length; j++) el('line', { x1: X(j * ROW), y1: ty0 + 6, x2: X(j * ROW), y2: ty0 + 8 + gap * sig.length - 14, stroke: '#e3e7ee', 'stroke-dasharray': '2 2' }, gsvg);
+  sig.forEach((name, i) => {
+    const yb = ty0 + 8 + gap * i + 26, yh = yb - hh;
+    lbl(gsvg, tx0 - 22, yb - 4, name, { size: 11, bold: true, fill: '#1c2333' });
+    lbl(gsvg, tx0 - 6, yh + 3, '1', { size: 7.5, anchor: 'end', halo: false }); lbl(gsvg, tx0 - 6, yb + 3, '0', { size: 7.5, anchor: 'end', halo: false });
+    let d = '';
+    G.rows.forEach((row, j) => {
+      const v = name === 'A' ? row[0] : name === 'B' ? row[1] : G.f(row[0], row[1]);
+      const y = v ? yh : yb, xa = X(j * ROW + (name === 'Q' ? 0.6 : 0.3)), xb = X((j + 1) * ROW + (name === 'Q' ? 0.6 : 0.3));
+      d += (j ? `L${xa.toFixed(1)},${y}` : `M${tx0},${y} L${xa.toFixed(1)},${y}`) + ` L${Math.min(xb, tx1).toFixed(1)},${y}`;
+    });
+    el('line', { x1: tx0, y1: yb, x2: tx1, y2: yb, stroke: '#eef1f5' }, gsvg);
+    el('path', { d, fill: 'none', stroke: name === 'Q' ? ON : '#1c2333', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, gsvg);
+  });
+  G.rows.forEach((row, j) => lbl(gsvg, X(j * ROW + ROW / 2), ty0 + 8 + gap * sig.length - 2, `שורה ${j + 1}`, { size: 7.5, halo: false }));
+  TB.X = X;
+  TB.cur = el('line', { y1: ty0 + 4, y2: ty0 + 8 + gap * sig.length - 12, stroke: '#1c2333', 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }, gsvg);
+}
+function drawTable(s) {
+  const G = TB.G;
+  TB.rows.forEach((R, j) => {
+    R.cells.forEach((c, i) => {
+      const isQ = i === R.cells.length - 1, show = j < s.r || (j === s.r && (!isQ || s.shownQ));
+      c.textContent = show ? String(R.vals[i]) : '';
+      c.setAttribute('fill', isQ && R.vals[i] ? ON : '#1c2333');
+    });
+  });
+  const R = TB.rows[s.r];
+  TB.hl.setAttribute('y', R.y); TB.hl.setAttribute('opacity', 1);
+  TB.arrow.setAttribute('y', R.y + 15);
+  TB.side.setAttribute('y', R.y + 14.5);
+  TB.side.textContent = s.shownQ ? (s.q ? 'פועל' : 'לא פועל') : '';
+  const x = TB.X(time);
+  TB.cur.setAttribute('x1', x); TB.cur.setAttribute('x2', x);
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1;
+const slider = document.getElementById('time');
+function show(i) {
+  if (i === cur) return;
+  cur = i; const G = GATES[i];
+  time = Math.min(time, G.T - 0.01);
+  slider.max = G.T;
+  buildGate(G); buildTable(G);
+  document.getElementById('scTitle').textContent = `${G.id} · ${G.he}`;
+  document.getElementById('scInfo').textContent = G.info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+function readouts(s, G) {
+  return [
+    { label: 'שער', text: G.id },
+    { label: 'כניסה A', text: String(s.ea), cls: s.ea ? 'on' : 'off' },
+    { label: 'כניסה B', text: G.n === 2 ? String(s.eb) : '—', cls: G.n === 2 ? (s.eb ? 'on' : 'off') : '' },
+    { label: 'מוצא Q', text: String(s.q), cls: s.q ? 'on' : 'off' },
+    { label: 'חישוב', text: `${G.num(s.ea, s.eb)} = ${s.q}` },
+    { label: 'שורה בטבלה', text: `${s.r + 1} / ${G.rows.length}` },
+  ];
+}
+let lastPost = -1;
+function render() {
+  const G = GATES[cur], s = stateAt(G, time);
+  drawGate(s); drawTable(s);
+  const name = `שורה ${s.r + 1}: ${G.n === 2 ? `A=${s.ea}, B=${s.eb}` : `A=${s.ea}`} → Q=${s.q}`;
+  const color = s.q ? ON : '#5b6576';
+  const pn = document.getElementById('phaseName'); pn.textContent = name; pn.style.color = color;
+  document.getElementById('note').textContent = `${G.Q}: ${s.q ? 'פועל' : 'לא פועל'}`;
+  const r = readouts(s, G);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  slider.value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    const inputs = G.n === 2 ? `${G.A} = ${s.ea}, ${G.B} = ${s.eb}` : `${G.A} = ${s.ea}`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: cur * 100 + s.r * 8 + s.ea * 4 + (s.eb || 0) * 2 + s.q, name, nick: G.rule, color, text: `${G.id} (${G.he}). ${inputs}, ולכן ${G.Q} = ${s.q}. ${G.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formulaHtml(G.fx)} → ${G.num(s.ea, s.eb)} = ${s.q}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) time = (time + dt * speed) % GATES[cur].T;
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+slider.oninput = (e) => { time = Math.min(+e.target.value, GATES[cur].T - 0.01); render(); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; e.target.textContent = speed === 1 ? '2×' : speed === 2 ? '½×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '6') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת שער
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, GATES[cur].T - 0.01); render(); },
+  model: { command(c) { const m = /^s([1-6])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 5) : 0);
+time = q.has('t') ? clamp(+q.get('t'), 0, GATES[cur].T - 0.01) : playing ? 0 : GATES[cur].T - 0.5;
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
