@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מתקן הרמה הידראולי עם שני עמודים: חוק פסקל, שרשרת 2:1 ונעילה מכנית</title>
+<meta name="description" content="אנימציה של מתקן הרמה הידראולי עם שני עמודים במוסך: משאבה, שסתום חד־כיווני, צילינדר, שרשרת וגלגלת שמכפילות את הדרך, תפס נעילה מכני, הורדה דרך שסתום הורדה, ומה קורה כשצינור נקרע.">
+<style>
+/* =========================================================================
+   מתקן הרמה עם שני עמודים. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: המתקן במבט מלפנים, העמודים חתוכים: צילינדר, בוכנה, גלגלת ושרשרת, עגלה וזרוע, מדרגות נעילה.
+   משמאל: יחידת הכוח (מנוע, משאבה, מכל, שסתום חד־כיווני ושסתום הורדה).
+   למטה: גובה הרכב, מהלך הבוכנה ולחץ השמן לאורך הזמן, ותקריב של תפס הנעילה. המספרים לדוגמה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --car:#2f6fd6; --oil:#e8590c; --lock:#16a34a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 5.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; min-width: 0; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; unicode-bidi: plaintext; }
+.reads dd.car { color: var(--car); } .reads dd.oil { color: var(--oil); } .reads dd.lock { color: var(--lock); } .reads dd.bad { color: #b42318; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .86rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>מתקן הרמה עם שני עמודים: פסקל, שרשרת ונעילה</h1>
+    <p>רכב לדוגמה של 1,600 ק"ג, צילינדר אחד בכל עמוד בקוטר 63 mm, שרשרת על גלגלת (2:1). בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>הרמה</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>הורדה על הנעילות</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>הורדה לרצפה</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>צינור נקרע</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="מתקן ההרמה">
+      <h2><span id="phaseName">מנוחה</span><small id="note"></small></h2>
+      <svg id="sys" viewBox="0 0 400 250" role="img" aria-label="מתקן הרמה עם שני עמודים במבט מלפנים. בכל עמוד חתוך רואים צילינדר הידראולי, מוט בוכנה עם גלגלת בראשו, ושרשרת: קצה אחד קבוע בתחתית העמוד והקצה השני מחובר לעגלה שנושאת את הזרוע. הרכב עומד על רפידות הזרועות בנקודות ההרמה. משמאל יחידת הכוח: מנוע, משאבה, מכל שמן, שסתום חד־כיווני, שסתום הורדה ומד לחץ. צינור עובר ברצפה אל העמוד הימני"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>גובה (m) ולחץ (bar) לאורך הזמן</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="משמאל גרף: הקו הכחול הוא גובה הרכב, הקו האפור המקווקו הוא מהלך הבוכנה, תמיד חצי מגובה הרכב, והקו הכתום הוא לחץ השמן. מימין תקריב של תפס הנעילה: לשונית על העגלה ומדרגות נעילה בעמוד"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="48" step="0.02" value="0" aria-label="זמן">
+    <span class="t" id="clock">0.0 s</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המתקן לדוגמה ----------------
+   רכב 1,600 ק"ג, מרכז הכובד באמצע, ולכן כל עמוד נושא חצי: W = 1600 · 9.81 / 2 ≈ 7,850 N.
+   שרשרת על גלגלת בראש מוט הבוכנה, קצה אחד קבוע: העגלה זזה פי 2 מהבוכנה, והבוכנה דוחפת פי 2 מהעומס: F = 2 · W ≈ 15,700 N.
+   צילינדר בקוטר 63 mm: A = π · 63² / 4 ≈ 3,117 mm². לחץ להחזקה: p = F / A ≈ 5.04 N/mm² ≈ 50 bar.
+   לא כוללים את משקל העגלות והזרועות ואת החיכוך. כל המספרים לדוגמה, לא נתוני יצרן. */
+const LIFT = { m: 1600, g: 9.81, A: 3117, hMax: 1.9, rung0: 0.15, pitch: 0.1 };
+const W1 = LIFT.m * LIFT.g / 2, FCYL = 2 * W1, PHOLD = FCYL / LIFT.A * 10;   // N, N, bar
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+
+/* שלבים: מה רואים ומה המשמעות */
+const PH = [
+  { name: 'מנוחה', nick: 'הרכב על הרצפה', color: '#7b8494', text: 'הרכב עומד על הגלגלים. אין לחץ בשמן.' },
+  { name: 'הרמה', nick: 'המשאבה דוחפת שמן', color: '#2f6fd6', text: 'המנוע מסובב את המשאבה. השמן עובר דרך השסתום החד־כיווני אל שני הצילינדרים. לפי חוק פסקל הלחץ שווה בכל המערכת, והכוח על הבוכנה הוא F = p · A. הבוכנה עולה, והשרשרת מרימה את העגלה פי 2. התפס מחליק מעל המדרגות ונקלק בכל אחת.' },
+  { name: 'מחזיק על השמן', nick: 'אסור לעבוד מתחת', color: '#e8590c', text: 'המשאבה עצרה. השסתום החד־כיווני סגור והשמן כלוא בצילינדר, ולכן הרכב נשאר למעלה, אבל כל העומס על השמן, האטמים והצינורות. לפני שנכנסים מתחת לרכב מורידים אותו על הנעילות.' },
+  { name: 'על הנעילות', nick: 'העומס על הפלדה', color: '#16a34a', text: 'הרכב ירד מעט עד שהתפס נח על המדרגה. עכשיו העומס עובר דרך העגלה, התפס והעמוד: לחץ השמן יורד כמעט לאפס. זה המצב היחיד שבו עובדים מתחת לרכב.' },
+  { name: 'הורדה', nick: 'שסתום ההורדה פתוח', color: '#7c3aed', text: 'שסתום ההורדה פותח מעבר צר מהצילינדר אל המכל. משקל הרכב דוחף את השמן החוצה, והמעבר הצר קובע את מהירות הירידה. המשאבה לא עובדת.' },
+  { name: 'צינור נקרע', nick: 'התפס תופס', color: '#b42318', text: 'הלחץ נעלם בבת אחת והרכב מתחיל ליפול. התפס מונח על המדרגות כל הזמן, ולכן הוא נתפס במדרגה הבאה מתחתיו: הנפילה קטנה מרווח בין שתי מדרגות.' },
+  { name: 'שחרור הנעילה', nick: 'קודם מעלים מעט', color: '#b45309', text: 'אי אפשר לשחרר תפס שנושא עומס. מפעילים את המשאבה לשנייה, הרכב עולה כמה סנטימטרים, התפס מתרומם מהמדרגה, ורק אז משחררים אותו (ידית או כבל).' },
+];
+
+/* תרחישים: רצף קטעים. בכל קטע: משך, גובה ולחץ בסופו, ומצב הרכיבים */
+const SC = [
+  { title: 'הרמה', rate: 4, h0: 0, p0: 0, segs: [
+    { d: 2, h: 0, p: 0, ph: 0 },
+    { d: 1.5, h: 0, p: PHOLD, ph: 1, pump: 1 },
+    { d: 38, h: LIFT.hMax, p: PHOLD + 5, ph: 1, pump: 1 },
+    { d: 0.6, h: LIFT.hMax, p: PHOLD, ph: 2 },
+    { d: 5, h: LIFT.hMax, p: PHOLD, ph: 2 } ],
+    info: 'הרמה ל־1.9 m בכ־38 שניות (מוצג מהר פי 4). הבוכנה עולה רק 0.95 m. לחץ ההחזקה כ־50 bar. בסוף המשאבה עוצרת והרכב "מחזיק על השמן".' },
+  { title: 'הורדה על הנעילות', rate: 1, h0: LIFT.hMax, p0: PHOLD, segs: [
+    { d: 2, h: LIFT.hMax, p: PHOLD, ph: 2 },
+    { d: 1.6, h: 1.85, p: PHOLD, ph: 4, valve: 1 },
+    { d: 0.6, h: 1.85, p: 0, ph: 3, valve: 1, latch: 'rest' },
+    { d: 6, h: 1.85, p: 0, ph: 3, latch: 'rest' } ],
+    info: 'פותחים את שסתום ההורדה לרגע: הרכב יורד 5 cm, והתפס נח על המדרגה של 1.85 m. הלחץ נופל כמעט לאפס, כי העומס כבר לא על השמן.' },
+  { title: 'הורדה לרצפה', rate: 4, h0: 1.85, p0: 0, segs: [
+    { d: 1, h: 1.85, p: 0, ph: 3, latch: 'rest' },
+    { d: 1.2, h: 1.85, p: PHOLD, ph: 6, pump: 1, latch: 'rest' },
+    { d: 1.2, h: 1.88, p: PHOLD + 5, ph: 6, pump: 1 },
+    { d: 1, h: 1.88, p: PHOLD, ph: 6, latch: 'free' },
+    { d: 36, h: 0, p: PHOLD, ph: 4, valve: 1, latch: 'free' },
+    { d: 1.2, h: 0, p: 0, ph: 0, valve: 1, latch: 'free' },
+    { d: 2.4, h: 0, p: 0, ph: 0 } ],
+    info: 'קודם מעלים 3 cm כדי שהתפס יתרומם מהמדרגה, משחררים אותו, ורק אז פותחים את שסתום ההורדה. השמן חוזר למכל, והרכב יורד בכ־36 שניות (מוצג מהר פי 4).' },
+  { title: 'צינור נקרע', rate: 1, h0: 0.9, p0: PHOLD + 5, segs: [
+    { d: 6.4, h: 1.22, p: PHOLD + 5, ph: 1, pump: 1 },
+    { d: 0.12, h: 1.15, p: 0, ph: 5, burst: 1, fall: 1 },
+    { d: 5, h: 1.15, p: 0, ph: 5, burst: 1, latch: 'rest' } ],
+    info: 'באמצע ההרמה הצינור ברצפה נקרע. הרכב נופל 7 cm בלבד ונתפס במדרגה של 1.15 m. המרווח בין המדרגות (10 cm לדוגמה) הוא הנפילה הגדולה ביותר.' },
+];
+const DT = 0.02;
+function simulate(S) {
+  const out = []; let t0 = 0, h = S.h0, p = S.p0;
+  for (const g of S.segs) {
+    const n = Math.max(1, Math.round(g.d / DT)), h1 = h, p1 = p;
+    for (let j = 0; j < n; j++) {
+      const u = j / n, uh = g.fall ? u * u : u;                       // נפילה חופשית: הדרך גדלה בריבוע הזמן
+      const hh = lerp(h1, g.h, uh), pp = lerp(p1, g.p, clamp(u * (g.burst ? 6 : 1.4), 0, 1));
+      const dh = (lerp(h1, g.h, g.fall ? ((j + 1) / n) ** 2 : (j + 1) / n) - hh) / DT;
+      out.push({ t: t0 + j * DT, h: hh, p: pp, v: dh, ph: g.ph, pump: !!g.pump, valve: !!g.valve, latch: g.latch || 'ratchet', burst: !!g.burst });
+    }
+    t0 += n * DT; h = g.h; p = g.p;
+  }
+  const L = out[out.length - 1]; out.push({ ...L, t: t0, v: 0 });
+  S.T = t0;
+  return out;
+}
+const TABS = SC.map(simulate);
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−]?\d[\d.,:\-]*(?:\s?(?:m|cm|mm|bar|kN|N|s|kg)\b)?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 8, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const set = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); };
+
+/* =========================================================================
+   המתקן במבט מלפנים
+   ========================================================================= */
+const K = 60;                  // פיקסלים למטר בגובה
+const GND = 236, YS0 = 128, YC0 = 200, FIX = 230;     // רצפה, ראש המוט, ראש העגלה, הקצה הקבוע של השרשרת
+const sys = document.getElementById('sys');
+const D = {};
+const mirror = (side) => (side ? 'translate(400,0) scale(-1,1)' : '');
+(function build() {
+  const s = sys;
+  // רצפה ולוח בסיס
+  el('rect', { x: 0, y: GND, width: 400, height: 14, fill: '#e9ecf2' }, s);
+  el('line', { x1: 0, y1: GND, x2: 400, y2: GND, stroke: '#3a4152', 'stroke-width': 1.4 }, s);
+  for (let x = -6; x < 400; x += 10) el('line', { x1: x, y1: 250, x2: x + 10, y2: GND + 1, stroke: '#c9ced8', 'stroke-width': 0.8 }, s);
+  D.hose = el('path', { d: 'M70,150 V228 H87 M70,228 V242 H313 V234', fill: 'none', stroke: '#f2b36d', 'stroke-width': 3, 'stroke-linejoin': 'round' }, s);
+  D.hosePath = el('path', { d: 'M51,147 H70 V242 H313 V234', fill: 'none', stroke: 'none' }, s);
+  D.retPath = el('path', { d: 'M70,192 H52 V204', fill: 'none', stroke: 'none' }, s);
+  el('rect', { x: 120, y: GND + 2, width: 160, height: 7, rx: 2, fill: '#d5dbe5', stroke: '#9aa3b2', 'stroke-width': 0.6 }, s);
+  lbl(s, 200, GND + 13, 'צינור מתחת לכיסוי ברצפה', { size: 6.5, halo: false });
+  D.spray = el('g', { opacity: 0 }, s);
+  for (let k = 0; k < 9; k++) el('circle', { cx: 196 + (k % 3) * 5 - 5, cy: 236 - (k * 5) % 16, r: 1.6, fill: '#e8590c' }, D.spray);
+  lbl(D.spray, 200, 218, 'הצינור נקרע!', { size: 8, bold: true, fill: '#b42318' });
+
+  // שני עמודים: אותו ציור, הימני במראה
+  D.post = [0, 1].map((side) => {
+    const g = el('g', { transform: mirror(side) }, s);
+    el('rect', { x: 74, y: GND - 4, width: 38, height: 4, fill: '#8a93a3' }, g);
+    el('rect', { x: 78, y: 34, width: 30, height: GND - 38, fill: '#f7f8fb', stroke: '#3a4152', 'stroke-width': 1.4 }, g);
+    el('rect', { x: 76, y: 30, width: 34, height: 6, rx: 1.5, fill: '#5b6576' }, g);
+    // מדרגות נעילה על הדופן הפנימית
+    for (let k = 0; k <= 17; k++) { const y = FIX - (LIFT.rung0 + k * LIFT.pitch) * K; el('rect', { x: 104.5, y, width: 3.5, height: 1.6, fill: '#5b6576' }, g); }
+    // צילינדר, שמן, בוכנה, מוט וגלגלת
+    el('rect', { x: 83, y: 136, width: 8, height: 98, fill: '#e2e6ee', stroke: '#3a4152', 'stroke-width': 1 }, g);
+    const oil = el('rect', { x: 84, width: 6, fill: '#f2b36d' }, g);
+    const rod = el('rect', { x: 85.6, width: 2.8, fill: '#b8bfcc', stroke: '#5b6576', 'stroke-width': 0.5 }, g);
+    const pis = el('rect', { x: 83.6, width: 6.8, height: 4, fill: '#5b6576' }, g);
+    const chain = el('path', { fill: 'none', stroke: '#3a4152', 'stroke-width': 1.6, 'stroke-dasharray': '2 1' }, g);
+    el('rect', { x: 78.5, y: FIX - 1, width: 4, height: 4, fill: '#1c2333' }, g);
+    const sheave = el('g', {}, g);
+    el('circle', { cx: 0, cy: 0, r: 7, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1 }, sheave);
+    el('line', { x1: -6, y1: 0, x2: 6, y2: 0, stroke: '#3a4152', 'stroke-width': 0.8 }, sheave);
+    el('circle', { cx: 0, cy: 0, r: 1.6, fill: '#3a4152' }, sheave);
+    // עגלה, זרוע ורפידה
+    const car = el('g', {}, g);
+    el('rect', { x: 94, y: 0, width: 12, height: 30, rx: 1.5, fill: '#9aa3b2', stroke: '#3a4152', 'stroke-width': 1 }, car);
+    el('rect', { x: 106, y: 22, width: 64, height: 4.5, fill: '#5b6576' }, car);
+    el('rect', { x: 158, y: 18, width: 12, height: 4, rx: 1, fill: '#1c2333' }, car);
+    const pawl = el('path', { d: 'M104,27 L108.5,30 L104,31 Z', fill: '#16a34a' }, car);
+    return { g, oil, rod, pis, chain, sheave, car, pawl };
+  });
+  lbl(s, 93, 26, 'עמוד', { size: 7.5 });
+
+  // יחידת הכוח: מד לחץ, מנוע, משאבה, מכל, שסתומים
+  D.gauge = el('g', {}, s);
+  el('circle', { cx: 40, cy: 92, r: 12, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.2 }, D.gauge);
+  for (let k = 0; k <= 4; k++) { const a = (-120 + k * 60) * Math.PI / 180; el('line', { x1: 40 + 9 * Math.sin(a), y1: 92 - 9 * Math.cos(a), x2: 40 + 11 * Math.sin(a), y2: 92 - 11 * Math.cos(a), stroke: '#3a4152', 'stroke-width': 0.8 }, D.gauge); }
+  D.needle = el('line', { x1: 40, y1: 92, x2: 40, y2: 83, stroke: '#d62d20', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, D.gauge);
+  el('circle', { cx: 40, cy: 92, r: 1.6, fill: '#1c2333' }, D.gauge);
+  D.gaugeTxt = lbl(s, 40, 75, '', { size: 7.5, bold: true, fill: '#e8590c' });
+  el('line', { x1: 52, y1: 92, x2: 70, y2: 92, stroke: '#9aa3b2', 'stroke-width': 1 }, s);
+  el('line', { x1: 70, y1: 92, x2: 70, y2: 150, stroke: '#9aa3b2', 'stroke-width': 1 }, s);
+  el('rect', { x: 26, y: 112, width: 30, height: 22, rx: 3, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1 }, s);
+  D.motor = lbl(s, 41, 126.5, 'M', { size: 10, bold: true, fill: '#1c2333', halo: false });
+  lbl(s, 13, 126, 'מנוע', { size: 7 });
+  D.pump = el('g', {}, s);
+  el('circle', { cx: 0, cy: 0, r: 6.5, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1 }, D.pump);
+  el('path', { d: 'M0,-5 L3.5,1 L-3.5,1 Z', fill: '#1c2333' }, D.pump);
+  D.pump.setAttribute('transform', 'translate(44,147)');
+  lbl(s, 16, 150, 'משאבה', { size: 7 });
+  el('rect', { x: 10, y: 168, width: 48, height: 46, rx: 3, fill: '#f7f8fb', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
+  D.tankOil = el('rect', { x: 11, width: 46, fill: '#f2b36d' }, s);
+  lbl(s, 34, 179, 'מכל שמן', { size: 7, fill: '#1c2333' });
+  el('line', { x1: 44, y1: 154, x2: 44, y2: 200, stroke: '#9aa3b2', 'stroke-width': 1.2 }, s);
+  // שסתום חד־כיווני על הצינור
+  el('path', { d: 'M65,163 L70,170 L75,163', fill: 'none', stroke: '#1c2333', 'stroke-width': 1 }, s);
+  D.check = el('circle', { cx: 70, cy: 166, r: 2.4, fill: '#1c2333' }, s);
+  // שסתום הורדה: ענף מהצינור אל המכל
+  el('line', { x1: 58, y1: 192, x2: 70, y2: 192, stroke: '#9aa3b2', 'stroke-width': 1.4 }, s);
+  D.valve = el('rect', { x: 60, y: 188, width: 8, height: 8, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1 }, s);
+  D.valveBar = el('line', { x1: 64, y1: 189, x2: 64, y2: 195, stroke: '#1c2333', 'stroke-width': 1.2 }, s);
+  D.flowDots = Array.from({ length: 10 }, () => el('circle', { r: 1.5, fill: '#fff', stroke: '#e8590c', 'stroke-width': 0.8, opacity: 0 }, s));
+  D.retDots = Array.from({ length: 3 }, () => el('circle', { r: 1.4, fill: '#7c3aed', opacity: 0 }, s));
+
+  // הרכב במבט מלפנים
+  D.car = el('g', {}, s);
+  const c = D.car;
+  for (const x of [138, 246]) el('rect', { x, y: -8, width: 16, height: 26, rx: 3, fill: '#2b303b' }, c);
+  el('path', { d: 'M136,0 L136,-24 Q137,-30 146,-32 L254,-32 Q263,-30 264,-24 L264,0 Z', fill: '#b9c7d8', stroke: '#3a4152', 'stroke-width': 1.2 }, c);
+  el('path', { d: 'M150,-32 L162,-56 Q164,-60 170,-60 L230,-60 Q236,-60 238,-56 L250,-32 Z', fill: '#b9c7d8', stroke: '#3a4152', 'stroke-width': 1.2 }, c);
+  el('path', { d: 'M157,-33 L167,-54 L233,-54 L243,-33 Z', fill: '#e7eef7', stroke: '#3a4152', 'stroke-width': 0.8 }, c);
+  for (const x of [142, 236]) el('rect', { x, y: -24, width: 22, height: 8, rx: 3, fill: '#fff7cc', stroke: '#3a4152', 'stroke-width': 0.8 }, c);
+  el('rect', { x: 176, y: -18, width: 48, height: 10, rx: 2, fill: '#5b6576' }, c);
+  el('rect', { x: 186, y: -5, width: 28, height: 4, fill: '#fff', stroke: '#3a4152', 'stroke-width': 0.5 }, c);
+  for (const x of [164, 236]) el('path', { d: `M${x - 3},0 L${x},-4 L${x + 3},0 Z`, fill: '#d62d20' }, c);
+  D.cg = el('g', {}, c);
+  el('line', { x1: 192, y1: -44, x2: 208, y2: -44, stroke: '#d62d20', 'stroke-width': 0.9 }, D.cg);
+  el('line', { x1: 200, y1: -52, x2: 200, y2: -36, stroke: '#d62d20', 'stroke-width': 0.9 }, D.cg);
+  el('circle', { cx: 200, cy: -44, r: 2.6, fill: '#d62d20' }, D.cg);
+
+  // תוויות דינמיות ליד העמוד הימני
+  D.lab = {
+    sheave: lbl(s, 326, 0, 'גלגלת', { anchor: 'start', size: 7.5 }),
+    chain: lbl(s, 326, 0, 'שרשרת', { anchor: 'start', size: 7.5 }),
+    fix: lbl(s, 326, FIX + 3, 'קצה קבוע', { anchor: 'start', size: 7.5 }),
+    cyl: lbl(s, 326, 0, 'צילינדר', { anchor: 'start', size: 7.5 }),
+    lp: lbl(s, 200, 0, 'רפידות הזרועות בנקודות ההרמה (אדום) · מרכז הכובד (+)', { size: 6.8 }),
+  };
+  lbl(s, 64, 163, 'חד־כיווני', { size: 6.5, anchor: 'end' });
+  el('line', { x1: 50, y1: 220, x2: 61, y2: 197, stroke: '#9aa3b2', 'stroke-width': 0.7 }, s);
+  lbl(s, 34, 228, 'שסתום הורדה', { size: 6.5 });
+  D.state = el('g', {}, s);
+  el('rect', { x: 128, y: 4, width: 144, height: 17, rx: 8.5, fill: '#eef1f6', stroke: '#c9ced8' }, D.state);
+  D.stateTxt = lbl(D.state, 200, 15.6, '', { size: 8, bold: true, fill: '#1c2333', halo: false });
+  lbl(s, 398, 246, 'לא בקנה מידה · מספרים לדוגמה', { size: 6, anchor: 'end', halo: false });
+})();
+
+/* זווית התפס: rest = נח על המדרגה, free = משוחרר, ratchet = מחליק מעל המדרגות */
+function pawlAngle(s) {
+  if (s.latch === 'free') return -40;
+  if (s.latch === 'rest') return 0;
+  const x = (((s.h - LIFT.rung0) % LIFT.pitch) + LIFT.pitch) % LIFT.pitch / LIFT.pitch;
+  return s.h < LIFT.rung0 - 0.02 ? 0 : x > 0.78 ? -26 * Math.sin(Math.PI * (x - 0.78) / 0.22) : 0;
+}
+const oilCol = (p) => (p > 3 ? '#e8590c' : '#f2b36d');
+let wall = 0, flowPhase = 0;
+function drawSys(s) {
+  const d = s.h * K / 2, ys = YS0 - d, yc = YC0 - s.h * K, yp = 196 - d;
+  const ang = pawlAngle(s), pc = s.latch === 'free' ? '#b45309' : s.latch === 'rest' ? '#16a34a' : '#7b8494';
+  for (const P of D.post) {
+    set(P.rod, { y: ys, height: Math.max(0, yp - ys) });
+    set(P.pis, { y: yp });
+    set(P.oil, { y: yp + 4, height: Math.max(0, 233 - yp - 4), fill: oilCol(s.p) });
+    P.sheave.setAttribute('transform', `translate(87,${ys}) rotate(${(s.h * 900) % 360})`);
+    set(P.chain, { d: `M80,${FIX} L80,${ys} A7,7 0 0 1 94,${ys} L94,${yc} L96,${yc}` });
+    P.car.setAttribute('transform', `translate(0,${yc})`);
+    set(P.pawl, { fill: pc, transform: `rotate(${ang} 104 28)` });
+  }
+  D.car.setAttribute('transform', `translate(0,${yc + 18})`);
+  set(D.hose, { stroke: s.burst ? '#b42318' : oilCol(s.p), 'stroke-dasharray': s.burst ? '6 3' : '' });
+  D.spray.setAttribute('opacity', s.burst ? 1 : 0);
+  // מד לחץ ומכל
+  const a = (-120 + clamp(s.p / 80, 0, 1) * 240) * Math.PI / 180;
+  set(D.needle, { x2: 40 + 9 * Math.sin(a), y2: 92 - 9 * Math.cos(a) });
+  D.gaugeTxt.textContent = `${s.p.toFixed(0)} bar`;
+  const lev = 38 - s.h * 11;                                       // שני צילינדרים לוקחים כ־6 ליטר מהמכל
+  set(D.tankOil, { y: 213 - lev, height: lev });
+  D.pump.setAttribute('transform', `translate(44,147) rotate(${s.pump ? (wall * 400) % 360 : 0})`);
+  D.motor.setAttribute('fill', s.pump ? '#2f6fd6' : '#1c2333');
+  D.check.setAttribute('cy', s.pump && s.v > 0 ? 164 : 166.6);
+  D.valve.setAttribute('fill', s.valve ? '#ede9fe' : '#fff');
+  D.valveBar.setAttribute('transform', s.valve ? 'rotate(90 64 192)' : '');
+  // זרימת השמן: אל הצילינדרים בהרמה, מהצילינדרים אל המכל בהורדה
+  const L = D.hosePath.getTotalLength(), dir = s.burst ? 0 : s.v > 0.002 ? 1 : s.v < -0.002 ? -1 : 0;
+  D.flowDots.forEach((c, i) => {
+    if (!dir) { c.setAttribute('opacity', 0); return; }
+    let f = ((i / D.flowDots.length) + flowPhase * dir) % 1; if (f < 0) f += 1;
+    const pt = D.hosePath.getPointAtLength(f * L);
+    set(c, { cx: pt.x, cy: pt.y, opacity: 1, stroke: dir > 0 ? '#e8590c' : '#7c3aed' });
+  });
+  const RL = D.retPath.getTotalLength();
+  D.retDots.forEach((c, i) => {
+    if (!(s.valve && dir < 0)) { c.setAttribute('opacity', 0); return; }
+    const pt = D.retPath.getPointAtLength(((i / 3 + flowPhase) % 1) * RL);
+    set(c, { cx: pt.x, cy: pt.y, opacity: 1 });
+  });
+  // תוויות
+  set(D.lab.sheave, { y: ys + 3 }); set(D.lab.chain, { y: (ys + FIX) / 2 - 8 }); set(D.lab.cyl, { y: Math.max(ys + 24, 170) + 14 });
+  set(D.lab.lp, { y: yc + 14 - 64 });
+  D.stateTxt.textContent = PH[s.ph].name + ' · ' + PH[s.ph].nick;
+  D.stateTxt.setAttribute('fill', PH[s.ph].color);
+}
+
+/* =========================================================================
+   גרף ותקריב של התפס
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 30, x1: 244, y0: 196, y1: 22 };
+let G = null;
+function buildGraph(i) {
+  gsvg.textContent = '';
+  const S = SC[i], data = TABS[i];
+  const X = (t) => GW.x0 + (t / S.T) * (GW.x1 - GW.x0);
+  const YH = (h) => GW.y0 - (h / 2) * (GW.y0 - GW.y1);
+  const YP = (p) => GW.y0 - (p / 80) * (GW.y0 - GW.y1);
+  for (let h = 0; h <= 2.001; h += 0.5) {
+    el('line', { x1: GW.x0, y1: YH(h), x2: GW.x1, y2: YH(h), stroke: '#eef1f6' }, gsvg);
+    lbl(gsvg, GW.x0 - 3, YH(h) + 3, h.toFixed(1), { size: 7, anchor: 'end', fill: '#2f6fd6', halo: false });
+  }
+  for (let p = 0; p <= 80; p += 20) lbl(gsvg, GW.x1 + 3, YP(p) + 3, String(p), { size: 7, anchor: 'start', fill: '#e8590c', halo: false });
+  el('line', { x1: GW.x0, y1: GW.y0, x2: GW.x1, y2: GW.y0, stroke: '#3a4152' }, gsvg);
+  el('line', { x1: GW.x0, y1: GW.y0, x2: GW.x0, y2: GW.y1, stroke: '#3a4152' }, gsvg);
+  const step = S.T > 20 ? 10 : 2;
+  for (let t = 0; t <= S.T + 0.01; t += step) lbl(gsvg, X(t), GW.y0 + 10, String(t), { size: 7, halo: false });
+  lbl(gsvg, (GW.x0 + GW.x1) / 2, GW.y0 + 20, 'זמן (s)', { size: 7, halo: false });
+  lbl(gsvg, GW.x0, 12, 'גובה (m)', { size: 7, anchor: 'start', fill: '#2f6fd6', halo: false });
+  lbl(gsvg, GW.x1 + 14, 12, 'לחץ (bar)', { size: 7, anchor: 'end', fill: '#e8590c', halo: false });
+  // צבע רקע לפי שלב
+  let a = 0;
+  for (let j = 1; j <= data.length; j++) {
+    if (j === data.length || data[j].ph !== data[a].ph) {
+      el('rect', { x: X(data[a].t), y: GW.y1, width: Math.max(0, X(data[Math.min(j, data.length - 1)].t) - X(data[a].t)), height: GW.y0 - GW.y1, fill: PH[data[a].ph].color, opacity: 0.07 }, gsvg);
+      a = j;
+    }
+  }
+  const line = (fy, attrs) => el('path', { d: data.map((s, j) => `${j ? 'L' : 'M'}${X(s.t).toFixed(1)},${fy(s).toFixed(1)}`).join(''), fill: 'none', ...attrs }, gsvg);
+  line((s) => YP(s.p), { stroke: '#e8590c', 'stroke-width': 1.4 });
+  line((s) => YH(s.h / 2), { stroke: '#7b8494', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' });
+  line((s) => YH(s.h), { stroke: '#2f6fd6', 'stroke-width': 2 });
+  lbl(gsvg, GW.x0 + 6, 32, 'רכב', { size: 7.5, anchor: 'start', fill: '#2f6fd6', bold: true });
+  lbl(gsvg, GW.x0 + 30, 32, 'בוכנה', { size: 7.5, anchor: 'start', fill: '#7b8494', bold: true });
+  lbl(gsvg, GW.x0 + 62, 32, 'לחץ', { size: 7.5, anchor: 'start', fill: '#e8590c', bold: true });
+  const cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
+  const dH = el('circle', { r: 3.2, fill: '#2f6fd6', stroke: '#fff' }, gsvg);
+  const dP = el('circle', { r: 3.2, fill: '#e8590c', stroke: '#fff' }, gsvg);
+  // תקריב התפס
+  const CX = 322, CY = 100, R = 62;
+  const defs = el('defs', {}, gsvg), cp = el('clipPath', { id: 'zc' }, defs);
+  el('circle', { cx: CX, cy: CY, r: R }, cp);
+  el('circle', { cx: CX, cy: CY, r: R, fill: '#f7f8fb' }, gsvg);
+  const zg = el('g', { 'clip-path': 'url(#zc)' }, gsvg);
+  el('rect', { x: 286, y: CY - R, width: 16, height: 2 * R, fill: '#cfd5df', stroke: '#5b6576', 'stroke-width': 1 }, zg);
+  const rungs = el('g', {}, zg);
+  el('rect', { x: 318, y: CY - 40, width: 50, height: 70, rx: 4, fill: '#9aa3b2', stroke: '#3a4152', 'stroke-width': 1.2 }, zg);
+  const pawl = el('g', {}, zg);
+  el('path', { d: 'M326,104 L304,108 L302,116 L311,116 L326,112 Z', fill: '#16a34a', stroke: '#1c2333', 'stroke-width': 1 }, pawl);
+  el('circle', { cx: 324, cy: 108, r: 3, fill: '#fff', stroke: '#1c2333' }, zg);
+  const spring = el('path', { fill: 'none', stroke: '#1c2333', 'stroke-width': 1 }, zg);
+  el('circle', { cx: CX, cy: CY, r: R, fill: 'none', stroke: '#3a4152', 'stroke-width': 1.4 }, gsvg);
+  lbl(gsvg, 294, CY - R + 14, 'מדרגות', { size: 7 });
+  lbl(gsvg, 344, CY - 26, 'עגלה', { size: 7.5, fill: '#1c2333' });
+  lbl(gsvg, 338, 130, 'תפס', { size: 7.5, bold: true, fill: '#1c2333' });
+  const zTxt = lbl(gsvg, CX, CY + R + 12, '', { size: 7.5, bold: true });
+  const zTxt2 = lbl(gsvg, CX, CY + R + 22, '', { size: 7 });
+  G = { X, YH, YP, cur, dH, dP, rungs, pawl, spring, zTxt, zTxt2, CY };
+}
+const ZK = 400;                // פיקסלים למטר בתקריב: 10 cm = 40 px
+function drawGraph(s) {
+  const x = G.X(s.t);
+  set(G.cur, { x1: x, x2: x });
+  set(G.dH, { cx: x, cy: G.YH(s.h) });
+  set(G.dP, { cx: x, cy: G.YP(s.p) });
+  // מדרגות בתקריב: שן התפס בגובה 116 (קבוע), כל מדרגה זזה לפי הגובה
+  G.rungs.textContent = '';
+  for (let k = 0; k <= 17; k++) {
+    const y = 116 + (s.h - (LIFT.rung0 + k * LIFT.pitch)) * ZK;
+    if (y > G.CY - 70 && y < G.CY + 70) el('rect', { x: 288, y, width: 14, height: 9, fill: '#5b6576' }, G.rungs);
+  }
+  const ang = pawlAngle(s);
+  G.pawl.setAttribute('transform', `rotate(${ang} 324 108)`);
+  G.pawl.firstChild.setAttribute('fill', s.latch === 'free' ? '#f59e0b' : s.latch === 'rest' ? '#16a34a' : '#9aa3b2');
+  const sy = 92;
+  G.spring.setAttribute('d', `M330,${sy} l4,3 l-4,3 l4,3 l-4,3 L326,${106 + ang * 0.1}`);
+  const T = s.latch === 'free' ? ['התפס משוחרר', 'הרכב מחזיק רק על השמן', '#b45309'] : s.latch === 'rest' ? ['התפס נח על המדרגה', 'העומס על הפלדה, לא על השמן', '#16a34a'] : ['התפס מחליק מעל המדרגות', 'הקפיץ לוחץ אותו כלפי המדרגות', '#5b6576'];
+  G.zTxt.textContent = T[0]; G.zTxt.setAttribute('fill', T[2]); G.zTxt2.textContent = T[1];
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1;
+const at = (t) => TABS[cur][clamp(Math.round(t / DT), 0, TABS[cur].length - 1)];
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = Math.min(time, SC[i].T - 0.01);
+  buildGraph(i);
+  const S = SC[i];
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = S.info;
+  document.getElementById('time').max = S.T;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+function readouts(s) {
+  const F = s.p / 10 * LIFT.A;
+  const onWhat = s.p > 5 ? ['השמן', 'oil'] : s.h < 0.01 ? ['הרצפה', ''] : s.latch === 'rest' ? ['הנעילה', 'lock'] : ['—', 'bad'];
+  return [
+    { label: 'גובה הרכב', text: `${s.h.toFixed(2)} m`, cls: 'car' },
+    { label: 'מהלך הבוכנה', text: `${(s.h / 2).toFixed(2)} m` },
+    { label: 'לחץ השמן', text: `${s.p.toFixed(0)} bar`, cls: 'oil' },
+    { label: 'כוח בכל בוכנה', text: `${(F / 1000).toFixed(1)} kN` },
+    { label: 'העומס על', text: onWhat[0], cls: onWhat[1] },
+    { label: 'מה פועל', text: s.burst ? 'אין לחץ' : s.pump ? 'משאבה' : s.valve ? 'שסתום הורדה' : 'הכול סגור', cls: s.burst ? 'bad' : '' },
+  ];
+}
+let lastPost = -1;
+function render() {
+  const s = at(time), S = SC[cur];
+  drawSys(s);
+  drawGraph(s);
+  const P = PH[s.ph];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.rate > 1 ? `מוצג מהר פי ${S.rate}` : S.title;
+  const r = readouts(s);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.2 || lastPost < 0) {
+    lastPost = wall;
+    const pN = s.p / 10, F = pN * LIFT.A;
+    const formula = `F = p · A = ${pN.toFixed(2)} N/mm² × ${LIFT.A} mm² = ${(F / 1000).toFixed(1)} kN · Δh(car) = 2 × Δh(piston) = 2 × ${(s.h / 2).toFixed(2)} = ${s.h.toFixed(2)} m`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: s.ph * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) {
+    const S = SC[cur];
+    time = (time + dt * speed * S.rate) % S.T;
+    flowPhase = (flowPhase + dt * speed * 0.35) % 1;
+    render();
+  }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T - 0.01); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+time = q.has('t') ? clamp(+q.get('t'), 0, SC[cur].T - 0.01) : playing ? 0 : [26, 6, 3, 9][cur];
+setPlaying(playing);
+lastPost = -1;
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
