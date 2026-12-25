@@ -5,6 +5,7 @@ course: systems
 order: 11
 draft: false
 quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs", "97006/starting"]
+labs: ["resistor-net"]
 mustKnow:
   - "לחשב במעגל: חוק אוהם, הספק, נגדים בטור ובמקביל"
   - "למדוד מתח וזרם ברב־מודד: איפה מחברים את החוטים ולאן מכוונים את הבורר"
@@ -26,6 +27,12 @@ $$V = I \cdot R \qquad P = V \cdot I$$
 | **מקביל** | $\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2}$ | מתחלק | **אותו מתח** על כולם |
 
 **שני נגדים זהים במקביל:** ההתנגדות הכוללת יורדת **לחצי**, ולכן הזרם מהמקור **מוכפל**. המתח על כל נגד לא משתנה.
+
+**מעגל מעורב (טור ומקביל יחד):** פותרים בסדר קבוע. (1) מאחדים כל קבוצה מקבילית לנגד שקול אחד. (2) מחברים בטור את מה שנשאר ומקבלים את ההתנגדות הכוללת. (3) מחשבים את הזרם מהמקור בחוק אוהם. (4) חוזרים אחורה: המתח על כל חלק הוא הזרם כפול ההתנגדות שלו, ובתוך הקבוצה המקבילית הזרם מתפצל, ויותר זרם עובר בנגד הקטן.
+
+באנימציה: נגדים בטור, סגירת מפסק שמוסיף נגד במקביל, ומעגל מעורב שנפתר שלב אחרי שלב.
+
+<div data-lab-slot="resistor-net"></div>
 
 <div class="yt" data-yt="HsLLq6Rm5tU"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Ohm's Law Explained – The basics of circuit theory"><img src="https://i.ytimg.com/vi/HsLLq6Rm5tU/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">10:00</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 10:00 דק׳ · באנגלית</span><span class="yt-title">Ohm's Law Explained – The basics of circuit theory</span><span class="yt-note"><b>על מה לשים לב:</b> תרגלו יחד עם הסרטון את U = I·R: מה קורה לזרם כשההתנגדות גדלה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=HsLLq6Rm5tU" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 

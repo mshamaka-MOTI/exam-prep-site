@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נגדים בטור ובמקביל: פותרים מעגל שלב אחרי שלב</title>
+<meta name="description" content="אנימציה של מעגלי נגדים: חיבור טורי, חיבור מקבילי וסגירת מתג, מעגל מעורב שפותרים שלב אחרי שלב (התנגדות שקולה, זרם כולל, מפלי מתח ופיצול הזרם), ומדידת נגדי הסיום ברשת CAN.">
+<style>
+/* =========================================================================
+   נגדים בטור ובמקביל. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   משמאל: המעגל, עם נקודות זרם (כיוון קונבנציונלי, מהפלוס למינוס). המהירות שלהן לפי גודל הזרם.
+   מימין: גרף ושלבי החישוב. המספרים לדוגמה, מעגלים אידיאליים (בלי התנגדות פנימית למצבר ולחוטים).
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --hl:#e0482d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; min-height: 0; direction: ltr; }
+#c { flex: 1; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; flex: 1; }
+.steps li { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: .84rem; opacity: .45; transition: opacity .3s, background .3s; }
+.steps li.done { opacity: .85; }
+.steps li.now { opacity: 1; background: #fff4ef; border-color: #f3b49f; }
+.steps li b { margin-inline-end: 4px; }
+.steps .f { display: block; direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 600; color: #0f3d91; }
+.steps .why { display: block; color: var(--muted); font-size: .78rem; }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.bad { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .steps li { font-size: .78rem; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+  #c text { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>נגדים בטור ובמקביל: פותרים מעגל שלב אחרי שלב</h1>
+    <p>מאחדים קבוצות מקביליות, מחברים בטור, מחשבים את הזרם, וחוזרים אחורה למתח ולזרם בכל נגד. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>טורי</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>מקבילי וסגירת מתג</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>מעורב</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>CAN: נגדי סיום</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="המעגל">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="c" viewBox="0 0 400 250" role="img" aria-label="תרשים המעגל: מצבר או מד התנגדות, נגדים מסומנים כמלבנים עם הערך שלהם, ונקודות זרם שנעות בחוטים. ככל שהזרם גדול יותר הנקודות נעות מהר יותר. הנגדים שמשתתפים בשלב הנוכחי מודגשים באדום"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="gTitle"></span><small id="gSub"></small></h2>
+      <svg id="g" viewBox="0 0 400 150" role="img" aria-label="גרף: במעגל טורי ובמעגל המעורב, מדרגות המתח מהפלוס למינוס, וכמה וולט יורדים על כל חלק. במעגל המקבילי, הזרם מהמקור לאורך הזמן. ברשת CAN, ההתנגדות שמד ההתנגדות מראה לאורך הזמן"></svg>
+      <ol class="steps" id="steps" aria-label="שלבי החישוב"></ol>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="30" step="0.1" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+    <button id="slow" aria-label="הילוך מהיר" title="הילוך מהיר">2×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   חוק אוהם U = I·R. טורי: R = R1 + R2, אותו זרם בכל נגד, המתח מתחלק. מקבילי: 1/R = 1/R1 + 1/R2, אותו מתח על כל ענף, הזרם מתחלק.
+   מעגל מעורב: מאחדים כל קבוצה מקבילית לנגד שקול אחד, מחברים בטור, מחשבים את הזרם, וחוזרים אחורה.
+   כל הערכים לדוגמה. המצבר והחוטים אידיאליים (בלי התנגדות פנימית). */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const par = (a, b) => (a * b) / (a + b);
+const f2 = (x) => (Math.abs(x - Math.round(x)) < 0.005 ? String(Math.round(x)) : x.toFixed(2));
+
+const SC = [
+  { // 1. טורי
+    title: 'חיבור טורי', T: 24, U: 12, graph: 'ladder',
+    state: () => { const R = 2 + 4, I = 12 / R; return { R, I, br: { main: I }, U1: I * 2, U2: I * 4 }; },
+    ladder: [{ n: 'R1', d: 4 }, { n: 'R2', d: 8 }],
+    steps: [
+      { t: 0, name: 'מסלול אחד', why: 'בחיבור טורי יש לזרם רק דרך אחת, ולכן אותו זרם עובר בכל הנגדים.', f: 'I = I<sub>1</sub> = I<sub>2</sub>', hl: ['R1', 'R2'], show: {} },
+      { t: 6, name: 'התנגדות כוללת', why: 'בטור מחברים את ההתנגדויות. ההתנגדות הכוללת גדולה מכל נגד לבד.', f: 'R = R<sub>1</sub> + R<sub>2</sub> = 2 + 4 = 6 Ω', hl: ['R1', 'R2'], show: { R: 1 } },
+      { t: 12, name: 'הזרם (חוק אוהם)', why: 'מתח המצבר חלקי ההתנגדות הכוללת.', f: 'I = U / R = 12 / 6 = 2 A', hl: ['main'], show: { R: 1, I: 1 } },
+      { t: 18, name: 'מפל מתח על כל נגד', why: 'המתח מתחלק לפי ההתנגדות: על הנגד הגדול יורד יותר מתח. הסכום שווה למתח המצבר.', f: 'U<sub>1</sub> = 2·2 = 4 V,  U<sub>2</sub> = 2·4 = 8 V,  4 + 8 = 12 V', hl: ['R1', 'R2'], show: { R: 1, I: 1, U: 1 } },
+    ],
+    info: 'שני נגדים בטור על מצבר 12 V.',
+  },
+  { // 2. מקבילי וסגירת מתג
+    title: 'מקבילי: סגירת מתג', T: 28, U: 12, graph: 'time', closeAt: 8,
+    state: (t) => { const on = t >= 8, R = on ? par(6, 6) : 6, I = 12 / R; return { on, R, I, br: { main: I, b1: 2, b2: on ? 2 : 0 } }; },
+    steps: [
+      { t: 0, name: 'המתג פתוח: ענף אחד', why: 'רק R1 מחובר. הזרם מהמצבר הוא הזרם של R1.', f: 'R = R<sub>1</sub> = 6 Ω,  I = 12 / 6 = 2 A', hl: ['R1'], show: { R: 1, I: 1 } },
+      { t: 8, name: 'סוגרים את המתג: ענף נוסף', why: 'נפתחת דרך נוספת לזרם, ולכן ההתנגדות הכוללת יורדת. שני נגדים זהים במקביל: חצי מנגד אחד.', f: '1/R = 1/6 + 1/6  →  R = 3 Ω', hl: ['R1', 'R2'], show: { R: 1 } },
+      { t: 14, name: 'הזרם מהמצבר גדל', why: 'אותו מתח, חצי התנגדות: פי שניים זרם. כך גם ברכב: כל צרכן שמדליקים מוסיף ענף, והזרם מהמצבר גדל.', f: 'I = 12 / 3 = 4 A', hl: ['main'], show: { R: 1, I: 1 } },
+      { t: 20, name: 'המתח על כל נגד לא השתנה', why: 'כל ענף מחובר ישירות למצבר. הזרם ב־R1 נשאר 2 A, ול־R2 נוסף זרם משלו.', f: 'U<sub>1</sub> = U<sub>2</sub> = 12 V,  I<sub>1</sub> = I<sub>2</sub> = 2 A,  I = 2 + 2 = 4 A', hl: ['R1', 'R2'], show: { R: 1, I: 1, U: 1, Ib: 1 } },
+    ],
+    info: 'נגד 6 Ω מחובר, ונגד שני של 6 Ω נכנס במקביל כשסוגרים את המתג.',
+  },
+  { // 3. מעורב
+    title: 'מעגל מעורב', T: 30, U: 12, graph: 'ladder',
+    state: () => { const Rp = par(6, 3), R = 1 + Rp + 3, I = 12 / R, Up = I * Rp; return { R, Rp, I, Up, U1: I * 1, U4: I * 3, br: { main: I, b1: Up / 6, b2: Up / 3 } }; },
+    ladder: [{ n: 'R1', d: 2 }, { n: 'R2∥R3', d: 4 }, { n: 'R4', d: 6 }],
+    steps: [
+      { t: 0, name: 'מאחדים את הקבוצה המקבילית', why: 'R2 ו־R3 מחוברים לאותן שתי נקודות, ולכן הם במקביל. מחליפים אותם בנגד שקול אחד, קטן מהנגד הקטן שבהם.', f: 'R<sub>p</sub> = (6·3) / (6 + 3) = 2 Ω', hl: ['R2', 'R3'], show: { Rp: 1 } },
+      { t: 6, name: 'מחברים הכול בטור', why: 'עכשיו נשאר מסלול אחד: R1, הנגד השקול ו־R4.', f: 'R = R<sub>1</sub> + R<sub>p</sub> + R<sub>4</sub> = 1 + 2 + 3 = 6 Ω', hl: ['R1', 'R2', 'R3', 'R4'], show: { Rp: 1, R: 1 } },
+      { t: 12, name: 'זרם כולל', why: 'חוק אוהם על כל המעגל. זה הזרם שעובר ב־R1 וב־R4.', f: 'I = 12 / 6 = 2 A', hl: ['main'], show: { Rp: 1, R: 1, I: 1 } },
+      { t: 18, name: 'חוזרים אחורה: המתח על כל חלק', why: 'אותו זרם כפול ההתנגדות של כל חלק. הסכום שווה למתח המצבר.', f: 'U<sub>1</sub> = 2·1 = 2 V,  U<sub>p</sub> = 2·2 = 4 V,  U<sub>4</sub> = 2·3 = 6 V', hl: ['R1', 'R2', 'R3', 'R4'], show: { Rp: 1, R: 1, I: 1, U: 1 } },
+      { t: 24, name: 'הזרם מתפצל בקבוצה', why: 'על R2 ועל R3 אותו מתח (4 V). דרך הנגד הקטן עובר יותר זרם, וסכום הזרמים חוזר ל־2 A.', f: 'I<sub>2</sub> = 4/6 ≈ 0.67 A,  I<sub>3</sub> = 4/3 ≈ 1.33 A,  0.67 + 1.33 = 2 A', hl: ['R2', 'R3'], show: { Rp: 1, R: 1, I: 1, U: 1, Ib: 1 } },
+    ],
+    info: 'R1 בטור, אחריו R2 ו־R3 במקביל, ואחריהם R4 בטור. מצבר 12 V.',
+  },
+  { // 4. CAN
+    title: 'רשת CAN: נגדי הסיום', T: 27, U: 0, graph: 'time',
+    state: (t) => { const k = t < 9 ? 0 : t < 18 ? 1 : 2, R = [60, 120, 0.4][k]; return { k, R, br: k === 0 ? { left: 1, right: 1, sh: 0 } : k === 1 ? { left: 1, right: 0, sh: 0 } : { left: 0, right: 0, sh: 3 } }; },
+    steps: [
+      { t: 0, name: 'תקין: שני נגדים במקביל', why: 'בכל קצה של הרשת נגד סיום של 120 Ω בין CAN-H ל־CAN-L. מד ההתנגדות רואה את שניהם במקביל.', f: 'R = (120·120) / (120 + 120) = 60 Ω', hl: ['T1', 'T2'], show: {} },
+      { t: 9, name: 'נתק בנגד אחד או בחוט', why: 'נשאר רק נגד סיום אחד במעגל, וההתנגדות קופצת לערך שלו.', f: 'R = 120 Ω', hl: ['T1'], show: {} },
+      { t: 18, name: 'קצר בין CAN-H ל־CAN-L', why: 'הקצר עוקף את שני הנגדים, והמד מראה כמעט אפס.', f: 'R ≈ 0 Ω', hl: ['SH'], show: {} },
+    ],
+    info: 'מודדים בין פין 6 (CAN-H) לפין 14 (CAN-L) בשקע האבחון, כשהמצבר מנותק.',
+  },
+];
+const stepAt = (S, t) => { let k = 0; S.steps.forEach((s, i) => { if (t >= s.t) k = i; }); return k; };
+const COLORS = ['#2f6fd6', '#0f766e', '#7c3aed', '#c2410c', '#b42318'];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−≈]?\d[\d.,:]*(?:\s?(?:Ω|V|A|W|s)(?![A-Za-z]))?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* =========================================================================
+   המעגלים
+   כל מעגל: חוטים (קווים), ענפים לנקודות זרם (לכל ענף מפתח זרם ב־br), ורכיבים.
+   ========================================================================= */
+const csvg = document.getElementById('c');
+let C = {};
+const len = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
+function pointAt(pts, d) {
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d <= l) return [a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l];
+    d -= l;
+  }
+  return pts[pts.length - 1];
+}
+// נגד: מלבן לפי התקן האירופי
+function resistor(g, id, x, y, vert, name, val) {
+  const w = vert ? 13 : 34, h = vert ? 34 : 13;
+  const grp = el('g', {}, g);
+  const r = el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 2, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.8 }, grp);
+  const nx = vert ? x - 12 : x, ny = vert ? y - 4 : y - 12;
+  lbl(grp, nx, ny, name, { size: 9, bold: true, fill: '#1c2333', anchor: vert ? 'end' : 'middle' });
+  lbl(grp, nx, ny + (vert ? 11 : -10), val, { size: 8, fill: '#5b6576', anchor: vert ? 'end' : 'middle' });
+  const u = lbl(grp, vert ? x + 12 : x, vert ? y + 3 : y + 22, '', { size: 8.5, bold: true, fill: '#c2410c', anchor: vert ? 'start' : 'middle' });
+  C.parts[id] = { r, u };
+}
+function battery(g, x, y) {
+  el('rect', { x: x - 14, y: y - 9, width: 28, height: 18, fill: '#fff' }, g);
+  el('line', { x1: x - 13, y1: y - 5, x2: x + 13, y2: y - 5, stroke: '#1c2333', 'stroke-width': 2 }, g);
+  el('line', { x1: x - 7, y1: y + 5, x2: x + 7, y2: y + 5, stroke: '#1c2333', 'stroke-width': 4.5 }, g);
+  lbl(g, x - 17, y - 3, '+', { size: 11, bold: true, fill: '#b42318', anchor: 'end' });
+  lbl(g, x - 17, y + 10, '−', { size: 11, bold: true, fill: '#1c2333', anchor: 'end' });
+  lbl(g, x + 18, y + 3, '12 V', { size: 9, bold: true, fill: '#1c2333', anchor: 'start' });
+}
+const wire = (g, pts, o = {}) => el('polyline', { points: pts.map((p) => p.join(',')).join(' '), fill: 'none', stroke: o.c || '#5b6576', 'stroke-width': o.w || 2, 'stroke-linejoin': 'round' }, g);
+const node = (g, x, y) => el('circle', { cx: x, cy: y, r: 3, fill: '#1c2333' }, g);
+function addBranch(key, pts, color) {
+  const L = len(pts), n = Math.max(2, Math.round(L / 17));
+  const dots = Array.from({ length: n }, () => el('circle', { r: 2.6, fill: color || '#f59e0b', stroke: '#7a4a00', 'stroke-width': 0.6 }, C.dotsG));
+  C.br.push({ key, pts, L, n, dots, ph: 0 });
+}
+function curLabel(x, y, anchor) { return lbl(C.g, x, y, '', { size: 8.5, bold: true, fill: '#0f3d91', anchor: anchor || 'middle' }); }
+
+function buildCircuit(i) {
+  csvg.replaceChildren();
+  C = { parts: {}, br: [], labels: {} };
+  C.g = el('g', {}, csvg);
+  const g = C.g;
+  if (i === 0) {
+    const loop = [[40, 120], [40, 50], [330, 50], [330, 200], [40, 200], [40, 140]];
+    wire(g, loop);
+    C.dotsG = el('g', {}, csvg); addBranch('main', loop);
+    const top = el('g', {}, csvg);
+    battery(top, 40, 130);
+    resistor(top, 'R1', 150, 50, false, 'R1', '2 Ω');
+    resistor(top, 'R2', 330, 125, true, 'R2', '4 Ω');
+    C.labels.I = curLabel(240, 42); C.labels.I2 = curLabel(185, 215);
+    C.labels.R = lbl(top, 200, 130, '', { size: 10, bold: true, fill: '#1c2333' });
+  } else if (i === 1) {
+    wire(g, [[40, 120], [40, 50], [320, 50], [320, 200], [40, 200], [40, 140]]);
+    wire(g, [[200, 50], [200, 200]]);
+    C.dotsG = el('g', {}, csvg);
+    addBranch('main', [[40, 120], [40, 50], [200, 50]]);
+    addBranch('b1', [[200, 50], [200, 200]], '#60a5fa');
+    addBranch('b2', [[200, 50], [320, 50], [320, 200], [200, 200]], '#34d399');
+    addBranch('main', [[200, 200], [40, 200], [40, 140]]);
+    const top = el('g', {}, csvg);
+    node(top, 200, 50); node(top, 200, 200);
+    battery(top, 40, 130);
+    resistor(top, 'R1', 200, 125, true, 'R1', '6 Ω');
+    resistor(top, 'R2', 320, 145, true, 'R2', '6 Ω');
+    // המתג
+    el('rect', { x: 312, y: 62, width: 16, height: 30, fill: '#fff' }, top);
+    el('circle', { cx: 320, cy: 64, r: 2.5, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.5 }, top);
+    el('circle', { cx: 320, cy: 90, r: 2.5, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.5 }, top);
+    C.sw = el('line', { x1: 320, y1: 90, x2: 320, y2: 64, stroke: '#1c2333', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, top);
+    lbl(top, 332, 80, 'S', { size: 10, bold: true, fill: '#1c2333', anchor: 'start' });
+    C.labels.I = curLabel(120, 42); C.labels.b1 = curLabel(212, 172, 'start'); C.labels.b2 = curLabel(332, 186, 'start');
+    C.labels.R = lbl(top, 120, 160, '', { size: 10, bold: true, fill: '#1c2333' });
+  } else if (i === 2) {
+    wire(g, [[40, 120], [40, 75], [170, 75]]);
+    wire(g, [[170, 75], [170, 32], [290, 32], [290, 75]]);
+    wire(g, [[170, 75], [170, 118], [290, 118], [290, 75]]);
+    wire(g, [[290, 75], [360, 75], [360, 215], [40, 215], [40, 140]]);
+    C.dotsG = el('g', {}, csvg);
+    addBranch('main', [[40, 120], [40, 75], [170, 75]]);
+    addBranch('b1', [[170, 75], [170, 32], [290, 32], [290, 75]], '#60a5fa');
+    addBranch('b2', [[170, 75], [170, 118], [290, 118], [290, 75]], '#34d399');
+    addBranch('main', [[290, 75], [360, 75], [360, 215], [40, 215], [40, 140]]);
+    const top = el('g', {}, csvg);
+    C.rpBox = el('rect', { x: 160, y: 12, width: 140, height: 126, rx: 8, fill: 'none', stroke: '#c2410c', 'stroke-width': 1.5, 'stroke-dasharray': '5 3', opacity: 0 }, top);
+    C.rpTxt = lbl(top, 230, 152, '', { size: 9.5, bold: true, fill: '#c2410c' });
+    node(top, 170, 75); node(top, 290, 75);
+    battery(top, 40, 130);
+    resistor(top, 'R1', 105, 75, false, 'R1', '1 Ω');
+    resistor(top, 'R2', 230, 32, false, 'R2', '6 Ω');
+    resistor(top, 'R3', 230, 118, false, 'R3', '3 Ω');
+    resistor(top, 'R4', 360, 150, true, 'R4', '3 Ω');
+    C.labels.I = curLabel(105, 114); C.labels.b1 = curLabel(268, 24); C.labels.b2 = curLabel(268, 110);
+    C.labels.R = lbl(top, 200, 190, '', { size: 10, bold: true, fill: '#1c2333' });
+  } else {
+    // רשת CAN: שני קווים, נגד סיום בכל קצה, מד התנגדות בשקע האבחון
+    wire(g, [[30, 60], [370, 60]], { c: '#ea7a12', w: 3 });
+    wire(g, [[30, 160], [370, 160]], { c: '#16a34a', w: 3 });
+    wire(g, [[40, 60], [40, 160]]); wire(g, [[360, 60], [360, 80]]); wire(g, [[360, 92], [360, 160]]);
+    wire(g, [[200, 60], [200, 92]]); wire(g, [[200, 128], [200, 160]]);
+    [110, 290].forEach((x) => { wire(g, [[x, 60], [x, 96]], { c: '#9aa3b2' }); wire(g, [[x, 124], [x, 160]], { c: '#9aa3b2' }); });
+    C.short = wire(g, [[250, 60], [258, 85], [242, 110], [258, 135], [250, 160]], { c: '#b42318', w: 2.5 });
+    C.dotsG = el('g', {}, csvg);
+    addBranch('up', [[200, 92], [200, 60]]);
+    addBranch('left', [[200, 60], [40, 60], [40, 160], [200, 160]]);
+    addBranch('right', [[200, 60], [360, 60], [360, 160], [200, 160]]);
+    addBranch('sh', [[200, 60], [250, 60], [258, 85], [242, 110], [258, 135], [250, 160], [200, 160]]);
+    addBranch('up', [[200, 160], [200, 128]]);
+    const top = el('g', {}, csvg);
+    lbl(top, 384, 64, 'H', { size: 9, bold: true, fill: '#ea7a12', anchor: 'start' });
+    lbl(top, 384, 164, 'L', { size: 9, bold: true, fill: '#16a34a', anchor: 'start' });
+    lbl(top, 120, 50, 'CAN-H', { size: 8.5, bold: true, fill: '#ea7a12' });
+    lbl(top, 120, 178, 'CAN-L', { size: 8.5, bold: true, fill: '#16a34a' });
+    [[110, 'יחידה'], [290, 'יחידה']].forEach(([x, t]) => { el('rect', { x: x - 22, y: 96, width: 44, height: 28, rx: 4, fill: '#eef2f7', stroke: '#9aa3b2' }, top); lbl(top, x, 114, t, { size: 8, fill: '#5b6576', halo: false }); });
+    resistor(top, 'T1', 40, 110, true, 'R', '120 Ω');
+    resistor(top, 'T2', 360, 126, true, 'R', '120 Ω');
+    C.gap = el('g', { opacity: 0 }, top);
+    el('path', { d: 'M352,80 l16,12 M368,80 l-16,12', stroke: '#b42318', 'stroke-width': 2.2 }, C.gap);
+    lbl(C.gap, 352, 76, 'נתק', { size: 8.5, bold: true, fill: '#b42318', anchor: 'end' });
+    C.parts.SH = { r: C.short, u: lbl(top, 240, 112, "", { size: 8.5, bold: true, fill: "#b42318", anchor: "end" }) };
+    // מד ההתנגדות
+    el('circle', { cx: 200, cy: 110, r: 21, fill: '#1c2333' }, top);
+    el('rect', { x: 184, y: 100, width: 32, height: 14, rx: 2, fill: '#cfe8d0' }, top);
+    C.meter = lbl(top, 200, 111, '', { size: 9, bold: true, fill: '#0b3d12', halo: false });
+    lbl(top, 200, 125, 'Ω', { size: 8, bold: true, fill: '#fff', halo: false });
+    lbl(top, 200, 205, 'שקע אבחון: פין 6 ופין 14', { size: 8.5, fill: '#5b6576' });
+    lbl(top, 200, 220, 'המצבר מנותק', { size: 8.5, bold: true, fill: '#1c2333' });
+  }
+}
+let wall = 0;
+function drawCircuit(t, dt, S, st, k) {
+  const step = S.steps[k], sh = step.show;
+  // הדגשה
+  for (const id in C.parts) {
+    const p = C.parts[id], on = step.hl.includes(id);
+    if (id === 'SH') continue;
+    p.r.setAttribute('stroke', on ? '#e0482d' : '#1c2333');
+    p.r.setAttribute('stroke-width', on ? 2.6 : 1.8);
+    p.r.setAttribute('fill', on ? '#fff1ec' : '#fff');
+  }
+  // נקודות זרם: מהירות לפי הזרם
+  C.br.forEach((b) => {
+    const I = st.br[b.key] ?? 0;
+    b.ph = (b.ph + dt * 16 * I) % (b.L / b.n);
+    b.dots.forEach((d, j) => {
+      if (I <= 0.001) { d.setAttribute('opacity', 0); return; }
+      const p = pointAt(b.pts, (b.ph + (j * b.L) / b.n) % b.L);
+      d.setAttribute('cx', p[0].toFixed(1)); d.setAttribute('cy', p[1].toFixed(1)); d.setAttribute('opacity', 1);
+    });
+  });
+  const L = C.labels;
+  if (cur === 0) {
+    L.I.textContent = sh.I ? 'I = 2 A →' : '';
+    L.I2.textContent = sh.I ? '← I = 2 A' : '';
+    L.R.textContent = sh.R ? 'R = 6 Ω' : '';
+    C.parts.R1.u.textContent = sh.U ? 'U1 = 4 V' : '';
+    C.parts.R2.u.textContent = sh.U ? 'U2 = 8 V' : '';
+  } else if (cur === 1) {
+    C.sw.setAttribute('x2', st.on ? 320 : 334); C.sw.setAttribute('y2', st.on ? 64 : 68);
+    L.I.textContent = sh.I ? `I = ${f2(st.I)} A →` : '';
+    L.b1.textContent = sh.Ib ? 'I1 = 2 A' : '';
+    L.b2.textContent = sh.Ib ? (st.on ? 'I2 = 2 A' : 'I2 = 0') : '';
+    L.R.textContent = sh.R ? `R = ${f2(st.R)} Ω` : '';
+    C.parts.R1.u.textContent = sh.U ? '12 V' : '';
+    C.parts.R2.u.textContent = sh.U ? '12 V' : '';
+  } else if (cur === 2) {
+    C.rpBox.setAttribute('opacity', k <= 1 ? 1 : 0.35);
+    C.rpTxt.textContent = sh.Rp ? 'Rp = 2 Ω' : '';
+    L.I.textContent = sh.I ? 'I = 2 A →' : '';
+    L.b1.textContent = sh.Ib ? 'I2 ≈ 0.67 A' : '';
+    L.b2.textContent = sh.Ib ? 'I3 ≈ 1.33 A' : '';
+    L.R.textContent = sh.R ? 'R = 6 Ω' : '';
+    C.parts.R1.u.textContent = sh.U ? '2 V' : '';
+    C.parts.R2.u.textContent = sh.U ? '4 V' : '';
+    C.parts.R3.u.textContent = sh.U ? '4 V' : '';
+    C.parts.R4.u.textContent = sh.U ? '6 V' : '';
+  } else {
+    C.short.setAttribute('opacity', st.k === 2 ? 1 : 0);
+    C.gap.setAttribute('opacity', st.k === 1 ? 1 : 0);
+    C.parts.SH.u.textContent = st.k === 2 ? 'קצר' : '';
+    C.meter.textContent = st.k === 2 ? '0.4' : st.R.toFixed(0);
+  }
+}
+
+/* =========================================================================
+   הגרף: מדרגות מתח (טורי, מעורב) או ערך לאורך הזמן (מקבילי, CAN)
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 34, x1: 384, y0: 126, y1: 18 };
+let G = {};
+function buildGraph(i) {
+  gsvg.replaceChildren();
+  const S = SC[i];
+  G = { type: S.graph };
+  if (S.graph === 'ladder') {
+    const Y = (v) => GW.y0 - (GW.y0 - GW.y1) * v / 12;
+    for (let v = 0; v <= 12; v += 4) { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 3, `${v}`, { size: 7.5, anchor: 'end', halo: false }); }
+    lbl(gsvg, GW.x0 - 4, GW.y1 - 7, 'V', { size: 8, anchor: 'end', bold: true });
+    const n = S.ladder.length, seg = (GW.x1 - GW.x0) / (2 * n + 1);
+    let v = 12, x = GW.x0, d = `M${x},${Y(v)}`;
+    lbl(gsvg, GW.x0 + 4, Y(12) - 4, '+', { size: 10, bold: true, fill: '#b42318', anchor: 'start' });
+    G.labels = [];
+    S.ladder.forEach((p, j) => {
+      x += seg; d += ` L${x},${Y(v)}`;
+      const vx = x + seg / 2, v1 = v - p.d;
+      el('rect', { x, y: GW.y1, width: seg, height: GW.y0 - GW.y1, fill: '#fff4ef', opacity: 0.8 }, gsvg);
+      lbl(gsvg, vx, GW.y0 + 12, p.n, { size: 8, bold: true, fill: '#1c2333' });
+      G.labels.push(lbl(gsvg, vx + 6, Y((v + v1) / 2) + 3, `−${p.d} V`, { size: 8.5, bold: true, fill: '#c2410c', anchor: 'start' }));
+      x += seg; v = v1; d += ` L${x},${Y(v)}`;
+    });
+    d += ` L${GW.x1},${Y(0)}`;
+    lbl(gsvg, GW.x1 - 4, Y(0) - 4, '−', { size: 10, bold: true, fill: '#1c2333', anchor: 'end' });
+    G.path = el('path', { d, fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2 }, gsvg);
+  } else {
+    const can = i === 3, max = can ? 140 : 5, unit = can ? 'Ω' : 'A', stepv = can ? 40 : 1;
+    const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (v) => GW.y0 - (GW.y0 - GW.y1) * v / max;
+    for (let v = 0; v <= max; v += stepv) { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 3, `${v}`, { size: 7.5, anchor: 'end', halo: false }); }
+    lbl(gsvg, GW.x0 - 4, GW.y1 - 7, unit, { size: 8, anchor: 'end', bold: true });
+    for (let t = 0; t <= S.T; t += can ? 9 : 4) lbl(gsvg, X(t), GW.y0 + 11, `${t}`, { size: 7.5, halo: false });
+    lbl(gsvg, GW.x1, GW.y0 + 22, 's', { size: 8, anchor: 'end' });
+    let d = '';
+    for (let t = 0; t <= S.T + 0.001; t += 0.1) { const st = S.state(t); d += `${d ? 'L' : 'M'}${X(t).toFixed(1)},${Y(st.R !== undefined && can ? st.R : st.I).toFixed(1)}`; }
+    if (!can) {
+      el('path', { d: `M${GW.x0},${Y(2)} L${GW.x1},${Y(2)}`, stroke: '#60a5fa', 'stroke-width': 1.5, 'stroke-dasharray': '5 3', fill: 'none' }, gsvg);
+      lbl(gsvg, GW.x1 - 2, Y(2) + 11, 'I1 = 2 A', { size: 8, fill: '#2f6fd6', anchor: 'end' });
+      lbl(gsvg, X(S.closeAt) + 3, GW.y1 + 8, 'S נסגר', { size: 8, bold: true, fill: '#1c2333', anchor: 'start' });
+      el('line', { x1: X(S.closeAt), y1: GW.y1, x2: X(S.closeAt), y2: GW.y0, stroke: '#9aa3b2', 'stroke-dasharray': '2 2' }, gsvg);
+    } else {
+      [['תקין 60', 4.5], ['נתק 120', 13.5], ['קצר', 22.5]].forEach(([s, t]) => lbl(gsvg, X(t), GW.y1 + 8, s, { size: 8, bold: true, fill: '#1c2333' }));
+    }
+    el('path', { d, fill: 'none', stroke: can ? '#7c3aed' : '#1c2333', 'stroke-width': 2.2 }, gsvg);
+    G.X = X; G.Y = Y; G.can = can;
+    G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
+    G.dot = el('circle', { r: 3.5, fill: '#e0482d', stroke: '#fff' }, gsvg);
+  }
+}
+function drawGraph(t, S, st, k) {
+  if (G.type === 'ladder') {
+    const shown = !!S.steps[k].show.U;
+    G.path.setAttribute('stroke', shown ? '#1c2333' : '#c4cad4');
+    G.path.setAttribute('stroke-dasharray', shown ? '' : '4 3');
+    G.labels.forEach((l) => l.setAttribute('opacity', shown ? 1 : 0));
+  } else {
+    const x = G.X(t), v = G.can ? st.R : st.I;
+    G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+    G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', G.Y(v));
+  }
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1, lastK = -1;
+const stepsEl = document.getElementById('steps');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = Math.min(time, SC[i].T); lastK = -1;
+  const S = SC[i];
+  buildCircuit(i); buildGraph(i);
+  document.getElementById('gTitle').textContent = S.graph === 'ladder' ? 'מדרגות המתח' : i === 3 ? 'מה מד ההתנגדות מראה' : 'הזרם מהמצבר';
+  document.getElementById('gSub').textContent = S.graph === 'ladder' ? 'מהפלוס למינוס' : 'לאורך הזמן';
+  stepsEl.innerHTML = S.steps.map((s, j) => `<li><b>${j + 1}.</b>${s.name}<span class="f">${s.f}</span><span class="why">${s.why}</span></li>`).join('');
+  document.getElementById('time').max = S.T;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render(0);
+}
+const reads = document.getElementById('reads');
+function readouts(S, st) {
+  if (cur === 3) return [
+    { label: 'מד ההתנגדות', text: st.k === 2 ? '≈ 0 Ω' : `${st.R} Ω`, cls: st.k === 0 ? 'ok' : 'bad' },
+    { label: 'מצב הרשת', text: ['תקין', 'נתק', 'קצר H–L'][st.k], cls: st.k === 0 ? 'ok' : 'bad' },
+    { label: 'נגדי סיום במעגל', text: ['2', '1', '0'][st.k] },
+    { label: 'ערך תקין', text: '60 Ω' },
+    { label: 'נגד סיום אחד', text: '120 Ω' },
+    { label: 'פינים בשקע', text: '6 · 14' },
+  ];
+  const r = [
+    { label: 'מתח המצבר', text: '12 V' },
+    { label: 'התנגדות כוללת', text: `${f2(st.R)} Ω` },
+    { label: 'זרם מהמצבר', text: `${f2(st.I)} A` },
+    { label: 'הספק כולל', text: `${f2(12 * st.I)} W` },
+  ];
+  if (cur === 0) r.push({ label: 'U1 · U2', text: '4 V · 8 V' }, { label: 'U1 + U2', text: '12 V', cls: 'ok' });
+  if (cur === 1) r.push({ label: 'מתח על R1', text: '12 V' }, { label: 'I1 · I2', text: st.on ? '2 A · 2 A' : '2 A · 0' });
+  if (cur === 2) r.push({ label: 'Rp (R2∥R3)', text: '2 Ω' }, { label: 'I2 · I3', text: '0.67 · 1.33 A' });
+  return r;
+}
+let lastPost = -1, last = performance.now();
+function render(dt) {
+  const S = SC[cur], st = S.state(time), k = stepAt(S, time), step = S.steps[k];
+  drawCircuit(time, dt, S, st, k);
+  drawGraph(time, S, st, k);
+  if (k !== lastK) {
+    lastK = k;
+    [...stepsEl.children].forEach((li, j) => { li.className = j < k ? 'done' : j === k ? 'now' : ''; });
+    const now = stepsEl.children[k];
+    if (now && stepsEl.scrollHeight > stepsEl.clientHeight) stepsEl.scrollTop = now.offsetTop - stepsEl.offsetTop - 4;
+  }
+  const color = COLORS[k % COLORS.length];
+  document.getElementById('phaseName').textContent = `שלב ${k + 1}: ${step.name}`;
+  document.getElementById('phaseName').style.color = color;
+  document.getElementById('note').textContent = S.title;
+  const r = readouts(S, st);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(0)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: cur * 10 + k, name: step.name, nick: S.title, color, text: `${S.info} ${step.why}` },
+      formulaHtml: `<span dir="ltr" class="formula">${step.f}</span>`, readouts: r }, location.origin);
+  }
+}
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) time = (time + dt * speed) % SC[cur].T;
+  render(playing ? dt : 0);
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(0); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; e.target.textContent = speed === 1 ? '2×' : speed === 2 ? '½×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(0); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+time = q.has('t') ? clamp(+q.get('t'), 0, SC[cur].T) : playing ? 0 : SC[cur].T - 1;
+// במצב סטטי: הנקודות מפוזרות לאורך החוטים
+C.br.forEach((b) => { b.ph = 5; });
+setPlaying(playing);
+render(0.4);
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

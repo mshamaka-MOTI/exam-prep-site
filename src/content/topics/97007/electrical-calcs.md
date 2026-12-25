@@ -4,7 +4,7 @@ exam: "97007"
 course: method
 order: 6
 quizFrom: ["97007/electrical-circuits", "97007/fault-cases", "97007/oscilloscope"]
-labs: ["voltage-drop"]
+labs: ["voltage-drop", "resistor-net"]
 mustKnow:
   - "לחשב התנגדות של חוט לפי אורך, חתך וחומר, ולבחור חתך מתאים לזרם"
   - "לחשב מפל מתח על חוט, מחבר או מגע, ואת ההספק שהולך בו לאיבוד"
@@ -199,6 +199,10 @@ $$I = \frac{52 + 2 \cdot 55}{12} = \frac{162}{12} = 13.5\ A$$
 הזרם עובר את 10 A, והנתיך יישרף. התיקון הוא מעגל נפרד עם ממסר ונתיך משלו, **לא** נתיך גדול יותר.
 
 **אותו חישוב** מסביר את ה־60 Ω ברשת CAN: שני נגדי סיום של 120 Ω במקביל (ראו [רשתות תקשורת](../networks/)).
+
+באנימציה: נגדים בטור, במקביל ובמעגל מעורב, ובתרחיש 4 מדידת נגדי הסיום בשקע האבחון: 60 Ω כשהרשת תקינה, 120 Ω בנתק, וכמעט אפס בקצר בין CAN-H ל־CAN-L.
+
+<div data-lab-slot="resistor-net"></div>
 
 > **להעמקה** (בהולנדית, עם דוגמאות נוספות): [Brug van Wheatstone](https://www.mvwautotechniek.nl/brug-van-wheatstone/) · [Bedrading en stekkers](https://www.mvwautotechniek.nl/bedrading-en-stekkers/) · [Duty-cycle en PWM](https://www.mvwautotechniek.nl/duty-cycle/)
 
