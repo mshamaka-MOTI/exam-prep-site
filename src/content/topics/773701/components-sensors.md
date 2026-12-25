@@ -5,6 +5,7 @@ course: electrical
 order: 9
 draft: false
 quizFrom: ["97007/engine-sensors", "97007/electrical-circuits"]
+labs: ["comp-circuit"]
 mustKnow:
   - "לזהות את רגלי הממסר (85, 86, 30, 87) ולהסביר מגע NO ומגע NC"
   - "לבדוק סליל ממסר באוהמטר ולפרש התנגדות אינסופית"
@@ -117,3 +118,5 @@ mustKnow:
 
 ### חיבור למחשב
 המחשב מזין את החיישן ב־**5 V** דרך נגד קבוע ומודד את המתח על החיישן. התנגדות משתנה = מתח משתנה = טמפרטורה.
+
+<div data-lab-slot="comp-circuit"></div>
