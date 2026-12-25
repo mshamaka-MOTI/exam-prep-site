@@ -4,6 +4,7 @@ exam: "773701"
 course: electrical
 order: 10
 draft: false
+labs: ["control-loop"]
 quizFrom: ["97006/engine-management"]
 mustKnow:
   - "להבחין בין בקרה בחוג פתוח לבקרה בחוג סגור, עם דוגמאות מהרכב"
@@ -48,6 +49,8 @@ $$e = r - y$$
 
 ### למה בקרת שיוט היא בחוג סגור
 כי היא **מודדת מהירות, משווה ומתקנת** – בעלייה, בירידה או ברוח, המהירות נשארת קבועה.
+
+<div data-lab-slot="control-loop"></div>
 
 ## תרשים מלבנים – בקרת שיוט (בחינה 2026)
 

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חוג בקרה: חוג פתוח, הפעלה והפסקה, בקר P ובקר PI</title>
+<meta name="description" content="אנימציה של מערכת בקרה ברכב: תרשים מלבנים (ערך רצוי, משווה, בקר, מפעיל, תהליך, חיישן ומשוב) לצד בקרת שיוט בעלייה ובקרת מאוורר הרדיאטור. ארבעה תרחישים: חוג פתוח, הפעלה והפסקה עם היסטרזיס, בקר P עם שגיאה קבועה ובקר PI.">
+<style>
+/* =========================================================================
+   חוג בקרה. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: תרשים המלבנים, הזרימה מימין לשמאל כמו בשרטוט שבשיעור. למטה: הדוגמה מהרכב
+   (בקרת שיוט בעלייה, או מאוורר הרדיאטור). בכרטיס השני: הערך הרצוי, הערך המדוד, השגיאה
+   ויציאת הבקר לאורך הזמן. המספרים לדוגמה בלבד, והזמן מקוצר.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --err:#dc2626; --out:#d97706; --meas:#2f6fd6; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.err { color: var(--err); }
+.reads dd.ok { color: #15803d; }
+.reads dd.out { color: #b45309; }
+.reads dd.meas { color: var(--meas); }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>חוג בקרה: מודדים, משווים ומתקנים</h1>
+    <p>בקרת שיוט בעלייה ובקרת מאוורר הרדיאטור. המספרים לדוגמה בלבד, והזמן מקוצר. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>חוג פתוח</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>הפעלה והפסקה</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>בקר P</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>בקר PI</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="תרשים המלבנים והדוגמה מהרכב">
+      <h2><span id="phaseName">שיוט</span><small id="note"></small></h2>
+      <svg id="dia" viewBox="0 0 400 300" role="img" aria-label="למעלה תרשים מלבנים של חוג בקרה, הזרימה מימין לשמאל: ערך רצוי, משווה, בקר, מפעיל ותהליך, ומתחת חיישן שמחזיר את הערך המדוד למשווה (משוב). למטה הדוגמה מהרכב: רכב בבקרת שיוט על כביש שעולה ויורד, עם מד מהירות ומד מצערת, או מנוע, מקרן ומאוורר עם מד טמפרטורה"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gUnits"></small></h2>
+      <svg id="g" viewBox="0 0 400 240" role="img" aria-label="גרף לאורך הזמן: למעלה הערך הרצוי בקו מקווקו, הערך המדוד בכחול והשגיאה בשטח אדום ביניהם. למטה יציאת הבקר בכתום. רקע אפור מסמן את ההפרעה"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="40" step="0.02" value="0" aria-label="זמן">
+    <span class="t" id="clock">0.0 s</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודלים (לדוגמה בלבד, לא נתוני רכב אמיתי) ----------------
+   בקרת שיוט: dv/dt = g · (u − c · v − L). u: פתיחת המצערת (%), L: ההפרעה (העלייה, באחוזי מצערת).
+   במישור צריך 30% כדי לנסוע 80 קמ"ש. בעלייה צריך עוד 8%. למצערת יש השהיה קטנה.
+   מאוורר: הטמפרטורה עולה כשהמאוורר כבוי ויורדת כשהוא פועל. לחיישן יש השהיה קטנה. */
+const CR = { r: 80, u0: 30, c: 0.375, g: 0.15, hill: 8, tauA: 0.8, Kp: 2, Ki: 0.4 };
+const FAN = { r: 90, on: 93, off: 87, q: 0.7, qLoad: 1.0, cool: 1.6, tauS: 1.5, tauF: 1 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const hillAt = (t) => CR.hill * sm(6, 8, t) * (1 - sm(26, 28, t));
+
+const SC = [
+  { kind: 'open', title: 'חוג פתוח', ctl: 'פקודה קבועה', T: 40, still: 22,
+    info: 'המצערת קבועה על 30%: פקודה בלי מדידה. בעלייה ההתנגדות גדלה והמהירות יורדת, אבל אין חיישן במשוב, ולכן הבקר לא יודע שהמהירות ירדה ולא מתקן. רק הנהג יכול לתקן. אחרי העלייה המהירות חוזרת לאט.' },
+  { kind: 'onoff', title: 'הפעלה והפסקה', ctl: 'הפעלה/הפסקה', T: 60, still: 20,
+    info: 'בקרת טמפרטורת נוזל הקירור. כשהחיישן מראה 93°C הבקר מפעיל את המאוורר, וכשהטמפרטורה יורדת ל־87°C הוא מכבה אותו. ההפרש בין שני הספים (היסטרזיס) מונע הדלקה וכיבוי מהירים. הטמפרטורה מתנדנדת סביב הערך הרצוי ולא נעצרת עליו. מ־30 s העומס גדל, והמאוורר פועל זמן רב יותר.' },
+  { kind: 'p', title: 'בקר P (יחסי)', ctl: 'P: 2·e', T: 40, still: 22,
+    info: 'בקר יחסי: תוספת הגז יחסית לשגיאה, u = 30% + 2 × e. בעלייה המהירות יורדת, השגיאה גדלה והבקר פותח את המצערת. אבל כדי להחזיק את המצערת פתוחה יותר חייבת להישאר שגיאה: המהירות נעצרת כ־3.4 km/h מתחת לרצוי. זו השגיאה הקבועה של בקר P.' },
+  { kind: 'pi', title: 'בקר PI', ctl: 'P + I', T: 40, still: 22,
+    info: 'הרכיב האינטגרלי (I) סוכם את השגיאה לאורך הזמן ומוסיף גז כל עוד יש שגיאה, עד שהמהירות חוזרת בדיוק ל־80 km/h והשגיאה מתאפסת. בסוף העלייה המצערת פתוחה מדי לרגע, והרכב עובר מעט את המהירות הרצויה עד שהרכיב I יורד. רכיב D (נגזר) היה מרסן את הקפיצה הזו.' },
+];
+
+function simCruise(S) {
+  const DT = 0.02, n = Math.round(S.T / DT) + 1, out = [];
+  let v = CR.r, ua = CR.u0, I = 0;
+  for (let j = 0; j < n; j++) {
+    const t = j * DT, L = hillAt(t), e = CR.r - v;
+    let p = 0, i = 0, u = CR.u0;
+    if (S.kind !== 'open') {
+      p = CR.Kp * e;
+      if (S.kind === 'pi') i = CR.Ki * I;
+      u = clamp(CR.u0 + p + i, 0, 100);
+    }
+    out.push({ t, r: CR.r, y: v, e, u, ua, p, i, L });
+    if (S.kind === 'pi' && u > 0 && u < 100) I += e * DT;        // בלי "התנפחות" כשהמצערת בקצה
+    ua += (u - ua) * DT / CR.tauA;
+    v += CR.g * (ua - CR.c * v - L) * DT;
+  }
+  return out;
+}
+function simFan(S) {
+  const DT = 0.02, n = Math.round(S.T / DT) + 1, out = [];
+  let Tc = 86, Ts = 86, on = false, eff = 0;
+  for (let j = 0; j < n; j++) {
+    const t = j * DT, L = t >= 30 ? 1 : 0;
+    if (Ts >= FAN.on) on = true;
+    if (Ts <= FAN.off) on = false;
+    out.push({ t, r: FAN.r, y: Ts, Tc, e: FAN.r - Ts, u: on ? 100 : 0, ua: eff * 100, on, L });
+    eff += ((on ? 1 : 0) - eff) * DT / FAN.tauF;
+    Tc += ((L ? FAN.qLoad : FAN.q) - FAN.cool * eff) * DT;
+    Ts += (Tc - Ts) * DT / FAN.tauS;
+  }
+  return out;
+}
+const TABS = SC.map((S) => (S.kind === 'onoff' ? simFan(S) : simCruise(S)));
+
+const PH = [
+  { name: 'שיוט במישור', nick: 'אין שגיאה', color: '#5b6576', text: 'המהירות שווה לערך הרצוי. השגיאה אפס, והמצערת על 30%.' },
+  { name: 'שגיאה בלי תיקון', nick: 'אין משוב', color: '#dc2626', text: 'ההפרעה (העלייה) האטה את הרכב. בחוג פתוח אף אחד לא מודד את המהירות, ולכן הפקודה למצערת לא משתנה, והשגיאה נשארת עד שהעלייה נגמרת והרכב חוזר לאט.' },
+  { name: 'תיקון', nick: 'מדידה, השוואה, תיקון', color: '#b45309', text: 'החיישן מודד, המשווה מחשב שגיאה e = r − y, והבקר משנה את הפקודה למפעיל כדי להקטין את השגיאה.' },
+  { name: 'שגיאה קבועה', nick: 'P לבד לא מאפס', color: '#ea580c', text: 'המהירות התייצבה, אבל מתחת לערך הרצוי. בקר P פותח את המצערת רק כשיש שגיאה, ולכן חלק מהשגיאה נשאר.' },
+  { name: 'השגיאה התאפסה', nick: 'הרכיב I', color: '#15803d', text: 'הרכיב האינטגרלי צבר את השגיאה והחזיק את המצערת פתוחה יותר. המהירות חזרה בדיוק לערך הרצוי, גם בעלייה.' },
+  { name: 'מהיר מדי', nick: 'שגיאה שלילית', color: '#7c3aed', text: 'הערך המדוד גבוה מהרצוי, ולכן השגיאה שלילית. הבקר סוגר את המצערת עד שהשגיאה מתאפסת.' },
+  { name: 'המאוורר פועל', nick: 'מעל 93°C', color: '#2f6fd6', text: 'הטמפרטורה עברה את סף ההפעלה. הבקר מפעיל את המאוורר, האוויר מקרר את הנוזל במקרן והטמפרטורה יורדת.' },
+  { name: 'המאוורר כבוי', nick: 'מתחת ל־87°C', color: '#ea580c', text: 'הטמפרטורה ירדה מתחת לסף הכיבוי. הבקר מכבה את המאוורר, והמנוע מחמם את הנוזל שוב עד סף ההפעלה.' },
+];
+function phaseOf(s, S, tab, j) {
+  if (S.kind === 'onoff') return s.on ? 6 : 7;
+  const prev = tab[Math.max(0, j - 50)];
+  if (s.e < -0.8) return 5;
+  if (Math.abs(s.e) < 0.8) {
+    if (s.L < 0.5) return 0;
+    if (S.kind === 'pi' && s.i > 4) return 4;              // הרכיב I כבר עשה את העבודה
+    return S.kind === 'open' ? 1 : 2;                       // תחילת העלייה: השגיאה רק מתחילה לגדול
+  }
+  if (S.kind === 'open') return 1;
+  if (S.kind === 'p' && s.L > 0.5 && Math.abs(s.e - prev.e) < 0.15) return 3;
+  return 2;
+}
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tc.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−]?\d[\d.,:]*(?:\s?(?:km\/h|°C|%|s))?|km\/h|°C/g, (m) => '⁦' + m + '⁩') + '‬';
+    tc.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const mix = (a, b, f) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - f) + parseInt(b.slice(1 + i, 3 + i), 16) * f).toString(16).padStart(2, '0')).join('');
+const f1 = (x) => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1);
+
+/* =========================================================================
+   תרשים המלבנים (למעלה) והדוגמה מהרכב (למטה). הזרימה מימין לשמאל.
+   ========================================================================= */
+const dia = document.getElementById('dia');
+const D = {};
+(function build() {
+  const s = dia;
+  const defs = el('defs', {}, s);
+  const mk = (id, c) => { const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' }, defs); el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c }, m); };
+  mk('ak', '#334155'); mk('ag', '#c3c9d4'); mk('ar', '#dc2626');
+  const cp = el('clipPath', { id: 'scene' }, defs); el('rect', { x: 0, y: 140, width: 400, height: 160 }, cp);
+
+  const box = (x, y, w, h, fill, stroke, role, name) => {
+    const g = el('g', {}, s);
+    el('rect', { x, y, width: w, height: h, rx: 6, fill, stroke, 'stroke-width': 1.4 }, g);
+    const rt = lbl(g, x + w / 2, y + 12, role, { size: 7, halo: false });
+    const nt = lbl(g, x + w / 2, y + 25, name, { size: 9, bold: true, fill: '#1c2333', halo: false });
+    return { g, rt, nt };
+  };
+  const line = (d, o = {}) => el('path', { d, fill: 'none', stroke: o.c || '#334155', 'stroke-width': o.w || 1.8, 'marker-end': o.noArrow ? '' : `url(#${o.m || 'ak'})` }, s);
+
+  // הקווים (מתחת למלבנים)
+  D.lnR = line('M350,47 H339');                 // רצוי → משווה
+  D.lnRopen = line('M350,47 H298');             // בחוג פתוח: רצוי → בקר ישירות
+  D.lnE = line('M319,47 H298');                 // שגיאה → בקר
+  D.lnU = line('M244,47 H216');                 // פקודה → מפעיל
+  D.lnA = line('M162,47 H134');                 // מפעיל → תהליך
+  D.lnY = line('M80,47 H14');                   // יציאה
+  D.lnFb1 = line('M56,47 V112 H160');           // משוב → חיישן
+  D.lnFb2 = line('M234,112 H328 V58');          // חיישן → משווה
+  D.lnDist = line('M106,12 V28', { c: '#dc2626', m: 'ar' });
+  D.flows = [D.lnR, D.lnRopen, D.lnE, D.lnU, D.lnA, D.lnY, D.lnFb1, D.lnFb2];
+  D.node = el('circle', { cx: 56, cy: 47, r: 2.4, fill: '#334155' }, s);
+
+  D.bR = box(350, 30, 46, 34, '#f1f5f9', '#475569', 'ערך רצוי', '');
+  D.bC = box(244, 30, 52, 34, '#fef3c7', '#b45309', 'בקר', '');
+  D.bA = box(162, 30, 52, 34, '#dcfce7', '#15803d', 'מפעיל', '');
+  D.bP = box(80, 30, 52, 34, '#dbeafe', '#1d4ed8', 'תהליך', '');
+  D.bS = box(160, 99, 74, 26, '#ede9fe', '#6d28d9', '', '');
+  D.bS.rt.remove(); D.bS.nt.setAttribute('y', 116);
+  D.cmp = el('g', {}, s);
+  el('circle', { cx: 328, cy: 47, r: 9, fill: '#fff', stroke: '#334155', 'stroke-width': 1.6 }, D.cmp);
+  el('path', { d: 'M322,41 L334,53 M334,41 L322,53', stroke: '#334155', 'stroke-width': 1 }, D.cmp);
+  lbl(D.cmp, 342, 41, '+', { size: 9, bold: true, fill: '#1c2333' });
+  lbl(D.cmp, 336, 66, '−', { size: 10, bold: true, fill: '#1c2333' });
+  lbl(D.cmp, 328, 26, 'משווה', { size: 7 });
+
+  // תוויות על החצים: הסמל מעל הקו והערך מתחתיו
+  lbl(s, 308, 43, 'e', { size: 8, bold: true, fill: '#dc2626' });   D.vE = lbl(s, 308, 58, '', { size: 7, fill: '#dc2626', bold: true });
+  lbl(s, 230, 43, 'u', { size: 8, bold: true, fill: '#b45309' });   D.vU = lbl(s, 230, 58, '', { size: 7, fill: '#b45309', bold: true });
+  D.vA = lbl(s, 148, 58, '', { size: 7, fill: '#15803d' });
+  lbl(s, 34, 43, 'y', { size: 8, bold: true, fill: '#2f6fd6' });    D.vY = lbl(s, 34, 58, '', { size: 7, fill: '#2f6fd6', bold: true });
+  D.yName = lbl(s, 34, 72, '', { size: 7 });
+  D.fbTxt = lbl(s, 288, 108, 'משוב', { size: 7.5, fill: '#6d28d9', bold: true });
+  D.noFb = el('g', {}, s);
+  el('path', { d: 'M283,106 l10,10 M293,106 l-10,10', stroke: '#dc2626', 'stroke-width': 2 }, D.noFb);
+  lbl(D.noFb, 288, 132, 'אין משוב: הבקר לא יודע מה קרה', { size: 7.5, fill: '#dc2626', bold: true });
+  D.distTxt = lbl(s, 112, 12, '', { size: 7.5, fill: '#dc2626', bold: true, anchor: 'start' });
+
+  el('line', { x1: 8, y1: 140, x2: 392, y2: 140, stroke: '#e3e7ee' }, s);
+
+  // ---- הדוגמה: רכב בבקרת שיוט על כביש שעולה ----
+  D.car = el('g', { 'clip-path': 'url(#scene)' }, s);
+  D.road = el('g', {}, D.car);
+  el('rect', { x: -120, y: 262, width: 640, height: 60, fill: '#e9edf3' }, D.road);
+  el('line', { x1: -120, y1: 262, x2: 520, y2: 262, stroke: '#9aa3b2', 'stroke-width': 2 }, D.road);
+  D.dash = Array.from({ length: 16 }, () => el('rect', { y: 270, width: 18, height: 2.5, fill: '#c3c9d4' }, D.road));
+  const body = el('g', {}, D.road);
+  el('path', { d: 'M150,248 C151,240 160,236 172,235 L182,234 C192,224 206,220 224,220 C238,220 248,226 256,234 L264,238 C268,239 270,243 270,248 L270,252 L258,252 A10,10 0 0 0 238,252 L182,252 A10,10 0 0 0 162,252 L152,252 C150,252 150,250 150,248 Z', fill: '#e8edf5', stroke: '#3a4152', 'stroke-width': 1.3 }, body);
+  el('path', { d: 'M186,234 C194,226 204,223 218,223 L219,234 Z M224,223 C236,223 244,227 251,234 L224,234 Z', fill: '#c9d6ea', stroke: '#3a4152', 'stroke-width': 0.8 }, body);
+  el('rect', { x: 150, y: 241, width: 6, height: 4, rx: 1.5, fill: '#fff7c2', stroke: '#3a4152', 'stroke-width': 0.5 }, body);
+  D.wheels = [172, 248].map((cx) => {
+    el('circle', { cx, cy: 252, r: 10, fill: '#2a2f3a' }, body);
+    el('circle', { cx, cy: 252, r: 5.5, fill: '#aab2bf' }, body);
+    const sp = el('g', {}, body);
+    for (let k = 0; k < 3; k++) el('line', { x1: cx, y1: 252, x2: cx, y2: 246.5, stroke: '#e6e9ef', 'stroke-width': 1.6, transform: `rotate(${k * 120} ${cx} 252)` }, sp);
+    return { cx, sp };
+  });
+  D.carDir = lbl(D.road, 132, 246, '←', { size: 12, fill: '#9aa3b2', halo: false });
+  // מד מצערת (משמאל למעלה) ומד מהירות (מימין)
+  D.thr = el('g', {}, s);
+  lbl(D.thr, 14, 156, 'מצערת (המפעיל)', { size: 7.5, anchor: 'start' });
+  el('rect', { x: 14, y: 160, width: 100, height: 9, rx: 4.5, fill: '#eef1f6', stroke: '#c9ced8' }, D.thr);
+  D.thrFill = el('rect', { x: 14, y: 160, width: 30, height: 9, rx: 4.5, fill: '#d97706' }, D.thr);
+  D.thrTxt = lbl(D.thr, 120, 168, '', { size: 8, bold: true, fill: '#b45309', anchor: 'start' });
+  D.hillChip = el('g', { opacity: 0 }, s);
+  el('rect', { x: 150, y: 150, width: 100, height: 16, rx: 8, fill: '#fee2e2', stroke: '#fca5a5' }, D.hillChip);
+  D.hillTxt = lbl(D.hillChip, 200, 161.5, '', { size: 8, bold: true, fill: '#b91c1c', halo: false });
+
+  // ---- הדוגמה: מנוע, מקרן ומאוורר ----
+  D.fan = el('g', {}, s);
+  const F = D.fan;
+  D.hoseT = el('path', { d: 'M222,198 C190,198 180,178 148,178', fill: 'none', stroke: '#ef4444', 'stroke-width': 6, 'stroke-linecap': 'round' }, F);
+  D.hoseB = el('path', { d: 'M148,258 C180,258 190,240 222,240', fill: 'none', stroke: '#60a5fa', 'stroke-width': 6, 'stroke-linecap': 'round' }, F);
+  D.eng = el('rect', { x: 222, y: 186, width: 66, height: 64, rx: 6, fill: '#fde2e2', stroke: '#3a4152', 'stroke-width': 1.3 }, F);
+  for (let k = 0; k < 4; k++) el('rect', { x: 230 + k * 14, y: 178, width: 9, height: 8, rx: 1.5, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 0.8 }, F);
+  lbl(F, 255, 222, 'מנוע', { size: 9, bold: true, fill: '#1c2333', halo: false });
+  lbl(F, 255, 234, 'מקור החום', { size: 7, halo: false });
+  el('rect', { x: 120, y: 170, width: 28, height: 96, rx: 3, fill: '#e5e9f0', stroke: '#3a4152', 'stroke-width': 1.3 }, F);
+  for (let y = 176; y < 264; y += 6) el('line', { x1: 122, y1: y, x2: 146, y2: y, stroke: '#9aa3b2', 'stroke-width': 0.8 }, F);
+  lbl(F, 134, 280, 'מקרן (רדיאטור)', { size: 7.5 });
+  el('circle', { cx: 86, cy: 218, r: 30, fill: '#f4f6fa', stroke: '#9aa3b2', 'stroke-width': 1.2 }, F);
+  D.blades = el('g', {}, F);
+  for (let k = 0; k < 5; k++) el('ellipse', { cx: 86, cy: 203, rx: 6, ry: 14, fill: '#64748b', transform: `rotate(${k * 72} 86 218)` }, D.blades);
+  el('circle', { cx: 86, cy: 218, r: 5, fill: '#334155' }, F);
+  lbl(F, 86, 262, 'מאוורר (המפעיל)', { size: 7.5 });
+  D.air = Array.from({ length: 3 }, (_, k) => el('path', { d: `M114,${196 + k * 22} h-14`, stroke: '#60a5fa', 'stroke-width': 2, 'marker-end': 'url(#ak)', opacity: 0 }, F));
+  D.sens = el('circle', { cx: 212, cy: 196, r: 4, fill: '#6d28d9', stroke: '#fff', 'stroke-width': 1 }, F);
+  lbl(F, 205, 172, 'חיישן טמפרטורה', { size: 7.5, fill: '#6d28d9' });
+  el('line', { x1: 207, y1: 175, x2: 211, y2: 191, stroke: '#a78bfa', 'stroke-width': 0.8 }, F);
+  D.fanChip = el('g', {}, F);
+  D.fanChipR = el('rect', { x: 14, y: 150, width: 100, height: 16, rx: 8, fill: '#eef1f6', stroke: '#c9ced8' }, D.fanChip);
+  D.fanChipT = lbl(D.fanChip, 64, 161.5, '', { size: 8, bold: true, fill: '#1c2333', halo: false });
+  D.loadChip = el('g', { opacity: 0 }, F);
+  el('rect', { x: 150, y: 150, width: 100, height: 16, rx: 8, fill: '#fee2e2', stroke: '#fca5a5' }, D.loadChip);
+  lbl(D.loadChip, 200, 161.5, 'הפרעה: העומס גדל', { size: 8, bold: true, fill: '#b91c1c', halo: false });
+
+  // ---- מד (מהירות או טמפרטורה), מימין ----
+  D.gauge = el('g', {}, s);
+  el('circle', { cx: 348, cy: 222, r: 38, fill: '#fff', stroke: '#c9ced8', 'stroke-width': 1.2 }, D.gauge);
+  D.gTicks = el('g', {}, D.gauge);
+  D.needle = el('line', { x1: 348, y1: 222, x2: 348, y2: 192, stroke: '#2f6fd6', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, D.gauge);
+  el('circle', { cx: 348, cy: 222, r: 3, fill: '#1c2333' }, D.gauge);
+  D.gVal = lbl(D.gauge, 348, 248, '', { size: 9, bold: true, fill: '#2f6fd6', halo: false });
+  D.gName = lbl(D.gauge, 348, 274, '', { size: 7.5 });
+})();
+const GA = { a0: 220, a1: -40 };      // זווית המד (מעלות, נגד כיוון השעון מימין)
+function gaugeXY(f, r) { const a = (GA.a0 + (GA.a1 - GA.a0) * f) * Math.PI / 180; return [348 + r * Math.cos(a), 222 - r * Math.sin(a)]; }
+function buildGauge(S) {
+  D.gTicks.replaceChildren();
+  const fan = S.kind === 'onoff', lo = fan ? 70 : 0, hi = fan ? 110 : 120, st = fan ? 10 : 20;
+  D.gLo = lo; D.gHi = hi;
+  for (let v = lo; v <= hi; v += st) {
+    const f = (v - lo) / (hi - lo), [x1, y1] = gaugeXY(f, 34), [x2, y2] = gaugeXY(f, 29), [xt, yt] = gaugeXY(f, 22);
+    el('line', { x1, y1, x2, y2, stroke: '#5b6576', 'stroke-width': 1 }, D.gTicks);
+    lbl(D.gTicks, xt, yt + 2.5, `${v}`, { size: 6, halo: false });
+  }
+  const mark = (v, c, w) => { const f = (v - lo) / (hi - lo), [x1, y1] = gaugeXY(f, 38), [x2, y2] = gaugeXY(f, 28); el('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w }, D.gTicks); };
+  if (fan) { mark(FAN.on, '#2f6fd6', 1.6); mark(FAN.off, '#ea580c', 1.6); }
+  mark(S.kind === 'onoff' ? FAN.r : CR.r, '#1c2333', 2.6);
+  D.gName.textContent = fan ? 'טמפרטורת הנוזל (°C)' : 'מהירות (km/h)';
+}
+
+let roll = 0, road = 0, spin = 0;
+function drawDia(s, S, dt, wall) {
+  const open = S.kind === 'open', fan = S.kind === 'onoff';
+  D.cmp.style.display = open ? 'none' : '';
+  D.lnR.style.display = D.lnE.style.display = open ? 'none' : '';
+  D.lnRopen.style.display = open ? '' : 'none';
+  [D.lnFb1, D.lnFb2].forEach((l) => { l.setAttribute('stroke', open ? '#c3c9d4' : '#6d28d9'); l.setAttribute('marker-end', open ? 'url(#ag)' : 'url(#ak)'); });
+  D.bS.g.setAttribute('opacity', open ? 0.35 : 1);
+  D.noFb.style.display = open ? '' : 'none';
+  D.fbTxt.style.display = open ? 'none' : '';
+  const off = -wall * 16;
+  D.flows.forEach((l) => { const fb = l === D.lnFb1 || l === D.lnFb2; l.setAttribute('stroke-dasharray', open && fb ? '3 3' : '5 3'); l.setAttribute('stroke-dashoffset', open && fb ? 0 : off); });
+
+  const unit = fan ? '°C' : 'km/h';
+  D.bR.nt.textContent = `${s.r} ${unit}`;
+  D.bC.nt.textContent = S.ctl;
+  D.bC.nt.setAttribute('font-size', S.ctl.length > 9 ? 7.5 : 9);
+  D.bA.nt.textContent = fan ? 'מאוורר' : 'מצערת';
+  D.bP.nt.textContent = fan ? 'מנוע ומקרן' : 'הרכב';
+  D.bS.nt.textContent = fan ? 'חיישן טמפרטורה' : 'חיישן מהירות';
+  D.bS.nt.setAttribute('font-size', 8.5);
+  D.vE.textContent = open ? '' : `${f1(s.e)}`;
+  D.vU.textContent = fan ? (s.on ? 'פועל' : 'כבוי') : `${s.u.toFixed(0)}%`;
+  D.vY.textContent = `${s.y.toFixed(1)}`;
+  D.yName.textContent = fan ? '°C בפועל' : 'km/h בפועל';
+  D.distTxt.textContent = fan ? (s.L ? 'הפרעה: העומס גדל' : 'הפרעה: חום המנוע') : (s.L > 0.5 ? 'הפרעה: עלייה' : 'הפרעה: אין (מישור)');
+  D.lnDist.setAttribute('opacity', fan || s.L > 0.5 ? 1 : 0.25);
+  D.bC.g.querySelector('rect').setAttribute('stroke-width', open ? 1.4 : 1.4 + Math.min(2, Math.abs(s.e) / 2));
+
+  D.car.style.display = D.thr.style.display = D.hillChip.style.display = fan ? 'none' : '';
+  D.fan.style.display = fan ? '' : 'none';
+  if (!fan) {
+    const ang = s.L / CR.hill * 7;
+    D.road.setAttribute('transform', `rotate(${ang.toFixed(2)} 210 262)`);
+    road = (road + s.y * dt * 1.2) % 36;
+    D.dash.forEach((d, i) => d.setAttribute('x', ((i * 36 + road) % 576) - 120));
+    roll += s.y * dt * 1.5;
+    D.wheels.forEach((w) => w.sp.setAttribute('transform', `rotate(${(-roll * 57.3) % 360} ${w.cx} 252)`));
+    D.thrFill.setAttribute('width', Math.max(4, s.ua));
+    D.thrTxt.textContent = `${s.ua.toFixed(0)}%`;
+    D.hillChip.setAttribute('opacity', s.L > 0.5 ? 1 : 0);
+    D.hillTxt.textContent = s.L > 7.5 ? 'עלייה: צריך עוד גז' : s.L > 0.5 ? 'שיפוע משתנה' : '';
+  } else {
+    spin += s.ua / 100 * dt * 900;
+    D.blades.setAttribute('transform', `rotate(${spin % 360} 86 218)`);
+    D.air.forEach((a, k) => { a.setAttribute('opacity', clamp(s.ua / 100, 0, 1) * (0.5 + 0.5 * Math.sin(wall * 6 + k))); });
+    const hot = clamp((s.Tc - 84) / 12, 0, 1);
+    D.hoseT.setAttribute('stroke', mix('#f59e0b', '#dc2626', hot));
+    D.hoseB.setAttribute('stroke', mix('#93c5fd', '#f59e0b', clamp(hot - s.ua / 200, 0, 1)));
+    D.eng.setAttribute('fill', mix('#fdf1e4', '#fecaca', hot));
+    D.fanChipT.textContent = s.on ? 'המאוורר פועל' : 'המאוורר כבוי';
+    D.fanChipR.setAttribute('fill', s.on ? '#dbeafe' : '#eef1f6');
+    D.loadChip.setAttribute('opacity', s.L ? 1 : 0);
+  }
+  const f = clamp((s.y - D.gLo) / (D.gHi - D.gLo), 0, 1), [nx, ny] = gaugeXY(f, 30);
+  D.needle.setAttribute('x2', nx); D.needle.setAttribute('y2', ny);
+  D.gVal.textContent = `${s.y.toFixed(1)}`;
+}
+
+/* =========================================================================
+   הגרף: למעלה רצוי ומדוד (השגיאה ביניהם), למטה יציאת הבקר
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 40, x1: 362, y0: 140, y1: 26, o0: 214, o1: 166 };
+let G = {};
+function buildGraph(i) {
+  gsvg.replaceChildren();
+  const S = SC[i], tab = TABS[i], fan = S.kind === 'onoff';
+  const [lo, hi, st] = fan ? [84, 96, 2] : S.kind === 'open' ? [60, 85, 5] : [72, 84, 2];
+  const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (v) => GW.y0 - (GW.y0 - GW.y1) * (clamp(v, lo, hi) - lo) / (hi - lo);
+  const YO = (u) => GW.o0 - (GW.o0 - GW.o1) * u / 100;
+  // רקע ההפרעה
+  let a = null;
+  tab.forEach((s, j) => {
+    const on = fan ? s.L > 0 : s.L > 0.5;
+    if (on && a == null) a = s.t;
+    if ((!on || j === tab.length - 1) && a != null) {
+      el('rect', { x: X(a), y: GW.y1, width: X(s.t) - X(a), height: GW.o0 - GW.y1, fill: '#f1f3f7' }, gsvg);
+      lbl(gsvg, (X(a) + X(s.t)) / 2, GW.y1 + 9, fan ? 'העומס גדל' : 'עלייה', { size: 7.5, fill: '#b91c1c' });
+      a = null;
+    }
+  });
+  for (let v = lo; v <= hi + 1e-9; v += st) { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 3, `${v}`, { size: 7.5, anchor: 'end', halo: false }); }
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, fan ? '°C' : 'km/h', { size: 8, anchor: 'end' });
+  [0, 50, 100].forEach((u) => { el('line', { x1: GW.x0, y1: YO(u), x2: GW.x1, y2: YO(u), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, YO(u) + 3, `${u}`, { size: 7.5, anchor: 'end', halo: false }); });
+  lbl(gsvg, GW.x0 - 4, GW.o1 - 7, '%', { size: 8, anchor: 'end' });
+  lbl(gsvg, GW.x1, GW.o1 - 5, fan ? 'יציאת הבקר: המאוורר (כבוי 0, פועל 100)' : 'יציאת הבקר: פתיחת המצערת', { size: 7.5, anchor: 'end', fill: '#b45309' });
+  for (let t = 0; t <= S.T; t += S.T > 40 ? 10 : 5) lbl(gsvg, X(t), GW.o0 + 11, `${t}`, { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.o0 + 22, 's', { size: 8, anchor: 'end' });
+  if (fan) [[FAN.on, '#2f6fd6', 'הפעלה 93'], [FAN.off, '#ea580c', 'כיבוי 87']].forEach(([v, c, t]) => { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: c, 'stroke-dasharray': '2 3' }, gsvg); lbl(gsvg, GW.x1 + 3, Y(v) + 3, t, { size: 7, anchor: 'start', fill: c }); });
+  let meas = '', back = '', out = '', dsp = '';
+  tab.forEach((s, j) => { if (j % 2) return; const x = X(s.t); meas += `${x},${Y(s.y)} `; back = `${x},${Y(s.r)} ` + back; out += `${j ? 'L' : 'M'}${x},${YO(s.u)}`; });
+  el('polygon', { points: meas + back, fill: '#fecaca', opacity: 0.75 }, gsvg);
+  el('line', { x1: GW.x0, y1: Y(S.kind === 'onoff' ? FAN.r : CR.r), x2: GW.x1, y2: Y(S.kind === 'onoff' ? FAN.r : CR.r), stroke: '#1c2333', 'stroke-width': 1.4, 'stroke-dasharray': '5 3' }, gsvg);
+  el('polyline', { points: meas, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.8 }, gsvg);
+  el('path', { d: out, fill: 'none', stroke: '#d97706', 'stroke-width': 1.6 }, gsvg);
+  const lg = [['#1c2333', 'רצוי r'], ['#2f6fd6', 'מדוד y'], ['#fca5a5', 'שגיאה e']];
+  lg.forEach(([c, t], k) => { const x = GW.x1 - 4 - k * 78; el('rect', { x: x - 2, y: 6, width: 10, height: 8, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 6, 13.5, t, { size: 8, anchor: 'end' }); });
+  G = { X, Y, YO, cur: el('line', { y1: GW.y1, y2: GW.o0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg),
+    eBar: el('line', { stroke: '#dc2626', 'stroke-width': 2 }, gsvg),
+    dot: el('circle', { r: 3.5, fill: '#2f6fd6', stroke: '#fff' }, gsvg), odot: el('circle', { r: 3, fill: '#d97706', stroke: '#fff' }, gsvg),
+    eTxt: lbl(gsvg, 0, 0, '', { size: 8, bold: true, fill: '#dc2626', anchor: 'start' }) };
+}
+function drawGraph(s) {
+  const x = G.X(s.t);
+  G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+  G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', G.Y(s.y));
+  G.odot.setAttribute('cx', x); G.odot.setAttribute('cy', G.YO(s.u));
+  G.eBar.setAttribute('x1', x); G.eBar.setAttribute('x2', x); G.eBar.setAttribute('y1', G.Y(s.r)); G.eBar.setAttribute('y2', G.Y(s.y));
+  const left = x > 300;
+  G.eTxt.setAttribute('x', left ? x - 4 : x + 4); G.eTxt.setAttribute('text-anchor', left ? 'end' : 'start');
+  G.eTxt.setAttribute('y', (G.Y(s.r) + G.Y(s.y)) / 2 + 3);
+  G.eTxt.textContent = Math.abs(s.e) >= 0.3 ? `e = ${f1(s.e)}` : '';
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RATE = 2;                    // שניות מודל בכל שנייה אמיתית (הזמן מקוצר)
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1, wall = 0;
+const idx = (t) => clamp(Math.round(t / 0.02), 0, TABS[cur].length - 1);
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = Math.min(time, SC[i].T - 0.01);
+  buildGraph(i); buildGauge(SC[i]);
+  const S = SC[i];
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = S.info;
+  document.getElementById('gUnits').textContent = S.kind === 'onoff' ? 'טמפרטורה (°C) ומאוורר לאורך הזמן' : 'מהירות (km/h) ומצערת לאורך הזמן';
+  document.getElementById('time').max = S.T;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render(0);
+}
+const reads = document.getElementById('reads');
+function readouts(s, S) {
+  const fan = S.kind === 'onoff', u = fan ? '°C' : 'km/h', small = Math.abs(s.e) < 0.3;
+  const r = [
+    { label: 'ערך רצוי r', text: `${s.r} ${u}` },
+    { label: 'ערך מדוד y', text: `${s.y.toFixed(1)} ${u}`, cls: 'meas' },
+    { label: 'שגיאה e = r − y', text: `${f1(s.e)} ${u}`, cls: small ? 'ok' : 'err' },
+    { label: fan ? 'יציאת הבקר' : 'יציאת הבקר u', text: fan ? (s.on ? 'מאוורר פועל' : 'מאוורר כבוי') : `${s.u.toFixed(1)}%`, cls: 'out' },
+  ];
+  if (fan) r.push({ label: 'סף הפעלה', text: `${FAN.on} °C` }, { label: 'סף כיבוי', text: `${FAN.off} °C` });
+  else if (S.kind === 'open') r.push({ label: 'רכיב P', text: '—' }, { label: 'רכיב I', text: '—' });
+  else r.push({ label: 'רכיב P = 2·e', text: `${f1(s.p)}%`, cls: 'out' }, { label: 'רכיב I', text: S.kind === 'pi' ? `${f1(s.i)}%` : '—', cls: S.kind === 'pi' ? 'out' : '' });
+  return r;
+}
+function formulaOf(s, S) {
+  const fan = S.kind === 'onoff', u = fan ? '°C' : 'km/h';
+  const e = `e = r − y = ${s.r} − ${s.y.toFixed(1)} = ${f1(s.e)} ${u}`;
+  if (S.kind === 'open') return `${e} · u = 30 % = const (no feedback)`;
+  if (fan) return `${e} · fan ON at y ≥ ${FAN.on} °C, OFF at y ≤ ${FAN.off} °C → ${s.on ? 'ON' : 'OFF'}`;
+  if (S.kind === 'p') return `${e} · u = 30 + K<sub>p</sub>·e = 30 + 2 × ${f1(s.e)} = ${s.u.toFixed(1)} %`;
+  return `${e} · u = 30 + K<sub>p</sub>·e + K<sub>i</sub>·∫e dt = 30 + ${f1(s.p)} + ${f1(s.i)} = ${s.u.toFixed(1)} %`;
+}
+let lastPost = 0;
+function render(dt) {
+  const j = idx(time), tab = TABS[cur], s = tab[j], S = SC[cur];
+  drawDia(s, S, dt, wall);
+  drawGraph(s);
+  const k = phaseOf(s, S, tab, j), P = PH[k];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.title;
+  const r = readouts(s, S);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.2 || dt === 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formulaOf(s, S)}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time = (time + dt * speed * RATE) % SC[cur].T; render(dt * speed * RATE); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(0); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T - 0.01); render(0); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+time = q.has('t') ? clamp(+q.get('t'), 0, SC[cur].T - 0.01) : playing ? 0 : SC[cur].still;
+setPlaying(playing);
+render(0);
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
