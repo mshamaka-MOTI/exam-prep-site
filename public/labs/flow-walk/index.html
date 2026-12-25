@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הולכים בתרשים הזרימה: המנוע מסתובב ולא מניע</title>
+<meta name="description" content="אנימציה של אבחון לפי תרשים זרימה: סמן שעובר מבדיקה לבדיקה בתרשים 'המנוע מסתובב ולא מניע' (סל&quot;ד בסורק, ניצוץ, לחץ דלק, פולס למזרקים, בדיקה מכנית), עם ארבע תקלות שונות ודף בדיקות.">
+<style>
+/* =========================================================================
+   הולכים בתרשים הזרימה. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   התרשים הוא התרשים מהשיעור 97007/flowcharts. התקלות, התוצאות וזמני הבדיקה הם דוגמה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>הולכים בתרשים הזרימה</h1>
+    <p>המנוע מסתובב ולא מניע. אותו תרשים, ארבע תקלות שונות. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>אין סל"ד</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>אין ניצוץ</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>אין לחץ דלק</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>הכול תקין</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="תרשים הזרימה">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="תרשים זרימה: התחלה, חיבור סורק, ואחריו ארבע שאלות: יש סל&quot;ד בסורק, יש ניצוץ, לחץ הדלק תקין, יש פולס למזרקים. בכל שאלה כן ממשיך למטה ולא יוצא הצידה לענף. בסוף בדיקה מכנית וסיום. סמן כתום עובר בתרשים לפי תוצאות הבדיקות"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="דף בדיקות: כל בדיקה שנעשתה, הכלי, התוצאה, ההחלטה והזמן בערך, ובסוף הממצא"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="12" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- התרשים (כמו בשיעור) ---------------- */
+const CX = 282;
+const N = {
+  start: { y: 16, t: 'התחלה: מסתובב ולא מניע', kind: 'end' },
+  scan: { y: 44, t: 'חבר סורק: קודים ונתונים', kind: 'box' },
+  rpm: { y: 76, t: 'יש סל"ד בסורק?', kind: 'dia', no: 'בדוק חיישן גל ארכובה (CKP)' },
+  spark: { y: 110, t: 'יש ניצוץ?', kind: 'dia', no: 'ענף ההצתה: הזנה, פיקוד, סלילים' },
+  fuel: { y: 144, t: 'לחץ הדלק תקין?', kind: 'dia', no: 'ענף הדלק: תרשים המשאבה', conn: 'B' },
+  inj: { y: 178, t: 'יש פולס למזרקים?', kind: 'dia', no: 'הזנה למזרקים ופיקוד מהמחשב' },
+  mech: { y: 210, t: 'בדיקה מכנית: דחיסה ותזמון', kind: 'box' },
+  end: { y: 238, t: 'סיום: תיקון ואימות', kind: 'end' },
+};
+const ORDER = ['start', 'scan', 'rpm', 'spark', 'fuel', 'inj', 'mech', 'end'];
+// בדיקות: כלי וזמן בערך (דקות, לדוגמה)
+const TEST = {
+  scan: { tool: 'סורק', min: 3, short: 'קודים ונתונים' },
+  rpm: { tool: 'סורק, נתונים חיים', min: 1, short: 'סל"ד בסורק' },
+  spark: { tool: 'בודק ניצוץ', min: 2, short: 'ניצוץ' },
+  fuel: { tool: 'מד לחץ דלק', min: 10, short: 'לחץ דלק' },
+  inj: { tool: 'נורת Noid', min: 5, short: 'פולס למזרקים' },
+  mech: { tool: 'מד דחיסה', min: 30, short: 'דחיסה ותזמון' },
+};
+const SC = [
+  { title: 'אין סל"ד בסורק', stop: 'rpm', res: { scan: 'אין קודים', rpm: '0 סל"ד' }, find: 'נתק בחוט של חיישן CKP (לדוגמה)',
+    info: 'כבר בשאלה הראשונה התשובה היא לא: הסורק מראה 0 סל"ד בזמן ההתנעה. בלי אות מחיישן גל הארכובה המחשב לא נותן ניצוץ ולא מזריק, ולכן אין טעם לבדוק ניצוץ או דלק. יוצאים לענף של חיישן CKP. התקלה כאן לדוגמה.' },
+  { title: 'אין ניצוץ', stop: 'spark', res: { scan: 'אין קודים', rpm: '210 סל"ד', spark: 'אין ניצוץ' }, find: 'נתיך ההזנה לסלילים שרוף (לדוגמה)',
+    info: 'יש סל"ד, אז המחשב רואה שהמנוע מסתובב. בודק הניצוץ לא מראה ניצוץ, ויוצאים לענף ההצתה: הזנה לסלילים, פיקוד מהמחשב והסלילים עצמם. בודקים ניצוץ לפני דלק כי זו בדיקה של דקה, ומד לחץ דלק דורש חיבור לצנרת.' },
+  { title: 'לחץ הדלק לא תקין', stop: 'fuel', res: { scan: 'אין קודים', rpm: '210 סל"ד', spark: 'יש ניצוץ', fuel: '0 bar' }, find: 'ממשיכים בתרשים משאבת הדלק (מחבר B)',
+    info: 'יש סל"ד ויש ניצוץ, אבל מד הלחץ מראה אפס. הענף הזה לא נגמר כאן: מחבר B מעביר לתרשים נפרד של משאבת הדלק, כדי שתרשים אחד לא יהיה ענק. כך עובדים גם בספרי היצרן.' },
+  { title: 'הכול תקין: בדיקה מכנית', stop: 'mech', res: { scan: 'אין קודים', rpm: '210 סל"ד', spark: 'יש ניצוץ', fuel: 'תקין', inj: 'יש פולס', mech: 'דחיסה נמוכה בכולם' }, find: 'רצועת התזמון קפצה (לדוגמה)',
+    info: 'כל ארבע התשובות הן כן: יש סל"ד, ניצוץ, לחץ דלק ופולס למזרקים. נשארה הבדיקה המכנית, הארוכה ביותר, ולכן היא בסוף. דחיסה נמוכה בכל הצילינדרים יחד מצביעה על תזמון: רצועה או שרשרת שקפצה או נקרעה. זמני הבדיקה בערך ולדוגמה.' },
+];
+const STEP = 1.4;
+function path(S) {
+  const p = []; for (const k of ORDER) { p.push(k); if (k === S.stop) break; }
+  return p;
+}
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Z][A-Za-z0-9]*|\d[\d.,]*(?:\s?(?:bar|min))?)/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+let D = {};
+function shape(k) {
+  const n = N[k], g = el('g', {}, cv);
+  let s;
+  if (n.kind === 'dia') s = el('path', { d: `M${CX},${n.y - 13} L${CX + 66},${n.y} L${CX},${n.y + 13} L${CX - 66},${n.y} Z`, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.3 }, g);
+  else s = el('rect', { x: CX - 72, y: n.y - 10, width: 144, height: 20, rx: n.kind === 'end' ? 10 : 3, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.3 }, g);
+  lbl(g, CX, n.y + 3, n.t, { size: 8, bold: true, fill: '#1c2333', halo: false });
+  return s;
+}
+function build() {
+  cv.replaceChildren(); D = {};
+  el('line', { x1: CX, x2: CX, y1: 16, y2: 238, stroke: '#94a3b8', 'stroke-width': 1.5 }, cv);
+  D.side = {}; D.shape = {};
+  for (const k of ORDER) {
+    const n = N[k];
+    if (n.no) {
+      el('line', { x1: CX - 66, x2: 150, y1: n.y, y2: n.y, stroke: '#94a3b8', 'stroke-width': 1.5 }, cv);
+      lbl(cv, CX - 74, n.y - 3, 'לא', { size: 7.5, bold: true, fill: '#b91c1c' });
+      lbl(cv, CX + 6, n.y + 24, 'כן', { size: 7.5, bold: true, fill: '#16a34a', anchor: 'start' });
+      const r = el('rect', { x: 8, y: n.y - 10, width: 142, height: 20, rx: 3, fill: '#f8fafc', stroke: '#94a3b8' }, cv);
+      lbl(cv, 79, n.y + 3, n.no, { size: 7.3, fill: '#1c2333', halo: false });
+      if (n.conn) { el('circle', { cx: 8, cy: n.y, r: 7, fill: '#fff', stroke: '#1c2333' }, cv); lbl(cv, 8, n.y + 3, n.conn, { size: 8, bold: true, fill: '#1c2333', halo: false }); }
+      D.side[k] = r;
+    }
+    D.shape[k] = shape(k);
+  }
+  D.tok = el('circle', { r: 6, fill: '#f59e0b', stroke: '#fff', 'stroke-width': 2 }, cv);
+  D.res = lbl(cv, CX + 78, 0, '', { size: 8, bold: true, anchor: 'start' });
+}
+// מיקום הסמן לאורך המסלול
+function tokPos(t) {
+  const S = SC[cur], p = path(S), i = Math.floor(t / STEP), u = clamp(t / STEP - i, 0, 1);
+  const k = p[Math.min(i, p.length - 1)], next = p[i + 1];
+  const done = i >= p.length - 1;
+  let x = CX, y = N[k].y;
+  if (!done && next) { const e = clamp(u * 1.6 - 0.6, 0, 1); y = lerp(N[k].y, N[next].y, e); }
+  let exitU = 0;
+  if (done && N[k].no && k === S.stop) { exitU = clamp((t - (p.length - 1) * STEP) / 0.8, 0, 1); x = lerp(CX, 79, exitU); }
+  if (done && k === 'mech') { const e = clamp((t - (p.length - 1) * STEP - 0.8) / 0.6, 0, 1); y = lerp(N.mech.y, N.end.y, e); }
+  return { x, y, i: Math.min(i, p.length - 1), k, done, exitU, p };
+}
+function draw(t) {
+  const S = SC[cur], st = tokPos(t);
+  D.tok.setAttribute('cx', st.x); D.tok.setAttribute('cy', st.y);
+  for (const k of ORDER) {
+    const visited = st.p.indexOf(k) >= 0 && st.p.indexOf(k) <= st.i;
+    D.shape[k].setAttribute('fill', k === st.k ? '#fef3c7' : visited ? '#f1f5f9' : '#fff');
+    D.shape[k].setAttribute('stroke', visited ? '#b45309' : '#1c2333');
+    if (D.side[k]) { const hit = k === S.stop && st.exitU > 0.5; D.side[k].setAttribute('fill', hit ? '#fee2e2' : '#f8fafc'); D.side[k].setAttribute('stroke', hit ? '#b91c1c' : '#94a3b8'); }
+  }
+  const r = S.res[st.k];
+  D.res.textContent = r || '';
+  D.res.setAttribute('y', N[st.k].y - 14 < 4 ? N[st.k].y + 22 : N[st.k].y - 14);
+  D.res.setAttribute('x', CX + 10);
+  D.res.setAttribute('fill', st.k === S.stop && st.k !== 'mech' ? '#b91c1c' : '#16a34a');
+  if (st.k === 'mech') D.res.setAttribute('fill', '#b91c1c');
+  return st;
+}
+
+/* =========================================================================
+   דף הבדיקות
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+let G = {};
+function buildSheet() {
+  gsvg.replaceChildren(); G = {};
+  const S = SC[cur];
+  document.getElementById('gTitle').textContent = 'דף בדיקות';
+  el('line', { x1: 10, x2: 390, y1: 24, y2: 24, stroke: '#cbd5e1' }, gsvg);
+  [[388, 'בדיקה'], [292, 'כלי'], [196, 'תוצאה'], [86, 'החלטה'], [30, 'דקות']].forEach(([x, t]) => lbl(gsvg, x, 17, t, { size: 8.5, bold: true, fill: '#1c2333', anchor: x === 30 ? 'middle' : 'end' }));
+  const steps = path(S).filter((k) => TEST[k]);
+  G.rows = steps.map((k, i) => {
+    const y = 40 + i * 21, g = el('g', { opacity: 0 }, gsvg);
+    const stop = k === S.stop;
+    el('rect', { x: 10, y: y - 12, width: 380, height: 19, rx: 4, fill: stop ? '#fef2f2' : '#f8fafc' }, g);
+    lbl(g, 388, y + 2, TEST[k].short, { size: 7.8, anchor: 'end', bold: true, fill: '#1c2333' });
+    lbl(g, 292, y + 2, TEST[k].tool, { size: 7.8, anchor: 'end' });
+    lbl(g, 196, y + 2, S.res[k], { size: 7.8, anchor: 'end', fill: stop ? '#b91c1c' : '#1c2333' });
+    lbl(g, 86, y + 2, N[k].kind === 'dia' ? (stop ? 'לא: לענף' : 'כן: ממשיכים') : 'ממשיכים', { size: 7.8, anchor: 'end', bold: true, fill: stop ? '#b91c1c' : '#16a34a' });
+    lbl(g, 30, y + 2, String(TEST[k].min), { size: 7.8 });
+    return { g, k };
+  });
+  G.find = lbl(gsvg, 200, 186, '', { size: 9.5, bold: true, fill: '#b91c1c' });
+  G.tot = lbl(gsvg, 200, 204, '', { size: 8.5 });
+}
+function drawSheet(st) {
+  let tot = 0, n = 0;
+  G.rows.forEach((r) => { const j = st.p.indexOf(r.k); const on = j <= st.i; r.g.setAttribute('opacity', on ? 1 : 0); if (on) { tot += TEST[r.k].min; n++; } });
+  const fin = st.done && (st.exitU > 0.5 || st.k === 'mech');
+  G.find.textContent = fin ? `הממצא: ${SC[cur].find}` : '';
+  G.tot.textContent = `בדיקות: ${n} · זמן בערך: ${tot} דקות (לדוגמה)`;
+  return { tot, n, fin };
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*|\d[\d.,]*\s?(?:bar)?/g, (m) => I(m)))).join('');
+const Tof = (S) => (path(S).length - 1) * STEP + 3;
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  build(); buildSheet();
+  document.getElementById('time').max = Tof(S);
+  document.getElementById('scTitle').textContent = iso(S.title);
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur], st = draw(time), sh = drawSheet(st);
+  const n = N[st.k];
+  const P = sh.fin ? { name: 'נמצאה הסיבה', nick: S.find, color: '#b91c1c', text: `הממצא: ${S.find}. מתקנים ומאמתים את התיקון.`, k: 2 } : n.kind === 'dia' ? { name: n.t, nick: TEST[st.k].tool, color: '#b45309', text: `בודקים: ${n.t} התוצאה: ${S.res[st.k] || ''}.`, k: 1 } : { name: n.t, nick: 'שלב בתרשים', color: '#2f6fd6', text: n.t, k: 0 };
+  const r = [
+    { label: 'שלב', text: `${st.i + 1} / ${st.p.length}` },
+    { label: 'בדיקה', text: TEST[st.k] ? TEST[st.k].tool : '–' },
+    { label: 'תוצאה', text: S.res[st.k] || '–', cls: st.k === S.stop ? 'hi' : '' },
+    { label: 'בדיקות שנעשו', text: String(sh.n) },
+    { label: 'זמן בערך', text: `${sh.tot} דק'` },
+    { label: 'ממצא', text: sh.fin ? 'נמצא' : '…', cls: sh.fin ? 'hi' : '' },
+  ];
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="rtl" class="formula">מהבדיקה המהירה לארוכה: סל"ד ← ניצוץ ← לחץ דלק ← מזרקים ← בדיקה מכנית</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > Tof(SC[cur])) time = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, Tof(SC[cur])); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
