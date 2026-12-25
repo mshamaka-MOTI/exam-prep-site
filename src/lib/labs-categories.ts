@@ -1,0 +1,40 @@
+// סידור האנימציות לפי נושאים בדף האנימציות (src/pages/animations.astro).
+// אנימציה יכולה להופיע בכמה נושאים. אנימציה שלא מופיעה כאן נכנסת לנושא "עוד", כך שאנימציה חדשה לא נעלמת:
+// כשמוסיפים מעבדה, מוסיפים את המזהה שלה לנושאים המתאימים כאן.
+export type LabCategory = { id: string; title: string; blurb: string; labs: string[] };
+
+export const LAB_CATEGORIES: LabCategory[] = [
+  {
+    id: 'engine', title: 'מנוע', blurb: 'מנוע בעירה: מחזור, הזרקה ודלק, תזמון, סיכה וקירור, פליטה וטורבו.',
+    labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'wankel', 'crank-forces', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire',
+      'fuel-intro', 'common-rail', 'venturi', 'turbo', 'turbo-3d', 'oil-system', 'oil-wedge', 'water-pump',
+      'cat-chem', 'cat-eff', 'dpf', 'crank-current', 'thermo-pv', 'otto-diesel'],
+  },
+  {
+    id: 'vehicle', title: 'רכב: שלדה והעברת כוח', blurb: 'מצמד, תיבות הילוכים, דיפרנציאל וגלי הינע, בלמים, היגוי, מתלים ומרכב.',
+    labs: ['clutch-3d', 'tc-3d', 'gearbox-3d', 'gear-saw', 'planetary-3d', 'differential', 'differential-3d', 'cv-joint', 'ev-reduction',
+      'brakes', 'brake-booster', 'airbrake-3d', 'abs-3d', 'ev-brake-blend', 'steering-geo', 'alignment', 'eps-3d',
+      'suspension', 'suspension-types', 'leaf-3d', 'susp-active', 'lift-hydraulic', 'defog'],
+  },
+  {
+    id: 'electric', title: 'חשמל ואלקטרוניקה', blurb: 'מעגלים, מדידות וסקופ, רכיבים, התנעה וטעינה, חיישנים ותקשורת ברכב.',
+    labs: ['resistor-net', 'wiring', 'voltage-drop', 'scope', 'vref', 'comp-circuit', 'pn-junction', 'logic-gates', 'control-loop',
+      'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'abs-3d', 'network-topo', 'obd-dlc', 'eps-3d'],
+  },
+  {
+    id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית וניהול חום.',
+    labs: ['ev-3d', 'ev-drive', 'motor-3d', 'inverter', 'battery-sp-3d', 'smr-3d', 'hv-disconnect', 'insulation', 'charging',
+      'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam'],
+  },
+  {
+    id: 'adas', title: 'ADAS ומערכות עזר לנהג', blurb: 'בקרת שיוט ושמירה על נתיב, חיישני תנועה, בקרה בחוג סגור, היגוי ומתלים חכמים.',
+    labs: ['adas-3d', 'imu-3d', 'control-loop', 'abs-3d', 'eps-3d', 'susp-active', 'network-topo', 'ml-learn'],
+  },
+  {
+    id: 'thermo', title: 'תרמודינמיקה, מיזוג וזורמים', blurb: 'מחזורים תרמודינמיים, מיזוג אוויר ומשאבת חום, קירור, זרימה ולחות.',
+    labs: ['thermo-pv', 'otto-diesel', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'venturi', 'oil-wedge', 'lift-hydraulic'],
+  },
+];
+
+/** נושא לאנימציות שעוד לא שובצו בנושא. */
+export const OTHER_CATEGORY: Omit<LabCategory, 'labs'> = { id: 'other', title: 'עוד', blurb: 'אנימציות שעוד לא שובצו בנושא.' };

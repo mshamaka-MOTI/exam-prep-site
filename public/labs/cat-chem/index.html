@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הממיר הקטליטי מבפנים: חיזור, חמצון וחלון λ</title>
+<meta name="description" content="אנימציה של ממיר קטליטי תלת־דרכי: גזי הפליטה עוברים בחלת הדבש, NOx מחוזר לחנקן, CO ו־HC מתחמצנים ל־CO2 ומים. טמפרטורת ההצתה של הממיר, ולמה הוא עובד רק בחלון צר סביב λ = 1.">
+<style>
+/* =========================================================================
+   הממיר הקטליטי מבפנים. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: חתך של הממיר, וגזים שזורמים משמאל לימין דרך חלת הדבש. למטה: שתי הריאקציות.
+   הגרף: אחוז ההמרה של NOx, CO ו־HC לפי λ (או לפי הטמפרטורה בהתנעה קרה).
+   צורת העקומות איכותית, לדוגמה בלבד, ולא נתוני ממיר מסוים.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; } .reads dd.mid { color: #c2410c; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>הממיר הקטליטי מבפנים</h1>
+    <p>גזי הפליטה עוברים בחלת דבש מצופה מתכות יקרות. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>התנעה קרה</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>חם, <bdi>λ = 1</bdi></button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>תערובת רזה</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>תערובת עשירה</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הממיר">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 236" role="img" aria-label="חתך של ממיר קטליטי: משמאל צינור מהמנוע, באמצע גוף הממיר עם תעלות של חלת דבש, ומימין צינור אל המפלט. נקודות צבעוניות הן מולקולות של גזים שזורמות דרכו ומשתנות בתוך התעלות. למטה שתי הריאקציות: חיזור של תחמוצות חנקן וחמצון של פחמן חד־חמצני ופחמימנים"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף אחוז ההמרה של שלושת המזהמים: אדום תחמוצות חנקן, אפור פחמן חד־חמצני, חום פחמימנים. ציר אופקי הוא λ, או הטמפרטורה בתרחיש ההתנעה הקרה. הפס הירוק הוא החלון שבו שלושתם מומרים היטב"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="60" step="0.1" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל (איכותי) ----------------
+   המרה = גורם טמפרטורה × גורם λ.  גורם טמפרטורה: עקומת S סביב כ־300°C ("טמפרטורת ההצתה" של הממיר, הערכה).
+   CO ו־HC צריכים חמצן: בתערובת עשירה (λ < 1) חסר חמצן והם יוצאים. NOx צריך חומר מחזר (CO, HC, H₂): בתערובת רזה (λ > 1)
+   יש עודף חמצן, והחנקן לא מחוזר. רק בחלון צר סביב λ = 1 שלושתם מומרים היטב. */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sig = (x) => 1 / (1 + Math.exp(-x));
+const fT = (T) => sig((T - 300) / 22);
+const eff = (lam, T) => { const t = fT(T); return { nox: 0.97 * t * sig((1.016 - lam) / 0.005), co: 0.98 * t * sig((lam - 0.982) / 0.005), hc: 0.96 * t * sig((lam - 0.980) / 0.005) }; };
+const SC = [
+  { title: 'התנעה קרה', T: 60, lam: () => 1, temp: (t) => 20 + 430 * (1 - Math.exp(-t / 22)), x: 'T',
+    info: 'ממיר קר לא עובד: הריאקציות על המתכות היקרות צריכות חום. בדקות הראשונות אחרי התנעה קרה רוב המזהמים יוצאים כמו שהם. מעל כ־300°C (טמפרטורת ההצתה של הממיר, הערכה) ההמרה קופצת. לכן הממיר קרוב לסעפת, ולכן ניהול המנוע מאחר הצתה בהתנעה קרה כדי לחמם אותו מהר.' },
+  { title: 'חם, ⁦λ = 1⁩', T: 60, lam: (t) => 1 + 0.004 * Math.sin(t * 2.4), temp: () => 460, x: 'L',
+    info: 'ממיר חם ותערובת סטויכיומטרית (λ = 1, כ־14.7 ק"ג אוויר לק"ג בנזין). יש בדיוק מספיק חמצן כדי לחמצן את CO ו־HC, ומספיק CO ו־HC כדי לחזר את NOx. שלושת המזהמים מומרים בכ־90% ומעלה. מחשב המנוע מחזיק את התערובת בחלון הזה לפי חיישן החמצן.' },
+  { title: 'תערובת רזה, ⁦λ = 1.05⁩', T: 60, lam: () => 1.05, temp: () => 460, x: 'L',
+    info: 'עודף אוויר: CO ו־HC מתחמצנים היטב, אבל עודף החמצן "תופס" את המקומות על המתכת, ואין מספיק חומר מחזר. תחמוצות החנקן (NOx) לא מחוזרות ויוצאות מהמפלט. לכן מנוע דיזל או בנזין רזה צריך מערכת אחרת ל־NOx (SCR עם אוריאה, או מלכודת NOx).' },
+  { title: 'תערובת עשירה, ⁦λ = 0.95⁩', T: 60, lam: () => 0.95, temp: () => 460, x: 'L',
+    info: 'חוסר אוויר: NOx מחוזר היטב, אבל אין מספיק חמצן לחמצן את כל ה־CO וה־HC, והם יוצאים מהמפלט. תערובת עשירה לאורך זמן גם מחממת יתר את הממיר (דלק לא שרוף נשרף בתוכו) ויכולה להתיך את חלת הדבש.' },
+];
+const PH = [
+  { name: 'ממיר קר', nick: 'מתחת לטמפרטורת ההצתה', color: '#5b6576', text: 'הממיר קר מדי. המולקולות עוברות בתעלות בלי להגיב, והמזהמים יוצאים מהמפלט.' },
+  { name: 'שלוש הדרכים פועלות', nick: 'λ = 1, ממיר חם', color: '#16a34a', text: 'חיזור: NOx מוותר על החמצן שלו והופך לחנקן (N₂). חמצון: CO ו־HC מקבלים חמצן והופכים ל־CO₂ ומים. שלושת המזהמים מומרים יחד, ולכן "תלת־דרכי".' },
+  { name: 'NOx עובר', nick: 'עודף חמצן', color: '#b42318', text: 'בתערובת רזה יש עודף חמצן. החמצון עובד, אבל החיזור לא: NOx יוצא מהמפלט.' },
+  { name: 'CO ו־HC עוברים', nick: 'חוסר חמצן', color: '#c2410c', text: 'בתערובת עשירה חסר חמצן. החיזור עובד, אבל החמצון לא: CO ו־HC יוצאים מהמפלט.' },
+];
+const phaseOf = (lam, T) => (fT(T) < 0.5 ? 0 : lam > 1.012 ? 2 : lam < 0.988 ? 3 : 1);
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/(?:[A-Za-z][A-Za-z₀-₉₂]*|[-+−]?\d[\d.,]*(?:\s?°C|%)?)(?:\s?[=+→]\s?[-+−]?\d[\d.,]*)?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* =========================================================================
+   הממיר: חתך, חלת דבש, מולקולות וריאקציות
+   ========================================================================= */
+const SP = { NO: '#e0482d', CO: '#5b6576', HC: '#8a5a2b', O2: '#2f6fd6', N2: '#16a34a', CO2: '#b8c0cc', H2O: '#7cc4e8' };
+const cv = document.getElementById('cv');
+const C = { x0: 150, x1: 300, y0: 34, y1: 126 };
+const K = {};
+(function build() {
+  // צינורות וגוף
+  el('path', { d: `M0,66 H112 L${C.x0},${C.y0} H${C.x1} L338,66 H400 M0,96 H112 L${C.x0},${C.y1} H${C.x1} L338,96 H400`, fill: 'none', stroke: '#5b6576', 'stroke-width': 2 }, cv);
+  el('path', { d: `M112,66 L${C.x0},${C.y0} H${C.x1} L338,66 V96 L${C.x1},${C.y1} H${C.x0} L112,96 Z`, fill: '#eef1f6' }, cv);
+  el('rect', { x: 0, y: 66, width: 112, height: 30, fill: '#eef1f6' }, cv); el('rect', { x: 338, y: 66, width: 62, height: 30, fill: '#eef1f6' }, cv);
+  K.core = el('rect', { x: C.x0, y: C.y0, width: C.x1 - C.x0, height: C.y1 - C.y0, fill: '#f3e3c3', stroke: '#8a7350' }, cv);
+  for (let y = C.y0 + 8; y < C.y1; y += 8) el('line', { x1: C.x0, y1: y, x2: C.x1, y2: y, stroke: '#c9b48c', 'stroke-width': 1.2 }, cv);
+  K.glow = el('rect', { x: C.x0, y: C.y0, width: C.x1 - C.x0, height: C.y1 - C.y0, fill: '#ff8a3d', opacity: 0 }, cv);
+  lbl(cv, 56, 58, 'מהמנוע', { size: 8.5, bold: true, fill: '#1c2333' });
+  lbl(cv, 370, 58, 'למפלט', { size: 8.5, bold: true, fill: '#1c2333' });
+  lbl(cv, (C.x0 + C.x1) / 2, C.y0 - 8, 'חלת דבש קרמית, מצופה פלטינה, פלדיום ורודיום', { size: 8, fill: '#1c2333' });
+  K.temp = lbl(cv, (C.x0 + C.x1) / 2, C.y1 + 13, '', { size: 8.5, bold: true, fill: '#c2410c' });
+  K.mols = [];
+  // המקרא
+  const lg = [['NO', 'NOx'], ['CO', 'CO'], ['HC', 'HC'], ['O2', 'O₂'], ['N2', 'N₂'], ['CO2', 'CO₂'], ['H2O', 'H₂O']];
+  lg.forEach(([k, t], j) => { const x = 18 + j * 54; el('circle', { cx: x, cy: 152, r: 4, fill: SP[k], stroke: '#1c2333', 'stroke-width': 0.4 }, cv); el('text', { x: x + 7, y: 155, 'font-size': 8.5, fill: '#1c2333' }, cv, t); });
+  // הריאקציות
+  const box = (y, he, col) => { const g = el('g', {}, cv); const r = el('rect', { x: 6, y, width: 388, height: 34, rx: 7, fill: '#fff', stroke: col, 'stroke-width': 1.5 }, g); lbl(g, 388, y + 13, he, { size: 8.5, bold: true, fill: col, anchor: 'end' }); return { g, r }; };
+  K.red = box(164, 'חיזור (בעיקר רודיום): החנקן מאבד את החמצן', '#b42318');
+  el('text', { x: 14, y: 192, 'font-size': 9.5, fill: '#1c2333', 'font-weight': 700 }, K.red.g, '2NO + 2CO → N₂ + 2CO₂');
+  K.redPct = lbl(K.red.g, 388, 192, '', { size: 8.5, anchor: 'end', bold: true });
+  K.ox = box(200, 'חמצון (פלטינה ופלדיום): CO ו־HC מקבלים חמצן', '#2f6fd6');
+  el('text', { x: 14, y: 228, 'font-size': 9.5, fill: '#1c2333', 'font-weight': 700 }, K.ox.g, '2CO + O₂ → 2CO₂ · HC + O₂ → CO₂ + H₂O');
+  K.oxPct = lbl(K.ox.g, 388, 228, '', { size: 8.5, anchor: 'end', bold: true });
+})();
+let mols = [], spawnAcc = 0;
+function mix(lam) {                                                // הרכב הכניסה (לתצוגה בלבד)
+  const lean = clamp((lam - 1) * 20, -1, 1);
+  return [['NO', 0.22 + 0.06 * Math.max(0, lean)], ['CO', 0.26 - 0.1 * lean], ['HC', 0.18 - 0.05 * lean], ['O2', 0.2 + 0.2 * lean]];
+}
+function spawn(lam) {
+  const m = mix(lam), tot = m.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot, sp = 'NO';
+  for (const [k, w] of m) { if ((r -= w) <= 0) { sp = k; break; } }
+  const dot = el('circle', { r: 3.2, fill: SP[sp], stroke: '#1c2333', 'stroke-width': 0.4 }, cv);
+  mols.push({ x: -4, y: 70 + Math.random() * 22, sp, conv: C.x0 + 10 + Math.random() * (C.x1 - C.x0 - 20), done: false, dot, vy: 0 });
+}
+function stepMols(dt, lam, T) {
+  const E = eff(lam, T);
+  spawnAcc += dt * 26; while (spawnAcc > 1) { spawnAcc--; spawn(lam); }
+  for (const m of mols) {
+    m.x += dt * 70;
+    // התפשטות לגובה הממיר ובחזרה
+    const yc = 81, half = m.x < 112 || m.x > 338 ? 13 : m.x < C.x0 ? 13 + (m.x - 112) / 38 * 32 : m.x > C.x1 ? 45 - (m.x - C.x1) / 38 * 32 : 45;
+    if (m.ry === undefined) m.ry = (m.y - yc) / 13;
+    m.y = yc + m.ry * half;
+    if (!m.done && m.x >= m.conv) {
+      m.done = true;
+      const p = m.sp === 'NO' ? E.nox : m.sp === 'CO' ? E.co : m.sp === 'HC' ? E.hc : m.sp === 'O2' ? (E.co + E.hc) / 2 * (lam > 1.01 ? 0.4 : 1) : 0;
+      if (Math.random() < p) {
+        const to = m.sp === 'NO' ? 'N2' : m.sp === 'CO' ? 'CO2' : m.sp === 'HC' ? (Math.random() < 0.5 ? 'CO2' : 'H2O') : 'consumed';
+        if (to === 'consumed') { m.dead = true; } else { m.sp = to; m.dot.setAttribute('fill', SP[to]); m.flash = 0.35; }
+      }
+    }
+    if (m.flash > 0) { m.flash -= dt; m.dot.setAttribute('r', 3.2 + m.flash * 8); } else m.dot.setAttribute('r', 3.2);
+    m.dot.setAttribute('cx', m.x.toFixed(1)); m.dot.setAttribute('cy', m.y.toFixed(1));
+  }
+  mols = mols.filter((m) => { if (m.x > 404 || m.dead) { m.dot.remove(); return false; } return true; });
+}
+function drawCat(lam, T) {
+  const E = eff(lam, T), a = fT(T);
+  K.glow.setAttribute('opacity', (0.05 + 0.3 * a).toFixed(2));
+  K.temp.textContent = `טמפרטורת הממיר ${Math.round(T)}°C · ⁦λ = ${lam.toFixed(3)}⁩`;
+  K.red.r.setAttribute('fill', E.nox > 0.8 ? '#fdecea' : '#fff'); K.ox.r.setAttribute('fill', Math.min(E.co, E.hc) > 0.8 ? '#e8f0fc' : '#fff');
+  K.redPct.textContent = `NOx ${Math.round(E.nox * 100)}%`; K.redPct.setAttribute('fill', E.nox > 0.8 ? '#16a34a' : '#b42318');
+  K.oxPct.textContent = `CO ${Math.round(E.co * 100)}% · HC ${Math.round(E.hc * 100)}%`; K.oxPct.setAttribute('fill', Math.min(E.co, E.hc) > 0.8 ? '#16a34a' : '#b42318');
+}
+
+/* =========================================================================
+   הגרף: אחוז ההמרה לפי λ, או לפי הטמפרטורה
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 40, x1: 372, y0: 182, y1: 24 };
+let G = {};
+function buildGraph(S) {
+  gsvg.replaceChildren();
+  const byT = S.x === 'T', lo = byT ? 0 : 0.94, hi = byT ? 500 : 1.06;
+  const X = (v) => GW.x0 + (GW.x1 - GW.x0) * (v - lo) / (hi - lo), Y = (p) => GW.y0 - (GW.y0 - GW.y1) * p;
+  if (!byT) { el('rect', { x: X(0.993), y: GW.y1, width: X(1.007) - X(0.993), height: GW.y0 - GW.y1, fill: '#dcfce7' }, gsvg); lbl(gsvg, X(1), GW.y1 + 10, 'חלון', { size: 7.5, fill: '#16a34a', bold: true }); }
+  else { el('line', { x1: X(300), y1: GW.y1, x2: X(300), y2: GW.y0, stroke: '#c2410c', 'stroke-dasharray': '4 3' }, gsvg); lbl(gsvg, X(300) + 4, GW.y1 + 10, 'כ־300°C', { size: 7.5, fill: '#c2410c', anchor: 'start', bold: true }); }
+  for (let p = 0; p <= 1.001; p += 0.25) { el('line', { x1: GW.x0, y1: Y(p), x2: GW.x1, y2: Y(p), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(p) + 3, `${Math.round(p * 100)}%`, { size: 7.5, anchor: 'end', halo: false }); }
+  const ticks = byT ? [0, 100, 200, 300, 400, 500] : [0.94, 0.96, 0.98, 1, 1.02, 1.04, 1.06];
+  ticks.forEach((v) => lbl(gsvg, X(v), GW.y0 + 11, byT ? `${v}` : v.toFixed(2), { size: 7.5, halo: false }));
+  lbl(gsvg, GW.x1, GW.y0 + 23, byT ? '°C' : 'λ', { size: 9, anchor: 'end', bold: true });
+  const ser = [['nox', '#e0482d', 'NOx'], ['co', '#5b6576', 'CO'], ['hc', '#8a5a2b', 'HC']];
+  ser.forEach(([k, col]) => { let d = ''; for (let i = 0; i <= 200; i++) { const v = lo + (hi - lo) * i / 200, e = byT ? eff(1, v) : eff(v, 460); d += `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(e[k]).toFixed(1)}`; } el('path', { d, fill: 'none', stroke: col, 'stroke-width': 2.2 }, gsvg); });
+  ser.forEach(([, col, t], j) => { const x = GW.x1 - 4 - j * 50; el('rect', { x: x - 10, y: 6, width: 10, height: 8, rx: 2, fill: col }, gsvg); el('text', { x: x - 14, y: 13.5, 'font-size': 8, fill: '#5b6576', 'text-anchor': 'end' }, gsvg, t); });
+  G = { X, Y, byT, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dots: ser.map(([k, col]) => [k, el('circle', { r: 3.5, fill: col, stroke: '#fff', 'stroke-width': 1.3 }, gsvg)]) };
+  document.getElementById('gTitle').textContent = byT ? 'אחוז המרה לפי טמפרטורה' : 'אחוז המרה לפי λ';
+}
+function drawGraph(lam, T) {
+  const v = G.byT ? T : clamp(lam, 0.94, 1.06), x = G.X(v), E = eff(lam, T);
+  G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+  G.dots.forEach(([k, d]) => { d.setAttribute('cx', x); d.setAttribute('cy', G.Y(E[k])); });
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  mols.forEach((m) => m.dot.remove()); mols = [];
+  buildGraph(SC[i]);
+  document.getElementById('time').max = SC[i].T;
+  document.getElementById('scTitle').textContent = SC[i].title;
+  document.getElementById('scInfo').textContent = SC[i].info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  prefill(); render();
+}
+function prefill() { const S = SC[cur]; for (let k = 0; k < 120; k++) stepMols(0.05, S.lam(time), S.temp(time)); }
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur], lam = S.lam(time), T = S.temp(time), E = eff(lam, T);
+  drawCat(lam, T); drawGraph(lam, T);
+  const k = phaseOf(lam, T), P = PH[k];
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.title;
+  const cls = (e) => (e > 0.8 ? 'ok' : e > 0.4 ? 'mid' : 'hi');
+  const r = [
+    { label: 'טמפ׳ הממיר', text: `${Math.round(T)}°C`, cls: T < 300 ? 'hi' : '' },
+    { label: 'λ', text: lam.toFixed(3) },
+    { label: 'יחס אוויר־דלק', text: `${(14.7 * lam).toFixed(1)} : 1` },
+    { label: 'המרת NOx', text: `${Math.round(E.nox * 100)}%`, cls: cls(E.nox) },
+    { label: 'המרת CO', text: `${Math.round(E.co * 100)}%`, cls: cls(E.co) },
+    { label: 'המרת HC', text: `${Math.round(E.hc * 100)}%`, cls: cls(E.hc) },
+  ];
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(0)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    const formula = `λ = ${lam.toFixed(3)} (AFR ${(14.7 * lam).toFixed(1)}:1) · T = ${Math.round(T)}°C → NOx ${Math.round(E.nox * 100)}% · CO ${Math.round(E.co * 100)}% · HC ${Math.round(E.hc * 100)}%`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  const S = SC[cur];
+  if (playing) { time += dt; if (time > S.T) { time = 0; } stepMols(dt, S.lam(time), S.temp(time)); }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; mols.forEach((m) => m.dot.remove()); mols = []; prefill(); render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); mols.forEach((m) => m.dot.remove()); mols = []; prefill(); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 1);
+if (q.has('t')) { time = +q.get('t'); mols.forEach((m) => m.dot.remove()); mols = []; prefill(); }
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

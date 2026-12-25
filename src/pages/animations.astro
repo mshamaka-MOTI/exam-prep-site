@@ -5,11 +5,20 @@ import Base from '../layouts/Base.astro';
 import { url } from '../lib/url';
 import { labCatalog, labHref } from '../lib/labs-catalog';
 import { exams } from '../data/exams';
+import { LAB_CATEGORIES, OTHER_CATEGORY } from '../lib/labs-categories';
 
 const labs = await labCatalog();
 const n3d = labs.filter((l) => l.kind === '3d').length;
 const examCodes = exams.map((e) => e.code).filter((c) => labs.some((l) => l.topics.some((t) => t.exam === c)));
 const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
+// נושאים: אנימציה יכולה להופיע בכמה נושאים. מה שלא שובץ נכנס ל"עוד".
+const byId = new Map(labs.map((l) => [l.id, l]));
+const placed = new Set(LAB_CATEGORIES.flatMap((c) => c.labs));
+const rest = labs.filter((l) => !placed.has(l.id));
+const sections = [
+  ...LAB_CATEGORIES.map((c) => ({ ...c, items: c.labs.map((id) => byId.get(id)).filter((l): l is NonNullable<typeof l> => !!l) })),
+  ...(rest.length ? [{ ...OTHER_CATEGORY, labs: [], items: rest }] : []),
+].filter((c) => c.items.length);
 ---
 
 <Base title="אנימציות ומעבדות" description="כל האנימציות, המודלים בתלת־ממד והמעבדות האינטראקטיביות של מוטיטק במקום אחד, עם קישור לשיעור שבו כל אחת מופיעה.">
@@ -34,6 +43,11 @@ const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
       <label><input type="radio" name="kind" value="2d" /> מעבדה אינטראקטיבית</label>
       <label><input type="checkbox" name="fresh" /> רק חדשות</label>
     </fieldset>
+    <fieldset class="anim-chips anim-cats">
+      <legend>נושא</legend>
+      <label><input type="radio" name="cat" value="" checked /> כל הנושאים</label>
+      {sections.map((c) => <label><input type="radio" name="cat" value={c.id} /> {c.title}</label>)}
+    </fieldset>
     <label class="anim-exam">
       <span>שאלון</span>
       <select name="exam">
@@ -44,8 +58,12 @@ const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
   </form>
   <p id="anim-count" class="anim-count muted" aria-live="polite"></p>
 
+  {sections.map((sec) => (
+  <section class="anim-sec" data-cat={sec.id} aria-labelledby={`cat-${sec.id}`}>
+    <h2 id={`cat-${sec.id}`}>{sec.title} <span class="anim-sec-n muted">({sec.items.length})</span></h2>
+    <p class="anim-sec-blurb muted">{sec.blurb}</p>
   <ul class="anim-grid" data-anim-grid>
-    {labs.map((l) => {
+    {sec.items.map((l) => {
       const first = l.topics[0];
       return (
         <li class="anim-card card" data-id={l.id} data-kind={l.kind} data-new={l.isNew ? '1' : undefined}
@@ -66,7 +84,7 @@ const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
               <span class="chip">{l.kind === '3d' ? 'תלת־ממד' : 'מעבדה'}</span>
               {l.minutes && <span class="chip chip-soft">כ־{l.minutes} דקות</span>}
             </p>
-            <h2><a href={url(labHref(first.id, l.id))}>{l.title.replace(/^התנסות:\s*/, '')}</a></h2>
+            <h3><a href={url(labHref(first.id, l.id))}>{l.title.replace(/^התנסות:\s*/, '')}</a></h3>
             {l.goal && <p class="anim-goal">{l.goal}</p>}
             <p class="anim-where">
               <span class="muted">בשיעור:</span>{" "}
@@ -79,6 +97,8 @@ const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
       );
     })}
   </ul>
+  </section>
+  ))}
   <p class="anim-empty muted" hidden>לא נמצאו אנימציות. נסו מילה אחרת או בטלו את הסינון.</p>
 </Base>
 
@@ -94,27 +114,32 @@ const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
     c.toggleAttribute('data-fresh', fresh);
     c.querySelector<HTMLElement>('.anim-new')!.hidden = !fresh;
   });
-  try { localStorage.setItem(KEY, JSON.stringify(cards.map((c) => c.dataset.id))); } catch { /* מצב פרטי */ }
+  try { localStorage.setItem(KEY, JSON.stringify([...new Set(cards.map((c) => c.dataset.id))])); } catch { /* מצב פרטי */ }
 
   const form = document.querySelector<HTMLFormElement>('[data-anim-filter]')!;
   const count = document.getElementById('anim-count')!;
   const empty = document.querySelector<HTMLElement>('.anim-empty')!;
+  const secs = [...document.querySelectorAll<HTMLElement>('.anim-sec')];
+  const total = new Set(cards.map((c) => c.dataset.id)).size;
   const apply = () => {
     const f = new FormData(form);
     const q = String(f.get('q') || '').trim().toLowerCase();
     const kind = String(f.get('kind') || '');
     const exam = String(f.get('exam') || '');
     const fresh = f.get('fresh') === 'on';
-    let n = 0;
+    const cat = String(f.get('cat') || '');
+    const shown = new Set<string>();
     cards.forEach((c) => {
       const ok = (!q || q.split(/\s+/).every((w) => c.dataset.text!.includes(w)))
         && (!kind || c.dataset.kind === kind)
         && (!exam || c.dataset.exams!.split(' ').includes(exam))
         && (!fresh || c.hasAttribute('data-fresh'));
       c.hidden = !ok;
-      if (ok) n++;
+      if (ok && (!cat || c.closest<HTMLElement>('.anim-sec')!.dataset.cat === cat)) shown.add(c.dataset.id!);
     });
-    count.textContent = n === cards.length ? `${n} אנימציות ומעבדות` : `נמצאו ${n} מתוך ${cards.length}`;
+    secs.forEach((sec) => { sec.hidden = (!!cat && sec.dataset.cat !== cat) || !sec.querySelector('.anim-card:not([hidden])'); });
+    const n = shown.size;
+    count.textContent = n === total ? `${n} אנימציות ומעבדות ב־${secs.length} נושאים. אנימציה שמתאימה לכמה נושאים מופיעה בכל אחד מהם.` : `נמצאו ${n} מתוך ${total}`;
     empty.hidden = n > 0;
   };
   form.addEventListener('input', apply);
@@ -132,6 +157,9 @@ const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
   }
   .anim-tools { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: end; margin-bottom: 0.4rem; }
   .anim-search, .anim-exam { display: grid; gap: 0.2rem; font-weight: 600; }
+  /* בטלפון שם שאלון ארוך הרחיב את הרשימה מעבר למסך: העמודה מוגבלת לרוחב הזמין. */
+  .anim-exam { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+  .anim-exam select { width: 100%; max-width: 100%; }
   .anim-search input { min-width: min(20rem, 80vw); }
   .anim-search input, .anim-exam select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; }
   .anim-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; border: 0; padding: 0; margin: 0; }
@@ -150,10 +178,14 @@ const examName = (c: string) => exams.find((e) => e.code === c)?.name ?? '';
   .anim-ph svg { width: 4.5rem; height: 4.5rem; fill: none; stroke: #2f7de1; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .anim-ph-2d svg circle { stroke: #d98e04; }
   .anim-body { padding: 0.8rem 1rem 1rem; display: grid; gap: 0.4rem; }
-  .anim-body h2 { font-size: 1.1rem; margin: 0; }
-  .anim-body h2 a { color: inherit; text-decoration: none; }
-  .anim-body h2 a::after { content: ' ←'; color: var(--accent); }
-  .anim-body h2 a:hover, .anim-body h2 a:focus-visible { text-decoration: underline; }
+  .anim-body h3 { font-size: 1.1rem; margin: 0; }
+  .anim-body h3 a { color: inherit; text-decoration: none; }
+  .anim-body h3 a::after { content: ' ←'; color: var(--accent); }
+  .anim-body h3 a:hover, .anim-body h3 a:focus-visible { text-decoration: underline; }
+  .anim-sec[hidden] { display: none; }
+  .anim-sec h2 { margin: 1.4rem 0 0.1rem; font-size: 1.35rem; }
+  .anim-sec-n { font-size: 0.95rem; font-weight: 400; }
+  .anim-sec-blurb { margin: 0 0 0.7rem; }
   .anim-tags { display: flex; gap: 0.35rem; margin: 0; }
   .chip-soft { background: transparent; border: 1px solid var(--line); }
   .anim-goal { margin: 0; font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
