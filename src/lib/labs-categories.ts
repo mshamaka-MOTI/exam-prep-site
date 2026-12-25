@@ -14,7 +14,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
     id: 'vehicle', title: 'רכב: שלדה והעברת כוח', blurb: 'מצמד, תיבות הילוכים, דיפרנציאל וגלי הינע, בלמים, היגוי, מתלים ומרכב.',
     labs: ['clutch-3d', 'tc-3d', 'gearbox-3d', 'gear-saw', 'planetary-3d', 'differential', 'differential-3d', 'cv-joint', 'ev-reduction',
       'brakes', 'brake-booster', 'airbrake-3d', 'abs-3d', 'ev-brake-blend', 'steering-geo', 'alignment', 'eps-3d',
-      'suspension', 'suspension-types', 'leaf-3d', 'susp-active', 'lift-hydraulic', 'defog'],
+      'suspension', 'suspension-types', 'road-load', 'leaf-3d', 'susp-active', 'lift-hydraulic', 'defog'],
   },
   {
     id: 'electric', title: 'חשמל ואלקטרוניקה', blurb: 'מעגלים, מדידות וסקופ, רכיבים, התנעה וטעינה, חיישנים ותקשורת ברכב.',

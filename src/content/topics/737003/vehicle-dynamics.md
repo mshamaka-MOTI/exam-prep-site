@@ -3,6 +3,7 @@ title: "דינמיקת רכב: התנגדויות, הספק, בלימה, עומ�
 exam: "737003"
 course: science
 order: 5
+labs: ["road-load"]
 draft: false
 quizFrom: ["97006/vehicle-dynamics", "97006/motion-characteristics"]
 mustKnow:
@@ -97,6 +98,10 @@ $$P = 333 \cdot 18.33 \approx 6.1\ kW$$
 
 
 $$P_{engine} = \frac{6.1}{0.92} \approx 6.64\ kW$$
+
+במודל הבא רואים את ארבע ההתנגדויות כחצים חיים, את הסכום שלהן ואת ההספק הנדרש, עם נתוני הדוגמה.
+
+<div data-lab-slot="road-load"></div>
 
 ### כוח המתיחה בגלגלים
 
