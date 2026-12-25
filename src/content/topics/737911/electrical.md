@@ -5,7 +5,7 @@ exam: "737911"
 course: comms
 order: 7
 draft: false
-labs: ["alternator", "starter"]
+labs: ["alternator", "starter", "crank-current"]
 mustKnow:
   - "להסביר טעינה חכמה: PWM לשדה האלטרנטור, חיישן IBS ומצב חיסכון"
   - "להכיר מצבר AGM/EFB ו־CCA, ובודק מצברים אלקטרוני"
@@ -132,6 +132,10 @@ mustKnow:
 - **שיא נמוך** – קומפרסיה נמוכה באותו צילינדר.
 
 זו **בדיקת קומפרסיה יחסית**: היא משווה בין הצילינדרים ולא נותנת לחץ בבר.
+
+רואים את זה בגרף: זרם ומתח בזמן ההתנעה, וצילינדר עם דחיסה נמוכה.
+
+<div data-lab-slot="crank-current"></div>
 
 <div data-lab-slot="starter"></div>
 

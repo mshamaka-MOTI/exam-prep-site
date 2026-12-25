@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רכב חשמלי תקוע בפקק: כמה סוללה לוקח המזגן או החימום?</title>
+<meta name="description" content="אנימציה של צריכת האנרגיה של מיזוג וחימום ברכב חשמלי שעומד בפקק שמונה שעות: P = V · I, E = P · t, מזגן בקיץ, גוף חימום PTC ומשאבת חום בחורף, ומה נשאר בסוללה.">
+<style>
+/* =========================================================================
+   רכב חשמלי בפקק עם מיזוג או חימום. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: הרכב בפקק, המדחס או גוף החימום, והסוללה. למטה: מצב הטעינה לאורך 8 שעות בשלושה תרחישים.
+   המספרים לדוגמה (הערכות), תואמים לשיעור על ניהול תרמי: סוללה שימושית 60 kWh, 20 kWh ל־100 ק"מ.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --cool:#2f6fd6; --hot:#e0482d; --hp:#0f9d6e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 5.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>רכב חשמלי תקוע בפקק 8 שעות: כמה סוללה לוקחים המיזוג והחימום?</h1>
+    <p>סוללה שימושית 60 kWh, מתח 360 V, מתחילים ב־80%. הערכים הם הערכות לדוגמה. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>קיץ: מזגן</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>חורף: גוף PTC</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>חורף: משאבת חום</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הרכב בפקק">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="car" viewBox="0 0 400 190" role="img" aria-label="רכב חשמלי עומד בפקק בין רכבים אחרים. בתא הנוסעים חיצים של אוויר קר או חם, מתחת למכסה המנוע המדחס החשמלי או גוף החימום, כבל מתח גבוה כתום, והסוללה ברצפה עם מד מצב טעינה"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>מצב הטעינה (%) לאורך 8 שעות</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף מצב הטעינה של הסוללה באחוזים לאורך שמונה שעות: קו לכל תרחיש. הקו של התרחיש הנבחר מודגש"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="8" step="0.01" value="0" aria-label="שעות בפקק">
+    <span class="t" id="clock">0:00 שעות</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   P = V · I (הספק חשמלי), E = P · t (אנרגיה), ומצב הטעינה = האנרגיה שנשארה חלקי 60 kWh.
+   מערכות עזר (מאווררים, מחשבים ו־12 V דרך ממיר DC/DC): 0.3 kW, הערכה.
+   טווח שהולך לאיבוד: 20 kWh ל־100 ק"מ, כלומר כל 1 kWh שווה כ־5 ק"מ. */
+const BAT = { cap: 60, V: 360, soc0: 0.8, aux: 0.3, perKm: 0.2 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const SC = [
+  { title: 'קיץ: מזגן', kind: 'cool', out: 35, cab: 23, Q: 3.6, cop: 2.5, color: '#2f6fd6', short: 'מזגן',
+    info: 'בחוץ 35°C, בפנים 23°C. המדחס החשמלי מוציא כ־3.6 kW חום מהתא, וצורך רק כ־1.4 kW, כי מחזור הקירור "מעביר" חום ולא מייצר קור (מקדם ביצוע כ־2.5 ביום חם). יחד עם מערכות העזר כ־1.7 kW, כלומר כ־14 kWh ב־8 שעות: כ־23% מהסוללה.' },
+  { title: 'חורף: גוף PTC', kind: 'ptc', out: 0, cab: 21, Q: 3.6, cop: 1, color: '#e0482d', short: 'PTC',
+    info: 'בחוץ 0°C. גוף החימום PTC הופך חשמל לחום אחד לאחד (COP = 1): כדי לתת 3.6 kW חום הוא צורך 3.6 kW חשמל. יחד עם מערכות העזר כ־3.9 kW, כ־31 kWh ב־8 שעות: יותר ממחצית הסוללה.' },
+  { title: 'חורף: משאבת חום', kind: 'hp', out: 0, cab: 21, Q: 3.6, cop: 3, color: '#0f9d6e', short: 'משאבת חום',
+    info: 'אותו קור ואותו חום לתא, אבל משאבת חום מעבירה חום מהאוויר שבחוץ פנימה (COP כ־3): היא צורכת רק 1.2 kW. בסוף 8 שעות נשארים בסוללה בערך 60%, לעומת כ־28% עם PTC.' },
+];
+SC.forEach((S) => { S.P = S.Q / S.cop + BAT.aux; S.I = (S.P * 1000) / BAT.V; });
+const state = (S, h) => { const E = S.P * h, soc = clamp(BAT.soc0 - E / BAT.cap, 0, 1); return { h, E, soc, km: E / BAT.perKm }; };
+const PH = [
+  { name: 'מקררים את התא', nick: 'המדחס עובד', color: '#2f6fd6', text: 'המדחס החשמלי מניע את מחזור הקירור: המאייד בתא סופג חום, והמעבה מלפנים פולט אותו החוצה. החשמל מגיע מהסוללה במתח גבוה.' },
+  { name: 'מחממים בגוף PTC', nick: 'חשמל הופך לחום', color: '#e0482d', text: 'גוף החימום PTC הופך כל קילוואט של חשמל לקילוואט אחד של חום (COP = 1). זה פשוט ואמין, אבל יקר בסוללה.' },
+  { name: 'מחממים במשאבת חום', nick: 'מעבירים חום מבחוץ', color: '#0f9d6e', text: 'משאבת החום היא מחזור הקירור שעובד הפוך: סופגת חום מהאוויר שבחוץ, גם כשקר, ומוסרת אותו בתא. על כל 1 kW חשמל מגיעים לתא כ־3 kW חום.' },
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−]?\d[\d.,:]*(?:\s?(?:kWh|kW|V|A|%|°C|km|h)\b|°C|%)?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* =========================================================================
+   הרכב בפקק (החזית משמאל)
+   ========================================================================= */
+const car = document.getElementById('car');
+const C = {};
+const CAR_PATH = 'M60,128 C62,110 80,102 112,98 L150,94 C172,74 204,64 246,64 C284,64 310,74 330,92 L358,100 C368,103 372,112 372,126 L372,134 C372,138 368,140 364,140 L330,140 A26,26 0 0 0 278,140 L148,140 A26,26 0 0 0 96,140 L66,140 C62,140 60,136 60,132 Z';
+(function build() {
+  const s = car;
+  C.sky = el('rect', { x: 0, y: 0, width: 400, height: 150, fill: '#eaf2fb' }, s);
+  C.sun = el('g', {}, s);
+  el('circle', { cx: 370, cy: 22, r: 11, fill: '#ffc93c' }, C.sun);
+  for (let k = 0; k < 8; k++) el('line', { x1: 370, y1: 5, x2: 370, y2: 1, stroke: '#ffc93c', 'stroke-width': 2, transform: `rotate(${k * 45} 370 22)` }, C.sun);
+  C.snow = el('g', {}, s);
+  C.flakes = Array.from({ length: 22 }, (_, i) => el('circle', { r: 1.4, fill: '#fff', stroke: '#b9c7da', 'stroke-width': 0.4 }, C.snow));
+  // רכבים בפקק ברקע
+  [[-60, '#d9dee7']].forEach(([x, f]) => el('path', { d: CAR_PATH, fill: f, stroke: '#9aa3b2', transform: `translate(${x},-6) scale(0.95)` }, s));
+  el('rect', { x: 0, y: 150, width: 400, height: 40, fill: '#cfd5df' }, s);
+  el('line', { x1: 0, y1: 150, x2: 400, y2: 150, stroke: '#9aa3b2', 'stroke-width': 2 }, s);
+  for (let k = 0; k < 9; k++) el('rect', { x: k * 46, y: 168, width: 22, height: 3, fill: '#f4f6fa' }, s);
+  // הרכב שלנו
+  el('path', { d: CAR_PATH, fill: '#f6f8fb', stroke: '#3a4152', 'stroke-width': 1.6 }, s);
+  C.cabin = el('path', { d: 'M158,96 C178,76 206,70 244,70 C280,70 304,80 322,96 Z', fill: '#d6e4f5', stroke: '#3a4152', 'stroke-width': 1 }, s);
+  C.air = Array.from({ length: 6 }, () => el('path', { fill: 'none', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, s));
+  C.cabT = lbl(s, 240, 90, '', { size: 9, bold: true, fill: '#1c2333' });
+  [122, 304].forEach((cx) => { el('circle', { cx, cy: 140, r: 22, fill: '#2a2f3a' }, s); el('circle', { cx, cy: 140, r: 11, fill: '#aab2bf' }, s); });
+  // סוללה, כבל ויחידת המיזוג
+  el('rect', { x: 152, y: 124, width: 122, height: 12, rx: 2, fill: '#dfe6f1', stroke: '#3a4152' }, s);
+  C.soc = el('rect', { x: 153, y: 125, height: 10, fill: '#86c99a' }, s);
+  C.socT = lbl(s, 213, 133.5, '', { size: 7.5, bold: true, fill: '#1c2333', halo: false });
+  el('path', { d: 'M152,128 C132,128 128,116 112,116', fill: 'none', stroke: '#f08a00', 'stroke-width': 3 }, s);
+  C.dots = Array.from({ length: 4 }, () => el('circle', { r: 1.6, fill: '#fff' }, s));
+  C.unit = el('rect', { x: 78, y: 106, width: 34, height: 18, rx: 4, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
+  C.unitT = lbl(s, 95, 118, '', { size: 7, bold: true, fill: '#1c2333', halo: false });
+  C.heat = Array.from({ length: 3 }, () => el('path', { fill: 'none', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, s));
+  C.unitL = lbl(s, 95, 100, '', { size: 8 });
+  lbl(s, 213, 147, 'סוללה 60 kWh', { size: 7.5 });
+  C.outT = lbl(s, 30, 26, '', { size: 10, bold: true, fill: '#1c2333' });
+  C.pT = lbl(s, 200, 18, '', { size: 9.5, bold: true, fill: '#1c2333' });
+  C.eT = lbl(s, 200, 32, '', { size: 8.5, fill: '#5b6576' });
+})();
+let wall = 0;
+function drawCar(S, st) {
+  const cool = S.kind === 'cool';
+  C.sky.setAttribute('fill', cool ? '#eaf2fb' : '#e6ebf2');
+  C.sun.style.display = cool ? '' : 'none';
+  C.snow.style.display = cool ? 'none' : '';
+  C.flakes.forEach((f, i) => { const x = (i * 37.3) % 400, y = ((i * 23.1 + wall * 18) % 150); f.setAttribute('cx', x + Math.sin(wall + i) * 3); f.setAttribute('cy', y); });
+  C.cabin.setAttribute('fill', cool ? '#d6e4f5' : '#f8e1d8');
+  C.air.forEach((a, i) => {
+    const x = 180 + i * 22, u = (wall * 0.8 + i * 0.17) % 1, y = 86 - u * 8;
+    a.setAttribute('d', `M${x},${y} q4,-4 8,0 q4,4 8,0`);
+    a.setAttribute('stroke', cool ? '#2f6fd6' : '#e0482d'); a.setAttribute('opacity', 0.25 + 0.6 * Math.sin(u * Math.PI));
+  });
+  C.cabT.textContent = `בתא ${S.cab}°C`;
+  C.outT.textContent = `בחוץ ${S.out}°C`;
+  C.unit.setAttribute('fill', S.kind === 'ptc' ? '#f7c7b8' : S.kind === 'hp' ? '#bfe6d7' : '#cfdcf2');
+  C.unitT.textContent = S.kind === 'ptc' ? 'PTC' : S.kind === 'hp' ? 'HP' : 'A/C';
+  C.unitL.textContent = S.kind === 'ptc' ? 'גוף חימום' : S.kind === 'hp' ? 'משאבת חום' : 'מדחס חשמלי';
+  C.heat.forEach((h, i) => {
+    const u = (wall * 0.9 + i / 3) % 1, x = 74 - u * 22, y = 108 + i * 6;
+    h.setAttribute('d', `M${x + 8},${y} q-3,-3 -6,0 q-3,3 -6,0`);
+    h.setAttribute('stroke', cool ? '#e0482d' : '#2f6fd6');
+    h.setAttribute('opacity', S.kind === 'ptc' ? 0 : 0.8 * Math.sin(u * Math.PI));     // מזגן פולט חום החוצה, משאבת חום סופגת חום מבחוץ
+  });
+  C.soc.setAttribute('width', 120 * st.soc);
+  C.soc.setAttribute('fill', st.soc < 0.3 ? '#f2b6a8' : '#86c99a');
+  C.socT.textContent = `${Math.round(st.soc * 100)}%`;
+  C.dots.forEach((d, i) => { const u = (i / 4 + wall * clamp(S.P / 3, 0.3, 1.6)) % 1; d.setAttribute('cx', 152 - u * 40); d.setAttribute('cy', 128 - u * 12 + Math.sin(u * Math.PI) * 2); });
+  C.pT.textContent = `P = V · I = 360 V × ${S.I.toFixed(1)} A ≈ ${S.P.toFixed(1)} kW`;
+  C.eT.textContent = `E = P · t = ${S.P.toFixed(1)} kW × ${st.h.toFixed(1)} h = ${st.E.toFixed(1)} kWh`;
+}
+
+/* =========================================================================
+   הגרף: מצב הטעינה לאורך 8 שעות, קו לכל תרחיש
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 40, x1: 370, y0: 186, y1: 26 };
+const X = (h) => GW.x0 + (GW.x1 - GW.x0) * h / 8, Y = (p) => GW.y0 - (GW.y0 - GW.y1) * p / 100;
+let G = {};
+function buildGraph(i) {
+  gsvg.replaceChildren();
+  for (let p = 0; p <= 100; p += 20) { el('line', { x1: GW.x0, y1: Y(p), x2: GW.x1, y2: Y(p), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(p) + 3, `${p}`, { size: 7.5, anchor: 'end', halo: false }); }
+  for (let h = 0; h <= 8; h += 1) lbl(gsvg, X(h), GW.y0 + 11, `${h}`, { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 22, 'שעות', { size: 8, anchor: 'end' });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, '%', { size: 8, anchor: 'end', bold: true });
+  el('rect', { x: GW.x0, y: Y(20), width: GW.x1 - GW.x0, height: Y(0) - Y(20), fill: '#fde8e4', opacity: 0.6 }, gsvg);
+  lbl(gsvg, GW.x0 + 4, Y(10) + 3, 'מתחת ל־20%: אזהרת סוללה נמוכה', { size: 7.5, anchor: 'start', fill: '#b42318' });
+  SC.forEach((S, k) => {
+    const end = state(S, 8);
+    el('line', { x1: X(0), y1: Y(80), x2: X(8), y2: Y(end.soc * 100), stroke: S.color, 'stroke-width': k === i ? 2.6 : 1.2, opacity: k === i ? 1 : 0.4, 'stroke-dasharray': k === i ? '' : '4 3' }, gsvg);
+    lbl(gsvg, X(8) - 2, Y(end.soc * 100) - 5, `${S.short} ${Math.round(end.soc * 100)}%`, { size: 8, anchor: 'end', fill: S.color, bold: k === i });
+  });
+  G = { cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dot: el('circle', { r: 4, fill: SC[i].color, stroke: '#fff' }, gsvg) };
+}
+function drawGraph(st) {
+  G.cur.setAttribute('x1', X(st.h)); G.cur.setAttribute('x2', X(st.h));
+  G.dot.setAttribute('cx', X(st.h)); G.dot.setAttribute('cy', Y(st.soc * 100));
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1;
+function show(i) {
+  if (i === cur) return;
+  cur = i;
+  buildGraph(i);
+  document.getElementById('scTitle').textContent = SC[i].title;
+  document.getElementById('scInfo').textContent = SC[i].info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+const hhmm = (h) => `${Math.floor(h)}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
+function readouts(S, st) {
+  return [
+    { label: S.kind === 'cool' ? 'קירור לתא' : 'חום לתא', text: `${S.Q.toFixed(1)} kW` },
+    { label: 'הספק חשמלי', text: `${S.P.toFixed(1)} kW` },
+    { label: 'זרם ב־360 V', text: `${S.I.toFixed(1)} A` },
+    { label: 'אנרגיה שנצרכה', text: `${st.E.toFixed(1)} kWh` },
+    { label: 'מצב טעינה', text: `${Math.round(st.soc * 100)}%` },
+    { label: 'טווח שאבד', text: `${Math.round(st.km)} km` },
+  ];
+}
+let lastPost = -1;
+function render() {
+  const S = SC[cur], st = state(S, time);
+  drawCar(S, st);
+  drawGraph(st);
+  const P = PH[cur];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = `${hhmm(time)} שעות בפקק`;
+  const r = readouts(S, st);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd>${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${hhmm(time)} שעות`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    const formula = `P = Q / COP + P<sub>aux</sub> = ${S.Q} / ${S.cop} + ${BAT.aux} = ${S.P.toFixed(1)} kW · I = P / V = ${(S.P * 1000).toFixed(0)} / 360 = ${S.I.toFixed(1)} A · E = P · t = ${S.P.toFixed(1)} × ${time.toFixed(1)} = ${st.E.toFixed(1)} kWh`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time = (time + dt * speed * 0.5) % 8; }                          // חצי שעה בכל שנייה
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '3') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לשעה ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, 8); render(); },
+  model: { command(c) { const m = /^s([1-3])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 2) : 0);
+time = q.has('t') ? +q.get('t') : playing ? 0 : 8;
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

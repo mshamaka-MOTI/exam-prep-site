@@ -1,5 +1,5 @@
 ---
-labs: ["ev-thermal-3d", "mollier"]
+labs: ["ev-thermal-3d", "mollier", "ev-hvac-jam"]
 title: "מיזוג אוויר ברכב: מחזור הקירור, דיאגרמת מולייר ורכיבי המערכת"
 exam: "737003"
 course: science
@@ -66,6 +66,10 @@ mustKnow:
 **יתרונות ספיקה משתנה:** טווח פעולה רחב (לא רק ON/OFF), חיסכון בדלק, פחות בלאי, קירור אחיד.
 
 <div data-lab-slot="ev-thermal-3d"></div>
+
+מדחס חשמלי עובד גם כשהרכב עומד. כמה סוללה לוקח מזגן ברכב חשמלי שתקוע בפקק?
+
+<div data-lab-slot="ev-hvac-jam"></div>
 
 ## שסתומי התפשטות ומערכת מוצפת
 

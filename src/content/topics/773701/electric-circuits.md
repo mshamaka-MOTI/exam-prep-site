@@ -4,7 +4,7 @@ exam: "773701"
 course: electrical
 order: 8
 draft: false
-labs: ["starter", "alternator", "voltage-drop"]
+labs: ["starter", "alternator", "voltage-drop", "crank-current"]
 quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs"]
 mustKnow:
   - "לחשב מתח, זרם והתנגדות בחוק אוהם, ומתח כולל במעגל טורי"
@@ -100,6 +100,10 @@ $$P = V \cdot I$$
 $$P = 12 \cdot 150 = 1800\ W = 1.8\ kW$$
 
 זו הסיבה שכבלי המתנע עבים – הזרם גבוה מאוד.
+
+ההספק של המתנע משתנה בכל רגע של ההתנעה: P = V · I.
+
+<div data-lab-slot="crank-current"></div>
 
 ## מערכת התנעה וטעינה
 
