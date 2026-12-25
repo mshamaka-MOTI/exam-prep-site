@@ -10,7 +10,7 @@ mustKnow:
   - "לחשב נפח מנוע מקוטר, מהלך ומספר צילינדרים"
   - "להגדיר יחס דחיסה ולהכיר את הערכים בבנזין ובדיזל"
   - "להסביר חפיפת שסתומים ובדיקת דחיסה (מד קומפרסיה)"
-labs: ["engine-3d", "compression-ratio"]
+labs: ["engine-3d", "compression-ratio", "otto-diesel"]
 ---
 
 ## רקע: איך דלק הופך לתנועה
@@ -56,6 +56,10 @@ labs: ["engine-3d", "compression-ratio"]
 | **יחס דחיסה** | כ־8:1 עד 11:1 (ובמנועים חדשים יותר) | כ־14:1 עד 22:1 |
 
 גם בדיזל, בזמן הדחיסה **הלחץ והטמפרטורה של האוויר עולים** – וזה מה שמצית את הסולר.
+
+בהתנסות הבאה רואים את שני המחזורים זה מול זה: בבנזין החום נכנס בנפח קבוע, ובדיזל בלחץ קבוע. בתרחיש האחרון רואים למה יחס הדחיסה הגבוה עושה את הדיזל יעיל יותר.
+
+<div data-lab-slot="otto-diesel"></div>
 
 <div class="yt" data-yt="s2WGFELXPNg"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: How Diesel Engines Work! (Animation)"><img src="https://i.ytimg.com/vi/s2WGFELXPNg/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">2:23</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 2:23 דק׳ · באנגלית</span><span class="yt-title">How Diesel Engines Work! (Animation)</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב להבדל העיקרי מבנזין: הצתה מדחיסה, בלי מצת.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=s2WGFELXPNg" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
