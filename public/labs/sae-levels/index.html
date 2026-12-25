@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רמות אוטומציה ו־ODD: מי נוהג, מי מפקח ומי הגיבוי</title>
+<meta name="description" content="אנימציה של רמות SAE: ברמה 2 הנהג מפקח כל הזמן, ברמה 3 המערכת מבקשת מהנהג לקחת שליטה לפני סוף ה־ODD, ברמה 4 המערכת עוצרת בבטחה בעצמה, ובדיקת תנאי ה־ODD לאורך הנסיעה.">
+<style>
+/* =========================================================================
+   רמות אוטומציה ו־ODD. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   הזמנים ותנאי ה־ODD הם דוגמה להמחשה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>רמות אוטומציה ו־ODD</h1>
+    <p>מי נוהג, מי מפקח על הדרך, ומי הגיבוי כשמשהו משתבש. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>רמה 2</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>רמה 3</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>רמה 4</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>ODD</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הכביש והרכב">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="כביש עם רכב שנוסע, אזור ירוק שהוא ה־ODD וסימן של סוף ה־ODD. בתוך הרכב הנהג: מסתכל על הדרך, מסתכל בטלפון, או שאין נהג. למעלה חלונית עם ההודעה של המערכת"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="ציר זמן של אחריות: שלוש שורות, מי נוהג, מי מפקח על הדרך ומי הגיבוי. כתום הוא הנהג וכחול הוא המערכת. בתרחיש 4 רשימת תנאי ה־ODD"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="12" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ss = (a, b, t) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+const I = (s) => '⁦' + s + '⁩';
+const DRV = '#ea580c', SYS = '#2f6fd6';
+/* ---------------- התרחישים ----------------
+   rows: לכל שורה (נוהג, מפקח, גיבוי) רשימת קטעים [מ־, עד, מי]. 'd' נהג, 's' מערכת, 'x' נהג שלא מפקח בפועל. */
+const SC = [
+  { title: 'רמה 2: הנהג מפקח כל הזמן', T: 12, lvl: 2, driver: true, oddEnd: null,
+    rows: [[[0, 7, 's'], [7, 12, 'd']], [[0, 4, 'd'], [4, 6.5, 'x'], [6.5, 12, 'd']], [[0, 12, 'd']]],
+    info: 'ברמה 2 המערכת מהגה ומאיצה, אבל הנהג נוהג: הוא חייב לפקח על הדרך כל הזמן ולהיות מוכן להתערב מיד. כאן הנהג מסתכל בטלפון, המערכת מזהה שהוא לא מסתכל, מתריעה, ובסוף מתנתקת. גם כשהמערכת פעילה, האחריות של הנהג. הזמנים לדוגמה.' },
+  { title: 'רמה 3: בקשה לקחת שליטה', T: 12, lvl: 3, driver: true, oddEnd: 8.5,
+    rows: [[[0, 7.5, 's'], [7.5, 12, 'd']], [[0, 7.5, 's'], [7.5, 12, 'd']], [[0, 12, 'd']]],
+    info: 'ברמה 3 המערכת נוהגת בתנאים מוגדרים, והנהג רשאי להסיט את תשומת הלב (כאן הוא קורא). לפני סוף ה־ODD המערכת מבקשת ממנו לקחת שליטה, והוא חייב להגיב תוך כמה שניות. הגיבוי ברמה 3 הוא הנהג. הזמנים לדוגמה.' },
+  { title: 'רמה 4: עצירה בטוחה בלי נהג', T: 12, lvl: 4, driver: false, oddEnd: null, rain: 4.5,
+    rows: [[[0, 12, 's']], [[0, 12, 's']], [[0, 12, 's']]],
+    info: 'ברמה 4 המערכת נוהגת לבד בתוך ה־ODD, גם בלי נהג. כאן מתחיל גשם חזק שלא נמצא ב־ODD שלה. אין את מי לבקש לקחת שליטה, אז המערכת עצמה היא הגיבוי: היא מאטה, יורדת לשוליים ועוצרת בבטחה (Minimal Risk Condition).' },
+  { title: 'ODD: התנאים שבהם המערכת מתוכננת לעבוד', T: 12, lvl: 4, driver: false, oddEnd: 7, odd: true,
+    rows: null,
+    info: 'ODD (Operational Design Domain) הוא רשימת התנאים שבהם המערכת מתוכננת לנהוג: סוג כביש, אזור, מהירות, מזג אוויר ושעות. ה־ODD כאן לדוגמה: כביש מהיר באזור מוגדר, עד 100 km/h, ביום, בלי גשם חזק. ביציאה מהכביש המהיר אחד התנאים כבר לא מתקיים, והמערכת לא אמורה להמשיך לנהוג לבד.' },
+];
+const ODD_CHECKS = [
+  ['סוג כביש: כביש מהיר', (t) => t < 7],
+  ['אזור: בתוך האזור המוגדר', () => true],
+  ['מהירות: עד 100 km/h', () => true],
+  ['שעה: ביום', () => true],
+  ['מזג אוויר: בלי גשם חזק', () => true],
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Z][A-Za-z0-9]*|\d[\d.,]*(?:\s?(?:km\/h|s))?)/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---------------- תנועת הרכב ---------------- */
+// מיקום הרכב (0..1 לאורך הכביש) ומהירות יחסית
+function carState(t) {
+  const S = SC[cur];
+  if (S.rain != null) {   // רמה 4: האטה ועצירה בשוליים
+    const brake = ss(S.rain + 0.5, S.rain + 4, t);
+    const x = t < S.rain + 0.5 ? t / 12 : (S.rain + 0.5) / 12 + (t - S.rain - 0.5) / 12 * (1 - brake * 0.85);
+    return { x: Math.min(x, 0.86), v: 100 * (1 - brake), lane: ss(S.rain + 1, S.rain + 3.5, t) };
+  }
+  return { x: t / 12, v: 100, lane: 0 };
+}
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+const RX0 = 20, RX1 = 380, RY = 150;
+let D = {};
+function build() {
+  cv.replaceChildren(); D = {};
+  const S = SC[cur];
+  el('rect', { x: 0, y: 112, width: 400, height: 84, fill: '#cbd5e1' }, cv);
+  el('rect', { x: 0, y: 196, width: 400, height: 14, fill: '#a3a3a3' }, cv);
+  lbl(cv, 380, 222, 'שוליים', { size: 8, anchor: 'end' });
+  for (let x = 0; x < 400; x += 30) el('rect', { x, y: 152, width: 16, height: 3, fill: '#fff' }, cv);
+  // אזור ה־ODD
+  const xo = S.oddEnd != null ? RX0 + (RX1 - RX0) * (S.oddEnd / 12) : 400;
+  el('rect', { x: 0, y: 106, width: xo, height: 6, fill: '#16a34a', opacity: 0.6 }, cv);
+  lbl(cv, 8, 102, 'בתוך ה־ODD', { size: 8, bold: true, fill: '#16a34a', anchor: 'start' });
+  if (S.oddEnd != null) {
+    el('line', { x1: xo, x2: xo, y1: 96, y2: 200, stroke: '#dc2626', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, cv);
+    lbl(cv, xo + 4, 92, S.odd ? 'יציאה מהכביש המהיר' : 'סוף ה־ODD', { size: 8.5, bold: true, fill: '#dc2626', anchor: 'end' });
+  }
+  D.rain = el('g', { opacity: 0 }, cv);
+  for (let i = 0; i < 40; i++) el('line', { x1: (i * 53) % 400, y1: 70 + (i * 37) % 120, x2: (i * 53) % 400 - 4, y2: 80 + (i * 37) % 120, stroke: '#60a5fa', 'stroke-width': 1.4 }, D.rain);
+  // רכב
+  D.car = el('g', {}, cv);
+  el('rect', { x: -34, y: -14, width: 68, height: 28, rx: 9, fill: '#e2e8f0', stroke: '#1c2333' }, D.car);
+  el('rect', { x: 6, y: -11, width: 18, height: 22, rx: 3, fill: '#bae6fd', stroke: '#1c2333' }, D.car);
+  D.head = el('circle', { cx: 0, cy: 0, r: 6, fill: '#fcd34d', stroke: '#1c2333' }, D.car);
+  D.phone = el('rect', { x: -10, y: 4, width: 5, height: 8, rx: 1, fill: '#1c2333', opacity: 0 }, D.car);
+  D.eyes = el('path', { d: 'M2,-2 l10,0', stroke: DRV, 'stroke-width': 1.5, 'stroke-dasharray': '2 2' }, D.car);
+  D.sens = el('path', { d: 'M34,-10 L80,-26 L80,26 L34,10 Z', fill: SYS, opacity: 0.12 }, D.car);
+  // חלונית הודעה
+  el('rect', { x: 60, y: 10, width: 280, height: 50, rx: 8, fill: '#1c2333' }, cv);
+  D.lvl = lbl(cv, 330, 28, '', { size: 9, bold: true, fill: '#93c5fd', anchor: 'start', halo: false });
+  D.msg = lbl(cv, 200, 48, '', { size: 10, bold: true, fill: '#fff', halo: false });
+  D.who = lbl(cv, 200, 82, '', { size: 9, bold: true });
+}
+function draw(t) {
+  const S = SC[cur], c = carState(t);
+  const x = RX0 + (RX1 - RX0) * c.x, y = RY - 18 + c.lane * 52;
+  D.car.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  D.head.setAttribute('opacity', S.driver ? 1 : 0); D.eyes.setAttribute('opacity', S.driver ? 1 : 0);
+  let msg = '', who = '', col = '#fff';
+  if (S.lvl === 2) {
+    const look = t >= 4 && t < 6.5;
+    D.phone.setAttribute('opacity', look ? 1 : 0);
+    D.eyes.setAttribute('d', look ? 'M2,2 l-8,6' : 'M2,-2 l10,0');
+    D.sens.setAttribute('opacity', t < 7 ? 0.12 : 0);
+    msg = t < 4 ? 'המערכת מהגה ומאיצה. הנהג מפקח' : t < 5 ? 'הנהג לא מסתכל על הדרך' : t < 7 ? '⚠ הסתכל על הדרך! המערכת תתנתק' : 'המערכת התנתקה. הנהג נוהג';
+    col = t >= 5 && t < 7 ? '#fca5a5' : '#fff';
+    who = 'האחריות: הנהג, כל הזמן';
+  } else if (S.lvl === 3) {
+    const read = t >= 1 && t < 6.5;
+    D.phone.setAttribute('opacity', read ? 1 : 0);
+    D.eyes.setAttribute('d', read ? 'M2,2 l-8,6' : 'M2,-2 l10,0');
+    D.sens.setAttribute('opacity', t < 7.5 ? 0.12 : 0);
+    msg = t < 5 ? 'המערכת נוהגת. הנהג רשאי לקרוא' : t < 7.5 ? '⚠ קח שליטה: סוף ה־ODD בעוד כמה שניות' : 'הנהג לקח שליטה';
+    col = t >= 5 && t < 7.5 ? '#fde68a' : '#fff';
+    who = t < 7.5 ? 'נוהגת: המערכת · הגיבוי: הנהג' : 'נוהג: הנהג';
+  } else if (!S.odd) {
+    D.phone.setAttribute('opacity', 0);
+    D.rain.setAttribute('opacity', ss(S.rain - 0.5, S.rain + 0.5, t));
+    msg = t < S.rain ? 'נוהגת לבד, בלי נהג' : c.v > 1 ? 'גשם חזק: מחוץ ל־ODD. מאטה לשוליים' : 'עצרה בבטחה בשוליים';
+    col = t >= S.rain ? '#fde68a' : '#fff';
+    who = 'נוהגת, מפקחת והגיבוי: המערכת';
+  } else {
+    D.phone.setAttribute('opacity', 0);
+    const inside = ODD_CHECKS.every(([, f]) => f(t));
+    msg = inside ? 'כל תנאי ה־ODD מתקיימים' : 'תנאי לא מתקיים: מחוץ ל־ODD';
+    col = inside ? '#86efac' : '#fca5a5';
+    who = inside ? 'המערכת רשאית לנהוג' : 'המערכת לא אמורה לנהוג לבד';
+  }
+  D.lvl.textContent = S.odd ? 'ODD' : `רמה ${S.lvl}`;
+  D.msg.textContent = msg; D.msg.setAttribute('fill', col);
+  D.who.textContent = who; D.who.setAttribute('fill', '#1c2333');
+  return c;
+}
+
+/* =========================================================================
+   הגרף: ציר זמן של אחריות, או רשימת תנאי ODD
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+let G = {};
+const GX0 = 24, GX1 = 262;
+function buildGraph() {
+  gsvg.replaceChildren(); G = {};
+  const S = SC[cur];
+  if (S.odd) {
+    document.getElementById('gTitle').textContent = 'תנאי ה־ODD (לדוגמה)';
+    G.rows = ODD_CHECKS.map(([n, f], i) => {
+      const y = 34 + i * 30;
+      const r = el('rect', { x: 20, y: y - 14, width: 360, height: 24, rx: 6, fill: '#f0fdf4' }, gsvg);
+      lbl(gsvg, 370, y + 3, n, { size: 9, bold: true, fill: '#1c2333', anchor: 'end' });
+      const m = lbl(gsvg, 40, y + 4, '✓', { size: 12, bold: true, fill: '#16a34a' });
+      return { r, m, f };
+    });
+    G.sum = lbl(gsvg, 200, 196, '', { size: 10, bold: true });
+    return;
+  }
+  document.getElementById('gTitle').textContent = 'מי אחראי לאורך הזמן';
+  const xT = (t) => GX0 + (GX1 - GX0) * t / S.T;
+  ['נוהג (היגוי ומהירות)', 'מפקח על הדרך', 'הגיבוי כשמשהו משתבש'].forEach((n, i) => {
+    const y = 40 + i * 46;
+    lbl(gsvg, 390, y + 4, n, { size: 8.5, bold: true, fill: '#1c2333', anchor: 'end' });
+    S.rows[i].forEach(([a, b, w]) => {
+      el('rect', { x: xT(a), y: y - 12, width: xT(b) - xT(a), height: 24, fill: w === 's' ? SYS : DRV, opacity: w === 'x' ? 0.35 : 0.85 }, gsvg);
+      if (xT(b) - xT(a) > 40) lbl(gsvg, (xT(a) + xT(b)) / 2, y + 4, w === 's' ? 'המערכת' : w === 'x' ? 'הנהג (לא מסתכל!)' : 'הנהג', { size: 8, bold: true, fill: '#fff', halo: false });
+    });
+  });
+  for (let k = 0; k <= S.T; k += 2) lbl(gsvg, xT(k), 176, String(k), { size: 7.5, halo: false });
+  lbl(gsvg, GX0, 190, 'זמן (s)', { size: 8, anchor: 'start' });
+  G.cur = el('line', { y1: 22, y2: 168, stroke: '#1c2333', 'stroke-width': 1.5 }, gsvg);
+  G.xT = xT;
+  lbl(gsvg, 200, 210, 'כתום: הנהג · כחול: המערכת', { size: 8.5 });
+}
+function drawGraph(t) {
+  const S = SC[cur];
+  if (S.odd) {
+    let ok = true;
+    G.rows.forEach((r) => { const v = r.f(t); ok = ok && v; r.m.textContent = v ? '✓' : '✗'; r.m.setAttribute('fill', v ? '#16a34a' : '#dc2626'); r.r.setAttribute('fill', v ? '#f0fdf4' : '#fef2f2'); });
+    G.sum.textContent = ok ? 'כל התנאים מתקיימים: בתוך ה־ODD' : 'תנאי אחד לא מתקיים: מחוץ ל־ODD';
+    G.sum.setAttribute('fill', ok ? '#16a34a' : '#dc2626');
+    return ok;
+  }
+  G.cur.setAttribute('x1', G.xT(time)); G.cur.setAttribute('x2', G.xT(time));
+  return null;
+}
+const whoAt = (row, t) => { const s = row.find(([a, b]) => t >= a && t < b) || row[row.length - 1]; return s[2]; };
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*(?:\s[A-Z][a-z]+)*|\d[\d.,]*(?:\s?km\/h)?/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  build(); buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = iso(S.title);
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+const NAME = { s: 'המערכת', d: 'הנהג', x: 'הנהג (לא מסתכל)' };
+function render() {
+  const S = SC[cur], c = draw(time), ok = drawGraph(time);
+  let P, r;
+  if (S.odd) {
+    P = ok ? { name: 'בתוך ה־ODD', nick: 'כל התנאים מתקיימים', color: '#16a34a', text: 'המערכת בתוך התנאים שבהם תוכננה לעבוד.', k: 30 } : { name: 'מחוץ ל־ODD', nick: 'סוג הכביש השתנה', color: '#dc2626', text: 'יצאנו מהכביש המהיר: תנאי אחד לא מתקיים.', k: 31 };
+    r = [{ label: 'סוג כביש', text: time < 7 ? 'מהיר' : 'עירוני', cls: time < 7 ? 'ok' : 'hi' }, { label: 'אזור', text: 'בפנים' }, { label: 'מהירות', text: '≤ 100 km/h' }, { label: 'שעה', text: 'יום' }, { label: 'מזג אוויר', text: 'בהיר' }, { label: 'בתוך ODD', text: ok ? 'כן' : 'לא', cls: ok ? 'ok' : 'hi' }];
+  } else {
+    const d = whoAt(S.rows[0], time), m = whoAt(S.rows[1], time), b = whoAt(S.rows[2], time);
+    P = { name: `רמה ${S.lvl}`, nick: D.msg.textContent.replace(/[‪-‮⁦-⁩]/g, ''), color: d === 's' ? SYS : DRV, text: D.msg.textContent.replace(/[‪-‮⁦-⁩]/g, ''), k: S.lvl };
+    r = [{ label: 'רמה', text: String(S.lvl) }, { label: 'נוהג', text: NAME[d] }, { label: 'מפקח', text: NAME[m], cls: m === 'x' ? 'hi' : '' }, { label: 'גיבוי', text: NAME[b] }, { label: 'מהירות', text: `${fmt(c.v, 0)} km/h` }, { label: 'נהג ברכב', text: S.driver ? 'כן' : 'לא' }];
+  }
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: '<span dir="rtl" class="formula">רמה 2: הנהג מפקח · רמה 3: הגיבוי הוא הנהג · רמה 4: הגיבוי הוא המערכת</span>', readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
