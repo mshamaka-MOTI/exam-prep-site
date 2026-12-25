@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הדיודה מבפנים: צומת PN, אזור הדלדול וממתח קדמי ואחורי</title>
+<meta name="description" content="אנימציה של צומת PN בדיודת סיליקון: חורים ואלקטרונים חוצים את הצומת ונוצר אזור דלדול עם מחסום של כ־0.7 וולט. בממתח קדמי האזור מצטמצם והזרם זורם, בממתח אחורי הוא מתרחב והזרם נחסם, ובמתח חילופין הדיודה מיישרת כמו במיישר של האלטרנטור.">
+<style>
+/* =========================================================================
+   הדיודה מבפנים. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: גביש סיליקון עם צד P (חורים) וצד N (אלקטרונים), אזור הדלדול ביניהם, ומתחת המעגל החיצוני.
+   הגרף: היווצרות המחסום לפי הזמן, אופיין זרם־מתח, או גל מיושר.
+   צורת האופיין איכותית (מודל דיודה אידאלי, כ־10 mA ב־0.7 V), לדוגמה בלבד, ולא נתוני דיודה מסוימת.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; } .reads dd.mid { color: #c2410c; }
+@media (max-width: 560px) {
+  html, body { height: auto; }
+  #app { padding: 4px; gap: 5px; height: auto; }
+  svg { flex: none; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>הדיודה מבפנים: צומת PN</h1>
+    <p>שני חלקים של סיליקון מסומם: צד P עם חורים וצד N עם אלקטרונים. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>אזור הדלדול</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>ממתח קדמי</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>ממתח אחורי</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>יישור AC</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הצומת">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="גביש סיליקון: משמאל צד P עם חורים חיוביים, מימין צד N עם אלקטרונים שליליים. באמצע אזור הדלדול, שבו נשארים רק יונים קבועים: שליליים בצד P וחיוביים בצד N. מתחת הגביש מעגל חיצוני עם מקור מתח וצרכן, ומתחתיו סימול הדיודה: אנודה בצד P וקתודה בצד N"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף: בתרחיש הראשון המחסום לפי הזמן, בממתח קדמי ואחורי אופיין הזרם לפי המתח על הדיודה, ובתרחיש היישור מתח המקור ומתח הצרכן לפי הזמן"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="16" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל (איכותי) ----------------
+   דיודת סיליקון: I = I0·(e^(V/0.05) − 1), כך שב־0.7 V עובר כ־10 mA (בחירה לדוגמה). מעגל: מקור, צרכן של 100 Ω בטור, ודיודה.
+   מתח המחסום בשיווי משקל כ־0.7 V (כמו בשיעור). רוחב אזור הדלדול גדל כמו שורש (0.7 − V): בממתח קדמי הוא מצטמצם, באחורי מתרחב.
+   הזרם האחורי (זליגה) זעיר, ננו־אמפרים, ולכן בגרף הוא נראה כאפס. */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const VB = 0.7, I0 = 0.01 / Math.exp(VB / 0.05), R = 100;
+const Id = (v) => I0 * (Math.exp(Math.min(v, 1.2) / 0.05) - 1);            // אמפר
+function solve(vs) {                                                         // מתח הדיודה במעגל טורי, בחיפוש בינארי
+  let lo = Math.min(vs, 0) - 0.01, hi = Math.max(Math.min(vs, 1.2), 0) + 0.01;
+  for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (m + Id(m) * R > vs) hi = m; else lo = m; }
+  const vd = (lo + hi) / 2; return { vd, i: Id(vd) };
+}
+const D0 = 20;                                                               // חצי רוחב אזור הדלדול בשיווי משקל (יחידות ציור)
+const halfW = (vd) => Math.max(1.5, D0 * Math.sqrt(Math.max(VB - vd, 0) / VB));
+const SC = [
+  { title: 'חיבור P ו־N: נוצר אזור הדלדול', T: 12, x: 'B', src: 'none',
+    vs: () => 0, form: (t) => 1 - Math.exp(-t / 2.2),
+    info: 'ברגע החיבור, אלקטרונים מצד N עוברים (דיפוזיה) לצד P ונופלים לתוך חורים (רקומבינציה). ליד הצומת לא נשארים נושאי מטען חופשיים, רק יונים קבועים: שליליים בצד P וחיוביים בצד N. היונים יוצרים שדה חשמלי מ־N ל־P, ש"דוחף בחזרה" את הנושאים הבאים. התהליך נעצר כשהמחסום מגיע לכ־0.7 V בסיליקון (כ־0.3 V בגרמניום).' },
+  { title: 'ממתח קדמי: פלוס ל־P, מינוס ל־N', T: 16, x: 'IV', src: 'dc',
+    vs: (t) => 3 * clamp(t / 12, 0, 1), form: () => 1,
+    info: 'מעלים את מתח המקור לאט מ־0 עד 3 V. הפלוס דוחף חורים והמינוס דוחף אלקטרונים אל הצומת, ואזור הדלדול מצטמצם. מתחת לכ־0.6 V כמעט לא זורם זרם. סביב 0.7 V המחסום כמעט נעלם, הזרם קופץ, והמנורה נדלקת. משם כל תוספת מתח עוברת לצרכן, והמתח על הדיודה נשאר כמעט 0.7 V (מפל המתח של הדיודה).' },
+  { title: 'ממתח אחורי: מינוס ל־P, פלוס ל־N', T: 14, x: 'IV', src: 'dc',
+    vs: (t) => -6 * clamp(t / 10, 0, 1), form: () => 1,
+    info: 'הופכים את המקור. הפלוס מושך את האלקטרונים של צד N הרחק מהצומת, והמינוס מושך את החורים של צד P. אזור הדלדול מתרחב, המחסום גדל, והזרם נחסם. עובר רק זרם זליגה זעיר (ננו־אמפרים). כל מתח המקור נופל על הדיודה, והמנורה כבויה. כך דיודה מגינה מפני חיבור הפוך.' },
+  { title: 'מתח חילופין: הדיודה מיישרת', T: 16, x: 'W', src: 'ac',
+    vs: (t) => 3 * Math.sin(2 * Math.PI * t / 4), form: () => 1,
+    info: 'מקור חילופין (AC) מחליף קוטביות כל חצי מחזור. בחצי החיובי הדיודה בממתח קדמי ומוליכה, ובחצי השלילי היא בממתח אחורי וחוסמת. על הצרכן נשארים רק חצאי הגל החיוביים, פחות כ־0.7 V. זה עקרון המיישר באלטרנטור, שהופך את ה־AC של הסטטור ל־DC. דיודה פגומה במיישר = "שן" חסרה בגל באוסצילוסקופ. המקור כאן 3 V ואיטי, לדוגמה, כדי שיהיה אפשר לראות.' },
+];
+const PH = [
+  { name: 'נוצר אזור הדלדול', nick: 'דיפוזיה ורקומבינציה', color: '#7c3aed', text: 'אלקטרונים חוצים מ־N ל־P ומתאחדים עם חורים. נשארים יונים קבועים, והמחסום גדל.' },
+  { name: 'מחסום בשיווי משקל', nick: 'כ־0.7 V', color: '#1c2333', text: 'אין נושאי מטען חופשיים באזור הדלדול. השדה של היונים עוצר דיפוזיה נוספת.' },
+  { name: 'מתחת לסף', nick: 'כמעט אין זרם', color: '#c2410c', text: 'ממתח קדמי קטן מדי: האזור הצטמצם, אבל המחסום עדיין עוצר את רוב הנושאים.' },
+  { name: 'מוליכה', nick: 'ממתח קדמי', color: '#16a34a', text: 'המחסום כמעט נעלם. אלקטרונים וחורים נפגשים בצומת, והזרם זורם במעגל.' },
+  { name: 'חוסמת', nick: 'ממתח אחורי', color: '#b42318', text: 'אזור הדלדול התרחב. רק זרם זליגה זעיר עובר.' },
+];
+function phaseOf(S, f, vd, i) {
+  if (S.src === 'none') return f < 0.97 ? 0 : 1;
+  if (vd < -0.05) return 4;
+  if (i > 0.002) return 3;
+  return vd > 0.05 ? 2 : 1;
+}
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/(?:[A-Za-z][A-Za-z₀-₉]*|[-+−]?\d[\d.,]*(?:\s?(?:mA|V|Ω|s|%))?)(?:\s?[=+→]\s?[-+−]?\d[\d.,]*(?:\s?(?:mA|V))?)?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* =========================================================================
+   הגביש, היונים, נושאי המטען, המעגל וסימול הדיודה
+   ========================================================================= */
+const COL = { P: '#fbe3e0', N: '#dde9fb', hole: '#d23b2a', el: '#1f5fd1', ionN: '#7f1d1d', ionP: '#1e3a8a' };
+const cv = document.getElementById('cv');
+const X0 = 50, X1 = 350, XJ = 200, Y0 = 26, Y1 = 116;
+const K = {};
+const sites = [];
+(function build() {
+  K.pBox = el('rect', { x: X0, y: Y0, width: XJ - X0, height: Y1 - Y0, fill: COL.P, stroke: '#b9a3a0' }, cv);
+  K.nBox = el('rect', { x: XJ, y: Y0, width: X1 - XJ, height: Y1 - Y0, fill: COL.N, stroke: '#a0acc0' }, cv);
+  K.dep = el('rect', { y: Y0, height: Y1 - Y0, fill: '#eef0f3', stroke: '#8a94a6', 'stroke-dasharray': '3 2' }, cv);
+  el('line', { x1: XJ, y1: Y0 - 3, x2: XJ, y2: Y1 + 3, stroke: '#1c2333', 'stroke-width': 1 }, cv);
+  lbl(cv, (X0 + XJ) / 2, Y0 - 7, 'צד P: חורים (+)', { size: 9, bold: true, fill: COL.hole });
+  lbl(cv, (XJ + X1) / 2, Y0 - 7, 'צד N: אלקטרונים (−)', { size: 9, bold: true, fill: COL.el });
+  // מגעים מתכתיים
+  el('rect', { x: X0 - 8, y: Y0, width: 8, height: Y1 - Y0, fill: '#9aa3b2' }, cv);
+  el('rect', { x: X1, y: Y0, width: 8, height: Y1 - Y0, fill: '#9aa3b2' }, cv);
+  // אתרי סריג: בכל אתר יון קבוע (מוסתר מחוץ לאזור הדלדול) ונושא חופשי שרוטט סביבו
+  const gIon = el('g', {}, cv), gCar = el('g', {}, cv);
+  for (let x = X0 + 9; x < X1; x += 15) {
+    if (Math.abs(x - XJ) < 3) continue;
+    for (let y = Y0 + 10; y < Y1; y += 15) {
+      const P = x < XJ, ion = el('g', {}, gIon);
+      el('rect', { x: x - 4.5, y: y - 4.5, width: 9, height: 9, rx: 1.5, fill: '#fff', stroke: P ? COL.ionN : COL.ionP, 'stroke-width': 0.9 }, ion);
+      el('text', { x, y: y + 3.2, 'font-size': 9, 'text-anchor': 'middle', fill: P ? COL.ionN : COL.ionP, 'font-weight': 700 }, ion, P ? '−' : '+');
+      const car = el('g', {}, gCar);
+      el('circle', { r: 4.2, fill: P ? '#fff' : COL.el, stroke: P ? COL.hole : '#123a80', 'stroke-width': P ? 1.3 : 0.6 }, car);
+      el('text', { y: 3, 'font-size': 7.5, 'text-anchor': 'middle', fill: P ? COL.hole : '#fff', 'font-weight': 700 }, car, P ? '+' : '−');
+      sites.push({ x, y, P, ion, car, ph: Math.random() * 6.28, dx: 0, dy: 0 });
+    }
+  }
+  K.fly = el('g', {}, cv);
+  // שדה חשמלי
+  K.field = el('g', {}, cv);
+  K.fLine = el('line', { y1: Y1 + 10, y2: Y1 + 10, stroke: '#16a34a', 'stroke-width': 1.6, 'marker-end': 'url(#arF)' }, K.field);
+  K.fTxt = lbl(K.field, XJ, Y1 + 21, '', { size: 8, fill: '#16a34a', bold: true });
+  const defs = el('defs', {}, cv);
+  const mk = (id, col) => { const m = el('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M0,0 L10,5 L0,10 Z', fill: col }, m); };
+  mk('arF', '#16a34a'); mk('arI', '#c2410c');
+  // המעגל החיצוני
+  const yW = 186, wc = '#5b6576';
+  el('path', { d: `M${X0 - 8},${(Y0 + Y1) / 2} H22 V${yW} H150 M250,${yW} H378 V${(Y0 + Y1) / 2} H${X1 + 8}`, fill: 'none', stroke: wc, 'stroke-width': 1.8 }, cv);
+  K.wireL = { x0: X0 - 8, y0: (Y0 + Y1) / 2 }; K.yW = yW;
+  // צרכן (מנורה) על החוט הימני
+  K.lampGlow = el('circle', { cx: 378, cy: 150, r: 14, fill: '#fde047', opacity: 0 }, cv);
+  el('circle', { cx: 378, cy: 150, r: 8, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.3 }, cv);
+  el('path', { d: 'M372.5,144.5 L383.5,155.5 M383.5,144.5 L372.5,155.5', stroke: '#1c2333', 'stroke-width': 1.1 }, cv);
+  lbl(cv, 364, 165, 'צרכן 100 Ω', { size: 7.5, anchor: 'end', fill: '#1c2333' });
+  // מקור
+  K.src = el('g', {}, cv);
+  K.srcTxt = lbl(cv, 200, yW + 22, '', { size: 8.5, bold: true, fill: '#1c2333' });
+  // אלקטרונים בחוט
+  K.wire = el('g', {}, cv);
+  K.wdots = [];
+  for (let k = 0; k < 22; k++) K.wdots.push({ s: k / 22, e: el('circle', { r: 2.2, fill: COL.el }, K.wire) });
+  // חץ כיוון הזרם המוסכם
+  K.iArrow = el('path', { d: '', fill: 'none', stroke: '#c2410c', 'stroke-width': 1.6, 'marker-end': 'url(#arI)' }, cv);
+  K.iTxt = lbl(cv, 70, 150, '', { size: 7.5, fill: '#c2410c', bold: true, anchor: 'start' });
+  // סימול הדיודה מתחת לגביש
+  const yS = 153; const gS = el('g', {}, cv);
+  el('line', { x1: 150, y1: yS, x2: 190, y2: yS, stroke: '#1c2333', 'stroke-width': 1.4 }, gS);
+  el('path', { d: `M190,${yS - 8} L206,${yS} L190,${yS + 8} Z`, fill: '#1c2333' }, gS);
+  el('line', { x1: 207, y1: yS - 8, x2: 207, y2: yS + 8, stroke: '#1c2333', 'stroke-width': 2 }, gS);
+  el('line', { x1: 207, y1: yS, x2: 250, y2: yS, stroke: '#1c2333', 'stroke-width': 1.4 }, gS);
+  lbl(gS, 146, yS + 3, 'אנודה (P)', { size: 8, anchor: 'end', fill: COL.hole, bold: true });
+  lbl(gS, 254, yS + 3, 'קתודה (N)', { size: 8, anchor: 'start', fill: COL.el, bold: true });
+})();
+// מסלול האלקטרונים בחוט: ממגע N (ימין) דרך הצרכן והמקור אל מגע P (שמאל). פרמטר s מ־0 עד 1.
+const PATH = [[358, 71], [378, 71], [378, 186], [22, 186], [22, 71], [42, 71]];
+const segL = PATH.slice(1).map((p, k) => Math.hypot(p[0] - PATH[k][0], p[1] - PATH[k][1]));
+const totL = segL.reduce((a, b) => a + b, 0);
+function along(s) {
+  let d = ((s % 1) + 1) % 1 * totL;
+  for (let k = 0; k < segL.length; k++) { if (d <= segL[k]) { const f = d / segL[k], a = PATH[k], b = PATH[k + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; } d -= segL[k]; }
+  return PATH[PATH.length - 1];
+}
+function drawSource(kind, vs) {
+  K.src.replaceChildren();
+  const y = K.yW;
+  if (kind === 'none') {
+    el('rect', { x: 150, y: y - 1, width: 100, height: 2, fill: '#fff' }, K.src);
+    el('circle', { cx: 160, cy: y, r: 2.2, fill: '#5b6576' }, K.src); el('circle', { cx: 240, cy: y, r: 2.2, fill: '#5b6576' }, K.src);
+    el('line', { x1: 160, y1: y, x2: 228, y2: y - 14, stroke: '#5b6576', 'stroke-width': 1.8 }, K.src);
+    K.srcTxt.textContent = 'המעגל פתוח: אין מקור מתח';
+    return;
+  }
+  el('line', { x1: 150, y1: y, x2: 250, y2: y, stroke: '#5b6576', 'stroke-width': 1.8 }, K.src);
+  if (kind === 'ac') {
+    el('circle', { cx: 200, cy: y, r: 13, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.4 }, K.src);
+    el('path', { d: `M190,${y} q5,-9 10,0 t10,0`, fill: 'none', stroke: '#1c2333', 'stroke-width': 1.4 }, K.src);
+    const sL = vs >= 0 ? '+' : '−', sR = vs >= 0 ? '−' : '+';
+    lbl(K.src, 176, y - 6, sL, { size: 11, bold: true, fill: vs >= 0 ? '#b42318' : '#1f5fd1' });
+    lbl(K.src, 224, y - 6, sR, { size: 11, bold: true, fill: vs >= 0 ? '#1f5fd1' : '#b42318' });
+    K.srcTxt.textContent = `מקור AC: ${vs >= 0 ? '' : '−'}${Math.abs(vs).toFixed(2)} V`;
+    return;
+  }
+  // סוללה: קו ארוך = פלוס. בממתח קדמי הפלוס פונה לצד P (שמאל)
+  el('rect', { x: 186, y: y - 14, width: 28, height: 28, fill: '#fff' }, K.src);
+  const fwd = vs >= 0, xl = fwd ? 194 : 206, xs = fwd ? 206 : 194;
+  el('line', { x1: xl, y1: y - 13, x2: xl, y2: y + 13, stroke: '#1c2333', 'stroke-width': 1.6 }, K.src);
+  el('line', { x1: xs, y1: y - 7, x2: xs, y2: y + 7, stroke: '#1c2333', 'stroke-width': 3.4 }, K.src);
+  lbl(K.src, fwd ? 180 : 220, y - 6, '+', { size: 11, bold: true, fill: '#b42318' });
+  lbl(K.src, fwd ? 220 : 180, y - 6, '−', { size: 11, bold: true, fill: '#1f5fd1' });
+  K.srcTxt.textContent = `מקור: ${Math.abs(vs).toFixed(2)} V, ${fwd ? 'פלוס ל־P' : 'פלוס ל־N'}`;
+}
+// חלקיקים שחוצים את הצומת (דיפוזיה, זרם קדמי או זליגה)
+let flyers = [], acc = 0;
+function spawnPair(d, kind) {
+  const yy = Y0 + 8 + Math.random() * (Y1 - Y0 - 16);
+  if (kind === 'leak') {                                                    // נושא מיעוט בודד שחוצה מ־P ל־N
+    const g = el('circle', { r: 3, fill: COL.el, opacity: 0.55 }, K.fly);
+    flyers.push({ g, x: XJ - d - 4, y: yy, tx: XJ + d + 6, ty: yy, t: 0, dur: 1.2, kind });
+    return;
+  }
+  const meet = kind === 'diff' ? XJ - d - 3 - Math.random() * 8 : XJ + (Math.random() - 0.5) * 20;
+  const ex = kind === 'diff' ? XJ + d + 4 + Math.random() * 14 : X1 - 4 - Math.random() * 20;
+  const hx = kind === 'diff' ? meet - 6 - Math.random() * 6 : X0 + 4 + Math.random() * 20;
+  const e = el('circle', { r: 3.6, fill: COL.el, stroke: '#123a80', 'stroke-width': 0.6 }, K.fly);
+  const h = el('circle', { r: 3.6, fill: '#fff', stroke: COL.hole, 'stroke-width': 1.3 }, K.fly);
+  const dur = kind === 'diff' ? 0.9 : 1.3;
+  flyers.push({ g: e, x: ex, y: yy + (Math.random() - 0.5) * 6, tx: meet, ty: yy, t: 0, dur, kind });
+  flyers.push({ g: h, x: hx, y: yy + (Math.random() - 0.5) * 6, tx: meet, ty: yy, t: 0, dur, kind, flash: true });
+}
+function stepFly(dt, rate, d, kind) {
+  acc += dt * rate; while (acc > 1) { acc--; spawnPair(d, kind); }
+  for (const f of flyers) {
+    f.t += dt / f.dur;
+    const u = Math.min(f.t, 1), x = f.x + (f.tx - f.x) * u, y = f.y + (f.ty - f.y) * u;
+    f.g.setAttribute('cx', x.toFixed(1)); f.g.setAttribute('cy', y.toFixed(1));
+    if (f.t >= 1 && f.flash && !f.burst) { f.burst = el('circle', { cx: f.tx, cy: f.ty, r: 3, fill: '#fde047', opacity: 0.9 }, K.fly); }
+    if (f.burst) { const b = (f.t - 1) / 0.35; f.burst.setAttribute('r', (3 + b * 7).toFixed(1)); f.burst.setAttribute('opacity', Math.max(0, 0.9 - b).toFixed(2)); }
+  }
+  flyers = flyers.filter((f) => { const end = f.flash ? 1.35 : 1; if (f.t > end) { f.g.remove(); f.burst && f.burst.remove(); return false; } return true; });
+}
+function clearFly() { flyers.forEach((f) => { f.g.remove(); f.burst && f.burst.remove(); }); flyers = []; acc = 0; }
+const ma = (i) => i * 1000;
+function drawJunction(S, d, vs, vd, i, wall) {
+  K.dep.setAttribute('x', XJ - d); K.dep.setAttribute('width', 2 * d);
+  for (const s of sites) {
+    const inDep = Math.abs(s.x - XJ) < d;
+    s.ion.setAttribute('opacity', inDep ? 1 : 0.18);
+    // נושאי המטען נדחקים מהצומת בממתח אחורי ונדחפים אליו בקדמי (תזוזה קטנה לתצוגה)
+    s.car.setAttribute('opacity', inDep ? 0 : 1);
+    const j = 1.3 * Math.sin(wall * 3 + s.ph), k = 1.3 * Math.cos(wall * 2.6 + s.ph * 1.7);
+    s.car.setAttribute('transform', `translate(${(s.x + j).toFixed(1)},${(s.y + k).toFixed(1)})`);
+  }
+  // השדה החשמלי מ־N ל־P, ואורכו לפי רוחב האזור
+  const show = d > 4;
+  K.field.setAttribute('opacity', show ? 1 : 0);
+  K.fLine.setAttribute('x1', XJ + d); K.fLine.setAttribute('x2', XJ - d);
+  K.fTxt.textContent = show ? `שדה חשמלי N ← P · מחסום ${Math.max(VB - vd, 0).toFixed(2)} V` : '';
+  // מנורה ואלקטרונים בחוט
+  const glow = clamp(ma(i) / 25, 0, 1);
+  K.lampGlow.setAttribute('opacity', (glow * 0.85).toFixed(2));
+  const vis = S.src !== 'none' && ma(i) > 0.05;
+  K.wire.setAttribute('opacity', vis ? 1 : 0);
+  K.iArrow.setAttribute('d', ''); K.iTxt.textContent = '';
+  if (vis) { K.iArrow.setAttribute('d', 'M30,178 V120'); K.iTxt.setAttribute('x', 34); K.iTxt.setAttribute('y', 132); K.iTxt.textContent = 'כיוון הזרם (מוסכם)'; }
+}
+let wpos = 0;
+function stepWire(dt, i) {
+  wpos += dt * clamp(ma(i) / 25, 0, 1.2) * 0.09;
+  for (const w of K.wdots) { const [x, y] = along(w.s - wpos); w.e.setAttribute('cx', x.toFixed(1)); w.e.setAttribute('cy', y.toFixed(1)); }
+}
+
+/* =========================================================================
+   הגרף
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 40, x1: 380, y0: 180, y1: 22 };
+let G = {};
+function buildGraph(S) {
+  gsvg.replaceChildren();
+  const add = (p, a, t) => el(p, a, gsvg, t);
+  G = { mode: S.x };
+  if (S.x === 'B') {
+    const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (v) => GW.y0 - (GW.y0 - GW.y1) * v / 0.8;
+    for (let v = 0; v <= 0.81; v += 0.2) { add('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }); lbl(gsvg, GW.x0 - 4, Y(v) + 3, `${v.toFixed(1)}`, { size: 7.5, anchor: 'end', halo: false }); }
+    add('line', { x1: GW.x0, y1: Y(VB), x2: GW.x1, y2: Y(VB), stroke: '#1c2333', 'stroke-dasharray': '4 3' });
+    lbl(gsvg, GW.x1 - 2, Y(VB) - 4, 'כ־0.7 V בסיליקון', { size: 7.5, anchor: 'end', bold: true, fill: '#1c2333' });
+    for (let t = 0; t <= S.T; t += 2) lbl(gsvg, X(t), GW.y0 + 11, `${t}`, { size: 7.5, halo: false });
+    lbl(gsvg, GW.x1, GW.y0 + 23, 's', { size: 9, anchor: 'end', bold: true });
+    lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'V', { size: 9, anchor: 'end', bold: true });
+    let d = ''; for (let k = 0; k <= 200; k++) { const t = S.T * k / 200; d += `${k ? 'L' : 'M'}${X(t).toFixed(1)},${Y(VB * S.form(t)).toFixed(1)}`; }
+    add('path', { d, fill: 'none', stroke: '#7c3aed', 'stroke-width': 2.2 });
+    G.X = X; G.Y = Y; G.dot = add('circle', { r: 4, fill: '#7c3aed', stroke: '#fff', 'stroke-width': 1.3 });
+    document.getElementById('gTitle').textContent = 'מתח המחסום לפי הזמן';
+  } else if (S.x === 'IV') {
+    // ציר מתח שבור: צד אחורי (−6 עד 0) דחוס משמאל, צד קדמי (0 עד 1) מימין
+    const xm = GW.x0 + (GW.x1 - GW.x0) * 0.38;
+    const X = (v) => (v < 0 ? xm + (xm - GW.x0) * v / 6 : xm + (GW.x1 - xm) * Math.min(v, 1)), Y = (mA) => GW.y0 - (GW.y0 - GW.y1) * clamp(mA, -1, 30) / 30;
+    for (let m = 0; m <= 30; m += 10) { add('line', { x1: GW.x0, y1: Y(m), x2: GW.x1, y2: Y(m), stroke: '#e3e7ee' }); lbl(gsvg, GW.x0 - 4, Y(m) + 3, `${m}`, { size: 7.5, anchor: 'end', halo: false }); }
+    add('line', { x1: xm, y1: GW.y1, x2: xm, y2: GW.y0, stroke: '#9aa3b2' });
+    add('rect', { x: X(0.6), y: GW.y1, width: X(0.75) - X(0.6), height: GW.y0 - GW.y1, fill: '#dcfce7' });
+    lbl(gsvg, X(0.675), GW.y1 + 10, 'סף כ־0.7 V', { size: 7.5, fill: '#16a34a', bold: true });
+    [-6, -4, -2, 0, 0.2, 0.4, 0.6, 0.8, 1].forEach((v) => lbl(gsvg, X(v), GW.y0 + 11, v === 0 ? '0' : v < 0 ? `−${-v}` : v.toFixed(1), { size: 7.5, halo: false }));
+    lbl(gsvg, GW.x1, GW.y0 + 23, 'V על הדיודה', { size: 8.5, anchor: 'end', bold: true });
+    lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'mA', { size: 8.5, anchor: 'end', bold: true });
+    lbl(gsvg, (GW.x0 + xm) / 2, Y(0) - 8, 'אחורי: זליגה זעירה', { size: 7.5, fill: '#b42318', bold: true });
+    lbl(gsvg, xm + 4, GW.y1 + 10, 'קדמי', { size: 7.5, fill: '#16a34a', bold: true, anchor: 'start' });
+    let d = ''; for (let k = 0; k <= 300; k++) { const v = -6 + 7 * k / 300; d += `${k ? 'L' : 'M'}${X(v).toFixed(1)},${Y(ma(Id(v))).toFixed(1)}`; }
+    add('path', { d, fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2 });
+    G.X = X; G.Y = Y; G.dot = add('circle', { r: 4.5, fill: '#c2410c', stroke: '#fff', 'stroke-width': 1.3 });
+    document.getElementById('gTitle').textContent = 'אופיין זרם־מתח (צורה איכותית)';
+  } else {
+    const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (v) => (GW.y0 + GW.y1) / 2 - (GW.y0 - GW.y1) / 2 * v / 3.3;
+    for (let v = -3; v <= 3; v += 1.5) { add('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: v === 0 ? '#9aa3b2' : '#e3e7ee' }); lbl(gsvg, GW.x0 - 4, Y(v) + 3, v < 0 ? `−${-v}` : `${v}`, { size: 7.5, anchor: 'end', halo: false }); }
+    for (let t = 0; t <= S.T; t += 4) lbl(gsvg, X(t), GW.y0 + 11, `${t}`, { size: 7.5, halo: false });
+    lbl(gsvg, GW.x1, GW.y0 + 23, 's', { size: 9, anchor: 'end', bold: true });
+    lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'V', { size: 9, anchor: 'end', bold: true });
+    let a = '', b = ''; for (let k = 0; k <= 400; k++) { const t = S.T * k / 400, vs = S.vs(t), r = solve(vs); a += `${k ? 'L' : 'M'}${X(t).toFixed(1)},${Y(vs).toFixed(1)}`; b += `${k ? 'L' : 'M'}${X(t).toFixed(1)},${Y(r.i * R).toFixed(1)}`; }
+    add('path', { d: a, fill: 'none', stroke: '#9aa3b2', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
+    add('path', { d: b, fill: 'none', stroke: '#16a34a', 'stroke-width': 2.4 });
+    const lg = [['#9aa3b2', 'מתח המקור (AC)'], ['#16a34a', 'מתח על הצרכן']];
+    lg.forEach(([c, t], j) => { const x = GW.x1 - 4 - j * 96; add('rect', { x: x - 10, y: 6, width: 10, height: 6, rx: 2, fill: c }); lbl(gsvg, x - 14, 12.5, t, { size: 8, anchor: 'end', halo: false }); });
+    G.X = X; G.Y = Y; G.cur = add('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' });
+    G.dot = add('circle', { r: 4, fill: '#16a34a', stroke: '#fff', 'stroke-width': 1.3 });
+    document.getElementById('gTitle').textContent = 'יישור חצי גל';
+  }
+}
+function drawGraph(S, t, vd, i) {
+  if (G.mode === 'B') { G.dot.setAttribute('cx', G.X(t)); G.dot.setAttribute('cy', G.Y(VB * S.form(t))); }
+  else if (G.mode === 'IV') { G.dot.setAttribute('cx', G.X(Math.max(vd, -6))); G.dot.setAttribute('cy', G.Y(ma(i))); }
+  else { const x = G.X(t); G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x); G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', G.Y(i * R)); }
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1, wall = 0, lastPost = -1;
+function state() {
+  const S = SC[cur], vs = S.vs(time), f = S.form(time);
+  const r = S.src === 'none' ? { vd: 0, i: 0 } : solve(vs);
+  const d = S.src === 'none' ? Math.max(1.5, D0 * f) : halfW(r.vd);
+  return { S, vs, f, vd: r.vd, i: r.i, d };
+}
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0; clearFly();
+  buildGraph(SC[i]);
+  document.getElementById('time').max = SC[i].T;
+  document.getElementById('scTitle').textContent = SC[i].title;
+  document.getElementById('scInfo').textContent = SC[i].info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+function render() {
+  const { S, vs, f, vd, i, d } = state();
+  drawSource(S.src, vs);
+  drawJunction(S, d, vs, vd, i, wall);
+  drawGraph(S, time, vd, i);
+  const k = phaseOf(S, f, vd, i), P = PH[k];
+  const pn = document.getElementById('phaseName'); pn.textContent = P.name; pn.style.color = P.color;
+  document.getElementById('note').textContent = S.title;
+  const mA = ma(i), barrier = S.src === 'none' ? VB * f : Math.max(VB - vd, 0);
+  const iTxt = mA >= 0.1 ? `${mA.toFixed(1)} mA` : mA > -0.001 && mA < 0.001 ? '≈ 0' : `≈ 0 (nA)`;
+  const r = [
+    { label: 'מתח המקור', text: S.src === 'none' ? '—' : `${vs.toFixed(2)} V` },
+    { label: 'מתח על הדיודה', text: S.src === 'none' ? '—' : `${vd.toFixed(2)} V`, cls: vd < -0.05 ? 'hi' : vd > 0.6 ? 'ok' : '' },
+    { label: 'זרם', text: S.src === 'none' ? '0' : iTxt, cls: mA > 2 ? 'ok' : vd < -0.05 ? 'hi' : '' },
+    { label: 'מתח על הצרכן', text: S.src === 'none' ? '—' : `${Math.max(0, i * R).toFixed(2)} V` },
+    { label: 'מחסום', text: `${barrier.toFixed(2)} V` },
+    { label: 'רוחב אזור הדלדול', text: `×${(d / D0).toFixed(2)}`, cls: d / D0 > 1.2 ? 'hi' : d / D0 < 0.4 ? 'ok' : '' },
+  ];
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    const formula = S.src === 'none'
+      ? `V_barrier = ${barrier.toFixed(2)} V → 0.7 V (Si)`
+      : `V_s = ${vs.toFixed(2)} V = V_D ${vd.toFixed(2)} V + I·R (${Math.max(0, mA).toFixed(1)} mA × 100 Ω = ${Math.max(0, i * R).toFixed(2)} V)`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  const st0 = state();
+  if (playing) {
+    time += dt; if (time > st0.S.T) { time = 0; clearFly(); }
+    const st = state();
+    let rate = 0, kind = 'fwd';
+    if (st.S.src === 'none') { rate = 7 * (1 - st.f); kind = 'diff'; }
+    else if (st.vd < -0.05) { rate = 0.35; kind = 'leak'; }
+    else rate = 9 * clamp(Math.log10(1 + ma(st.i) * 4) / 2, 0, 1);
+    stepFly(dt, rate, st.d, kind); stepWire(dt, st.i);
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; clearFly(); render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); clearFly(); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 1);
+time = q.has('t') ? clamp(+q.get('t'), 0, SC[cur].T) : (cur === 1 ? 12 : cur === 2 ? 10 : cur === 0 ? 8 : 1);
+stepWire(0, state().i);
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

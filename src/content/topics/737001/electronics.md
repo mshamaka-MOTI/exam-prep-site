@@ -5,6 +5,7 @@ course: systems
 order: 12
 draft: false
 quizFrom: ["97007/engine-sensors", "97007/electrical-circuits"]
+labs: ["pn-junction"]
 mustKnow:
   - "לציין קלט ופלט של NTC, PTC ופוטנציומטר, ודוגמה לשימוש ברכב"
   - "להשוות דיודה רגילה, LED ודיודת זנר, ולהסביר ייצוב מתח"
@@ -39,6 +40,10 @@ mustKnow:
 | **זנר** | בכיוון הקדמי כמו רגילה | מחוברת **בכיוון אחורי** ומוליכה כשהמתח עובר **מתח סף** (מתח הזנר) |
 
 <div class="yt" data-yt="nJsRUju_dQc"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work"><img src="https://i.ytimg.com/vi/nJsRUju_dQc/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">5:53</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 5:53 דק׳ · באנגלית</span><span class="yt-title">What is a Semiconductor? Band Gap, Doping &amp; How Semiconductors Work</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב איך סימום (Doping) יוצר אזור N ואזור P, ולמה הדיודה מעבירה זרם רק בכיוון אחד.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=nJsRUju_dQc" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
+
+למה דיודה מוליכה רק בכיוון אחד? בתוכה יש **צומת PN**: צד P (אנודה) עם חורים וצד N (קתודה) עם אלקטרונים. ביניהם נוצר **אזור דלדול** עם מחסום של כ־0.7 V. **בממתח קדמי** (פלוס לאנודה) האזור מצטמצם והזרם זורם, ו**בממתח אחורי** הוא מתרחב והזרם נחסם. הזנר בנויה כך שבממתח אחורי, במתח הזנר, היא כן מתחילה להוליך. באנימציה רואים את הצומת מבפנים:
+
+<div data-lab-slot="pn-junction"></div>
 
 ### ייצוב מתח בזנר
 כשהמתח עולה מעל **מתח הזנר**, הדיודה **מתחילה להוליך** ומעבירה את העודף. כך המתח עליה (ועל מה שמחובר אליה במקביל) **נשאר קבוע**. היא **מייצבת** ו**מגינה** על רכיבים רגישים.
