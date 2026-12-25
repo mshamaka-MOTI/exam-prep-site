@@ -137,6 +137,31 @@ mustKnow:
 
 **אזהרה טיפוסית בהוראות:** *"WARNING: Never measure the resistance of an air bag igniter with an ohmmeter. Doing so may cause deployment."* כלומר: **אסור** למדוד התנגדות של מצת כרית במולטימטר, זה עלול לגרום להתנפחות.
 
+### קטע לתרגול: מה קורה בהתנגשות, באלפיות שנייה
+
+<div class="en-text">
+
+1 In a frontal crash, the crash sensors measure a sudden deceleration.
+2 Within about 10–20 milliseconds (ms), the airbag control unit (ECU)
+3 compares the signal with stored thresholds and decides whether to deploy.
+4 If it does, it fires the seat belt pretensioners and the igniter.
+5 The igniter sets off the inflator, which produces nitrogen gas,
+6 and the bag is fully inflated about 30 ms later.
+7 The occupant then moves into the bag, and the gas escapes through vent holes.
+8 The whole event is over in about 100–150 ms, faster than the blink of an eye.
+
+</div>
+
+| זמן (בערך) | מה קורה | מונחים באנגלית |
+|:-:|:-|:-|
+| 0 ms | ההתנגשות. **חיישן ההתנגשות** מודד **תאוטה** פתאומית | crash sensor, sudden deceleration |
+| 10–20 ms | **יחידת הבקרה** משווה את האות לערכי **סף** ומחליטה אם להפעיל. אם כן, היא מפעילה את **קדם המותחן** של החגורות ואת **הנפץ** | ECU (Electronic Control Unit, יחידת בקרה אלקטרונית), threshold, deploy, pretensioner, igniter |
+| 20–50 ms | **המנפח** מייצר גז חנקן, והכרית **מתנפחת במלואה** תוך כ־30 ms | inflator, nitrogen gas, fully inflated |
+| 50–80 ms | הנוסע נכנס לכרית, והגז יוצא דרך **פתחי הפליטה**: הכרית **מתרוקנת** ובולמת אותו בהדרגה | occupant, vent holes |
+| 100–150 ms | הכרית כמעט ריקה. כל האירוע קצר מ**הרף עין** | blink of an eye |
+
+**ms (millisecond)** = **אלפית שנייה**. **היגד לדוגמה:** *"The bag inflates before the ECU decides to deploy."* **לא נכון** (שורות 2–6): קודם יחידת הבקרה מחליטה, ורק אחר כך הנפץ מפעיל את המנפח.
+
 ## קריאת מסמך טכני ושליפת מידע
 
 במוסך לא קוראים "טקסט", קוראים **מסמך עם מבנה קבוע**. ברגע שמזהים את סוג המסמך, יודעים איפה מחפשים כל נתון:
