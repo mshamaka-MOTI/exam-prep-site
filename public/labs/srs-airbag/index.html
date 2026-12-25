@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כריות אוויר ו־SRS: החלטה להפעיל, קבלים במודול ואבחון מעגל המצת</title>
+<meta name="description" content="אנימציה של מערכת SRS: מודול שמזהה תאוטה ומחליט להפעיל את מצת הכרית, מכה קלה בלי הפעלה, קבלים שמפעילים גם כשהמצבר נותק, ומחבר רופף מתחת למושב שמדליק את נורית SRS.">
+<style>
+/* =========================================================================
+   כריות אוויר ו־SRS. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   הזמנים, התאוטות, סף ההחלטה וטווח ההתנגדות הם דוגמה להמחשה בלבד: הערכים האמיתיים נקבעים אצל כל יצרן.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>כריות אוויר ו־SRS</h1>
+    <p>איך המודול מחליט להפעיל, למה יש בו קבלים, ומה מדליק את נורית SRS. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>התנגשות</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>מכה קלה</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>המצבר נותק</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>מחבר רופף</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="מערכת SRS">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="מערכת SRS: מצבר, מודול SRS עם חיישן תאוצה וקבל, קפיץ שעון בהגה ומצת הכרית, מחבר מתחת למושב ומותחן החגורה, ונורית SRS בלוח המחוונים. בזמן התנגשות זרם עובר למצת והכרית מתנפחת"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: התאוטה ושינוי המהירות לאורך ההתנגשות עם סף ההחלטה, או אנרגיית הקבל, או התנגדות מעגל המצת מול הטווח התקין"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="10" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 ms</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- המודל (מספרים לדוגמה) ----------------
+   תאוטה: חצי סינוס, a(τ) = A·sin(πτ/L) ביחידות g, τ במילישניות.
+   שינוי מהירות: Δv(τ) = A·g·(L/π)·(1 − cos(πτ/L)) / 1000 (m/s).
+   המודול מחליט להפעיל כש־Δv עובר את הסף (לדוגמה 1.5 m/s). */
+const G = 9.81, DV_TH = 1.5, T0 = 2, MS_PER_S = 25;
+const SC = [
+  { title: 'התנגשות חזיתית', T: 8, A: 30, L: 80, info: 'הרכב פוגע במכשול. חיישן התאוצה במודול מודד תאוטה חדה, והמודול מחשב כל הזמן את שינוי המהירות. כשהוא עובר את הסף המודול מחליט להפעיל, שולח זרם למצת בכרית ובמותחן החגורה, ומטען הגז מנפח את הכרית. הכול קורה בעשרות אלפיות שנייה, לפני שהנהג נע קדימה. האנימציה מואטת, והמספרים לדוגמה.' },
+  { title: 'מכה קלה: אין הפעלה', T: 8, A: 4, L: 30, info: 'נגיעה קלה בחנייה. יש תאוטה, אבל קצרה וחלשה, ושינוי המהירות נשאר מתחת לסף. המודול לא מפעיל את הכרית: כרית שנפתחת בלי צורך מסוכנת ויקרה. לכן ההחלטה היא לפי שינוי המהירות לאורך זמן ולא לפי רגע אחד חזק (גם בור בכביש נותן קפיצה רגעית).' },
+  { title: 'המצבר נותק בתאונה', T: 8, A: 30, L: 80, cut: 3, info: 'בתחילת ההתנגשות כבל המצבר נקרע. המודול ממשיך לעבוד מהאנרגיה ששמורה בקבלים שלו, ומפעיל את הכרית בזמן. בגלל אותם קבלים, לפני עבודה על המערכת מנתקים את המצבר ומחכים את הזמן שהיצרן קובע, עד שהקבלים מתרוקנים.' },
+  { title: 'מחבר רופף מתחת למושב', T: 10, diag: true, info: 'המודול בודק כל הזמן את ההתנגדות של מעגל כל מצת. הזזת המושב מושכת את החוטים, והמחבר שמתחתיו מתרופף: ההתנגדות קופצת מחוץ לטווח, המודול מדליק את נורית SRS ושומר קוד תקלה. אסור למדוד מצת כרית באוהמטר, כי זרם המדידה עלול להפעיל אותו: בודקים בסורק, ובמקום המצת מחברים נגד דמה. הטווח כאן לדוגמה.' },
+];
+const accel = (S, ms) => (ms > 0 && ms < S.L ? S.A * Math.sin(Math.PI * ms / S.L) : 0);
+const dv = (S, ms) => { const m = clamp(ms, 0, S.L); return S.A * G * (S.L / Math.PI) * (1 - Math.cos(Math.PI * m / S.L)) / 1000; };
+function decideMs(S) { for (let m = 0; m <= S.L; m += 0.1) if (dv(S, m) >= DV_TH) return m; return null; }
+// התנגדות מעגל המצת בתרחיש 4 (Ω, לדוגמה): תקין 2.2, טווח 1.5–4.5
+const R_LO = 1.5, R_HI = 4.5;
+function loopR(t) {
+  if (t < 3) return 2.2;
+  if (t < 4) return 2.2 + 0.6 * Math.abs(Math.sin(t * 9));
+  const flick = Math.sin(t * 13) + Math.sin(t * 7.3);
+  return flick > 0.3 ? 9.9 : 2.6 + 0.8 * Math.abs(Math.sin(t * 5));
+}
+const LAMP_AT = 4.6;   // כמה זמן חריגה עד שהנורית נדלקת (לדוגמה)
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-zΔΩ][A-Za-z0-9]*|[-+−]?\d[\d.,–]*(?:\s?(?:ms|m\/s|km\/h|g|Ω|V|%))?)(?:\s?[=·/–]\s?\d[\d.,]*(?:\s?(?:ms|m\/s|g|Ω))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const box = (g, x, y, w, h, name, col = '#e2e8f0') => { const r = el('rect', { x, y, width: w, height: h, rx: 5, fill: col, stroke: '#1c2333' }, g); lbl(g, x + w / 2, y + h / 2 + 3.5, name, { size: 8.5, bold: true, fill: '#1c2333' }); return r; };
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+let D = {};
+function build() {
+  cv.replaceChildren(); D = {};
+  const S = SC[cur];
+  // חוטים
+  D.wBat = el('path', { d: 'M62,200 H150', stroke: '#b91c1c', 'stroke-width': 2.5, fill: 'none' }, cv);
+  D.cutX = el('g', { opacity: 0 }, cv); el('path', { d: 'M98,192 l12,16 M110,192 l-12,16', stroke: '#b91c1c', 'stroke-width': 3 }, D.cutX); lbl(D.cutX, 104, 222, 'כבל המצבר נקרע', { size: 8, bold: true, fill: '#b91c1c' });
+  D.wBag = el('path', { d: 'M230,184 H290 V112', stroke: '#475569', 'stroke-width': 2.5, fill: 'none' }, cv);
+  D.wSeat = el('path', { d: 'M230,206 H300 V214', stroke: '#475569', 'stroke-width': 2.5, fill: 'none' }, cv);
+  D.wLamp = el('path', { d: 'M190,170 V60 H150', stroke: '#94a3b8', 'stroke-width': 1.5, fill: 'none' }, cv);
+  // מצבר
+  box(cv, 18, 186, 44, 28, 'מצבר', '#fef3c7');
+  // מודול SRS
+  D.mod = box(cv, 150, 170, 80, 50, '', '#e0e7ff');
+  lbl(cv, 190, 186, 'מודול SRS', { size: 9, bold: true, fill: '#1c2333' });
+  lbl(cv, 172, 210, 'חיישן תאוצה', { size: 7, fill: '#4338ca' });
+  el('rect', { x: 206, y: 198, width: 16, height: 16, rx: 2, fill: '#fff', stroke: '#4338ca' }, cv);
+  D.capFill = el('rect', { x: 207, y: 199, width: 14, height: 14, fill: '#6366f1' }, cv);
+  lbl(cv, 214, 228, 'קבל', { size: 7.5, fill: '#4338ca' });
+  // הגה וכרית
+  el('circle', { cx: 290, cy: 92, r: 22, fill: 'none', stroke: '#1c2333', 'stroke-width': 5 }, cv);
+  el('circle', { cx: 290, cy: 92, r: 9, fill: '#64748b' }, cv);
+  lbl(cv, 330, 128, 'קפיץ שעון', { size: 7.5, anchor: 'start' });
+  el('path', { d: 'M293,112 q8,6 0,12 q-8,6 0,12', stroke: '#475569', fill: 'none' }, cv);
+  D.bag = el('ellipse', { cx: 268, cy: 92, rx: 0, ry: 0, fill: '#f8fafc', stroke: '#94a3b8', 'stroke-width': 1.5 }, cv);
+  D.squib = el('circle', { cx: 290, cy: 92, r: 4, fill: '#f59e0b' }, cv);
+  lbl(cv, 332, 90, 'מצת הכרית', { size: 8.5, bold: true, fill: '#b45309', anchor: 'start' });
+  // מושב, מחבר ומותחן
+  el('path', { d: 'M282,214 h40 v-6 h-40 Z M312,208 v-36 h8 v36', fill: '#cbd5e1', stroke: '#1c2333' }, cv);
+  D.conn = el('rect', { x: 294, y: 212, width: 12, height: 9, rx: 2, fill: '#22c55e', stroke: '#1c2333' }, cv);
+  lbl(cv, 300, 238, 'מחבר מתחת למושב', { size: 8, bold: true, fill: '#1c2333' });
+  lbl(cv, 340, 196, 'מותחן חגורה', { size: 7.5, anchor: 'start' });
+  // נורית
+  el('rect', { x: 92, y: 44, width: 58, height: 32, rx: 6, fill: '#1c2333' }, cv);
+  D.lamp = el('circle', { cx: 108, cy: 60, r: 7, fill: '#3f3f46' }, cv);
+  lbl(cv, 134, 63, 'SRS', { size: 8.5, bold: true, fill: '#e2e8f0', halo: false });
+  lbl(cv, 121, 36, 'נורית SRS', { size: 8, bold: true, fill: '#1c2333' });
+  // אות ההתנגשות
+  D.hit = el('g', { opacity: 0 }, cv);
+  el('path', { d: 'M8,110 l14,-6 l-4,10 l14,-4 l-10,12 l12,2 l-16,6', fill: 'none', stroke: '#dc2626', 'stroke-width': 2 }, D.hit);
+  lbl(D.hit, 40, 150, 'התנגשות', { size: 9, bold: true, fill: '#dc2626' });
+  // זרם (נקודות)
+  D.flow = el('g', {}, cv);
+  D.dots = Array.from({ length: 6 }, () => el('circle', { r: 2.6, fill: '#f59e0b', opacity: 0 }, D.flow));
+  D.sdots = Array.from({ length: 4 }, () => el('circle', { r: 2.4, fill: '#16a34a', opacity: 0 }, D.flow));
+  D.msg = lbl(cv, 200, 20, '', { size: 10, bold: true });
+}
+const BAG_PATH = [[230, 184], [290, 184], [290, 112]];
+function along(path, u) { let L = 0; const sg = []; for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); sg.push(d); L += d; } let s = u * L; for (let i = 0; i < sg.length; i++) { if (s <= sg[i]) { const k = s / sg[i]; return [lerp(path[i][0], path[i + 1][0], k), lerp(path[i][1], path[i + 1][1], k)]; } s -= sg[i]; } return path[path.length - 1]; }
+function state(t) {
+  const S = SC[cur];
+  if (S.diag) {
+    const R = loopR(t), bad = R < R_LO || R > R_HI, lamp = t >= LAMP_AT;
+    return { diag: true, R, bad, lamp };
+  }
+  const ms = (t - T0) * MS_PER_S, dm = decideMs(S);
+  const fired = dm != null && ms >= dm;
+  const fire = fired && ms < dm + 3;
+  const bag = dm == null ? 0 : clamp((ms - dm - 2) / 28, 0, 1);
+  const cut = S.cut != null && ms >= S.cut;
+  const cap = !fired ? 1 : dm != null ? lerp(1, 0.7, clamp((ms - dm) / 3, 0, 1)) : 1;
+  return { ms, a: accel(S, ms), v: dv(S, ms), dm, fired, fire, bag, cut, cap };
+}
+function draw(t) {
+  const S = SC[cur], st = state(t);
+  if (st.diag) {
+    D.hit.setAttribute('opacity', 0); D.bag.setAttribute('rx', 0); D.bag.setAttribute('ry', 0);
+    D.conn.setAttribute('fill', t < 3 ? '#22c55e' : st.bad ? '#ef4444' : '#f59e0b');
+    D.conn.setAttribute('transform', t >= 3 ? `translate(0,${(st.bad ? 3 : 1.5).toFixed(1)})` : '');
+    D.lamp.setAttribute('fill', st.lamp ? '#f59e0b' : '#3f3f46');
+    D.wSeat.setAttribute('stroke', st.bad ? '#ef4444' : '#475569');
+    D.sdots.forEach((d, i) => { const u = ((wall * 0.6 + i / 4) % 1); const [x, y] = along([[230, 206], [300, 206], [300, 214]], u); d.setAttribute('cx', x); d.setAttribute('cy', y); d.setAttribute('opacity', st.bad ? 0.25 : 0.9); });
+    D.dots.forEach((d) => d.setAttribute('opacity', 0));
+    D.msg.textContent = t < 3 ? 'המודול בודק את מעגל המצת: תקין' : !st.lamp ? 'הזזת המושב: ההתנגדות קופצת' : 'נורית SRS דולקת, קוד תקלה נשמר';
+    D.msg.setAttribute('fill', t < 3 ? '#16a34a' : st.lamp ? '#b45309' : '#5b6576');
+    return st;
+  }
+  D.sdots.forEach((d) => d.setAttribute('opacity', 0));
+  D.hit.setAttribute('opacity', st.ms > 0 && st.ms < S.L + 20 ? 1 : 0);
+  D.cutX.setAttribute('opacity', st.cut ? 1 : 0);
+  D.wBat.setAttribute('stroke', st.cut ? '#fca5a5' : '#b91c1c');
+  D.capFill.setAttribute('height', (14 * st.cap).toFixed(1)); D.capFill.setAttribute('y', (199 + 14 * (1 - st.cap)).toFixed(1));
+  D.dots.forEach((d, i) => { const u = ((wall * 3 + i / 6) % 1); const [x, y] = along(BAG_PATH, u); d.setAttribute('cx', x); d.setAttribute('cy', y); d.setAttribute('opacity', st.fire ? 1 : 0); });
+  D.squib.setAttribute('fill', st.fire ? '#ef4444' : st.fired ? '#78716c' : '#f59e0b');
+  D.bag.setAttribute('rx', (46 * st.bag).toFixed(1)); D.bag.setAttribute('ry', (40 * st.bag).toFixed(1));
+  D.lamp.setAttribute('fill', st.fired ? '#f59e0b' : '#3f3f46');
+  D.mod.setAttribute('fill', st.fire ? '#fde68a' : '#e0e7ff');
+  D.msg.textContent = st.ms <= 0 ? 'נסיעה רגילה' : st.fired ? (st.bag >= 1 ? 'הכרית מלאה' : 'המודול החליט: זרם למצת') : st.ms < S.L ? 'המודול מחשב את שינוי המהירות' : 'מתחת לסף: אין הפעלה';
+  D.msg.setAttribute('fill', st.fired ? '#b91c1c' : st.ms >= S.L ? '#16a34a' : '#5b6576');
+  return st;
+}
+
+/* =========================================================================
+   הגרף
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+let GR = {};
+const X0 = 46, X1 = 384, Y0 = 186, Y1 = 26;
+function buildGraph() {
+  gsvg.replaceChildren(); GR = {};
+  const S = SC[cur];
+  const ax = (xt, yt) => {
+    el('line', { x1: X0, x2: X1, y1: Y0, y2: Y0, stroke: '#94a3b8' }, gsvg); el('line', { x1: X0, x2: X0, y1: Y0, y2: Y1, stroke: '#94a3b8' }, gsvg);
+    lbl(gsvg, X1, 206, xt, { size: 8, anchor: 'end' }); lbl(gsvg, X0 + 4, 18, yt, { size: 8, anchor: 'start', bold: true });
+  };
+  if (S.diag) {
+    document.getElementById('gTitle').textContent = 'התנגדות מעגל המצת';
+    const yR = (r) => Y0 - (Y0 - Y1) * clamp(r, 0, 10) / 10, xT = (t) => X0 + (X1 - X0) * t / S.T;
+    ax('זמן (s)', 'Ω');
+    [0, 2, 4, 6, 8, 10].forEach((r) => lbl(gsvg, X0 - 4, yR(r) + 3, String(r), { size: 7.5, anchor: 'end', halo: false }));
+    el('rect', { x: X0, y: yR(R_HI), width: X1 - X0, height: yR(R_LO) - yR(R_HI), fill: '#dcfce7' }, gsvg);
+    lbl(gsvg, X1 - 4, yR(R_HI) - 4, `טווח תקין לדוגמה: ${R_LO}–${R_HI} Ω`, { size: 8, anchor: 'end', bold: true, fill: '#16a34a' });
+    el('line', { x1: xT(3), x2: xT(3), y1: Y0, y2: Y1, stroke: '#94a3b8', 'stroke-dasharray': '3 3' }, gsvg);
+    lbl(gsvg, xT(3) + 4, 40, 'הזזת המושב', { size: 8, anchor: 'start' });
+    el('line', { x1: xT(LAMP_AT), x2: xT(LAMP_AT), y1: Y0, y2: 60, stroke: '#f59e0b', 'stroke-dasharray': '3 3' }, gsvg);
+    lbl(gsvg, xT(LAMP_AT) + 4, 56, 'הנורית נדלקת', { size: 8, anchor: 'start', bold: true, fill: '#b45309' });
+    GR.line = el('path', { fill: 'none', stroke: '#1c2333', 'stroke-width': 1.6 }, gsvg);
+    GR.dot = el('circle', { r: 3.5, fill: '#1c2333' }, gsvg);
+    GR.plot = (t) => { let d = ''; for (let s = 0; s <= t; s += 0.02) d += (d ? 'L' : 'M') + xT(s).toFixed(1) + ',' + yR(loopR(s)).toFixed(1); GR.line.setAttribute('d', d || 'M0,0'); GR.dot.setAttribute('cx', xT(t)); GR.dot.setAttribute('cy', yR(loopR(t))); };
+    return;
+  }
+  document.getElementById('gTitle').textContent = 'תאוטה ושינוי מהירות';
+  const MSX = 120, xM = (m) => X0 + (X1 - X0) * clamp(m, 0, MSX) / MSX;
+  const yA = (a) => Y0 - (Y0 - Y1) * a / 32, yV = (v) => Y0 - (Y0 - Y1) * v / 16;
+  ax('זמן מתחילת ההתנגשות (ms)', 'g');
+  [0, 20, 40, 60, 80, 100, 120].forEach((m) => lbl(gsvg, xM(m), Y0 + 11, String(m), { size: 7.5, halo: false }));
+  [0, 10, 20, 30].forEach((a) => lbl(gsvg, X0 - 4, yA(a) + 3, String(a), { size: 7.5, anchor: 'end', halo: false }));
+  [0, 4, 8, 12, 16].forEach((v) => lbl(gsvg, X1 + 2, yV(v) + 3, String(v), { size: 7, anchor: 'start', halo: false, fill: '#2f6fd6' }));
+  lbl(gsvg, X1 - 2, 18, 'Δv (m/s)', { size: 8, anchor: 'end', bold: true, fill: '#2f6fd6' });
+  el('line', { x1: X0, x2: X1, y1: yV(DV_TH), y2: yV(DV_TH), stroke: '#dc2626', 'stroke-dasharray': '5 3' }, gsvg);
+  lbl(gsvg, X1 - 4, yV(DV_TH) - 4, `סף ההחלטה לדוגמה: Δv = ${DV_TH} m/s`, { size: 8, anchor: 'end', bold: true, fill: '#dc2626' });
+  const dm = decideMs(S);
+  if (dm != null) { el('line', { x1: xM(dm), x2: xM(dm), y1: Y0, y2: Y1 + 20, stroke: '#b45309', 'stroke-dasharray': '3 3' }, gsvg); lbl(gsvg, xM(dm) + 4, Y1 + 24, `החלטה ב־${fmt(dm, 0)} ms`, { size: 8, anchor: 'start', bold: true, fill: '#b45309' }); }
+  GR.a = el('path', { fill: 'none', stroke: '#1c2333', 'stroke-width': 1.8 }, gsvg);
+  GR.v = el('path', { fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.8 }, gsvg);
+  lbl(gsvg, xM(S.L / 2), yA(S.A) - 6, 'תאוטה (g)', { size: 8, bold: true, fill: '#1c2333' });
+  GR.plot = (t) => {
+    const ms = (t - T0) * MS_PER_S; let da = '', dvp = '';
+    for (let m = 0; m <= Math.min(ms, MSX); m += 0.5) { da += (da ? 'L' : 'M') + xM(m).toFixed(1) + ',' + yA(accel(S, m)).toFixed(1); dvp += (dvp ? 'L' : 'M') + xM(m).toFixed(1) + ',' + yV(dv(S, m)).toFixed(1); }
+    GR.a.setAttribute('d', da || 'M0,0'); GR.v.setAttribute('d', dvp || 'M0,0');
+  };
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*|\d[\d.,–]*\s?(?:ms|m\/s|Ω)?/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  build(); buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = iso(S.title);
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur], st = draw(time); GR.plot(time);
+  let P, r, formula;
+  if (st.diag) {
+    P = time < 3 ? { name: 'בדיקה רציפה', nick: 'המעגל תקין', color: '#16a34a', text: 'המודול מודד כל הזמן את ההתנגדות של מעגל המצת.', k: 30 } : !st.lamp ? { name: 'מגע לסירוגין', nick: 'מחבר רופף', color: '#b45309', text: 'הזזת המושב הרפתה את המחבר, וההתנגדות קופצת.', k: 31 } : { name: 'נורית SRS דולקת', nick: 'קוד תקלה נשמר', color: '#b45309', text: 'המודול מדליק את הנורית ושומר קוד. בודקים בסורק, לא באוהמטר.', k: 32 };
+    r = [{ label: 'התנגדות המעגל', text: st.R > 9 ? 'פתוח' : `${fmt(st.R, 1)} Ω`, cls: st.bad ? 'hi' : 'ok' }, { label: 'טווח לדוגמה', text: `${R_LO}–${R_HI} Ω` }, { label: 'מצב', text: st.bad ? 'מחוץ לטווח' : 'בטווח', cls: st.bad ? 'hi' : '' }, { label: 'נורית SRS', text: st.lamp ? 'דולקת' : 'כבויה', cls: st.lamp ? 'hi' : '' }, { label: 'קוד תקלה', text: st.lamp ? 'נשמר' : '–' }, { label: 'אוהמטר על המצת', text: 'אסור' }];
+    formula = 'R מחוץ לטווח → נורית SRS וקוד · בדיקה בסורק או עם נגד דמה';
+  } else {
+    const m = Math.max(0, st.ms);
+    P = st.ms <= 0 ? { name: 'נסיעה רגילה', nick: 'המודול מוכן', color: '#2f6fd6', text: 'המודול מודד תאוטה כל הזמן.', k: 0 } : st.fired ? { name: st.bag >= 1 ? 'הכרית מלאה' : 'הפעלה', nick: `החלטה ב־${fmt(st.dm, 0)} ms`, color: '#b91c1c', text: 'שינוי המהירות עבר את הסף: זרם למצת, והכרית מתנפחת.', k: 2 } : st.ms < S.L ? { name: 'התנגשות', nick: 'המודול מחשב', color: '#b45309', text: 'המודול מחשב את שינוי המהירות ומשווה לסף.', k: 1 } : { name: 'אין הפעלה', nick: 'מתחת לסף', color: '#16a34a', text: 'שינוי המהירות לא עבר את הסף, והכרית לא נפתחה.', k: 3 };
+    r = [{ label: 'זמן', text: `${fmt(m, 0)} ms` }, { label: 'תאוטה', text: `${fmt(st.a, 1)} g` }, { label: 'שינוי מהירות', text: `${fmt(st.v, 2)} m/s` }, { label: 'החלטה', text: st.fired ? 'להפעיל' : st.ms >= S.L ? 'לא להפעיל' : '…', cls: st.fired ? 'hi' : st.ms >= S.L ? 'ok' : '' }, { label: 'הכרית', text: `${fmt(st.bag * 100, 0)}%` }, S.cut != null ? { label: 'מצבר / קבל', text: `${st.cut ? 'נותק' : 'מחובר'} / ${fmt(st.cap * 100, 0)}%`, cls: st.cut ? 'hi' : '' } : { label: 'נורית SRS', text: st.fired ? 'דולקת' : 'כבויה' }];
+    formula = `Δv = ${fmt(st.v, 2)} m/s ${st.v >= DV_TH ? '≥' : '<'} ${DV_TH} m/s (סף לדוגמה)`;
+  }
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = S.diag ? `${time.toFixed(1)} s` : `${fmt(Math.max(0, (time - T0) * MS_PER_S), 0)} ms`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="rtl" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
