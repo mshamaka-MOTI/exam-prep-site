@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מתלה ממוחשב: פסיבי, חצי־אקטיבי, אקטיבי ומתלה אוויר</title>
+<meta name="description" content="אנימציה של רבע רכב שעובר על פס האטה, בור וגלים: גוף הרכב (מסה מקופצת), הגלגל (מסה לא מקופצת), הקפיץ והבולם. ארבעה תרחישים: מתלה פסיבי רך או קשה, חצי־אקטיבי (Skyhook), אקטיבי עם מפעיל, ומתלה אוויר עם בקרת גובה.">
+<style>
+/* =========================================================================
+   מתלה ממוחשב ברבע רכב. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: רבע רכב מהצד (החזית משמאל) על כביש שזז. גוף הרכב, הגלגל, הקפיץ (או כרית האוויר) והבולם (או המפעיל).
+   למטה: תזוזת הגוף מול תזוזת הגלגל לאורך הזמן, בארבעה תרחישים. מודל רבע רכב פשוט. המספרים לדוגמה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --body:#2f6fd6; --wheel:#6b7280; --hard:#b42318; --ecu:#7c3aed; --air:#0e9fb8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar button#hard { padding: 0 10px; }
+.bar button#hard[aria-pressed="true"] { background: #fde8e6; border-color: var(--hard); color: var(--hard); }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.body { color: var(--body); }
+.reads dd.hard { color: var(--hard); }
+.reads dd.ecu { color: var(--ecu); }
+.reads dd.air { color: var(--air); }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  #car { max-height: 36vh; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+  .bar { gap: 6px; }
+  .bar input[type=range] { min-width: 60px; }
+  .bar button.primary { padding: 0 10px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>מתלה ממוחשב: מי מחזיק את הגוף ישר?</h1>
+    <p>רבע רכב לדוגמה: גוף 300 ק"ג, גלגל 40 ק"ג, קפיץ 20 kN/m, נסיעה ב־30 קמ"ש על פס האטה, בור וגלים. המספרים לדוגמה בלבד. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>פסיבי</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>חצי־אקטיבי</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>אקטיבי</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>מתלה אוויר</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="רבע רכב מהצד">
+      <h2><span id="phaseName">כביש ישר</span><small id="note"></small></h2>
+      <svg id="car" viewBox="0 0 400 250" role="img" aria-label="רבע רכב מהצד, החזית משמאל: למעלה גוף הרכב (מסה מקופצת), למטה הגלגל (מסה לא מקופצת), וביניהם הקפיץ והבולם. הכביש זז מתחת לגלגל. מימין יחידת הבקרה, ובמתלה האוויר גם מדחס, מייבש, מכל ושסתומים"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gNote">תזוזה (cm) לאורך הזמן</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף לאורך הזמן: הקו הכחול הוא תזוזת הגוף, הקו האפור הוא תזוזת הגלגל, והשטח הבהיר הוא הכביש. קו מקווקו להשוואה. בפס התחתון: כוח השיכוך, כוח המפעיל או מצב המדחס"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <button id="hard" aria-pressed="false" title="בולם רך או קשה">בולם: רך</button>
+    <input id="time" type="range" min="0" max="10" step="0.02" value="0" aria-label="זמן">
+    <span class="t" id="clock">0.0 s</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- רבע הרכב לדוגמה ---------------- */
+// ms: מסה מקופצת (רבע גוף) · mu: מסה לא מקופצת (גלגל, צמיג, תושבת) · k: קפיץ · kt: קשיחות הצמיג
+// cSoft / cHard: בולם פסיבי רך / קשה · cMin..cMax: טווח הבולם המשתנה · cSky: מקדם Skyhook · fMax: כוח מרבי של המפעיל
+const Q = { ms: 300, mu: 40, k: 20000, kt: 200000, g: 9.81, cSoft: 1000, cHard: 3500, cMin: 500, cMax: 4000, cSky: 4000, cAct: 500, kSkyA: 6000, kHold: 18000, fMax: 2500 };
+const DT = 0.02, V1 = 30 / 3.6;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const hump = (x, a, len, h) => (x >= a && x < a + len ? h * 0.5 * (1 - Math.cos(2 * Math.PI * (x - a) / len)) : 0);
+
+/* ---------------- הכביש (תרחישים 1 עד 3) ---------------- */
+// פס האטה 6 ס"מ באורך 3 מ' · בור 4 ס"מ באורך 1 מ' · ארבעה גלים ארוכים (6.4 מ': בערך התדירות הטבעית של הגוף ב־30 קמ"ש) · גלים קצרים 0.6 ס"מ (0.8 מ')
+function road1(x) {
+  if (x >= 64 && x < 74) return hump(x, 64 + Math.floor((x - 64) / 0.8) * 0.8, 0.8, 0.006);
+  return hump(x, 8, 3, 0.06) + hump(x, 22, 1, -0.04) + (x >= 33 && x < 58.6 ? hump(x, 33 + Math.floor((x - 33) / 6.4) * 6.4, 6.4, 0.05) : 0);
+}
+const SEC = [
+  { name: 'כביש ישר', color: '#5b6576' },
+  { name: 'פס האטה', color: '#b45309' },
+  { name: 'בור', color: '#7c2d12' },
+  { name: 'גלים ארוכים', color: '#2f6fd6' },
+  { name: 'גלים קצרים', color: '#7c3aed' },
+];
+const secOf = (x) => (x >= 8 && x < 19 ? 1 : x >= 22 && x < 30 ? 2 : x >= 33 && x < 61 ? 3 : x >= 64 && x < 76 ? 4 : 0);
+
+/* ---------------- הסימולציה ---------------- */
+// mode: soft / hard / semi / active. גוף: ms·as = Fs − ms·g. גלגל: mu·au = Ft − Fs − mu·g.
+// Fs = ms·g + k·(zu − zs) + c·(vu − vs) + Fact (כוח המתלה על הגוף, למעלה חיובי). Ft = kt·(r − zu) + (ms + mu)·g, לא פחות מאפס.
+function simQC(mode) {
+  const T = 10, N = Math.round(T / DT) + 1, sub = 40, h = DT / sub, out = [];
+  let zs = 0, zu = 0, vs = 0, vu = 0, a2 = 0, pa = 0;
+  for (let j = 0; j < N; j++) {
+    const t = j * DT;
+    let c = 0, fa = 0, fs = 0, as = 0;
+    for (let i = 0; i < sub; i++) {
+      const x = V1 * (t + i * h), r = road1(x), vrel = vs - vu;
+      if (mode === 'soft') c = Q.cSoft;
+      else if (mode === 'hard') c = Q.cHard;
+      else if (mode === 'semi') c = vs * vrel > 0 && Math.abs(vrel) > 1e-4 ? clamp(Q.cSky * vs / vrel, Q.cMin, Q.cMax) : Q.cMin;   // Skyhook
+      else c = Q.cAct;
+      fa = mode === 'active' ? clamp(-Q.kSkyA * vs - Q.kHold * zs, -Q.fMax, Q.fMax) : 0;   // Skyhook ושמירת הגוף בגובה
+      fs = Q.ms * Q.g + Q.k * (zu - zs) + c * (vu - vs) + fa;
+      const ft = Math.max(0, Q.kt * (r - zu) + (Q.ms + Q.mu) * Q.g);
+      as = fs / Q.ms - Q.g;
+      const au = (ft - fs) / Q.mu - Q.g;
+      vs += as * h; vu += au * h; zs += vs * h; zu += vu * h;
+    }
+    a2 += as * as; pa += Math.abs(fa * (vs - vu));
+    const x = V1 * t;
+    out.push({ t, x, r: road1(x), zs, zu, vs, vu, as, c, fd: c * (vu - vs), fa, P: fa * (vs - vu), pAvg: pa / (j + 1), sec: secOf(x), rms: Math.sqrt(a2 / (j + 1)), v: V1 });
+  }
+  return out;
+}
+
+/* ---------------- מתלה אוויר (תרחיש 4) ---------------- */
+// כרית האוויר: F = a · ms0·g · (1 + (zu − zs) ÷ L). a = כמות האוויר ביחס למצב הרגיל, L = ms0·g ÷ k (כך שהקשיחות ההתחלתית היא k).
+// יותר אוויר = יותר לחץ = הכרית מחזיקה יותר. בקרה: חיישן הגובה (zs − zu), מסונן; מדחס ושסתום מילוי, או שסתום פריקה. הזמנים מואצים.
+const AIR = { T: 16, L: Q.ms * Q.g / Q.k, c: 1500, fill: 0.12, dump: 0.1, on: 0.006, off: 0.0015, low: -0.025, vLow: 100 / 3.6 };
+const vAir = (t) => 120 / 3.6 * sm(6.5, 11, t);
+const massAir = (t) => Q.ms + 120 * sm(1.5, 3.5, t);
+const road4 = (x) => 0.006 * Math.sin(2 * Math.PI * x / 18) + 0.002 * Math.sin(2 * Math.PI * x / 4.3);
+function simAir() {
+  const T = AIR.T, N = Math.round(T / DT) + 1, sub = 40, h = DT / sub, out = [];
+  let zs = 0, zu = 0, vs = 0, vu = 0, a = 1, hf = 0, x = 0, comp = false, exh = false, filled = false, lowered = false;
+  for (let j = 0; j < N; j++) {
+    const t = j * DT;
+    let as = 0;
+    for (let i = 0; i < sub; i++) {
+      const tt = t + i * h, ms = massAir(tt), v = vAir(tt);
+      x += v * h;
+      const r = road4(x), target = v > AIR.vLow ? AIR.low : 0;
+      hf += ((zs - zu) - hf) * (h / 0.4);                                   // המחשב מסנן את קפיצות הכביש
+      const e = target - hf;
+      if (!comp && !exh) { if (e > AIR.on) comp = true; else if (e < -AIR.on) exh = true; }
+      if (comp && e < AIR.off) { comp = false; filled = true; }
+      if (exh && e > -AIR.off) { exh = false; if (target < 0) lowered = true; }
+      if (comp) a += AIR.fill * h;
+      if (exh) a -= AIR.dump * h;
+      const fs = a * Q.ms * Q.g * (1 + (zu - zs) / AIR.L) + AIR.c * (vu - vs);
+      const ft = Math.max(0, Q.kt * (r - zu) + (Q.ms + Q.mu) * Q.g);
+      as = fs / ms - Q.g;
+      const au = (ft - fs) / Q.mu - Q.g;
+      vs += as * h; vu += au * h; zs += vs * h; zu += vu * h;
+    }
+    const v = vAir(t), target = v > AIR.vLow ? AIR.low : 0;
+    const k = t < 1.5 ? 0 : comp ? 2 : exh ? 4 : !filled ? 1 : lowered && target < 0 ? 5 : 3;
+    out.push({ t, x, r: road4(x), zs, zu, vs, vu, as, a, hf, comp, exh, target, m: massAir(t), v, sec: k, c: AIR.c, fd: AIR.c * (vu - vs), fa: 0, P: 0, rms: 0 });
+  }
+  return out;
+}
+
+const SC = [
+  { key: 'passive', title: 'מתלה פסיבי', T: 10,
+    info: 'קפיץ ובולם קבועים, בלי חיישנים ובלי מחשב. בחרו בולם רך או קשה (הכפתור ליד ההפעלה) והשוו: הקו המקווקו בגרף הוא הבולם השני. רך: נוח בגלים קצרים, אבל הגוף מתנדנד אחרי בור ובגלים ארוכים. קשה: הגוף רגוע יותר בגלים ארוכים, אבל כל בליטה קטנה מגיעה לנוסעים.' },
+  { key: 'semi', title: 'מתלה חצי־אקטיבי', T: 10,
+    info: 'יחידת הבקרה קוראת את חיישן התאוצה בגוף ואת חיישן הגובה ליד הגלגל, ומשנה את כוח השיכוך כל רגע דרך הסולנואיד בבולם (PWM). Skyhook: כשהבולם יכול לרסן את תנועת הגוף, המחשב מקשיח. כשהבולם רק היה מעביר את המכה לגוף, הוא מרכך. הבולם רק בולם תנועה, הוא לא יוצר אותה. המקווקו: פסיבי רך.' },
+  { key: 'active', title: 'מתלה אקטיבי', T: 10,
+    info: 'במקום בולם רגיל יש מפעיל (בוכנה הידראולית או מנוע חשמלי) שדוחף ומושך את הגוף. המחשב מחשב את הכוח בכל רגע, כאילו הגוף תלוי בשמיים, והגוף כמעט לא זז. המחיר: המפעיל מכניס אנרגיה, וצריכת ההספק גבוהה. המקווקו: פסיבי רך.' },
+  { key: 'air', title: 'מתלה אוויר', T: AIR.T,
+    info: 'כרית אוויר במקום קפיץ פלדה. חיישן הגובה מדווח, ויחידת הבקרה מפעילה את המדחס ושסתום המילוי כשהגוף נמוך, ואת שסתום הפריקה כשהוא גבוה. כך הגובה נשמר בכל עומס, ובמהירות גבוהה המחשב מוריד את הרכב. הזמנים מואצים לצורך ההדגמה.' },
+];
+const TAB = { soft: simQC('soft'), hard: simQC('hard'), semi: simQC('semi'), active: simQC('active'), air: simAir() };
+
+// טקסט ההסבר לפי תרחיש וקטע בכביש
+const TXT = {
+  soft: ['כביש ישר: הגוף והגלגל במנוחה. אין הבדל בין רך לקשה.',
+    'פס האטה: הבולם הרך נותן לגלגל לעלות בלי להרים את הגוף בבת אחת, אבל אחרי המכשול הגוף ממשיך להתנדנד כמה פעמים.',
+    'בור: הגלגל יורד ועולה מהר, והבולם הרך כמעט לא מושך את הגוף אחריו. אחר כך הגוף מתנדנד, כי מעט שיכוך עוצר אותו לאט.',
+    'גלים ארוכים: קצב הגלים קרוב לתדירות הטבעית של הגוף על הקפיץ. עם בולם רך הגוף מתנדנד יותר מהכביש עצמו. זה ה"שייט" של בולם רך.',
+    'גלים קצרים: הגלגל רוטט, והבולם הרך כמעט לא מעביר את הרטט לגוף. נוח.'],
+  hard: ['כביש ישר: הגוף והגלגל במנוחה. אין הבדל בין רך לקשה.',
+    'פס האטה: הבולם הקשה מעביר יותר מהמכה לגוף, אבל עוצר את הנדנוד מהר.',
+    'בור: הבולם הקשה מושך את הגוף אחרי הגלגל, והמכה מורגשת. אבל אין נדנוד אחר כך.',
+    'גלים ארוכים: הבולם הקשה מרסן את הגוף, והתנודה קטנה יותר מאשר בבולם רך.',
+    'גלים קצרים: הבולם הקשה מעביר את הרטט של הגלגל לגוף. כל בליטה מורגשת.'],
+  semi: ['כביש ישר: אין תנועה, והמחשב משאיר שיכוך רך.',
+    'פס האטה: כשהגלגל עולה, בולם קשה היה דוחף את הגוף למעלה, ולכן המחשב מרכך. כשהגוף כבר עולה, הוא מקשיח ועוצר אותו.',
+    'בור: המחשב מרכך כדי שהגלגל ייכנס לבור ויצא ממנו בלי למשוך את הגוף, ומקשיח כדי לעצור את הנדנוד שאחרי.',
+    'גלים ארוכים: המחשב מקשיח בכל פעם שהגוף מתחיל לנוע עם הגל, והתנודה של הגוף קטנה, כמעט כמו בבולם קשה.',
+    'גלים קצרים: הגוף כמעט לא זז, והמחשב נשאר רך. הרטט לא מגיע לנוסעים, כמו בבולם רך.'],
+  active: ['כביש ישר: המפעיל לא צריך לעשות כלום, ואין צריכת הספק.',
+    'פס האטה: כשהגלגל עולה, המפעיל מושך את הגוף למטה כדי שלא יתרומם, ואחר כך דוחף. הגוף כמעט לא זז, והגלגל עושה את כל התנועה.',
+    'בור: הגלגל יורד לבור, והמפעיל דוחף את הגוף כדי שלא ייפול אחריו.',
+    'גלים ארוכים: המפעיל דוחף ומושך בקצב הגלים, והגוף נשאר כמעט ישר. כאן צריכת ההספק הגבוהה ביותר.',
+    'גלים קצרים: הגוף כמעט לא זז. את הרטט המהיר סופגים בעיקר הצמיג והקפיץ.'],
+};
+const AIRPH = [
+  { name: 'חניה', color: '#5b6576', text: 'חניה: הגוף בגובה היעד. השסתומים סגורים והמדחס כבוי.' },
+  { name: 'העמסה', color: '#b45309', text: 'העמסה: נוסעים ומטען נכנסים. הכרית מתכווצת והגוף שוקע. חיישן הגובה מדווח שהגוף נמוך מהיעד.' },
+  { name: 'מילוי אוויר', color: '#0e9fb8', text: 'מילוי: המחשב מפעיל את המדחס ופותח את שסתום הכרית. אוויר עובר דרך המייבש לכרית, הלחץ עולה והגוף חוזר לגובה היעד. אז השסתום נסגר.' },
+  { name: 'הגובה נשמר', color: '#16a34a', text: 'הגוף בגובה היעד, גם עם העומס, והשסתומים סגורים. בנסיעה המחשב מסנן את קפיצות הכביש ומגיב רק לשינוי גובה ממושך.' },
+  { name: 'הנמכה', color: '#7c3aed', text: 'הנמכה במהירות גבוהה (בדוגמה: מעל 100 קמ"ש): המחשב פותח את שסתום הפריקה, אוויר יוצא מהכרית והרכב יורד. פחות גרר ומרכז כובד נמוך.' },
+  { name: 'נסיעה נמוכה', color: '#2f6fd6', text: 'נסיעה מהירה בגובה נמוך. כשהמהירות תרד, המחשב ימלא שוב אוויר ויחזיר את הגובה הרגיל.' },
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// ה־SVG בכיוון LTR. טקסט עם עברית נעטף בסימני כיוון RTL, ומספר עם יחידה נשאר יחד משמאל לימין.
+const RT = /[֐-׿]/;
+const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tc.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−]?\d[\d.,:]*(?:\s?(?:km\/h|m\/s²|Ns\/m|kN|kg|cm|kW|W|N|s|%))?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tc.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo', ...(o.attrs || {}) }, p, s);
+const nz = (x, d = 0) => { const t = x.toFixed(d); return /^-0(\.0+)?$/.test(t) ? t.slice(1) : t; };
+const sgn = (x, d = 1) => { const t = nz(x, d); return x > 0 && t !== nz(0, d) ? '+' + t : t; };
+const mix = (a, b, f) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - f) + parseInt(b.slice(1 + i, 3 + i), 16) * f).toString(16).padStart(2, '0')).join('');
+function arrow(p, col, w = 2) {
+  const g = el('g', {}, p);
+  const ln = el('line', { stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, g);
+  const hd = el('path', { fill: col }, g);
+  g.set = (a, b, c, d, op = 1) => {
+    ln.setAttribute('x1', a); ln.setAttribute('y1', b); ln.setAttribute('x2', c); ln.setAttribute('y2', d);
+    const ang = Math.atan2(d - b, c - a), s = 3 + w;
+    hd.setAttribute('d', `M${c},${d} L${c - s * Math.cos(ang - 0.5)},${d - s * Math.sin(ang - 0.5)} L${c - s * Math.cos(ang + 0.5)},${d - s * Math.sin(ang + 0.5)}Z`);
+    g.setAttribute('opacity', op);
+  };
+  g.set(0, 0, 0, 0, 0);
+  return g;
+}
+
+/* =========================================================================
+   רבע הרכב. הגלגל ב־X0, הכביש זז ימינה (הרכב נוסע שמאלה). קנה מידה אנכי 3 px לס"מ (מוגדל), אופקי 12 px למטר.
+   ========================================================================= */
+const car = document.getElementById('car');
+const X0 = 150, VS = 300, HS = 12, YR = 226, RW = 25, YB0 = 112, YW0 = YR - RW;
+const C = {};
+(function buildCar() {
+  const s = car;
+  // הכביש
+  C.roadFill = el('path', { fill: '#e5e7eb' }, s);
+  C.road = el('polyline', { fill: 'none', stroke: '#3a4152', 'stroke-width': 2 }, s);
+  C.marks = el('g', {}, s);
+  C.mk = Array.from({ length: 12 }, () => el('rect', { y: 238, width: 14, height: 2.5, fill: '#fff' }, C.marks));
+  // הגלגל
+  C.wheel = el('g', {}, s);
+  el('circle', { r: RW, fill: '#2b2f38' }, C.wheel);
+  el('circle', { r: RW - 8, fill: '#c9ced8', stroke: '#8a93a3', 'stroke-width': 1 }, C.wheel);
+  C.spokes = el('g', {}, C.wheel);
+  for (let i = 0; i < 5; i++) el('line', { x1: 0, y1: 0, x2: 0, y2: -(RW - 10), stroke: '#8a93a3', 'stroke-width': 2, transform: `rotate(${i * 72})` }, C.spokes);
+  el('circle', { r: 3.5, fill: '#4b5363' }, C.wheel);
+  // זרוע תחתונה ותושבת: הצלחת התחתונה של הקפיץ והבולם
+  C.plate = el('rect', { x: X0 - 30, width: 60, height: 5, rx: 2, fill: '#4b5363' }, s);
+  // הבולם (משמאל): צילינדר על הגלגל, מוט מהגוף
+  C.rod = el('line', { x1: X0 - 16, x2: X0 - 16, stroke: '#9aa3b2', 'stroke-width': 3 }, s);
+  C.cyl = el('rect', { x: X0 - 23, width: 14, rx: 3, stroke: '#3a4152', 'stroke-width': 1.2 }, s);
+  C.sol = el('rect', { x: X0 - 25, width: 18, height: 7, rx: 2, fill: '#f59e0b', stroke: '#92400e', 'stroke-width': 0.8 }, s);
+  C.actArr = arrow(s, '#2563eb', 2.6);
+  // הקפיץ (מימין) או כרית האוויר
+  C.spring = el('polyline', { fill: 'none', stroke: '#3a4152', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, s);
+  C.bag = el('path', { stroke: '#0b6b7d', 'stroke-width': 1.4 }, s);
+  // גוף הרכב
+  C.body = el('g', {}, s);
+  el('path', { d: `M40,0 H262 V-30 C262,-40 250,-44 236,-44 H100 C80,-44 70,-40 56,-34 L44,-28 C40,-26 40,-22 40,-18 Z`, fill: '#dbe6fa', stroke: '#2f6fd6', 'stroke-width': 1.8 }, C.body);
+  el('path', { d: 'M110,-40 H160 V-27 H104 Z', fill: '#f4f8ff', stroke: '#9db7e6', 'stroke-width': 1 }, C.body);
+  el('path', { d: 'M166,-40 H226 V-27 H166 Z', fill: '#f4f8ff', stroke: '#9db7e6', 'stroke-width': 1 }, C.body);
+  lbl(C.body, 200, -10, 'גוף הרכב · מסה מקופצת', { size: 8.5, fill: '#1e4fa3', bold: true });
+  C.accBg = el('rect', { x: 46, y: -24, width: 6, height: 20, rx: 2, fill: '#eef1f6', stroke: '#9aa3b2', 'stroke-width': 0.6 }, C.body);
+  C.accBar = el('rect', { x: 46, width: 6, rx: 2, fill: '#2f6fd6' }, C.body);
+  lbl(C.body, 56, -10, 'תאוצה', { size: 7, anchor: 'start' });
+  // חיישנים
+  C.sens = el('g', {}, s);
+  C.accS = el('rect', { width: 10, height: 8, rx: 1.5, fill: '#7c3aed' }, C.sens);
+  C.accL = lbl(C.sens, 0, 0, 'חיישן תאוצה', { size: 7.5, fill: '#5b21b6' });
+  C.hS = el('circle', { r: 4, fill: '#7c3aed' }, C.sens);
+  C.hLink = el('line', { stroke: '#7c3aed', 'stroke-width': 1.6 }, C.sens);
+  C.hL = lbl(C.sens, 0, 0, 'חיישן גובה', { size: 7.5, fill: '#5b21b6', anchor: 'end' });
+  C.wires = [el('polyline', { fill: 'none', stroke: '#a78bfa', 'stroke-width': 1, 'stroke-dasharray': '3 2' }, C.sens), el('polyline', { fill: 'none', stroke: '#a78bfa', 'stroke-width': 1, 'stroke-dasharray': '3 2' }, C.sens), el('polyline', { fill: 'none', stroke: '#f59e0b', 'stroke-width': 1.2 }, C.sens)];
+  // יחידת הבקרה
+  C.ecu = el('g', {}, s);
+  el('rect', { x: 290, y: 14, width: 104, height: 44, rx: 6, fill: '#f5f3ff', stroke: '#7c3aed', 'stroke-width': 1.4 }, C.ecu);
+  lbl(C.ecu, 342, 27, 'יחידת בקרה', { size: 9, bold: true, fill: '#5b21b6', halo: false });
+  C.ecuTxt = lbl(C.ecu, 342, 41, '', { size: 8, fill: '#1c2333', bold: true, halo: false });
+  C.ecuTxt2 = lbl(C.ecu, 342, 52, '', { size: 7.5, fill: '#5b6576', halo: false });
+  C.noEcu = lbl(s, 342, 34, 'אין חיישנים ואין מחשב:', { size: 8 });
+  C.noEcu2 = lbl(s, 342, 45, 'הקפיץ והבולם קבועים', { size: 8 });
+  // מתלה אוויר: מדחס, מייבש, מכל ושסתומים
+  C.airG = el('g', {}, s);
+  el('rect', { x: 352, y: 112, width: 40, height: 18, rx: 9, fill: '#e0f7fa', stroke: '#0b6b7d', 'stroke-width': 1.2 }, C.airG);
+  lbl(C.airG, 372, 108, 'מכל', { size: 7.5 });
+  C.comp = el('rect', { x: 296, y: 176, width: 40, height: 20, rx: 3, fill: '#e5e7eb', stroke: '#3a4152', 'stroke-width': 1.2 }, C.airG);
+  C.fan = el('g', { transform: 'translate(316,186)' }, C.airG);
+  for (let i = 0; i < 3; i++) el('path', { d: 'M0,0 L6,-2 L6,2 Z', fill: '#3a4152', transform: `rotate(${i * 120})` }, C.fan);
+  lbl(C.airG, 316, 207, 'מדחס', { size: 7.5 });
+  el('rect', { x: 346, y: 176, width: 14, height: 20, rx: 3, fill: '#fef3c7', stroke: '#92400e', 'stroke-width': 1 }, C.airG);
+  lbl(C.airG, 358, 207, 'מייבש', { size: 7.5 });
+  C.valve = el('rect', { x: 300, y: 134, width: 36, height: 18, rx: 3, fill: '#f1f5f9', stroke: '#3a4152', 'stroke-width': 1.2 }, C.airG);
+  lbl(C.airG, 318, 146, 'שסתומים', { size: 7.5, halo: false, fill: '#1c2333' });
+  for (const d of ['M336,186 H346', 'M353,176 V160 H330 V152', 'M336,143 H352 V130', 'M300,143 H274']) el('path', { d, fill: 'none', stroke: '#0b6b7d', 'stroke-width': 2 }, C.airG);
+  C.line = el('polyline', { fill: 'none', stroke: '#0b6b7d', 'stroke-width': 2 }, C.airG);
+  C.airDots = el('g', {}, C.airG);
+  C.ad = Array.from({ length: 8 }, () => el('circle', { r: 1.8, fill: '#0e9fb8' }, C.airDots));
+  C.exhArr = arrow(C.airG, '#0e9fb8', 1.8);
+  C.exhL = lbl(C.airG, 305, 128, '', { size: 7.5, fill: '#0e7490', bold: true });
+  // תוויות
+  C.wL = lbl(s, 0, 0, 'גלגל · מסה לא מקופצת', { size: 8, anchor: 'start', fill: '#374151' });
+  C.dL = lbl(s, 0, 0, 'בולם', { size: 8, anchor: 'end' });
+  C.sL = lbl(s, 0, 0, 'קפיץ', { size: 8, anchor: 'start' });
+  C.cL = lbl(s, 0, 0, '', { size: 7.5, anchor: 'end', bold: true });
+  C.speed = el('g', {}, s);
+  el('rect', { x: 4, y: 4, width: 70, height: 14, rx: 7, fill: '#1c2333' }, C.speed);
+  C.speedT = lbl(C.speed, 39, 14, '', { size: 8.5, fill: '#fff', bold: true, halo: false });
+  lbl(s, 78, 14, '← כיוון הנסיעה', { size: 7.5, anchor: 'start' });
+  C.load = el('g', {}, s);
+  for (let i = 0; i < 3; i++) el('rect', { x: 120 + i * 30, y: -66, width: 24, height: 20, rx: 3, fill: '#fde68a', stroke: '#b45309', 'stroke-width': 1 }, C.load);
+  C.loadT = lbl(C.load, 160, -70, '', { size: 8, fill: '#92400e', bold: true });
+  lbl(s, 396, 246, 'קנה מידה אנכי מוגדל', { size: 7, anchor: 'end', halo: false });
+})();
+
+function coil(x, y1, y2, n, w) {
+  const p = [`${x},${y1}`];
+  for (let i = 1; i < n * 2; i++) p.push(`${x + (i % 2 ? -w : w)},${y1 + (y2 - y1) * i / (n * 2)}`);
+  p.push(`${x},${y2}`);
+  return p.join(' ');
+}
+function drawCar(s, S, wall) {
+  const air = S.key === 'air';
+  const zs = s.zs * VS, zu = s.zu * VS;
+  const yb = YB0 - zs, yw = YW0 - zu, yp = yw - 2;
+  // הכביש: נקודה במסך px מתאימה למקום x + (X0 − px) ÷ HS (הרכב נוסע שמאלה)
+  const rf = air ? road4 : road1;
+  let pts = '';
+  for (let px = 0; px <= 400; px += 4) pts += `${px},${YR - rf(s.x + (X0 - px) / HS) * VS} `;
+  C.road.setAttribute('points', pts);
+  C.roadFill.setAttribute('d', `M0,250 L${pts.trim().split(' ').join(' L')} L400,250 Z`);
+  C.mk.forEach((m, i) => m.setAttribute('x', (((i * 40 + s.x * HS) % 480) + 480) % 480 - 40));
+  // הגלגל מסתובב לפי הדרך
+  C.wheel.setAttribute('transform', `translate(${X0},${yw})`);
+  C.spokes.setAttribute('transform', `rotate(${(-s.x / 0.3 * 57.3) % 360})`);         // רדיוס גלגל של כ־0.3 מ'
+  C.plate.setAttribute('y', yp - 2);
+  C.body.setAttribute('transform', `translate(0,${yb})`);
+  // הבולם או המפעיל (x = X0 − 16)
+  const cylTop = yp - 46, cylH = 44;
+  C.cyl.setAttribute('y', cylTop); C.cyl.setAttribute('height', cylH);
+  C.rod.setAttribute('y1', yb); C.rod.setAttribute('y2', Math.max(cylTop + 4, Math.min(yb + 30, yp - 8)));
+  const semi = S.key === 'semi', act = S.key === 'active';
+  const cf = clamp((s.c - Q.cMin) / (Q.cMax - Q.cMin), 0, 1);
+  C.cyl.setAttribute('fill', act ? '#bfdbfe' : mix('#e5e7eb', '#b42318', cf));
+  C.cyl.setAttribute('x', act ? X0 - 25 : X0 - 23); C.cyl.setAttribute('width', act ? 18 : 14);
+  C.sol.style.display = semi ? '' : 'none';
+  C.sol.setAttribute('y', cylTop + 4);
+  C.sol.setAttribute('fill', mix('#fde68a', '#ea580c', cf));
+  if (act && Math.abs(s.fa) > 40) {
+    const L = clamp(30 * s.fa / 1000, -30, 30), x = X0 - 40;
+    C.actArr.set(x, yb + 14, x, yb + 14 - L, 1);
+  } else C.actArr.set(0, 0, 0, 0, 0);
+  // הקפיץ או כרית האוויר (x = X0 + 16)
+  C.spring.style.display = air ? 'none' : '';
+  C.bag.style.display = air ? '' : 'none';
+  if (!air) C.spring.setAttribute('points', coil(X0 + 16, yp - 2, yb, 7, 8));
+  else {
+    const x = X0 + 16, t = yb, b = yp - 2, m = (t + b) / 2, w = 15;
+    C.bag.setAttribute('d', `M${x - 9},${t} C${x - w - 4},${t + 4} ${x - w - 4},${m - 4} ${x - 10},${m} C${x - w - 4},${m + 4} ${x - w - 4},${b - 4} ${x - 9},${b} H${x + 9} C${x + w + 4},${b - 4} ${x + w + 4},${m + 4} ${x + 10},${m} C${x + w + 4},${m - 4} ${x + w + 4},${t + 4} ${x + 9},${t} Z`);
+    C.bag.setAttribute('fill', mix('#d7f3f8', '#0e9fb8', clamp((s.a - 0.9) / 0.6, 0, 1)));
+  }
+  // מד תאוצת הגוף
+  const af = clamp(Math.abs(s.as) / 4, 0, 1);
+  C.accBar.setAttribute('height', 20 * af); C.accBar.setAttribute('y', -4 - 20 * af);
+  C.accBar.setAttribute('fill', mix('#2f6fd6', '#b42318', af));
+  // חיישנים, חוטים ויחידת הבקרה
+  const smart = S.key !== 'passive';
+  C.sens.style.display = smart ? '' : 'none';
+  C.ecu.style.display = smart ? '' : 'none';
+  C.noEcu.style.display = C.noEcu2.style.display = smart ? 'none' : '';
+  const ax = 236, ay = yb - 40, hx = X0 - 30, hy = yb + 6, wy = Math.max(16, yb - 58);
+  C.accS.setAttribute('x', ax - 5); C.accS.setAttribute('y', ay - 4);
+  C.accL.setAttribute('x', ax); C.accL.setAttribute('y', ay - 8);
+  C.hS.setAttribute('cx', hx); C.hS.setAttribute('cy', hy);
+  C.hLink.setAttribute('x1', hx); C.hLink.setAttribute('y1', hy); C.hLink.setAttribute('x2', hx); C.hLink.setAttribute('y2', yp);
+  C.hL.setAttribute('x', hx - 6); C.hL.setAttribute('y', hy + 3);
+  C.wires[0].setAttribute('points', `${ax + 5},${ay} 290,${ay} 290,40`);
+  C.wires[1].setAttribute('points', `${hx},${hy - 4} ${hx},${wy} 290,${wy}`);
+  C.wires[2].setAttribute('points', semi || act ? `${X0 - 7},${cylTop + 7} 300,${cylTop + 7} 300,58` : '');
+  C.wires[2].setAttribute('stroke', act ? '#2563eb' : '#f59e0b');
+  if (S.key === 'semi') {
+    const hardNow = s.c > (Q.cMin + Q.cMax) / 2;
+    C.ecuTxt.textContent = s.c <= Q.cMin + 1 ? 'מרכך' : hardNow ? 'מקשיח' : 'שיכוך בינוני';
+    C.ecuTxt.setAttribute('fill', mix('#1c2333', '#b42318', cf));
+    C.ecuTxt2.textContent = `PWM ${(10 + 80 * cf).toFixed(0)}%`;
+  } else if (act) {
+    C.ecuTxt.textContent = Math.abs(s.fa) < 40 ? 'מחכה' : s.fa > 0 ? 'דוחף את הגוף ↑' : 'מושך את הגוף ↓';
+    C.ecuTxt.setAttribute('fill', '#1d4ed8');
+    C.ecuTxt2.textContent = `${nz(s.fa)} N`;
+  } else if (air) {
+    C.ecuTxt.textContent = s.comp ? 'ממלא אוויר' : s.exh ? 'פורק אוויר' : 'גובה תקין';
+    C.ecuTxt.setAttribute('fill', s.comp || s.exh ? '#0e7490' : '#16a34a');
+    C.ecuTxt2.textContent = `יעד ${sgn(s.target * 100)} cm`;
+  }
+  // מתלה אוויר
+  C.airG.style.display = air ? '' : 'none';
+  C.load.style.display = air && s.m > Q.ms + 2 ? '' : 'none';
+  if (air) {
+    C.load.setAttribute('transform', `translate(0,${yb})`);
+    C.load.setAttribute('opacity', clamp((s.m - Q.ms) / 120, 0.2, 1));
+    C.loadT.textContent = `עומס +${(s.m - Q.ms).toFixed(0)} kg`;
+    const bx = X0 + 16, bt = yb + 6;
+    C.line.setAttribute('points', `274,143 ${bx + 30},143 ${bx + 30},${bt} ${bx + 14},${bt}`);
+    C.comp.setAttribute('fill', s.comp ? '#bbf7d0' : '#e5e7eb');
+    C.fan.setAttribute('transform', `translate(316,186) rotate(${s.comp ? (wall * 900) % 360 : 0})`);
+    C.valve.setAttribute('fill', s.comp ? '#ccfbf1' : s.exh ? '#ede9fe' : '#f1f5f9');
+    const path = [[336, 186], [346, 186], [353, 176], [353, 160], [330, 160], [330, 152], [318, 143], [274, 143], [bx + 30, 143], [bx + 30, bt], [bx + 14, bt]];
+    const segs = []; let tot = 0;
+    for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(d); tot += d; }
+    C.ad.forEach((d, i) => {
+      if (!s.comp && !s.exh) { d.style.display = 'none'; return; }
+      d.style.display = '';
+      let u = ((i / 8 + wall * 0.5) % 1); if (s.exh) u = 1 - u * 0.45;                      // פריקה: מהכרית אל השסתום
+      let L = u * tot, k = 0; while (k < segs.length - 1 && L > segs[k]) { L -= segs[k]; k++; }
+      const f = L / segs[k];
+      d.setAttribute('cx', path[k][0] + (path[k + 1][0] - path[k][0]) * f); d.setAttribute('cy', path[k][1] + (path[k + 1][1] - path[k][1]) * f);
+    });
+    if (s.exh) { const u = (wall * 1.5) % 1; C.exhArr.set(318, 134 - 6 * u, 318, 120 - 6 * u, 1); } else C.exhArr.set(0, 0, 0, 0, 0);
+    C.exhL.textContent = s.exh ? 'שסתום פריקה פתוח' : s.comp ? 'שסתום מילוי פתוח' : '';
+    C.exhL.setAttribute('y', 128);
+  }
+  // תוויות זזות
+  C.wL.setAttribute('x', X0 + RW + 6); C.wL.setAttribute('y', yw + 14);
+  C.dL.setAttribute('x', X0 - 34); C.dL.setAttribute('y', cylTop + 24);
+  C.dL.textContent = act ? 'מפעיל' : semi ? 'בולם משתנה' : 'בולם';
+  C.sL.setAttribute('x', X0 + 34); C.sL.setAttribute('y', (yb + yp) / 2 + 3);
+  C.sL.textContent = air ? 'כרית אוויר' : 'קפיץ';
+  C.cL.setAttribute('x', X0 - 34); C.cL.setAttribute('y', cylTop + 35);
+  C.cL.textContent = act ? '' : semi ? (s.c > (Q.cMin + Q.cMax) / 2 ? 'קשה' : 'רך') : S.key === 'passive' ? (hard ? 'קשה' : 'רך') : '';
+  C.cL.setAttribute('fill', mix('#5b6576', '#b42318', cf));
+  C.speedT.textContent = `${(s.v * 3.6).toFixed(0)} km/h`;
+}
+
+/* =========================================================================
+   הגרף: תזוזת הגוף מול תזוזת הגלגל לאורך הזמן, ופס תחתון לפי התרחיש
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 40, x1: 392, y0: 150, y1: 30, s0: 192, s1: 164 };
+let G = null;
+function buildGraph() {
+  gsvg.replaceChildren();
+  const S = SC[cur], T = S.T, air = S.key === 'air', D = dataOf(), REF = refOf();
+  const lo = air ? -9 : -6, hi = air ? 3 : 10;
+  const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / T, Y = (cm) => GW.y0 - (GW.y0 - GW.y1) * (cm - lo) / (hi - lo);
+  // קטעים בכביש
+  let k0 = D[0].sec, t0 = 0;
+  const band = (k, a, b) => {
+    if (k === 0 && !air) return;
+    const P = air ? AIRPH[k] : SEC[k];
+    el('rect', { x: X(a), y: GW.y1, width: X(b) - X(a), height: GW.y0 - GW.y1, fill: P.color, opacity: 0.07 }, gsvg);
+    if (X(b) - X(a) > 26) lbl(gsvg, (X(a) + X(b)) / 2, GW.y1 - 3, P.name, { size: 7.5, fill: P.color, halo: false });
+  };
+  D.forEach((s, i) => { if (s.sec !== k0 || i === D.length - 1) { band(k0, t0, s.t); k0 = s.sec; t0 = s.t; } });
+  for (let cm = lo; cm <= hi; cm += air ? 3 : 2) {
+    el('line', { x1: GW.x0, y1: Y(cm), x2: GW.x1, y2: Y(cm), stroke: cm === 0 ? '#c9ced8' : '#eef0f4' }, gsvg);
+    lbl(gsvg, GW.x0 - 4, Y(cm) + 3, `${cm}`, { size: 7.5, anchor: 'end', halo: false });
+  }
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'cm', { size: 8, anchor: 'end', halo: false });
+  for (let t = 0; t <= T; t += 2) lbl(gsvg, X(t), GW.s0 + 11, `${t}`, { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.s0 + 22, 's', { size: 8, anchor: 'end', halo: false });
+  const line = (arr, f, step = 2) => { let d = ''; arr.forEach((s, i) => { if (i % step && i !== arr.length - 1) return; d += `${d ? 'L' : 'M'}${X(s.t).toFixed(1)},${Y(clamp(f(s), lo, hi)).toFixed(1)}`; }); return d; };
+  // הכביש, הגלגל, הגוף והשוואה
+  el('path', { d: line(D, (s) => s.r * 100, 1) + `L${X(T)},${Y(lo)} L${X(0)},${Y(lo)} Z`, fill: '#e5e7eb', opacity: 0.7 }, gsvg);
+  if (air) el('path', { d: line(D, (s) => s.target * 100), fill: 'none', stroke: '#16a34a', 'stroke-width': 1.2, 'stroke-dasharray': '5 3' }, gsvg);
+  el('path', { d: line(D, (s) => s.zu * 100, 1), fill: 'none', stroke: '#6b7280', 'stroke-width': 1.2 }, gsvg);
+  if (REF) el('path', { d: line(REF, (s) => s.zs * 100), fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.3, 'stroke-dasharray': '3 2', opacity: 0.55 }, gsvg);
+  el('path', { d: line(D, (s) => (air ? s.zs - s.zu : s.zs) * 100), fill: 'none', stroke: '#2f6fd6', 'stroke-width': 2.2 }, gsvg);
+  // מקרא
+  const lg = air ? [['#2f6fd6', 'גובה הגוף (חיישן)'], ['#6b7280', 'גלגל'], ['#16a34a', 'יעד', true]]
+    : [['#2f6fd6', 'גוף'], ['#6b7280', 'גלגל'], ['#2f6fd6', S.key === 'passive' ? (hard ? 'רך' : 'קשה') : 'פסיבי רך', true]];
+  let lx = GW.x1 - 4;
+  lg.forEach(([c, t, dash]) => { const x = lx; lx -= 30 + t.length * 5; el('line', { x1: x - 14, y1: 9, x2: x, y2: 9, stroke: c, 'stroke-width': 2, 'stroke-dasharray': dash ? '3 2' : '', opacity: dash ? 0.7 : 1 }, gsvg); lbl(gsvg, x - 18, 12, t, { size: 8, anchor: 'end', halo: false }); });
+  // הפס התחתון
+  el('rect', { x: GW.x0, y: GW.s1, width: GW.x1 - GW.x0, height: GW.s0 - GW.s1, fill: '#f8fafc', stroke: '#eef0f4' }, gsvg);
+  const SX = (s) => X(s.t);
+  if (S.key === 'passive' || S.key === 'semi') {
+    const SY = (c) => GW.s0 - (GW.s0 - GW.s1) * c / Q.cMax;
+    let d = `M${X(0)},${GW.s0}`; D.forEach((s, i) => { if (i % 2 === 0) d += `L${SX(s).toFixed(1)},${SY(s.c).toFixed(1)}`; }); d += `L${X(T)},${GW.s0} Z`;
+    el('path', { d, fill: '#fca5a5', stroke: '#b42318', 'stroke-width': 1 }, gsvg);
+    lbl(gsvg, GW.x0 - 4, GW.s1 + 9, 'שיכוך', { size: 7.5, anchor: 'end', halo: false });
+    lbl(gsvg, GW.x0 + 4, GW.s1 - 3, S.key === 'semi' ? 'כוח השיכוך שהמחשב בוחר (עד 4000 Ns/m)' : 'שיכוך קבוע', { size: 7.5, anchor: 'start', halo: false });
+  } else if (S.key === 'active') {
+    const fm = Math.ceil(Math.max(...D.map((s) => Math.abs(s.fa))) / 500) * 500 || 500;
+    const mid = (GW.s0 + GW.s1) / 2, SY = (f) => mid - (GW.s0 - GW.s1) / 2 * f / fm;
+    let d = `M${X(0)},${mid}`; D.forEach((s, i) => { if (i % 2 === 0) d += `L${SX(s).toFixed(1)},${SY(s.fa).toFixed(1)}`; }); d += `L${X(T)},${mid} Z`;
+    el('path', { d, fill: '#bfdbfe', stroke: '#2563eb', 'stroke-width': 1 }, gsvg);
+    lbl(gsvg, GW.x0 - 4, GW.s1 + 9, 'דוחף', { size: 7.5, anchor: 'end', halo: false });
+    lbl(gsvg, GW.x0 - 4, GW.s0 - 2, 'מושך', { size: 7.5, anchor: 'end', halo: false });
+    lbl(gsvg, GW.x0 + 4, GW.s1 - 3, `כוח המפעיל (עד ${fm} N)`, { size: 7.5, anchor: 'start', halo: false });
+  } else {
+    D.forEach((s, i) => { if (i && (s.comp || s.exh)) el('rect', { x: X(D[i - 1].t), y: GW.s1, width: X(s.t) - X(D[i - 1].t) + 0.3, height: 10, fill: s.comp ? '#5eead4' : '#c4b5fd' }, gsvg); });
+    const SY = (v) => GW.s0 - (GW.s0 - GW.s1 - 10) * v / (130 / 3.6);
+    let d = ''; D.forEach((s, i) => { if (i % 2 === 0) d += `${d ? 'L' : 'M'}${SX(s).toFixed(1)},${SY(s.v).toFixed(1)}`; });
+    el('path', { d, fill: 'none', stroke: '#1c2333', 'stroke-width': 1.2 }, gsvg);
+    lbl(gsvg, GW.x0 - 4, GW.s0 - 2, 'km/h', { size: 7, anchor: 'end', halo: false });
+    lbl(gsvg, GW.x0 + 4, GW.s1 - 3, 'מהירות · ירקרק: מדחס · סגול: פריקה', { size: 7.5, anchor: 'start', halo: false });
+  }
+  const cur1 = el('line', { y1: GW.y1, y2: GW.s0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
+  const dot = el('circle', { r: 3.5, fill: '#2f6fd6', stroke: '#fff', 'stroke-width': 1 }, gsvg);
+  const dotW = el('circle', { r: 3, fill: '#6b7280', stroke: '#fff', 'stroke-width': 1 }, gsvg);
+  G = { X, Y, cur: cur1, dot, dotW, lo, hi, air };
+}
+function drawGraph(s) {
+  const x = G.X(s.t);
+  G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+  G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', G.Y(clamp((G.air ? s.zs - s.zu : s.zs) * 100, G.lo, G.hi)));
+  G.dotW.setAttribute('cx', x); G.dotW.setAttribute('cy', G.Y(clamp(s.zu * 100, G.lo, G.hi)));
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1, wall = 0, hard = false;
+const dataOf = () => { const k = SC[cur].key; return TAB[k === 'passive' ? (hard ? 'hard' : 'soft') : k]; };
+const refOf = () => { const k = SC[cur].key; return k === 'passive' ? TAB[hard ? 'soft' : 'hard'] : k === 'air' ? null : TAB.soft; };
+const at = (t) => { const D = dataOf(); return D[clamp(Math.round(t / DT), 0, D.length - 1)]; };
+const hardBtn = document.getElementById('hard');
+function show(i, force) {
+  if (i === cur && !force) return;
+  cur = i; time = Math.min(time, SC[i].T - 0.01);
+  buildGraph();
+  const S = SC[i];
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = S.info;
+  document.getElementById('gNote').textContent = S.key === 'air' ? 'גובה (cm) לאורך הזמן' : 'תזוזה (cm) לאורך הזמן';
+  document.getElementById('time').max = S.T;
+  hardBtn.style.display = S.key === 'passive' ? '' : 'none';
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render(0);
+}
+function setHard(h) {
+  hard = h;
+  hardBtn.textContent = h ? 'בולם: קשה' : 'בולם: רך';
+  hardBtn.setAttribute('aria-pressed', String(h));
+  if (cur >= 0) show(cur, true);
+}
+const reads = document.getElementById('reads');
+function readouts(s) {
+  const S = SC[cur];
+  if (S.key === 'air') return [
+    { label: 'מהירות', text: `${(s.v * 3.6).toFixed(0)} km/h` },
+    { label: 'עומס נוסף', text: `${(s.m - Q.ms).toFixed(0)} kg` },
+    { label: 'גובה (חיישן)', text: `${sgn((s.zs - s.zu) * 100)} cm`, cls: 'body' },
+    { label: 'גובה יעד', text: `${sgn(s.target * 100)} cm` },
+    { label: 'אוויר בכרית', text: `${(s.a * 100).toFixed(0)}%`, cls: 'air' },
+    { label: 'מדחס / שסתום', text: s.comp ? 'ממלא' : s.exh ? 'פורק' : 'סגור', cls: s.comp || s.exh ? 'air' : '' },
+  ];
+  return [
+    { label: 'מהירות', text: `${(s.v * 3.6).toFixed(0)} km/h` },
+    S.key === 'active' ? { label: 'כוח המפעיל', text: `${nz(s.fa)} N`, cls: 'ecu' } : { label: 'שיכוך', text: `${s.c.toFixed(0)} Ns/m`, cls: s.c > (Q.cMin + Q.cMax) / 2 ? 'hard' : '' },
+    { label: 'תאוצת הגוף', text: `${nz(s.as, 1)} m/s²`, cls: 'body' },
+    { label: 'מהלך הגלגל', text: `${sgn((s.zu - s.zs) * 100)} cm` },
+    { label: 'תזוזת הגוף', text: `${sgn(s.zs * 100)} cm`, cls: 'body' },
+    S.key === 'active' ? { label: 'הספק ממוצע', text: `${s.pAvg.toFixed(0)} W`, cls: 'hard' } : { label: 'נוחות (RMS)', text: `${s.rms.toFixed(2)} m/s²` },
+  ];
+}
+function formula(s) {
+  const k = SC[cur].key, dv = s.vu - s.vs;
+  if (k === 'air') return `h = z<sub>body</sub> − z<sub>wheel</sub> = ${sgn((s.zs - s.zu) * 100)} cm · Δh = h<sub>target</sub> − h<sub>filtered</sub> = ${sgn((s.target - s.hf) * 100)} cm → ${s.comp ? 'compressor + fill valve' : s.exh ? 'exhaust valve' : 'valves closed'}`;
+  if (k === 'active') return `F<sub>act</sub> = −c<sub>sky</sub> · v<sub>body</sub> − k<sub>hold</sub> · z<sub>body</sub> = −6000 × ${s.vs.toFixed(2)} − 18000 × ${s.zs.toFixed(3)} = ${nz(s.fa)} N · P = F<sub>act</sub> · (v<sub>body</sub> − v<sub>wheel</sub>) = ${nz(s.P)} W`;
+  const base = `F<sub>damper</sub> = c · (v<sub>wheel</sub> − v<sub>body</sub>) = ${s.c.toFixed(0)} × ${dv.toFixed(2)} = ${nz(s.fd)} N`;
+  if (k === 'semi') return `${base} · skyhook: v<sub>body</sub> · (v<sub>body</sub> − v<sub>wheel</sub>) ${s.vs * -dv > 0 ? '> 0 → c ↑' : '≤ 0 → c<sub>min</sub>'}`;
+  return base;
+}
+function phase(s) {
+  const k = SC[cur].key;
+  if (k === 'air') { const P = AIRPH[s.sec]; return { k: s.sec, name: P.name, color: P.color, text: P.text }; }
+  const key = k === 'passive' ? (hard ? 'hard' : 'soft') : k, P = SEC[s.sec];
+  return { k: s.sec, name: P.name, color: P.color, text: TXT[key][s.sec] };
+}
+let lastPost = 0;
+function render(dt) {
+  const s = at(time), S = SC[cur];
+  drawCar(s, S, wall);
+  drawGraph(s);
+  const P = phase(s);
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.key === 'passive' ? `${S.title}, בולם ${hard ? 'קשה' : 'רך'}` : S.title;
+  const r = readouts(s);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.2 || dt === 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: (P.k * 10 + cur) * 2 + (hard ? 1 : 0), name: P.name, nick: S.title, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula(s)}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time = (time + dt * speed) % SC[cur].T; render(dt * speed); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+hardBtn.onclick = () => setHard(!hard);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(0); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש (s1…s4; s1h = פסיבי עם בולם קשה)
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T - 0.01); render(0); },
+  model: { command(c) { const m = /^s([1-4])(h?)$/.exec(c); if (m) { time = 0; if (m[1] === '1') setHard(!!m[2]); show(+m[1] - 1); setPlaying(true); } } },
+};
+if (q.get('hard') === '1') hard = true;
+setHard(hard);
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+time = q.has('t') ? clamp(+q.get('t'), 0, SC[cur].T - 0.01) : playing ? 0 : 4.4;
+setPlaying(playing);
+render(0);
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
