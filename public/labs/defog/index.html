@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אדים על השמשה: נקודת הטל והפשרת אדים</title>
+<meta name="description" content="אנימציה של אדים על השמשה הקדמית: נקודת הטל, טמפרטורת הזכוכית, למה המזגן מייבש את האוויר ומעלים אדים בחורף, ולמה בקיץ לח אוויר קר על השמשה יוצר אדים מבחוץ.">
+<style>
+/* =========================================================================
+   אדים על השמשה. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: מבט הנהג על השמשה, פתחי האוורור והאדים. למטה: חתך של הזכוכית, בחוץ משמאל ובפנים מימין.
+   אדים נוצרים על הצד של הזכוכית שקר יותר מנקודת הטל של האוויר שנוגע בו. המספרים לדוגמה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --cold:#2f6fd6; --warm:#e0482d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.bad { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>אדים על השמשה: מבפנים או מבחוץ?</h1>
+    <p>אדים נוצרים כשהזכוכית קרה יותר מנקודת הטל של האוויר שנוגע בה. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>חורף: הפשרה עם מזגן</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>חורף: בלי מזגן</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>קיץ לח: אדים מבחוץ</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="השמשה">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="ws" viewBox="0 0 400 236" role="img" aria-label="למעלה: השמשה הקדמית במבט הנהג, עם כביש מאחוריה, פתחי אוורור בלוח המחוונים שנושפים אוויר על הזכוכית, ושכבת אדים. למטה: חתך של הזכוכית, הצד החיצוני משמאל והצד הפנימי מימין, וטיפות שנוצרות על הצד הקר"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>טמפרטורות (°C) לאורך הזמן</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: הקו השחור הוא טמפרטורת הזכוכית, הקו הכחול המקווקו הוא נקודת הטל של האוויר בתא, הקו הכתום המקווקו הוא נקודת הטל של האוויר בחוץ. כשהזכוכית מתחת לאחד מהם נוצרים אדים באותו צד. השטח האפור למטה הוא כמות האדים"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="120" step="0.1" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+    <button id="slow" aria-label="הילוך מהיר" title="הילוך מהיר">2×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   נקודת הטל לפי נוסחת מגנוס: γ = ln(RH/100) + 17.62·T/(243.12+T), Td = 243.12·γ/(17.62−γ).
+   טמפרטורת הזכוכית: ממוצע משוקלל בין האוויר שנושב עליה מבפנים לבין האוויר בחוץ, לפי מקדמי מעבר חום (h).
+   הזכוכית מגיבה באיטיות (קבוע זמן של כ־15 s). אדים מצטברים כשהזכוכית מתחת לנקודת הטל באותו צד, ומתאדים כשהיא מעליה. */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const dew = (T, RH) => { const g = Math.log(RH / 100) + (17.62 * T) / (243.12 + T); return (243.12 * g) / (17.62 - g); };
+const rhOf = (T, Td) => 100 * Math.exp((17.62 * Td) / (243.12 + Td) - (17.62 * T) / (243.12 + T));
+const SC = [
+  { title: 'חורף: הפשרה עם מזגן', T: 120, out: 5, rhOut: 80, cab: 20, rhCab: 75, fog0: [2.5, 0],
+    jet: (t) => ({ on: t >= 5, T: 12 + 33 * sm(5, 120, t), dried: true, onGlass: true }),
+    info: 'בחוץ 5°C, בתא 20°C ולח מהנשימה של הנוסעים: נקודת הטל בתא כ־15°C, והזכוכית הקרה (כ־9°C) מכוסה אדים מבפנים. במצב הפשרה המזגן עובד: המאייד מקרר את האוויר לכ־4°C ומוציא ממנו מים, ואז גוף החימום מחמם אותו. אוויר יבש, אפילו כשהמנוע עוד קר, מעלים את האדים תוך שניות.' },
+  { title: 'חורף: בלי מזגן', T: 120, out: 5, rhOut: 80, cab: 20, rhCab: 75, fog0: [2.5, 0],
+    jet: (t) => ({ on: t >= 5, T: 12 + 33 * sm(5, 120, t), dried: false, onGlass: true }),
+    info: 'אותו בוקר, אבל רק המפוח והחימום, במחזור אוויר פנימי. המנוע קר, והאוויר הלח שנושב על הזכוכית הקרה מוסיף אדים במקום להסיר אותם. האדים מתחילים לרדת רק כשהאוויר מתחמם מספיק, ולאט, כי האוויר בתא נעשה לח יותר מהנשימה.' },
+  { title: 'קיץ לח: אדים מבחוץ', T: 140, out: 28, rhOut: 85, cab: 24, rhCab: 50, fog0: [0, 0],
+    jet: (t) => (t < 75 ? { on: true, T: 8, dried: true, onGlass: true } : { on: true, T: 24, dried: true, onGlass: false }), wipe: [[45, 47], [118, 120]],
+    info: 'בוקר לח: בחוץ 28°C ו־85% לחות, נקודת הטל בחוץ כ־25°C. המזגן נושף 8°C על השמשה, והזכוכית מתקררת לכ־15°C: האדים נוצרים מבחוץ. המגבים מנקים, אבל האדים חוזרים, כי הזכוכית עדיין קרה. הפתרון: להפנות את האוויר מהשמשה אל הנוסעים (או להעלות מעט את הטמפרטורה). הזכוכית מתחממת מעל נקודת הטל, ואחרי ניגוב נוסף השמשה נשארת נקייה.' },
+];
+function simulate(S) {
+  const DT = 0.1, n = Math.round(S.T / DT) + 1, out = [];
+  const tdOut = dew(S.out, S.rhOut);
+  let tdCab = dew(S.cab, S.rhCab);
+  let fogIn = S.fog0[0], fogOut = S.fog0[1], Tg = null;
+  for (let j = 0; j < n; j++) {
+    const t = j * DT, J = S.jet(t);
+    const hIn = J.on && J.onGlass ? 18 : 3, hOut = S.out > 20 ? 10 : 6;
+    const tAirIn = J.on && J.onGlass ? J.T : S.cab;
+    const tdJet = J.on && J.onGlass ? (J.dried ? Math.min(4, J.T) : tdCab) : tdCab;   // המאייד מייבש את האוויר עד נקודת טל של כ־4°C
+    if (!J.dried && J.on) tdCab = Math.min(tdCab + 0.012 * DT, S.cab - 0.5);         // מחזור פנימי: הנשימה מוסיפה לחות
+    const eq = (hIn * tAirIn + hOut * S.out) / (hIn + hOut);
+    if (Tg === null) Tg = (3 * S.cab + hOut * S.out) / (3 + hOut);
+    Tg += (eq - Tg) * Math.min(1, DT / 15);
+    const dIn = tdJet - Tg, dOut = tdOut - Tg;
+    fogIn = clamp(fogIn + (dIn > 0 ? 0.04 * dIn : 0.06 * dIn) * DT, 0, 2.6);
+    fogOut = clamp(fogOut + (dOut > 0 ? 0.04 * dOut : 0.06 * dOut) * DT, 0, 2.6);
+    const wp = S.wipe && S.wipe.find((w) => t >= w[0] && t < w[1]), wiping = !!wp;
+    if (wiping) fogOut *= 0.8;
+    out.push({ wipeAt: wp ? wp[0] : 0, t, Tg, tdIn: tdJet, tdCab, tdOut, fogIn, fogOut, jet: J, wiping, rhJet: Math.min(100, J.on && J.onGlass ? rhOf(J.T, tdJet) : rhOf(S.cab, tdCab)) });
+  }
+  return out;
+}
+const TABS = SC.map(simulate);
+const PH = [
+  { name: 'שמשה נקייה', nick: 'הזכוכית מעל נקודת הטל', color: '#16a34a', text: 'הזכוכית חמה יותר מנקודת הטל של האוויר משני הצדדים, ולכן אין עליה אדים.' },
+  { name: 'אדים מבפנים', nick: 'הזכוכית קרה מהאוויר בתא', color: '#2f6fd6', text: 'הצד הפנימי של הזכוכית קר יותר מנקודת הטל של האוויר בתא. אדי המים שבאוויר מתעבים לטיפות זעירות על הזכוכית מבפנים.' },
+  { name: 'אדים מבחוץ', nick: 'הזכוכית קרה מהאוויר בחוץ', color: '#c2410c', text: 'הצד החיצוני של הזכוכית קר יותר מנקודת הטל של האוויר הלח שבחוץ. האדים נוצרים מבחוץ, ולכן המגבים מנקים אותם, והמזגן על השמשה רק מחמיר.' },
+  { name: 'האדים מתאדים', nick: 'הזכוכית מעל נקודת הטל', color: '#0f766e', text: 'הזכוכית התחממה מעל נקודת הטל, והטיפות מתאדות חזרה לאוויר. אוויר יבש (אחרי המאייד) מאדה אותן מהר יותר.' },
+];
+const phaseOf = (s, p) => {
+  const growIn = s.tdIn > s.Tg && s.fogIn > 0.05, growOut = s.tdOut > s.Tg && s.fogOut > 0.05;
+  if (growOut) return 2; if (growIn) return 1;
+  if (s.fogIn > 0.05 || s.fogOut > 0.05) return 3;
+  return 0;
+};
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−]?\d[\d.,:]*(?:\s?(?:°C|%|s)\b|°C|%)?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* =========================================================================
+   השמשה (מבט הנהג) וחתך הזכוכית
+   ========================================================================= */
+const ws = document.getElementById('ws');
+const W = {};
+const GLASS = 'M60,22 L340,22 L372,128 L28,128 Z';
+(function build() {
+  const s = ws;
+  const defs = el('defs', {}, s);
+  const cp = el('clipPath', { id: 'gl' }, defs); el('path', { d: GLASS }, cp);
+  const pat = el('pattern', { id: 'drops', width: 7, height: 7, patternUnits: 'userSpaceOnUse' }, defs);
+  el('circle', { cx: 2, cy: 2, r: 1.2, fill: '#fff', opacity: 0.9 }, pat); el('circle', { cx: 5.5, cy: 5, r: 0.9, fill: '#fff', opacity: 0.8 }, pat);
+  const g = el('g', { 'clip-path': 'url(#gl)' }, s);
+  W.sky = el('rect', { x: 0, y: 0, width: 400, height: 80, fill: '#cfe0f2' }, g);
+  el('rect', { x: 0, y: 70, width: 400, height: 60, fill: '#9aa3b2' }, g);
+  el('path', { d: 'M150,128 L196,70 L204,70 L250,128 Z', fill: '#7b8494' }, g);
+  W.lanes = Array.from({ length: 4 }, () => el('rect', { x: 198, width: 4, height: 8, fill: '#f4f6fa' }, g));
+  el('rect', { x: 186, y: 54, width: 28, height: 18, rx: 2, fill: '#e2e6ee', stroke: '#5b6576' }, g);
+  W.tail = [190, 206].map((x) => el('circle', { cx: x + 2, cy: 66, r: 2.2, fill: '#e0482d' }, g));
+  W.fogIn = el('rect', { x: 0, y: 0, width: 400, height: 130, fill: '#eef2f7', opacity: 0 }, g);
+  W.fogOut = el('rect', { x: 0, y: 0, width: 400, height: 130, fill: 'url(#drops)', opacity: 0 }, g);
+  W.fogOutTint = el('rect', { x: 0, y: 0, width: 400, height: 130, fill: '#e6edf5', opacity: 0 }, g);
+  W.wiper = el('line', { x1: 120, y1: 126, x2: 120, y2: 40, stroke: '#1c2333', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+  el('path', { d: GLASS, fill: 'none', stroke: '#1c2333', 'stroke-width': 5, 'stroke-linejoin': 'round' }, s);
+  // לוח המחוונים ופתחי האוורור
+  el('path', { d: 'M10,128 L390,128 L400,150 L0,150 Z', fill: '#3a4152' }, s);
+  W.vents = [110, 200, 290].map((x) => el('rect', { x: x - 26, y: 130, width: 52, height: 5, rx: 2, fill: '#1c2333' }, s));
+  W.jets = Array.from({ length: 9 }, () => el('path', { fill: 'none', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, s));
+  W.mode = lbl(s, 200, 146, '', { size: 8, bold: true, fill: '#fff', halo: false });
+  // חתך הזכוכית
+  const y0 = 160;
+  el('rect', { x: 0, y: y0, width: 400, height: 76, fill: '#f7f9fc' }, s);
+  W.outAir = el('rect', { x: 0, y: y0, width: 186, height: 76, fill: '#eaf2fb' }, s);
+  W.inAir = el('rect', { x: 214, y: y0, width: 186, height: 76, fill: '#fbeee9' }, s);
+  W.glass = el('rect', { x: 186, y: y0 + 4, width: 28, height: 68, fill: '#cfe6f2', stroke: '#5b6576' }, s);
+  W.dropsOut = Array.from({ length: 10 }, (_, i) => el('circle', { cx: 183, cy: y0 + 10 + i * 6.4, r: 0, fill: '#7fb3e6', stroke: '#2f6fd6', 'stroke-width': 0.5 }, s));
+  W.dropsIn = Array.from({ length: 10 }, (_, i) => el('circle', { cx: 217, cy: y0 + 10 + i * 6.4, r: 0, fill: '#7fb3e6', stroke: '#2f6fd6', 'stroke-width': 0.5 }, s));
+  W.vap = Array.from({ length: 14 }, () => el('circle', { r: 1.6, fill: '#2f6fd6', opacity: 0.55 }, s));
+  lbl(s, 93, y0 + 12, 'בחוץ', { size: 8.5, bold: true, fill: '#1c2333' });
+  lbl(s, 307, y0 + 12, 'בתוך הרכב', { size: 8.5, bold: true, fill: '#1c2333' });
+  W.outT = lbl(s, 93, y0 + 26, '', { size: 8 });
+  W.inT = lbl(s, 307, y0 + 26, '', { size: 8 });
+  W.gT = lbl(s, 200, y0 + 42, '', { size: 8, bold: true, fill: '#1c2333' });
+  W.outTd = lbl(s, 93, y0 + 40, '', { size: 7.5, fill: '#c2410c' });
+  W.inTd = lbl(s, 307, y0 + 40, '', { size: 7.5, fill: '#2f6fd6' });
+  W.outMsg = lbl(s, 93, y0 + 62, '', { size: 8, bold: true, fill: '#c2410c' });
+  W.inMsg = lbl(s, 307, y0 + 62, '', { size: 8, bold: true, fill: '#2f6fd6' });
+  W.arrow = el('path', { fill: 'none', 'stroke-width': 1.8, 'marker-end': '' }, s);
+})();
+let wall = 0;
+function drawWs(s, S) {
+  W.sky.setAttribute('fill', S.out > 20 ? '#d8e7f5' : '#d6dde7');
+  W.lanes.forEach((l, i) => { const u = ((i / 4 + wall * 0.6) % 1); l.setAttribute('y', 70 + u * 58); l.setAttribute('height', 3 + u * 9); });
+  const fi = clamp(s.fogIn / 2.2, 0, 0.94), fo = clamp(s.fogOut / 2.2, 0, 0.9);
+  W.fogIn.setAttribute('opacity', fi);
+  W.fogOut.setAttribute('opacity', fo); W.fogOutTint.setAttribute('opacity', fo * 0.7);
+  const ang = s.wiping ? Math.sin((s.t - s.wipeAt) * Math.PI) * 70 : 0;
+  W.wiper.setAttribute('transform', `rotate(${ang} 120 126)`);
+  const J = s.jet, cold = J.T < (S.cab - 2);
+  W.jets.forEach((p, i) => {
+    const x = 70 + i * 33, u = (wall * 1.1 + i * 0.13) % 1, len = J.onGlass ? 60 : 18;
+    p.setAttribute('d', J.onGlass ? `M${x},128 q4,${-len * 0.4 * u - 8} ${(x < 200 ? -1 : 1) * 6},${-len * u - 10}` : `M${x},128 q0,4 4,${10 + 6 * u}`);
+    p.setAttribute('stroke', cold ? '#2f6fd6' : '#e0482d');
+    p.setAttribute('opacity', J.on ? 0.25 + 0.6 * Math.sin(u * Math.PI) : 0);
+  });
+  W.mode.textContent = !J.on ? 'המפוח כבוי' : J.onGlass ? `נושף על השמשה: ${J.T.toFixed(0)}°C${J.dried ? ' · מזגן פועל' : ' · בלי מזגן'}` : `האוויר מופנה לנוסעים: ${J.T.toFixed(0)}°C`;
+  // חתך
+  const r = (f) => clamp(f / 2.6, 0, 1) * 3.2;
+  W.dropsOut.forEach((d, i) => d.setAttribute('r', s.fogOut > 0.05 ? r(s.fogOut) * (0.7 + 0.3 * Math.sin(i * 2.1)) : 0));
+  W.dropsIn.forEach((d, i) => d.setAttribute('r', s.fogIn > 0.05 ? r(s.fogIn) * (0.7 + 0.3 * Math.sin(i * 1.7)) : 0));
+  W.glass.setAttribute('fill', s.Tg < 12 ? '#c4dcf2' : s.Tg > 26 ? '#f5d9cf' : '#d9e6ee');
+  W.outT.textContent = `טמפרטורה ${S.out}°C, לחות ${S.rhOut}%`;
+  W.inT.textContent = J.onGlass && J.on ? `מהפתח ${J.T.toFixed(0)}°C, לחות ${Math.round(s.rhJet)}%` : `בתא ${S.cab}°C`;
+  W.gT.textContent = `זכוכית ${s.Tg.toFixed(1)}°C`;
+  W.outTd.textContent = `נקודת טל ${s.tdOut.toFixed(1)}°C`;
+  W.inTd.textContent = `נקודת טל ${s.tdIn.toFixed(1)}°C`;
+  W.outMsg.textContent = s.tdOut > s.Tg ? 'מתעבה מבחוץ' : s.fogOut > 0.05 ? 'מתאדה' : '';
+  W.inMsg.textContent = s.tdIn > s.Tg ? 'מתעבה מבפנים' : s.fogIn > 0.05 ? 'מתאדה' : '';
+  W.vap.forEach((v, i) => {
+    const side = i < 7 ? -1 : 1, k = i % 7, cond = side < 0 ? s.tdOut > s.Tg : s.tdIn > s.Tg, evap = side < 0 ? s.fogOut > 0.05 && !cond : s.fogIn > 0.05 && !cond;
+    const u = (wall * 0.7 + k / 7) % 1, d = cond ? 1 - u : u;
+    v.setAttribute('cx', 200 + side * (20 + d * 70)); v.setAttribute('cy', 172 + k * 9 + Math.sin(wall * 2 + k) * 2);
+    v.setAttribute('opacity', cond || evap ? 0.55 : 0.12);
+  });
+}
+
+/* =========================================================================
+   הגרף: טמפרטורת הזכוכית מול נקודות הטל, וכמות האדים
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 36, x1: 370, y0: 186, y1: 22 };
+let G = {};
+function buildGraph(i) {
+  gsvg.replaceChildren();
+  const S = SC[i], tab = TABS[i];
+  const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (T) => GW.y0 - (GW.y0 - GW.y1) * T / 50, YF = (f) => GW.y0 - 34 * clamp(f / 2.6, 0, 1);
+  for (let T = 0; T <= 50; T += 10) { el('line', { x1: GW.x0, y1: Y(T), x2: GW.x1, y2: Y(T), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(T) + 3, `${T}`, { size: 7.5, anchor: 'end', halo: false }); }
+  for (let t = 0; t <= S.T; t += 20) lbl(gsvg, X(t), GW.y0 + 11, `${t}`, { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 22, 's', { size: 8, anchor: 'end' });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, '°C', { size: 8, anchor: 'end', bold: true });
+  let fi = '', fo = '', tg = '', di = '', dd = '';
+  tab.forEach((s, j) => {
+    if (j % 4) return;
+    const x = X(s.t).toFixed(1), c = j ? 'L' : 'M';
+    fi += `${x},${YF(s.fogIn).toFixed(1)} `; fo += `${x},${YF(s.fogOut).toFixed(1)} `;
+    tg += `${c}${x},${Y(s.Tg).toFixed(1)}`; di += `${c}${x},${Y(s.tdIn).toFixed(1)}`; dd += `${c}${x},${Y(s.tdOut).toFixed(1)}`;
+  });
+  el('polygon', { points: `${GW.x0},${GW.y0} ${fi} ${GW.x1},${GW.y0}`, fill: '#c9d8ea', opacity: 0.8 }, gsvg);
+  el('polygon', { points: `${GW.x0},${GW.y0} ${fo} ${GW.x1},${GW.y0}`, fill: '#f6d3c0', opacity: 0.8 }, gsvg);
+  el('path', { d: dd, fill: 'none', stroke: '#ea7a12', 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }, gsvg);
+  el('path', { d: di, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }, gsvg);
+  el('path', { d: tg, fill: 'none', stroke: '#1c2333', 'stroke-width': 2 }, gsvg);
+  const lg = [['#1c2333', 'זכוכית'], ['#2f6fd6', 'טל בפנים'], ['#ea7a12', 'טל בחוץ'], ['#c9d8ea', 'אדים']];
+  lg.forEach(([c, t], k) => { const x = GW.x1 - 8 - k * 74; el('rect', { x: x - 2, y: 6, width: 10, height: 8, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 6, 13.5, t, { size: 8, anchor: 'end' }); });
+  G = { X, Y, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dot: el('circle', { r: 3.5, fill: '#1c2333', stroke: '#fff' }, gsvg) };
+}
+function drawGraph(s) {
+  const x = G.X(s.t);
+  G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+  G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', G.Y(s.Tg));
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1;
+const at = (t) => TABS[cur][clamp(Math.round(t / 0.1), 0, TABS[cur].length - 1)];
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = Math.min(time, SC[i].T);
+  buildGraph(i);
+  document.getElementById('scTitle').textContent = SC[i].title;
+  document.getElementById('scInfo').textContent = SC[i].info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+function readouts(s, S) {
+  return [
+    { label: 'בחוץ', text: `${S.out}°C · ${S.rhOut}%` },
+    { label: 'אוויר על השמשה', text: s.jet.on && s.jet.onGlass ? `${s.jet.T.toFixed(0)}°C · ${Math.round(s.rhJet)}%` : `${S.cab}°C` },
+    { label: 'טמפ׳ הזכוכית', text: `${s.Tg.toFixed(1)}°C` },
+    { label: 'נקודת טל בפנים', text: `${s.tdIn.toFixed(1)}°C`, cls: s.tdIn > s.Tg ? 'bad' : 'ok' },
+    { label: 'נקודת טל בחוץ', text: `${s.tdOut.toFixed(1)}°C`, cls: s.tdOut > s.Tg ? 'bad' : 'ok' },
+    { label: 'אדים פנים / חוץ', text: `${Math.round(clamp(s.fogIn / 2.2, 0, 1) * 100)}% / ${Math.round(clamp(s.fogOut / 2.2, 0, 1) * 100)}%` },
+  ];
+}
+let lastPost = -1, wallLast = 0;
+function render() {
+  const s = at(time), S = SC[cur];
+  drawWs(s, S);
+  drawGraph(s);
+  const k = phaseOf(s), P = PH[k];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.title;
+  const r = readouts(s, S);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(0)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    const side = s.tdOut > s.Tg || (k === 2) ? 'out' : 'in', td = side === 'out' ? s.tdOut : s.tdIn;
+    const formula = `T<sub>glass</sub> = ${s.Tg.toFixed(1)}°C ${s.Tg < td ? '<' : '>'} T<sub>dew</sub> = ${td.toFixed(1)}°C → ${s.Tg < td ? 'condensation' : 'no fog / evaporation'}`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time = (time + dt * speed * 5) % SC[cur].T; }                    // פי 5 מהזמן האמיתי
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; e.target.textContent = speed === 1 ? '2×' : speed === 2 ? '½×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '3') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-3])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 2) : 0);
+time = q.has('t') ? +q.get('t') : playing ? 0 : 3;
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
