@@ -19,7 +19,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'electric', title: 'חשמל ואלקטרוניקה', blurb: 'מעגלים, מדידות וסקופ, רכיבים, התנעה וטעינה, חיישנים ותקשורת ברכב.',
     labs: ['resistor-net', 'wiring', 'voltage-drop', 'scope', 'vref', 'comp-circuit', 'pn-junction', 'logic-gates', 'control-loop',
-      'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'abs-3d', 'network-topo', 'obd-dlc', 'eps-3d'],
+      'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'abs-3d', 'network-topo', 'obd-dlc', 'eps-3d', 'headlight-level'],
   },
   {
     id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית וניהול חום.',

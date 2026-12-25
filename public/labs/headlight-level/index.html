@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כיוון אורות ופילוס פנסים: נטייה, עומס, פילוס אוטומטי ודינמי</title>
+<meta name="description" content="אנימציה של קו החיתוך של האור הנמוך על מסך ב־10 מטר: כיוון לפי הנטייה הרשומה על הפנס, מה קורה כשמעמיסים את תא המטען, ואיך פילוס אוטומטי ודינמי מחזיר את האור למקום.">
+<style>
+/* =========================================================================
+   כיוון אורות ופילוס. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   הנטייה 1.2% = 12 ס"מ ירידה ב־10 מטר (מהשיעור 737911).
+   העומס (40 מ"מ שקיעה מאחור, בסיס גלגלים 2.7 מ'), גובה הפנס והתנודות בהאצה ובלימה: ערכים לדוגמה.
+   בציור הזוויות מוגדלות פי 6 כדי שיראו אותן. הערכים בגרף ובקריאות אמיתיים.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>כיוון אורות ופילוס פנסים</h1>
+    <p>הנטייה הרשומה על הפנס, עומס בתא המטען, פילוס אוטומטי ופילוס דינמי. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>כיוון לפי הנטייה</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>עומס בלי פילוס</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>פילוס אוטומטי</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>פילוס דינמי</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הרכב והאלומה">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="רכב במבט מהצד שמאיר באור נמוך על מסך במרחק 10 מטר. הקו הצהוב העליון הוא קו החיתוך, והקו המקווקו הוא גובה הפנס. כשהרכב עמוס מאחור החזית מתרוממת והאור עולה מעל גובה הפנס"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: גובה קו החיתוך ב־10 מטר לפי הזמן, ביחס לגובה הפנס. הקו הירוק הוא היעד (12 ס״מ מתחת), והקו האדום הוא גובה הפנס: מעליו האור מסנוור"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="14" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ss = (a, b, t) => { const u = clamp((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+const I = (s) => '⁦' + s + '⁩';
+const DEG = Math.PI / 180;
+/* ---------------- המודל ---------------- */
+const INCL = 1.2;                       // % (רשום על הפנס, מהשיעור)
+const WB = 2700, DROP = 40;             // מ"מ, לדוגמה
+const aimDeg = (pc) => Math.atan(pc / 100) / DEG;
+const pitchOf = (rear, front = 0) => Math.atan((rear - front) / WB) / DEG; // חיובי = החזית למעלה
+const cut10 = (downDeg) => -1000 * Math.tan(downDeg * DEG);  // ס"מ ביחס לגובה הפנס, ב־10 מטר
+// השהיה מסדר ראשון (המנוע של הפילוס עוקב אחרי הזווית)
+function lagged(fn, t, tau) { let y = 0; for (let s = 0; s <= t; s += 0.02) y += (fn(s) - y) * Math.min(1, 0.02 / tau); return y; }
+const SC = [
+  { title: 'כיוון לפי הנטייה הרשומה', T: 12,
+    info: 'על הפנס רשומה נטייה, למשל 1.2%: קו החיתוך צריך לרדת 12 ס"מ לכל 10 מטר. במכשיר כיוון האורות המסך מדמה קיר ב־10 מטר. הרכב עומד ישר, עם לחץ אוויר תקין ונהג אחד, והפילוס הידני במצב 0. מסובבים את בורג הכיוון האנכי עד שקו החיתוך יושב על קו ה־1.2%.' },
+  { title: 'עומס בתא המטען בלי פילוס', T: 12,
+    info: 'מעמיסים מטען ונוסעים מאחור. הקפיצים האחוריים מתכווצים, ובדוגמה החלק האחורי שוקע 40 מ"מ (בסיס גלגלים 2.7 מטר). החזית מתרוממת בכ־0.85°, וב־10 מטר זה מעלה את קו החיתוך בכ־15 ס"מ: האור עולה מעל גובה הפנס ומסנוור את הנהגים ממול.' },
+  { title: 'פילוס אוטומטי', T: 14,
+    info: 'אותו עומס, אבל עם פילוס אוטומטי. חיישני גובה על הסרן הקדמי והאחורי מודדים את השקיעה, ויחידת הבקרה מחשבת את זווית הרכב מההפרש ביניהם. מנוע צעד בפנס מטה את המחזיר כלפי מטה באותה זווית, וקו החיתוך חוזר ל־12 ס"מ מתחת לגובה הפנס.' },
+  { title: 'פילוס דינמי בהאצה ובלימה', T: 14,
+    info: 'בהאצה החזית מתרוממת, ובבלימה היא יורדת (ערכים לדוגמה). פילוס סטטי מתקן לאט, לפי העומס בלבד, ולא מספיק להגיב. פילוס דינמי משתמש גם באות המהירות מה־ABS ומגיב מהר, כך שקו החיתוך כמעט לא זז. הקו המקווקו בגרף: בלי תיקון.' },
+];
+const scen = [
+  (t) => ({ aim: lerp(-0.3, INCL, ss(2, 9, t)), rear: 0, front: 0, corr: 0, speed: 0 }),
+  (t) => ({ aim: INCL, rear: DROP * ss(1, 7, t), front: 0, corr: 0, speed: 0 }),
+  (t) => { const rear = (s) => DROP * ss(1, 6, s); const pit = (s) => pitchOf(rear(s)); return { aim: INCL, rear: rear(t), front: 0, corr: lagged((s) => (s > 1.5 ? pit(s) : 0), t, 1.0), speed: 0 }; },
+  (t) => {
+    const pit = (s) => 0.45 * (ss(1, 2, s) - ss(4.5, 5.5, s)) - 0.75 * (ss(8, 8.6, s) - ss(10.2, 11, s));
+    const speed = (s) => s < 1 ? 0 : s < 5 ? 100 * ss(1, 5, s) : s < 8 ? 100 : s < 10.6 ? 100 * (1 - ss(8, 10.6, s)) : 0;
+    const p = pit(t), front = -p * WB * DEG * 0.5, rear = p * WB * DEG * 0.5;
+    return { aim: INCL, rear, front, corr: lagged(pit, t, 0.12), speed: speed(t), raw: p };
+  },
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-z][A-Za-z₀-₉]*|[-+−]?\d[\d.,]*(?:\s?(?:cm|mm|m|%|°))?)(?:\s?[=·/]\s?[-+−]?\d[\d.,]*(?:\s?(?:cm|mm|m|%|°))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sgn = (x, d = 0) => (x < -0.5 * 10 ** -d ? '−' : x > 0.5 * 10 ** -d ? '+' : '') + fmt(Math.abs(x), d);
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+const K = 6;                                   // הגדלת זוויות בציור
+const GROUND = 206, WALL = 366, FW = { x: 128, y: GROUND - 12 }; // מרכז הגלגל הקדמי
+const LAMP0 = { x: 150, y: 168 };
+el('rect', { x: 0, y: GROUND, width: 400, height: 44, fill: '#e2e8f0' }, cv);
+el('line', { x1: 0, x2: 400, y1: GROUND, y2: GROUND, stroke: '#94a3b8' }, cv);
+const beamUnc = el('path', { fill: '#fde68a', opacity: 0.35 }, cv);
+const beam = el('path', { fill: '#fde047', opacity: 0.55 }, cv);
+const cutUnc = el('line', { stroke: '#d97706', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, cv);
+const cutLine = el('line', { stroke: '#ca8a04', 'stroke-width': 2 }, cv);
+const horiz = el('line', { stroke: '#64748b', 'stroke-dasharray': '3 3' }, cv);
+// המסך
+el('rect', { x: WALL, y: 40, width: 22, height: GROUND - 40, fill: '#f8fafc', stroke: '#1c2333' }, cv);
+const tgtY = LAMP0.y + Math.tan(K * aimDeg(INCL) * DEG) * (WALL - LAMP0.x);
+el('line', { x1: WALL, x2: WALL + 22, y1: LAMP0.y, y2: LAMP0.y, stroke: '#b91c1c', 'stroke-width': 1.6 }, cv);
+el('line', { x1: WALL, x2: WALL + 22, y1: tgtY, y2: tgtY, stroke: '#16a34a', 'stroke-width': 1.6 }, cv);
+lbl(cv, WALL + 11, 34, 'מסך ב־10 m', { size: 8.5, bold: true, fill: '#1c2333' });
+lbl(cv, WALL - 4, LAMP0.y - 4, 'גובה הפנס', { size: 7.5, anchor: 'end', fill: '#b91c1c', bold: true });
+lbl(cv, WALL - 4, tgtY + 10, '1.2% = 12 cm', { size: 7.5, anchor: 'end', fill: '#16a34a', bold: true });
+const mark = el('path', { fill: '#ca8a04', stroke: '#1c2333', 'stroke-width': 0.8 }, cv);
+const dazzle = lbl(cv, 230, 62, '', { size: 9.5, bold: true, fill: '#b91c1c' });
+// הרכב (מסתובב סביב הגלגל הקדמי)
+const car = el('g', {}, cv);
+el('path', { d: 'M18,190 L18,165 Q20,150 40,148 L62,128 Q68,122 80,122 L112,122 Q122,122 130,132 L142,148 Q156,150 158,162 L158,190 Z', fill: '#cbd5e1', stroke: '#1c2333', 'stroke-width': 1.3 }, car);
+el('path', { d: 'M66,132 L80,126 H110 L124,146 H66 Z', fill: '#e0f2fe', stroke: '#475569' }, car);
+el('rect', { x: 148, y: 163, width: 10, height: 8, rx: 2, fill: '#fef08a', stroke: '#1c2333' }, car);
+const cargo = el('g', { opacity: 0 }, car);
+el('rect', { x: 24, y: 138, width: 30, height: 20, rx: 2, fill: '#b45309', stroke: '#1c2333' }, cargo);
+lbl(cargo, 39, 133, 'מטען', { size: 8, bold: true, fill: '#b45309' });
+const lampMotor = el('g', { opacity: 0 }, car);
+el('rect', { x: 140, y: 154, width: 9, height: 7, rx: 1.5, fill: '#475569' }, lampMotor);
+// גלגלים (לא מסתובבים עם הגוף)
+const wheelR = el('circle', { cx: 50, cy: GROUND - 12, r: 12, fill: '#1c2333' }, cv);
+el('circle', { cx: FW.x, cy: FW.y, r: 12, fill: '#1c2333' }, cv);
+el('circle', { cx: FW.x, cy: FW.y, r: 5, fill: '#94a3b8' }, cv);
+const hubR = el('circle', { cx: 50, cy: GROUND - 12, r: 5, fill: '#94a3b8' }, cv);
+// חיישנים ויחידת בקרה (תרחישים 3–4)
+const sys = el('g', { opacity: 0 }, cv);
+// (תיבת יחידת הבקרה נמוכה מתחת לטקסט העליון)
+const sR = lbl(sys, 50, 232, '', { size: 8, bold: true, fill: '#2f6fd6' });
+const sF = lbl(sys, FW.x, 232, '', { size: 8, bold: true, fill: '#2f6fd6' });
+lbl(sys, 89, 244, 'חיישני גובה', { size: 7.5 });
+el('rect', { x: 170, y: 76, width: 92, height: 34, rx: 5, fill: '#fff', stroke: '#2f6fd6' }, sys);
+lbl(sys, 216, 89, 'יחידת בקרה', { size: 8, bold: true, fill: '#2f6fd6' });
+const ecuT = lbl(sys, 216, 103, '', { size: 8, fill: '#1c2333' });
+const big = lbl(cv, 230, 30, '', { size: 11, bold: true, fill: '#1c2333' });
+const sub = lbl(cv, 230, 46, '', { size: 8.5 });
+function rot(p, ang) { const c = Math.cos(ang * DEG), s = Math.sin(ang * DEG); const dx = p.x - FW.x, dy = p.y - FW.y; return { x: FW.x + dx * c - dy * s, y: FW.y + dx * s + dy * c }; }
+function drawScene(st) {
+  const pitch = pitchOf(st.rear, st.front), vis = -K * pitch;            // סיבוב בציור: החזית למעלה = נגד כיוון השעון
+  car.setAttribute('transform', `rotate(${vis.toFixed(3)} ${FW.x} ${FW.y})`);
+  const wr = rot({ x: 50, y: FW.y }, vis); wheelR.setAttribute('cy', Math.min(wr.y, FW.y + 1)); hubR.setAttribute('cy', Math.min(wr.y, FW.y + 1));
+  const L = rot(LAMP0, vis);
+  const a = aimDeg(st.aim), down = a + st.corr - pitch, downU = a - pitch;
+  const yAt = (d) => L.y + Math.tan(K * d * DEG) * (WALL - L.x);
+  const yc = yAt(down), yu = yAt(downU);
+  const poly = (y) => { const gx = y < GROUND ? WALL : L.x + (GROUND - L.y) / Math.max(1e-3, (y - L.y) / (WALL - L.x)); return `M${L.x},${L.y} L${WALL},${clamp(y, 30, GROUND)} L${WALL},${GROUND} L${Math.min(WALL, 210)},${GROUND} Z`; };
+  beam.setAttribute('d', poly(yc));
+  cutLine.setAttribute('x1', L.x); cutLine.setAttribute('y1', L.y); cutLine.setAttribute('x2', WALL); cutLine.setAttribute('y2', yc);
+  const showU = Math.abs(st.corr) > 0.01;
+  beamUnc.setAttribute('d', showU ? poly(yu) : ''); cutUnc.setAttribute('opacity', showU ? 1 : 0);
+  cutUnc.setAttribute('x1', L.x); cutUnc.setAttribute('y1', L.y); cutUnc.setAttribute('x2', WALL); cutUnc.setAttribute('y2', yu);
+  horiz.setAttribute('x1', L.x); horiz.setAttribute('x2', WALL); horiz.setAttribute('y1', L.y); horiz.setAttribute('y2', L.y);
+  mark.setAttribute('d', `M${WALL + 22},${yc} l7,-5 v10 Z`);
+  const h = cut10(down);
+  dazzle.textContent = h > 0 ? 'מעל גובה הפנס: מסנוור!' : '';
+  cargo.setAttribute('opacity', clamp(st.rear / DROP, 0, 1) * (cur === 1 || cur === 2 ? 1 : 0));
+  sys.setAttribute('opacity', cur >= 2 ? 1 : 0); lampMotor.setAttribute('opacity', cur >= 2 ? 1 : 0);
+  sR.textContent = `${sgn(-st.rear, 0)} mm`; sF.textContent = `${sgn(-st.front, 0)} mm`;
+  ecuT.textContent = `זווית ${sgn(pitch, 2)}° · תיקון ${sgn(-st.corr, 2)}°`;
+  big.textContent = `קו החיתוך: ${sgn(h, 1)} cm`;
+  big.setAttribute('fill', h > 0 ? '#b91c1c' : Math.abs(h + 12) < 1.5 ? '#16a34a' : '#b45309');
+  sub.textContent = 'ב־10 m, ביחס לגובה הפנס';
+  return { pitch, h, hU: cut10(downU) };
+}
+
+/* =========================================================================
+   הגרף: גובה קו החיתוך לפי הזמן
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 46, x1: 384, y0: 186, y1: 22 };
+let G = {};
+function buildGraph() {
+  gsvg.replaceChildren(); G = {};
+  const S = SC[cur];
+  document.getElementById('gTitle').textContent = 'קו החיתוך ב־' + I('10 m') + ' לפי הזמן';
+  const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, Y = (h) => GW.y0 - (GW.y0 - GW.y1) * (h + 30) / 45;
+  Object.assign(G, { X, Y });
+  el('rect', { x: GW.x0, y: Y(15), width: GW.x1 - GW.x0, height: Y(0) - Y(15), fill: '#fee2e2' }, gsvg);
+  for (let h = -30; h <= 15; h += 5) { el('line', { x1: GW.x0, y1: Y(h), x2: GW.x1, y2: Y(h), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(h) + 3, sgn(h), { size: 7.5, anchor: 'end', halo: false }); }
+  for (let t = 0; t <= S.T; t += 2) lbl(gsvg, X(t), GW.y0 + 11, fmt(t), { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 24, 't (s)', { size: 8, anchor: 'end', bold: true });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'h (cm)', { size: 8, anchor: 'start', bold: true });
+  el('line', { x1: GW.x0, x2: GW.x1, y1: Y(0), y2: Y(0), stroke: '#b91c1c', 'stroke-width': 1.6 }, gsvg);
+  lbl(gsvg, GW.x0 + 4, Y(0) - 5, 'גובה הפנס: מעליו מסנוור', { size: 8, anchor: 'start', bold: true, fill: '#b91c1c' });
+  el('line', { x1: GW.x0, x2: GW.x1, y1: Y(-12), y2: Y(-12), stroke: '#16a34a', 'stroke-width': 1.4, 'stroke-dasharray': '5 3' }, gsvg);
+  lbl(gsvg, GW.x1 - 4, Y(-12) + 12, 'היעד: 12 cm מתחת (1.2%)', { size: 8, anchor: 'end', bold: true, fill: '#16a34a' });
+  // העקומות המלאות
+  let d = '', du = '';
+  for (let t = 0; t <= S.T + 1e-6; t += 0.05) {
+    const st = scen[cur](t), p = pitchOf(st.rear, st.front);
+    d += `${t ? 'L' : 'M'}${X(t).toFixed(1)},${Y(clamp(cut10(aimDeg(st.aim) + st.corr - p), -30, 15)).toFixed(1)}`;
+    du += `${t ? 'L' : 'M'}${X(t).toFixed(1)},${Y(clamp(cut10(aimDeg(st.aim) - p), -30, 15)).toFixed(1)}`;
+  }
+  if (cur >= 2) el('path', { d: du, fill: 'none', stroke: '#d97706', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }, gsvg);
+  el('path', { d, fill: 'none', stroke: '#ca8a04', 'stroke-width': 2.2 }, gsvg);
+  if (cur >= 2) lbl(gsvg, X(S.T * 0.12), Y(cur === 2 ? 7 : -24), 'בלי תיקון', { size: 8, bold: true, fill: '#d97706', anchor: 'start' });
+  G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 3' }, gsvg);
+  G.dot = el('circle', { r: 4.5, fill: '#ca8a04', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/\d[\d.,]*\s?(?:%|°)/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur], st = scen[cur](time), o = drawScene(st);
+  G.cur.setAttribute('x1', G.X(time)); G.cur.setAttribute('x2', G.X(time));
+  G.dot.setAttribute('cx', G.X(time)); G.dot.setAttribute('cy', G.Y(clamp(o.h, -30, 15)));
+  const ok = Math.abs(o.h + 12) < 1.5, high = o.h > 0;
+  let P;
+  if (cur === 0) P = ok ? { name: 'מכוון', nick: 'קו החיתוך על 1.2%', color: '#16a34a', text: 'קו החיתוך יושב על קו ה־1.2% במסך: 12 ס"מ מתחת לגובה הפנס ב־10 מטר.', k: 1 } : { name: 'מכוונים', nick: 'בורג הכיוון האנכי', color: '#b45309', text: 'קו החיתוך עוד לא במקום. מסובבים את בורג הכיוון האנכי.', k: 0 };
+  else if (cur === 1) P = high ? { name: 'מסנוור', nick: 'החזית התרוממה', color: '#b91c1c', text: 'העומס מאחור הרים את החזית, וקו החיתוך עלה מעל גובה הפנס.', k: 11 } : { name: 'מעמיסים', nick: 'האחור שוקע', color: '#b45309', text: 'האחור שוקע והחזית מתרוממת. קו החיתוך עולה.', k: 10 };
+  else if (cur === 2) P = ok ? { name: 'הפילוס תיקן', nick: 'מנוע הצעד הטה את המחזיר', color: '#16a34a', text: 'יחידת הבקרה חישבה את הזווית מחיישני הגובה, ומנוע הצעד הטה את המחזיר מטה. קו החיתוך חזר ליעד.', k: 21 } : { name: 'הפילוס עובד', nick: 'מודד ומתקן', color: '#2f6fd6', text: 'החיישנים מודדים את השקיעה, ויחידת הבקרה מפעילה את מנוע הצעד.', k: 20 };
+  else P = st.raw > 0.05 ? { name: 'האצה', nick: 'החזית עולה', color: '#b45309', text: 'בהאצה החזית מתרוממת. הפילוס הדינמי מוריד את האור מיד.', k: 31 } : st.raw < -0.05 ? { name: 'בלימה', nick: 'החזית יורדת', color: '#2f6fd6', text: 'בבלימה החזית יורדת, והאור היה "נופל" קרוב לרכב. הפילוס הדינמי מרים אותו מיד.', k: 32 } : { name: 'נסיעה קבועה', nick: 'הרכב מאוזן', color: '#16a34a', text: 'במהירות קבועה הרכב מאוזן, וקו החיתוך ביעד.', k: 30 };
+  const r = [
+    { label: 'נטייה', text: `${sgn(st.aim, 2).replace('+', '')}%` },
+    { label: 'שקיעה מאחור', text: `${fmt(st.rear, 0)} mm` },
+    { label: 'זווית הרכב', text: `${sgn(o.pitch, 2)}°` },
+    { label: 'תיקון הפילוס', text: `${sgn(-st.corr, 2)}°` },
+    { label: 'קו החיתוך ב־10 m', text: `${sgn(o.h, 1)} cm`, cls: high ? 'hi' : ok ? 'ok' : '' },
+    cur === 3 ? { label: 'מהירות', text: `${fmt(st.speed)} km/h` } : { label: 'בלי תיקון', text: `${sgn(o.hU, 1)} cm`, cls: o.hU > 0 ? 'hi' : '' },
+  ];
+  const formula = `h = −1000 · tan(נטייה + תיקון − זווית) = −1000 · tan(${fmt(aimDeg(st.aim), 2)}° ${st.corr >= 0 ? '+' : '−'} ${fmt(Math.abs(st.corr), 2)}° − ${fmt(o.pitch, 2)}°) = ${sgn(o.h, 1)} cm`;
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; render(); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
