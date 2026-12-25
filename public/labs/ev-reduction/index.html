@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפחית קבוע ברכב חשמלי: הילוך אחד עד 220 קמ"ש</title>
+<meta name="description" content="אנימציה של מפחית דו־שלבי ברכב חשמלי: המנוע מסתובב 9 פעמים על כל סיבוב של הגלגל. סל&quot;ד מתחלק ביחס, מומנט מוכפל ביחס, והשוואה לתיבת הילוכים של מנוע בנזין.">
+<style>
+/* =========================================================================
+   מפחית קבוע ברכב חשמלי. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   משמאל לימין: גלגל השיניים של המנוע, גל ביניים עם שני גלגלי שיניים, גלגל היציאה (עם הדיפרנציאל) והגלגל.
+   המספרים תואמים לדוגמה בשיעור: מנוע עד 16,000 סל"ד, 350 נ"מ, מפחית 9.0, רדיוס גלגל 0.33 מ', נצילות 95%.
+   ההספק (200 kW), המסה וההתנגדויות הם הערכות לדוגמה.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>הילוך אחד עד 220 קמ"ש: המפחית של הרכב החשמלי</h1>
+    <p>המנוע מסתובב 9 פעמים על כל סיבוב של הגלגל. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>תאוצה עם מפחית 9:1</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>מול מנוע בנזין</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>מפחית 6:1</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="המפחית">
+      <h2><span id="phaseName"></span><small id="note">מוצג לאט פי 100</small></h2>
+      <svg id="gt" viewBox="0 0 400 226" role="img" aria-label="מפחית דו־שלבי: משמאל גלגל שיניים קטן על ציר המנוע, באמצע גל ביניים עם גלגל שיניים גדול וגלגל שיניים קטן, ואחריו גלגל היציאה הגדול עם הדיפרנציאל. מימין גל ההינע והגלגל. מתחת לכל גל: הסל&quot;ד והמומנט שלו"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>סל"ד המנוע מול מהירות הרכב</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: ציר אופקי מהירות הרכב בקמ&quot;ש, ציר אנכי סל&quot;ד המנוע. ברכב חשמלי עם הילוך אחד זה קו ישר אחד מאפס עד 16,000 סל&quot;ד. במנוע בנזין עם שישה הילוכים זה משור: הסל&quot;ד עולה עד כ־6,200 ויורד בכל החלפת הילוך"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="34" step="0.02" value="0" aria-label="זמן">
+    <span class="t" id="clock">0.0 s</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   n_גלגל = n_מנוע / i      M_גלגל = M_מנוע · i · η      v [קמ"ש] = 0.377 · r · n_גלגל
+   המנוע: מומנט קבוע 350 נ"מ עד מהירות הבסיס, ומעליה הספק קבוע 200 kW (הערכה). סל"ד מרבי 16,000.
+   הרכב: 1900 ק"ג, Cd·A = 0.6 מ"ר, התנגדות גלגול 0.011 (הערכות). */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const CAR = { m: 1900, r: 0.33, eta: 0.95, Tmax: 350, Pmax: 200000, nMax: 16000, CdA: 0.6, crr: 0.011 };
+const PETROL = { gears: [3.5, 2.1, 1.45, 1.1, 0.87, 0.7], fd: 3.9, shift: 6200, idle: 1200, max: 6500 };
+const kmh = (n_wheel) => 0.377 * CAR.r * n_wheel;                         // 0.377 = 2π·60/1000
+const SC = [
+  { title: 'תאוצה עם מפחית 9:1', T: 34, teeth: [16, 40, 20, 72], cmp: null,
+    info: 'שני שלבי הפחתה: 40/16 = 2.5 ועוד 72/20 = 3.6, יחד 2.5 × 3.6 = 9.0. המנוע מסתובב 9 פעמים על כל סיבוב של הגלגל, והמומנט בגלגל גדל פי 9 (פחות 5% הפסדים). מומנט מלא כבר מאפס סל"ד, ולכן אין צורך במצמד ובהילוך ראשון. ב־16,000 סל"ד המהירות כ־221 קמ"ש, וזו המהירות המרבית.' },
+  { title: 'מול מנוע בנזין', T: 34, teeth: [16, 40, 20, 72], cmp: 'petrol',
+    info: 'באותה מהירות, מנוע בנזין עובד רק בין כ־1,000 לכ־6,500 סל"ד, ומומנט טוב יש לו רק בחלק מהתחום. לכן הוא צריך שישה הילוכים: בכל החלפה הסל"ד יורד (המשור הכתום). המנוע החשמלי מכסה את כל המהירויות בקו ישר אחד, כי הוא מסתובב עד 16,000 סל"ד ונותן מומנט מלא מאפס.' },
+  { title: 'מפחית 6:1', T: 34, teeth: [16, 32, 20, 60], cmp: 'ratio',
+    info: 'אותו מנוע עם יחס קטן יותר: 32/16 × 60/20 = 2 × 3 = 6.0. המנוע מסתובב לאט יותר באותה מהירות, אבל המומנט בגלגל רק כ־2,000 נ"מ במקום כ־3,000, והזינוק איטי יותר. יחס גדול נותן תאוצה, יחס קטן נותן מהירות מרבית גבוהה יותר: היצרן בוחר פשרה אחת.' },
+];
+const ratioOf = (tt) => (tt[1] / tt[0]) * (tt[3] / tt[2]);
+function simulate(i, T) {
+  const DT = 0.02, out = []; let v = 0, t100 = null;
+  for (let j = 0; j * DT <= T + 1e-9; j++) {
+    const t = j * DT, nW = (v / CAR.r) * 60 / (2 * Math.PI), nM = nW * i, w = (nM * 2 * Math.PI) / 60;
+    let Tm = w > 1 ? Math.min(CAR.Tmax, CAR.Pmax / w) : CAR.Tmax;
+    if (nM >= CAR.nMax) Tm = 0;
+    const res = 0.5 * 1.2 * CAR.CdA * v * v + CAR.crr * CAR.m * 9.81;
+    let F = (Tm * i * CAR.eta) / CAR.r;
+    if (nM >= CAR.nMax - 1) { F = res; Tm = (res * CAR.r) / (i * CAR.eta); }    // במגבלת הסל"ד: מחזיקים מהירות
+    out.push({ t, v: v * 3.6, nM, nW, Tm, Tw: Tm * i * CAR.eta, P: (Tm * w) / 1000, base: Tm >= CAR.Tmax - 0.5, lim: nM >= CAR.nMax - 1 });
+    if (t100 === null && v * 3.6 >= 100) t100 = t;
+    v = Math.max(0, v + ((F - res) / CAR.m) * DT);
+    if ((v / CAR.r) * 60 / (2 * Math.PI) * i > CAR.nMax) v = (CAR.nMax / i) * 2 * Math.PI / 60 * CAR.r;
+  }
+  out.t100 = t100;
+  return out;
+}
+const RUNS = SC.map((S) => simulate(ratioOf(S.teeth), S.T));
+const RUN9 = RUNS[0];
+const petrolAt = (vk) => {
+  const nW = vk / (0.377 * CAR.r);
+  for (let g = 0; g < PETROL.gears.length; g++) {
+    const n = nW * PETROL.gears[g] * PETROL.fd;
+    if (n <= PETROL.shift || g === PETROL.gears.length - 1) return { g: g + 1, n: Math.max(PETROL.idle, n) };
+  }
+};
+const PH = [
+  { name: 'זינוק: מומנט מרבי', nick: 'מומנט מלא מאפס סל"ד', color: '#2f6fd6', text: 'מתחת למהירות הבסיס המנוע נותן את מלוא המומנט (350 נ"מ), והמפחית מכפיל אותו. כך מתקבל כוח משיכה גדול כבר מהרגע הראשון, בלי מצמד ובלי הילוך ראשון.' },
+  { name: 'הספק קבוע', nick: 'המומנט יורד, ההספק נשאר', color: '#0f766e', text: 'מעל מהירות הבסיס ההספק קבוע (200 kW) והמומנט יורד ככל שהסל"ד עולה. הסל"ד של המנוע עדיין שווה בדיוק לסל"ד הגלגל כפול היחס.' },
+  { name: 'סל"ד מרבי', nick: 'המנוע ב־16,000 סל"ד', color: '#b42318', text: 'המנוע הגיע לסל"ד המרבי שלו. בהילוך אחד זו גם המהירות המרבית של הרכב: v = 0.377 · r · n / i.' },
+];
+const phaseOf = (s) => (s.lim ? 2 : s.base ? 0 : 1);
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−]?\d[\d.,/×]*(?:\s?(?:נ"מ|קמ"ש|kW|s)\b|\s?(?:נ"מ|קמ"ש))?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+
+/* =========================================================================
+   המפחית: ארבעה גלגלי שיניים בשני שלבים, גל ההינע והגלגל
+   ========================================================================= */
+const gt = document.getElementById('gt');
+const MOD = 1.6, CY = 100;
+function gearPath(N) {
+  const r = (MOD * N) / 2, ra = r + MOD, rd = r - 1.25 * MOD, pts = [];
+  for (let k = 0; k < N; k++) {
+    const a = (k / N) * 2 * Math.PI, d = (2 * Math.PI) / N;
+    [[rd, a], [ra, a + d * 0.3], [ra, a + d * 0.5], [rd, a + d * 0.8]].forEach(([R, A]) => pts.push(`${(R * Math.cos(A)).toFixed(2)},${(R * Math.sin(A)).toFixed(2)}`));
+  }
+  return 'M' + pts.join('L') + 'Z';
+}
+let GT = {};
+function buildGears(S) {
+  gt.replaceChildren();
+  const [a, b, c, d] = S.teeth, R = (N) => (MOD * N) / 2;
+  const x1 = 44, x2 = x1 + R(a) + R(b), x3 = x2 + R(c) + R(d), xw = 340, rw = 58;
+  // מארז ומנוע
+  el('rect', { x: 2, y: CY - 30, width: 26, height: 60, rx: 5, fill: '#8a94a6', stroke: '#5b6576' }, gt);
+  lbl(gt, 15, CY + 44, 'מנוע', { size: 8.5, bold: true, fill: '#1c2333' });
+  el('line', { x1: 28, y1: CY, x2: x1, y2: CY, stroke: '#5b6576', 'stroke-width': 5 }, gt);
+  el('line', { x1: x3, y1: CY, x2: xw, y2: CY, stroke: '#5b6576', 'stroke-width': 6 }, gt);
+  [x3 + 18, xw - 22].forEach((x) => el('rect', { x: x - 4, y: CY - 7, width: 8, height: 14, rx: 2, fill: '#3a4152' }, gt));     // מפרקים
+  const g = (N, x, fill) => { const grp = el('g', { transform: `translate(${x} ${CY})` }, gt); el('path', { d: gearPath(N), fill, stroke: '#1c2333', 'stroke-width': 0.7 }, grp);
+    el('circle', { r: Math.max(3, R(N) * 0.22), fill: '#fff', stroke: '#1c2333', 'stroke-width': 0.7 }, grp);
+    el('line', { x1: 0, y1: 0, x2: R(N) * 0.8, y2: 0, stroke: '#1c2333', 'stroke-width': 1.4 }, grp); return grp; };
+  const G1 = g(a, x1, '#7fb3e6'), G2 = g(b, x2, '#f2c46d'), G3 = g(c, x2, '#e59a3c'), G4 = g(d, x3, '#9cc79a');
+  el('circle', { cx: x3, cy: CY, r: R(d) * 0.4, fill: '#cfd6e2', stroke: '#1c2333', 'stroke-width': 0.6 }, gt);
+  lbl(gt, x3, CY + 3, 'דיפ׳', { size: 7, fill: '#1c2333', halo: false });
+  // הגלגל
+  const W = el('g', { transform: `translate(${xw} ${CY})` }, gt);
+  el('circle', { r: rw, fill: '#2b303b' }, W); el('circle', { r: rw * 0.66, fill: '#c9ced8', stroke: '#8a94a6' }, W);
+  for (let k = 0; k < 5; k++) el('line', { x1: 0, y1: 0, x2: rw * 0.62 * Math.cos(k * 1.2566), y2: rw * 0.62 * Math.sin(k * 1.2566), stroke: '#8a94a6', 'stroke-width': 5, 'stroke-linecap': 'round' }, W);
+  el('circle', { r: 6, fill: '#5b6576' }, W);
+  el('circle', { cx: 0, cy: -rw + 4, r: 3, fill: '#e0482d' }, W);
+  // תוויות שלבים
+  lbl(gt, (x1 + x2) / 2, 16, `שלב ראשון: ${b}/${a} = ${(b / a).toFixed(1)}`, { size: 8.5, bold: true, fill: '#1c2333' });
+  lbl(gt, (x2 + x3) / 2 + 14, 32, `שלב שני: ${d}/${c} = ${(d / c).toFixed(1)}`, { size: 8.5, bold: true, fill: '#1c2333' });
+  lbl(gt, xw, 22, `יחס כולל i = ${ratioOf(S.teeth).toFixed(1)}`, { size: 9.5, bold: true, fill: '#b42318' });
+  // קריאות מתחת לכל גל
+  const yR = 184, mk = (x, name, anchor) => ({ name: lbl(gt, x, yR, name, { size: 8, bold: true, fill: '#1c2333', anchor }), n: lbl(gt, x, yR + 12, '', { size: 8, anchor }), m: lbl(gt, x, yR + 23, '', { size: 8, fill: '#b42318', anchor }) });
+  const rows = [mk(2, 'ציר המנוע', 'start'), mk(x2 + 10, 'גל ביניים'), mk(x3 + 4, 'יציאה'), mk(xw, 'גלגל')];
+  lbl(gt, 200, 222, 'סל"ד מתחלק ביחס · מומנט מוכפל ביחס', { size: 8, fill: '#5b6576' });
+  GT = { G1, G2, G3, G4, W, x: [x1, x2, x3, xw], rows, i1: b / a, i: ratioOf(S.teeth), teeth: S.teeth, spin: el('text', {}, gt) };
+}
+let angM = 0;
+function drawGears(s) {
+  const [a, b, c, d] = GT.teeth, [x1, x2, x3, xw] = GT.x;
+  const a2 = -angM * a / b, a4 = -a2 * c / d;
+  GT.G1.setAttribute('transform', `translate(${x1} ${CY}) rotate(${angM})`);
+  GT.G2.setAttribute('transform', `translate(${x2} ${CY}) rotate(${a2 + 180 / b})`);
+  GT.G3.setAttribute('transform', `translate(${x2} ${CY}) rotate(${a2})`);
+  GT.G4.setAttribute('transform', `translate(${x3} ${CY}) rotate(${a4 + 180 / d})`);
+  GT.W.setAttribute('transform', `translate(${xw} ${CY}) rotate(${a4})`);
+  const n1 = s.nM, n2 = n1 / GT.i1, n3 = n1 / GT.i, M1 = s.Tm, M2 = M1 * GT.i1 * Math.sqrt(CAR.eta), M3 = s.Tw;
+  [[n1, M1], [n2, M2], [n3, M3], [n3, M3]].forEach(([n, M], k) => { GT.rows[k].n.textContent = `${fmt(n)} סל"ד`; GT.rows[k].m.textContent = `${fmt(M)} נ"מ`; });
+}
+
+/* =========================================================================
+   הגרף: סל"ד המנוע מול מהירות הרכב
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 40, x1: 372, y0: 186, y1: 24 };
+let G = {};
+function buildGraph(k) {
+  gsvg.replaceChildren();
+  const S = SC[k], VMAX = 240, NMAX = 18000;
+  const X = (v) => GW.x0 + (GW.x1 - GW.x0) * v / VMAX, Y = (n) => GW.y0 - (GW.y0 - GW.y1) * n / NMAX;
+  for (let n = 0; n <= NMAX; n += 3000) { el('line', { x1: GW.x0, y1: Y(n), x2: GW.x1, y2: Y(n), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(n) + 3, n ? `${n / 1000}k` : '0', { size: 7.5, anchor: 'end', halo: false }); }
+  for (let v = 0; v <= VMAX; v += 40) lbl(gsvg, X(v), GW.y0 + 11, `${v}`, { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 23, 'קמ"ש', { size: 8, anchor: 'end' });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 9, 'סל"ד', { size: 8, anchor: 'end', bold: true });
+  el('line', { x1: GW.x0, y1: Y(CAR.nMax), x2: GW.x1, y2: Y(CAR.nMax), stroke: '#b42318', 'stroke-dasharray': '4 3' }, gsvg);
+  lbl(gsvg, GW.x0 + 4, Y(CAR.nMax) - 4, 'סל"ד מרבי 16,000', { size: 7.5, anchor: 'start', fill: '#b42318' });
+  const line = (i, col, w, dash) => { const vEnd = kmh(CAR.nMax / i); el('line', { x1: X(0), y1: Y(0), x2: X(Math.min(vEnd, VMAX)), y2: Y(Math.min(CAR.nMax, (VMAX * i) / (0.377 * CAR.r))), stroke: col, 'stroke-width': w, 'stroke-dasharray': dash || '' }, gsvg); return vEnd; };
+  const legend = [];
+  if (S.cmp === 'ratio') {
+    line(9, '#9db7dc', 2, '5 3'); line(6, '#2f6fd6', 2.4);
+    legend.push(['#2f6fd6', 'חשמלי 6:1'], ['#9db7dc', 'חשמלי 9:1']);
+  } else {
+    const vEnd = line(9, '#2f6fd6', 2.4);
+    el('line', { x1: X(vEnd), y1: Y(0), x2: X(vEnd), y2: Y(CAR.nMax), stroke: '#2f6fd6', 'stroke-dasharray': '2 2' }, gsvg);
+    lbl(gsvg, X(vEnd) - 3, Y(1500), `${Math.round(vEnd)} קמ"ש`, { size: 7.5, anchor: 'end', fill: '#2f6fd6', bold: true });
+    legend.push(['#2f6fd6', 'חשמלי, הילוך אחד']);
+  }
+  if (S.cmp === 'petrol') {
+    el('rect', { x: GW.x0, y: Y(PETROL.max), width: GW.x1 - GW.x0, height: Y(1000) - Y(PETROL.max), fill: '#f6d3c0', opacity: 0.45 }, gsvg);
+    let d = '';
+    for (let v = 0; v <= VMAX; v += 0.5) { const p = petrolAt(v); d += `${d ? 'L' : 'M'}${X(v).toFixed(1)},${Y(p.n).toFixed(1)}`; }
+    el('path', { d, fill: 'none', stroke: '#ea7a12', 'stroke-width': 2 }, gsvg);
+    legend.push(['#ea7a12', 'בנזין, 6 הילוכים']);
+  }
+  legend.forEach(([c, t], j) => { const x = GW.x1 - 4 - j * 96; el('rect', { x: x - 10, y: 6, width: 10, height: 8, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 14, 13.5, t, { size: 8, anchor: 'end' }); });
+  G = { X, Y, dot: el('circle', { r: 4, fill: '#2f6fd6', stroke: '#fff', 'stroke-width': 1.5 }, gsvg),
+    pdot: S.cmp === 'petrol' ? el('circle', { r: 4, fill: '#ea7a12', stroke: '#fff', 'stroke-width': 1.5 }, gsvg) : null,
+    gearTxt: S.cmp === 'petrol' ? lbl(gsvg, 0, 0, '', { size: 8, bold: true, fill: '#c2410c' }) : null };
+}
+function drawGraph(s) {
+  G.dot.setAttribute('cx', Math.min(G.X(s.v), GW.x1)); G.dot.setAttribute('cy', G.Y(s.nM));
+  if (G.pdot) { const p = petrolAt(s.v); G.pdot.setAttribute('cx', G.X(s.v)); G.pdot.setAttribute('cy', G.Y(p.n));
+    G.gearTxt.setAttribute('x', G.X(s.v) + 6); G.gearTxt.setAttribute('y', G.Y(p.n) - 7); G.gearTxt.setAttribute('text-anchor', 'start'); G.gearTxt.textContent = `הילוך ${p.g}`; }
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1;
+const at = (t) => RUNS[cur][clamp(Math.round(t / 0.02), 0, RUNS[cur].length - 1)];
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = Math.min(time, SC[i].T);
+  buildGears(SC[i]); buildGraph(i);
+  document.getElementById('time').max = SC[i].T;
+  document.getElementById('scTitle').textContent = SC[i].title;
+  document.getElementById('scInfo').textContent = SC[i].info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+function readouts(s, S) {
+  const r = [
+    { label: 'מהירות', text: `${s.v.toFixed(0)} km/h` },
+    { label: 'סל"ד מנוע', text: fmt(s.nM), cls: s.lim ? 'hi' : '' },
+    { label: 'סל"ד גלגל', text: fmt(s.nW) },
+    { label: 'מומנט מנוע', text: `${fmt(s.Tm)} N·m` },
+    { label: 'מומנט בגלגלים', text: `${fmt(s.Tw)} N·m` },
+    { label: 'הספק', text: `${s.P.toFixed(0)} kW` },
+  ];
+  if (S.cmp === 'petrol') { const p = petrolAt(s.v); r[5] = { label: 'בנזין: הילוך / סל"ד', text: `${p.g} / ${fmt(p.n)}` }; }
+  if (S.cmp === 'ratio') { r[2] = { label: 'זינוק ל־100, יחס 9', text: `${RUN9.t100.toFixed(1)} s` }; r[5] = { label: 'זינוק ל־100, יחס 6', text: `${RUNS[2].t100.toFixed(1)} s`, cls: 'hi' }; }
+  return r;
+}
+let lastPost = -1, wall = 0;
+function render() {
+  const s = at(time), S = SC[cur];
+  drawGears(s); drawGraph(s);
+  const k = phaseOf(s), P = PH[k];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  const r = readouts(s, S);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    const i = ratioOf(S.teeth);
+    const formula = `n<sub>wheel</sub> = ${fmt(s.nM)} / ${i.toFixed(1)} = ${fmt(s.nW)} rpm · M<sub>wheel</sub> = ${fmt(s.Tm)} × ${i.toFixed(1)} × 0.95 = ${fmt(s.Tw)} N·m`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) {
+    time += dt * speed;
+    if (time > SC[cur].T) { time = 0; }
+    angM = (angM + (at(time).nM / 60) * 360 * dt * speed / 100) % 360;        // מוצג לאט פי 100
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 2 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '2×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '3') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-3])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 2) : 0);
+time = q.has('t') ? +q.get('t') : playing ? 0 : 6;
+angM = 17;
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

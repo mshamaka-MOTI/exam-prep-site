@@ -4,7 +4,7 @@ exam: "773701"
 course: vehicle
 order: 5
 draft: false
-labs: ["gearbox-3d", "differential", "differential-3d", "clutch-3d", "tc-3d"]
+labs: ["gearbox-3d", "differential", "differential-3d", "clutch-3d", "tc-3d", "cv-joint"]
 quizFrom: ["97006/drivetrain", "97007/drivetrain"]
 mustKnow:
   - "להסביר את מיקום המצמד ותפקידו, ואת השפעת מקדם החיכוך וקפיצי הדיסקה"
@@ -109,6 +109,10 @@ $$n_{engine} = 4000 \cdot \frac{10}{120} \approx 333\ rpm$$
 **תפקיד**: להעביר תנועה סיבובית מתיבת ההילוכים לדיפרנציאל (ברכב עם הנעה אחורית).
 
 **מפרקים** בשני הקצוות (מפרקי קרדן) מאפשרים העברה **בזוויות משתנות** – הסרן האחורי עולה ויורד עם המתלה. שני מפרקים מורכבים כך שאי־האחידות של האחד **מבטלת** את של השני.
+
+מפרק קרדן יחיד בזווית מסובב את הגל שאחריו לא אחיד: מאיץ ומאט פעמיים בכל סיבוב. בהנעה קדמית משתמשים במפרקי מהירות קבועה (CV).
+
+<div data-lab-slot="cv-joint"></div>
 
 ### מונחים באנגלית (בחינה 2023)
 Engine – מנוע · Transmission – תיבת הילוכים · Drive Shaft – גל הינע · Axle – סרן / בית הדיפרנציאל · Transmission Angle – זווית התיבה · Axle Angle – זווית הסרן.
