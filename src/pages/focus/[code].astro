@@ -17,6 +17,23 @@ const items = focusItems(f);
 const topics = await getCollection('topics', (t) => t.data.exam === f.code || items.some((i) => i.topics.includes(t.id)));
 const title = (id: string) => topics.find((t) => t.id === id)?.data.title ?? id;
 
+// תרגול לסעיף: השאלות מהמאגר, כקישורים לשאלה בדף הנושא שלה (#q-…, הלשונית "תרגול" נפתחת עליה)
+const wanted = new Set(items.flatMap((i) => i.practice ?? []));
+const questions = new Map((await getCollection('questions', (q) => wanted.has(q.id))).map((q) => [q.id, q]));
+const practiceOf = (it: (typeof items)[number]) =>
+  (it.practice ?? []).map((id) => {
+    const q = questions.get(id);
+    if (!q) throw new Error(`focus.ts: אין שאלה ${id} (מיקוד ${f.code}, שאלה ${it.n})`);
+    const d = q.data;
+    const origin = d.sitting ? `מבחן ${d.exam}, ${d.sitting.slice(0, 4)}` : `תרגול ${d.exam}`;
+    return {
+      href: url(`/topic/${d.topic}/#q-${q.id.replace(/\//g, '-')}`),
+      title: d.title,
+      meta: `${origin} · ${d.kind === 'closed' ? 'אמריקאית' : 'פתוחה'}`,
+      own: d.exam === f.code,
+    };
+  });
+
 // תוכנית: שבוע אבחון, ארבעה שבועות לימוד (השאלות לפי הסדר, בערך שווה), ושבוע חזרה
 const chunks: (typeof items)[] = [[], [], [], []];
 items.forEach((it, i) => chunks[Math.min(3, Math.floor((i * 4) / items.length))].push(it));
@@ -73,6 +90,7 @@ const closedOpen = f.code === '773701';
         <h3>{p.name}</h3>
         <ol class="fx-list">
           {p.items.map((it) => {
+            const prac = practiceOf(it);
             return (
               <li class="fx-item card" data-fx-item={it.n} id={`q${it.n}`}>
                 <div class="fx-num" aria-hidden="true">{it.n}</div>
@@ -89,6 +107,20 @@ const closedOpen = f.code === '773701';
                   <p class="fx-links"><span class="muted">בשיעור:</span>
                     {it.topics.map((t) => <a href={url(`/topic/${t}/`)}>{title(t)}</a>)}
                   </p>
+                  {prac.length > 0 && (
+                    <details class="fx-practice">
+                      <summary>תרגול לסעיף ({prac.length} שאלות)</summary>
+                      {it.practiceNote && <p class="fx-pnote muted">{it.practiceNote}</p>}
+                      <ol class="fx-qs">
+                        {prac.map((q) => (
+                          <li class={q.own ? undefined : 'fx-other'}>
+                            <a href={q.href}>{q.title}</a> <span class="muted">{q.meta}</span>
+                          </li>
+                        ))}
+                      </ol>
+                      {prac.some((q) => !q.own) && <p class="fx-pnote muted">שאלות עם קו מקווקו בצד הן שאלות דומות משאלונים אחרים.</p>}
+                    </details>
+                  )}
                   <fieldset class="fx-checks no-print">
                     <legend class="sr-only">ההתקדמות שלי בשאלה {it.n}</legend>
                     <label><input type="checkbox" data-fx-key={`${it.n}:learn`} /> למדתי</label>
@@ -187,6 +219,10 @@ const closedOpen = f.code === '773701';
   .fx-points { margin: 6px 0; }
   .fx-note { background: #fff6dd; border-inline-start: 4px solid #d98e04; padding: 6px 10px; margin: 6px 0; color: #3d2c00; }
   .fx-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .fx-qs { margin: 6px 0; padding-inline-start: 1.4rem; display: grid; gap: 4px; }
+  .fx-qs .muted { font-size: 0.85rem; }
+  .fx-qs .fx-other { border-inline-start: 2px dashed var(--line); padding-inline-start: 6px; }
+  .fx-pnote { font-size: 0.88rem; margin: 4px 0; }
   .fx-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 0; padding: 0; margin: 6px 0 0; }
   .fx-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
   .fx-weeks { padding-inline-start: 1.3rem; display: grid; gap: 10px; }
