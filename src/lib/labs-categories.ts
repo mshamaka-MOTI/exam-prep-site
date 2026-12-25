@@ -6,7 +6,7 @@ export type LabCategory = { id: string; title: string; blurb: string; labs: stri
 export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'engine', title: 'מנוע', blurb: 'מנוע בעירה: מחזור, הזרקה ודלק, תזמון, סיכה וקירור, פליטה וטורבו.',
-    labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'bore-stroke', 'wankel', 'crank-forces', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire',
+    labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'bore-stroke', 'wankel', 'crank-forces', 'stress-strain', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire',
       'fuel-intro', 'common-rail', 'venturi', 'turbo', 'turbo-3d', 'oil-system', 'oil-wedge', 'water-pump',
       'cat-chem', 'cat-eff', 'dpf', 'crank-current', 'thermo-pv', 'otto-diesel'],
   },
