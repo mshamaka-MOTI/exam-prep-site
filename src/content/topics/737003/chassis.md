@@ -5,7 +5,7 @@ course: systems
 order: 8
 draft: false
 quizFrom: ["97006/steering-tires-suspension", "97006/bearings-balance"]
-labs: ["steering-geo", "suspension-types", "suspension", "oil-wedge"]
+labs: ["steering-geo", "suspension-types", "suspension", "oil-wedge", "spring-rate"]
 mustKnow:
   - "לחשב את זווית ההיגוי של הגלגל החיצוני לפי עקרון אקרמן"
   - "לשיים את זוויות ההיגוי שמחזירות את ההגה למרכז"
@@ -95,6 +95,10 @@ $$k = \frac{F}{x}$$
 | **מבנה** | מרווחים **שווים** בין הכריכות | מרווחים **משתנים**: בחלק אחד הכריכות צפופות |
 | **קבוע הקפיץ** | **קבוע** לכל אורך הכיווץ | **גדל** עם הכיווץ: הכריכות הצפופות נסגרות ויוצאות מהעבודה |
 | **התנהגות** | צפוי ואחיד | רך בבורות קטנים, נוקשה בעומס גדול |
+
+במודל הבא רואים איך קפיץ מתכווץ לפי הכוח, ואיך קפיץ פרוגרסיבי נעשה נוקשה כשהכריכות הצפופות נסגרות.
+
+<div data-lab-slot="spring-rate"></div>
 
 <div data-lab-slot="suspension-types"></div>
 

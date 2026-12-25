@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נוזל קירור: תרמוסטט, קפיאה, לחץ ונקודת רתיחה</title>
+<meta name="description" content="אנימציה של מערכת הקירור: התרמוסטט שנפתח בחימום, מים מול נוזל עם גליקול בקור, איך לחץ במערכת מעלה את נקודת הרתיחה, ומה קורה כשפותחים פקק מקרן חם.">
+<style>
+/* =========================================================================
+   נוזל קירור. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   נקודת הרתיחה של מים לפי הלחץ: מטבלת אדים (1 bar: 99.6°C, 2 bar: 120.2°C).
+   נקודות הקיפאון של תערובת אתילן גליקול ומים: ערכים מעוגלים בערך (50% ≈ −37°C).
+   לחץ הפקק (1 bar מעל האטמוספרה) ופתיחת התרמוסטט (כ־90°C): לדוגמה.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>נוזל קירור</h1>
+    <p>תרמוסטט, קפיאה, לחץ ונקודת רתיחה. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>תרמוסטט</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>קפיאה</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>לחץ ורתיחה</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>פקק חם</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="מערכת הקירור">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="בתרחיש הראשון מנוע, משאבה, תרמוסטט ומקרן עם נקודות שזורמות בצינורות. בתרחיש השני שני גושי מנוע בקור: אחד עם מים ואחד עם גליקול. בתרחישים 3–4 מקרן עם פקק לחץ, מד לחץ ומדחום"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: הטמפרטורה לפי הזמן, נקודת הקיפאון לפי אחוז הגליקול, או נקודת הרתיחה לפי הלחץ"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="16" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- נתונים ---------------- */
+// נקודת רתיחה של מים לפי לחץ מוחלט (bar → °C), טבלת אדים
+const STEAM = [[0.8, 93.5], [1.0, 99.6], [1.2, 104.8], [1.4, 109.3], [1.6, 113.3], [1.8, 116.9], [2.0, 120.2], [2.2, 123.3], [2.4, 126.1], [2.6, 128.7]];
+const interp = (tab, x) => { if (x <= tab[0][0]) return tab[0][1]; for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const [x0, y0] = tab[i - 1], [x1, y1] = tab[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return tab[tab.length - 1][1]; };
+const Tboil = (p) => interp(STEAM, p);
+// נקודת קיפאון של אתילן גליקול במים (% → °C), ערכים מעוגלים בערך
+const FRZ = [[0, 0], [10, -4], [20, -9], [30, -15], [40, -24], [50, -37], [60, -52]];
+const Tfreeze = (pc) => interp(FRZ, pc);
+const SC = [
+  { title: 'התרמוסטט בחימום', T: 16,
+    info: 'מתניעים מנוע קר. המשאבה מסחררת את הנוזל רק בתוך המנוע (דרך המעקף), כי התרמוסטט סגור: כך המנוע מתחמם מהר. בטמפרטורת העבודה, בערך 90°C, התרמוסטט נפתח, והנוזל עובר גם במקרן, שם האוויר לוקח את החום. הטמפרטורה נשארת יציבה.' },
+  { title: 'מים מול גליקול בקור', T: 14,
+    info: 'שני גושי מנוע ביום קר מאוד. מים קופאים ב־0°C ומתפשטים בערך ב־9% כשהם הופכים לקרח. הקרח לוחץ על הדפנות ויכול לסדוק את גוש המנוע, ראש המנוע, המקרן והצינורות. תערובת של 50% אתילן גליקול קופאת רק בערך ב־−37°C.' },
+  { title: 'לחץ מעלה את נקודת הרתיחה', T: 14,
+    info: 'בלחץ האטמוספרה (בערך 1 bar) מים רותחים ב־100°C. כשהנוזל מתחמם הוא מתפשט, והלחץ במערכת הסגורה עולה. פקק המקרן מחזיק לחץ (כאן לדוגמה 1 bar מעל האטמוספרה, כלומר 2 bar מוחלט), ושם מים רותחים רק ב־120°C. כך הנוזל עובד מעל 100°C בלי לרתוח. הגליקול מעלה את נקודת הרתיחה עוד קצת.' },
+  { title: 'פותחים פקק כשהמנוע חם', T: 12,
+    info: 'המערכת חמה: 115°C ובערך 1.9 bar מוחלט. הנוזל לא רותח כי הלחץ גבוה. ברגע שפותחים את הפקק הלחץ יורד ל־1 bar, ונקודת הרתיחה יורדת ל־100°C. הנוזל חם יותר מנקודת הרתיחה החדשה, ולכן הוא רותח בבת אחת ופורץ החוצה כאדים ונוזל רותח. לכן אף פעם לא פותחים פקק כשהמנוע חם.' },
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-z][A-Za-z₀-₉]*|[-+−]?\d[\d.,]*(?:\s?(?:°C|bar|%))?)(?:\s?[=·/]\s?[-+−]?\d[\d.,]*(?:\s?(?:°C|bar|%))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sgn = (x, d = 0) => (x < 0 ? '−' : '') + fmt(Math.abs(x), d);
+// צבע הנוזל לפי הטמפרטורה: כחול קר, אדום חם
+const tcol = (T) => { const u = clamp((T - 10) / 100, 0, 1); return `rgb(${Math.round(lerp(59, 220, u))},${Math.round(lerp(130, 60, u))},${Math.round(lerp(246, 50, u))})`; };
+function thermo(g, x, y, h, T, Tmin, Tmax, label) {
+  el('rect', { x: x - 5, y, width: 10, height: h, rx: 5, fill: '#fff', stroke: '#1c2333' }, g);
+  const u = clamp((T - Tmin) / (Tmax - Tmin), 0, 1);
+  el('rect', { x: x - 2.5, y: y + h - 2 - u * (h - 4), width: 5, height: u * (h - 4) + 2, rx: 2, fill: T < 0 ? '#2f6fd6' : '#dc2626' }, g);
+  el('circle', { cx: x, cy: y + h + 5, r: 7, fill: T < 0 ? '#2f6fd6' : '#dc2626', stroke: '#1c2333' }, g);
+  lbl(g, x, y - 6, label, { size: 10, bold: true, fill: '#1c2333' });
+}
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+let D = {};
+function build() {
+  cv.replaceChildren(); D = {};
+  if (cur === 0) {
+    // מקרן
+    D.rad = el('rect', { x: 30, y: 40, width: 80, height: 160, rx: 4, fill: '#e2e8f0', stroke: '#1c2333' }, cv);
+    for (let y = 50; y < 196; y += 8) el('line', { x1: 34, x2: 106, y1: y, y2: y, stroke: '#94a3b8' }, cv);
+    
+    // מנוע
+    D.eng = el('rect', { x: 230, y: 80, width: 120, height: 100, rx: 6, fill: '#cbd5e1', stroke: '#1c2333' }, cv);
+    for (let i = 0; i < 3; i++) el('rect', { x: 245 + i * 34, y: 95, width: 24, height: 60, rx: 4, fill: '#94a3b8', stroke: '#475569' }, cv);
+    lbl(cv, 290, 172, 'מנוע', { size: 9, bold: true, fill: '#1c2333' });
+    // צינורות (מסלולים לנקודות הזרימה)
+    D.pBy = 'M290,80 V50 H190 V200 H230 V180';                   // מעקף: מהמנוע לתרמוסטט ובחזרה למשאבה
+    D.pRad = 'M290,80 V50 H190 V30 H70 V40 M70,200 V225 H190 V200 H230 V180';
+    D.pRadA = 'M290,80 V50 H190 V30 H70 V40';
+    D.pRadB = 'M70,200 V225 H190 V200 H230 V180';
+    D.hoseBy = el('path', { d: 'M290,80 V50 H190 V200 H230 V180', fill: 'none', stroke: '#94a3b8', 'stroke-width': 9, 'stroke-linejoin': 'round' }, cv);
+    D.hoseA = el('path', { d: D.pRadA, fill: 'none', stroke: '#94a3b8', 'stroke-width': 9, 'stroke-linejoin': 'round' }, cv);
+    D.hoseB = el('path', { d: D.pRadB, fill: 'none', stroke: '#94a3b8', 'stroke-width': 9, 'stroke-linejoin': 'round' }, cv);
+    D.flowBy = el('path', { d: 'M290,80 V50 H190 V200 H230 V180', fill: 'none', 'stroke-width': 5, 'stroke-linejoin': 'round' }, cv);
+    D.flowA = el('path', { d: D.pRadA, fill: 'none', 'stroke-width': 5, 'stroke-linejoin': 'round' }, cv);
+    D.flowB = el('path', { d: D.pRadB, fill: 'none', 'stroke-width': 5, 'stroke-linejoin': 'round' }, cv);
+    // תרמוסטט
+    el('rect', { x: 176, y: 36, width: 28, height: 28, rx: 4, fill: '#fef3c7', stroke: '#1c2333' }, cv);
+    D.valve = el('line', { x1: 182, x2: 198, y1: 42, y2: 42, stroke: '#b45309', 'stroke-width': 3, 'stroke-linecap': 'round' }, cv);
+    lbl(cv, 158, 26, 'תרמוסטט', { size: 8.5, bold: true, fill: '#b45309', anchor: 'middle' });
+    // משאבה
+    el('circle', { cx: 190, cy: 200, r: 13, fill: '#e2e8f0', stroke: '#1c2333' }, cv);
+    D.imp = el('path', { d: 'M190,190 V210 M180,200 H200 M183,193 L197,207 M197,193 L183,207', stroke: '#475569', 'stroke-width': 1.5 }, cv);
+    lbl(cv, 208, 216, 'משאבה', { size: 8.5, bold: true, fill: '#1c2333', anchor: 'start' });
+    lbl(cv, 150, 120, 'מעקף', { size: 8.5, fill: '#5b6576' });
+    D.dotsBy = Array.from({ length: 9 }, () => el('circle', { r: 2.4, fill: '#fff' }, cv));
+    D.dotsR = Array.from({ length: 14 }, () => el('circle', { r: 2.4, fill: '#fff' }, cv));
+    D.lenBy = D.flowBy.getTotalLength(); D.lenA = D.flowA.getTotalLength(); D.lenB = D.flowB.getTotalLength();
+    D.big = lbl(cv, 330, 30, '', { size: 13, bold: true, fill: '#1c2333' });
+    lbl(cv, 70, 124, 'מקרן', { size: 10, bold: true, fill: '#1c2333' });
+    D.air = el('g', {}, cv);
+    for (let i = 0; i < 4; i++) el('path', { d: `M8,${70 + i * 34} h14 l-4,-3 M22,${70 + i * 34} l-4,3`, stroke: '#2f6fd6', 'stroke-width': 1.5, fill: 'none' }, D.air);
+  } else if (cur === 1) {
+    D.blocks = [[110, 'מים בלבד', 0], [290, '50% גליקול', 50]].map(([cx, name, pc]) => {
+      const g = el('g', {}, cv);
+      lbl(g, cx, 30, name, { size: 10, bold: true, fill: '#1c2333' });
+      lbl(g, cx, 44, `קופא ב־${sgn(Tfreeze(pc))}°C`, { size: 8.5 });
+      const body = el('rect', { x: cx - 60, y: 60, width: 120, height: 130, rx: 8, fill: '#cbd5e1', stroke: '#1c2333', 'stroke-width': 1.5 }, g);
+      const jacket = el('rect', { x: cx - 48, y: 72, width: 96, height: 106, rx: 5, fill: '#93c5fd' }, g);
+      const cyls = [0, 1].map((i) => el('rect', { x: cx - 36 + i * 42, y: 84, width: 30, height: 82, rx: 4, fill: '#94a3b8', stroke: '#475569' }, g));
+      const ice = el('g', { opacity: 0 }, g);
+      for (let i = 0; i < 14; i++) { const x = cx - 44 + (i * 37) % 88, y = 76 + (i * 53) % 98; el('path', { d: `M${x - 4},${y} h8 M${x},${y - 4} v8 M${x - 3},${y - 3} l6,6 M${x + 3},${y - 3} l-6,6`, stroke: '#fff', 'stroke-width': 1.2 }, ice); }
+      const crack = el('path', { d: `M${cx + 60},92 l-10,8 l6,6 l-12,10 l5,7 l-10,9`, stroke: '#b91c1c', 'stroke-width': 2.4, fill: 'none', opacity: 0 }, g);
+      const st = lbl(g, cx, 212, '', { size: 9.5, bold: true });
+      return { cx, pc, body, jacket, ice, crack, st };
+    });
+    D.th = el('g', {}, cv);
+  } else {
+    // מקרן עם פקק, מד לחץ ומדחום
+    el('rect', { x: 120, y: 70, width: 150, height: 140, rx: 5, fill: '#e2e8f0', stroke: '#1c2333' }, cv);
+    D.liq = el('rect', { x: 128, y: 92, width: 134, height: 110, fill: '#93c5fd' }, cv);
+    for (let y = 100; y < 202; y += 9) el('line', { x1: 128, x2: 262, y1: y, y2: y, stroke: '#fff', 'stroke-opacity': 0.5 }, cv);
+    el('rect', { x: 180, y: 50, width: 30, height: 22, fill: '#e2e8f0', stroke: '#1c2333' }, cv);
+    D.cap = el('g', {}, cv);
+    el('rect', { x: 172, y: 40, width: 46, height: 12, rx: 3, fill: '#475569', stroke: '#1c2333' }, D.cap);
+    lbl(D.cap, 195, 36, 'פקק לחץ', { size: 8.5, bold: true, fill: '#1c2333' });
+    D.bub = el('g', {}, cv);
+    D.steam = el('g', {}, cv);
+    // מד לחץ
+    el('circle', { cx: 330, cy: 100, r: 30, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.5 }, cv);
+    for (let i = 0; i <= 3; i++) { const a = Math.PI * (0.75 + i * 0.5); el('line', { x1: 330 + 24 * Math.cos(a), y1: 100 + 24 * Math.sin(a), x2: 330 + 29 * Math.cos(a), y2: 100 + 29 * Math.sin(a), stroke: '#1c2333' }, cv); lbl(cv, 330 + 17 * Math.cos(a), 103 + 17 * Math.sin(a), String(i), { size: 7.5, halo: false }); }
+    D.needle = el('line', { x1: 330, y1: 100, stroke: '#b91c1c', 'stroke-width': 2, 'stroke-linecap': 'round' }, cv);
+    lbl(cv, 330, 146, 'bar מוחלט', { size: 8, fill: '#1c2333' });
+    D.pT = lbl(cv, 330, 160, '', { size: 10, bold: true, fill: '#1c2333' });
+    D.th = el('g', {}, cv);
+    D.tb = lbl(cv, 330, 196, '', { size: 9, bold: true, fill: '#b45309' });
+    D.tb2 = lbl(cv, 330, 210, 'נקודת הרתיחה עכשיו', { size: 8 });
+  }
+}
+function draw(st) {
+  if (cur === 0) {
+    const col = tcol(st.T);
+    D.flowBy.setAttribute('stroke', col); D.flowA.setAttribute('stroke', st.open > 0.02 ? col : '#cbd5e1'); D.flowB.setAttribute('stroke', st.open > 0.02 ? tcol(st.T - 12 * st.open) : '#cbd5e1');
+    D.eng.setAttribute('fill', `color-mix(in srgb, ${col} 25%, #cbd5e1)`);
+    D.valve.setAttribute('transform', `rotate(${-80 * st.open} 190 42)`);
+    D.imp.setAttribute('transform', `rotate(${(wall * 400) % 360} 190 200)`);
+    D.dotsBy.forEach((d, i) => { const p = D.flowBy.getPointAtLength(((i / D.dotsBy.length) * D.lenBy + wall * 40 * (1 - 0.6 * st.open)) % D.lenBy); d.setAttribute('cx', p.x); d.setAttribute('cy', p.y); });
+    const LR = D.lenA + D.lenB;
+    D.dotsR.forEach((d, i) => { let s = ((i / D.dotsR.length) * LR + wall * 40 * st.open) % LR; const p = s < D.lenA ? D.flowA.getPointAtLength(s) : D.flowB.getPointAtLength(s - D.lenA); d.setAttribute('cx', p.x); d.setAttribute('cy', p.y); d.setAttribute('opacity', st.open > 0.02 ? 1 : 0); });
+    D.air.setAttribute('opacity', st.open > 0.02 ? 1 : 0.2);
+    D.big.textContent = `${fmt(st.T)}°C`; D.big.setAttribute('fill', col);
+  } else if (cur === 1) {
+    D.blocks.forEach((b) => {
+      const Tf = Tfreeze(b.pc), frozen = st.T <= Tf, deep = frozen ? clamp((Tf - st.T) / 4, 0, 1) : 0;
+      b.jacket.setAttribute('fill', frozen ? '#e0f2fe' : (st.T < 5 ? '#60a5fa' : '#93c5fd'));
+      b.ice.setAttribute('opacity', deep.toFixed(2));
+      const sc = 1 + (b.pc === 0 ? 0.04 * deep : 0);
+      b.jacket.setAttribute('transform', `translate(${b.cx},125) scale(${sc}) translate(${-b.cx},-125)`);
+      const cracked = b.pc === 0 && deep >= 1;
+      b.crack.setAttribute('opacity', cracked ? 1 : 0);
+      b.st.textContent = cracked ? 'קפא והתפשט: סדק בגוש!' : frozen ? 'מתחיל לקפוא' : 'נוזלי';
+      b.st.setAttribute('fill', cracked ? '#b91c1c' : frozen ? '#b45309' : '#16a34a');
+    });
+    D.th.replaceChildren(); thermo(D.th, 200, 70, 110, st.T, -45, 25, `${sgn(st.T)}°C`);
+  } else {
+    D.liq.setAttribute('fill', st.boiling ? '#fca5a5' : `color-mix(in srgb, ${tcol(st.T)} 45%, #dbeafe)`);
+    const a = Math.PI * (0.75 + clamp(st.p, 0, 3) * 0.5); D.needle.setAttribute('x2', 330 + 22 * Math.cos(a)); D.needle.setAttribute('y2', 100 + 22 * Math.sin(a));
+    D.pT.textContent = `p = ${fmt(st.p, 2)} bar`;
+    D.th.replaceChildren(); thermo(D.th, 70, 80, 100, st.T, 0, 140, `${fmt(st.T)}°C`);
+    D.tb.textContent = `Tb = ${fmt(Tboil(st.p), 1)}°C`;
+    D.cap.setAttribute('transform', st.capOff ? `translate(${40 * st.capOff},${-30 * st.capOff}) rotate(${25 * st.capOff} 195 46)` : '');
+    D.bub.replaceChildren(); D.steam.replaceChildren();
+    if (st.boiling) {
+      for (let i = 0; i < 26; i++) { const x = 134 + ((i * 47) % 122), y = 200 - ((i * 31 + wall * 90 * (1 + (i % 3))) % 105); el('circle', { cx: x, cy: y, r: 2 + (i % 3), fill: 'none', stroke: '#fff', 'stroke-width': 1.2 }, D.bub); }
+      if (st.capOff) for (let i = 0; i < 9; i++) { const t = (wall * 1.4 + i / 9) % 1; el('circle', { cx: 195 + Math.sin(i * 2.1 + t * 5) * 14 * t, cy: 50 - t * 48, r: 4 + 10 * t, fill: '#e5e7eb', opacity: (1 - t) * 0.9 * st.capOff }, D.steam); }
+    }
+  }
+}
+
+/* =========================================================================
+   הגרף
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 46, x1: 384, y0: 186, y1: 22 };
+let G = {};
+function axes(xr, yr, xStep, yStep, xLab, yLab, xf = (v) => fmt(v), yf = (v) => sgn(v)) {
+  const X = (v) => GW.x0 + (GW.x1 - GW.x0) * (v - xr[0]) / (xr[1] - xr[0]), Y = (v) => GW.y0 - (GW.y0 - GW.y1) * (v - yr[0]) / (yr[1] - yr[0]);
+  for (let v = yr[0]; v <= yr[1] + 1e-9; v += yStep) { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 3, yf(v), { size: 7.5, anchor: 'end', halo: false }); }
+  for (let v = xr[0]; v <= xr[1] + 1e-9; v += xStep) lbl(gsvg, X(v), GW.y0 + 11, xf(v), { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 24, xLab, { size: 8, anchor: 'end', bold: true });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, yLab, { size: 8, anchor: 'start', bold: true });
+  return { X, Y };
+}
+const T1 = (t) => (t < 9 ? 20 + 70 * Math.sin((t / 9) * Math.PI / 2) : 90 + 1.2 * Math.sin((t - 9) * 2.2) * Math.exp(-(t - 9) / 3));
+const OPEN = (T) => clamp((T - 86) / 8, 0, 1);
+function buildGraph() {
+  gsvg.replaceChildren(); G = {};
+  const gT = document.getElementById('gTitle');
+  if (cur === 0) {
+    gT.textContent = 'טמפרטורת הנוזל ופתיחת התרמוסטט';
+    Object.assign(G, axes([0, 16], [0, 120], 2, 20, 't (s)', 'T (°C)'));
+    let d = '', o = ''; for (let t = 0; t <= 16.001; t += 0.1) { d += `${t ? 'L' : 'M'}${G.X(t).toFixed(1)},${G.Y(T1(t)).toFixed(1)}`; o += `${t ? 'L' : 'M'}${G.X(t).toFixed(1)},${G.Y(OPEN(T1(t)) * 100).toFixed(1)}`; }
+    el('path', { d: o, fill: 'none', stroke: '#b45309', 'stroke-width': 1.6, 'stroke-dasharray': '4 2' }, gsvg);
+    el('path', { d, fill: 'none', stroke: '#dc2626', 'stroke-width': 2.2 }, gsvg);
+    lbl(gsvg, G.X(4), G.Y(70), 'טמפרטורה', { size: 8.5, bold: true, fill: '#dc2626', anchor: 'end' });
+    lbl(gsvg, G.X(14), G.Y(56), 'פתיחת התרמוסטט (%)', { size: 8.5, bold: true, fill: '#b45309' });
+    el('line', { x1: GW.x0, x2: GW.x1, y1: G.Y(90), y2: G.Y(90), stroke: '#94a3b8', 'stroke-dasharray': '2 3' }, gsvg);
+    G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 3' }, gsvg);
+    G.dot = el('circle', { r: 4.5, fill: '#dc2626', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  } else if (cur === 1) {
+    gT.textContent = 'נקודת הקיפאון לפי אחוז הגליקול';
+    Object.assign(G, axes([0, 60], [-60, 20], 10, 20, 'גליקול (%)', 'T (°C)'));
+    let d = ''; FRZ.forEach(([x, y], i) => (d += `${i ? 'L' : 'M'}${G.X(x)},${G.Y(y)}`));
+    el('path', { d: d + `L${G.X(60)},${G.Y(-60)} L${G.X(0)},${G.Y(-60)} Z`, fill: '#e0f2fe' }, gsvg);
+    el('path', { d, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 2.2 }, gsvg);
+    lbl(gsvg, G.X(22), G.Y(-53), 'קופא', { size: 9, bold: true, fill: '#2f6fd6' });
+    lbl(gsvg, G.X(48), G.Y(5), 'נוזלי', { size: 9, bold: true, fill: '#16a34a' });
+    [[0, 0], [50, -37]].forEach(([x, y]) => { el('circle', { cx: G.X(x), cy: G.Y(y), r: 3.5, fill: '#2f6fd6' }, gsvg); lbl(gsvg, G.X(x) + (x ? -6 : 6), G.Y(y) + 14, `${sgn(y)}°C`, { size: 8, bold: true, fill: '#2f6fd6', anchor: x ? 'end' : 'start' }); });
+    G.amb = el('line', { x1: GW.x0, x2: GW.x1, stroke: '#1c2333', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }, gsvg);
+    G.ambT = lbl(gsvg, GW.x0 + 4, 0, '', { size: 8.5, bold: true, fill: '#1c2333', anchor: 'start' });
+  } else {
+    gT.textContent = 'נקודת הרתיחה של מים לפי הלחץ';
+    Object.assign(G, axes([0.8, 2.6], [80, 140], 0.2, 10, 'p (bar מוחלט)', 'T (°C)', (v) => fmt(v, 1), (v) => fmt(v)));
+    let d = ''; STEAM.forEach(([x, y], i) => (d += `${i ? 'L' : 'M'}${G.X(x).toFixed(1)},${G.Y(y).toFixed(1)}`));
+    el('path', { d: d + `L${G.X(0.8)},${G.Y(140)} Z`.replace(`L${G.X(0.8)}`, `L${G.X(2.6)},${G.Y(140)} L${G.X(0.8)}`), fill: '#fee2e2' }, gsvg);
+    el('path', { d, fill: 'none', stroke: '#b45309', 'stroke-width': 2.2 }, gsvg);
+    lbl(gsvg, G.X(1.1), G.Y(130), 'רותח (אדים)', { size: 9, bold: true, fill: '#b91c1c' });
+    lbl(gsvg, G.X(2.2), G.Y(95), 'נוזל', { size: 9, bold: true, fill: '#2f6fd6' });
+    [[1.0, 99.6, '100°C'], [2.0, 120.2, '120°C']].forEach(([x, y, t]) => { el('circle', { cx: G.X(x), cy: G.Y(y), r: 3.5, fill: '#b45309' }, gsvg); lbl(gsvg, G.X(x) + 6, G.Y(y) + 12, t, { size: 8, bold: true, fill: '#b45309', anchor: 'start' }); });
+    G.dot = el('circle', { r: 5, fill: '#1c2333', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  }
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[−-]?\d[\d.,]*\s?(?:°C|bar|%)/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  build(); buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur];
+  let st, P, r, formula;
+  if (cur === 0) {
+    const T = T1(time), open = OPEN(T); st = { T, open };
+    G.cur.setAttribute('x1', G.X(time)); G.cur.setAttribute('x2', G.X(time)); G.dot.setAttribute('cx', G.X(time)); G.dot.setAttribute('cy', G.Y(T));
+    P = open > 0.02 ? { name: 'תרמוסטט פתוח', nick: 'זרימה דרך המקרן', color: '#dc2626', text: 'הנוזל הגיע לטמפרטורת העבודה. התרמוסטט נפתח, והנוזל החם עובר במקרן ומתקרר.', k: 1 } : { name: 'תרמוסטט סגור', nick: 'חימום מהיר', color: '#2f6fd6', text: 'המנוע קר. התרמוסטט סגור והנוזל מסתובב רק בתוך המנוע דרך המעקף, כדי שהמנוע יתחמם מהר.', k: 0 };
+    r = [{ label: 'זמן', text: `${fmt(time, 1)} s` }, { label: 'טמפרטורה', text: `${fmt(T)}°C` }, { label: 'תרמוסטט', text: open > 0.02 ? `${fmt(open * 100)}% פתוח` : 'סגור' }, { label: 'זרימה במקרן', text: open > 0.02 ? 'כן' : 'לא' }, { label: 'מעקף', text: open > 0.98 ? 'כמעט סגור' : 'פתוח' }, { label: 'נפתח ב־', text: 'כ־90°C' }];
+    formula = open > 0.02 ? 'T ≈ 90°C → התרמוסטט פתוח → מנוע → מקרן → משאבה → מנוע' : 'T < 86°C → התרמוסטט סגור → מנוע → מעקף → משאבה → מנוע';
+  } else if (cur === 1) {
+    const T = 20 - 60 * clamp(time / (S.T * 0.8), 0, 1); st = { T };
+    G.amb.setAttribute('y1', G.Y(T)); G.amb.setAttribute('y2', G.Y(T)); G.ambT.setAttribute('y', G.Y(T) - 4); G.ambT.textContent = `בחוץ ${sgn(T)}°C`;
+    const wf = T <= 0, gf = T <= -37;
+    P = wf ? { name: gf ? 'גם הגליקול מתחיל לקפוא' : 'המים קפאו', nick: 'קרח מתפשט', color: '#b91c1c', text: gf ? 'מתחת לכ־−37°C גם תערובת 50% מתחילה לקפוא. באקלים קר מאוד מגדילים את אחוז הגליקול.' : 'המים קפאו והתפשטו, והקרח סדק את הגוש. התערובת עם הגליקול עדיין נוזלית.', k: 11 } : { name: 'שניהם נוזליים', nick: 'מעל 0°C', color: '#16a34a', text: 'מעל 0°C גם המים וגם התערובת נוזליים.', k: 10 };
+    r = [{ label: 'טמפרטורה בחוץ', text: `${sgn(T)}°C` }, { label: 'מים: קיפאון', text: '0°C' }, { label: 'מים עכשיו', text: wf ? 'קרח' : 'נוזל', cls: wf ? 'hi' : 'ok' }, { label: '50/50: קיפאון', text: 'כ־−37°C' }, { label: '50/50 עכשיו', text: gf ? 'קופא' : 'נוזל', cls: gf ? 'hi' : 'ok' }, { label: 'התפשטות הקרח', text: 'כ־9%' }];
+    formula = `T = ${sgn(T)}°C · מים: ${wf ? 'T ≤ 0°C → קרח' : 'T > 0°C → נוזל'} · 50% גליקול: ${gf ? 'T ≤ −37°C → קופא' : 'T > −37°C → נוזל'}`;
+  } else if (cur === 2) {
+    const u = clamp(time / (S.T * 0.8), 0, 1), T = 20 + 98 * u, p = 1 + 0.95 * clamp((T - 30) / 88, 0, 1) ** 1.3; st = { T, p, boiling: T > Tboil(p) };
+    G.dot.setAttribute('cx', G.X(p)); G.dot.setAttribute('cy', G.Y(clamp(T, 80, 140))); G.dot.setAttribute('opacity', T < 80 ? 0.3 : 1);
+    const Tb = Tboil(p);
+    P = T > 100 ? { name: 'מעל 100°C ועדיין נוזל', nick: 'בזכות הלחץ', color: '#b45309', text: 'הנוזל חם מ־100°C, אבל בלחץ הזה נקודת הרתיחה גבוהה יותר, ולכן הוא לא רותח.', k: 21 } : { name: 'מתחמם', nick: 'הלחץ עולה', color: '#2f6fd6', text: 'הנוזל מתחמם ומתפשט, והלחץ במערכת הסגורה עולה.', k: 20 };
+    r = [{ label: 'טמפרטורה', text: `${fmt(T)}°C` }, { label: 'לחץ מוחלט', text: `${fmt(p, 2)} bar` }, { label: 'לחץ מעל האטמוספרה', text: `${fmt(p - 1, 2)} bar` }, { label: 'נקודת רתיחה', text: `${fmt(Tb, 1)}°C` }, { label: 'מרווח עד רתיחה', text: `${fmt(Tb - T, 1)}°C`, cls: Tb - T < 5 ? 'hi' : 'ok' }, { label: 'מצב', text: st.boiling ? 'רותח' : 'נוזל' }];
+    formula = `p = ${fmt(p, 2)} bar → Tb = ${fmt(Tb, 1)}°C · T = ${fmt(T)}°C ${T < Tb ? '<' : '>'} Tb → ${T < Tb ? 'לא רותח' : 'רותח'}`;
+  } else {
+    const tOpen = 3, k = clamp((time - tOpen) / 0.6, 0, 1), p = lerp(1.9, 1.0, k), Tb = Tboil(p);
+    const T = time < tOpen ? 115 : Math.max(Tb, 115 - 15 * clamp((time - tOpen) / 5, 0, 1));
+    st = { T, p, boiling: T > Tb + 0.05 || (k > 0 && time - tOpen < 7), capOff: clamp((time - tOpen + 0.4) / 0.4, 0, 1) * (time >= tOpen - 0.4 ? 1 : 0) };
+    G.dot.setAttribute('cx', G.X(p)); G.dot.setAttribute('cy', G.Y(T));
+    P = time < tOpen ? { name: 'סגור ובלחץ', nick: '115°C ולא רותח', color: '#b45309', text: 'בלחץ של כ־1.9 bar נקודת הרתיחה כ־119°C, ולכן נוזל ב־115°C עדיין לא רותח.', k: 30 } : { name: 'הפקק נפתח: רתיחה פתאומית', nick: 'סכנת כוויה', color: '#b91c1c', text: 'הלחץ ירד ל־1 bar, ונקודת הרתיחה ירדה ל־100°C. הנוזל חם ממנה ורותח בבת אחת: אדים ונוזל רותח פורצים מהפתח.', k: 31 };
+    r = [{ label: 'פקק', text: time < tOpen ? 'סגור' : 'פתוח', cls: time < tOpen ? 'ok' : 'hi' }, { label: 'לחץ מוחלט', text: `${fmt(p, 2)} bar` }, { label: 'נקודת רתיחה', text: `${fmt(Tb, 1)}°C` }, { label: 'טמפרטורה', text: `${fmt(T)}°C` }, { label: 'מצב', text: st.boiling ? 'רותח' : 'נוזל', cls: st.boiling ? 'hi' : 'ok' }, { label: 'כלל', text: 'פותחים רק קר' }];
+    formula = `p = ${fmt(p, 2)} bar → Tb = ${fmt(Tb, 1)}°C · T = ${fmt(T)}°C ${T <= Tb + 0.05 && time < tOpen ? '<' : '≥'} Tb → ${st.boiling ? 'רותח' : 'לא רותח'}`;
+  }
+  draw(st);
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  if (playing || cur === 0 || cur >= 2) render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

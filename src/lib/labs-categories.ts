@@ -6,7 +6,7 @@ export type LabCategory = { id: string; title: string; blurb: string; labs: stri
 export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'engine', title: 'מנוע', blurb: 'מנוע בעירה: מחזור, הזרקה ודלק, תזמון, סיכה וקירור, פליטה וטורבו.',
-    labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'bore-stroke', 'wankel', 'crank-forces', 'stress-strain', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire',
+    labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'bore-stroke', 'wankel', 'crank-forces', 'stress-strain', 'coolant', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire',
       'fuel-intro', 'common-rail', 'venturi', 'turbo', 'turbo-3d', 'oil-system', 'oil-wedge', 'water-pump',
       'cat-chem', 'cat-eff', 'dpf', 'crank-current', 'thermo-pv', 'otto-diesel'],
   },
@@ -14,7 +14,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
     id: 'vehicle', title: 'רכב: שלדה והעברת כוח', blurb: 'מצמד, תיבות הילוכים, דיפרנציאל וגלי הינע, בלמים, היגוי, מתלים ומרכב.',
     labs: ['clutch-3d', 'tc-3d', 'gearbox-3d', 'gear-saw', 'planetary-3d', 'differential', 'differential-3d', 'cv-joint', 'ev-reduction',
       'brakes', 'brake-booster', 'airbrake-3d', 'abs-3d', 'ev-brake-blend', 'steering-geo', 'alignment', 'eps-3d',
-      'suspension', 'suspension-types', 'road-load', 'leaf-3d', 'susp-active', 'lift-hydraulic', 'defog'],
+      'suspension', 'suspension-types', 'spring-rate', 'road-load', 'leaf-3d', 'susp-active', 'lift-hydraulic', 'defog'],
   },
   {
     id: 'electric', title: 'חשמל ואלקטרוניקה', blurb: 'מעגלים, מדידות וסקופ, רכיבים, התנעה וטעינה, חיישנים ותקשורת ברכב.',
@@ -32,7 +32,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   },
   {
     id: 'thermo', title: 'תרמודינמיקה, מיזוג וזורמים', blurb: 'מחזורים תרמודינמיים, מיזוג אוויר ומשאבת חום, קירור, זרימה ולחות.',
-    labs: ['thermo-pv', 'otto-diesel', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'venturi', 'oil-wedge', 'lift-hydraulic'],
+    labs: ['thermo-pv', 'otto-diesel', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'coolant', 'venturi', 'oil-wedge', 'lift-hydraulic'],
   },
 ];
 

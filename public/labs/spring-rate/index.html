@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קפיצים: קבוע קפיץ, קוטר התיל, טור ומקביל, קפיץ פרוגרסיבי</title>
+<meta name="description" content="אנימציה של קפיץ בורגי שמתכווץ תחת עומס: קבוע הקפיץ k = F/x מהמידות שלו, השפעת קוטר התיל, חיבור קפיצים בטור ובמקביל, וקפיץ פרוגרסיבי.">
+<style>
+/* =========================================================================
+   קפיצים. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   תרחיש 1: הדוגמה מהשיעור 737003: d = 12 mm, D = 100 mm, n = 6, G = 80,000 N/mm² → k ≈ 34.6 N/mm.
+   תרחיש 2: אותו קפיץ, קוטר התיל משתנה מ־10 עד 15 mm (k תלוי ב־d⁴).
+   תרחיש 3: שני קפיצים זהים (של הדוגמה) במקביל ובטור.
+   תרחיש 4: קפיץ פרוגרסיבי לדוגמה: 20 N/mm עד שהכריכות הצפופות נסגרות ב־40 mm, ואחר כך 50 N/mm.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>קפיצים</h1>
+    <p>קבוע קפיץ, קוטר התיל, חיבור בטור ובמקביל וקפיץ פרוגרסיבי. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>קבוע קפיץ</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>קוטר התיל</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>טור ומקביל</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>פרוגרסיבי</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="הקפיץ והכוח">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="קפיץ בורגי בין לוח תחתון ללוח עליון, וחץ ירוק של הכוח שלוחץ עליו. הקפיץ מתכווץ לפי הכוח. בתרחיש 3 שלושה מצבים זה ליד זה: קפיץ אחד, שניים במקביל ושניים בטור"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: הכוח לפי הכיווץ, או קבוע הקפיץ לפי קוטר התיל"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="16" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- הפיזיקה ---------------- */
+const G_MOD = 80000, D_MEAN = 100, N_ACT = 6;                  // הדוגמה מהשיעור
+const kOf = (d) => G_MOD * d ** 4 / (8 * D_MEAN ** 3 * N_ACT); // N/mm
+const K0 = kOf(12);                                            // ≈ 34.56
+const PX = 0.6;                                                // מ"מ → פיקסלים בציור
+const PROG = { kA: 100 / 3, kB: 50, xAmax: 24 };              // קפיץ פרוגרסיבי לדוגמה (שני חלקים בטור)
+const progX = (F) => Math.min(F / PROG.kA, PROG.xAmax) + F / PROG.kB;
+const SC = [
+  { title: 'קבוע הקפיץ מהמידות', T: 12, Fmax: 3000,
+    info: 'הדוגמה מהשיעור: קפיץ מתלה עם תיל בקוטר 12 mm, קוטר ליפוף ממוצע 100 mm ו־6 כריכות פעילות, מפלדת קפיצים (⁦G = 80,000 N/mm²⁩). לפי הנוסחה ⁦k = G·d⁴ / (8·D³·n)⁩ יוצא כ־34.6 N/mm: כל 34.6 N מכווצים אותו עוד מילימטר. הקו בגרף ישר, כי k קבוע.' },
+  { title: 'קוטר התיל בחזקה רביעית', T: 12, F: 1000,
+    info: 'אותו קפיץ ואותו כוח (1,000 N), רק קוטר התיל גדל מ־10 ל־15 mm. כי d מופיע בחזקה רביעית, תיל עבה פי 1.5 נותן קפיץ קשה פי 5 בערך (⁦1.5⁴ ≈ 5.1⁩), והכיווץ קטן באותו יחס. תיל עבה פי 2 היה נותן פי 16.' },
+  { title: 'קפיצים במקביל ובטור', T: 12, Fmax: 1000,
+    info: 'שני קפיצים זהים מהדוגמה (34.6 N/mm כל אחד) תחת אותו כוח. במקביל כל קפיץ נושא חצי מהכוח: ⁦k = k₁ + k₂⁩, הקפיץ השקול קשה פי 2. בטור כל קפיץ נושא את כל הכוח ומתכווץ בעצמו: ⁦1/k = 1/k₁ + 1/k₂⁩, הקפיץ השקול רך פי 2. הגבהים בציור לא בקנה מידה.' },
+  { title: 'קפיץ פרוגרסיבי', T: 14, Fmax: 2000,
+    info: 'קפיץ לדוגמה עם פסיעה משתנה: למטה הכריכות צפופות. בעומס קטן כל הכריכות עובדות והקפיץ רך (20 N/mm). ב־800 N הכריכות הצפופות נסגרות ויוצאות מהעבודה, ומכאן עובדות רק הכריכות הרחבות: הקפיץ קשה יותר (50 N/mm). לכן הקו בגרף נשבר כלפי מעלה.' },
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-z][A-Za-z₀-₉]*|[-+−]?\d[\d.,]*(?:\s?(?:N\/mm|mm|N))?)(?:\s?[=·/+]\s?[-+−]?\d[\d.,]*(?:\s?(?:N\/mm|mm|N))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// קפיץ בורגי במבט מהצד: חצאי כריכה אחוריים כהים, קדמיים בהירים
+function coil(g, cx, yTop, yBot, R, turns, w, col = '#94a3b8', back = '#64748b') {
+  const N = Math.round(turns * 2);
+  const e = R * 0.22, H = yBot - yTop - 2 * e;
+  const P = (th) => [cx + R * Math.sin(th), yBot - e - H * th / (2 * Math.PI * turns) + e * Math.cos(th)];
+  const seg = (i) => { let d = ''; for (let s = 0; s <= 12; s++) { const th = clamp((i - 0.5 + s / 12) * Math.PI, 0, 2 * Math.PI * turns); const [x, y] = P(th); d += `${s ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`; } return d; };
+  for (let i = 1; i <= N; i += 2) el('path', { d: seg(i), fill: 'none', stroke: back, 'stroke-width': w, 'stroke-linecap': 'round' }, g);
+  for (let i = 0; i <= N; i += 2) { el('path', { d: seg(i), fill: 'none', stroke: '#1c2333', 'stroke-width': w + 1.4, 'stroke-linecap': 'round' }, g); el('path', { d: seg(i), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, g); }
+}
+const plate = (g, cx, y, wd, h = 8) => el('rect', { x: cx - wd / 2, y, width: wd, height: h, rx: 2, fill: '#475569', stroke: '#1c2333' }, g);
+function arrowDown(g, cx, yTip, len, txt, side = 'start') {
+  if (len < 3) return;
+  el('path', { d: `M${cx - 4},${yTip - len} h8 v${len - 9} h5 l-9,9 l-9,-9 h5 Z`, fill: '#16a34a' }, g);
+  if (txt) lbl(g, cx + (side === 'start' ? 10 : -10), yTip - len + 10, txt, { size: 9, bold: true, fill: '#16a34a', anchor: side });
+}
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+const dyn = el('g', {}, cv);
+const BASE = 222;
+function drawScene(S, st) {
+  dyn.replaceChildren();
+  el('rect', { x: 10, y: BASE, width: 380, height: 10, fill: '#cbd5e1' }, dyn);
+  el('path', { d: Array.from({ length: 19 }, (_, i) => `M${18 + i * 20},${BASE + 10} l-8,8`).join(''), stroke: '#94a3b8' }, dyn);
+  if (cur === 0 || cur === 1) {
+    const d = cur === 0 ? 12 : st.d, free = 160, top = BASE - free + st.x * PX, cx = 270;
+    coil(dyn, cx, top, BASE, 30, 8, d * PX);
+    plate(dyn, cx, top - 8, 84);
+    arrowDown(dyn, cx, top - 10, 14 + st.F / 3000 * 26, `F = ${fmt(st.F)} N`);
+    // סרגל הכיווץ
+    el('line', { x1: cx - 56, x2: cx - 56, y1: BASE - free, y2: top, stroke: '#2f6fd6', 'stroke-width': 2 }, dyn);
+    el('line', { x1: cx - 62, x2: cx - 50, y1: BASE - free, y2: BASE - free, stroke: '#2f6fd6' }, dyn);
+    lbl(dyn, cx - 62, BASE - free - 4, 'אורך חופשי', { size: 8, anchor: 'end', fill: '#2f6fd6' });
+    if (st.x > 3) lbl(dyn, cx - 60, (BASE - free + top) / 2 + 3, `x = ${fmt(st.x, 1)} mm`, { size: 8.5, anchor: 'end', bold: true, fill: '#2f6fd6' });
+    lbl(dyn, 80, 40, cur === 0 ? 'קפיץ המתלה מהשיעור' : 'אותו קפיץ, תיל עבה יותר', { size: 9, bold: true, fill: '#1c2333' });
+    lbl(dyn, 80, 56, `d = ${fmt(d, cur === 0 ? 0 : 1)} mm · D = 100 mm · n = 6`, { size: 8.5 });
+    lbl(dyn, 80, 100, `k = ${fmt(st.k, 1)} N/mm`, { size: 13, bold: true, fill: '#1c2333' });
+    lbl(dyn, 80, 118, 'k = G·d⁴ / (8·D³·n)', { size: 8.5 });
+    if (cur === 1) lbl(dyn, 80, 140, `ביחס ל־12 mm: פי ${fmt(st.k / K0, 2)}`, { size: 9, bold: true, fill: '#b45309' });
+  } else if (cur === 2) {
+    const F = st.F, cols = [[70, 'קפיץ אחד', K0], [200, 'במקביל', 2 * K0], [330, 'בטור', K0 / 2]];
+    const free = 150;
+    cols.forEach(([cx, name, k], j) => {
+      const x = F / k, top = BASE - free + x * PX;
+      if (j === 0) coil(dyn, cx, top, BASE, 20, 7, 5);
+      if (j === 1) { coil(dyn, cx - 22, top, BASE, 15, 7, 4.5); coil(dyn, cx + 22, top, BASE, 15, 7, 4.5); }
+      if (j === 2) { const mid = (top + BASE) / 2; coil(dyn, cx, mid + 3, BASE, 20, 3.5, 5); plate(dyn, cx, mid - 3, 50, 6); coil(dyn, cx, top, mid - 3, 20, 3.5, 5); }
+      plate(dyn, cx, top - 8, j === 1 ? 84 : 54);
+      arrowDown(dyn, cx, top - 10, 10 + F / 1000 * 18, '');
+      lbl(dyn, cx, 30, name, { size: 9.5, bold: true, fill: '#1c2333' });
+      lbl(dyn, cx, 44, `k = ${fmt(k, 1)} N/mm`, { size: 8.5, bold: true, fill: ['#1c2333', '#2f6fd6', '#b45309'][j] });
+      lbl(dyn, cx, 246, `x = ${fmt(x, 1)} mm`, { size: 8.5, bold: true, fill: '#2f6fd6' });
+    });
+    lbl(dyn, 200, 12, `F = ${fmt(F)} N על כל מערכת`, { size: 8.5, bold: true, fill: '#16a34a' });
+  } else {
+    const F = st.F, cx = 270, xA = Math.min(F / PROG.kA, PROG.xAmax), xB = F / PROG.kB;
+    const hA = 40 - xA * PX, hB = 110 - xB * PX, yMid = BASE - hA, top = yMid - hB;
+    const closed = xA >= PROG.xAmax - 1e-6;
+    coil(dyn, cx, yMid, BASE, 30, 3, 7, closed ? '#fca5a5' : '#94a3b8', closed ? '#b91c1c' : '#64748b');
+    coil(dyn, cx, top, yMid, 30, 4, 7);
+    plate(dyn, cx, top - 8, 84);
+    arrowDown(dyn, cx, top - 10, 12 + F / 2000 * 26, `F = ${fmt(F)} N`);
+    lbl(dyn, cx - 40, (yMid + BASE) / 2 + 3, closed ? 'נסגרו' : 'צפופות', { size: 8.5, anchor: 'end', bold: true, fill: closed ? '#b91c1c' : '#5b6576' });
+    lbl(dyn, cx - 40, (top + yMid) / 2 + 3, 'רחבות', { size: 8.5, anchor: 'end', bold: true, fill: '#5b6576' });
+    lbl(dyn, 80, 40, 'קפיץ עם פסיעה משתנה', { size: 9, bold: true, fill: '#1c2333' });
+    lbl(dyn, 80, 56, '(ערכים לדוגמה)', { size: 8.5 });
+    lbl(dyn, 80, 100, `k = ${closed ? 50 : 20} N/mm`, { size: 13, bold: true, fill: closed ? '#b91c1c' : '#16a34a' });
+    lbl(dyn, 80, 118, closed ? 'רק הכריכות הרחבות עובדות' : 'כל הכריכות עובדות', { size: 8.5 });
+    lbl(dyn, 80, 140, `x = ${fmt(xA + xB, 1)} mm`, { size: 10, bold: true, fill: '#2f6fd6' });
+  }
+}
+
+/* =========================================================================
+   הגרף
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 50, x1: 384, y0: 186, y1: 22 };
+let G = {};
+function axes(xMax, yMax, xStep, yStep, xLab, yLab, yFmt = (v) => fmt(v)) {
+  const X = (v) => GW.x0 + (GW.x1 - GW.x0) * v / xMax, Y = (v) => GW.y0 - (GW.y0 - GW.y1) * v / yMax;
+  for (let v = 0; v <= yMax + 1e-9; v += yStep) { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 3, yFmt(v), { size: 7.5, anchor: 'end', halo: false }); }
+  for (let v = 0; v <= xMax + 1e-9; v += xStep) lbl(gsvg, X(v), GW.y0 + 11, fmt(v), { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 24, xLab, { size: 8, anchor: 'end', bold: true });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, yLab, { size: 8, anchor: 'start', bold: true });
+  return { X, Y };
+}
+function buildGraph() {
+  gsvg.replaceChildren(); G = {};
+  const gT = document.getElementById('gTitle');
+  if (cur === 0) {
+    gT.textContent = 'הכוח לפי הכיווץ';
+    Object.assign(G, axes(100, 3500, 20, 500, 'x (mm)', 'F (N)'));
+    el('line', { x1: G.X(0), y1: G.Y(0), x2: G.X(100), y2: G.Y(100 * K0), stroke: '#1c2333', 'stroke-width': 2 }, gsvg);
+    // משולש השיפוע
+    const a = 40, b = 60; el('path', { d: `M${G.X(a)},${G.Y(a * K0)} H${G.X(b)} V${G.Y(b * K0)}`, fill: 'none', stroke: '#b45309', 'stroke-width': 1.4, 'stroke-dasharray': '3 2' }, gsvg);
+    lbl(gsvg, (G.X(a) + G.X(b)) / 2, G.Y(a * K0) + 12, 'Δx = 20 mm', { size: 8, bold: true, fill: '#b45309' });
+    lbl(gsvg, G.X(b) + 4, G.Y((a + b) / 2 * K0) + 3, 'ΔF = 691 N', { size: 8, bold: true, fill: '#b45309', anchor: 'start' });
+    lbl(gsvg, G.X(30), G.Y(2900), 'k = ΔF / Δx = 34.6 N/mm', { size: 9, bold: true, fill: '#1c2333', anchor: 'middle' });
+    G.dot = el('circle', { r: 4.5, fill: '#2f6fd6', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  } else if (cur === 1) {
+    gT.textContent = 'קבוע הקפיץ לפי קוטר התיל';
+    const ax = axes(6, 120, 1, 20, 'd (mm)', 'k (N/mm)');
+    G.X = (d) => ax.X(d - 10); G.Y = ax.Y;
+    gsvg.querySelectorAll('text').forEach((t) => { const m = /^\d$/.exec(t.textContent.replace(/[⁦-⁩‪-‮]/g, '')); if (m && +t.getAttribute('y') > GW.y0) t.textContent = String(+m[0] + 10); });
+    let d = ''; for (let x = 10; x <= 16.001; x += 0.1) d += `${x > 10 ? 'L' : 'M'}${G.X(x).toFixed(1)},${G.Y(kOf(x)).toFixed(1)}`;
+    el('path', { d, fill: 'none', stroke: '#1c2333', 'stroke-width': 2 }, gsvg);
+    el('circle', { cx: G.X(12), cy: G.Y(K0), r: 3.5, fill: '#b45309' }, gsvg);
+    lbl(gsvg, G.X(12) - 6, G.Y(K0) - 6, 'הדוגמה: 34.6', { size: 8, bold: true, fill: '#b45309', anchor: 'end' });
+    lbl(gsvg, G.X(11), G.Y(95), 'k ∝ d⁴', { size: 10, bold: true, fill: '#1c2333' });
+    G.dot = el('circle', { r: 4.5, fill: '#2f6fd6', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  } else if (cur === 2) {
+    gT.textContent = 'הכוח לפי הכיווץ';
+    Object.assign(G, axes(60, 1200, 10, 200, 'x (mm)', 'F (N)'));
+    G.dots = [[K0, '#1c2333', 'אחד'], [2 * K0, '#2f6fd6', 'מקביל'], [K0 / 2, '#b45309', 'טור']].map(([k, c, t]) => {
+      const xe = Math.min(60, 1200 / k); el('line', { x1: G.X(0), y1: G.Y(0), x2: G.X(xe), y2: G.Y(xe * k), stroke: c, 'stroke-width': 2 }, gsvg);
+      const xl = Math.min(54, 1100 / k); lbl(gsvg, G.X(xl) - 4, G.Y(xl * k) - 6, t, { size: 8.5, bold: true, fill: c, anchor: 'end' });
+      return { k, d: el('circle', { r: 4, fill: c, stroke: '#fff', 'stroke-width': 1.4 }, gsvg) };
+    });
+  } else {
+    gT.textContent = 'הכוח לפי הכיווץ';
+    Object.assign(G, axes(80, 2200, 10, 400, 'x (mm)', 'F (N)'));
+    el('line', { x1: G.X(0), y1: G.Y(0), x2: G.X(80), y2: G.Y(1600), stroke: '#94a3b8', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }, gsvg);
+    lbl(gsvg, G.X(78), G.Y(1600) + 14, 'ליניארי 20', { size: 8, fill: '#64748b', anchor: 'end', bold: true });
+    el('path', { d: `M${G.X(0)},${G.Y(0)} L${G.X(40)},${G.Y(800)} L${G.X(64)},${G.Y(2000)} L${G.X(68)},${G.Y(2200)}`, fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2 }, gsvg);
+    el('circle', { cx: G.X(40), cy: G.Y(800), r: 3.5, fill: '#b91c1c' }, gsvg);
+    lbl(gsvg, G.X(40) + 6, G.Y(800) + 14, 'הכריכות הצפופות נסגרו', { size: 8, bold: true, fill: '#b91c1c', anchor: 'start' });
+    lbl(gsvg, G.X(16), G.Y(520), 'k = 20', { size: 8.5, bold: true, fill: '#16a34a' });
+    lbl(gsvg, G.X(50) - 6, G.Y(1500), 'k = 50', { size: 8.5, bold: true, fill: '#b91c1c', anchor: 'end' });
+    G.dot = el('circle', { r: 4.5, fill: '#2f6fd6', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  }
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/\d[\d.,]*\s?(?:N\/mm²|N\/mm|mm|N)(?![A-Za-z²])/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+const u01 = (t, T) => clamp(t / (T * 0.8), 0, 1);
+function render() {
+  const S = SC[cur], u = u01(time, S.T);
+  let st, P, r, formula;
+  if (cur === 0) {
+    const F = S.Fmax * u, x = F / K0; st = { F, x, k: K0 };
+    G.dot.setAttribute('cx', G.X(x)); G.dot.setAttribute('cy', G.Y(F));
+    P = { name: 'קפיץ ליניארי', nick: 'F = k·x', color: '#1c2333', text: 'הכיווץ גדל ביחס ישר לכוח: x = F / k.', k: 0 };
+    r = [{ label: 'כוח F', text: `${fmt(F)} N` }, { label: 'קוטר התיל d', text: '12 mm' }, { label: 'קוטר ליפוף D', text: '100 mm' }, { label: 'כריכות n', text: '6' }, { label: 'קבוע k', text: `${fmt(K0, 1)} N/mm` }, { label: 'כיווץ x', text: `${fmt(x, 1)} mm` }];
+    formula = `k = G·d⁴ / (8·D³·n) = 80,000 · 12⁴ / (8 · 100³ · 6) = ${fmt(K0, 1)} N/mm · x = F / k = ${fmt(F)} / ${fmt(K0, 1)} = ${fmt(x, 1)} mm`;
+  } else if (cur === 1) {
+    const d = 10 + 5 * u, k = kOf(d), F = S.F, x = F / k; st = { F, x, k, d };
+    G.dot.setAttribute('cx', G.X(d)); G.dot.setAttribute('cy', G.Y(k));
+    P = { name: 'תיל עבה יותר', nick: 'k ∝ d⁴', color: '#b45309', text: 'קוטר התיל בחזקה רביעית: שינוי קטן ב־d משנה מאוד את k.', k: 1 };
+    r = [{ label: 'כוח F', text: '1,000 N' }, { label: 'קוטר התיל d', text: `${fmt(d, 1)} mm` }, { label: 'd⁴', text: fmt(d ** 4) }, { label: 'קבוע k', text: `${fmt(k, 1)} N/mm` }, { label: 'ביחס ל־12 mm', text: `×${fmt(k / K0, 2)}` }, { label: 'כיווץ x', text: `${fmt(x, 1)} mm` }];
+    formula = `k = 80,000 · ${fmt(d, 1)}⁴ / (8 · 100³ · 6) = ${fmt(k, 1)} N/mm · x = 1,000 / ${fmt(k, 1)} = ${fmt(x, 1)} mm`;
+  } else if (cur === 2) {
+    const F = S.Fmax * u; st = { F };
+    G.dots.forEach((o) => { o.d.setAttribute('cx', G.X(F / o.k)); o.d.setAttribute('cy', G.Y(F)); });
+    P = { name: 'טור מול מקביל', nick: 'קפיץ שקול', color: '#2f6fd6', text: 'במקביל הקבועים מתחברים (קשה יותר). בטור ההופכיים מתחברים (רך יותר).', k: 2 };
+    r = [{ label: 'כוח F', text: `${fmt(F)} N` }, { label: 'k לקפיץ', text: `${fmt(K0, 1)} N/mm` }, { label: 'k במקביל', text: `${fmt(2 * K0, 1)} N/mm` }, { label: 'k בטור', text: `${fmt(K0 / 2, 1)} N/mm` }, { label: 'x במקביל', text: `${fmt(F / (2 * K0), 1)} mm` }, { label: 'x בטור', text: `${fmt(F / (K0 / 2), 1)} mm` }];
+    formula = `מקביל: k = k₁ + k₂ = ${fmt(K0, 1)} + ${fmt(K0, 1)} = ${fmt(2 * K0, 1)} N/mm · טור: 1/k = 1/k₁ + 1/k₂ → k = ${fmt(K0 / 2, 1)} N/mm`;
+  } else {
+    const F = S.Fmax * u, x = progX(F), closed = F >= 800; st = { F, x };
+    G.dot.setAttribute('cx', G.X(x)); G.dot.setAttribute('cy', G.Y(F));
+    P = closed ? { name: 'שלב קשה', nick: 'הכריכות הצפופות סגורות', color: '#b91c1c', text: 'הכריכות הצפופות נסגרו ויצאו מהעבודה. עכשיו k גדול יותר.', k: 31 } : { name: 'שלב רך', nick: 'כל הכריכות עובדות', color: '#16a34a', text: 'בעומס קטן כל הכריכות עובדות, והקפיץ רך: נוח בנסיעה רגילה.', k: 30 };
+    r = [{ label: 'כוח F', text: `${fmt(F)} N` }, { label: 'שלב', text: closed ? 'קשה' : 'רך' }, { label: 'k עכשיו', text: `${closed ? 50 : 20} N/mm`, cls: closed ? 'hi' : 'ok' }, { label: 'כיווץ x', text: `${fmt(x, 1)} mm` }, { label: 'נקודת השבירה', text: '800 N · 40 mm' }, { label: 'ליניארי היה', text: `${fmt(F / 20, 1)} mm` }];
+    formula = closed ? `x = 40 + (F − 800) / 50 = 40 + (${fmt(F)} − 800) / 50 = ${fmt(x, 1)} mm` : `x = F / 20 = ${fmt(F)} / 20 = ${fmt(x, 1)} mm`;
+  }
+  drawScene(S, st);
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.title;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; render(); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
