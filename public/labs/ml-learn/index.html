@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>איך המחשב ברכב לומד: נוירון, ירידת גרדיאנט והתאמת יתר</title>
+<meta name="description" content="אנימציה של למידת מכונה ברכב: נוירון אחד לומד להפריד בין הולך רגל לרכב לפי רוחב וגובה, ירידת גרדיאנט עם קצב למידה מתאים וגדול מדי, והתאמת יתר בין נתוני אימון לנתוני בדיקה.">
+<style>
+/* =========================================================================
+   איך המחשב ברכב לומד. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   1: נוירון אחד (פרספטרון) לומד קו שמפריד בין הולכי רגל לרכבים לפי רוחב וגובה העצם במצלמה.
+   2–3: ירידת גרדיאנט על "הר" של שגיאה, עם קצב למידה מתאים ועם קצב גדול מדי.
+   4: התאמת יתר: עקומות בדרגות שונות על נתוני מרחק עצירה, שגיאה באימון מול שגיאה בבדיקה.
+   כל הנתונים מומצאים לדוגמה, ולא נתונים של מערכת אמיתית.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; min-width: 0; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; } .reads dd.mid { color: #c2410c; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>איך המחשב ברכב לומד</h1>
+    <p>נוירון שלומד להבדיל בין הולך רגל לרכב, ירידת גרדיאנט והתאמת יתר. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>נוירון לומד</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>ירידת גרדיאנט</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>צעד גדול מדי</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>התאמת יתר</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="המודל">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 236" role="img" aria-label="שטח הלמידה: בתרחיש 1 נקודות של הולכי רגל ורכבים לפי רוחב וגובה, וקו החלטה שזז; בתרחישים 2 ו־3 מפת קווי גובה של השגיאה וכדור שיורד לעמק; בתרחיש 4 נקודות מרחק עצירה ועקומה שמותאמת להן"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף: מספר הטעויות בכל סבב, או השגיאה לפי מספר הצעד, או השגיאה באימון ובבדיקה לפי מורכבות המודל"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="30" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/(?:[A-Za-z][A-Za-z₀-₉ηΣ∇\/]*|[-+−]?\d[\d.,]*(?:\s?(?:%|m|km\/h))?)(?:\s?[=+→×−]\s?[-+−]?[\dA-Za-z][\w.,₀-₉]*)*/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const cv = document.getElementById('cv'), gsvg = document.getElementById('g');
+const PED = '#e8772e', CAR = '#2f6fd6', OK = '#16a34a', BAD = '#b42318';
+
+/* =========================================================================
+   1. נוירון אחד (פרספטרון): הולך רגל או רכב, לפי רוחב וגובה העצם (מ')
+   y = sign(w₁·x₁ + w₂·x₂ + b), כש־x₁, x₂ הם רוחב וגובה מנורמלים. כלל הלמידה: בטעות, w ← w + η·y·x.
+   ========================================================================= */
+const PTS = (() => {
+  const r = rng(7), P = [];
+  for (let i = 0; i < 11; i++) P.push({ w: 0.35 + r() * 0.5, h: 1.15 + r() * 0.8, y: 1 });
+  for (let i = 0; i < 11; i++) { const van = i >= 8; P.push({ w: van ? 1.85 + r() * 0.2 : 1.6 + r() * 0.3, h: van ? 1.85 + r() * 0.35 : 1.35 + r() * 0.4, y: -1 }); }
+  return P;
+})();
+const nx = (p) => [(p.w - 1.2) / 0.6, (p.h - 1.6) / 0.4];
+const ORDER = (() => { const r = rng(3), idx = PTS.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; })();
+const ETA1 = 0.1, W0 = [0.5, 1.5], B0 = -0.5, ST_OK = 0.18, ST_ERR = 0.75;
+// תסריט הלמידה: כל צעד בודק נקודה אחת. צעד עם טעות ארוך יותר, כדי לראות את התיקון.
+const PSTEPS = (() => {
+  let w = W0.slice(), b = B0, t = 0; const out = [];
+  for (let ep = 0; ep < 6; ep++) {
+    let errs = 0;
+    for (const i of ORDER) {
+      const [a, c] = nx(PTS[i]), s = w[0] * a + w[1] * c + b, pr = s >= 0 ? 1 : -1, err = pr !== PTS[i].y;
+      const before = { w: w.slice(), b };
+      if (err) { errs++; w[0] += ETA1 * PTS[i].y * a; w[1] += ETA1 * PTS[i].y * c; b += ETA1 * PTS[i].y; }
+      const dur = err ? ST_ERR : ST_OK;
+      out.push({ t0: t, t1: t + dur, i, err, ep, before, after: { w: w.slice(), b }, errsSoFar: errs });
+      t += dur;
+    }
+    if (!errs) break;
+  }
+  return out;
+})();
+const P_END = PSTEPS[PSTEPS.length - 1].t1;
+function pState(time) {
+  let k = PSTEPS.findIndex((s) => time < s.t1);
+  if (k < 0) { const s = PSTEPS[PSTEPS.length - 1]; return { done: true, w: s.after.w, b: s.after.b, ep: s.ep, cur: null, epErr: epochErrs(PSTEPS.length) }; }
+  const s = PSTEPS[k], f = clamp((time - s.t0) / (s.t1 - s.t0), 0, 1), u = s.err ? clamp((f - 0.45) / 0.4, 0, 1) : 1;
+  const w = [s.before.w[0] + (s.after.w[0] - s.before.w[0]) * u, s.before.w[1] + (s.after.w[1] - s.before.w[1]) * u], b = s.before.b + (s.after.b - s.before.b) * u;
+  return { done: false, w, b, ep: s.ep, cur: s, f, epErr: epochErrs(k + 1) };
+}
+function epochErrs(n) { const e = []; for (let k = 0; k < n; k++) { const s = PSTEPS[k]; e[s.ep] = (e[s.ep] || 0) + (s.err ? 1 : 0); } return e; }
+const accOf = (w, b) => PTS.filter((p) => { const [a, c] = nx(p); return (w[0] * a + w[1] * c + b >= 0 ? 1 : -1) === p.y; }).length;
+
+/* ---------------- 2–3. ירידת גרדיאנט ----------------
+   הפסד L(w₁, w₂) = ½·(1·p₁² + 8·p₂²), כש־p הוא המרחק מהמינימום w* בצירים מסובבים. עמק ארוך וצר.
+   כל צעד: w ← w − η·∇L. בכיוון התלול גורם הצעד הוא 1 − 8η: ב־η = 0.19 הוא −0.5 (מתכנס בזיגזג),
+   ב־η = 0.26 הוא −1.06 (כל צעד קופץ רחוק יותר: מתבדר). */
+const WS = [1.5, 1.0], TH = -25 * Math.PI / 180, CA = 1, CC = 8, STEP2 = 0.45, NSTEP = 30;
+const toP = (w) => { const dx = w[0] - WS[0], dy = w[1] - WS[1]; return [dx * Math.cos(TH) + dy * Math.sin(TH), -dx * Math.sin(TH) + dy * Math.cos(TH)]; };
+const toW = (p) => [WS[0] + p[0] * Math.cos(TH) - p[1] * Math.sin(TH), WS[1] + p[0] * Math.sin(TH) + p[1] * Math.cos(TH)];
+const loss = (p) => 0.5 * (CA * p[0] * p[0] + CC * p[1] * p[1]);
+function gdPath(eta) { const out = [[-2.4, 0.3]]; for (let k = 0; k < NSTEP; k++) { const [a, c] = out[k]; out.push([a * (1 - eta * CA), c * (1 - eta * CC)]); } return out; }
+const GD = [null, { eta: 0.1875, path: gdPath(0.1875) }, { eta: 0.2575, path: gdPath(0.2575) }];
+
+/* ---------------- 4. התאמת יתר ----------------
+   נתוני מרחק עצירה מומצאים: סביב d = v·1s + v²/(2·7 m/s²) (זמן תגובה 1 שנייה והאטה 7 מ'/ש², הערכה), עם רעש מדידה.
+   10 נקודות אימון ו־8 נקודות בדיקה שהמודל לא ראה. מתאימים פולינום בדרגה 1 עד 9 בשיטת הריבועים הפחותים. */
+const dStop = (v) => v / 3.6 + (v / 3.6) ** 2 / (2 * 7);
+const TR = [], TE = [];
+(() => { const r = rng(11); for (let i = 0; i < 10; i++) { const v = 22 + i * 9.5 + r() * 4; TR.push([v, dStop(v) + (r() - 0.5) * 14]); } for (let i = 0; i < 8; i++) { const v = 26 + i * 11 + r() * 4; TE.push([v, dStop(v) + (r() - 0.5) * 14]); } })();
+const tN = (v) => (v - 65) / 45;
+function polyFit(pts, deg) {
+  const n = deg + 1, A = Array.from({ length: n }, () => Array(n + 1).fill(0));
+  for (const [v, y] of pts) { const t = tN(v), pw = []; for (let k = 0; k < n; k++) pw.push(t ** k); for (let i = 0; i < n; i++) { for (let j = 0; j < n; j++) A[i][j] += pw[i] * pw[j]; A[i][n] += pw[i] * y; } }
+  for (let i = 0; i < n; i++) { let m = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[m][i])) m = k; [A[i], A[m]] = [A[m], A[i]]; for (let k = 0; k < n; k++) if (k !== i) { const f = A[k][i] / A[i][i]; for (let j = i; j <= n; j++) A[k][j] -= f * A[i][j]; } }
+  return A.map((row, i) => row[n] / row[i]);
+}
+const pEval = (c, v) => c.reduce((s, ck, k) => s + ck * tN(v) ** k, 0);
+const rmse = (c, pts) => Math.sqrt(pts.reduce((s, [v, y]) => s + (pEval(c, v) - y) ** 2, 0) / pts.length);
+const FITS = []; for (let d = 1; d <= 9; d++) { const c = polyFit(TR, d); FITS[d] = { c, tr: rmse(c, TR), te: rmse(c, TE) }; }
+const DEGS = [1, 2, 3, 5, 7, 9], SEG4 = 3.2;
+
+/* ---------------- תרחישים ושלבים ---------------- */
+const SC = [
+  { title: 'נוירון אחד לומד', T: Math.ceil(P_END) + 4,
+    info: 'המצלמה מסמנת מסגרת סביב עצם ומודדת את הרוחב והגובה שלו. נוירון אחד מחשב סכום משוקלל של שתי המידות ועוד הטיה, ופונקציית מדרגה אומרת "הולך רגל" או "רכב". הקו הוא המקום שבו הסכום שווה לאפס. בכל טעות המשקלות זזים מעט (קצב למידה ⁦η = 0.1⁩), והקו מסתובב לכיוון הנכון. אחרי כמה סבבים אין טעויות. הנתונים מומצאים לדוגמה.' },
+  { title: 'ירידת גרדיאנט, ⁦η = 0.19⁩', T: NSTEP * STEP2 + 3, gd: 1,
+    info: 'הקווים הם "מפה טופוגרפית" של השגיאה לפי שני משקלות, והעמק הוא המשקלות הטובים ביותר. בכל צעד המחשב מחשב את השיפוע (הגרדיאנט) והולך צעד בכיוון שבו השגיאה יורדת הכי מהר. העמק צר, ולכן הצעדים הראשונים קופצים מצד לצד, אבל כל קפיצה קטנה מהקודמת והכדור מגיע לתחתית.' },
+  { title: 'קצב למידה גדול מדי, ⁦η = 0.26⁩', T: NSTEP * STEP2 + 3, gd: 2,
+    info: 'אותו עמק, אבל צעד גדול רק בקצת. בכיוון התלול כל צעד עובר את התחתית ונוחת גבוה יותר בצד השני, והשגיאה גדלה במקום לקטון: הלמידה מתבדרת. קצב קטן מדי הוא הבעיה ההפוכה: הכדור מגיע, אבל אחרי הרבה מאוד צעדים.' },
+  { title: 'התאמת יתר', T: DEGS.length * SEG4 + 1,
+    info: 'מתאימים עקומה למדידות של מרחק עצירה (נקודות כחולות, אימון) ובודקים אותה על מדידות שהמודל לא ראה (עיגולים כתומים, בדיקה). קו ישר פשוט מדי. עקומה בדרגה 2 עד 3 מתאימה. בדרגה 9 העקומה עוברת בדיוק בכל נקודות האימון, אבל "שיננה" גם את הרעש, והשגיאה בבדיקה גדלה. הנתונים מומצאים, סביב זמן תגובה של שנייה והאטה של כ־7 מ\'/ש² (הערכה).' },
+];
+const PH = [
+  { name: 'טעות: מתקנים משקלות', nick: 'למידה מונחית', color: BAD, text: 'הנוירון סיווג נקודה לא נכון. המשקלות והקו זזים לכיוון התשובה הנכונה.' },
+  { name: 'לומד: עובר על הדוגמאות', nick: 'למידה מונחית', color: '#c2410c', text: 'הנוירון עובר על הדוגמאות אחת אחת ומשווה לתשובה הנכונה (התווית).' },
+  { name: 'הקו מפריד: אפס טעויות', nick: 'התכנס', color: OK, text: 'בסבב שלם לא הייתה אף טעות. המשקלות קבועים, והנוירון מפריד בין הולכי הרגל לרכבים.' },
+  { name: 'יורד לעמק', nick: 'ירידת גרדיאנט', color: '#c2410c', text: 'בכל צעד המשקלות זזים נגד השיפוע, והשגיאה קטנה.' },
+  { name: 'הגיע לתחתית', nick: 'מינימום', color: OK, text: 'השיפוע כמעט אפס, הצעדים זעירים, והמשקלות כמעט לא משתנים.' },
+  { name: 'קופץ ומתבדר', nick: 'קצב למידה גדול מדי', color: BAD, text: 'כל צעד עובר את התחתית ונוחת גבוה יותר. השגיאה גדלה.' },
+  { name: 'התאמת חסר', nick: 'מודל פשוט מדי', color: '#c2410c', text: 'קו ישר לא תופס את הצורה של הנתונים: שגיאה גדולה גם באימון וגם בבדיקה.' },
+  { name: 'התאמה טובה', nick: 'מכליל', color: OK, text: 'העקומה עוקבת אחרי המגמה ולא אחרי הרעש: השגיאה בבדיקה הכי קטנה.' },
+  { name: 'התאמת יתר', nick: 'שינון', color: BAD, text: 'העקומה מתפתלת כדי לעבור בכל נקודת אימון. מצוין באימון, גרוע על נתונים חדשים.' },
+];
+
+/* =========================================================================
+   ציור: תרחיש 1
+   ========================================================================= */
+const A1 = { x0: 46, x1: 392, y0: 206, y1: 40, wl: 0, wh: 2.4, hl: 0.9, hh: 2.4 };
+const X1 = (w) => A1.x0 + (A1.x1 - A1.x0) * (w - A1.wl) / (A1.wh - A1.wl), Y1 = (h) => A1.y0 - (A1.y0 - A1.y1) * (h - A1.hl) / (A1.hh - A1.hl);
+let K = {};
+function clipHalf(poly, f) { // חיתוך מצולע לפי חצי מישור f(x,y) >= 0
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a);
+    if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+  }
+  return out;
+}
+function build1() {
+  cv.replaceChildren(); K = {};
+  K.pedZone = el('polygon', { fill: '#fdebdc' }, cv); K.carZone = el('polygon', { fill: '#e3edfb' }, cv);
+  for (let w = 0; w <= 2.4001; w += 0.4) { el('line', { x1: X1(w), y1: A1.y1, x2: X1(w), y2: A1.y0, stroke: '#e3e7ee' }, cv); lbl(cv, X1(w), A1.y0 + 11, w.toFixed(1), { size: 8, halo: false }); }
+  for (let h = 1.0; h <= 2.4001; h += 0.2) { el('line', { x1: A1.x0, y1: Y1(h), x2: A1.x1, y2: Y1(h), stroke: '#e3e7ee' }, cv); lbl(cv, A1.x0 - 4, Y1(h) + 3, h.toFixed(1), { size: 8, anchor: 'end', halo: false }); }
+  el('rect', { x: A1.x0, y: A1.y1, width: A1.x1 - A1.x0, height: A1.y0 - A1.y1, fill: 'none', stroke: '#b8c0cc' }, cv);
+  lbl(cv, (A1.x0 + A1.x1) / 2, A1.y0 + 24, 'רוחב העצם x₁ (m)', { size: 8.5, bold: true, fill: '#1c2333' });
+  el('text', { x: 10, y: (A1.y0 + A1.y1) / 2, 'font-size': 8.5, 'font-weight': 700, fill: '#1c2333', 'text-anchor': 'middle', transform: `rotate(-90 10 ${(A1.y0 + A1.y1) / 2})` }, cv, 'גובה x₂ (m)');
+  // הנוסחה והמקרא
+  el('text', { x: A1.x0, y: 14, 'font-size': 10, 'font-weight': 700, fill: '#1c2333' }, cv, 'y = sign(w₁·x₁ + w₂·x₂ + b)');
+  K.wtxt = el('text', { x: A1.x0, y: 29, 'font-size': 9, fill: '#5b6576' }, cv, '');
+  el('circle', { cx: 386, cy: 11, r: 4, fill: PED }, cv); lbl(cv, 378, 14, 'הולך רגל', { size: 8.5, anchor: 'end', fill: '#1c2333' });
+  el('rect', { x: 382, y: 21, width: 8, height: 8, fill: CAR }, cv); lbl(cv, 378, 29, 'רכב', { size: 8.5, anchor: 'end', fill: '#1c2333' });
+  K.line = el('line', { stroke: '#1c2333', 'stroke-width': 2.2 }, cv);
+  K.dots = PTS.map((p) => p.y > 0 ? el('circle', { cx: X1(p.w), cy: Y1(p.h), r: 4.2, fill: PED, stroke: '#fff', 'stroke-width': 1 }, cv)
+    : el('rect', { x: X1(p.w) - 4, y: Y1(p.h) - 4, width: 8, height: 8, fill: CAR, stroke: '#fff', 'stroke-width': 1 }, cv));
+  K.ring = el('circle', { r: 9, fill: 'none', 'stroke-width': 2.2 }, cv);
+  K.tag = lbl(cv, 0, 0, '', { size: 8.5, bold: true });
+  K.zl1 = lbl(cv, 0, 0, 'כאן: הולך רגל', { size: 8, fill: PED, bold: true }); K.zl2 = lbl(cv, 0, 0, 'כאן: רכב', { size: 8, fill: CAR, bold: true });
+}
+function draw1(S) {
+  const { w, b } = S;
+  // קו ההחלטה במידות אמיתיות: w₁(W−1.2)/0.6 + w₂(H−1.6)/0.4 + b = 0
+  const f = ([px, py]) => { const W = A1.wl + (px - A1.x0) / (A1.x1 - A1.x0) * (A1.wh - A1.wl), H = A1.hl + (A1.y0 - py) / (A1.y0 - A1.y1) * (A1.hh - A1.hl); return w[0] * (W - 1.2) / 0.6 + w[1] * (H - 1.6) / 0.4 + b; };
+  const rect = [[A1.x0, A1.y1], [A1.x1, A1.y1], [A1.x1, A1.y0], [A1.x0, A1.y0]];
+  const ped = clipHalf(rect, f), car = clipHalf(rect, (p) => -f(p));
+  K.pedZone.setAttribute('points', ped.map((p) => p.join(',')).join(' ')); K.carZone.setAttribute('points', car.map((p) => p.join(',')).join(' '));
+  const cross = []; for (let i = 0; i < 4; i++) { const a = rect[i], c = rect[(i + 1) % 4], fa = f(a), fc = f(c); if ((fa >= 0) !== (fc >= 0)) { const t = fa / (fa - fc); cross.push([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]); } }
+  if (cross.length >= 2) { K.line.setAttribute('x1', cross[0][0]); K.line.setAttribute('y1', cross[0][1]); K.line.setAttribute('x2', cross[1][0]); K.line.setAttribute('y2', cross[1][1]); K.line.setAttribute('opacity', 1); } else K.line.setAttribute('opacity', 0);
+  const cen = (poly) => poly.length ? [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length] : [-99, -99];
+  const c1 = cen(ped), c2 = cen(car); K.zl1.setAttribute('x', c1[0]); K.zl1.setAttribute('y', c1[1]); K.zl2.setAttribute('x', c2[0]); K.zl2.setAttribute('y', c2[1]);
+  K.wtxt.textContent = `w₁ = ${w[0].toFixed(2)} · w₂ = ${w[1].toFixed(2)} · b = ${b.toFixed(2)} · η = ${ETA1}`;
+  PTS.forEach((p, i) => { const [a, c] = nx(p), ok = (w[0] * a + w[1] * c + b >= 0 ? 1 : -1) === p.y; K.dots[i].setAttribute('stroke', ok ? '#fff' : BAD); K.dots[i].setAttribute('stroke-width', ok ? 1 : 2.2); });
+  if (S.cur) {
+    const p = PTS[S.cur.i], x = X1(p.w), y = Y1(p.h);
+    K.ring.setAttribute('cx', x); K.ring.setAttribute('cy', y); K.ring.setAttribute('stroke', S.cur.err ? BAD : OK); K.ring.setAttribute('opacity', 1);
+    K.tag.setAttribute('x', clamp(x, 80, 360)); K.tag.setAttribute('y', y < 70 ? y + 22 : y - 14); K.tag.setAttribute('fill', S.cur.err ? BAD : OK);
+    K.tag.textContent = S.cur.err ? (p.y > 0 ? 'טעות: אמר "רכב". מתקנים' : 'טעות: אמר "הולך רגל". מתקנים') : 'נכון ✓';
+  } else { K.ring.setAttribute('opacity', 0); K.tag.textContent = ''; }
+}
+function graph1() {
+  gsvg.replaceChildren(); const g = { x0: 40, x1: 380, y0: 180, y1: 26 }, maxE = 12, N = 5;
+  const Y = (e) => g.y0 - (g.y0 - g.y1) * e / maxE, bw = (g.x1 - g.x0) / N;
+  for (let e = 0; e <= maxE; e += 3) { el('line', { x1: g.x0, y1: Y(e), x2: g.x1, y2: Y(e), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, g.x0 - 4, Y(e) + 3, `${e}`, { size: 8, anchor: 'end', halo: false }); }
+  lbl(gsvg, g.x0 + 2, 14, 'טעויות בסבב (מתוך 22 דוגמאות)', { size: 8.5, anchor: 'start', bold: true, fill: '#1c2333' });
+  const bars = []; for (let k = 0; k < N; k++) { lbl(gsvg, g.x0 + bw * (k + 0.5), g.y0 + 12, `סבב ${k + 1}`, { size: 8, halo: false }); bars.push({ r: el('rect', { x: g.x0 + bw * k + 10, width: bw - 20, y: g.y0, height: 0, rx: 3, fill: BAD }, gsvg), t: lbl(gsvg, g.x0 + bw * (k + 0.5), g.y0, '', { size: 9, bold: true, fill: '#1c2333' }) }); }
+  G = { bars, Y, y0: g.y0 };
+  document.getElementById('gTitle').textContent = 'טעויות בכל סבב';
+}
+function drawG1(S) {
+  G.bars.forEach((b, k) => { const e = S.epErr[k]; if (e == null) { b.r.setAttribute('height', 0); b.t.textContent = ''; return; } const y = G.Y(e); b.r.setAttribute('y', y); b.r.setAttribute('height', G.y0 - y); b.r.setAttribute('fill', e === 0 ? OK : BAD); b.t.setAttribute('y', y - 4); b.t.textContent = `${e}`; });
+}
+
+/* ---------------- ציור: תרחישים 2–3 ---------------- */
+const SC2 = 52, CX2 = 210, CY2 = 128;
+const PX2 = (w) => [CX2 + (w[0] - WS[0]) * SC2, CY2 - (w[1] - WS[1]) * SC2];
+function build2(gd) {
+  cv.replaceChildren(); K = {};
+  const defs = el('defs', {}, cv), cp = el('clipPath', { id: 'c2' }, defs); el('rect', { x: 8, y: 22, width: 384, height: 206, rx: 8 }, cp);
+  const g = el('g', { 'clip-path': 'url(#c2)' }, cv);
+  el('rect', { x: 8, y: 22, width: 384, height: 206, fill: '#f8fafc' }, g);
+  const deg = TH * 180 / Math.PI;
+  const levels = [0.04, 0.15, 0.4, 0.8, 1.4, 2.2, 3.2, 4.5, 6, 8, 10.5];
+  levels.slice().reverse().forEach((L, j) => {
+    const rx = Math.sqrt(2 * L / CA) * SC2, ry = Math.sqrt(2 * L / CC) * SC2, sh = 0.94 - j * 0.0 ;
+    const t = j / (levels.length - 1);
+    el('ellipse', { cx: CX2, cy: CY2, rx, ry, transform: `rotate(${-deg} ${CX2} ${CY2})`, fill: `hsl(${200 + 20 * t},${45 + 25 * t}%,${96 - 34 * t}%)`, stroke: '#8fa3bf', 'stroke-width': 0.7 }, g);
+  });
+  el('circle', { cx: CX2, cy: CY2, r: 3, fill: '#1c2333' }, g); lbl(g, CX2 + 6, CY2 + 14, 'מינימום', { size: 8, anchor: 'start', bold: true, fill: '#1c2333' });
+  K.trail = el('polyline', { fill: 'none', stroke: BAD, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, g);
+  K.trailDots = el('g', {}, g);
+  K.arrow = el('line', { stroke: '#1c2333', 'stroke-width': 1.4, 'marker-end': 'url(#ah)' }, g);
+  const mk = el('marker', { id: 'ah', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' }, defs); el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#1c2333' }, mk);
+  K.ball = el('circle', { r: 6.5, fill: '#e8772e', stroke: '#fff', 'stroke-width': 1.6 }, g);
+  el('text', { x: 10, y: 14, 'font-size': 10, 'font-weight': 700, fill: '#1c2333' }, cv, 'w ← w − η·∇L');
+  K.etaT = lbl(cv, 392, 14, '', { size: 9, anchor: 'end', bold: true, fill: gd === 2 ? BAD : OK });
+  lbl(cv, 386, 222, 'w₁ →', { size: 8.5, anchor: 'end', fill: '#1c2333', bold: true }); lbl(cv, 30, 36, '↑ w₂', { size: 8.5, fill: '#1c2333', bold: true });
+  lbl(cv, 24, 218, 'כהה = שגיאה גבוהה', { size: 8, anchor: 'start', fill: '#1c2333' });
+}
+function gdState(gd, time) {
+  const path = GD[gd].path, s = clamp(time / STEP2, 0, NSTEP), k = Math.min(Math.floor(s), NSTEP - 1), f = s >= NSTEP ? 1 : s - Math.floor(s);
+  const e = f < 0.15 ? 0 : clamp((f - 0.15) / 0.7, 0, 1), ee = e * e * (3 - 2 * e);
+  const n = s >= NSTEP ? NSTEP : k;
+  const p = s >= NSTEP ? path[NSTEP] : [path[k][0] + (path[k + 1][0] - path[k][0]) * ee, path[k][1] + (path[k + 1][1] - path[k][1]) * ee];
+  return { n, p, ee: s >= NSTEP ? 0 : ee, L: loss(p), path, eta: GD[gd].eta, next: s >= NSTEP ? null : path[k + 1] };
+}
+function draw2(S) {
+  const pts = S.path.slice(0, S.n + 1).map((p) => PX2(toW(p)));
+  const cur = PX2(toW(S.p));
+  K.trail.setAttribute('points', [...pts, cur].map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' '));
+  K.trailDots.replaceChildren(); pts.forEach((q) => el('circle', { cx: q[0], cy: q[1], r: 2, fill: BAD }, K.trailDots));
+  K.ball.setAttribute('cx', cur[0]); K.ball.setAttribute('cy', cur[1]);
+  if (S.next) { const nq = PX2(toW(S.next)), last = pts[pts.length - 1]; const dx = nq[0] - last[0], dy = nq[1] - last[1], len = Math.hypot(dx, dy); if (len > 6) { K.arrow.setAttribute('x1', last[0]); K.arrow.setAttribute('y1', last[1]); K.arrow.setAttribute('x2', nq[0]); K.arrow.setAttribute('y2', nq[1]); K.arrow.setAttribute('opacity', 0.45); } else K.arrow.setAttribute('opacity', 0); } else K.arrow.setAttribute('opacity', 0);
+  K.etaT.textContent = `קצב למידה η = ${S.eta.toFixed(2)}`;
+}
+function graph2(gd) {
+  gsvg.replaceChildren(); const g = { x0: 40, x1: 380, y0: 180, y1: 26 }, maxL = 4;
+  const X = (n) => g.x0 + (g.x1 - g.x0) * n / NSTEP, Y = (L) => g.y0 - (g.y0 - g.y1) * Math.min(L, maxL) / maxL;
+  for (let L = 0; L <= maxL; L += 1) { el('line', { x1: g.x0, y1: Y(L), x2: g.x1, y2: Y(L), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, g.x0 - 4, Y(L) + 3, `${L}`, { size: 8, anchor: 'end', halo: false }); }
+  for (let n = 0; n <= NSTEP; n += 5) lbl(gsvg, X(n), g.y0 + 12, `${n}`, { size: 8, halo: false });
+  lbl(gsvg, g.x1, g.y0 + 25, 'מספר הצעד', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
+  lbl(gsvg, g.x0 + 2, 14, 'השגיאה L', { size: 8.5, anchor: 'start', bold: true, fill: '#1c2333' });
+  // עקומת רפאים של התרחיש השני, להשוואה
+  const other = GD[gd === 1 ? 2 : 1];
+  el('polyline', { points: other.path.map((p, n) => `${X(n).toFixed(1)},${Y(loss(p)).toFixed(1)}`).join(' '), fill: 'none', stroke: '#c5cdd8', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, gsvg);
+  lbl(gsvg, g.x1 - 4, gd === 1 ? g.y1 + 10 : g.y0 - 30, gd === 1 ? `מקווקו: η = ${other.eta.toFixed(2)} (מתבדר)` : `מקווקו: η = ${other.eta.toFixed(2)}`, { size: 8, anchor: 'end' });
+  G = { X, Y, line: el('polyline', { fill: 'none', stroke: gd === 2 ? BAD : OK, 'stroke-width': 2.4 }, gsvg), dot: el('circle', { r: 4, fill: '#e8772e', stroke: '#fff', 'stroke-width': 1.3 }, gsvg), maxL, top: lbl(gsvg, g.x1 - 4, g.y1 - 4, '', { size: 8.5, anchor: 'end', bold: true, fill: BAD }) };
+  document.getElementById('gTitle').textContent = 'השגיאה בכל צעד';
+}
+function drawG2(S) {
+  const pts = S.path.slice(0, S.n + 1).map((p, n) => [G.X(n), G.Y(loss(p))]);
+  if (S.next) pts.push([G.X(S.n + S.ee), G.Y(loss(S.path[S.n]) + (loss(S.next) - loss(S.path[S.n])) * S.ee)]);
+  G.line.setAttribute('points', pts.map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' '));
+  const lq = pts[pts.length - 1]; G.dot.setAttribute('cx', lq[0]); G.dot.setAttribute('cy', lq[1]);
+  const Lg = S.next ? loss(S.path[S.n]) + (loss(S.next) - loss(S.path[S.n])) * S.ee : S.L; G.top.textContent = Lg > G.maxL ? `↑ השגיאה ${Lg.toFixed(1)} ויוצאת מהגרף` : '';
+}
+
+/* ---------------- ציור: תרחיש 4 ---------------- */
+const A4 = { x0: 46, x1: 392, y0: 200, y1: 34, vl: 15, vh: 120, dl: 0, dh: 140 };
+const X4 = (v) => A4.x0 + (A4.x1 - A4.x0) * (v - A4.vl) / (A4.vh - A4.vl), Y4 = (d) => A4.y0 - (A4.y0 - A4.y1) * (d - A4.dl) / (A4.dh - A4.dl);
+function build4() {
+  cv.replaceChildren(); K = {};
+  const defs = el('defs', {}, cv), cp = el('clipPath', { id: 'c4' }, defs); el('rect', { x: A4.x0, y: A4.y1, width: A4.x1 - A4.x0, height: A4.y0 - A4.y1 }, cp);
+  for (let v = 20; v <= 120; v += 20) { el('line', { x1: X4(v), y1: A4.y1, x2: X4(v), y2: A4.y0, stroke: '#e3e7ee' }, cv); lbl(cv, X4(v), A4.y0 + 11, `${v}`, { size: 8, halo: false }); }
+  for (let d = 0; d <= 140; d += 20) { el('line', { x1: A4.x0, y1: Y4(d), x2: A4.x1, y2: Y4(d), stroke: '#e3e7ee' }, cv); lbl(cv, A4.x0 - 4, Y4(d) + 3, `${d}`, { size: 8, anchor: 'end', halo: false }); }
+  el('rect', { x: A4.x0, y: A4.y1, width: A4.x1 - A4.x0, height: A4.y0 - A4.y1, fill: 'none', stroke: '#b8c0cc' }, cv);
+  lbl(cv, (A4.x0 + A4.x1) / 2, A4.y0 + 24, 'מהירות (km/h)', { size: 8.5, bold: true, fill: '#1c2333' });
+  el('text', { x: 10, y: (A4.y0 + A4.y1) / 2, 'font-size': 8.5, 'font-weight': 700, fill: '#1c2333', 'text-anchor': 'middle', transform: `rotate(-90 10 ${(A4.y0 + A4.y1) / 2})` }, cv, 'מרחק עצירה (m)');
+  K.res = el('g', { 'clip-path': 'url(#c4)' }, cv);
+  K.curve = el('path', { fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2, 'clip-path': 'url(#c4)' }, cv);
+  TR.forEach(([v, d]) => el('circle', { cx: X4(v), cy: Y4(d), r: 4, fill: CAR, stroke: '#fff', 'stroke-width': 1 }, cv));
+  TE.forEach(([v, d]) => el('circle', { cx: X4(v), cy: Y4(d), r: 4, fill: '#fff', stroke: PED, 'stroke-width': 2 }, cv));
+  K.deg = el('text', { x: A4.x0 + 6, y: A4.y1 + 14, 'font-size': 10, 'font-weight': 700, fill: '#1c2333' }, cv, '');
+  el('circle', { cx: 386, cy: 11, r: 4, fill: CAR }, cv); lbl(cv, 378, 14, 'אימון (10)', { size: 8.5, anchor: 'end', fill: '#1c2333' });
+  el('circle', { cx: 386, cy: 25, r: 4, fill: '#fff', stroke: PED, 'stroke-width': 2 }, cv); lbl(cv, 378, 28, 'בדיקה (8), המודל לא ראה', { size: 8.5, anchor: 'end', fill: '#1c2333' });
+}
+const degAt = (time) => DEGS[clamp(Math.floor(time / SEG4), 0, DEGS.length - 1)];
+function draw4(d) {
+  const c = FITS[d].c; let s = '';
+  for (let i = 0; i <= 220; i++) { const v = A4.vl + (A4.vh - A4.vl) * i / 220, y = clamp(pEval(c, v), -60, 220); s += `${i ? 'L' : 'M'}${X4(v).toFixed(1)},${Y4(y).toFixed(1)}`; }
+  K.curve.setAttribute('d', s); K.curve.setAttribute('stroke', d === 1 ? '#c2410c' : d <= 3 ? OK : BAD);
+  K.res.replaceChildren(); TE.forEach(([v, y]) => el('line', { x1: X4(v), y1: Y4(y), x2: X4(v), y2: Y4(clamp(pEval(c, v), -60, 220)), stroke: PED, 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }, K.res));
+  K.deg.textContent = `פולינום בדרגה ${d} · ${d + 1} פרמטרים`;
+}
+function graph4() {
+  gsvg.replaceChildren(); const g = { x0: 40, x1: 380, y0: 180, y1: 26 }, maxR = 12;
+  const X = (d) => g.x0 + (g.x1 - g.x0) * (d - 1) / 8, Y = (r) => g.y0 - (g.y0 - g.y1) * Math.min(r, maxR) / maxR;
+  for (let r = 0; r <= maxR; r += 3) { el('line', { x1: g.x0, y1: Y(r), x2: g.x1, y2: Y(r), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, g.x0 - 4, Y(r) + 3, `${r}`, { size: 8, anchor: 'end', halo: false }); }
+  for (let d = 1; d <= 9; d++) lbl(gsvg, X(d), g.y0 + 12, `${d}`, { size: 8, halo: false });
+  lbl(gsvg, g.x1, g.y0 + 25, 'מורכבות: דרגת הפולינום', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
+  lbl(gsvg, g.x0 + 2, 14, 'שגיאה ממוצעת (m)', { size: 8.5, anchor: 'start', bold: true, fill: '#1c2333' });
+  const line = (k, col, dash) => el('polyline', { points: FITS.slice(1).map((f, i) => `${X(i + 1).toFixed(1)},${Y(f[k]).toFixed(1)}`).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-dasharray': dash || '' }, gsvg);
+  line('tr', CAR); line('te', PED);
+  FITS.slice(1).forEach((f, i) => { el('circle', { cx: X(i + 1), cy: Y(f.tr), r: 2.5, fill: CAR }, gsvg); el('circle', { cx: X(i + 1), cy: Y(f.te), r: 2.5, fill: PED }, gsvg); });
+  el('rect', { x: X(2) - 8, y: g.y1, width: X(3) - X(2) + 16, height: g.y0 - g.y1, fill: OK, opacity: 0.1 }, gsvg); lbl(gsvg, (X(2) + X(3)) / 2, g.y1 + 10, 'הכי טוב', { size: 8, fill: OK, bold: true });
+  lbl(gsvg, X(9) - 2, Y(FITS[9].te) - 8, 'בדיקה', { size: 8.5, anchor: 'end', fill: PED, bold: true });
+  lbl(gsvg, X(9) - 2, Y(FITS[9].tr) - 6, 'אימון', { size: 8.5, anchor: 'end', fill: CAR, bold: true });
+  G = { X, Y, cur: el('line', { y1: g.y1, y2: g.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), d1: el('circle', { r: 4.5, fill: CAR, stroke: '#fff', 'stroke-width': 1.4 }, gsvg), d2: el('circle', { r: 4.5, fill: PED, stroke: '#fff', 'stroke-width': 1.4 }, gsvg) };
+  document.getElementById('gTitle').textContent = 'אימון מול בדיקה';
+}
+function drawG4(d) { const x = G.X(d); G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x); G.d1.setAttribute('cx', x); G.d1.setAttribute('cy', G.Y(FITS[d].tr)); G.d2.setAttribute('cx', x); G.d2.setAttribute('cy', G.Y(FITS[d].te)); }
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+let G = {};
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  if (i === 0) { build1(); graph1(); } else if (i === 3) { build4(); graph4(); } else { build2(SC[i].gd); graph2(SC[i].gd); }
+  document.getElementById('time').max = SC[i].T;
+  document.getElementById('scTitle').textContent = SC[i].title;
+  document.getElementById('scInfo').textContent = SC[i].info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+const f2 = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+let lastPost = -1, wall = 0;
+function render() {
+  const Sc = SC[cur]; let k, r, formula;
+  if (cur === 0) {
+    const S = pState(time); draw1(S); drawG1(S);
+    k = S.done ? 2 : S.cur && S.cur.err && S.f > 0.2 ? 0 : 1;
+    const acc = accOf(S.w, S.b);
+    r = [
+      { label: 'משקל רוחב w₁', text: f2(S.w[0]) }, { label: 'משקל גובה w₂', text: f2(S.w[1]) }, { label: 'הטיה b', text: f2(S.b) },
+      { label: 'סבב', text: `${S.ep + 1}` }, { label: 'טעויות בסבב', text: `${S.epErr[S.ep] || 0}`, cls: (S.epErr[S.ep] || 0) ? 'hi' : 'ok' },
+      { label: 'דיוק כרגע', text: `${Math.round(acc / PTS.length * 100)}%`, cls: acc === PTS.length ? 'ok' : 'mid' },
+    ];
+    formula = `y = sign(${S.w[0].toFixed(2)}·x₁ ${S.w[1] >= 0 ? '+' : '−'} ${Math.abs(S.w[1]).toFixed(2)}·x₂ ${S.b >= 0 ? '+' : '−'} ${Math.abs(S.b).toFixed(2)}) · η = ${ETA1} · ${acc}/${PTS.length}`;
+  } else if (cur === 3) {
+    const d = degAt(time); draw4(d); drawG4(d);
+    k = d === 1 ? 6 : d <= 3 ? 7 : 8;
+    const F = FITS[d];
+    r = [
+      { label: 'דרגה', text: `${d}` }, { label: 'פרמטרים', text: `${d + 1}` }, { label: 'נקודות אימון', text: `${TR.length}` },
+      { label: 'שגיאה באימון', text: `${F.tr.toFixed(1)} m`, cls: F.tr < 3.5 ? 'ok' : 'mid' },
+      { label: 'שגיאה בבדיקה', text: `${F.te.toFixed(1)} m`, cls: F.te < 5.7 ? 'ok' : F.te < 7 ? 'mid' : 'hi' },
+      { label: 'פער בדיקה־אימון', text: `${(F.te - F.tr).toFixed(1)} m`, cls: F.te - F.tr > 4 ? 'hi' : 'ok' },
+    ];
+    formula = `deg ${d}: RMSE train ${F.tr.toFixed(1)} m · test ${F.te.toFixed(1)} m`;
+  } else {
+    const S = gdState(Sc.gd, time); draw2(S); drawG2(S);
+    k = Sc.gd === 2 ? (S.n > 4 ? 5 : 3) : (S.L < 0.02 ? 4 : 3);
+    const w = toW(S.p), g = Math.hypot(CA * S.p[0], CC * S.p[1]);
+    r = [
+      { label: 'צעד', text: `${S.n}` }, { label: 'קצב η', text: S.eta.toFixed(2), cls: Sc.gd === 2 ? 'hi' : 'ok' },
+      { label: 'w₁', text: w[0].toFixed(2) }, { label: 'w₂', text: w[1].toFixed(2) },
+      { label: 'שיפוע |∇L|', text: g.toFixed(2) },
+      { label: 'שגיאה L', text: S.L.toFixed(S.L < 1 ? 3 : 2), cls: S.L < 0.05 ? 'ok' : S.L > 3.3 ? 'hi' : 'mid' },
+    ];
+    formula = `w ← w − η·∇L · η = ${S.eta.toFixed(2)} · step ${S.n} · L = ${S.L.toFixed(3)}`;
+  }
+  const P = PH[k];
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(0)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${Sc.title.replace(/[⁦⁩]/g, '')}: ${Sc.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = clamp(+q.get('t'), 0, SC[cur].T);
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
