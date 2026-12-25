@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIL, SIL, HIL ומודל V: בודקים בקר שיוט לפני שיש רכב</title>
+<meta name="description" content="אנימציה של חוג בדיקה לבקר שיוט: MIL (מודל מול מודל), SIL (קוד מול מודל), HIL (מחשב בקרה אמיתי מול סימולטור בזמן אמת, עם הזרקת תקלה בחיישן), ואימות מול תיקוף ברכב אמיתי. לצד זה מודל V עם השלב המודגש.">
+<style>
+/* =========================================================================
+   MIL, SIL, HIL ומודל V. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   מודל הרכב, הבקר והמספרים פשוטים ולדוגמה בלבד.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>MIL, SIL, HIL ומודל V</h1>
+    <p>אותו בקר שיוט נבדק בשלבים: מודל, קוד, מחשב בקרה אמיתי, ורכב בכביש. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>MIL</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>SIL</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>HIL</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>אימות ותיקוף</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="חוג הבדיקה ומודל V">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="משמאל חוג הבדיקה: למעלה הבקר ולמטה הרכב, וביניהם חצים של פקודה ומדידה. מה שמדומה מצויר בכחול מקווקו, ומה שאמיתי בכתום. מימין מודל V עם שלבי התכנון והבדיקה, והשלב הנוכחי מודגש"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף מהירות לאורך הבדיקה: המהירות הרצויה, המהירות של הרכב, והדרישה. בתרחיש 4 גם התוצאה בסימולציה מול הכביש"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="12" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- המודל (פשוט, לדוגמה) ----------------
+   רכב: m·dv/dt = F − (300 + 0.4·v²), v ב־m/s.  בקר PI: F = Kp·e + Ki·∫e, מוגבל ל־0..4000 N.
+   זמן הסימולציה מהיר פי 3 מזמן האנימציה. */
+const TS = 3, M = 1500, KP = 900, KI = 60;
+const V = [
+  // מודל V: [שם, x, y]
+  ['דרישות', 214, 36], ['ארכיטקטורה', 230, 76], ['תכנון רכיבים', 246, 116], ['קוד', 286, 156],
+  ['בדיקת רכיב', 318, 116], ['אינטגרציה', 330, 96], ['בדיקת מערכת', 342, 76], ['קבלה', 358, 36],
+];
+const SC = [
+  { title: 'MIL: מודל מול מודל', T: 12, ctrl: 'מודל הבקר', ctrlSub: 'למשל Simulink', plant: 'מודל הרכב', plantSub: 'במחשב', realC: false, realP: false, box: 'הכול במחשב אחד', v: [2, 4],
+    info: 'Model in the Loop: גם הבקר וגם הרכב הם מודלים במחשב. בודקים את רעיון הבקרה עוד לפני שנכתב קוד: האם המהירות מגיעה לערך הרצוי בלי לעבור אותו יותר מדי. זה השלב המוקדם והזול ביותר. כל המספרים לדוגמה.' },
+  { title: 'SIL: קוד מול מודל', T: 12, ctrl: 'קוד הבקר', ctrlSub: 'קוד שנוצר מהמודל', plant: 'מודל הרכב', plantSub: 'במחשב', realC: false, realP: false, box: 'הכול במחשב אחד', v: [3, 4], sil: true,
+    info: 'Software in the Loop: מהמודל נוצר קוד, והקוד רץ במחשב מול אותו מודל של הרכב. משווים לתוצאה של MIL: אם יש הבדל, משהו השתבש בהפיכה לקוד (למשל עיגול מספרים). כאן ההבדל קטן מאוד.' },
+  { title: 'HIL: מחשב בקרה אמיתי מול סימולטור', T: 12, ctrl: 'ECU אמיתי', ctrlSub: 'מחשב הבקרה', plant: 'סימולטור בזמן אמת', plantSub: 'מודל הרכב + קלט/פלט', realC: true, realP: false, box: '', v: [5, 6], fault: 8,
+    info: 'Hardware in the Loop: מחשב הבקרה האמיתי מחובר לסימולטור ש"מתחזה" לרכב: מייצר אותות חיישנים ומקבל פקודות, בזמן אמת. כאן מזריקים תקלה מסוכנת בלי סיכון: באמצע הבדיקה חיישן המהירות מקוצר. ה־ECU מזהה אות לא סביר ומנתק את בקרת השיוט.' },
+  { title: 'אימות מול תיקוף', T: 12, ctrl: 'ECU ברכב', ctrlSub: 'בלימת חירום (AEB)', plant: 'רכב אמיתי', plantSub: 'בכביש', realC: true, realP: true, box: '', v: [-1, -1], aeb: true,
+    info: 'אימות: "בנינו את זה נכון?" בלימת החירום עברה את כל הבדיקות לפי המפרט, גם בסימולציה. תיקוף: "בנינו את הדבר הנכון?" בכביש אמיתי המצלמה רואה צל של גשר, חושבת שזה מכשול, ובולמת בלי סיבה. המערכת עברה אימות ונכשלה בתיקוף. זו הדוגמה מהשיעור.' },
+];
+// סימולציה מראש לכל תרחיש
+function simulate(S) {
+  const out = []; let v = 80 / 3.6, ie = (300 + 0.4 * v * v) / KI, off = false;   // מתחילים משיוט יציב
+  const dt = 0.02;
+  for (let t = 0; t <= S.T + 1e-9; t += dt) {
+    const ts = t * TS;
+    if (S.aeb) {
+      // בלימה בטעות מול הצל ב־t = 6, ואז הנהג לוחץ על הדוושה
+      const real = t < 6 ? 50 : t < 7.2 ? 50 - 25 * (t - 6) / 1.2 : t < 8 ? 20 : Math.min(50, 20 + (t - 8) * 9);
+      out.push({ t, set: 50, v: real, sim: 50, F: 0, meas: real, off: t >= 6 && t < 8 });
+      continue;
+    }
+    const set = t < 1 ? 80 : 100;
+    let meas = v * 3.6;
+    if (S.sil) meas = Math.round(meas * 4) / 4;               // עיגול בקוד (לדוגמה)
+    const faulty = S.fault != null && t >= S.fault;
+    if (faulty) meas = 0;
+    if (faulty) off = true;     // בדיקת סבירות: קפיצה של 100 קמ"ש ל־0 באותו רגע
+    const e = (set - meas) / 3.6;
+    let F = 0;
+    if (!off) { ie += e * dt * TS; F = clamp(KP * e + KI * ie, 0, 4000); }
+    out.push({ t, set, v: v * 3.6, F, meas, off });
+    const a = (F - (300 + 0.4 * v * v)) / M;
+    v = Math.max(0, v + a * dt * TS);
+  }
+  return out;
+}
+const at = (arr, t) => arr[clamp(Math.round(t / 0.02), 0, arr.length - 1)];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-z][A-Za-z0-9/+]*|\d[\d.,]*(?:\s?(?:km\/h|s|N|%))?)(?:\s?[=·]\s?\d[\d.,]*)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const SIMC = '#2f6fd6', REALC = '#ea580c';
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+let D = {}, DATA = [];
+function block(x, y, w, h, real, name, sub) {
+  el('rect', { x, y, width: w, height: h, rx: 7, fill: real ? '#fff7ed' : '#eff6ff', stroke: real ? REALC : SIMC, 'stroke-width': 1.8, 'stroke-dasharray': real ? '' : '5 3' }, cv);
+  lbl(cv, x + w / 2, y + h / 2 - 1, name, { size: 9.5, bold: true, fill: '#1c2333' });
+  lbl(cv, x + w / 2, y + h / 2 + 12, sub, { size: 7.5 });
+  lbl(cv, x + w - 4, y + 10, real ? 'אמיתי' : 'מדומה', { size: 7, bold: true, anchor: 'start', fill: real ? REALC : SIMC });
+}
+function build() {
+  cv.replaceChildren(); D = {};
+  const S = SC[cur];
+  if (S.box) { el('rect', { x: 8, y: 14, width: 190, height: 226, rx: 10, fill: 'none', stroke: '#94a3b8', 'stroke-dasharray': '2 3' }, cv); lbl(cv, 103, 234, S.box, { size: 8, bold: true }); }
+  block(30, 30, 146, 50, S.realC, S.ctrl, S.ctrlSub);
+  block(30, 160, 146, 50, S.realP, S.plant, S.plantSub);
+  // חצים
+  el('path', { d: 'M60,80 V160', stroke: '#475569', 'stroke-width': 2, fill: 'none', 'marker-end': 'url(#ar)' }, cv);
+  el('path', { d: 'M146,160 V80', stroke: '#475569', 'stroke-width': 2, fill: 'none', 'marker-end': 'url(#ar)' }, cv);
+  const defs = el('defs', {}, cv); const mk = el('marker', { id: 'ar', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs); el('path', { d: 'M0,0 L10,5 L0,10 Z', fill: '#475569' }, mk);
+  lbl(cv, 66, 112, S.aeb ? 'פקודת בלימה' : 'פקודה: כוח', { size: 8, anchor: 'start', bold: true });
+  lbl(cv, 140, 132, S.aeb ? 'תמונה מהמצלמה' : 'מדידה: מהירות', { size: 8, anchor: 'end', bold: true });
+  D.cmd = lbl(cv, 66, 124, '', { size: 8, anchor: 'start', fill: '#1c2333' });
+  D.meas = lbl(cv, 140, 144, '', { size: 8, anchor: 'end', fill: '#1c2333' });
+  D.d1 = el('circle', { r: 3.2, fill: '#475569' }, cv); D.d2 = el('circle', { r: 3.2, fill: '#475569' }, cv);
+  D.fault = el('g', { opacity: 0 }, cv);
+  el('path', { d: 'M136,104 l10,10 M146,104 l-10,10', stroke: '#dc2626', 'stroke-width': 3 }, D.fault);
+  lbl(D.fault, 160, 100, 'קצר בחיישן', { size: 8, bold: true, fill: '#dc2626', anchor: 'start' });
+  D.alert = lbl(cv, 103, 24, '', { size: 8.5, bold: true, fill: '#dc2626' });
+  // מודל V
+  el('path', { d: `M${V[0][1]},${V[0][2]} L${V[3][1]},${V[3][2]} L${V[7][1]},${V[7][2]}`, fill: 'none', stroke: '#cbd5e1', 'stroke-width': 10, 'stroke-linejoin': 'round' }, cv);
+  [[0, 7], [1, 6], [2, 4]].forEach(([a, b]) => el('line', { x1: V[a][1] + 10, x2: V[b][1] - 10, y1: V[a][2], y2: V[b][2], stroke: '#cbd5e1', 'stroke-dasharray': '2 3' }, cv));
+  lbl(cv, 286, 212, 'מודל V', { size: 9.5, bold: true, fill: '#1c2333' });
+  lbl(cv, 228, 228, 'תכנון ↓', { size: 7.5 }); lbl(cv, 374, 228, '↑ בדיקה', { size: 7.5 });
+  D.vn = V.map(([n, x, y], i) => { const c = el('circle', { cx: x, cy: y, r: 5, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 1.5 }, cv); i >= 4 ? lbl(cv, x + 9, y + 3, n, { size: 7.5, bold: true, fill: '#1c2333', anchor: 'start' }) : lbl(cv, x, y + (i === 3 ? 18 : -9), n, { size: 7.5, bold: true, fill: '#1c2333' }); return c; });
+  D.accept = lbl(cv, 286, 194, '', { size: 8.5, bold: true });
+  S.v.forEach((i) => { if (i >= 0) { D.vn[i].setAttribute('fill', S.realC ? REALC : SIMC); D.vn[i].setAttribute('stroke', '#1c2333'); D.vn[i].setAttribute('r', 6.5); } });
+  if (S.aeb) { D.vn[0].setAttribute('fill', REALC); D.vn[0].setAttribute('r', 6.5); D.vn[7].setAttribute('fill', '#16a34a'); D.vn[7].setAttribute('r', 6.5); }
+}
+function draw(t) {
+  const S = SC[cur], p = at(DATA, t);
+  const u = (wall * 0.8) % 1;
+  D.d1.setAttribute('cx', 60); D.d1.setAttribute('cy', lerp(84, 156, u));
+  D.d2.setAttribute('cx', 146); D.d2.setAttribute('cy', lerp(156, 84, u));
+  D.d1.setAttribute('opacity', p.off && !S.aeb ? 0.15 : 1);
+  if (S.aeb) {
+    D.cmd.textContent = p.off ? 'לבלום!' : 'אין';
+    D.cmd.setAttribute('fill', p.off ? '#dc2626' : '#1c2333');
+    D.meas.textContent = t >= 5.4 && t < 7 ? 'צל של גשר' : 'כביש פנוי';
+    D.alert.textContent = p.off ? 'בלימה בלי סיבה' : '';
+    D.accept.textContent = t < 6 ? 'אימות עבר ✓' : 'אימות ✓ · תיקוף ✗';
+    D.accept.setAttribute('fill', t < 6 ? '#16a34a' : '#dc2626');
+  } else {
+    D.cmd.textContent = `${fmt(p.F, 0)} N`;
+    D.meas.textContent = `${fmt(p.meas, S.sil ? 2 : 1)} km/h`;
+    D.fault.setAttribute('opacity', S.fault != null && t >= S.fault ? 1 : 0);
+    D.alert.textContent = p.off ? 'ה־ECU זיהה תקלה: בקרת השיוט נותקה' : '';
+    D.accept.textContent = '';
+  }
+  return p;
+}
+
+/* =========================================================================
+   הגרף
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+let GR = {}, MIL = [];
+const X0 = 44, X1 = 388, Y0 = 186, Y1 = 26;
+function buildGraph() {
+  gsvg.replaceChildren(); GR = {};
+  const S = SC[cur];
+  document.getElementById('gTitle').textContent = 'מהירות לאורך הבדיקה';
+  const vmin = S.aeb ? 0 : 60, vmax = S.aeb ? 60 : 110;
+  const xT = (t) => X0 + (X1 - X0) * t / S.T, yV = (v) => Y0 - (Y0 - Y1) * (v - vmin) / (vmax - vmin);
+  GR.xT = xT; GR.yV = yV;
+  el('line', { x1: X0, x2: X1, y1: Y0, y2: Y0, stroke: '#94a3b8' }, gsvg); el('line', { x1: X0, x2: X0, y1: Y0, y2: Y1, stroke: '#94a3b8' }, gsvg);
+  lbl(gsvg, X0 + 4, 18, 'km/h', { size: 8, anchor: 'start', bold: true });
+  lbl(gsvg, X1, 206, 'זמן הבדיקה (s)', { size: 8, anchor: 'end' });
+  for (let v = vmin; v <= vmax; v += 10) { el('line', { x1: X0, x2: X1, y1: yV(v), y2: yV(v), stroke: '#eef1f5' }, gsvg); lbl(gsvg, X0 - 4, yV(v) + 3, String(v), { size: 7.5, anchor: 'end', halo: false }); }
+  for (let k = 0; k <= S.T; k += 2) lbl(gsvg, xT(k), Y0 + 11, String(k * TS), { size: 7.5, halo: false });
+  if (!S.aeb) {
+    el('rect', { x: xT(1), y: yV(102), width: X1 - xT(1), height: yV(98) - yV(102), fill: '#dcfce7' }, gsvg);
+    lbl(gsvg, X1 - 4, yV(102) - 4, 'דרישה לדוגמה: 100 ± 2 km/h', { size: 8, anchor: 'end', bold: true, fill: '#16a34a' });
+    GR.set = el('path', { fill: 'none', stroke: '#94a3b8', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }, gsvg);
+    if (cur > 0) { GR.ref = el('path', { fill: 'none', stroke: SIMC, 'stroke-width': 1.2, opacity: 0.35 }, gsvg); lbl(gsvg, xT(3.2), yV(76), 'תוצאת MIL', { size: 8, fill: SIMC, anchor: 'start' }); }
+  } else {
+    GR.sim = el('path', { fill: 'none', stroke: SIMC, 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }, gsvg);
+    lbl(gsvg, xT(9.5), yV(53), 'בסימולציה', { size: 8, bold: true, fill: SIMC });
+    lbl(gsvg, xT(7.2), yV(14), 'בכביש', { size: 8, bold: true, fill: REALC });
+    el('line', { x1: xT(6), x2: xT(6), y1: Y0, y2: Y1 + 14, stroke: '#dc2626', 'stroke-dasharray': '3 3' }, gsvg);
+    lbl(gsvg, xT(6) - 4, Y1 + 12, 'צל של גשר', { size: 8, bold: true, fill: '#dc2626', anchor: 'end' });
+  }
+  if (S.fault != null) { el('line', { x1: xT(S.fault), x2: xT(S.fault), y1: Y0, y2: Y1 + 14, stroke: '#dc2626', 'stroke-dasharray': '3 3' }, gsvg); lbl(gsvg, xT(S.fault) - 4, Y1 + 12, 'הזרקת תקלה', { size: 8, bold: true, fill: '#dc2626', anchor: 'end' }); }
+  GR.v = el('path', { fill: 'none', stroke: S.realP ? REALC : S.realC ? REALC : SIMC, 'stroke-width': 2 }, gsvg);
+  GR.dot = el('circle', { r: 3.5, fill: '#1c2333' }, gsvg);
+}
+function plot(t) {
+  const S = SC[cur], path = (arr, key, tmax) => { let d = ''; for (const p of arr) { if (p.t > tmax) break; d += (d ? 'L' : 'M') + GR.xT(p.t).toFixed(1) + ',' + GR.yV(clamp(p[key], S.aeb ? 0 : 60, S.aeb ? 60 : 110)).toFixed(1); } return d || 'M0,0'; };
+  GR.v.setAttribute('d', path(DATA, 'v', t));
+  if (GR.set) GR.set.setAttribute('d', path(DATA, 'set', S.T));
+  if (GR.ref) GR.ref.setAttribute('d', path(MIL, 'v', S.T));
+  if (GR.sim) GR.sim.setAttribute('d', path(DATA, 'sim', t));
+  const p = at(DATA, t); GR.dot.setAttribute('cx', GR.xT(p.t)); GR.dot.setAttribute('cy', GR.yV(clamp(p.v, S.aeb ? 0 : 60, S.aeb ? 60 : 110)));
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9/]*(?:\s(?:in\sthe\s)?[A-Z][a-z]+)*|\d[\d.,]*/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  DATA = simulate(S); MIL = simulate(SC[0]);
+  build(); buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = iso(S.title);
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur], p = draw(time); plot(time);
+  let P, r, formula;
+  const stage = S.v.filter((x) => x >= 0).map((x) => V[x][0]).join(' ↔ ') || 'דרישות ↔ קבלה';
+  if (S.aeb) {
+    P = time < 6 ? { name: 'נסיעה בכביש', nick: 'המערכת עברה אימות', color: '#16a34a', text: 'הבלימה עברה את כל בדיקות המפרט.', k: 30 } : p.off ? { name: 'בלימה בלי סיבה', nick: 'צל של גשר', color: '#dc2626', text: 'המצלמה פירשה צל כמכשול: כשל בתיקוף.', k: 31 } : { name: 'כשל בתיקוף', nick: 'אימות ✓ · תיקוף ✗', color: '#dc2626', text: 'המערכת עומדת במפרט, אבל לא עונה על הצורך במציאות.', k: 32 };
+    r = [{ label: 'מהירות בכביש', text: `${fmt(p.v, 0)} km/h` }, { label: 'בסימולציה', text: `${fmt(p.sim, 0)} km/h` }, { label: 'פקודת בלימה', text: p.off ? 'כן' : 'לא', cls: p.off ? 'hi' : '' }, { label: 'אימות', text: 'עבר', cls: 'ok' }, { label: 'תיקוף', text: time >= 6 ? 'נכשל' : '…', cls: time >= 6 ? 'hi' : '' }, { label: 'מה אמיתי', text: 'הכול' }];
+    formula = 'אימות: בנינו את זה נכון? · תיקוף: בנינו את הדבר הנכון?';
+  } else {
+    const inBand = Math.abs(p.v - 100) <= 2;
+    P = p.off ? { name: 'תקלה זוהתה', nick: 'בקרת השיוט נותקה', color: '#dc2626', text: 'החיישן מקוצר, וה־ECU מזהה אות לא סביר ומנתק את הבקרה.', k: 2 } : time < 1 ? { name: 'שיוט ב־80 km/h', nick: 'מצב התחלתי', color: SIMC, text: 'הבקר שומר על המהירות.', k: 0 } : { name: 'קפיצה ל־100 km/h', nick: inBand ? 'בתוך הדרישה' : 'מאיץ', color: inBand ? '#16a34a' : SIMC, text: 'הנהג ביקש 100 km/h, והבקר מגביר את הכוח.', k: 1 };
+    r = [{ label: 'רצוי', text: `${fmt(p.set, 0)} km/h` }, { label: 'מהירות', text: `${fmt(p.v, 1)} km/h`, cls: inBand ? 'ok' : '' }, { label: 'פקודה', text: `${fmt(p.F, 0)} N` }, { label: 'הבקר', text: S.realC ? 'אמיתי' : 'מדומה' }, { label: 'הרכב', text: S.realP ? 'אמיתי' : 'מדומה' }, { label: 'במודל V', text: stage }];
+    formula = `F = Kp·e + Ki·∫e · e = ${fmt(p.set - p.meas, 1)} km/h`;
+  }
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${fmt(time * TS, 1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="rtl" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

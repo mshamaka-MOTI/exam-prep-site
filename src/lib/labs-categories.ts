@@ -28,7 +28,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   },
   {
     id: 'adas', title: 'ADAS ומערכות עזר לנהג', blurb: 'בקרת שיוט ושמירה על נתיב, חיישני תנועה, בקרה בחוג סגור, היגוי ומתלים חכמים.',
-    labs: ['adas-3d', 'imu-3d', 'control-loop', 'abs-3d', 'eps-3d', 'susp-active', 'network-topo', 'cyber-gateway', 'ml-learn'],
+    labs: ['adas-3d', 'imu-3d', 'control-loop', 'abs-3d', 'eps-3d', 'susp-active', 'network-topo', 'cyber-gateway', 'ml-learn', 'xil-v'],
   },
   {
     id: 'thermo', title: 'תרמודינמיקה, מיזוג וזורמים', blurb: 'מחזורים תרמודינמיים, מיזוג אוויר ומשאבת חום, קירור, זרימה ולחות.',
