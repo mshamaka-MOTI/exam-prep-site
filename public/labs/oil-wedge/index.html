@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סיכה הידרודינמית: טריז השמן במסב החלקה</title>
+<meta name="description" content="אנימציה של סיכה הידרודינמית במסב החלקה: הגל גורר שמן לתוך מרווח צר, נוצר טריז שמן שלחצו מרים את הגל. האקסצנטריות משתנה עם הסל&quot;ד, העומס וצמיגות השמן, והמעבר מסיכת גבול בהתנעה לסיכה הידרודינמית מלאה. כולל גרף פיזור הלחץ ועובי השכבה.">
+<style>
+/* =========================================================================
+   סיכה הידרודינמית במסב החלקה. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: חתך של מסב החלקה. המרווח מוגדל מאוד כדי שיהיה אפשר לראות אותו. האדום מחוץ למסב: הלחץ בשכבת השמן.
+   למטה: עובי השכבה והלחץ סביב ההיקף.
+   המודל: תאוריית "המסב הקצר" (Ocvirk) בצורה פשוטה. מרווח, ספי עובי וצמיגות לדוגמה בלבד, לא נתוני יצרן.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --oil:#e0a100; --p:#d62d20; --h:#2f6fd6; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; min-width: 0; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.reads dd.bad { color: #b42318; } .reads dd.ok { color: #15803d; } .reads dd.warn { color: #b45309; } .reads dd.H { color: var(--h); } .reads dd.P { color: var(--p); }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>טריז שמן: איך גל של טונות "מרחף" על שמן</h1>
+    <p>חתך של מסב החלקה. המרווח מוגדל מאוד כדי שיהיה אפשר לראות אותו. בחרו תרחיש. המספרים לדוגמה.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>התנעה</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>סל"ד עולה</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>עומס גבוה</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>שמן חם ודליל</button>
+    <button role="tab" data-s="4" aria-selected="false"><b>5</b>חוסר שמן</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="חתך המסב">
+      <h2><span id="phaseName">עומד</span><small id="note"></small></h2>
+      <svg id="sys" viewBox="0 0 400 250" role="img" aria-label="חתך של מסב החלקה: קליפת המסב בטבעת, הגל בתוכה, ושכבת שמן צהובה ביניהם. הגל לא יושב במרכז: בצד אחד המרווח צר. חץ העומס מצביע למטה. מחוץ למסב, אזור אדום מראה את הלחץ בשכבת השמן, הגבוה ביותר קצת לפני המקום הצר. מימין: מד עובי השכבה המינימלי עם אזורי סיכת גבול, סיכה מעורבת וסיכה הידרודינמית"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>עובי השכבה ולחץ השמן סביב ההיקף</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: ציר אופקי הזווית סביב המסב מחור השמן, 0 עד 360 מעלות, בכיוון הסיבוב. קו כחול: עובי שכבת השמן במיקרון. שטח אדום: הלחץ, ביחס ללחץ הממוצע. הלחץ עולה באזור שבו המרווח הולך וצר ונופל לאפס מיד אחרי המקום הצר ביותר"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="10" step="0.01" value="0" aria-label="זמן">
+    <span class="t" id="clock">0.0 s</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   מסב קצר (Ocvirk): עומס ∝ μ · N · ε · √(π²(1−ε²) + 16ε²) ÷ (4(1−ε²)²).
+   כלומר: ככל שהסל"ד (N) והצמיגות (μ) גבוהים יותר והעומס נמוך יותר, ε קטן והגל קרוב יותר למרכז.
+   עובי השכבה המינימלי: h = c(1 − ε). פיזור הלחץ (באמצע רוחב המסב): p ∝ ε·sinθ ÷ (1 + ε·cosθ)³ באזור המתכנס, 0 באזור המתרחב.
+   מרווח רדיאלי c = 25 מיקרון (מרווח בקוטר כ־0.05 מ"מ), ספי עובי וצמיגות לדוגמה. */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, u) => a + (b - a) * u;
+const C_UM = 25;                       // מרווח רדיאלי, מיקרון (לדוגמה)
+const H_BOUND = 1.5, H_HYDRO = 4;      // מיקרון: מתחת לזה מגע מתכת / מעל זה שכבה מלאה (לדוגמה, תלוי בחספוס)
+const K = 2546;                        // כיול: ε ≈ 0.6 בעומס 1, צמיגות 1 (שמן חם) ו־2000 סל"ד
+const T = 10;
+const muAt = (temp) => Math.exp(-(temp - 90) / 25);           // צמיגות יחסית: 1 ב־90°C (לדוגמה)
+const fEps = (e) => (e * Math.sqrt(Math.PI ** 2 * (1 - e * e) + 16 * e * e)) / (4 * (1 - e * e) ** 2);
+function epsFor(W, mu, N) {
+  if (N < 1) return 0.995;
+  const target = (K * W) / (mu * N);
+  let a = 0, b = 0.995;
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (fEps(m) < target) a = m; else b = m; }
+  return (a + b) / 2;
+}
+const SC = [
+  { title: 'התנעה', rpm: (t) => (t < 0.8 ? 0 : t < 1.6 ? 200 * sm(0.8, 1.0, t) : lerp(200, 800, sm(1.6, 2.4, t))), load: () => 1, temp: () => 30, supply: (t) => sm(1.2, 3.4, t),
+    info: 'רגע ההתנעה: הגל מונח על הקליפה ומתחיל להסתובב לפני שהמשאבה הספיקה להביא שמן בלחץ. יש מגע מתכת במתכת (סיכת גבול), וכאן נוצרת רוב השחיקה. תוך שניות מגיע השמן, נבנה טריז, והגל "מתרומם" אל סיכה הידרודינמית מלאה. לכן לא מאיצים מיד אחרי התנעה, ולכן start-stop מגביר שחיקה.' },
+  { title: 'סל"ד עולה', rpm: (t) => (t < 1 ? 800 : t < 5 ? lerp(800, 4500, sm(1, 5, t)) : t < 7 ? 4500 : lerp(4500, 800, sm(7, 9.5, t))), load: () => 1, temp: () => 90, supply: () => 1,
+    info: 'ככל שהגל מסתובב מהר יותר, הוא גורר יותר שמן לתוך המרווח הצר, הלחץ בטריז עולה, והגל מתקרב למרכז המסב: האקסצנטריות קטנה והשכבה עבה יותר. שימו לב שהגל זז גם הצידה, לא רק למעלה.' },
+  { title: 'עומס גבוה', rpm: () => 1200, load: (t) => (t < 1.5 ? 1 : t < 5 ? lerp(1, 5, sm(1.5, 5, t)) : t < 7.5 ? 5 : lerp(5, 1, sm(7.5, 9.5, t))), temp: () => 90, supply: () => 1,
+    info: 'עומס גבוה בסל"ד נמוך (למשל עלייה בהילוך גבוה): העומס דוחף את הגל אל הקליפה, האקסצנטריות גדלה והשכבה נעשית דקה. כדי להחזיק את העומס הלחץ בטריז עולה, והשיא שלו גבוה בהרבה מהלחץ הממוצע.' },
+  { title: 'שמן חם ודליל', rpm: () => 800, load: () => 1.5, temp: (t) => lerp(90, 150, sm(1, 8, t)), supply: () => 1,
+    info: 'התחממות יתר, או שמן ישן ומדולל בדלק: הצמיגות יורדת, השמן "גולש" החוצה מהמרווח ומחזיק פחות. בסרק עם עומס השכבה נעשית דקה מאוד ומגיעה לסיכה מעורבת, עם מגע בין בליטות המשטחים.' },
+  { title: 'חוסר שמן', rpm: () => 2500, load: () => 1.2, temp: () => 90, supply: (t) => 1 - sm(2, 4, t),
+    info: 'אגן פגוע והשמן נזל, או משאבה שאיבדה יניקה: אספקת השמן נפסקת והטריז קורס. הגל נוגע בקליפה, החיכוך מחמם, שכבת ההחלקה הרכה נמרחת ונקרעת, ובסוף המסב נתפס. נורית הלחץ נדלקת: עוצרים מיד.' },
+];
+function stateAt(t, S) {
+  const rpm = S.rpm(t), W = S.load(t), temp = S.temp(t), mu = muAt(temp), sup = S.supply(t);
+  const eh = epsFor(W, mu, rpm);
+  const eMax = 1 - 0.3 / C_UM;
+  const film = sup * sm(0, 40, rpm);                          // בלי שמן או בלי סיבוב אין טריז
+  const e = lerp(eMax, Math.min(eh, eMax), film);
+  const h = C_UM * (1 - e);
+  const hydro = sm(H_BOUND, H_HYDRO, h);                      // החלק של העומס שהשמן נושא
+  return { t, rpm, W, temp, mu, sup, e, h, hydro };
+}
+// פיזור הלחץ (צורה בלבד) ותוצאתו, עבור ε נתון. θ נמדד מהמקום הרחב ביותר בכיוון הסיבוב.
+const NP = 180;
+function pressure(e) {
+  const p = new Float64Array(NP); let fx = 0, fy = 0, pm = 0;
+  for (let i = 0; i < NP; i++) {
+    const th = (i / NP) * 2 * Math.PI;
+    const v = th < Math.PI ? (e * Math.sin(th)) / (1 + e * Math.cos(th)) ** 3 : 0;
+    p[i] = v; pm = Math.max(pm, v);
+    fx -= v * Math.cos(th); fy -= v * Math.sin(th);           // הכוח על הגל פונה פנימה
+  }
+  const dA = (2 * Math.PI) / NP; fx *= dA; fy *= dA;
+  return { p, F: Math.hypot(fx, fy), ang: Math.atan2(fy, fx), pm };
+}
+const PH = [
+  { name: 'עומד', nick: 'הגל מונח על הקליפה', color: '#7b8494', text: 'הגל לא מסתובב, ולכן אין טריז שמן. הגל מונח על הקליפה ונשען עליה במגע ישיר, עם שאריות שמן דקות בלבד.' },
+  { name: 'סיכת גבול', nick: 'מגע מתכת במתכת', color: '#b42318', text: 'השכבה דקה מבליטות המשטחים. הגל נוגע בקליפה, החיכוך גבוה ויש שחיקה. כך בכל התנעה, ובחוסר שמן.' },
+  { name: 'סיכה מעורבת', nick: 'חלק מהעומס על בליטות', color: '#b45309', text: 'יש כבר טריז שמן, אבל הוא דק: חלק מהעומס נישא על השמן וחלק על הבליטות של המשטחים.' },
+  { name: 'סיכה הידרודינמית', nick: 'הגל מרחף על טריז', color: '#15803d', text: 'הגל המסתובב גורר שמן לתוך המרווח הצר. נוצר טריז שמן, והלחץ בו מרים את הגל מהקליפה: אין מגע מתכת במתכת, החיכוך קטן מאוד והשחיקה כמעט אפס.' },
+];
+const phaseOf = (s) => (s.rpm < 1 ? 0 : s.h < H_BOUND ? 1 : s.h < H_HYDRO ? 2 : 3);
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−×]?\d[\d.,:\-]*(?:\s?(?:µm|rpm|s|°C|%|°)(?![A-Za-z]))?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 8, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* =========================================================================
+   חתך המסב
+   ========================================================================= */
+const sys = document.getElementById('sys');
+const CX = 128, CY = 112, RB = 74, CV = 13;          // מרכז, רדיוס פנימי של הקליפה, מרווח מוגדל (פיקסלים)
+const D = {};
+(function build() {
+  const s = sys;
+  // גוף (בית המסב)
+  D.press = el('path', { d: '', fill: 'rgba(214,45,32,.22)', stroke: '#d62d20', 'stroke-width': 1.2 }, s);
+  // קליפת המסב: גב פלדה ושכבת החלקה
+  el('circle', { cx: CX, cy: CY, r: RB + 9, fill: '#9aa3b2', stroke: '#3a4152', 'stroke-width': 1 }, s);
+  el('circle', { cx: CX, cy: CY, r: RB + 2.5, fill: '#c9a227' }, s);
+  D.oil = el('circle', { cx: CX, cy: CY, r: RB, fill: '#f6d36b' }, s);
+  // חור הזנה וחריץ שמן למעלה
+  el('rect', { x: CX - 4, y: CY - RB - 22, width: 8, height: 22, fill: '#f6d36b', stroke: '#3a4152', 'stroke-width': 0.8 }, s);
+  D.feed = Array.from({ length: 3 }, () => el('circle', { cx: CX, r: 2.2, fill: '#e0a100' }, s));
+  lbl(s, CX + 8, CY - RB - 14, 'הזנת שמן בלחץ', { size: 7, anchor: 'start' });
+  D.damage = el('g', {}, s);
+  // הגל
+  D.jr = el('g', {}, s);
+  D.journal = el('circle', { r: RB - CV, fill: '#d9dee6', stroke: '#3a4152', 'stroke-width': 1.3 }, D.jr);
+  D.jmark = el('line', { stroke: '#5b6576', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, D.jr);
+  D.jhole = el('circle', { r: 2.4, fill: '#3a4152' }, D.jr);
+  D.jc = el('circle', { r: 1.8, fill: '#1c2333' }, D.jr);
+  D.load = el('path', { fill: '#1c2333' }, s);
+  D.loadTxt = lbl(s, 0, 0, '', { size: 8, bold: true, fill: '#1c2333' });
+  el('circle', { cx: CX, cy: CY, r: 1.6, fill: 'none', stroke: '#1c2333', 'stroke-width': 0.8 }, s);   // מרכז המסב
+  D.ecc = el('line', { stroke: '#2f6fd6', 'stroke-width': 1.2, 'stroke-dasharray': '2 1.5' }, s);
+  D.rot = el('path', { fill: 'none', stroke: '#15803d', 'stroke-width': 1.6, 'marker-end': 'url(#ah)' }, s);
+  const m = el('marker', { id: 'ah', viewBox: '0 0 6 6', refX: 3, refY: 3, markerWidth: 5, markerHeight: 5, orient: 'auto' }, el('defs', {}, s));
+  el('path', { d: 'M0,0 L6,3 L0,6 z', fill: '#15803d' }, m);
+  D.hminMark = el('circle', { r: 3.5, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.4 }, s);
+  D.sparks = Array.from({ length: 6 }, () => el('line', { stroke: '#f97316', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, s));
+  lbl(s, CX - 112, CY - 80, 'המרווח מוגדל', { size: 7, anchor: 'start' }); lbl(s, CX - 112, CY - 71, 'מאוד להמחשה', { size: 7, anchor: 'start' });
+  // סימונים
+  lbl(s, CX - 112, CY - 96, 'קליפת מסב', { size: 7.5, anchor: 'start', fill: '#1c2333', bold: true });
+  D.pLbl = lbl(s, CX + 112, CY + 100, 'לחץ השמן', { size: 7.5, anchor: 'end', fill: '#d62d20', bold: true });
+  // מד עובי השכבה
+  const gx = 262, gy0 = 214, gy1 = 30;
+  D.gauge = { gx, gy0, gy1 };
+  const Yh = (h) => gy0 - (gy0 - gy1) * Math.log10(h / 0.3) / Math.log10(30 / 0.3);
+  D.Yh = Yh;
+  el('rect', { x: gx, y: Yh(H_BOUND), width: 16, height: gy0 - Yh(H_BOUND), fill: '#fde2e1' }, s);
+  el('rect', { x: gx, y: Yh(H_HYDRO), width: 16, height: Yh(H_BOUND) - Yh(H_HYDRO), fill: '#fdecc8' }, s);
+  el('rect', { x: gx, y: gy1, width: 16, height: Yh(H_HYDRO) - gy1, fill: '#dcfce7' }, s);
+  el('rect', { x: gx, y: gy1, width: 16, height: gy0 - gy1, fill: 'none', stroke: '#9aa3b2' }, s);
+  [0.5, 1, 2, 5, 10, 25].forEach((h) => { el('line', { x1: gx - 3, x2: gx, y1: Yh(h), y2: Yh(h), stroke: '#9aa3b2' }, s); lbl(s, gx - 5, Yh(h) + 2.5, `${h}`, { size: 7, anchor: 'end', halo: false }); });
+  lbl(s, gx + 8, gy1 - 8, 'עובי מינימלי (µm)', { size: 7.5, bold: true, fill: '#1c2333' });
+  lbl(s, gx + 20, (Yh(H_HYDRO) + gy1) / 2, 'הידרודינמית', { size: 7.5, anchor: 'start', fill: '#15803d', bold: true });
+  lbl(s, gx + 20, (Yh(H_HYDRO) + Yh(H_BOUND)) / 2 + 3, 'מעורבת', { size: 7.5, anchor: 'start', fill: '#b45309', bold: true });
+  lbl(s, gx + 20, (Yh(H_BOUND) + gy0) / 2 + 3, 'סיכת גבול', { size: 7.5, anchor: 'start', fill: '#b42318', bold: true });
+  lbl(s, gx + 20, gy0 + 12, 'הספים לדוגמה', { size: 6.5, anchor: 'start' });
+  D.ptr = el('path', { fill: '#2f6fd6' }, s);
+  D.ptrTxt = lbl(s, gx + 70, 0, '', { size: 8.5, bold: true, fill: '#2f6fd6', anchor: 'start' });
+  D.state = el('g', {}, s);
+  D.stateBg = el('rect', { x: 8, y: 231, width: 240, height: 17, rx: 9, fill: '#eef1f6', stroke: '#c9ced8' }, D.state);
+  D.stateTxt = lbl(D.state, 128, 242.5, '', { size: 8, bold: true, fill: '#1c2333', halo: false });
+})();
+let wall = 0, spin = 0, lastWall = 0, damage = 0;
+function geom(s) {
+  // כיוון קו המרכזים: מסובבים כך שהכוח מהשמן יפנה בדיוק למעלה, נגד העומס
+  const P = pressure(s.e);
+  let alpha;                                             // כיוון ממרכז המסב אל מרכז הגל (= המקום הצר)
+  if (s.hydro < 0.02 || s.rpm < 1) alpha = Math.PI / 2;  // מגע: הגל מונח למטה
+  else {
+    // P.ang נמדד ביחס לכיוון המקום הרחב (α+π). רוצים (α + π) + P.ang = −π/2, כלומר α = π/2 − P.ang
+    let a0 = Math.PI / 2 - P.ang;
+    a0 = ((a0 - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI + Math.PI / 2;
+    alpha = lerp(Math.PI / 2, a0, s.hydro);
+  }
+  return { P, alpha };
+}
+function drawSys(s, S) {
+  const dW = Math.max(0, wall - lastWall); lastWall = wall;
+  const { P, alpha } = geom(s);
+  const ex = CX + CV * s.e * Math.cos(alpha), ey = CY + CV * s.e * Math.sin(alpha);
+  D.journal.setAttribute('cx', ex); D.journal.setAttribute('cy', ey);
+  D.jc.setAttribute('cx', ex); D.jc.setAttribute('cy', ey);
+  spin = (spin + s.rpm * 6 * dW * 0.03) % 360;           // סיבוב מואט מאוד, רק כדי לראות כיוון
+  const a = (spin * Math.PI) / 180, rj = RB - CV;
+  D.jmark.setAttribute('x1', ex + 6 * Math.cos(a)); D.jmark.setAttribute('y1', ey + 6 * Math.sin(a));
+  D.jmark.setAttribute('x2', ex + (rj - 6) * Math.cos(a)); D.jmark.setAttribute('y2', ey + (rj - 6) * Math.sin(a));
+  D.jhole.setAttribute('cx', ex + (rj - 10) * Math.cos(a + 2.4)); D.jhole.setAttribute('cy', ey + (rj - 10) * Math.sin(a + 2.4));
+  D.ecc.setAttribute('x1', CX); D.ecc.setAttribute('y1', CY); D.ecc.setAttribute('x2', ex); D.ecc.setAttribute('y2', ey);
+  // חץ סיבוב (בכיוון השעון על המסך)
+  const ra = rj * 0.55, r0 = -2.2, r1 = -0.7;
+  D.rot.setAttribute('d', `M${ex + ra * Math.cos(r0)},${ey + ra * Math.sin(r0)} A${ra},${ra} 0 0 1 ${ex + ra * Math.cos(r1)},${ey + ra * Math.sin(r1)}`);
+  D.rot.style.opacity = s.rpm > 1 ? 1 : 0;
+  // חץ העומס
+  const L = 18 + 8 * s.W;
+  D.load.setAttribute('d', `M${ex - 2},${ey + 8} L${ex + 2},${ey + 8} L${ex + 2},${ey + 8 + L - 7} L${ex + 6},${ey + 8 + L - 7} L${ex},${ey + 8 + L} L${ex - 6},${ey + 8 + L - 7} L${ex - 2},${ey + 8 + L - 7} Z`);
+  D.loadTxt.setAttribute('x', ex + 14); D.loadTxt.setAttribute('y', ey + 22); D.loadTxt.textContent = `עומס ×${s.W.toFixed(1)}`;
+  // המקום הצר
+  D.hminMark.setAttribute('cx', CX + RB * Math.cos(alpha)); D.hminMark.setAttribute('cy', CY + RB * Math.sin(alpha));
+  // פיזור הלחץ: מחוץ לקליפה, יחסי לעומס
+  const scale = (s.W / P.F) * s.hydro;                   // הלחץ האמיתי נושא את כל העומס (הנשיאה ההידרודינמית)
+  let d = '';
+  const base = RB + 10;
+  for (let i = 0; i <= NP; i++) {
+    const k = i % NP, ang = alpha + Math.PI + (k / NP) * 2 * Math.PI;
+    const r = base + Math.min(30, (P.p[k] / (P.F / 2)) * s.hydro * 5.5);
+    d += `${i ? 'L' : 'M'}${(CX + r * Math.cos(ang)).toFixed(1)},${(CY + r * Math.sin(ang)).toFixed(1)}`;
+  }
+  for (let i = NP; i >= 0; i--) { const ang = alpha + Math.PI + ((i % NP) / NP) * 2 * Math.PI; d += `L${(CX + base * Math.cos(ang)).toFixed(1)},${(CY + base * Math.sin(ang)).toFixed(1)}`; }
+  D.press.setAttribute('d', d + 'Z');
+  // אספקת שמן
+  D.feed.forEach((f, i) => { const u = (wall * 1.2 + i / 3) % 1; f.setAttribute('cy', CY - RB - 20 + u * 22); f.setAttribute('opacity', s.sup > 0.05 ? s.sup : 0); });
+  D.oil.setAttribute('fill', s.sup < 0.3 && s.rpm > 1 ? '#f3e2ad' : '#f6d36b');
+  // ניצוצות במגע
+  const contact = s.rpm > 1 ? 1 - s.hydro : 0;
+  D.sparks.forEach((sp, i) => {
+    const on = contact > 0.05 && Math.random() < contact;
+    const ang = alpha + (Math.random() - 0.5) * 0.5, r = RB + 1;
+    const x = CX + r * Math.cos(ang), y = CY + r * Math.sin(ang), dl = 4 + Math.random() * 6, dd = ang + Math.PI / 2 + (Math.random() - 0.5);
+    sp.setAttribute('x1', x); sp.setAttribute('y1', y); sp.setAttribute('x2', x + dl * Math.cos(dd)); sp.setAttribute('y2', y + dl * Math.sin(dd));
+    sp.style.opacity = on ? 1 : 0;
+  });
+  // שחיקה מצטברת בחוסר שמן
+  if (S === SC[4] && contact > 0.5) damage = Math.min(1, damage + dW * 0.25);
+  if (S !== SC[4]) damage = 0;
+  D.damage.replaceChildren();
+  if (damage > 0) for (let i = 0; i < 9; i++) {
+    const ang = Math.PI / 2 + (i - 4) * 0.09;
+    el('line', { x1: CX + (RB - 0.5) * Math.cos(ang), y1: CY + (RB - 0.5) * Math.sin(ang), x2: CX + (RB + 2.5) * Math.cos(ang), y2: CY + (RB + 2.5) * Math.sin(ang), stroke: '#7c2d12', 'stroke-width': 1.4, opacity: damage }, D.damage);
+  }
+  // מד העובי
+  const { gx } = D.gauge, py = D.Yh(clamp(s.h, 0.3, 30));
+  D.ptr.setAttribute('d', `M${gx + 17},${py} L${gx + 25},${py - 4} L${gx + 25},${py + 4} Z`);
+  D.ptrTxt.setAttribute('y', py + 3); D.ptrTxt.setAttribute('x', gx + 28);
+  D.ptrTxt.setAttribute('text-anchor', 'start');
+  D.ptrTxt.textContent = '';
+  const Pp = PH[phaseOf(s)];
+  D.stateTxt.textContent = Pp.name + ' · ' + Pp.nick;
+  D.stateBg.setAttribute('stroke', Pp.color);
+  return { P, alpha, scale };
+}
+
+/* =========================================================================
+   הגרף: עובי השכבה (כחול) והלחץ (אדום) סביב ההיקף, מחור השמן בכיוון הסיבוב
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 36, x1: 364, y0: 186, y1: 26 };
+const HMAX = 50, PMAXR = 8;
+const X = (deg) => GW.x0 + (GW.x1 - GW.x0) * deg / 360, YH = (h) => GW.y0 - (GW.y0 - GW.y1) * h / HMAX, YP = (r) => GW.y0 - (GW.y0 - GW.y1) * r / PMAXR;
+let G = {};
+function buildGraph() {
+  gsvg.replaceChildren();
+  for (let h = 0; h <= HMAX; h += 10) { el('line', { x1: GW.x0, y1: YH(h), x2: GW.x1, y2: YH(h), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, YH(h) + 3, `${h}`, { size: 7.5, anchor: 'end', fill: '#2f6fd6', halo: false }); }
+  for (let r = 0; r <= PMAXR; r += 2) lbl(gsvg, GW.x1 + 4, YP(r) + 3, `×${r}`, { size: 7.5, anchor: 'start', fill: '#d62d20', halo: false });
+  for (let d = 0; d <= 360; d += 90) lbl(gsvg, X(d), GW.y0 + 11, `${d}°`, { size: 7.5, halo: false });
+  lbl(gsvg, (GW.x0 + GW.x1) / 2, GW.y0 + 23, 'זווית מחור השמן, בכיוון הסיבוב', { size: 7.5 });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 9, 'µm', { size: 8, anchor: 'end', fill: '#2f6fd6', bold: true });
+  lbl(gsvg, GW.x1 + 4, GW.y1 - 9, 'p ÷ p̄', { size: 8, anchor: 'start', fill: '#d62d20', bold: true });
+  el('line', { x1: GW.x0, y1: YP(1), x2: GW.x1, y2: YP(1), stroke: '#d62d20', 'stroke-dasharray': '2 3', opacity: 0.6 }, gsvg);
+  G.pArea = el('path', { fill: 'rgba(214,45,32,.18)', stroke: '#d62d20', 'stroke-width': 1.5 }, gsvg);
+  G.hLine = el('path', { fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.8 }, gsvg);
+  G.hMin = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#2f6fd6', 'stroke-dasharray': '3 2' }, gsvg);
+  G.hTxt = lbl(gsvg, 0, 0, '', { size: 7.5, fill: '#2f6fd6', bold: true });
+  G.pTxt = lbl(gsvg, 0, 0, '', { size: 7.5, fill: '#d62d20', bold: true });
+  G.bound = el('rect', { x: GW.x0, y: YH(H_BOUND), width: GW.x1 - GW.x0, height: GW.y0 - YH(H_BOUND), fill: '#fde2e1', opacity: 0.6 }, gsvg);
+  const lg = [['#2f6fd6', 'עובי השכבה'], ['#d62d20', 'לחץ ÷ לחץ ממוצע']];
+  lg.forEach(([c, t], k) => { const x = GW.x1 - 6 - k * 74; el('rect', { x: x - 2, y: 6, width: 10, height: 6, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 6, 12.5, t, { size: 8, anchor: 'end' }); });
+}
+let pRatio = 0;
+function drawGraph(s, g) {
+  const { P, alpha, scale } = g;
+  // זווית ψ על המסך נמדדת בכיוון השעון; חור השמן למעלה (ψ = −90°)
+  const top = -Math.PI / 2;
+  let dh = '', dp = `M${X(0)},${YP(0)}`, iMax = 0, vMax = -1, hMinDeg = 0, hMin = 1e9;
+  const pbar = P.F / 2;                                   // לחץ ממוצע (עומס ÷ קוטר) ביחידות הצורה
+  for (let i = 0; i <= 360; i += 2) {
+    const psi = top + (i * Math.PI) / 180;
+    const th = ((psi - (alpha + Math.PI)) % (2 * Math.PI) + 4 * Math.PI) % (2 * Math.PI);
+    const h = C_UM * (1 + s.e * Math.cos(th));
+    const k = Math.round((th / (2 * Math.PI)) * NP) % NP;
+    const r = s.hydro > 0.01 ? (P.p[k] / pbar) * s.hydro : 0;
+    dh += `${i ? 'L' : 'M'}${X(i).toFixed(1)},${YH(Math.min(HMAX, h)).toFixed(1)}`;
+    dp += `L${X(i).toFixed(1)},${YP(Math.min(PMAXR, r)).toFixed(1)}`;
+    if (r > vMax) { vMax = r; iMax = i; }
+    if (h < hMin) { hMin = h; hMinDeg = i; }
+  }
+  dp += `L${X(360)},${YP(0)}Z`;
+  G.pArea.setAttribute('d', dp); G.hLine.setAttribute('d', dh);
+  G.hMin.setAttribute('x1', X(hMinDeg)); G.hMin.setAttribute('x2', X(hMinDeg));
+  const hx = clamp(X(hMinDeg), 70, 330);
+  G.hTxt.setAttribute('x', hx); G.hTxt.setAttribute('y', GW.y0 - 6); G.hTxt.textContent = `הכי צר: ${s.h.toFixed(1)} µm`;
+  pRatio = vMax;
+  if (vMax > 0.05) { G.pTxt.setAttribute('x', clamp(X(iMax), 70, 330)); G.pTxt.setAttribute('y', Math.max(YP(Math.min(PMAXR, vMax)) - 5, GW.y1 + 18)); G.pTxt.textContent = `שיא ×${vMax.toFixed(1)}`; }
+  else G.pTxt.textContent = '';
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1;
+function show(i) {
+  if (i === cur) return;
+  cur = i; damage = 0;
+  if (!G.pArea) buildGraph();
+  const S = SC[i];
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = S.info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+function readouts(s) {
+  const k = phaseOf(s);
+  return [
+    { label: 'סל"ד', text: `${Math.round(s.rpm)}` },
+    { label: 'עומס (יחסי)', text: `×${s.W.toFixed(1)}` },
+    { label: 'שמן: חום · צמיגות', text: `${Math.round(s.temp)}°C · ×${s.mu < 1 ? s.mu.toFixed(2) : s.mu.toFixed(1)}` },
+    { label: 'אקסצנטריות ε', text: s.e.toFixed(2) },
+    { label: 'עובי מינימלי', text: `${s.h.toFixed(1)} µm`, cls: 'H' },
+    { label: 'מצב הסיכה', text: k === 3 ? 'הידרודינמית' : k === 2 ? 'מעורבת' : k === 1 ? 'גבול: מגע' : 'עומד', cls: k === 3 ? 'ok' : k === 2 ? 'warn' : 'bad' },
+  ];
+}
+let lastPost = -1;
+function render() {
+  const S = SC[cur], s = stateAt(time, S);
+  const g = drawSys(s, S);
+  drawGraph(s, g);
+  const k = phaseOf(s), P = PH[k];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = S.title;
+  const r = readouts(s);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.2 || lastPost < 0) {
+    lastPost = wall;
+    const formula = `h(min) = c · (1 − ε) = ${C_UM} µm × (1 − ${s.e.toFixed(2)}) = ${s.h.toFixed(1)} µm · p(max) ≈ ×${pRatio.toFixed(1)} p̄`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { const nt = time + dt * speed; if (nt >= T) damage = 0; time = nt % T; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '5') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, T - 0.01); render(); },
+  model: { command(c) { const m = /^s([1-5])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 4) : 0);
+time = q.has('t') ? clamp(+q.get('t'), 0, T - 0.01) : playing ? 0 : 6;
+if (cur === 4 && time > 4) damage = Math.min(1, (time - 4) * 0.25);
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
