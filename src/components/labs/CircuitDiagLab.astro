@@ -1,0 +1,576 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: אבחון במעגלי חשמל, שלושה תרשימים מקוריים (לא מיצרן):
+// א. מעגל פנסים: נתיך, מתג, מחבר, שני פנסים במקביל והארקה. ב. שני חיישני NTC עם הארקת חיישנים משותפת.
+// ג. תיבת נתיכים לאיתור צרכן נסתר במפל מתח על הנתיכים.
+// המתחים במעגלים א–ב מחושבים בפתרון צמתים אמיתי (חוק קירכהוף) לפי ההתנגדויות והתקלה שהוגרלה.
+// כל הערכים (התנגדויות, עקומת ה־NTC, התנגדות הנתיכים, זרמי השינה) להמחשה בלבד. בפועל: נתוני היצרן.
+import '../../styles/labs.css';
+type Pin = [string, number, number, string];
+const pinsA: Pin[] = [
+  ['Bp', 40, 40, 'מצבר +'], ['F1a', 96, 40, 'F1 כניסה'], ['F1b', 146, 40, 'F1 יציאה'],
+  ['S1a', 186, 40, 'S1 כניסה'], ['S1b', 246, 40, 'S1 יציאה'],
+  ['C1a', 300, 104, 'C1 צד המתג'], ['C1b', 300, 150, 'C1 צד הפנסים'], ['LJ', 300, 190, 'צומת הפנסים +'],
+  ['L1p', 230, 236, 'L1 פלוס'], ['L1n', 230, 304, 'L1 מינוס'], ['L2p', 330, 236, 'L2 פלוס'], ['L2n', 330, 304, 'L2 מינוס'],
+  ['GJ', 280, 344, 'צומת הפנסים −'], ['G1', 280, 386, 'הארקה G1'], ['Bm', 40, 140, 'מצבר −'], ['GND', 40, 164, 'גוף הרכב'],
+];
+const pinsB: Pin[] = [
+  ['T1', 112, 96, 'ECT אות'], ['T2', 112, 136, 'ECT הארקה'], ['A1', 112, 216, 'IAT אות'], ['A2', 112, 256, 'IAT הארקה'],
+  ['SJ', 180, 316, 'צומת S2'], ['E1', 250, 96, 'מחשב פין 21 (ECT)'], ['E2', 250, 216, 'מחשב פין 22 (IAT)'], ['E3', 250, 336, 'מחשב פין 30 (הארקת חיישנים)'], ['GND', 214, 360, 'גוף הרכב'],
+];
+const fuses: [string, string, number, number, number][] = [
+  // מזהה, שם, אמפר, x, y
+  ['F21', 'מולטימדיה', 10, 30, 70], ['F22', 'מגבר שמע', 15, 110, 70], ['F23', 'תאורת פנים', 7.5, 190, 70], ['F24', 'נעילה מרכזית', 15, 270, 70],
+  ['F25', 'מחשב מרכב', 10, 30, 190], ['F26', 'מחשב מנוע', 10, 110, 190], ['F27', 'לוח מחוונים', 5, 190, 190], ['F28', 'טלמטיקה', 5, 270, 190],
+];
+---
+
+<section class="lab card" data-lab="circuit-diag" data-step-title="התנסות: אבחון במעגל חשמלי">
+  <h2>התנסות: מודדים, חושבים ומוצאים את התקלה</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    שלושה תרשימים: <b>מעגל פנסים</b> (מפל מתח, נתק ומגע רע), <b>שני חיישני טמפרטורה</b> עם הארקה משותפת (אות גבוה, נמוך ומוטה), ו<b>תיבת נתיכים</b> לאיתור צרכן נסתר.
+    בכל כניסה למשימת תקלה מוגרלת תקלה אחרת. המודד מראה את ההפרש בין הבדק האדום לשחור. כל הערכים להמחשה.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-cd-t" class="wd cd">
+        <title id="lab-cd-t">תרשים חשמל לאבחון: מעגל פנסים, שני חיישני טמפרטורה עם הארקה משותפת, או תיבת נתיכים, לפי המשימה</title>
+
+        <!-- א. מעגל פנסים -->
+        <g class="cd-c" data-c="A">
+          <text x="8" y="22" class="wd-t wd-b">א. מעגל פנסים</text>
+          <!-- מצבר -->
+          <line x1="40" y1="40" x2="40" y2="70" class="wd-w" />
+          <line x1="24" y1="70" x2="56" y2="70" class="wd-w wd-thick" />
+          <line x1="32" y1="80" x2="48" y2="80" class="wd-w wd-thick" />
+          <line x1="24" y1="90" x2="56" y2="90" class="wd-w wd-thick" />
+          <line x1="32" y1="100" x2="48" y2="100" class="wd-w wd-thick" />
+          <line x1="40" y1="100" x2="40" y2="140" class="wd-w" />
+          <text x="62" y="84" class="wd-t">מצבר</text><text x="62" y="100" class="wd-t" direction="ltr">12.6 V</text>
+          <line x1="40" y1="140" x2="40" y2="164" class="wd-w" />
+          <path d="M26 164 h28 M31 170 h18 M36 176 h8" class="wd-w" />
+          <text x="58" y="172" class="wd-t wd-s">גוף הרכב</text>
+          <!-- קו עליון: נתיך ומתג -->
+          <line x1="40" y1="40" x2="96" y2="40" class="wd-w" />
+          <rect x="104" y="32" width="34" height="16" class="wd-fuse" /><line x1="104" y1="48" x2="138" y2="32" class="wd-w" />
+          <line x1="96" y1="40" x2="104" y2="40" class="wd-w" /><line x1="138" y1="40" x2="146" y2="40" class="wd-w" />
+          <text x="104" y="64" class="wd-t">F1 20A</text>
+          <line x1="146" y1="40" x2="186" y2="40" class="wd-w" />
+          <line x1="190" y1="40" x2="236" y2="26" class="wd-w cd-sw" data-sw="open" />
+          <line x1="190" y1="40" x2="242" y2="40" class="wd-w cd-sw" data-sw="closed" />
+          <text x="196" y="64" class="wd-t">S1 מתג</text>
+          <line x1="246" y1="40" x2="300" y2="40" class="wd-w" /><line x1="300" y1="40" x2="300" y2="104" class="wd-w" />
+          <!-- מחבר -->
+          <rect x="286" y="112" width="28" height="30" class="wd-box" />
+          <line x1="300" y1="104" x2="300" y2="112" class="wd-w" /><line x1="300" y1="142" x2="300" y2="150" class="wd-w" />
+          <text x="318" y="132" class="wd-t">C1</text>
+          <line x1="300" y1="150" x2="300" y2="190" class="wd-w" />
+          <circle cx="300" cy="190" r="3.5" class="wd-splice" />
+          <polyline points="300,190 230,190 230,236" class="wd-w" />
+          <polyline points="300,190 330,190 330,236" class="wd-w" />
+          <!-- פנסים -->
+          <circle cx="230" cy="270" r="22" class="cd-glow" data-glow="1" />
+          <circle cx="330" cy="270" r="22" class="cd-glow" data-glow="2" />
+          <circle cx="230" cy="270" r="13" class="wd-coil" /><path d="M221 261 l18 18 M239 261 l-18 18" class="wd-w" />
+          <circle cx="330" cy="270" r="13" class="wd-coil" /><path d="M321 261 l18 18 M339 261 l-18 18" class="wd-w" />
+          <line x1="230" y1="236" x2="230" y2="257" class="wd-w" /><line x1="230" y1="283" x2="230" y2="304" class="wd-w" />
+          <line x1="330" y1="236" x2="330" y2="257" class="wd-w" /><line x1="330" y1="283" x2="330" y2="304" class="wd-w" />
+          <text x="186" y="275" class="wd-t">L1</text><text x="290" y="275" class="wd-t">L2</text>
+          <polyline points="230,304 230,344 330,344 330,304" class="wd-w" />
+          <circle cx="280" cy="344" r="3.5" class="wd-splice" />
+          <line x1="280" y1="344" x2="280" y2="386" class="wd-w" />
+          <circle cx="280" cy="400" r="12" class="wd-gnd" /><text x="275" y="405" class="wd-t">G1</text>
+          <text x="8" y="440" class="wd-t wd-s">השחור מתחיל על גוף הרכב. כדי למדוד מפל מתח</text>
+          <text x="8" y="458" class="wd-t wd-s">על רכיב, שמים את שני הבדקים משני צדדיו.</text>
+          {pinsA.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        </g>
+
+        <!-- ב. חיישני טמפרטורה -->
+        <g class="cd-c" data-c="B" hidden>
+          <text x="8" y="22" class="wd-t wd-b">ב. חיישני טמפרטורה והארקה משותפת</text>
+          <rect x="250" y="44" width="100" height="320" class="wd-box" />
+          <text x="262" y="66" class="wd-t wd-b">מחשב מנוע</text>
+          <text x="262" y="132" class="wd-t wd-s">נגד במחשב</text><text x="262" y="148" class="wd-t wd-s" direction="ltr">2.49 kΩ · 5 V</text>
+          <text x="262" y="252" class="wd-t wd-s">נגד במחשב</text><text x="262" y="268" class="wd-t wd-s" direction="ltr">2.49 kΩ · 5 V</text>
+          <rect x="20" y="74" width="92" height="80" class="wd-box" /><text x="30" y="100" class="wd-t wd-b">ECT</text><text x="30" y="118" class="wd-t wd-s">טמפ׳ מנוע</text>
+          <rect x="20" y="194" width="92" height="80" class="wd-box" /><text x="30" y="220" class="wd-t wd-b">IAT</text><text x="30" y="238" class="wd-t wd-s">טמפ׳ אוויר</text>
+          <line x1="112" y1="96" x2="250" y2="96" class="wd-w" /><text x="150" y="90" class="wd-c">gn/ws</text>
+          <line x1="112" y1="216" x2="250" y2="216" class="wd-w" /><text x="150" y="210" class="wd-c">bl/ge</text>
+          <polyline points="112,136 180,136 180,316" class="wd-w" />
+          <polyline points="112,256 160,256 160,316 180,316" class="wd-w" />
+          <polyline points="180,316 180,336 250,336" class="wd-w" /><text x="190" y="330" class="wd-c">br/sw</text>
+          <circle cx="180" cy="316" r="3.5" class="wd-splice" /><text x="190" y="312" class="wd-t">S2</text>
+          <line x1="20" y1="170" x2="250" y2="170" class="wd-w cd-feed" /><text x="110" y="164" class="wd-t wd-s">הזנת מצבר באותה רתמה</text>
+          <path d="M200 360 h28 M205 366 h18 M210 372 h8" class="wd-w" /><text x="150" y="366" class="wd-t wd-s">גוף הרכב</text>
+          <rect x="20" y="382" width="330" height="76" rx="6" class="cd-scan" />
+          <text x="338" y="404" class="cd-scan-t">סורק:</text>
+          <text x="338" y="428" class="cd-scan-t">טמפרטורת מנוע</text><text x="32" y="428" class="cd-scan-v" direction="ltr" data-scan="ect">ECT</text>
+          <text x="338" y="450" class="cd-scan-t">טמפרטורת אוויר</text><text x="32" y="450" class="cd-scan-v" direction="ltr" data-scan="iat">IAT</text>
+          <text x="32" y="404" text-anchor="end" class="cd-scan-t cd-dtc" data-scan="dtc"></text>
+          {pinsB.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        </g>
+
+        <!-- ג. תיבת נתיכים -->
+        <g class="cd-c" data-c="C" hidden>
+          <text x="8" y="22" class="wd-t wd-b">ג. תיבת נתיכים: הרכב נעול, מצת כבוי</text>
+          <text x="8" y="44" class="wd-t wd-s">לוחצים על נתיך: המודד (טווח mV) על נקודות הבדיקה שבגבו.</text>
+          {fuses.map(([id, n, a, x, y]) => (
+            <g class="cd-fz" data-fz={id} tabindex="0" role="button" aria-label={`מדידת מפל מתח על הנתיך ${id}, ${n}`}>
+              <rect x={x} y={y} width="62" height="84" rx="6" class="cd-fz-body" />
+              <rect x={x + 21} y={y + 10} width="20" height="34" rx="3" class="cd-fz-blade" data-a={String(a)} />
+              <text x={x + 31} y={y + 60} class="wd-t cd-mid">{id} · {a}A</text>
+              <text x={x + 31} y={y + 76} class="wd-t wd-s cd-mid cd-small">{n}</text>
+            </g>
+          ))}
+          <rect x="30" y="310" width="300" height="110" rx="8" class="wd-box" />
+          <text x="44" y="334" class="wd-t wd-b">התנגדות נתיך להב (להמחשה)</text>
+          <text x="44" y="356" class="wd-t">5A: 16 mΩ · 7.5A: 10 mΩ · 10A: 6 mΩ</text>
+          <text x="44" y="378" class="wd-t">15A: 4.5 mΩ · 20A: 3.3 mΩ</text>
+          <text x="44" y="404" class="wd-t wd-s">הזרם בנתיך: I = U / R</text>
+        </g>
+
+        <circle class="wd-probe" data-probe="red" r="9" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="black" r="9" cx="-20" cy="-20" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>מפל מתח:</b> בדק אדום בצד אחד של רכיב, שחור בצד השני, <b>כשהמעגל עובד</b>. חוט או מגע תקין: כמעט 0 V. מגע פתוח במעגל שלם: כל מתח המצבר עליו.</span>
+        <span><b>NTC:</b> התנגדות יורדת כשהטמפרטורה עולה. החיישן והנגד שבמחשב הם מחלק מתח: <bdi dir="ltr">U = 5 · R / (2490 + R)</bdi>.</span>
+        <span><b>צרכן נסתר:</b> <bdi dir="ltr">I = U / R</bdi> על הנתיך, ו־<bdi dir="ltr">Q = I · t</bdi> ביממה (Ah).</span>
+        <span>ערכים להמחשה בלבד. ברכב אמיתי עובדים לפי נתוני היצרן.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter" aria-label="מודד">
+        <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
+        <p class="meter-hint">בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.</p>
+        <div class="meter-row cd-probes">
+          <button type="button" class="btn meter-probe" data-use="red" aria-pressed="true"><span class="probe-dot" data-c="red" aria-hidden="true"></span>אדום: <span>לא מחובר</span></button>
+          <button type="button" class="btn meter-probe" data-use="black" aria-pressed="false"><span class="probe-dot" data-c="black" aria-hidden="true"></span>שחור: <span>גוף הרכב</span></button>
+        </div>
+        <div class="meter-row cd-row-A">
+          <button type="button" class="btn meter-sw" data-cd-sw aria-pressed="false">מתג הפנסים: <b>כבוי</b></button>
+        </div>
+        <div class="meter-row cd-row-C" hidden>
+          <span class="cd-clamp" dir="rtl">צבת זרם על כבל ההארקה: <b dir="ltr">---</b></span>
+          <span class="cd-time">זמן מאז הנעילה: <b>2</b> דק׳</span>
+          <span class="cd-tbtns">{[2, 10, 30, 60].map((m) => <button type="button" class="btn" data-min={String(m)}>{m} דק׳</button>)}</span>
+        </div>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '97007/fault-cases': [
+      { id: '97007/practice/cas-01', t: 'אות מעל מתח הייחוס' },
+      { id: '97007/practice/cas-02', t: 'שני חיישנים טועים יחד' },
+      { id: '97007/practice/cas-04', t: 'מתי מודדים זרם זליגה' },
+      { id: '97007/practice/cas-05', t: 'זרם לפי מפל מתח על נתיך' },
+      { id: '97007/practice/cas-03', t: 'זרם זליגה ביממה' },
+    ],
+    '97007/electrical-circuits': [
+      { id: '97007/2023-spring-b/q19', t: 'וולטמטר במעגל פתוח' },
+      { id: '97007/2024-spring-a/q19', t: 'מפל מתח על נורה' },
+      { id: '97007/2024-summer-a/q01', t: 'התנגדות גבוהה במעגל' },
+      { id: '97007/2026-summer-b/q31', t: 'בדיקת מפל מתח' },
+    ],
+  }} />
+</section>
+
+<style>
+  .cd .cd-c[hidden] { display: none; }
+  .meter-row[hidden] { display: none; }
+  .cd .cd-glow { fill: #facc15; opacity: 0; transition: opacity 0.3s; }
+  .cd .cd-sw[data-sw='closed'] { display: none; }
+  .cd.cd-on .cd-sw[data-sw='closed'] { display: inline; }
+  .cd.cd-on .cd-sw[data-sw='open'] { display: none; }
+  .cd .cd-feed { stroke: #b91c1c; stroke-dasharray: 6 3; }
+  .cd .cd-scan { fill: #111827; }
+  .cd .cd-scan-t { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #a7f3d0; direction: rtl; }
+  .cd .cd-scan-v { font: 700 15px ui-monospace, Consolas, monospace; fill: #a7f3d0; }
+  .cd .cd-dtc { fill: #fbbf24; }
+  .cd .cd-fz { cursor: crosshair; outline: none; }
+  .cd .cd-fz-body { fill: #f1f5f9; stroke: #94a3b8; }
+  .cd .cd-fz:hover .cd-fz-body, .cd .cd-fz:focus-visible .cd-fz-body { fill: #dbeafe; stroke: #2563eb; }
+  .cd .cd-fz.on .cd-fz-body { stroke: #dc2626; stroke-width: 2.5; }
+  .cd .cd-fz-blade { fill: #fde68a; stroke: #92400e; }
+  .cd .cd-fz-blade[data-a='5'] { fill: #fdba74; }
+  .cd .cd-fz-blade[data-a='7.5'] { fill: #d6a77a; }
+  .cd .cd-fz-blade[data-a='10'] { fill: #fca5a5; }
+  .cd .cd-fz-blade[data-a='15'] { fill: #93c5fd; }
+  .cd .cd-mid { text-anchor: middle; }
+  .cd .cd-small { font-size: 11px; }
+  .cd-clamp, .cd-time { display: block; width: 100%; font-size: 0.9rem; }
+  .cd-clamp b { font: 700 1.05rem ui-monospace, Consolas, monospace; color: #fde68a; }
+  .cd-tbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cd-tbtns .btn[aria-pressed='true'] { outline: 3px solid #facc15; }
+</style>
+
+<script>
+  import { runLab, near, pick, type Task, type Option } from '../../lib/lab';
+  const root = document.querySelector<HTMLElement>('[data-lab="circuit-diag"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.cd')!;
+    const read = root.querySelector('.meter-read')!;
+    type C = 'A' | 'B' | 'C';
+    type FaultA = '' | 'conn' | 'gnd' | 'sw' | 'fuse' | 'wire2' | 'bulb2';
+    type FaultB = '' | 'sj' | 'open' | 'short12' | 'shortg';
+    const st = { c: 'A' as C, on: false, fa: '' as FaultA, fb: '' as FaultB, min: 2, leak: 'F21', leakmA: 300, fz: '' };
+    const probe: Record<'red' | 'black', string> = { red: '', black: 'GND' };
+    let use: 'red' | 'black' = 'red';
+
+    // ---- פתרון צמתים: מטריצת מוליכויות, צמתים קבועים (מקורות מתח) וחילוץ גאוס ----
+    type R = [string, string, number];
+    const solve = (fixed: Record<string, number>, rs: R[]) => {
+      const names = [...new Set(rs.flatMap(([a, b]) => [a, b]))].filter((n) => !(n in fixed));
+      const ix = new Map(names.map((n, i) => [n, i]));
+      const n = names.length;
+      const G = Array.from({ length: n }, () => new Array(n + 1).fill(0));
+      for (const [a, b, r] of rs) {
+        const g = 1 / r;
+        const ia = ix.get(a), ib = ix.get(b);
+        if (ia !== undefined) { G[ia][ia] += g; if (ib !== undefined) G[ia][ib] -= g; else G[ia][n] += g * fixed[b]; }
+        if (ib !== undefined) { G[ib][ib] += g; if (ia !== undefined) G[ib][ia] -= g; else G[ib][n] += g * fixed[a]; }
+      }
+      for (let c = 0; c < n; c++) {
+        let p = c;
+        for (let r = c + 1; r < n; r++) if (Math.abs(G[r][c]) > Math.abs(G[p][c])) p = r;
+        [G[c], G[p]] = [G[p], G[c]];
+        for (let r = 0; r < n; r++) {
+          if (r === c || !G[r][c]) continue;
+          const f = G[r][c] / G[c][c];
+          for (let k = c; k <= n; k++) G[r][k] -= f * G[c][k];
+        }
+      }
+      const v: Record<string, number> = { ...fixed };
+      names.forEach((nm, i) => (v[nm] = G[i][n] / G[i][i]));
+      return v;
+    };
+    const OPEN = 1e9;
+    const LAMP = 2.62; // 55 W ב־12 V, חוט להט חם (להמחשה)
+
+    // מעגל א: פנסים
+    const solveA = () => {
+      const f = st.fa;
+      return solve({ EMF: 12.6, Bm: 0 }, [
+        ['EMF', 'Bp', 0.01], ['Bp', 'F1a', 0.002], ['F1a', 'F1b', f === 'fuse' ? OPEN : 0.004],
+        ['F1b', 'S1a', 0.004], ['S1a', 'S1b', !st.on ? OPEN : f === 'sw' ? 0.6 : 0.008],
+        ['S1b', 'C1a', 0.012], ['C1a', 'C1b', f === 'conn' ? 0.8 : 0.003], ['C1b', 'LJ', 0.006],
+        ['LJ', 'L1p', 0.01], ['L1p', 'L1n', LAMP], ['LJ', 'L2p', f === 'wire2' ? OPEN : 0.01], ['L2p', 'L2n', f === 'bulb2' ? OPEN : LAMP],
+        ['L1n', 'GJ', 0.01], ['L2n', 'GJ', 0.01], ['GJ', 'G1', 0.005], ['G1', 'GND', f === 'gnd' ? 0.8 : 0.004], ['GND', 'Bm', 0.003],
+      ]);
+    };
+    // מעגל ב: חיישני NTC. עקומה להמחשה: 3,520 Ω ב־20°C, B = 4,080
+    const ntc = (T: number) => 3520 * Math.exp(4080 * (1 / (T + 273.15) - 1 / 293.15));
+    const tempOf = (Rx: number) => 1 / (1 / 293.15 + Math.log(Rx / 3520) / 4080) - 273.15;
+    const ECT = 90, IAT = 30, RP = 2490;
+    const solveB = () => {
+      const f = st.fb;
+      const rs: R[] = [
+        ['V5', 'E1', RP], ['E1', 'T1', f === 'open' ? OPEN : 0.05], ['T1', 'T2', ntc(ECT)], ['T2', 'SJ', 0.05],
+        ['V5', 'E2', RP], ['E2', 'A1', 0.05], ['A1', 'A2', ntc(IAT)], ['A2', 'SJ', 0.05],
+        ['SJ', 'E3', f === 'sj' ? 115 : 0.05], ['E3', 'GND', 0.001],
+        ['T1', 'V12', f === 'short12' ? 0.5 : OPEN], ['T1', 'GND', f === 'shortg' ? 0.5 : OPEN],
+      ];
+      return solve({ V5: 5, V12: 12.6, GND: 0 }, rs);
+    };
+    const ecuReads = (u: number) => (u > 4.9 ? { t: -40, code: 'high' } : u < 0.1 ? { t: 140, code: 'low' } : { t: tempOf((RP * u) / (5 - u)), code: '' });
+    // מעגל ג: תיבת נתיכים. זרם ער (mA), דקות עד שהמודול נרדם, זרם שינה (mA). להמחשה
+    const FZ: Record<string, { n: string; a: number; awake: number; sleepMin: number; sleep: number }> = {
+      F21: { n: 'מולטימדיה', a: 10, awake: 400, sleepMin: 10, sleep: 1 },
+      F22: { n: 'מגבר שמע', a: 15, awake: 150, sleepMin: 5, sleep: 0.5 },
+      F23: { n: 'תאורת פנים', a: 7.5, awake: 300, sleepMin: 10, sleep: 0.2 },
+      F24: { n: 'נעילה מרכזית', a: 15, awake: 20, sleepMin: 2, sleep: 0.5 },
+      F25: { n: 'מחשב מרכב', a: 10, awake: 120, sleepMin: 25, sleep: 8 },
+      F26: { n: 'מחשב מנוע', a: 10, awake: 250, sleepMin: 15, sleep: 3 },
+      F27: { n: 'לוח מחוונים', a: 5, awake: 80, sleepMin: 20, sleep: 2 },
+      F28: { n: 'טלמטיקה', a: 5, awake: 60, sleepMin: 40, sleep: 6 },
+    };
+    const RF: Record<string, number> = { '5': 0.016, '7.5': 0.01, '10': 0.006, '15': 0.0045, '20': 0.0033 };
+    const fzmA = (id: string) => {
+      const z = FZ[id];
+      if (id === st.leak) return st.leakmA;
+      return st.min < z.sleepMin ? z.awake : z.sleep;
+    };
+    const fzmV = (id: string) => fzmA(id) * RF[String(FZ[id].a)];
+    const totalmA = () => Object.keys(FZ).reduce((s, id) => s + fzmA(id), 0);
+
+    let VA: Record<string, number> = {}, VB: Record<string, number> = {};
+    const V = (p: string) => (st.c === 'A' ? VA : VB)[p] ?? 0;
+    const pinName = (p: string) => (p === 'GND' ? 'גוף הרכב' : svg.querySelector<SVGElement>(`.cd-c[data-c="${st.c}"] [data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר');
+    const fmtV = (u: number) => `${(Math.abs(u) < 0.005 ? 0 : u).toFixed(2)} V`;
+
+    const paint = () => {
+      VA = solveA(); VB = solveB();
+      svg.querySelectorAll<SVGGElement>('.cd-c').forEach((g) => g.toggleAttribute('hidden', g.dataset.c !== st.c));
+      root.querySelector<HTMLElement>('.cd-probes')!.hidden = st.c === 'C';
+      root.querySelector<HTMLElement>('.cd-row-A')!.hidden = st.c !== 'A';
+      root.querySelector<HTMLElement>('.cd-row-C')!.hidden = st.c !== 'C';
+      root.querySelector<HTMLElement>('.meter-hint')!.textContent = st.c === 'C' ? 'לוחצים על נתיך כדי למדוד את מפל המתח עליו (mV).' : 'בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.';
+      svg.classList.toggle('cd-on', st.on);
+      const swb = root.querySelector<HTMLElement>('[data-cd-sw]')!;
+      swb.setAttribute('aria-pressed', String(st.on));
+      swb.querySelector('b')!.textContent = st.on ? 'דולק' : 'כבוי';
+      // עוצמת האור: הספק בפועל ביחס ל־55 W
+      ([['1', 'L1p', 'L1n'], ['2', 'L2p', 'L2n']] as const).forEach(([k, p, nn]) => {
+        const u = VA[p] - VA[nn];
+        const pw = st.fa === 'bulb2' && k === '2' ? 0 : (u * u) / LAMP;
+        svg.querySelector<SVGElement>(`[data-glow="${k}"]`)!.style.opacity = String(Math.max(0, Math.min(0.9, (pw / 55) ** 2 * 0.9)));
+      });
+      // סורק
+      const e = ecuReads(VB.E1 - VB.E3), a = ecuReads(VB.E2 - VB.E3);
+      svg.querySelector('[data-scan="ect"]')!.textContent = `ECT ${Math.round(e.t)}°C`;
+      svg.querySelector('[data-scan="iat"]')!.textContent = `IAT ${Math.round(a.t)}°C`;
+      svg.querySelector('[data-scan="dtc"]')!.textContent = e.code === 'high' ? 'קוד: אות גבוה בחיישן המנוע' : e.code === 'low' ? 'קוד: אות נמוך בחיישן המנוע' : 'אין קודים';
+      // מודד
+      if (st.c === 'C') {
+        read.textContent = st.fz ? `${fzmV(st.fz).toFixed(2)} mV` : '--- mV';
+        svg.querySelectorAll<SVGGElement>('.cd-fz').forEach((g) => g.classList.toggle('on', g.dataset.fz === st.fz));
+        root.querySelector('.cd-clamp b')!.textContent = `${totalmA().toFixed(0)} mA`;
+        root.querySelector('.cd-time b')!.textContent = String(st.min);
+        root.querySelectorAll<HTMLElement>('[data-min]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.min) === st.min)));
+      } else {
+        read.textContent = probe.red && probe.black ? fmtV(V(probe.red) - V(probe.black)) : '--- V';
+      }
+      (['red', 'black'] as const).forEach((c) => {
+        const b = root.querySelector<HTMLElement>(`[data-use="${c}"]`)!;
+        b.setAttribute('aria-pressed', String(use === c));
+        b.querySelector('span:last-child')!.textContent = probe[c] ? pinName(probe[c]) : 'לא מחובר';
+        const dot = svg.querySelector(`[data-probe="${c}"]`)!;
+        const pin = st.c === 'C' ? null : svg.querySelector<SVGCircleElement>(`.cd-c[data-c="${st.c}"] [data-pin="${probe[c]}"]`);
+        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
+        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+      });
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paint(); }));
+    root.querySelector('[data-cd-sw]')!.addEventListener('click', () => { st.on = !st.on; paint(); });
+    root.querySelectorAll<HTMLElement>('[data-min]').forEach((b) => b.addEventListener('click', () => { st.min = Number(b.dataset.min); paint(); }));
+    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', 'נקודת מדידה ' + el.dataset.name);
+      const put = (e: Event) => { e.stopPropagation(); probe[use] = el.dataset.pin!; paint(); };
+      el.addEventListener('click', put);
+      el.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); put(e); } });
+    });
+    svg.querySelectorAll<SVGGElement>('.cd-fz').forEach((g) => {
+      const put = () => { st.fz = g.dataset.fz!; paint(); };
+      g.addEventListener('click', put);
+      g.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); put(); } });
+    });
+
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { c: 'A', on: false, fa: '', fb: '', min: 2, fz: '' }, s);
+      probe.red = ''; probe.black = 'GND'; use = 'red';
+      paint();
+    };
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    // אפשרויות עם תשובה נכונה שנקבעת לפי התקלה שהוגרלה
+    const mark = (opts: (Option & { f: string })[], f: string) => opts.forEach((o) => (o.ok = o.f === f));
+
+    const dimOpts: (Option & { f: string })[] = [
+      { f: 'conn', t: 'מחבר C1 חלוד (התנגדות במגע)', why: '' },
+      { f: 'gnd', t: 'הארקה G1 רופפת או חלודה', why: '' },
+      { f: 'sw', t: 'מגעי המתג S1 שחוקים', why: '' },
+      { f: 'fuse', t: 'הנתיך F1 שרוף', why: '' },
+    ];
+    const dimWhy: Record<string, string> = {
+      conn: 'על המחבר C1 נמדד מפל של כמה וולט (בין "צד המתג" ל"צד הפנסים"). מגע תקין נותן כמה מיליוולט. המפל הזה "גונב" מתח מהפנסים, ולכן שניהם חלשים.',
+      gnd: 'בין הארקה G1 לגוף הרכב נמדד מפל של כמה וולט. בצד הפלוס הכול תקין. ההארקה משותפת לשני הפנסים, ולכן שניהם חלשים.',
+      sw: 'על המתג S1 הסגור נמדד מפל של כמה וולט. מתג סגור ותקין נותן כמה מיליוולט. המגעים השחוקים מכניסים התנגדות לכל המעגל.',
+    };
+    const outOpts: (Option & { f: string })[] = [
+      { f: 'wire2', t: 'נתק בחוט שבין הצומת לפנס L2', why: '' },
+      { f: 'bulb2', t: 'חוט הלהט של L2 שרוף', why: '' },
+      { f: 'gnd', t: 'הארקה G1 פגומה', why: 'אם ההארקה המשותפת הייתה פגומה, גם L1 היה נחלש או כבה. L1 מאיר כרגיל.' },
+      { f: 'fuse', t: 'הנתיך F1 שרוף', why: 'נתיך שרוף היה מכבה את שני הפנסים. L1 דולק.' },
+    ];
+    const sigOpts: (Option & { f: string })[] = [
+      { f: 'open', t: 'נתק בחוט האות (gn/ws) בין המחשב לחיישן', why: '' },
+      { f: 'short12', t: 'קצר של חוט האות לחוט הזנה של 12 V', why: '' },
+      { f: 'shortg', t: 'קצר של חוט האות לגוף הרכב', why: '' },
+      { f: 'sj', t: 'התנגדות בצומת ההארקה המשותפת S2', why: '' },
+    ];
+    const sigWhy: Record<string, string> = {
+      open: 'במחשב (פין 21) יש 5 V, כי אין זרם בנגד שבתוכו, ובחיישן (ECT אות) כמעט 0 V. המתח "נעצר" בנתק שביניהם. המחשב רואה 5 V וקורא את זה כ־‎−40°C.',
+      short12: 'באות נמדדים כ־12 V, יותר ממתח הייחוס של 5 V. החיישן לא יכול להוציא יותר ממה שהוא מקבל: המתח מגיע ממקור אחר, כלומר קצר לחוט הזנה ברתמה.',
+      shortg: 'באות כמעט 0 V גם במחשב וגם בחיישן, ו־IAT תקין. חוט האות נוגע בגוף הרכב, והמחשב קורא טמפרטורה גבוהה מאוד (מתח נמוך).',
+      sj: 'שתי הקריאות נמוכות, ובצומת S2 נמדד מפל של כ־0.3 V מול הארקת המחשב (תקין: כמה מיליוולט).',
+    };
+    const leakOpts = (): (Option & { f: string })[] => Object.entries(FZ).map(([id, z]) => ({ f: id, t: `${id}: ${z.n}`, why: '' }));
+    const cFind = leakOpts();
+
+    let qR = 0, qT = 0, qmV = 0, qA = 0, qI = 0;
+    const tasks: Task[] = [
+      {
+        id: 'open-switch', title: 'מתח על מתג פתוח', field: 'V',
+        setup: () => reset(),
+        prompt: () => 'מעגל הפנסים תקין, והמתג S1 <b>פתוח</b> (כבוי). כמה וולט תמדדו <b>על המתג</b>: אדום ב"S1 כניסה" ושחור ב"S1 יציאה"? ענו, ואז בדקו במודד.',
+        check: (x) => {
+          if (near(x, 12.6, 0.3)) return [true, 'נכון! אין זרם במעגל, ולכן אין מפל מתח על שום חוט או פנס. "S1 יציאה" מחובר דרך הפנסים להארקה (0 V), ו"S1 כניסה" מחובר למצבר. כל 12.6 V נופלים על המגע הפתוח.'];
+          if (near(x, 0, 0.3)) return [false, '0 V תמדדו על מתג <b>סגור</b> ותקין. כשהמתג פתוח, צד אחד שלו מחובר למצבר והצד השני דרך הפנסים להארקה.'];
+          return [false, 'רמז: כשאין זרם, אין מפל מתח על הפנסים ועל החוטים. מה המתח בכל צד של המתג ביחס לגוף?'];
+        },
+      },
+      {
+        id: 'drop-ok', title: 'מפל מתח תקין',
+        setup: () => reset({ on: true }),
+        prompt: () => 'הדליקו את הפנסים (המעגל תקין). מדדו <b>מפל מתח בצד ההארקה</b>: אדום ב"צומת הפנסים −", שחור על גוף הרכב. לחצו "בדיקה" כשהבדקים במקום.',
+        check: () => {
+          if (!st.on) return [false, 'מפל מתח מודדים <b>כשהמעגל עובד</b>: בלי זרם תמדדו 0 גם על הארקה רקובה. הדליקו את המתג.'];
+          const okP = ['GJ', 'L1n', 'L2n', 'G1'].includes(probe.red) && ['GND', 'Bm'].includes(probe.black);
+          if (okP) return [true, `נכון! ${fmtV(V(probe.red) - V(probe.black))}: קרוב לאפס, כלומר ההארקה תקינה. בתקלה תראו כאן עשירית וולט ויותר (בהארקות של מעגלי חיישנים, לרוב מעל כ־0.2 V כבר חשוד).`];
+          return [false, 'האדום צריך להיות בצד המינוס של הפנסים (הצומת או G1), והשחור על גוף הרכב. כך המודד מראה רק את מה שנופל בדרך להארקה.'];
+        },
+      },
+      {
+        id: 'dim', title: 'תקלה: שני פנסים חלשים',
+        options: dimOpts,
+        setup: () => {
+          const f = any(['conn', 'gnd', 'sw'] as FaultA[]);
+          reset({ on: true, fa: f });
+          mark(dimOpts, f);
+          dimOpts.forEach((o) => (o.why = o.ok ? 'נכון! ' + dimWhy[f] : o.f === 'fuse' ? 'עם נתיך שרוף הפנסים לא היו דולקים בכלל, ואחרי הנתיך היה 0 V.' : `לא. מדדו מפל מתח על ${o.f === 'conn' ? 'C1' : o.f === 'gnd' ? 'G1 מול גוף הרכב' : 'S1 כשהוא סגור'}: כמעט 0. ${dimWhy[f]}`));
+        },
+        prompt: () => 'שני הפנסים דולקים <b>חלש</b>. המתג דולק. מדדו מפלי מתח על הרכיבים בדרך (בדק בכל צד של רכיב), ובחרו מה התקלה. בכל כניסה מוגרלת תקלה אחרת.',
+      },
+      {
+        id: 'one-out', title: 'תקלה: פנס אחד כבוי',
+        options: outOpts,
+        setup: () => {
+          const f = any(['wire2', 'bulb2'] as FaultA[]);
+          reset({ on: true, fa: f });
+          mark(outOpts, f);
+          outOpts[0].why = f === 'wire2' ? 'נכון! ב"L2 פלוס" יש 0 V, אבל בצומת יש מתח מלא. המתח נעצר בחוט שביניהם: נתק.' : 'לא. ב"L2 פלוס" יש מתח מלא, כלומר החוט מהצומת תקין. המתח מגיע לפנס ולא עובר דרכו.';
+          outOpts[1].why = f === 'bulb2' ? 'נכון! ב"L2 פלוס" יש מתח מלא וב"L2 מינוס" 0 V: כל המתח על הפנס, ואין זרם. חוט הלהט פתוח.' : 'לא. אם חוט הלהט היה שרוף, ב"L2 פלוס" היה מתח מלא. מדדו שם: 0 V, כלומר המתח לא מגיע לפנס.';
+        },
+        prompt: () => 'L1 מאיר, <b>L2 כבוי</b>. מדדו מתח בשני הצדדים של L2 (השחור על גוף הרכב), ובחרו מה התקלה.',
+      },
+      {
+        id: 'shared-gnd', title: 'תקלה: שני חיישנים טועים',
+        options: sigOpts.map((o) => ({ ...o })),
+        setup: () => {
+          reset({ c: 'B', fb: 'sj' });
+          const t = tasks.find((x) => x.id === 'shared-gnd')!;
+          t.options!.forEach((o) => {
+            const f = (o as Option & { f: string }).f;
+            o.ok = f === 'sj';
+            o.why = f === 'sj' ? 'נכון! ' + sigWhy.sj + ' ההתנגדות בהארקה מתווספת לשני ה־NTC, המתח שהמחשב קורא עולה, ושתי הטמפרטורות נראות נמוכות מהאמת.' : 'לא. התקלה הזו הייתה פוגעת רק בחיישן אחד. כששני חיישנים טועים יחד ובאותו כיוון, מחפשים מה <b>משותף</b> להם: צומת ההארקה S2.';
+          });
+        },
+        prompt: () => 'המנוע חם (בפועל 90°C) והאוויר 30°C, אבל בסורק <b>שתי הטמפרטורות נמוכות</b> ואין קודים. מדדו מפל מתח בצד ההארקה (S2 ופין 30 של המחשב), ובחרו מה התקלה.',
+      },
+      {
+        id: 'signal', title: 'תקלה: קוד בחיישן הטמפרטורה',
+        options: sigOpts,
+        setup: () => {
+          const f = any(['open', 'short12', 'shortg'] as FaultB[]);
+          reset({ c: 'B', fb: f });
+          mark(sigOpts, f);
+          sigOpts.forEach((o) => (o.why = o.ok ? 'נכון! ' + sigWhy[f] : 'לא. ' + sigWhy[f]));
+        },
+        prompt: () => 'יש קוד של חיישן טמפרטורת המנוע. מדדו את חוט האות <b>בשני הקצוות</b> (בחיישן ובפין 21 של המחשב), והסתכלו בסורק. מה התקלה? בכל כניסה מוגרלת תקלה אחרת.',
+      },
+      {
+        id: 'ntc-calc', title: 'חישוב: מתח האות', field: 'V',
+        setup: () => { reset({ c: 'B' }); qT = any([20, 40, 60, 80]); qR = Math.round(ntc(qT) / 10) * 10; },
+        prompt: () => `המנוע ב־${qT}°C, וה־NTC שווה בערך <b>${qR} Ω</b>. במחשב יש נגד של 2,490 Ω אל 5 V. כמה וולט יראה המחשב בחוט האות? (מחלק מתח, שתי ספרות אחרי הנקודה)`,
+        check: (x) => {
+          const u = (5 * qR) / (RP + qR);
+          if (near(x, u, 0.03)) return [true, `נכון! U = 5 · ${qR} / (2490 + ${qR}) ≈ ${u.toFixed(2)} V. מנוע חם = NTC קטן = מתח נמוך.`];
+          const w = (5 * RP) / (RP + qR);
+          if (near(x, w, 0.03)) return [false, 'חישבתם את המתח על הנגד שבמחשב. המחשב מודד את המתח <b>על החיישן</b>, בין חוט האות להארקה: <bdi dir="ltr">U = 5 · R / (2490 + R)</bdi>.'];
+          return [false, `<bdi dir="ltr">U = 5 · R / (2490 + R)</bdi>, עם R = ${qR} Ω.`];
+        },
+      },
+      {
+        id: 'wait', title: 'צרכן נסתר: מתי מודדים',
+        setup: () => { st.leak = 'F21'; st.leakmA = 300; reset({ c: 'C', min: 2 }); },
+        options: [
+          { t: 'מחכים שהמודולים יירדמו (20–60 דקות), ורק אז מודדים', ok: true, why: 'נכון! לחצו על "60 דק׳" ותראו שהזרם יורד מאוד. עכשיו הוא עדיין גבוה מהתקין (עשרות mA), כלומר יש צרכן שלא נרדם.' },
+          { t: 'הזרם גבוה מאוד: יש צרכן נסתר, מתחילים להוציא נתיכים', why: 'מוקדם מדי: המודולים עוד ערים. וגם אחרי ההמתנה לא מוציאים נתיכים, כי הוצאה והחזרה מעירות מודולים. מודדים מפל מתח עליהם.' },
+          { t: 'מנתקים את המצבר ומחברים אמפרמטר בטור', why: 'ניתוק המצבר מעיר את המודולים, והספירה מתחילה מחדש. לכן משתמשים בצבת זרם, או באמפרמטר עם מתג עוקף.' },
+        ],
+        prompt: () => 'הרכב ננעל לפני 2 דקות, וצבת הזרם מראה יותר מ־1 A. מה עושים?',
+      },
+      {
+        id: 'find-leak', title: 'צרכן נסתר: איזה מעגל',
+        options: cFind,
+        setup: () => {
+          st.leak = any(Object.keys(FZ)); st.leakmA = pick(150, 400, 10);
+          reset({ c: 'C', min: 60 });
+          mark(cFind, st.leak);
+          const z = FZ[st.leak], mv = fzmV(st.leak);
+          cFind.forEach((o) => (o.why = o.ok
+            ? `נכון! על ${st.leak} (${z.a}A, ${(RF[String(z.a)] * 1000).toFixed(1)} mΩ) נמדדו ${mv.toFixed(2)} mV: <bdi dir="ltr">I = ${mv.toFixed(2)} / ${(RF[String(z.a)] * 1000).toFixed(1)} ≈ ${st.leakmA} mA</bdi>. בשאר הנתיכים יש מעט מאוד. עכשיו בודקים את המודול שבמעגל הזה.`
+            : `לא. על הנתיך הזה המפל קטן, כלומר עובר בו זרם שינה קטן. חפשו נתיך עם מפל גדול, וזכרו שהתנגדות הנתיך תלויה בגודלו: אותו מפל בנתיך 5A הוא זרם קטן יותר מאשר בנתיך 15A.`));
+        },
+        prompt: () => 'עברה שעה, וצבת הזרם עדיין מראה הרבה מעל עשרות mA. לחצו על הנתיכים, קראו את מפל המתח, וחשבו זרם לפי הטבלה. באיזה מעגל הזרם הגדול?',
+      },
+      {
+        id: 'fuse-calc', title: 'חישוב: זרם בנתיך', field: 'mA',
+        setup: () => { reset({ c: 'C', min: 60 }); qA = any([5, 7.5, 10, 15]); qI = pick(60, 400, 20); qmV = Math.round(qI * RF[String(qA)] * 100) / 100; },
+        prompt: () => `על נתיך של <b>${qA}A</b> (התנגדות ${(RF[String(qA)] * 1000).toFixed(1)} mΩ לפי הטבלה) נמדדו <b>${qmV} mV</b>. כמה זרם עובר בו, ב־mA?`,
+        check: (x) => {
+          const i = qmV / (RF[String(qA)]);
+          if (near(x, i, Math.max(3, i * 0.03))) return [true, `נכון! <bdi dir="ltr">I = U / R = ${qmV} mV / ${(RF[String(qA)] * 1000).toFixed(1)} mΩ ≈ ${Math.round(i)} mA</bdi>. mV חלקי mΩ נותן אמפר, ולכן כדאי להציב ב־V וב־Ω.`];
+          if (near(x, i / 1000, 0.01) || near(x, i * 1000, i * 30)) return [false, 'בדקו יחידות: mV חלקי mΩ נותן <b>A</b>. התשובה צריכה להיות ב־mA (כפול 1,000).'];
+          return [false, '<bdi dir="ltr">I = U / R</bdi>: מציבים 0.00x V ו־0.00x Ω, ומקבלים אמפר. כופלים ב־1,000 ל־mA.'];
+        },
+      },
+      {
+        id: 'drain-ah', title: 'חישוב: כמה מתרוקן ביממה', field: 'Ah',
+        setup: () => { reset({ c: 'C', min: 60 }); qI = pick(100, 500, 50); },
+        prompt: () => `זרם הזליגה ${qI} mA. כמה Ah מתרוקנים מהמצבר ב־24 שעות?`,
+        check: (x) => {
+          const q = (qI / 1000) * 24;
+          if (near(x, q, 0.05)) return [true, `נכון! <bdi dir="ltr">Q = I · t = ${qI / 1000} · 24 = ${q.toFixed(1)} Ah</bdi>. במצבר של 60 Ah, אחרי ${Math.max(1, Math.floor(30 / q))} ימים בערך כבר קשה להתניע (בערך חצי מהקיבול).`];
+          if (near(x, qI * 24, 1)) return [false, 'הציבו את הזרם ב<b>אמפר</b>: ' + qI + ' mA = ' + qI / 1000 + ' A.'];
+          return [false, '<bdi dir="ltr">Q = I · t</bdi>: הזרם ב־A, הזמן בשעות, והתוצאה ב־Ah.'];
+        },
+      },
+      {
+        id: 'explore', title: 'מדידה חופשית',
+        setup: () => reset({ on: true }),
+        prompt: () => 'בחרו תרשים ותקלה, ומדדו חופשי. נסו לחזות את הקריאה <b>לפני</b> שאתם מניחים את הבדקים.',
+        explore: (box) => {
+          box.innerHTML = `<label class="lab-num">תרשים <select class="cd-x-c"><option value="A">א. פנסים</option><option value="B">ב. חיישנים</option><option value="C">ג. נתיכים</option></select></label>
+            <label class="lab-num">תקלה <select class="cd-x-f"></select></label>`;
+          const selC = box.querySelector<HTMLSelectElement>('.cd-x-c')!, selF = box.querySelector<HTMLSelectElement>('.cd-x-f')!;
+          const list: Record<C, [string, string][]> = {
+            A: [['', 'אין תקלה'], ['conn', 'תקלה 1'], ['gnd', 'תקלה 2'], ['sw', 'תקלה 3'], ['fuse', 'תקלה 4'], ['wire2', 'תקלה 5'], ['bulb2', 'תקלה 6']],
+            B: [['', 'אין תקלה'], ['sj', 'תקלה 1'], ['open', 'תקלה 2'], ['short12', 'תקלה 3'], ['shortg', 'תקלה 4']],
+            C: Object.keys(FZ).map((id, i) => [id, `צרכן נסתר ${i + 1}`]),
+          };
+          const fill = () => { selF.innerHTML = list[st.c].map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
+          selC.addEventListener('change', () => {
+            const c = selC.value as C;
+            if (c === 'C') { st.leak = 'F21'; st.leakmA = 250; }
+            reset({ c, on: true, min: 60 }); fill();
+          });
+          selF.addEventListener('change', () => {
+            if (st.c === 'A') st.fa = selF.value as FaultA; else if (st.c === 'B') st.fb = selF.value as FaultB; else { st.leak = selF.value; st.leakmA = 250; }
+            paint();
+          });
+          fill();
+        },
+      },
+    ];
+    runLab(root, 'circuit-diag', tasks, { onShow: (t) => { if (!t.setup) paint(); } });
+  }
+</script>

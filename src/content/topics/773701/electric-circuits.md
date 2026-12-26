@@ -4,7 +4,7 @@ exam: "773701"
 course: electrical
 order: 8
 draft: false
-labs: ["starter", "alternator", "voltage-drop", "crank-current", "resistor-net"]
+labs: ["starter", "alternator", "voltage-drop", "crank-current", "resistor-net", "circuit-diag"]
 quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs"]
 mustKnow:
   - "לחשב מתח, זרם והתנגדות בחוק אוהם, ומתח כולל במעגל טורי"
@@ -236,3 +236,9 @@ P = V · I = 12 · 5 = 60 W. 2.4 מתקבל אם מחלקים מתח בזרם, �
 מד זרם מודד את הזרם שעובר דרכו, ולכן הוא בטור, עם התנגדות פנימית כמעט אפס. התנגדות גבוהה מתאימה למד מתח, וזרם משלו מזרים האוהמטר.
 
 </div>
+
+## מתרגלים מדידה במעגל
+
+במעבדה הבאה מניחים את הבדקים בעצמכם: מתח על מתג פתוח, מפל מתח על מחבר והארקה, ונתק מול נורה שרופה (משימות 1–4). המשימות על החיישנים ועל הצרכן הנסתר הן הרחבה לשאלון 97007.
+
+<div data-lab-slot="circuit-diag"></div>
