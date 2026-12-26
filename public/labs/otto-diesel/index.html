@@ -118,7 +118,7 @@ const SC = [
   { title: 'אותו ε ואותו חום', T: 20, cyl: [O10, cycle('D', 10, { rho: rhoSameQ })],
     info: 'שני המחזורים עם ⁦ε = 10⁩ ואותה כמות חום מהדלק. השטח של אוטו (כתום) גדול יותר: באותו יחס דחיסה אוטו יעיל יותר, כי כל החום נכנס בנמ"ע, כשהגז דחוס ביותר. בדיזל חלק מהחום נכנס כשהבוכנה כבר ירדה, והוא "מתפשט" פחות.' },
   { title: 'נצילות לפי יחס דחיסה', T: 16, cyl: [cycle('O', 10, { T3: 2000 }), cycle('D', 18, { rho: 2 })],
-    info: 'הנצילות התאורטית עולה עם יחס הדחיסה. בנזין מוגבל לכ־8 עד 11 בגלל דטונציה (התערובת נדלקת לבד). דיזל דוחס אוויר בלבד, ולכן יכול לעבוד ב־14 עד 22. כך דיזל ב־⁦ε = 18⁩ יוצא יעיל יותר מבנזין ב־⁦ε = 10⁩, אף שבאותו ε אוטו עדיף. במנוע אמיתי הנצילות נמוכה בהרבה (חום לדפנות, חיכוך, שאיבה).' },
+    info: 'הנצילות התאורטית עולה עם יחס הדחיסה. בנזין מוגבל לכ־9 עד 13 בגלל דטונציה (התערובת נדלקת לבד). דיזל דוחס אוויר בלבד, ולכן יכול לעבוד ב־15 עד 22. כך דיזל ב־⁦ε = 18⁩ יוצא יעיל יותר מבנזין ב־⁦ε = 10⁩, אף שבאותו ε אוטו עדיף. במנוע אמיתי הנצילות נמוכה בהרבה (חום לדפנות, חיכוך, שאיבה).' },
 ];
 const PH = [
   { name: 'דחיסה אדיאבטית (1→2)', nick: 'בלי מעבר חום', color: '#7c3aed', text: 'הבוכנה עולה מנמ"ת לנמ"ע. הנפח קטן, הלחץ והטמפרטורה עולים. אין זמן למעבר חום, ולכן עבודת הדחיסה מחממת את הגז.' },
@@ -291,17 +291,17 @@ function buildGraph(S, idx) {
 }
 function buildEta() {
   const lo = 4, hi = 24, X = (e) => GW.x0 + (GW.x1 - GW.x0) * (e - lo) / (hi - lo), Y = (h) => GW.y0 - (GW.y0 - GW.y1) * h / 0.8;
-  el('rect', { x: X(8), y: GW.y1, width: X(11) - X(8), height: GW.y0 - GW.y1, fill: '#ffedd5' }, gsvg);
-  el('rect', { x: X(14), y: GW.y1, width: X(22) - X(14), height: GW.y0 - GW.y1, fill: '#dbeafe' }, gsvg);
-  lbl(gsvg, X(9.5), GW.y0 - 6, 'בנזין 8–11', { size: 7.5, bold: true, fill: '#c2410c' });
-  lbl(gsvg, X(18), GW.y0 - 6, 'דיזל 14–22', { size: 7.5, bold: true, fill: '#2f6fd6' });
+  el('rect', { x: X(9), y: GW.y1, width: X(13) - X(9), height: GW.y0 - GW.y1, fill: '#ffedd5' }, gsvg);
+  el('rect', { x: X(15), y: GW.y1, width: X(22) - X(15), height: GW.y0 - GW.y1, fill: '#dbeafe' }, gsvg);
+  lbl(gsvg, X(11), GW.y0 - 6, 'בנזין 9–13', { size: 7.5, bold: true, fill: '#c2410c' });
+  lbl(gsvg, X(18.5), GW.y0 - 6, 'דיזל 15–22', { size: 7.5, bold: true, fill: '#2f6fd6' });
   for (let h = 0; h <= 0.801; h += 0.2) { el('line', { x1: GW.x0, y1: Y(h), x2: GW.x1, y2: Y(h), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(h) + 3, `${Math.round(h * 100)}%`, { size: 7.5, anchor: 'end', halo: false }); }
   [4, 8, 12, 16, 20, 24].forEach((e) => lbl(gsvg, X(e), GW.y0 + 11, `${e}`, { size: 7.5, halo: false }));
   lbl(gsvg, GW.x1, GW.y0 + 24, 'ε', { size: 10, anchor: 'end', bold: true, fill: '#1c2333' });
   lbl(gsvg, GW.x0 + 4, GW.y1 - 12, 'η תאורטית', { size: 8.5, anchor: 'start', bold: true, fill: '#1c2333' });
   const path = (f, a, b) => { let d = ''; for (let i = 0; i <= 120; i++) { const e = a + (b - a) * i / 120; d += `${i ? 'L' : 'M'}${X(e).toFixed(1)},${Y(f(e)).toFixed(1)}`; } return d; };
-  el('path', { d: path(etaO, lo, 12), fill: 'none', stroke: '#c2410c', 'stroke-width': 2.4 }, gsvg);
-  el('path', { d: path(etaO, 12, hi), fill: 'none', stroke: '#c2410c', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, gsvg);
+  el('path', { d: path(etaO, lo, 13), fill: 'none', stroke: '#c2410c', 'stroke-width': 2.4 }, gsvg);
+  el('path', { d: path(etaO, 13, hi), fill: 'none', stroke: '#c2410c', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, gsvg);
   el('path', { d: path((e) => etaD(e, 2), lo, hi), fill: 'none', stroke: '#2f6fd6', 'stroke-width': 2.4 }, gsvg);
   lbl(gsvg, X(16), Y(etaO(16)) - 8, 'דטונציה בבנזין', { size: 7.5, fill: '#c2410c', bold: true });
   // נקודות העבודה
@@ -350,7 +350,7 @@ function render() {
   drawCyl(time); drawGraph(time);
   let k, r, formula;
   if (cur === 3) {
-    k = 5; const e = epsAt(time), zone = e >= 8 && e <= 11 ? 'בנזין' : e >= 14 && e <= 22 ? 'דיזל' : e > 11 && e < 14 ? 'בנזין: דטונציה' : '–';
+    k = 5; const e = epsAt(time), zone = e >= 9 && e <= 13 ? 'בנזין' : e >= 15 && e <= 22 ? 'דיזל' : e > 13 && e < 15 ? 'בנזין: דטונציה' : '–';
     r = [
       { label: 'יחס דחיסה ε', text: e.toFixed(1) },
       { label: 'η אוטו', text: `${(etaO(e) * 100).toFixed(1)}%`, cls: 'o' },
