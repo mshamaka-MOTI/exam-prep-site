@@ -6,6 +6,7 @@
 //   npm run qa               דגימה של עמוד אחד מכל סוג, במצב בהיר ובמצב כהה
 //   npm run qa -- --all      כל העמודים (איטי)
 //   npm run qa -- --update   שמירת צילומי המסך הנוכחיים כבסיס להשוואה
+//   npm run qa -- --shots    רק צילומי המסך (מהיר)
 //
 // פלט: qa/report.md (סיכום בעברית), qa/report.json, qa/screens/*.png.
 // יוצא עם קוד 1 אם נמצאו בעיות נגישות חמורות (serious/critical) או שצילום השתנה מעבר לסף.
@@ -23,6 +24,7 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const DIST = opt('--dist', join(HERE, '..', 'dist'));
 const ALL = flag('--all');
 const UPDATE = flag('--update');
+const SHOTS_ONLY = flag('--shots'); // רק צילומי עמוד הסגנון, בלי בדיקת נגישות
 const SHOT_LIMIT = 0.5; // אחוז הפיקסלים שמותר להשתנות לפני שמסמנים "השתנה"
 
 // הבנייה עם BASE_PATH מוסיפה תיקייה עליונה (למשל exam-prep-site/). מזהים אותה לבד.
@@ -85,8 +87,8 @@ async function check(ctx, url, dark) {
   }, dark);
   await page.goto(url, { waitUntil: 'load', timeout: 60000 });
   await page.waitForTimeout(400);
-  // חלון הכניסה (אם נפתח) מכסה את הדף; בודקים את הדף עצמו
-  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  // חלון הכניסה נפתח מחדש כשסוגרים אותו, ולכן מסירים אותו: בודקים את הדף עצמו
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => { d.close(); d.remove(); }));
   await page.addScriptTag({ content: AXE });
   const r = await page.evaluate(async (tags) => {
     // @ts-ignore
@@ -104,11 +106,13 @@ async function shots(ctx, url) {
   const res = [];
   for (const [w, h] of [[1280, 900], [375, 812]]) for (const dark of [false, true]) {
     const name = `styleguide-${w}-${dark ? 'dark' : 'light'}.png`;
-    const page = await ctx.newPage({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    await page.setViewportSize({ width: w, height: h });
     await page.addInitScript((d) => { try { localStorage.setItem('rp:a11y', JSON.stringify(d ? { dark: true } : {})); } catch {} }, dark);
     await page.goto(url, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(400);
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => { d.close(); d.remove(); }));
     const file = join(HERE, 'screens', name);
     await page.screenshot({ path: file, fullPage: true, animations: 'disabled' });
     await page.close();
@@ -135,7 +139,7 @@ const ctx = await browser.newContext({ locale: 'he-IL', serviceWorkers: 'block' 
 
 const results = [];
 let i = 0;
-for (const p of pages) {
+for (const p of SHOTS_ONLY ? [] : pages) {
   for (const dark of [false, true]) {
     try { results.push({ page: p, dark, violations: await check(ctx, origin + base + p, dark) }); }
     catch (e) { results.push({ page: p, dark, error: String(e.message || e).split('\n')[0] }); }
@@ -172,6 +176,7 @@ md += `בדיקה אוטומטית תופסת רק חלק מבעיות הנגי�
 
 await writeFile(join(HERE, 'report.md'), md);
 await writeFile(join(HERE, 'report.json'), JSON.stringify({ pages, results, screenshots: sg }, null, 1));
+if (SHOTS_ONLY) console.log('(רק צילומים, בלי בדיקת נגישות)');
 console.log(`נגישות: ${rules.length} סוגי בעיות (${bad.length} חמורים) · צילומים שהשתנו: ${changed.length} · שגיאות טעינה: ${errors.length}`);
 console.log('הדוח: qa/report.md');
 process.exit(bad.length || changed.length ? 1 : 0);
