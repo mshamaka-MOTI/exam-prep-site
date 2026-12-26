@@ -1,0 +1,430 @@
+---
+// דף נחיתה: מה זה מוטיטק, למי הוא מיועד ואיך עובדים איתו. נפתח בלחיצה על סמל האתר, בלי חלון ההרשמה.
+// בראש הדף: מנוע חי (מנגנון ארכובה מדויק, ארבע פעימות) עם אוסצילוסקופ שמצייר את לחץ הצילינדר ואת אות חיישן הארכובה.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+import { exams } from '../data/exams';
+import { owner } from '../data/site';
+import { labCatalog, labHref } from '../lib/labs-catalog';
+
+const questions = await getCollection('questions');
+const topics = await getCollection('topics', (t) => !t.data.draft);
+const labs = await labCatalog();
+const showcase = labs.filter((l) => l.poster).slice(0, 6);
+const nExams = exams.filter((e) => e.active).length;
+const fmt = (n: number) => n.toLocaleString('he-IL');
+const initials = owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0] : ''))(owner.name.trim().split(/\s+/)) : '';
+---
+
+<Base title="מוטיטק: הכנה לבחינות הנדסת רכב" description="מוטיטק: שאלות מבחינות עבר של מה&quot;ט ומשרד החינוך בהנדסת רכב, מסודרות לפי שאלון ונושא, עם פתרון מלא, רמזים ומעבדות חיות.">
+  <section class="wl-hero" aria-labelledby="wl-title">
+    <div class="wl-hero-in">
+      <div class="wl-copy">
+        <p class="wl-eyebrow">הנדסת רכב ותחבורה · מה"ט · משרד החינוך</p>
+        <h1 id="wl-title">לומדים רכב<br />כמו שהוא <span class="wl-hl">באמת עובד</span></h1>
+        <p class="wl-lead">
+          שאלות מבחינות עבר ומהמאגר הרשמי, לפי שאלון ונושא. פתרון מלא, רמזים, ו־{labs.length} מעבדות ואנימציות שאפשר לגעת בהן.
+        </p>
+        <div class="wl-cta">
+          <a class="wl-btn wl-btn-main" href={url('/')}>מתחילים ללמוד <span aria-hidden="true">←</span></a>
+          <a class="wl-btn wl-btn-ghost" href="#lecturers">למרצים ולמכללות</a>
+        </div>
+        <p class="wl-trust">חינם לסטודנטים · מותאם למיקוד תשפ"ז · עובד בטלפון</p>
+      </div>
+
+      <figure class="wl-engine" aria-labelledby="wl-eng-cap">
+        <svg viewBox="0 0 560 400" role="img" aria-labelledby="wl-eng-t" data-engine>
+          <title id="wl-eng-t">מנוע ארבע פעימות חי: הבוכנה עולה ויורדת, השסתומים נפתחים, המצת מצית, והאוסצילוסקופ מצייר את לחץ הצילינדר ואת אות חיישן הארכובה.</title>
+          <defs>
+            <linearGradient id="wl-cyl" x1="0" x2="1">
+              <stop offset="0" stop-color="#1e3a64" /><stop offset=".5" stop-color="#28507f" /><stop offset="1" stop-color="#1e3a64" />
+            </linearGradient>
+            <linearGradient id="wl-pis" x1="0" x2="1">
+              <stop offset="0" stop-color="#9fb3cc" /><stop offset=".45" stop-color="#e8eef6" /><stop offset="1" stop-color="#8aa0bb" />
+            </linearGradient>
+            <radialGradient id="wl-fire" cx=".5" cy=".3" r=".7">
+              <stop offset="0" stop-color="#fff7d1" /><stop offset=".35" stop-color="#ffb02e" /><stop offset="1" stop-color="#ff4d1a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="wl-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <clipPath id="wl-bore"><rect x="88" y="62" width="124" height="190" /></clipPath>
+          </defs>
+
+          <!-- ראש המנוע, צינור יניקה ופליטה -->
+          <path d="M40 40 H260 V62 H40 Z" class="wl-head" />
+          <path d="M14 18 H96 V40 H72 V30 H14 Z" class="wl-port wl-port-in" />
+          <path d="M286 18 H204 V40 H228 V30 H286 Z" class="wl-port wl-port-ex" />
+          <g data-flow="in" class="wl-flow wl-flow-in">
+            {[0, 1, 2, 3, 4].map((i) => <circle r="3" cx={20 + i * 14} cy="24" />)}
+          </g>
+          <g data-flow="ex" class="wl-flow wl-flow-ex">
+            {[0, 1, 2, 3, 4].map((i) => <circle r="3" cx={280 - i * 14} cy="24" />)}
+          </g>
+          <!-- שסתומים -->
+          <g data-valve="in"><rect x="104" y="20" width="6" height="34" class="wl-stem" /><path d="M90 54 H124 L116 62 H98 Z" class="wl-valve" /></g>
+          <g data-valve="ex"><rect x="190" y="20" width="6" height="34" class="wl-stem" /><path d="M176 54 H210 L202 62 H184 Z" class="wl-valve" /></g>
+          <!-- מצת -->
+          <rect x="145" y="14" width="10" height="34" rx="2" class="wl-plug" />
+          <circle cx="150" cy="58" r="9" class="wl-spark" data-spark filter="url(#wl-glow)" />
+
+          <!-- צילינדר -->
+          <rect x="80" y="62" width="140" height="196" class="wl-cyl" />
+          <rect x="88" y="62" width="124" height="196" fill="url(#wl-cyl)" />
+          <g clip-path="url(#wl-bore)">
+            <rect x="88" y="62" width="124" height="0" class="wl-charge" data-charge />
+            <rect x="88" y="62" width="124" height="0" fill="url(#wl-fire)" data-fire opacity="0" />
+          </g>
+          <!-- בוכנה, טלטל וארכובה -->
+          <g data-piston>
+            <rect x="90" y="0" width="120" height="56" rx="6" fill="url(#wl-pis)" />
+            <rect x="90" y="10" width="120" height="4" class="wl-ring" /><rect x="90" y="20" width="120" height="4" class="wl-ring" />
+            <circle cx="150" cy="34" r="7" class="wl-pin" />
+          </g>
+          <line x1="150" y1="0" x2="150" y2="0" class="wl-rod" data-rod />
+          <circle cx="150" cy="318" r="58" class="wl-case" />
+          <g data-crank>
+            <path d="M150 318 m-46 0 a46 46 0 0 1 92 0 Z" class="wl-cw" transform="rotate(180 150 318)" />
+            <line x1="150" y1="318" x2="150" y2="278" class="wl-web" />
+            <circle cx="150" cy="278" r="9" class="wl-pin" />
+          </g>
+          <circle cx="150" cy="318" r="10" class="wl-main" />
+
+          <!-- אוסצילוסקופ -->
+          <g transform="translate(300 70)">
+            <rect width="244" height="250" rx="14" class="wl-scope" />
+            <rect x="12" y="34" width="220" height="200" rx="6" class="wl-screen" />
+            {[1, 2, 3, 4, 5, 6, 7].map((i) => <line x1={12 + i * 27.5} y1="34" x2={12 + i * 27.5} y2="234" class="wl-grid" />)}
+            {[1, 2, 3, 4].map((i) => <line x1="12" y1={34 + i * 40} x2="232" y2={34 + i * 40} class="wl-grid" />)}
+            <text x="232" y="24" class="wl-scope-t" text-anchor="start">לחץ בצילינדר</text>
+            <text x="12" y="24" class="wl-scope-k" direction="ltr">CH1 · CH2</text>
+            <path d="" class="wl-trace wl-trace-p" data-trace="p" filter="url(#wl-glow)" />
+            <path d="" class="wl-trace wl-trace-c" data-trace="c" filter="url(#wl-glow)" />
+            <line x1="12" y1="34" x2="12" y2="234" class="wl-sweep" data-sweep />
+            <text x="232" y="250" class="wl-scope-s" text-anchor="start">חיישן ארכובה</text>
+          </g>
+          <text x="150" y="392" class="wl-stroke" text-anchor="middle" data-stroke>יניקה</text>
+        </svg>
+        <figcaption id="wl-eng-cap" class="wl-eng-cap">
+          <span>מנוע ארבע פעימות, מואט כדי לראות. הלחץ והאות מחושבים ממיקום הבוכנה (להמחשה).</span>
+          <button type="button" class="wl-play" data-play aria-pressed="true">עצירה</button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wl-stats" aria-label="מוטיטק במספרים">
+    <ul>
+      <li><b>{fmt(questions.length)}</b><span>שאלות עם פתרון מלא</span></li>
+      <li><b>{fmt(topics.length)}</b><span>שיעורים לפי נושא</span></li>
+      <li><b>{fmt(labs.length)}</b><span>מעבדות ואנימציות</span></li>
+      <li><b>{nExams}</b><span>שאלונים של מה"ט ומשרד החינוך</span></li>
+    </ul>
+  </section>
+
+  <section class="wl-sec" aria-labelledby="wl-why">
+    <h2 id="wl-why">למה מוטיטק</h2>
+    <ul class="wl-cards">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7" /><circle cx="18" cy="17" r="3" /></svg>
+        <h3>בדיוק מה שבבחינה</h3>
+        <p>כל שיעור בנוי לפי השאלון ולפי המיקוד שפורסם. רואים על מה תהיה כל שאלה, ומתכוננים אליה.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 12l4-3M12 4v2M4 12h2M18 12h2" /></svg>
+        <h3>רואים, לא רק קוראים</h3>
+        <p>מעבדות חיות: מודדים מתח במעגל, מזיזים שסתום, עוקבים אחרי בוררות ב־CAN. מבינים למה, ולא רק זוכרים.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" /></svg>
+        <h3>עזרה בזמן שצריך</h3>
+        <p>רמז אחרי רמז לפני שמציצים, ואז פתרון מלא עם נוסחאות ויחידות. בסוף כל נושא, בחינת התמצאות קצרה.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wl-sec wl-how" aria-labelledby="wl-how">
+    <h2 id="wl-how">איך זה עובד</h2>
+    <ol class="wl-steps">
+      <li><span class="wl-n" aria-hidden="true">1</span><h3>בוחרים שאלון</h3><p>מה"ט, משרד החינוך או מתח גבוה. האתר מציג את הנושאים שלכם, לפי הסדר.</p></li>
+      <li><span class="wl-n" aria-hidden="true">2</span><h3>לומדים שיעור</h3><p>הסבר קצר בשלבים, שאלת בדיקה בכל שלב, ומעבדה שמראה איך זה עובד.</p></li>
+      <li><span class="wl-n" aria-hidden="true">3</span><h3>מתרגלים ונבחנים</h3><p>שאלות מבחינות עבר, בחינת 10 שאלות בכל נושא, ומעקב אחרי ההתקדמות.</p></li>
+    </ol>
+  </section>
+
+  {showcase.length > 0 && (
+    <section class="wl-sec" aria-labelledby="wl-labs">
+      <div class="wl-sec-head">
+        <h2 id="wl-labs">מעבדות שאפשר לגעת בהן</h2>
+        <a class="btn" href={url('/animations/')}>לכל {labs.length} המעבדות <span aria-hidden="true">←</span></a>
+      </div>
+      <ul class="wl-labs">
+        {showcase.map((l) => (
+          <li>
+            <a href={url(labHref(l.topics[0].id, l.id))}>
+              <img src={url(l.poster!)} width={l.posterW ?? 760} height={l.posterH ?? 360} alt="" loading="lazy" decoding="async" />
+              <span>{l.title.replace(/^התנסות:\s*/, '')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="wl-sec wl-lect" id="lecturers" aria-labelledby="wl-lect">
+    <div>
+      <h2 id="wl-lect">למרצים ולמכללות</h2>
+      <p class="wl-lect-lead">אותם חומרים שהסטודנטים רואים, עם כלים למי שמלמד אותם.</p>
+      <ul class="wl-check">
+        <li><b>כיתות:</b> פותחים כיתה, והסטודנטים מצטרפים אליה עם המייל.</li>
+        <li><b>מעקב:</b> מי תרגל, באיזה נושא, ומה הציון בבחינות ההתמצאות.</li>
+        <li><b>שיעור בכיתה:</b> מעבדות ואנימציות להקרנה, ודפי עזר להדפסה לפי המיקוד.</li>
+        <li><b>תוכנית שנתית:</b> בקרוב, תוכנית לימודים לפי מערכת השעות, החופשות ומועדי הבחינות.</li>
+      </ul>
+      <p class="wl-cta">
+        <a class="wl-btn wl-btn-main wl-btn-dark" href={url('/teacher/')}>כניסת מרצים <span aria-hidden="true">←</span></a>
+      </p>
+    </div>
+  </section>
+
+  {owner.name && (
+    <section class="wl-sec wl-about" id="about" aria-labelledby="wl-about">
+      <div class="wl-avatar" aria-hidden="true">{initials}</div>
+      <div>
+        <h2 id="wl-about">מי עומד מאחורי האתר</h2>
+        <p><b>{owner.name}</b>{owner.role && <> · {owner.role}</>}</p>
+        {owner.about && <p class="muted">{owner.about}</p>}
+      </div>
+    </section>
+  )}
+
+  <section class="wl-final" aria-labelledby="wl-final">
+    <h2 id="wl-final">הבחינה מתקרבת. מתחילים היום.</h2>
+    <a class="wl-btn wl-btn-main" href={url('/')}>מתחילים ללמוד <span aria-hidden="true">←</span></a>
+  </section>
+</Base>
+
+<script>
+  // מנוע חי: מנגנון ארכובה–טלטל מדויק, מחזור ארבע פעימות (720°), ולחץ מחושב מהנפח (פוליטרופה, להמחשה)
+  const svg = document.querySelector<SVGSVGElement>('[data-engine]');
+  if (svg) {
+    const $ = <T extends Element>(s: string) => svg.querySelector<T>(s)!;
+    const piston = $<SVGGElement>('[data-piston]'), rod = $<SVGLineElement>('[data-rod]'), crank = $<SVGGElement>('[data-crank]');
+    const charge = $<SVGRectElement>('[data-charge]'), fire = $<SVGRectElement>('[data-fire]'), spark = $<SVGCircleElement>('[data-spark]');
+    const vin = $<SVGGElement>('[data-valve="in"]'), vex = $<SVGGElement>('[data-valve="ex"]');
+    const fin = $<SVGGElement>('[data-flow="in"]'), fex = $<SVGGElement>('[data-flow="ex"]');
+    const tp = $<SVGPathElement>('[data-trace="p"]'), tc = $<SVGPathElement>('[data-trace="c"]'), sweep = $<SVGLineElement>('[data-sweep]');
+    const strokeT = $<SVGTextElement>('[data-stroke]');
+    const btn = document.querySelector<HTMLButtonElement>('[data-play]')!;
+    const R = 40, L = 120, CX = 150, CY = 318, HEAD = 62, PIN_OFF = 34; // מ"מ ⇢ יחידות שרטוט
+    const rad = (d: number) => (d * Math.PI) / 180;
+    // מרחק פין הבוכנה ממרכז הארכובה. θ=0: נקודה מתה עליונה
+    const pinDist = (th: number) => R * Math.cos(rad(th)) + Math.sqrt(L * L - (R * Math.sin(rad(th))) ** 2);
+    const TDC = pinDist(0), BDC = pinDist(180);
+    const topAt = (th: number) => CY - pinDist(th) - PIN_OFF; // דופן עליונה של הבוכנה
+    const CLEAR = 10; // נפח מת (בגובה) בין הבוכנה לראש בנמ"ע
+    const vol = (th: number) => CLEAR + (TDC - pinDist(th)); // נפח יחסי
+    const V1 = vol(180), V2 = vol(0), K = 1.3;
+    const pressure = (th: number) => {
+      const a = ((th % 720) + 720) % 720, v = vol(a);
+      if (a < 180) return 1; // יניקה
+      if (a < 360) return (V1 / v) ** K; // דחיסה
+      if (a < 560) { // עבודה: עליית לחץ מהירה אחרי ההצתה, ואז התפשטות
+        const peak = 2.6 * (V1 / V2) ** K, rise = Math.min(1, (a - 360) / 14);
+        const expand = peak * (vol(360 + 14) / v) ** K;
+        if (a < 374) return (V1 / v) ** K + (peak - (V1 / v) ** K) * rise;
+        if (a > 510) { const k = Math.min(1, (a - 510) / 50); return expand * (1 - k) + 1.15 * k; } // שסתום הפליטה נפתח: הלחץ יורד
+        return expand;
+      }
+      return 1.15; // פליטה (אחרי פריקת הלחץ)
+    };
+    const PMAX = pressure(374);
+    const lift = (a: number, open: number, close: number) => { // הרמת שסתום חלקה, 0..1
+      let x = a; if (close > 720 && x < close - 720) x += 720;
+      if (x < open || x > close) return 0;
+      return Math.sin(((x - open) / (close - open)) * Math.PI);
+    };
+    const STROKES = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
+    const W = 220, H = 200, X0 = 12, Y0 = 34;
+    const px = (a: number) => X0 + (a / 720) * W;
+    const yP = (p: number) => Y0 + 120 - (Math.log(p) / Math.log(PMAX)) * 112; // סקלה לוגריתמית: רואים גם יניקה וגם שיא
+    // חיישן ארכובה (מפושט להמחשה): שן כל 30°, ושן חסרה אחת בכל סיבוב כסימן ייחוס
+    const toothAt = (a: number) => { const r = a % 360; return r < 330 && (r % 30) < 15; };
+    let pP = '', pC = '', lastA = -1;
+    const draw = (th: number) => {
+      const a = ((th % 720) + 720) % 720;
+      const top = topAt(a), pin = top + PIN_OFF;
+      piston.setAttribute('transform', `translate(0 ${top})`);
+      const cx = CX + R * Math.sin(rad(a)), cy = CY - R * Math.cos(rad(a));
+      crank.setAttribute('transform', `rotate(${a % 360} ${CX} ${CY})`);
+      rod.setAttribute('x1', String(CX)); rod.setAttribute('y1', String(pin)); rod.setAttribute('x2', String(cx)); rod.setAttribute('y2', String(cy));
+      const gap = Math.max(0, top - HEAD);
+      const st = Math.floor(a / 180);
+      charge.setAttribute('height', String(gap));
+      charge.setAttribute('class', 'wl-charge s' + st);
+      fire.setAttribute('height', String(gap));
+      const burn = a >= 360 && a < 470 ? Math.max(0, 1 - (a - 360) / 110) : 0;
+      fire.setAttribute('opacity', burn.toFixed(2));
+      spark.setAttribute('opacity', a > 352 && a < 366 ? '1' : '0');
+      const li = lift(a, 700, 200), le = lift(a, 520, 735);
+      vin.setAttribute('transform', `translate(0 ${li * 10})`);
+      vex.setAttribute('transform', `translate(0 ${le * 10})`);
+      fin.setAttribute('opacity', (li * 0.95).toFixed(2));
+      fex.setAttribute('opacity', (le * 0.95).toFixed(2));
+      fin.querySelectorAll('circle').forEach((c, i) => c.setAttribute('cx', String(20 + ((i * 14 + a * 0.6) % 70))));
+      fex.querySelectorAll('circle').forEach((c, i) => c.setAttribute('cx', String(280 - ((i * 14 + a * 0.6) % 70))));
+      strokeT.textContent = STROKES[st];
+      // אוסצילוסקופ: מצייר מתחילת המחזור עד הזווית הנוכחית
+      if (a < lastA) { pP = ''; pC = ''; }
+      const from = lastA < 0 || a < lastA ? 0 : lastA;
+      for (let x = from; x <= a; x += 2) {
+        pP += (pP ? 'L' : 'M') + px(x).toFixed(1) + ' ' + yP(pressure(x)).toFixed(1);
+        pC += (pC ? 'L' : 'M') + px(x).toFixed(1) + ' ' + (toothAt(x) ? 196 : 218);
+      }
+      lastA = a;
+      tp.setAttribute('d', pP); tc.setAttribute('d', pC);
+      sweep.setAttribute('x1', px(a).toFixed(1)); sweep.setAttribute('x2', px(a).toFixed(1));
+    };
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+    const DEG_PER_MS = 720 / 3600; // מחזור שלם ב־3.6 שניות
+    let th = 0, last = 0, playing = !still(), visible = true, raf = 0;
+    const loop = (t: number) => {
+      raf = 0;
+      if (!playing || !visible || document.hidden) return;
+      if (last) th = (th + Math.min(50, t - last) * DEG_PER_MS) % 720;
+      last = t; draw(th); raf = requestAnimationFrame(loop);
+    };
+    const go = () => { if (!raf && playing && visible) { last = 0; raf = requestAnimationFrame(loop); } };
+    const setBtn = () => { btn.textContent = playing ? 'עצירה' : 'הפעלה'; btn.setAttribute('aria-pressed', String(playing)); };
+    btn.addEventListener('click', () => { playing = !playing; setBtn(); go(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }).observe(svg);
+    document.addEventListener('visibilitychange', go);
+    // תמונה סטטית (תנועה מופחתת): מחזור מלא על המסך, הבוכנה רגע אחרי ההצתה
+    if (!playing) { for (let x = 0; x <= 719; x += 30) draw(x); draw(719); draw(380); }
+    setBtn(); go();
+  }
+</script>
+
+<style>
+  /* הדף נפרש לכל רוחב המסך: הגיבור והפסים יוצאים מה־wrap */
+  .wl-hero, .wl-stats, .wl-final { margin-inline: calc(50% - 50vw); padding-inline: clamp(16px, 4vw, 64px); }
+  :global(main.wrap:has(.wl-hero)) { padding-top: 0; overflow-x: clip; }
+  .wl-hero {
+    color: #eaf1fb;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, rgba(64, 140, 255, .35), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(255, 120, 40, .18), transparent 60%),
+      linear-gradient(160deg, #0b1830 0%, #12284d 55%, #0d1f3d 100%);
+    padding-block: clamp(36px, 6vw, 84px);
+  }
+  .wl-hero-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .wl-eyebrow { margin: 0 0 14px; font-size: .9rem; letter-spacing: .02em; color: #9cc1f5; font-weight: 600; }
+  .wl-hero h1 { margin: 0; font-size: clamp(2.1rem, 4.6vw, 3.6rem); line-height: 1.12; color: #fff; font-weight: 700; }
+  .wl-hl { background: linear-gradient(90deg, #ffb547, #ff7a3d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .wl-lead { margin: 18px 0 0; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.7; color: #c9d8ee; max-width: 36em; }
+  .wl-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+  .wl-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 26px; border-radius: 12px; font-weight: 700; font-size: 1.05rem; text-decoration: none; transition: transform .15s, box-shadow .15s, background-color .15s; }
+  .wl-btn:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+  .wl-btn-main { background: linear-gradient(180deg, #ffb547, #ff8a2a); color: #1a1200; box-shadow: 0 8px 24px rgba(255, 138, 42, .35); }
+  .wl-btn-main:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255, 138, 42, .45); color: #1a1200; }
+  .wl-btn-ghost { color: #fff; border: 1.5px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .06); }
+  .wl-btn-ghost:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+  .wl-trust { margin: 18px 0 0; font-size: .92rem; color: #9fb5d6; }
+
+  .wl-engine { margin: 0; background: rgba(8, 18, 38, .55); border: 1px solid rgba(140, 180, 255, .18); border-radius: 20px; padding: 14px 14px 10px; box-shadow: 0 30px 60px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .wl-engine svg { display: block; width: 100%; height: auto; }
+  .wl-eng-cap { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 8px; font-size: .82rem; color: #9fb5d6; }
+  .wl-play { flex: none; font: inherit; font-weight: 600; color: #eaf1fb; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+  .wl-play:hover { background: rgba(255, 255, 255, .16); }
+  .wl-play:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+
+  .wl-head { fill: #2b4a74; stroke: #4f78ad; }
+  .wl-port { fill: #1a3256; stroke: #4f78ad; }
+  .wl-flow-in circle { fill: #6fc3ff; }
+  .wl-flow-ex circle { fill: #ff9d5c; }
+  .wl-stem { fill: #a9b8cc; }
+  .wl-valve { fill: #c9d4e3; stroke: #6d819c; }
+  .wl-plug { fill: #d8dfe9; stroke: #7d8ea6; }
+  .wl-spark { fill: #fff3b0; }
+  .wl-cyl { fill: #0f2342; stroke: #4f78ad; stroke-width: 2; }
+  .wl-charge.s0 { fill: rgba(111, 195, 255, .35); }
+  .wl-charge.s1 { fill: rgba(111, 195, 255, .6); }
+  .wl-charge.s2 { fill: rgba(255, 140, 60, .25); }
+  .wl-charge.s3 { fill: rgba(150, 160, 175, .35); }
+  .wl-ring { fill: #6d819c; }
+  .wl-pin { fill: #e8eef6; stroke: #6d819c; stroke-width: 2; }
+  .wl-rod { stroke: #c9d4e3; stroke-width: 12; stroke-linecap: round; }
+  .wl-case { fill: #0f2342; stroke: #4f78ad; stroke-width: 2; }
+  .wl-cw { fill: #5f7697; }
+  .wl-web { stroke: #8aa0bb; stroke-width: 18; stroke-linecap: round; }
+  .wl-main { fill: #c9d4e3; stroke: #4f78ad; stroke-width: 2; }
+  .wl-scope { fill: #16233a; stroke: #3c5679; }
+  .wl-screen { fill: #04101f; stroke: #2a4366; }
+  .wl-grid { stroke: rgba(110, 160, 220, .14); }
+  .wl-scope-t { fill: #ffcf6b; font: 600 12px "IBM Plex Sans Hebrew", sans-serif; }
+  .wl-scope-s { fill: #6fe3c1; font: 600 12px "IBM Plex Sans Hebrew", sans-serif; }
+  .wl-scope-k { fill: #7f97b8; font: 500 11px "IBM Plex Mono", monospace; }
+  .wl-trace { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+  .wl-trace-p { stroke: #ffcf6b; }
+  .wl-trace-c { stroke: #6fe3c1; stroke-width: 1.6; }
+  .wl-sweep { stroke: rgba(255, 255, 255, .35); stroke-dasharray: 3 4; }
+  .wl-stroke { fill: #ffcf6b; font: 700 17px "IBM Plex Sans Hebrew", sans-serif; }
+
+  .wl-stats { background: #fff; border-bottom: 1px solid var(--line); }
+  .wl-stats ul { list-style: none; margin: 0 auto; padding: 26px 0; max-width: 1240px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .wl-stats li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+  .wl-stats b { font-size: clamp(1.8rem, 3.4vw, 2.6rem); color: var(--navy); line-height: 1.1; }
+  .wl-stats span { color: var(--muted); font-size: .95rem; }
+
+  .wl-sec { max-width: 1240px; margin: clamp(40px, 6vw, 72px) auto 0; }
+  .wl-sec h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin: 0 0 22px; color: var(--ink-strong); }
+  .wl-sec-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+  .wl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .wl-cards li { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: var(--sh-1); }
+  .wl-cards svg { width: 40px; height: 40px; padding: 8px; border-radius: 12px; background: var(--accent-soft); fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wl-cards h3 { margin: 14px 0 6px; font-size: 1.15rem; }
+  .wl-cards p { margin: 0; color: var(--muted); line-height: 1.65; }
+
+  .wl-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .wl-steps li { position: relative; padding: 22px 24px; border-radius: 16px; background: linear-gradient(180deg, var(--blue-2), var(--surface)); border: 1px solid var(--line); }
+  .wl-n { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; }
+  .wl-steps h3 { margin: 12px 0 6px; font-size: 1.1rem; }
+  .wl-steps p { margin: 0; color: var(--muted); line-height: 1.65; }
+
+  .wl-labs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .wl-labs a { display: block; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--sh-1); transition: transform .15s, box-shadow .15s; }
+  .wl-labs a:hover { transform: translateY(-3px); box-shadow: var(--sh-3); }
+  .wl-labs a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .wl-labs img { display: block; width: 100%; height: auto; aspect-ratio: 760 / 360; object-fit: cover; background: #fff; border-bottom: 1px solid var(--line); }
+  .wl-labs span { display: block; padding: 12px 16px; font-weight: 600; }
+
+  .wl-lect { background: linear-gradient(135deg, #0f2342, #1b3b6b); color: #e3ecf8; border-radius: 22px; padding: clamp(24px, 4vw, 48px); }
+  .wl-lect h2 { color: #fff; }
+  .wl-lect-lead { margin: -10px 0 18px; color: #b9cbe6; font-size: 1.1rem; }
+  .wl-check { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 28px; }
+  .wl-check li { position: relative; padding-inline-start: 30px; line-height: 1.6; }
+  .wl-check li::before { content: "✓"; position: absolute; inset-inline-start: 0; top: .15em; width: 20px; height: 20px; border-radius: 50%; background: #ff9d3a; color: #1a1200; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+  .wl-check b { color: #fff; }
+  .wl-btn-dark { margin-top: 6px; }
+
+  .wl-about { display: flex; gap: 20px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; }
+  .wl-about h2 { font-size: 1.2rem; margin: 0 0 6px; }
+  .wl-about p { margin: 0 0 4px; }
+  .wl-avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: #fff; font-weight: 700; font-size: 1.3rem; }
+
+  .wl-final { margin-top: clamp(48px, 7vw, 88px); margin-bottom: -64px; padding-block: clamp(40px, 6vw, 72px); text-align: center; background: linear-gradient(160deg, #0b1830, #12284d); color: #fff; }
+  .wl-final h2 { margin: 0 0 20px; font-size: clamp(1.5rem, 3vw, 2.2rem); color: #fff; }
+
+  @media (max-width: 960px) {
+    .wl-hero-in { grid-template-columns: 1fr; }
+    .wl-cards, .wl-steps, .wl-labs { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .wl-stats ul { grid-template-columns: 1fr 1fr; }
+    .wl-cards, .wl-steps, .wl-labs, .wl-check { grid-template-columns: 1fr; }
+    .wl-btn { width: 100%; justify-content: center; }
+    .wl-about { flex-direction: column; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wl-btn, .wl-labs a { transition: none; } }
+</style>

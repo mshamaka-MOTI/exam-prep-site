@@ -75,7 +75,7 @@ const contact = [
         </div>
       )}
       <div class="wrap header-row">
-        <a href={url('/')} class="brand">
+        <a href={url('/welcome/')} class="brand">
           <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
             <g fill="none" stroke-linecap="round" transform="translate(0 -2)">
               <path d="M12.95 47A22 22 0 1 1 51.05 47" stroke="currentColor" stroke-width="5" />
@@ -107,7 +107,7 @@ const contact = [
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor" /><path d="M4 8l8 2 8-2M12 10v5M12 15l-4 6M12 15l4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
                 <span class="btn-label">נגישות</span>
               </button>
-              {owner.name && <a href={url('/#about')}>אודות</a>}
+              {owner.name && <a href={url('/welcome/#about')}>אודות</a>}
             </div>
           </details>
           <button type="button" class="a11y-btn app-btn" id="app-btn" hidden>
@@ -386,7 +386,8 @@ const contact = [
 
       // דפי הניהול של בעל האתר נפתחים בלי ההרשמה הכללית (יש להם כניסה משלהם)
       const rel = '/' + location.pathname.slice(url('/').length);
-      const adminPage = /^\/admin(\/|$)/.test(rel);
+      // דף הנחיתה (welcome) נפתח לכל מבקר בלי חלון ההרשמה; ההרשמה מגיעה כשממשיכים לאתר
+      const adminPage = /^\/(admin|welcome)(\/|$)/.test(rel);
       // ההרשמה חובה: בלי משתמש מחובר (ובלי מסגרת וכיתה) אי אפשר לסגור את החלון
       const ready = () => verified() && !needsProfile();
       const canClose = () => ready() || adminPage;

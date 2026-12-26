@@ -5,8 +5,6 @@ import { url } from '../lib/url';
 import { tracks, exams, OLD_SITE } from '../data/exams';
 import { owner } from '../data/site';
 import CarArt from '../components/CarArt.astro';
-import ScopeArt from '../components/ScopeArt.astro';
-import EngineShowcase from '../components/EngineShowcase.astro';
 import AnimShortcut from '../components/AnimShortcut.astro';
 import { focus, FOCUS_SEASON } from '../data/focus';
 import { quizPool, QUIZ_SIZE } from '../lib/quiz';
@@ -38,41 +36,94 @@ const topicsOf = (code: string) => topics.filter((t) => t.data.exam === code).so
 const examName = (code: string) => exams.find((e) => e.code === code)?.name ?? '';
 const activeCodes = new Set(exams.filter((e) => e.active).map((e) => e.code));
 const allTopics = topics.filter((t) => activeCodes.has(t.data.exam)).sort((a, b) => a.data.title.localeCompare(b.data.title, 'he'));
+// בחירת שאלון: שלוש קבוצות, וכל שאלון בלחיצה אחת
+const shortName = (code: string) => (exams.find((e) => e.code === code)?.name ?? '').replace(/\s*\(כיתה י[גד]\)/, '').replace(/ \(לסטודנטים.*\)$/, '');
+const groups: { id: string; title: string; sub: string; art: 'network' | 'top' | 'battery'; rows: { label: string; codes: [string, string?][] }[] }[] = [
+  { id: 'mahat', title: 'מה"ט – הנדסאי רכב', sub: 'בחינות גמר ממלכתיות', art: 'network', rows: [{ label: '', codes: [['97006', 'מדע וטכנולוגיה ברכב · שנה א׳'], ['97007', 'אבחון תקלות · שנה ב׳–ג׳']] }] },
+  { id: 'college', title: 'משרד החינוך – הנדסאים', sub: 'תחבורה מתקדמת ואוטוטק, כיתות יג–יד', art: 'top', rows: [
+    { label: 'כיתה יג', codes: [['737001'], ['737911'], ['737921']] },
+    { label: 'כיתה יד', codes: [['737003'], ['737913'], ['737923']] },
+    { label: 'לפני שמתחילים', codes: [['773701', 'מבחן מעבר']] },
+  ] },
+  { id: 'hv', title: 'רכב מתח גבוה', sub: 'הסמכה לעבודה על רכב חשמלי והיברידי', art: 'battery', rows: [{ label: '', codes: [['737919', 'הסמכת HVE03 · עיוני ומעשי']] }] },
+];
 const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0] : ''))(owner.name.trim().split(/\s+/)) : '';
 ---
 
 <Base title="דף הבית">
-  <aside class="beta-note" aria-label="האתר בהרצה">
-    <p><b>האתר בהרצה.</b> התכנים והאנימציות עוברים טיוב ושיפור כל הזמן. נשמח לקבל הערות, תיקונים ובקשות: בתחתית כל דף יש כפתור "הערה על הדף".</p>
-    <button type="button" class="btn" data-page-feedback>להשארת הערה</button>
+  <aside class="beta-note beta-thin" aria-label="האתר בהרצה">
+    <p><b>האתר בהרצה.</b> התכנים משתפרים כל הזמן. ראיתם טעות? <button type="button" class="linklike" data-page-feedback>ספרו לנו</button></p>
   </aside>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-text">
-      <p class="eyebrow">הנדסת רכב · מה"ט · משרד החינוך</p>
-      <h1 id="hero-title">לומדים לפי נושא. מתרגלים. נבחנים.</h1>
-      <p class="hero-lead">
-        שאלות מבחינות עבר ומהמאגר הרשמי, מסודרות לפי שאלון ונושא, עם רמזים, פתרון מלא ותשובת מודל. המעקב שלך נשמר בדפדפן.
-      </p>
-      <form class="topic-search" role="search" aria-label="חיפוש נושא לימוד" data-topic-search>
-        <label for="topic-q">חיפוש נושא</label>
-        <div class="search-row">
-          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-          <input id="topic-q" type="search" placeholder="למשל: מנוע, מצבר, ADAS" autocomplete="off" aria-describedby="topic-q-status" aria-controls="topic-results" />
-        </div>
-        <p id="topic-q-status" class="search-status" aria-live="polite"></p>
-        <ul id="topic-results" class="topic-results" aria-label="נושאים שנמצאו" hidden>
-          {allTopics.map((t) => (
-            <li data-text={`${t.data.title} ${t.data.exam} ${examName(t.data.exam)}`.toLowerCase()} hidden>
-              <a href={url(`/topic/${t.id}/`)}>
-                <span class="t-title">{t.data.title}</span>
-                <span class="t-exam">{t.data.exam} · {examName(t.data.exam)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </form>
+
+  <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
+    <div class="my-exams-head">
+      <h2 id="my-exams-title">ממשיכים מאיפה שעצרתם</h2>
+      <a class="step-mode" href={url('/my/#settings')}>שינוי שאלונים</a>
     </div>
-    <ScopeArt class="hero-art" />
+    <p class="muted my-exams-path"></p>
+    <div class="my-exams-list">
+      {exams.filter((e) => e.active).map((e) => (
+        <a class="my-exam" href={url(`/exam/${e.code}/`)} data-code={e.code} hidden>
+          <CarArt kind={trackArt[e.track as keyof typeof trackArt] ?? 'top'} class="my-exam-art" />
+          <span><b>{e.code}</b> {e.name}</span>
+          <span class="go">להמשיך <span aria-hidden="true">←</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="pick" aria-labelledby="pick-title">
+    <p class="pick-eyebrow">מוטיטק · הכנה לבחינות הנדסת רכב ותחבורה</p>
+    <h1 id="pick-title">לאיזו בחינה אתם מתכוננים?</h1>
+    <p class="pick-lead">בוחרים שאלון, ומגיעים ישר לנושאים, לשיעורים ולמבחנים המלאים שלו.</p>
+    <div class="pick-grid">
+      {groups.map((g) => (
+        <article class={`pick-card pick-${g.id}`} aria-labelledby={`pick-${g.id}`}>
+          <div class="pick-head">
+            <CarArt kind={g.art} class="pick-art" />
+            <div>
+              <h2 id={`pick-${g.id}`}>{g.title}</h2>
+              <p>{g.sub}</p>
+            </div>
+          </div>
+          {g.rows.map((r) => (
+            <div class="pick-row">
+              {r.label && <h3>{r.label}</h3>}
+              <ul>
+                {r.codes.map(([c, note]) => (
+                  <li>
+                    <a class="pick-exam" href={url(`/exam/${c}/`)}>
+                      <span class="pick-code">{c}</span>
+                      <span class="pick-name">{note ?? shortName(c)}</span>
+                      <span class="pick-go" aria-hidden="true">←</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </article>
+      ))}
+    </div>
+
+    <form class="topic-search pick-search" role="search" aria-label="חיפוש נושא לימוד" data-topic-search>
+      <label for="topic-q">או מחפשים נושא</label>
+      <div class="search-row">
+        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <input id="topic-q" type="search" placeholder="למשל: מנוע, מצבר, ADAS" autocomplete="off" aria-describedby="topic-q-status" aria-controls="topic-results" />
+      </div>
+      <p id="topic-q-status" class="search-status" aria-live="polite"></p>
+      <ul id="topic-results" class="topic-results" aria-label="נושאים שנמצאו" hidden>
+        {allTopics.map((t) => (
+          <li data-text={`${t.data.title} ${t.data.exam} ${examName(t.data.exam)}`.toLowerCase()} hidden>
+            <a href={url(`/topic/${t.id}/`)}>
+              <span class="t-title">{t.data.title}</span>
+              <span class="t-exam">{t.data.exam} · {examName(t.data.exam)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </form>
   </section>
 
   <section class="card focus-card" aria-labelledby="focus-title">
@@ -90,26 +141,9 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
 
   <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
 
-  <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
-    <div class="my-exams-head">
-      <h2 id="my-exams-title">השאלונים שלי</h2>
-      <a class="step-mode" href={url('/my/#settings')}>שינוי שאלונים</a>
-    </div>
-    <p class="muted my-exams-path"></p>
-    <div class="my-exams-list">
-      {exams.filter((e) => e.active).map((e) => (
-        <a class="my-exam" href={url(`/exam/${e.code}/`)} data-code={e.code} hidden>
-          <CarArt kind={trackArt[e.track as keyof typeof trackArt] ?? 'top'} class="my-exam-art" />
-          <span><b>{e.code}</b> {e.name}</span>
-          <span class="go">להתחיל <span aria-hidden="true">←</span></span>
-        </a>
-      ))}
-    </div>
-  </section>
-
   <section class="exams-section" id="tracks" aria-labelledby="tracks-title">
     <div class="section-head">
-      <h2 id="tracks-title">שאלונים ונושאי לימוד</h2>
+      <h2 id="tracks-title">כל השאלונים ונושאי הלימוד</h2>
       <p class="muted">בוחרים שאלון כדי לראות את מפת הנושאים והמבחנים המלאים, או פותחים את רשימת הנושאים וקופצים ישר לנושא.</p>
     </div>
     <div class="tracks">
@@ -164,59 +198,10 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     </div>
   </section>
 
-  <EngineShowcase />
-
-  <section class="features-section" aria-labelledby="features-title">
-    <h2 id="features-title">מה יש באתר</h2>
-    <ul class="stats" aria-label="האתר במספרים">
-      <li class="stat"><b>{questions.length}</b><span>שאלות עם פתרון</span></li>
-      <li class="stat"><b>{closed}</b><span>שאלות אמריקאיות</span></li>
-      <li class="stat"><b>{open}</b><span>שאלות פתוחות</span></li>
-      <li class="stat"><b>{topics.length}</b><span>נושאי לימוד</span></li>
-    </ul>
-    <ul class="features">
-      <li><a class="feature" href={featureLinks.topic}>
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" /></svg>
-        <h3>לפי נושא</h3><span class="desc">מנוע, חשמל, שלדה, היברידי ו־ADAS</span>
-        <span class="go">לדוגמה: {showcase.data.title} <span aria-hidden="true">←</span></span>
-      </a></li>
-      <li><a class="feature" href={featureLinks.solution}>
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg>
-        <h3>פתרון מלא</h3><span class="desc">חישובים צעד אחר צעד עם נוסחאות</span>
-        <span class="go">לבחינה המלאה האחרונה <span aria-hidden="true">←</span></span>
-      </a></li>
-      <li><a class="feature" href={featureLinks.hints}>
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" /></svg>
-        <h3>רמזים</h3><span class="desc">עזרה הדרגתית לפני שמציצים בפתרון</span>
-        <span class="go">לשאלה עם רמזים <span aria-hidden="true">←</span></span>
-      </a></li>
-      <li><a class="feature" href={featureLinks.quiz}>
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
-        <h3>מעקב והתמצאות</h3><span class="desc">בחינת 10 שאלות בכל נושא, עם ציון ומשוב</span>
-        <span class="go">לבחינת התמצאות <span aria-hidden="true">←</span></span>
-      </a></li>
-    </ul>
-  </section>
-
-  {owner.name && (
-    <section class="card about" id="about" aria-labelledby="about-title">
-      <div class="avatar" aria-hidden="true">{initials}</div>
-      <div>
-        <h2 id="about-title">{owner.name}</h2>
-        {(owner.role || owner.institution) && (
-          <p class="muted">{[owner.role, owner.institution].filter(Boolean).join(' · ')}</p>
-        )}
-        {owner.about && <p>{owner.about}</p>}
-        {(owner.email || owner.phone) && (
-          <p>
-            {owner.email && <a href={`mailto:${owner.email}`} dir="ltr">{owner.email}</a>}
-            {owner.email && owner.phone && ' · '}
-            {owner.phone && <a href={`tel:${owner.phone.replace(/[^\d+]/g, '')}`} dir="ltr">{owner.phone}</a>}
-          </p>
-        )}
-      </div>
-    </section>
-  )}
+  <aside class="to-welcome" aria-label="על האתר">
+    <p><b>מה זה מוטיטק?</b> {questions.length.toLocaleString('he-IL')} שאלות עם פתרון, {topics.length} שיעורים ומעבדות חיות, לפי השאלון שלכם.</p>
+    <a class="btn" href={url('/welcome/')}>על האתר ולמרצים <span aria-hidden="true">←</span></a>
+  </aside>
 
   <p class="muted center">
     הבחינות והפתרונות שעוד לא עברו לכאן נמצאים <a href={OLD_SITE}>באתר הקודם</a>.
@@ -240,7 +225,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     const s = getStudent();
     const mine = myExams(s?.path, s?.hv, s?.exams);
     box.hidden = !mine.length;
-    document.getElementById('tracks-title')!.textContent = mine.length ? 'כל השאלונים ונושאי הלימוד' : 'שאלונים ונושאי לימוד';
+    document.getElementById('tracks-title')!.textContent = 'כל השאלונים ונושאי הלימוד';
     if (!mine.length) return;
     box.querySelectorAll<HTMLElement>('[data-code]').forEach((a) => {
       a.hidden = !mine.includes(a.dataset.code!);
@@ -297,4 +282,46 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   .focus-card h2 { margin: 0 0 4px; }
   .focus-card p { margin: 0; }
   .focus-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* הודעת ההרצה: פס דק */
+  .beta-thin { padding: 8px 14px; margin-bottom: 14px; font-size: 0.92rem; }
+  .beta-thin p { flex: 1 1 auto; }
+  .linklike { font: inherit; color: var(--accent); background: none; border: 0; padding: 0 2px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .linklike:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /* בחירת שאלון */
+  .pick { margin: 8px 0 28px; }
+  .pick-eyebrow { margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; color: var(--accent); }
+  .pick h1 { margin: 0; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.5rem); color: var(--ink-strong); line-height: 1.2; }
+  .pick-lead { margin: 8px 0 20px; font-size: 1.08rem; color: var(--muted); }
+  .pick-grid { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 16px; align-items: start; }
+  .pick-card { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: 14px; padding: 18px 18px 14px; box-shadow: var(--sh-1); }
+  .pick-mahat { border-top-color: #2563eb; }
+  .pick-college { border-top-color: #0f766e; }
+  .pick-hv { border-top-color: #ea580c; }
+  .pick-head { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
+  .pick-art { width: 64px; height: 54px; background: var(--accent-soft); border-radius: 10px; padding: 4px; }
+  .pick-card h2 { margin: 0; font-size: 1.15rem; color: var(--navy); line-height: 1.35; }
+  .pick-head p { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+  .pick-row + .pick-row { margin-top: 10px; }
+  .pick-row h3 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+  .pick-row ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .pick-exam { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-height: 52px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface); transition: border-color var(--dur), background-color var(--dur), transform var(--dur); }
+  .pick-exam:hover { border-color: var(--accent); background: var(--blue-2); transform: translateX(-2px); }
+  .pick-exam:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .pick-code { font: 600 0.95rem ui-monospace, Consolas, monospace; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; }
+  .pick-name { font-weight: 600; line-height: 1.35; }
+  .pick-go { color: var(--accent); font-weight: 700; }
+  .pick-search { max-width: 560px; margin-top: 22px; }
+
+  /* קישור לדף הנחיתה */
+  .to-welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 28px 0 12px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(90deg, var(--blue-2), var(--surface)); }
+  .to-welcome p { margin: 0; }
+
+  /* כל השאלונים: מסלול בכל שורה, השאלונים ברשת */
+  .tracks { grid-template-columns: 1fr; }
+  .track .exam-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+
+  @media (max-width: 1100px) { .pick-grid { grid-template-columns: 1fr 1fr; } .pick-college { grid-column: 1 / -1; grid-row: 1; } }
+  @media (max-width: 680px) { .pick-grid { grid-template-columns: 1fr; } .pick-college { grid-row: auto; } }
 </style>
