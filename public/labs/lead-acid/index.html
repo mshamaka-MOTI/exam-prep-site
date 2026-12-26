@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצבר עופרת־חומצה: טעינה, התנעה, טור ומקביל, וגזים</title>
+<meta name="description" content="אנימציה של מצבר 12 וולט: מצב טעינה, צפיפות ועין הידרומטר; ירידת מתח בהתנעה, התנגדות פנימית ו־CCA; שני מצברים בטור ובמקביל; ומתח טעינה תקין מול טעינת יתר ומימן.">
+<style>
+/* =========================================================================
+   מצבר עופרת־חומצה. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   מתח תא בלי עומס ≈ צפיפות האלקטרוליט + 0.84 (כלל אצבע, בערך).
+   צפיפות: כ־1.28 טעון, כ־1.12 פרוק (בערך, ב־25°C). CCA: ‎−18°C, 30 s, לא מתחת ל־7.2 V.
+   ההתנגדויות הפנימיות (0.009 Ω חדש, 0.022 Ω שחוק), 60 Ah וגוף חימום של 2 Ω: לדוגמה.
+   מתח טעינה 13.5–15 V לפי מה"ט; תחום הגזים מעל כ־14.4 V: בערך.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>מצבר עופרת־חומצה</h1>
+    <p>מצב טעינה, התנעה, טור ומקביל, וטעינה. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>מצב טעינה</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>התנעה ו־CCA</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>טור ומקביל</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>מתח טעינה</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="המצבר">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="בתרחיש הראשון מצבר של שישה תאים עם לוחות, אלקטרוליט, עין הידרומטר ומד מתח. בשני שני מצברים, חדש ושחוק, מזינים מתנע. בשלישי שני מצברים וגוף חימום בטור ובמקביל. ברביעי מטען מחובר למצבר ובועות גז בתאים"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: מתח המצבר לפי מצב הטעינה, מתח ההדקים לפי זרם ההתנעה, השוואת טור ומקביל, או קצב הגזים לפי מתח הטעינה"></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="16" step="0.05" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const I = (s) => '⁦' + s + '⁩';
+/* ---------------- נתונים ---------------- */
+const RHO = (soc) => 1.12 + 0.16 * soc;            // צפיפות לפי מצב טעינה (0..1), בערך
+const VCELL = (soc) => RHO(soc) + 0.84;             // מתח תא בלי עומס, כלל אצבע
+const E0 = 12.6;                                     // מתח מצבר טעון (בערך)
+const R_NEW = 0.009, R_OLD = 0.022, U_MIN = 7.2;     // לדוגמה
+const CCA = (r) => (E0 - U_MIN) / r;
+const RL = 2, RI = 0.01, CAP = 60;                   // תרחיש 3, לדוגמה
+const GAS = (u) => clamp(Math.exp((u - 14.4) * 2.6) - 1, 0, 60) / 60; // קצב גזים יחסי, בערך
+const SC = [
+  { title: 'מצב טעינה, צפיפות ומתח', T: 16,
+    info: 'מנורה פורקת את המצבר ואחר כך האלטרנטור טוען אותו. בפריקה שני סוגי הלוחות הופכים לעופרת גופרתית (לבנבן), והחומצה נעשית מימית: הצפיפות יורדת מבערך 1.28 g/cm³ לבערך 1.12. מתח כל תא בלי עומס הוא בערך הצפיפות ועוד 0.84, ולכן גם המתח יורד. עין ההידרומטר ירוקה רק כשהצפיפות בתא שלה גבוהה.' },
+  { title: 'התנעה: התנגדות פנימית ו־CCA', T: 14,
+    info: 'שני מצברים טעונים (12.6 V בלי עומס) מזינים מתנע, והזרם עולה. מתח ההדקים הוא הכא״מ פחות המפל על ההתנגדות הפנימית: U = E − I·r. במצבר השחוק ההתנגדות הפנימית גדולה, ולכן המתח צונח מהר. CCA הוא הזרם שמצבר טעון נותן ב־−18°C במשך 30 s בלי לרדת מתחת ל־7.2 V. ההתנגדויות כאן לדוגמה.' },
+  { title: 'שני מצברים: טור ומקביל', T: 14,
+    info: 'שני מצברים של 12.6 V ו־60 Ah, עם התנגדות פנימית של 0.01 Ω כל אחד, מזינים גוף חימום של 2 Ω. בטור המתחים מתחברים, ולכן גם הזרם כמעט מוכפל; הקיבול נשאר 60 Ah. במקביל המתח נשאר 12.6 V והקיבול מתחבר ל־120 Ah. בשאלת מה״ט: 12 V ונורה של 3 Ω נותנים 8 A בטור ו־4 A במקביל.' },
+  { title: 'מתח טעינה וגזים', T: 14,
+    info: 'המטען מעלה את המתח בהדרגה. מתחת לבערך 13.2 V המצבר כמעט לא נטען. מתח טעינה תקין למצבר עופרת הוא 13.5–15 V. כשהמתח גבוה מדי המים מתפרקים: מימן בלוחות השליליים וחמצן בחיוביים. המימן הוא הגז הנפיץ, ולכן אין ניצוצות ליד מצבר בטעינה. במצבר אטום (ללא טיפול) הגזים מוחזרים, ולא מוסיפים מים.' },
+];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-z][A-Za-z₀-₉²³]*|[-+−]?\d[\d.,]*(?:\s?(?:Ah|°C|g\/cm³|V|A|Ω|%|s))?)(?:\s?[=·/×−–]\s?[-+−]?\d[\d.,]*(?:\s?(?:Ah|°C|g\/cm³|V|A|Ω|%|s))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// מצבר: ארגז, שישה תאים עם לוחות ואלקטרוליט, קטבים (החיובי עבה יותר) ועין הידרומטר
+function battery(g, x, y, w, h, o = {}) {
+  const B = { x, y, w, h, elec: [], plates: [], cells: [] };
+  el('rect', { x, y, width: w, height: h, rx: 4, fill: '#334155', stroke: '#1c2333' }, g);
+  el('rect', { x: x - 2, y: y - 6, width: w + 4, height: 9, rx: 2, fill: '#1e293b' }, g);
+  const pad = 4, cw = (w - pad * 2) / 6, top = y + 6, ch = h - 12;
+  for (let i = 0; i < 6; i++) {
+    const cx = x + pad + i * cw;
+    const e = el('rect', { x: cx + 1, y: top, width: cw - 2, height: ch, fill: '#bfdbfe' }, g);
+    B.elec.push(e); B.cells.push({ x: cx, w: cw });
+    const n = Math.max(2, Math.floor((cw - 4) / 4));
+    for (let k = 0; k < n; k++) {
+      const px = cx + 3 + k * ((cw - 6) / (n - 1));
+      const pl = el('line', { x1: px, x2: px, y1: top + 4, y2: top + ch - 6, stroke: k % 2 ? '#7c4a1e' : '#64748b', 'stroke-width': Math.max(1.2, cw / 14) }, g);
+      B.plates.push({ pl, pos: !!(k % 2) });
+    }
+    if (i) el('line', { x1: cx, x2: cx, y1: top - 1, y2: top + ch, stroke: '#1e293b', 'stroke-width': 1.6 }, g);
+  }
+  B.bub = el('g', {}, g);
+  // קטבים
+  B.neg = { x: x + w * (o.flip ? 0.84 : 0.16), y: y - 6 }; B.pos = { x: x + w * (o.flip ? 0.16 : 0.84), y: y - 6 };
+  el('rect', { x: B.neg.x - 4, y: y - 14, width: 8, height: 9, rx: 1.5, fill: '#94a3b8', stroke: '#1c2333' }, g);
+  el('rect', { x: B.pos.x - 5.5, y: y - 15, width: 11, height: 10, rx: 1.5, fill: '#94a3b8', stroke: '#1c2333' }, g);
+  B.neg.y = y - 14; B.pos.y = y - 15;
+  lbl(g, B.neg.x + (o.flip ? 10 : -10), y - 4, '−', { size: 12, bold: true, fill: '#e2e8f0', halo: false });
+  lbl(g, B.pos.x + (o.flip ? -11 : 11), y - 4, '+', { size: 12, bold: true, fill: '#fca5a5', halo: false });
+  if (o.eye) { B.eye = el('circle', { cx: x + w * 0.5, cy: y - 1.5, r: 3.2, fill: '#16a34a', stroke: '#e2e8f0', 'stroke-width': 0.8 }, g); }
+  if (o.name) lbl(g, x + w / 2, y + h + 13, o.name, { size: 9, bold: true, fill: '#1c2333' });
+  return B;
+}
+function setBattery(B, soc, gas = 0) {
+  const r = RHO(soc), u = clamp((r - 1.12) / 0.16, 0, 1);
+  const ecol = `rgb(${Math.round(lerp(219, 147, u))},${Math.round(lerp(234, 197, u))},${Math.round(lerp(254, 253, u))})`;
+  B.elec.forEach((e) => e.setAttribute('fill', ecol));
+  B.plates.forEach(({ pl, pos }) => pl.setAttribute('stroke', `color-mix(in srgb, ${pos ? '#7c4a1e' : '#64748b'} ${Math.round(35 + 65 * soc)}%, #f1f5f9)`));
+  if (B.eye) B.eye.setAttribute('fill', soc >= 0.65 ? '#16a34a' : '#111827');
+  B.bub.replaceChildren();
+  if (gas > 0.01) {
+    const n = Math.round(gas * 7) + 1, top = B.y + 8, hgt = B.h - 16;
+    B.cells.forEach((c, i) => { for (let k = 0; k < n; k++) { const t = (wall * (0.7 + 0.25 * (k % 3)) + k / n + i * 0.13) % 1; el('circle', { cx: c.x + 3 + ((k * 7 + i * 3) % Math.max(4, c.w - 6)), cy: top + hgt * (1 - t), r: 0.9 + 0.5 * (k % 3), fill: 'none', stroke: '#fff', 'stroke-width': 0.8 }, B.bub); } });
+  }
+}
+// מד מתח קטן עם תצוגה ספרתית
+function meter(g, x, y, name) {
+  el('rect', { x: x - 30, y: y - 13, width: 60, height: 26, rx: 5, fill: '#fefce8', stroke: '#1c2333' }, g);
+  const t = el('text', { x, y: y + 4, 'font-size': 11, 'font-weight': 700, fill: '#1c2333', 'text-anchor': 'middle', 'font-family': 'ui-monospace, Consolas, monospace' }, g, '');
+  if (name) lbl(g, x, y - 17, name, { size: 8 });
+  return t;
+}
+const wire = (g, d, col = '#1c2333', w = 2) => el('path', { d, fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+function dots(g, d, n, col = '#f59e0b') { const p = el('path', { d, fill: 'none', stroke: 'none' }, g); return { p, L: p.getTotalLength(), c: Array.from({ length: n }, () => el('circle', { r: 2, fill: col }, g)) }; }
+function moveDots(D, speed) { D.c.forEach((c, i) => { const s = ((i / D.c.length) * D.L + wall * speed) % D.L; const p = D.p.getPointAtLength(s); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('opacity', speed > 0.5 ? 1 : 0); }); }
+
+/* =========================================================================
+   הציור
+   ========================================================================= */
+const cv = document.getElementById('cv');
+let D = {};
+function build() {
+  cv.replaceChildren(); D = {};
+  if (cur === 0) {
+    D.b = battery(cv, 110, 92, 180, 110, { eye: true, name: 'מצבר 12 V: שישה תאים בטור' });
+    D.cellT = D.b.cells.map((c) => lbl(cv, c.x + c.w / 2, 226, '', { size: 7.5, bold: true, fill: '#1c2333' }));
+    lbl(cv, 200, 240, 'מתח כל תא בלי עומס', { size: 7.5 });
+    D.vm = meter(cv, 345, 60, 'מתח הקטבים');
+    // מנורה (פריקה) או אלטרנטור (טעינה)
+    D.src = lbl(cv, 200, 20, '', { size: 9, bold: true, fill: '#1c2333' });
+    wire(cv, `M${D.b.neg.x},${D.b.neg.y} V40 H189`); wire(cv, `M${D.b.pos.x},${D.b.pos.y} V40 H211`, '#dc2626');
+    D.lamp = el('circle', { cx: 200, cy: 40, r: 11, fill: '#fde68a', stroke: '#1c2333' }, cv);
+    D.eyeT = lbl(cv, 200, 76, '', { size: 8, bold: true });
+    lbl(cv, 70, 150, 'לוחות', { size: 7.5, anchor: 'end' }); lbl(cv, 70, 160, 'חום: PbO₂ (+)', { size: 7, anchor: 'end', fill: '#7c4a1e' }); lbl(cv, 70, 170, 'אפור: Pb (−)', { size: 7, anchor: 'end', fill: '#475569' });
+  } else if (cur === 1) {
+    D.bn = battery(cv, 30, 80, 120, 72, { name: 'חדש (r = 0.009 Ω)' });
+    D.bo = battery(cv, 250, 80, 120, 72, { name: 'שחוק (r = 0.022 Ω)' });
+    D.mn = meter(cv, 90, 36, 'מתח הדקים'); D.mo = meter(cv, 310, 36, 'מתח הדקים');
+    // מתנע באמצע
+    el('rect', { x: 176, y: 180, width: 48, height: 30, rx: 6, fill: '#cbd5e1', stroke: '#1c2333' }, cv);
+    el('rect', { x: 224, y: 189, width: 14, height: 12, rx: 2, fill: '#94a3b8', stroke: '#1c2333' }, cv);
+    lbl(cv, 200, 224, 'מתנע', { size: 9, bold: true, fill: '#1c2333' });
+    D.ia = lbl(cv, 200, 168, '', { size: 10, bold: true, fill: '#b45309' });
+    wire(cv, `M${D.bn.pos.x},${D.bn.pos.y} V60 H170 V195 H176`, '#dc2626', 1.6);
+    wire(cv, `M${D.bo.pos.x},${D.bo.pos.y} V60 H230 V180`, '#dc2626', 1.6);
+    D.dn = dots(cv, `M${D.bn.pos.x},${D.bn.pos.y} V60 H170 V195 H176`, 8); D.do = dots(cv, `M${D.bo.pos.x},${D.bo.pos.y} V60 H230 V180`, 8);
+    D.wn = lbl(cv, 90, 190, '', { size: 8.5, bold: true }); D.wo = lbl(cv, 310, 190, '', { size: 8.5, bold: true });
+  } else if (cur === 2) {
+    D.b1 = battery(cv, 40, 120, 100, 62, { name: 'מצבר 1' });
+    D.b2g = el('g', {}, cv);
+    // גוף חימום
+    D.heat = el('path', { d: 'M170,40 l6,-8 l8,16 l8,-16 l8,16 l8,-16 l8,16 l8,-16 l6,8', fill: 'none', stroke: '#dc2626', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, cv);
+    lbl(cv, 200, 25, 'גוף חימום 2 Ω', { size: 8.5, bold: true, fill: '#1c2333' });
+    D.wires = el('g', {}, cv); D.dg = el('g', {}, cv);
+    D.mode = lbl(cv, 200, 232, '', { size: 11, bold: true, fill: '#1c2333' });
+    D.vm = meter(cv, 200, 150, 'מתח על גוף החימום');
+  } else {
+    D.b = battery(cv, 150, 110, 170, 100, { name: 'מצבר 12 V בטעינה', eye: true });
+    el('rect', { x: 20, y: 40, width: 86, height: 58, rx: 6, fill: '#e2e8f0', stroke: '#1c2333' }, cv);
+    lbl(cv, 63, 54, 'מטען', { size: 9, bold: true, fill: '#1c2333' });
+    D.ch = el('text', { x: 63, y: 80, 'font-size': 13, 'font-weight': 700, fill: '#1c2333', 'text-anchor': 'middle', 'font-family': 'ui-monospace, Consolas, monospace' }, cv, '');
+    wire(cv, `M106,58 H${D.b.pos.x} V${D.b.pos.y}`, '#dc2626'); wire(cv, `M106,84 H${D.b.neg.x} V${D.b.neg.y}`);
+    D.gasT = lbl(cv, 235, 236, '', { size: 9, bold: true });
+    D.h2 = lbl(cv, 340, 140, '', { size: 8.5, bold: true, fill: '#b91c1c', anchor: 'start' });
+    D.o2 = lbl(cv, 340, 154, '', { size: 8.5, bold: true, fill: '#2f6fd6', anchor: 'start' });
+    D.spark = el('g', {}, cv);
+  }
+}
+function drawSeriesParallel(par) {
+  D.wires.replaceChildren(); D.dg.replaceChildren(); D.b2g.replaceChildren();
+  // במקביל המצבר השני מסובב, כדי שהחוטים לא יחצו זה את זה
+  const a = D.b1, b = D.b2 = battery(D.b2g, 260, 120, 100, 62, { name: 'מצבר 2', flip: par });
+  setBattery(b, 1);
+  let path;
+  if (!par) {
+    wire(D.wires, `M${a.pos.x},${a.pos.y} V96 H${b.neg.x} V${b.neg.y}`, '#7c3aed');
+    wire(D.wires, `M${a.neg.x},${a.neg.y} V40 H170`, '#1c2333');
+    wire(D.wires, `M${b.pos.x},${b.pos.y} V40 H230`, '#dc2626');
+    path = `M${b.pos.x},${b.pos.y} V40 H${a.neg.x} V${a.neg.y}`;
+  } else {
+    wire(D.wires, `M${a.pos.x},${a.pos.y} V96 H${b.pos.x} V${b.pos.y}`, '#dc2626');
+    wire(D.wires, 'M230,40 V96', '#dc2626');
+    wire(D.wires, `M${a.neg.x},${a.neg.y} V40 H170`, '#1c2333');
+    wire(D.wires, `M${b.neg.x},${b.neg.y} V10 H${a.neg.x} V40`, '#1c2333');
+    path = `M230,96 V40 H${a.neg.x} V${a.neg.y}`;
+  }
+  D.flow = dots(D.dg, path, 10);
+}
+function draw(st) {
+  if (cur === 0) {
+    setBattery(D.b, st.soc);
+    D.cellT.forEach((t) => (t.textContent = `${fmt(VCELL(st.soc), 2)} V`));
+    D.vm.textContent = `${fmt(6 * VCELL(st.soc), 2)} V`;
+    D.lamp.setAttribute('fill', st.charging ? '#e5e7eb' : '#fde68a');
+    D.src.textContent = st.charging ? 'אלטרנטור טוען' : 'מנורה פורקת';
+    D.eyeT.textContent = st.soc >= 0.65 ? 'עין ירוקה: טעון' : 'עין כהה: צריך טעינה';
+    D.eyeT.setAttribute('fill', st.soc >= 0.65 ? '#16a34a' : '#1c2333');
+  } else if (cur === 1) {
+    setBattery(D.bn, 1); setBattery(D.bo, 1);
+    D.mn.textContent = `${fmt(st.Un, 1)} V`; D.mo.textContent = `${fmt(st.Uo, 1)} V`;
+    D.ia.textContent = `I = ${fmt(st.I)} A`;
+    moveDots(D.dn, st.I / 8); moveDots(D.do, st.I / 8);
+    [[D.wn, st.Un], [D.wo, st.Uo]].forEach(([t, u]) => { t.textContent = u < U_MIN ? 'מתחת ל־7.2 V!' : 'מעל 7.2 V'; t.setAttribute('fill', u < U_MIN ? '#b91c1c' : '#16a34a'); });
+  } else if (cur === 2) {
+    setBattery(D.b1, 1);
+    if (D.par !== st.par) { D.par = st.par; drawSeriesParallel(st.par); }
+    moveDots(D.flow, st.I * 4);
+    D.heat.setAttribute('stroke', st.par ? '#f97316' : '#dc2626'); D.heat.setAttribute('stroke-width', st.par ? 2 : 3);
+    D.mode.textContent = st.par ? 'במקביל: פלוס לפלוס, מינוס למינוס' : 'בטור: פלוס של אחד למינוס של השני';
+    D.vm.textContent = `${fmt(st.U, 1)} V`;
+  } else {
+    setBattery(D.b, st.soc, st.gas);
+    D.ch.textContent = `${fmt(st.u, 1)} V`;
+    const z = zone(st.u);
+    D.gasT.textContent = z.t; D.gasT.setAttribute('fill', z.c);
+    D.h2.textContent = st.gas > 0.05 ? 'H₂ מימן: נפיץ!' : ''; D.o2.textContent = st.gas > 0.05 ? 'O₂ חמצן' : '';
+    D.spark.replaceChildren();
+    if (st.gas > 0.3) for (let i = 0; i < 4; i++) { const t = (wall * 0.8 + i / 4) % 1; el('circle', { cx: 200 + i * 22 + Math.sin(t * 6 + i) * 4, cy: 100 - t * 40, r: 2 + 4 * t, fill: '#e2e8f0', opacity: (1 - t) * 0.9 }, D.spark); }
+  }
+}
+const zone = (u) => (u < 13.2 ? { t: 'כמעט לא נטען', c: '#5b6576' } : u < 13.5 ? { t: 'טעינה חלשה', c: '#b45309' } : u <= 15 ? (GAS(u) > 0.05 ? { t: 'טעינה, ומתחילים גזים', c: '#b45309' } : { t: 'טעינה תקינה', c: '#16a34a' }) : { t: 'טעינת יתר: פירוק מים', c: '#b91c1c' });
+
+/* =========================================================================
+   הגרף
+   ========================================================================= */
+const gsvg = document.getElementById('g');
+const GW = { x0: 46, x1: 384, y0: 180, y1: 22 };
+let G = {};
+function axes(xr, yr, xStep, yStep, xLab, yLab, xf = (v) => fmt(v), yf = (v) => fmt(v)) {
+  const X = (v) => GW.x0 + (GW.x1 - GW.x0) * (v - xr[0]) / (xr[1] - xr[0]), Y = (v) => GW.y0 - (GW.y0 - GW.y1) * (v - yr[0]) / (yr[1] - yr[0]);
+  for (let v = yr[0]; v <= yr[1] + 1e-9; v += yStep) { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 3, yf(v), { size: 7.5, anchor: 'end', halo: false }); }
+  for (let v = xr[0]; v <= xr[1] + 1e-9; v += xStep) lbl(gsvg, X(v), GW.y0 + 11, xf(v), { size: 7.5, halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 34, xLab, { size: 8, anchor: 'end', bold: true });
+  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, yLab, { size: 8, anchor: 'start', bold: true });
+  return { X, Y };
+}
+const SOC1 = (t) => (t < 8 ? 1 - 0.8 * (t / 8) : 0.2 + 0.8 * clamp((t - 8) / 7, 0, 1));
+const I2 = (t) => 700 * clamp(t / 10, 0, 1);
+const U3 = (t) => 12.6 + 3 * clamp(t / 11, 0, 1);
+function buildGraph() {
+  gsvg.replaceChildren(); G = {};
+  const gT = document.getElementById('gTitle');
+  if (cur === 0) {
+    gT.textContent = 'מתח בלי עומס לפי מצב הטעינה';
+    Object.assign(G, axes([0, 100], [11.6, 12.8], 25, 0.2, 'SOC (%) · צפיפות ρ (g/cm³)', 'U (V)', (v) => fmt(v), (v) => fmt(v, 1)));
+    for (let v = 0; v <= 100; v += 25) lbl(gsvg, G.X(v), GW.y0 + 22, fmt(RHO(v / 100), 2), { size: 7.5, fill: '#2f6fd6', halo: false });
+    el('path', { d: `M${G.X(0)},${G.Y(6 * VCELL(0))} L${G.X(100)},${G.Y(6 * VCELL(1))}`, stroke: '#1c2333', 'stroke-width': 2.2, fill: 'none' }, gsvg);
+    el('rect', { x: G.X(65), y: GW.y1, width: G.X(100) - G.X(65), height: GW.y0 - GW.y1, fill: '#16a34a', opacity: 0.08 }, gsvg);
+    lbl(gsvg, G.X(82), GW.y0 - 6, 'עין ירוקה', { size: 8, bold: true, fill: '#16a34a' });
+    lbl(gsvg, G.X(30), G.Y(12.55), 'U ≈ 6 × (ρ + 0.84)', { size: 8.5, bold: true, fill: '#1c2333' });
+    G.dot = el('circle', { r: 5, fill: '#2f6fd6', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  } else if (cur === 1) {
+    gT.textContent = 'מתח ההדקים לפי זרם ההתנעה';
+    Object.assign(G, axes([0, 700], [0, 14], 100, 2, 'I (A)', 'U (V)'));
+    el('line', { x1: GW.x0, x2: GW.x1, y1: G.Y(U_MIN), y2: G.Y(U_MIN), stroke: '#b91c1c', 'stroke-dasharray': '4 3', 'stroke-width': 1.4 }, gsvg);
+    lbl(gsvg, G.X(10), G.Y(U_MIN) - 4, 'גבול CCA: 7.2 V', { size: 8, bold: true, fill: '#b91c1c', anchor: 'start' });
+    [[R_NEW, '#16a34a', 'חדש'], [R_OLD, '#b45309', 'שחוק']].forEach(([r, c, n]) => {
+      const iEnd = Math.min(700, E0 / r);
+      el('path', { d: `M${G.X(0)},${G.Y(E0)} L${G.X(iEnd)},${G.Y(E0 - iEnd * r)}`, stroke: c, 'stroke-width': 2.2, fill: 'none' }, gsvg);
+      const cc = CCA(r); el('circle', { cx: G.X(cc), cy: G.Y(U_MIN), r: 3.5, fill: c }, gsvg);
+      lbl(gsvg, G.X(cc), G.Y(U_MIN) + 14, `${n}: CCA ≈ ${fmt(cc)} A`, { size: 8, bold: true, fill: c });
+    });
+    G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 3' }, gsvg);
+    G.dn = el('circle', { r: 4.5, fill: '#16a34a', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+    G.do = el('circle', { r: 4.5, fill: '#b45309', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  } else if (cur === 2) {
+    gT.textContent = 'טור מול מקביל';
+    const S = sp(false), P = sp(true);
+    const rows = [['מתח (V)', S.U, P.U, 30], ['זרם (A)', S.I, P.I, 15], ['קיבול (Ah)', CAP, 2 * CAP, 130], ['התנגדות פנימית (מילי־אוהם)', 2 * RI * 1000, RI / 2 * 1000, 25]];
+    G.bars = [];
+    rows.forEach(([name, a, b, max], i) => {
+      const y = 22 + i * 48;
+      lbl(gsvg, 384, y, name, { size: 8.5, bold: true, fill: '#1c2333', anchor: 'end' });
+      [[a, '#7c3aed', 'טור'], [b, '#f97316', 'מקביל']].forEach(([v, c, n], j) => {
+        const yy = y + 14 + j * 14, w = 230 * v / max;
+        const r = el('rect', { x: 20, y: yy - 8, width: w, height: 10, rx: 2, fill: c }, gsvg);
+        lbl(gsvg, 24 + w, yy + 1, `${n}: ${fmt(v, v < 30 && v % 1 ? 1 : 0)}`, { size: 8, anchor: 'start', fill: '#1c2333' });
+        G.bars.push({ r, par: !!j });
+      });
+    });
+  } else {
+    gT.textContent = 'קצב הגזים לפי מתח הטעינה';
+    Object.assign(G, axes([12.5, 15.6], [0, 100], 0.5, 25, 'מתח טעינה (V)', 'גזים (%)', (v) => fmt(v, 1)));
+    el('rect', { x: G.X(13.5), y: GW.y1, width: G.X(15) - G.X(13.5), height: GW.y0 - GW.y1, fill: '#16a34a', opacity: 0.1 }, gsvg);
+    lbl(gsvg, G.X(14.25), GW.y1 + 12, 'תקין: 13.5–15 V', { size: 8.5, bold: true, fill: '#16a34a' });
+    el('rect', { x: G.X(15), y: GW.y1, width: G.X(15.6) - G.X(15), height: GW.y0 - GW.y1, fill: '#dc2626', opacity: 0.1 }, gsvg);
+    lbl(gsvg, G.X(15.3), GW.y1 + 26, 'יתר', { size: 8.5, bold: true, fill: '#b91c1c' });
+    lbl(gsvg, G.X(12.85), GW.y1 + 12, 'לא נטען', { size: 8.5, bold: true, fill: '#5b6576' });
+    let d = ''; for (let u = 12.5; u <= 15.6001; u += 0.05) d += `${u === 12.5 ? 'M' : 'L'}${G.X(u).toFixed(1)},${G.Y(GAS(u) * 100).toFixed(1)}`;
+    el('path', { d, fill: 'none', stroke: '#b91c1c', 'stroke-width': 2.2 }, gsvg);
+    G.dot = el('circle', { r: 5, fill: '#1c2333', stroke: '#fff', 'stroke-width': 1.4 }, gsvg);
+  }
+}
+function sp(par) {
+  if (!par) { const I = 2 * E0 / (RL + 2 * RI); return { I, U: I * RL }; }
+  const I = E0 / (RL + RI / 2); return { I, U: I * RL };
+}
+
+/* ---------------- מצב, ציור ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[−-]?\d[\d.,–]*(?:\s?(?:Ah|°C|g\/cm³|V|A|Ω|%|s)\b|\s?(?:g\/cm³|Ω|°C))?/g, (m) => I(m)))).join('');
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = 0;
+  const S = SC[i];
+  build(); buildGraph();
+  document.getElementById('time').max = S.T;
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = iso(S.info);
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+const reads = document.getElementById('reads');
+let lastPost = -1, wall = 0;
+function render() {
+  const S = SC[cur];
+  let st, P, r, formula;
+  if (cur === 0) {
+    const soc = SOC1(time), charging = time >= 8; st = { soc, charging };
+    const v = 6 * VCELL(soc);
+    G.dot.setAttribute('cx', G.X(soc * 100)); G.dot.setAttribute('cy', G.Y(v));
+    P = charging ? { name: 'טעינה', nick: 'הצפיפות עולה', color: '#16a34a', text: 'האלטרנטור טוען: העופרת הגופרתית חוזרת להיות PbO₂ ו־Pb, החומצה מתרכזת והצפיפות והמתח עולים.', k: 1 } : { name: 'פריקה', nick: 'הצפיפות יורדת', color: '#b45309', text: 'המנורה צורכת זרם: הלוחות הופכים לעופרת גופרתית, החומצה נעשית מימית, והצפיפות והמתח יורדים.', k: 0 };
+    r = [{ label: 'SOC', text: `${fmt(soc * 100)}%` }, { label: 'צפיפות', text: `${fmt(RHO(soc), 2)}` }, { label: 'מתח תא', text: `${fmt(VCELL(soc), 2)} V` }, { label: 'מתח מצבר', text: `${fmt(v, 2)} V` }, { label: 'עין', text: soc >= 0.65 ? 'ירוקה' : 'כהה', cls: soc >= 0.65 ? 'ok' : 'hi' }, { label: 'מצב', text: charging ? 'טעינה' : 'פריקה' }];
+    formula = `U ≈ 6 × (ρ + 0.84) = 6 × (${fmt(RHO(soc), 2)} + 0.84) = ${fmt(v, 2)} V`;
+  } else if (cur === 1) {
+    const Iq = I2(time), Un = Math.max(0, E0 - Iq * R_NEW), Uo = Math.max(0, E0 - Iq * R_OLD); st = { I: Iq, Un, Uo };
+    G.cur.setAttribute('x1', G.X(Iq)); G.cur.setAttribute('x2', G.X(Iq));
+    G.dn.setAttribute('cx', G.X(Iq)); G.dn.setAttribute('cy', G.Y(Un)); G.do.setAttribute('cx', G.X(Iq)); G.do.setAttribute('cy', G.Y(Uo));
+    P = Uo < U_MIN ? (Un < U_MIN ? { name: 'גם החדש מתחת ל־7.2 V', nick: 'מעבר ל־CCA שלו', color: '#b91c1c', text: 'הזרם גדול מה־CCA של שני המצברים.', k: 12 } : { name: 'השחוק צנח מתחת ל־7.2 V', nick: 'SOH נמוך', color: '#b45309', text: 'המצבר השחוק טעון במלואו, אבל ההתנגדות הפנימית שלו גדולה, ולכן בזרם הזה המתח שלו צונח. ההתנעה תיכשל.', k: 11 }) : { name: 'שניהם מעל 7.2 V', nick: 'הזרם עולה', color: '#16a34a', text: 'הזרם עולה, ומתח ההדקים של שני המצברים יורד: U = E − I·r.', k: 10 };
+    r = [{ label: 'זרם', text: `${fmt(Iq)} A` }, { label: 'חדש: U', text: `${fmt(Un, 1)} V`, cls: Un < U_MIN ? 'hi' : 'ok' }, { label: 'שחוק: U', text: `${fmt(Uo, 1)} V`, cls: Uo < U_MIN ? 'hi' : 'ok' }, { label: 'מפל בחדש', text: `${fmt(Iq * R_NEW, 1)} V` }, { label: 'מפל בשחוק', text: `${fmt(Iq * R_OLD, 1)} V` }, { label: 'CCA חדש/שחוק', text: `${fmt(CCA(R_NEW))}/${fmt(CCA(R_OLD))} A` }];
+    formula = `U = E − I·r = 12.6 − ${fmt(Iq)} × 0.022 = ${fmt(Uo, 1)} V`;
+  } else if (cur === 2) {
+    const par = time >= S.T / 2, v = sp(par); st = { par, I: v.I, U: v.U };
+    G.bars.forEach((b) => b.r.setAttribute('opacity', b.par === par ? 1 : 0.3));
+    P = par ? { name: 'במקביל', nick: 'הקיבול מתחבר', color: '#f97316', text: 'המתח נשאר של מצבר אחד, הקיבול מוכפל, וההתנגדות הפנימית קטנה פי 2.', k: 21 } : { name: 'בטור', nick: 'המתח מתחבר', color: '#7c3aed', text: 'המתחים מתחברים ל־25.2 V, הקיבול נשאר 60 Ah, וההתנגדויות הפנימיות מתחברות.', k: 20 };
+    r = [{ label: 'חיבור', text: par ? 'מקביל' : 'טור' }, { label: 'כא״מ', text: `${fmt(par ? E0 : 2 * E0, 1)} V` }, { label: 'r שקולה', text: `${fmt(par ? RI / 2 : 2 * RI, 3)} Ω` }, { label: 'זרם', text: `${fmt(v.I, 2)} A` }, { label: 'מתח על הצרכן', text: `${fmt(v.U, 1)} V` }, { label: 'קיבול', text: `${par ? 2 * CAP : CAP} Ah` }];
+    formula = par ? `I = E / (R + r/2) = 12.6 / 2.005 = ${fmt(v.I, 2)} A` : `I = (U₁ + U₂) / (R + r₁ + r₂) = 25.2 / 2.02 = ${fmt(v.I, 2)} A`;
+  } else {
+    const u = U3(time), gas = GAS(u), soc = clamp(0.5 + 0.5 * clamp((time - 2) / 9, 0, 1) * (u > 13.2 ? 1 : 0), 0, 1); st = { u, gas, soc };
+    G.dot.setAttribute('cx', G.X(u)); G.dot.setAttribute('cy', G.Y(gas * 100));
+    const z = zone(u);
+    P = { name: z.t, nick: `${fmt(u, 1)} V`, color: z.c, text: u > 15 ? 'המתח גבוה מדי: המים מתפרקים למימן וחמצן, המצבר מתחמם ומאבד מים.' : u >= 13.5 ? 'המתח בתחום התקין: המצבר נטען.' : 'המתח נמוך מדי כדי לטעון את המצבר.', k: 30 + (u > 15 ? 2 : u >= 13.5 ? 1 : 0) };
+    r = [{ label: 'מתח טעינה', text: `${fmt(u, 1)} V` }, { label: 'תחום תקין', text: '13.5–15 V' }, { label: 'מצב', text: z.t, cls: u > 15 ? 'hi' : u >= 13.5 ? 'ok' : '' }, { label: 'גזים', text: `${fmt(gas * 100)}%`, cls: gas > 0.3 ? 'hi' : '' }, { label: 'גז נפיץ', text: 'H₂ מימן' }, { label: 'SOC', text: `${fmt(soc * 100)}%` }];
+    formula = `U = ${fmt(u, 1)} V → ${u < 13.5 ? 'U < 13.5 V' : u <= 15 ? '13.5 V ≤ U ≤ 15 V' : 'U > 15 V'}`;
+  }
+  draw(st);
+  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = P.nick;
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  render();
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (q.has('t')) time = +q.get('t');
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
