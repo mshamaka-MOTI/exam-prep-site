@@ -6,6 +6,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams, GUIDE_EXAMS } from '../../data/exams';
+import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../data/focus';
 
 export function getStaticPaths() {
   return exams.filter((e) => GUIDE_EXAMS.includes(e.code)).map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -34,6 +35,18 @@ const sheets = (await getCollection('sheets', (s) => s.data.exams.includes(exam.
 const rendered = await Promise.all(sheets.map(async (s) => ({ s, Content: (await render(s)).Content })));
 
 const perQ = Math.round((4 * 60 - 20) / 10);
+
+// מיקוד הבחינה (src/data/focus.ts): מה תהיה כל שאלה, השיעור שמכסה אותה, והקטע בדף העזר שבערכה
+const ef = focus.find((f) => f.code === exam.code);
+const fItems = ef ? focusItems(ef) : [];
+const focusTopics = new Set(fItems.flatMap((i) => i.topics));
+const allTopics = ef ? await getCollection('topics', (t) => focusTopics.has(t.id)) : [];
+const topicTitle = (id: string) => allTopics.find((t) => t.id === id)?.data.title ?? id;
+const sheetIdx = (id: string) => {
+  const i = rendered.findIndex((x) => x.s.id === id);
+  if (i < 0) throw new Error(`focus.ts: אין קטע דף עזר ${id} בערכה ${exam.code}`);
+  return i;
+};
 ---
 
 <Base title={`ערכת בחינה ${exam.code} – ${exam.name}`} description={`ניתוח בחינות עבר, טכניקת בחינה ודף עזר להדפסה לשאלון ${exam.code}`}>
@@ -51,11 +64,48 @@ const perQ = Math.round((4 * 60 - 20) / 10);
 
   <nav class="g-toc card">
     <b>בערכה:</b>
+    {ef && <a href="#focus">מיקוד {FOCUS_SEASON}</a>}
     <a href="#analysis">1. מה חוזר בבחינות</a>
     <a href="#technique">2. טכניקת בחינה</a>
     <a href="#templates">3. תבניות תשובה</a>
     {rendered.map(({ s }, i) => <a href={`#${s.id}`}>{i + 4}. {s.data.title}</a>)}
   </nav>
+
+  {ef && (
+    <section id="focus" class="card g-sec g-focus">
+      <h2>מיקוד הבחינה, {FOCUS_SEASON}</h2>
+      <p>
+        לפי {FOCUS_SOURCE}: מה יהיה בכל שאלה בבחינה. ליד כל שאלה: ההפניה בתכנית הלימודים, השיעור באתר, והקטע ב<b>דף העזר שבערכה הזו</b>.
+        המסמך המחייב הוא מסמך ההדגשים של הפיקוח.{' '}
+        <a class="no-print" href={url(`/focus/${exam.code}/`)}>דף המיקוד המלא, עם תוכנית הכנה ותרגול לכל שאלה</a>
+      </p>
+      {ef.parts.map((p) => (
+        <>
+          <h3>{p.name}</h3>
+          <div class="table-scroll">
+            <table class="g-ftab">
+              <thead><tr><th>שאלה</th><th>הנושא ומה לחזור</th><th>בתכנית</th><th>באתר</th><th>בדף העזר</th></tr></thead>
+              <tbody>
+                {p.items.map((it) => (
+                  <tr>
+                    <td class="n"><b>{it.n}</b></td>
+                    <td>
+                      <b>{it.title}</b>
+                      <ul>{it.points.map((pt) => <li>{pt}</li>)}</ul>
+                      {it.note && <p class="muted g-fnote">{it.note}</p>}
+                    </td>
+                    <td class="g-fref">{it.ref}</td>
+                    <td>{it.topics.map((t) => <a class="g-flink" href={url(`/topic/${t}/`)}>{topicTitle(t)}</a>)}</td>
+                    <td>{(it.sheets ?? []).map((sid) => <a class="g-flink" href={`#${sid}`}>{sheetIdx(sid) + 4}. {rendered[sheetIdx(sid)].s.data.title}</a>)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ))}
+    </section>
+  )}
 
   <section id="analysis" class="card g-sec">
     <h2>1. מה חוזר בבחינות</h2>
@@ -71,7 +121,7 @@ const perQ = Math.round((4 * 60 - 20) / 10);
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td><a href={url(`/topic/${r.t.id}/`)}>{r.t.data.title}</a><span class="muted g-course">{courseName(r.t.data.course)}</span></td>
+              <td><a href={url(`/topic/${r.t.id}/`)}>{r.t.data.title}</a>{focusTopics.has(r.t.id) && <span class="g-fchip">במיקוד</span>}<span class="muted g-course">{courseName(r.t.data.course)}</span></td>
               {r.per.map((n) => <td class="n" data-n={Math.min(n, 3)}>{n || '·'}</td>)}
               <td class="n"><b>{r.hit}/{sittings.length}</b></td>
             </tr>
@@ -184,10 +234,21 @@ const perQ = Math.round((4 * 60 - 20) / 10);
   .g-past-t ul { margin: 0; padding-inline-start: 18px; font-size: 0.92rem; }
   .g-sheet :global(table) { font-size: 0.95rem; }
   .table-scroll { overflow-x: auto; }
+  .g-ftab td { vertical-align: top; }
+  .g-ftab td.n { text-align: center; }
+  .g-ftab ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: 0.92rem; }
+  .g-flink { display: block; font-size: 0.92rem; }
+  .g-fref { white-space: nowrap; font-size: 0.9rem; }
+  .g-fnote { font-size: 0.85rem; margin: 4px 0 0; }
+  .g-fchip { display: inline-block; margin-inline-start: 6px; padding: 0 6px; border-radius: 8px; background: var(--warn-bg); font-size: 0.75rem; font-weight: 700; }
   @media print {
     .g-toc { display: none; }
     .g-sec { border: 0; padding: 0; break-before: page; }
-    .g-sec#analysis { break-before: auto; }
+    .g-sec#analysis, .g-sec#focus { break-before: auto; }
+    .g-sec#focus + .g-sec#analysis { break-before: page; }
+    .g-ftab { font-size: 9pt; }
+    .g-ftab tr { break-inside: avoid; }
+    .g-fchip { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     .g-heat td[data-n] { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     .g-past { columns: 2; font-size: 9.5pt; }
     .g-sheet :global(table) { break-inside: avoid; font-size: 9.5pt; }

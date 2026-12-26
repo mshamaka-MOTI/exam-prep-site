@@ -15,6 +15,7 @@ export type FocusItem = {
   // קודם מאותו שאלון, אחר כך שאלות דומות משאלונים אחרים. הבדיקה tests/focus-practice.test.ts מוודאת שכולן קיימות.
   practice?: string[];
   practiceNote?: string; // הסבר קצר על התרגול (למשל: למה נכתבו לסעיף שאלות חדשות לאתר)
+  sheets?: string[]; // מזהי קטעי דף העזר בערכת הבחינה (src/content/sheets) שמכסים את השאלה
 };
 export type FocusPart = { name: string; items: FocusItem[] };
 export type ExamFocus = {
@@ -551,6 +552,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 1, ref: 'עמ׳ 5 סעיף 2.6', title: 'מתלה ממוחשב',
+            sheets: ['chassis-electronic'],
             topics: ['737911/electronic-suspension', '737911/chassis'],
             practice: [
               '737911/2026-spring/q02', '737911/2025-spring/q02', '737911/2023-spring/q02',
@@ -565,6 +567,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 2, ref: 'עמ׳ 6 סעיף 4.2.6', title: 'בלמי אוויר: בדיקות, איתור תקלות ואבחון',
+            sheets: ['chassis-electronic'],
             topics: ['737911/air-brakes-ebs', '737911/chassis', '737001/air-brakes'],
             practice: [
               '737911/2021-spring/q13', '737911/practice/ebs-01', '737911/practice/ebs-02',
@@ -579,6 +582,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 3, ref: 'עמ׳ 6 סעיף 4.2.7', title: 'מערכת בלמי אוויר EBS',
+            sheets: ['chassis-electronic'],
             topics: ['737911/air-brakes-ebs', '737911/chassis', '737001/air-brakes'],
             practice: [
               '737911/practice/ebs-03', '737911/practice/ebs-04', '737911/practice/ebs-02',
@@ -597,6 +601,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 4, ref: 'עמ׳ 10 כל סעיף 2.1', title: 'הכוחות הפועלים במנגנון הארכובה',
+            sheets: ['engine-calc'],
             topics: ['737911/crank-dynamics', '737911/engine-calc'],
             practice: [
               '737911/2024-spring/q07', '737911/2023-spring/q08', '737911/2022-spring/q07',
@@ -613,6 +618,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 5, ref: 'עמ׳ 10 כל סעיף 2.1', title: 'הכוחות הפועלים במנגנון הארכובה (שאלה שנייה)',
+            sheets: ['engine-calc'],
             topics: ['737911/crank-dynamics', '737911/engine-calc'],
             practice: [
               '737911/2024-spring/q07', '737911/2023-spring/q08', '737911/2022-spring/q07',
@@ -628,6 +634,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 6, ref: 'עמ׳ 11 סעיפים 1.3 + 1.4', title: 'ממיר מומנט וחישובי מצמדים',
+            sheets: ['drivetrain'],
             topics: ['737911/drivetrain'],
             practice: [
               '737911/2026-spring/q06', '737911/2025-spring/q06', '737911/2024-spring/q05',
@@ -642,6 +649,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 7, ref: 'עמ׳ 11 סעיפים 2.1.2 עד 2.1.3 (כולל)', title: 'יחסי התמסורת בתיבה וגרף ה"משור"',
+            sheets: ['drivetrain'],
             topics: ['737911/drivetrain'],
             practice: [
               '737911/practice/gear-01', '737911/practice/gear-02', '737911/practice/gear-03',
@@ -663,6 +671,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 8, ref: 'עמ׳ 7 סעיף 4', title: 'מערכת שמירה על הנתיב (LKS)',
+            sheets: ['adas'],
             topics: ['737911/adas'],
             practice: [
               '737911/2026-spring/q08', '737911/2022-spring/q04', '737913/practice/adas-03',
@@ -677,6 +686,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 9, ref: 'עמ׳ 7 סעיף 3', title: 'בקרת שיוט אדפטיבית (ACC)',
+            sheets: ['adas'],
             topics: ['737911/adas'],
             practice: [
               '737911/2023-spring/q05', '737911/2021-spring/q21', '737911/2021-spring/q22',
@@ -691,6 +701,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 10, ref: 'עמ׳ 13 סעיף 1', title: 'הרכב ההיברידי',
+            sheets: ['hybrid-hv'],
             topics: ['737911/hybrid-ev', '737911/hv-safety'],
             practice: [
               '737911/2024-spring/q11', '737911/2024-spring/q12', '737911/2023-spring/q12',
@@ -705,6 +716,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 11, ref: 'עמ׳ 13 סעיפים 1.2 עד 1.2.4', title: 'קטגוריות של רכב היברידי',
+            sheets: ['hybrid-hv'],
             topics: ['737911/hybrid-ev'],
             practice: [
               '737911/2026-spring/q11', '737911/2025-spring/q11', '737911/2023-spring/q12',
@@ -719,6 +731,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 12, ref: 'עמ׳ 13 סעיפים 1.2.7 עד 1.2.8 (כולל) + 1.3', title: 'עמדות טעינה, תקני מחברים ובטיחות במתח גבוה',
+            sheets: ['hybrid-hv'],
             topics: ['737911/hybrid-ev', '737911/hv-safety'],
             practice: [
               '737911/2026-spring/q12', '737911/2025-spring/q12', '737911/2022-spring/q12',
@@ -738,6 +751,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 13, ref: 'עמ׳ 14 סעיף 1.6', title: 'תקשורת ברכב',
+            sheets: ['networks', 'cyber'],
             topics: ['737911/networks', '737911/cyber'],
             practice: [
               '737911/2026-spring/q14', '737911/2023-spring/q13', '737911/2023-spring/q14',
@@ -753,6 +767,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 14, ref: 'עמ׳ 14 סעיף 5', title: 'טופולוגיה: שיטות לחיבור יחידות הבקרה',
+            sheets: ['networks'],
             topics: ['737911/networks'],
             practice: [
               '737911/2025-spring/q14', '737911/2024-spring/q14', '737911/2026-spring/q13',
@@ -766,6 +781,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 15, ref: 'עמ׳ 16 סעיף 3.4', title: 'מנגנון כיוון אורות',
+            sheets: ['electrical'],
             topics: ['737911/lighting'],
             practice: [
               '737911/practice/light-01', '737911/practice/light-02', '737911/practice/light-03',
@@ -779,6 +795,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 16, ref: 'עמ׳ 15 סעיפים 2.1 עד 2.2 (כולל)', title: 'המתנע ותמסורות ההפחתה במתנע',
+            sheets: ['electrical'],
             topics: ['737911/electrical'],
             practice: [
               '737911/2025-spring/q16', '773701/2025-spring/q14', '97006/2026-spring-a/q07',
@@ -805,6 +822,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 1, ref: 'עמ׳ 4 סעיף 1.5', title: 'מערכת יציבות ESP: בדיקות, איתור תקלות ואבחון',
+            sheets: ['chassis'],
             topics: ['737913/chassis'],
             practice: [
               '737913/2026-spring/q01', '737913/2024-spring/q02', '737913/2022-spring/q01',
@@ -818,6 +836,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 2, ref: 'עמ׳ 5 סעיף 2.6.1.2', title: 'תהליכי כיול של מערכת ההיגוי החשמלי',
+            sheets: ['chassis'],
             topics: ['737913/steering-systems'],
             practice: [
               '737913/2025-spring/q02', '737913/2023-spring/q03', '737913/practice/steer-01',
@@ -832,6 +851,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 3, ref: 'עמ׳ 5 סעיף 3.3', title: 'כריות אוויר (SRS): בדיקות, איתור תקלות ואבחון',
+            sheets: ['body-systems'],
             topics: ['737913/body-systems'],
             practice: [
               '737913/2026-spring/q02', '737913/2025-spring/q03', '737913/2022-spring/q03',
@@ -846,6 +866,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 4, ref: 'עמ׳ 6 סעיף 9', title: 'מערכות סיוע לנהג: בדיקות, איתור תקלות ואבחון',
+            sheets: ['adas'],
             topics: ['737913/adas'],
             practice: [
               '737913/practice/adas-03', '737913/english/q01', '737913/english/q04',
@@ -860,6 +881,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 5, ref: 'עמ׳ 6 סעיפים 1 עד 7', title: 'מערכות סיוע לנהג ביד',
+            sheets: ['adas', 'body-systems'],
             topics: ['737913/adas', '737913/body-systems'],
             practice: [
               '737913/2026-spring/q05', '737913/2026-spring/q04', '737913/2025-spring/q05',
@@ -881,6 +903,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 6, ref: 'עמ׳ 9 סעיפים 5.4 + 5.5', title: 'חישוב הספקי מנוע ומומנט מנוע',
+            sheets: ['engine-calc'],
             topics: ['737913/engine-calc'],
             practice: [
               '737913/2026-spring/q06', '737913/2026-spring/q09', '737913/2025-spring/q08',
@@ -894,6 +917,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 7, ref: 'עמ׳ 9 כל סעיף 5.8 + 5.8.3', title: 'חישובים במנגנון השסתומים',
+            sheets: ['engine-calc'],
             topics: ['737913/engine-calc'],
             practice: [
               '737913/2025-spring/q09', '737913/2022-spring/q08', '737913/practice/valve-01',
@@ -907,6 +931,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 8, ref: 'עמ׳ 9 כל סעיף 5.2', title: 'חישובי בוכנה',
+            sheets: ['engine-calc'],
             topics: ['737913/engine-calc'],
             practice: [
               '737913/2026-spring/q08', '737913/2024-spring/q06', '737913/2022-spring/q09',
@@ -920,6 +945,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 9, ref: 'עמ׳ 9 סעיף 5.3.1 + 5.6', title: 'תצרוכת דלק ונצילויות',
+            sheets: ['engine-calc'],
             topics: ['737913/engine-calc'],
             practice: [
               '737913/2026-spring/q07', '737913/2025-spring/q07', '737913/2023-spring/q06',
@@ -934,6 +960,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 10, ref: 'מנועים: עמ׳ 7 סעיף 1', title: 'ניהול מנוע בנזין',
+            sheets: ['engine-management'],
             topics: ['737913/engine-systems', '737913/engine-sensors'],
             practice: [
               '737913/2026-spring/q10', '737913/2025-spring/q10', '737913/2024-spring/q11',
@@ -949,6 +976,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 11, ref: 'העברת כוח: עמ׳ 10 סעיף 1', title: 'ממסרת הינע סופי: הדיפרנציאל',
+            sheets: ['drivetrain'],
             topics: ['737913/drivetrain'],
             practice: [
               '737913/2026-spring/q11', '737913/2025-spring/q11', '737913/2024-spring/q10',
@@ -967,6 +995,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 12, ref: 'עמ׳ 11 סעיף 1.5.2.1', title: 'מעגלי ממסרי הסוללה (SMR)',
+            sheets: ['hybrid-hv'],
             topics: ['737913/hybrid-ev', '737913/hv-safety'],
             practice: [
               '737913/2026-spring/q12', '737923/2025-spring/q13', '737919/practice/sys-03',
@@ -980,6 +1009,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 13, ref: 'עמ׳ 11 סעיף 1.5', title: 'סוללת המתח הגבוה',
+            sheets: ['hybrid-hv'],
             topics: ['737913/hybrid-ev'],
             practice: [
               '737913/2024-spring/q13', '737913/2026-spring/q14', '737913/english/q07',
@@ -996,6 +1026,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 14, ref: 'עמ׳ 11 סעיף 1.5', title: 'סוללת המתח הגבוה (שאלה שנייה)',
+            sheets: ['hybrid-hv'],
             topics: ['737913/hybrid-ev'],
             practice: [
               '737913/2025-spring/q13', '737911/2026-spring/q15', '737919/practice/bat-01',
@@ -1015,6 +1046,7 @@ export const focus: ExamFocus[] = [
         items: [
           {
             n: 15, ref: 'עמ׳ 13–14 סעיף 6', title: 'ממשקי אבחון',
+            sheets: ['networks'],
             topics: ['737913/networks', '737913/cyber'],
             practice: [
               '737913/2025-spring/q16', '737923/2025-spring/q03', '97007/2024-spring-a/q26',
@@ -1029,6 +1061,7 @@ export const focus: ExamFocus[] = [
           },
           {
             n: 16, ref: 'עמ׳ 14 סעיף 7', title: 'קישוריות וסייבר',
+            sheets: ['cyber'],
             topics: ['737913/cyber'],
             practice: [
               '737913/2026-spring/q16', '737913/2025-spring/q16', '737913/practice/cyber-01',
