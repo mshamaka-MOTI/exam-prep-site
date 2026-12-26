@@ -7,7 +7,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'engine', title: 'מנוע', blurb: 'מנוע בעירה: מחזור, הזרקה ודלק, תזמון, סיכה וקירור, פליטה וטורבו.',
     labs: ['engine-3d', 'compression-ratio', 'piston-kin', 'bore-stroke', 'wankel', 'crank-forces', 'stress-strain', 'coolant', 'combustion', 'valve-timing', 'vvt', 'vvl-rocker', 'ckp-3d', 'misfire', 'flow-walk',
-      'fuel-intro', 'common-rail', 'venturi', 'turbo', 'turbo-3d', 'oil-system', 'oil-wedge', 'water-pump',
+      'fuel-intro', 'common-rail', 'venturi', 'turbo', 'turbo-3d', 'oil-system', 'oil-wedge', 'inertia-orders', 'water-pump',
       'cat-chem', 'cat-eff', 'dpf', 'crank-current', 'thermo-pv', 'otto-diesel'],
   },
   {

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כוחות התמדה מסדר ראשון ושני</title>
+<meta name="description" content="אנימציה של כוחות ההתמדה של הבוכנה: סדר ראשון וסדר שני, למה הסדר השני קיים, איך הם מתבטלים או מצטברים במנוע 4 צילינדרים בשורה, ואיך גלי איזון מבטלים את הסדר השני.">
+<style>
+/* =========================================================================
+   כוחות התמדה מסדר ראשון ושני. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   למעלה: המנגנון וחיצי הכוחות. למטה: הכוחות לאורך סיבוב אחד של גל הארכובה.
+   המודל: F = m · r · ω² · (cos φ + λ · cos 2φ). מסה, מהלך וסל"ד לדוגמה בלבד, לא נתוני יצרן.
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --f1:#2f6fd6; --f2:#d97706; --sum:#d62d20; --bal:#15803d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 110px; accent-color: var(--ink); }
+.bar label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 170px; font-size: .85rem; color: var(--muted); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 3.6em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; min-width: 0; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.reads dd.F1 { color: var(--f1); } .reads dd.F2 { color: var(--f2); } .reads dd.S { color: var(--sum); } .reads dd.B { color: var(--bal); }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .info { font-size: .78rem; }
+  body[data-layout="figure"] .info { display: none; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+  .bar label { min-width: 140px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>כוחות התמדה מסדר ראשון ושני</h1>
+    <p>הבוכנה מאיצה ומאטה פעמיים בכל סיבוב. רואים את הכוח שנוצר, ממה הוא בנוי, ואיך מאזנים אותו. המספרים לדוגמה.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>צילינדר אחד</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>למה יש סדר שני</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>4 בשורה</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>גלי איזון</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="המנגנון והכוחות">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="sys" viewBox="0 0 400 250" role="img" aria-label="מנגנון ארכובה וטלטל עם בוכנה. ליד הבוכנה שלושה חיצים אנכיים: כחול לכוח ההתמדה מסדר ראשון, כתום לסדר שני ואדום לסכום. חץ כלפי מעלה מושך את הבוכנה החוצה מגל הארכובה."></svg>
+    </section>
+    <section class="card">
+      <h2><span id="scTitle"></span><small>הכוח לאורך סיבוב אחד, ביחידות של m·r·ω²</small></h2>
+      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: ציר אופקי זווית הארכובה מ־0 עד 360 מעלות, ציר אנכי הכוח. עקומה כחולה: הסדר הראשון, גל אחד בסיבוב. עקומה כתומה: הסדר השני, שני גלים בסיבוב. עקומה אדומה: הסכום. קו אנכי מסמן את הזווית הנוכחית."></svg>
+      <p class="info" id="scInfo"></p>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="ang" type="range" min="0" max="359" step="1" value="0" aria-label="זווית הארכובה">
+    <span class="t" id="angT">0°</span>
+    <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
+    <label>λ = r/L <input id="lam" type="range" min="0.25" max="0.4" step="0.01" value="0.3" aria-label="יחס הטלטל למדא"><span class="t" id="lamT">0.30</span></label>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   מעתק הבוכנה מנמ"ע: x ≈ r(1 − cos φ) + (λr/2)·sin²φ.  תאוצה: a = r·ω²·(cos φ + λ·cos 2φ).
+   כוח ההתמדה של המסה ההלוכה: F = m·a. הסדר הראשון m·r·ω²·cos φ, השני m·r·ω²·λ·cos 2φ.
+   חץ כלפי מעלה = כוח שמושך את הבוכנה החוצה מגל הארכובה (כמו בנמ"ע).
+   ערכים לדוגמה: מסה הלוכה 0.6 ק"ג, מהלך 86 מ"מ (r = 43 מ"מ), 6,000 סל"ד. */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const rad = (d) => (d * Math.PI) / 180;
+const M = 0.6, R_M = 0.043, RPM = 6000;
+const W = (2 * Math.PI * RPM) / 60;
+const UNIT = M * R_M * W * W;          // m·r·ω², בניוטון (כ־10.2 kN)
+const kN = (u) => (u * UNIT / 1000).toFixed(1);
+const NS = 'http://www.w3.org/2000/svg';
+let lam = 0.3, ang = 0, cur = -1;
+
+const SC = [
+  { title: 'צילינדר אחד', nick: 'סדר 1 + סדר 2',
+    info: 'הכחול (סדר ראשון) משתנה פעם אחת בסיבוב, הכתום (סדר שני) פעמיים. בנמ"ע שניהם באותו כיוון, ולכן הסכום הכי גדול: 1 + λ. בנמ"ת הם הפוכים: 1 − λ.' },
+  { title: 'למה יש סדר שני', nick: 'זווית הטלטל',
+    info: 'הקו המקווקו הוא בוכנה "הרמונית", בלי השפעת הטלטל. הבוכנה האמיתית נמוכה ממנה באמצע המהלך, כי הטלטל נוטה. לכן בחצי העליון היא נעה מהר יותר ומאיצה חזק יותר. ההפרש הזה הוא הסדר השני.' },
+  { title: 'מנוע 4 צילינדרים בשורה', nick: 'מתבטל ומצטבר',
+    info: 'בוכנות 1 ו־4 למעלה כש־2 ו־3 למטה. החיצים הכחולים מנוגדים ומתבטלים: סכום 0. החיצים הכתומים תמיד באותו כיוון, ולכן הסדר השני מצטבר פי 4 ומרעיד את המנוע פעמיים בכל סיבוב.' },
+  { title: 'גלי איזון', nick: 'פי 2, כיוונים מנוגדים',
+    info: 'שני גלים עם משקולות מסתובבים פי 2 ממהירות הגל ובכיוונים מנוגדים. הכוחות הצידיים שלהם מתבטלים זה בזה, והכוח האנכי (ירוק) הפוך לסדר השני של המנוע. הסכום (אדום) כמעט 0.' },
+];
+const PH = [
+  { name: 'סדר ראשון וסדר שני', color: '#2f6fd6' },
+  { name: 'בוכנה אמיתית מול הרמונית', color: '#d97706' },
+  { name: '4 בשורה: סדר 1 מתבטל', color: '#1c2333' },
+  { name: 'איזון הסדר השני', color: '#15803d' },
+];
+
+/* ---------------- כלי ציור ---------------- */
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function arrow(g, x, y0, len, color, w) {
+  // חץ אנכי מ־y0 באורך len (חיובי = למעלה)
+  const y1 = y0 - len, s = Math.sign(len) || 1, hl = Math.min(8, Math.abs(len) * 0.6);
+  if (Math.abs(len) < 1.5) { el('circle', { cx: x, cy: y0, r: 2.5, fill: color }, g); return; }
+  el('line', { x1: x, y1: y0, x2: x, y2: y1 + s * hl * 0.6, stroke: color, 'stroke-width': w || 5, 'stroke-linecap': 'round' }, g);
+  el('path', { d: `M${x - 6},${y1 + s * hl} L${x},${y1} L${x + 6},${y1 + s * hl} Z`, fill: color }, g);
+}
+function text(g, x, y, s, attrs) { const t = el('text', Object.assign({ x, y, 'font-size': 12, 'text-anchor': 'middle', class: 'halo', fill: '#1c2333' }, attrs || {}), g); t.textContent = s; return t; }
+
+/* מנגנון אחד: מרכז גל (cx, cy), רדיוס r, אורך טלטל L, זווית φ. מחזיר את גובה פין הבוכנה */
+function crank(g, cx, cy, r, L, phi, opts) {
+  const o = opts || {};
+  const px = cx + r * Math.sin(phi), py = cy - r * Math.cos(phi);
+  const pinY = cy - (r * Math.cos(phi) + Math.sqrt(L * L - r * r * Math.sin(phi) ** 2));
+  const pw = o.pw || 2 * r + 10, ph = o.ph || Math.max(16, r * 0.8);
+  // צילינדר
+  const top = cy - (r + L) - ph * 0.75, bot = cy - (L - r) + ph * 0.6;
+  el('path', { d: `M${cx - pw / 2 - 3},${top} V${bot} M${cx + pw / 2 + 3},${top} V${bot}`, stroke: '#9aa4b2', 'stroke-width': 3, fill: 'none' }, g);
+  // משקולת נגד וזרוע
+  el('path', { d: `M${cx - r * 0.9 * Math.cos(phi) - r * 0.5 * Math.sin(phi)},${cy - r * 0.9 * Math.sin(phi) + r * 0.5 * Math.cos(phi)} A${r * 1.05},${r * 1.05} 0 0 0 ${cx + r * 0.9 * Math.cos(phi) - r * 0.5 * Math.sin(phi)},${cy + r * 0.9 * Math.sin(phi) + r * 0.5 * Math.cos(phi)} Z`, fill: '#cfd6e0' }, g);
+  el('line', { x1: cx, y1: cy, x2: px, y2: py, stroke: '#233', 'stroke-width': Math.max(4, r * 0.28), 'stroke-linecap': 'round' }, g);
+  el('circle', { cx, cy, r: Math.max(3, r * 0.14), fill: '#fff', stroke: '#233', 'stroke-width': 2 }, g);
+  // טלטל
+  el('line', { x1: px, y1: py, x2: cx, y2: pinY, stroke: '#56606f', 'stroke-width': Math.max(3, r * 0.2), 'stroke-linecap': 'round' }, g);
+  // בוכנה
+  el('rect', { x: cx - pw / 2, y: pinY - ph * 0.6, width: pw, height: ph, rx: 3, fill: o.fill || '#b8c2cf', stroke: '#56606f', 'stroke-width': 1.5 }, g);
+  el('circle', { cx, cy: pinY, r: Math.max(2, r * 0.1), fill: '#233' }, g);
+  if (o.label) text(g, cx, cy + r + 18, o.label, { 'font-size': 11, fill: '#5b6576' });
+  return pinY;
+}
+
+/* ---------------- ציור המנגנון ---------------- */
+const sys = document.getElementById('sys');
+function drawSys() {
+  sys.textContent = '';
+  const g = el('g', {}, sys);
+  const phi = rad(ang);
+  const f1 = Math.cos(phi), f2 = lam * Math.cos(2 * phi), fs = f1 + f2;
+  if (cur <= 1) {
+    const cx = 110, cy = 200, r = 34, L = r / lam;
+    if (cur === 1) {
+      // בוכנה הרמונית (בלי השפעת הטלטל): אותו נמ"ע ונמ"ת, תנועה סינוסית
+      const pinH = cy - (L + r * Math.cos(phi));
+      const pw = 2 * r + 10, ph = Math.max(16, r * 0.8);
+      el('rect', { x: cx - pw / 2, y: pinH - ph * 0.6, width: pw, height: ph, rx: 3, fill: 'none', stroke: '#d97706', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, g);
+    }
+    const pinY = crank(g, cx, cy, r, L, phi, { fill: cur === 1 ? 'rgba(184,194,207,.75)' : '#b8c2cf' });
+    text(g, cx, 14, 'נמ"ע', { 'font-size': 11, fill: '#5b6576' });
+    // חיצים
+    const base = 125, S = 62;
+    el('line', { x1: 205, y1: base, x2: 345, y2: base, stroke: '#d5dbe5', 'stroke-width': 1.5 }, g);
+    arrow(g, 225, base, f1 * S, 'var(--f1)'); text(g, 225, 238, 'סדר 1', { fill: '#2f6fd6', 'font-weight': 700 });
+    arrow(g, 275, base, f2 * S, 'var(--f2)'); text(g, 275, 238, 'סדר 2', { fill: '#d97706', 'font-weight': 700 });
+    arrow(g, 325, base, fs * S, 'var(--sum)', 7); text(g, 325, 238, 'סכום', { fill: '#d62d20', 'font-weight': 700 });
+    text(g, 275, 22, '↑ מושך את הבוכנה החוצה מהגל', { 'font-size': 10.5, fill: '#5b6576' });
+    if (cur === 1) {
+      const dmm = (R_M * 1000) * ((1 / lam) - Math.sqrt(1 / (lam * lam) - Math.sin(phi) ** 2));
+      text(g, 200, 245 - 30, '', {});
+      const t = text(g, 375, 200, `הפרש: ${dmm.toFixed(1)} מ"מ`, { 'font-size': 11, fill: '#d97706', 'text-anchor': 'end' });
+      t.setAttribute('x', 395);
+      el('line', { x1: cx + r + 12, y1: pinY, x2: cx + r + 22, y2: pinY, stroke: '#1c2333', 'stroke-width': 1.5 }, g);
+    }
+  } else {
+    // ארבעה צילינדרים: 1 ו־4 באותה זווית, 2 ו־3 בהיסט של 180°
+    const r = 17, L = r / lam, cy = 205;
+    const xs = cur === 3 ? [40, 92, 144, 196] : [55, 120, 185, 250];
+    const ph = [0, Math.PI, Math.PI, 0];
+    let s1 = 0, s2 = 0;
+    xs.forEach((x, i) => {
+      const p = phi + ph[i];
+      const pinY = crank(g, x, cy, r, L, p, { pw: 2 * r + 8, ph: 14, label: String(i + 1) });
+      const a1 = Math.cos(p), a2 = lam * Math.cos(2 * p);
+      s1 += a1; s2 += a2;
+      const top = cy - (r + L) - 22;
+      arrow(g, x - 8, top, a1 * 20, 'var(--f1)', 3.5);
+      arrow(g, x + 8, top, a2 * 20 * 2, 'var(--f2)', 3.5);
+    });
+    text(g, cur === 3 ? 118 : 152, 14, 'כחול: סדר 1   כתום: סדר 2 (מוגדל ×2)', { 'font-size': 10.5, fill: '#5b6576' });
+    if (cur === 2) {
+      const base = 120, S = 40;
+      el('line', { x1: 300, y1: base, x2: 395, y2: base, stroke: '#d5dbe5', 'stroke-width': 1.5 }, g);
+      arrow(g, 322, base, s1 * S, 'var(--f1)', 6); text(g, 322, 200, 'Σ סדר 1', { fill: '#2f6fd6', 'font-weight': 700, 'font-size': 11 });
+      arrow(g, 372, base, s2 * S, 'var(--f2)', 6); text(g, 372, 200, 'Σ סדר 2', { fill: '#d97706', 'font-weight': 700, 'font-size': 11 });
+    } else {
+      // שני גלי איזון: מסתובבים 2φ בכיוונים מנוגדים
+      const by = 120, rr = 22, centers = [268, 330];
+      centers.forEach((bx, i) => {
+        const th = (i === 0 ? 1 : -1) * (2 * phi + Math.PI);   // זווית המשקולת מהאנך
+        el('circle', { cx: bx, cy: by, r: rr, fill: '#eef2f6', stroke: '#9aa4b2', 'stroke-width': 2 }, g);
+        const wx = bx + rr * 0.62 * Math.sin(th), wy = by - rr * 0.62 * Math.cos(th);
+        el('line', { x1: bx, y1: by, x2: wx, y2: wy, stroke: '#56606f', 'stroke-width': 3 }, g);
+        el('circle', { cx: wx, cy: wy, r: 7, fill: 'var(--bal)' }, g);
+        el('circle', { cx: bx, cy: by, r: 3, fill: '#233' }, g);
+        text(g, bx, by + rr + 14, i === 0 ? '⟳ ×2' : '⟲ ×2', { 'font-size': 11, fill: '#15803d', 'font-weight': 700 });
+      });
+      const bal = -s2;
+      const base = 205, S = 40;
+      el('line', { x1: 250, y1: base, x2: 395, y2: base, stroke: '#d5dbe5', 'stroke-width': 1.5 }, g);
+      arrow(g, 272, base, s2 * S, 'var(--f2)', 5); text(g, 272, 246, 'מנוע', { fill: '#d97706', 'font-size': 10.5, 'font-weight': 700 });
+      arrow(g, 322, base, bal * S, 'var(--bal)', 5); text(g, 322, 246, 'גלים', { fill: '#15803d', 'font-size': 10.5, 'font-weight': 700 });
+      arrow(g, 372, base, (s2 + bal) * S, 'var(--sum)', 6); text(g, 372, 246, 'סכום', { fill: '#d62d20', 'font-size': 10.5, 'font-weight': 700 });
+    }
+  }
+}
+
+/* ---------------- הגרף ---------------- */
+const gr = document.getElementById('g');
+const GX0 = 40, GX1 = 390, GY0 = 110, GS = 52;   // ציר אפס, קנה מידה ליחידה
+const X = (d) => GX0 + (GX1 - GX0) * d / 360, Y = (v) => GY0 - v * GS;
+function curve(f, color, w, dash) {
+  let d = '';
+  for (let a = 0; a <= 360; a += 3) d += (a ? 'L' : 'M') + X(a).toFixed(1) + ',' + Y(f(rad(a))).toFixed(1);
+  el('path', { d, fill: 'none', stroke: color, 'stroke-width': w || 2.5, 'stroke-dasharray': dash || 'none' }, gr);
+}
+function drawGraph() {
+  gr.textContent = '';
+  // רשת
+  for (let v = -1.5; v <= 1.5; v += 0.5) el('line', { x1: GX0, y1: Y(v), x2: GX1, y2: Y(v), stroke: v === 0 ? '#9aa4b2' : '#eef1f5', 'stroke-width': v === 0 ? 1.5 : 1 }, gr);
+  for (let a = 0; a <= 360; a += 90) {
+    el('line', { x1: X(a), y1: Y(1.6), x2: X(a), y2: Y(-1.6), stroke: '#eef1f5' }, gr);
+    text(gr, X(a), 210, a === 0 ? '0° נמ"ע' : a === 180 ? '180° נמ"ת' : a === 360 ? '360°' : a + '°', { 'font-size': 10.5, fill: '#5b6576' });
+  }
+  for (const v of [-1, 0, 1]) text(gr, GX0 - 6, Y(v) + 4, String(v), { 'font-size': 10, 'text-anchor': 'end', fill: '#5b6576' });
+  const l = lam;
+  if (cur <= 1) {
+    curve((p) => Math.cos(p), '#2f6fd6');
+    curve((p) => l * Math.cos(2 * p), '#d97706');
+    curve((p) => Math.cos(p) + l * Math.cos(2 * p), '#d62d20', 3.5);
+    text(gr, X(0) + 4, Y(1 + l) - 5, `1 + λ = ${(1 + l).toFixed(2)}`, { 'font-size': 10.5, 'text-anchor': 'start', fill: '#d62d20' });
+    text(gr, X(180), Y(-(1 - l)) + 15, `−(1 − λ) = −${(1 - l).toFixed(2)}`, { 'font-size': 10.5, fill: '#d62d20' });
+  } else if (cur === 2) {
+    curve((p) => Math.cos(p) + l * Math.cos(2 * p), '#9aa4b2', 1.5, '4 3');
+    curve(() => 0, '#2f6fd6', 3);
+    curve((p) => 4 * l * Math.cos(2 * p), '#d97706', 3.5);
+    text(gr, X(10), Y(4 * l) - 6, `Σ סדר 2 = 4λ = ${(4 * l).toFixed(2)}`, { 'font-size': 10.5, 'text-anchor': 'start', fill: '#d97706' });
+    text(gr, X(300), Y(0) - 6, 'Σ סדר 1 = 0', { 'font-size': 10.5, fill: '#2f6fd6' });
+    text(gr, X(300), Y(-1.35), 'מקווקו: צילינדר אחד', { 'font-size': 10, fill: '#5b6576' });
+  } else {
+    curve((p) => 4 * l * Math.cos(2 * p), '#d97706', 2.5);
+    curve((p) => -4 * l * Math.cos(2 * p), '#15803d', 2.5);
+    curve(() => 0, '#d62d20', 3.5);
+    text(gr, X(10), Y(4 * l) - 6, 'מנוע: Σ סדר 2', { 'font-size': 10.5, 'text-anchor': 'start', fill: '#d97706' });
+    text(gr, X(10), Y(-4 * l) + 14, 'גלי האיזון', { 'font-size': 10.5, 'text-anchor': 'start', fill: '#15803d' });
+    text(gr, X(300), Y(0) - 6, 'סכום ≈ 0', { 'font-size': 10.5, fill: '#d62d20' });
+  }
+  el('line', { x1: X(ang), y1: Y(1.65), x2: X(ang), y2: Y(-1.65), stroke: '#1c2333', 'stroke-width': 1.5 }, gr);
+}
+
+/* ---------------- מצב, תצוגה ובקרה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing = !(q.get('still') === '1' || reduce), speed = 1, wall = 0, lastPost = -1;
+const DEG_PER_S = 90;                 // סיבוב אחד ב־4 שניות (הרבה יותר לאט מהמנוע)
+function readouts() {
+  const p = rad(ang), f1 = Math.cos(p), f2 = lam * Math.cos(2 * p);
+  if (cur <= 1) return [
+    { label: 'זווית ארכובה φ', text: `${Math.round(ang)}°` },
+    { label: 'λ = r/L', text: lam.toFixed(2) },
+    { label: 'סדר 1', text: `${kN(f1)} kN`, cls: 'F1' },
+    { label: 'סדר 2', text: `${kN(f2)} kN`, cls: 'F2' },
+    { label: 'סכום', text: `${kN(f1 + f2)} kN`, cls: 'S' },
+    { label: 'בנמ"ע (1 + λ)', text: `${kN(1 + lam)} kN`, cls: 'S' },
+  ];
+  const s2 = 4 * f2;
+  return [
+    { label: 'זווית ארכובה φ', text: `${Math.round(ang)}°` },
+    { label: 'λ = r/L', text: lam.toFixed(2) },
+    { label: 'Σ סדר 1', text: '0.0 kN', cls: 'F1' },
+    { label: 'Σ סדר 2', text: `${kN(s2)} kN`, cls: 'F2' },
+    cur === 3 ? { label: 'גלי איזון', text: `${kN(-s2)} kN`, cls: 'B' } : { label: 'תדר הרעידה', text: 'פעמיים בסיבוב' },
+    { label: 'סכום', text: `${kN(cur === 3 ? 0 : s2)} kN`, cls: 'S' },
+  ];
+}
+const reads = document.getElementById('reads');
+function render() {
+  drawSys(); drawGraph();
+  const P = PH[cur], S = SC[cur];
+  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').style.color = P.color;
+  document.getElementById('note').textContent = '0.6 ק"ג · מהלך 86 מ"מ · 6,000 סל"ד (לדוגמה)';
+  const r = readouts();
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}"><bdi dir="ltr">${x.text}</bdi></dd></div>`).join('');
+  document.getElementById('ang').value = Math.round(ang) % 360;
+  document.getElementById('angT').textContent = `${Math.round(ang) % 360}°`;
+  if (wall - lastPost > 0.2 || lastPost < 0) {
+    lastPost = wall;
+    const formula = `F = m·r·ω²·(cos φ + λ·cos 2φ) = ${(UNIT / 1000).toFixed(1)} kN × (${Math.cos(rad(ang)).toFixed(2)} + ${(lam * Math.cos(2 * rad(ang))).toFixed(2)})`;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: cur, name: P.name, nick: S.nick, color: P.color, text: `${S.title}: ${S.info}` },
+      formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
+  }
+}
+function show(i) {
+  if (i === cur) return;
+  cur = i;
+  const S = SC[i];
+  document.getElementById('scTitle').textContent = S.title;
+  document.getElementById('scInfo').textContent = S.info;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render();
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) { ang = (ang + dt * DEG_PER_S * speed) % 360; render(); }
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('ang').oninput = (e) => { ang = +e.target.value; render(); };
+document.getElementById('lam').oninput = (e) => { lam = +e.target.value; document.getElementById('lamT').textContent = lam.toFixed(2); render(); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לזווית ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { ang = ((+t % 360) + 360) % 360; render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+ang = q.has('a') ? clamp(+q.get('a'), 0, 359) : playing ? 0 : 35;
+setPlaying(playing);
+render();
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
