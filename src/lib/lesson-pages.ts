@@ -90,9 +90,13 @@ export function paginate(root: HTMLElement, steps: HTMLElement[]) {
       splitLists(g, h);
       const n = g.nodes.length;
       if (n < 2) continue;
+      // רכיב בלי תיבה (למשל <script> בסוף השלב) מחזיר top = 0, וזה שובר את המדידה.
+      // לכן מודדים לפי הרכיב האחרון שנראה, ורכיב בלי תיבה מקבל את המקום של מה שאחריו
+      const shown = (x: Element) => x.getClientRects().length > 0;
       const tops = g.nodes.map((x) => x.getBoundingClientRect().top);
-      const last = g.nodes[n - 1];
+      const last = [...g.nodes].reverse().find(shown) ?? g.nodes[n - 1];
       const endLast = last.getBoundingClientRect().bottom + parseFloat(getComputedStyle(last).marginBottom || '0');
+      for (let i = n - 1; i >= 0; i--) if (!shown(g.nodes[i])) tops[i] = i < n - 1 ? tops[i + 1] : endLast;
       const end = (i: number) => (i < n - 1 ? tops[i + 1] : endLast);
       // שאלת הבנה סוגרת עמוד, אלא אם כל מה שנשאר בשלב נכנס איתה באותו עמוד
       const stopAfter = (i: number, s: number) => g.nodes[i].matches('.check') && end(n - 1) - tops[s] > h;
