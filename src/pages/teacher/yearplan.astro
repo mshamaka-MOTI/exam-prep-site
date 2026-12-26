@@ -1,0 +1,475 @@
+---
+// תוכנית שנתית למורה: מערכת שעות + כיתות ונושאים → לוח שבועי לכל כיתה, לפי לוח החופשות, מועדי הבחינות ומיקוד תשפ"ז.
+// החישוב: src/lib/yearplan.ts (בדיקות: tests/yearplan.test.ts). שמירה: src/lib/yearplan-store.ts. לוח השנה: src/data/schoolyear.ts.
+// בשלב הבדיקה הכלי פתוח רק לבעל האתר (השרת מחליט: teacher_ ב-feedback/apps-script.gs). בהמשך: למנויים.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { exams, EXAM_DATES } from '../../data/exams';
+import { focus } from '../../data/focus';
+import { YEAR_5787 } from '../../data/schoolyear';
+import { labCatalog } from '../../lib/labs-catalog';
+import { url } from '../../lib/url';
+import type { YExam } from '../../lib/yearplan';
+
+const CODES = ['737001', '737003', '737911', '737913', '737921', '737923', '773701', '97006', '97007', '737919'];
+const labTitle = new Map((await labCatalog()).map((l) => [l.id, l.title]));
+const questions = await getCollection('questions');
+const data: YExam[] = [];
+for (const code of CODES) {
+  const exam = exams.find((e) => e.code === code && e.active);
+  if (!exam) continue;
+  const topics = (await getCollection('topics', (t) => t.data.exam === code && !t.data.draft)).sort((a, b) => a.data.order - b.data.order);
+  const past = new Map<string, number>();
+  for (const q of questions) if (q.data.exam === code && q.data.sitting) past.set(q.data.topic, (past.get(q.data.topic) ?? 0) + 1);
+  const maxPast = Math.max(1, ...past.values());
+  const items = (focus.find((f) => f.code === code)?.parts ?? []).flatMap((p) => p.items);
+  data.push({
+    code,
+    name: exam.name,
+    body: exam.track === 'mahat' ? 'mahat' : 'moe',
+    dates: EXAM_DATES[code] ?? [],
+    topics: topics.map((t) => ({
+      id: t.id,
+      title: t.data.title,
+      order: t.data.order,
+      past: past.get(t.id) ?? 0,
+      weight: (past.get(t.id) ?? 0) / maxPast,
+      focus: items.filter((i) => i.topics.includes(t.id)).length,
+      labs: t.data.labs.filter((l) => labTitle.has(l)).map((l) => ({ id: l, title: labTitle.get(l)! })),
+    })),
+  });
+}
+const links = { topic: url('/topic/') }; // דף נושא: <topic>/<id>/, מעבדה: <topic>/<id>/#lab-<lab> (כמו labHref)
+const Y = YEAR_5787;
+---
+
+<Base title="תוכנית שנתית למורה" noindex>
+  <div id="yp-root" data-exams={JSON.stringify(data)} data-year={JSON.stringify(Y)} data-links={JSON.stringify(links)}>
+    <p class="crumbs no-print"><a href={url('/teacher/')}>מסך המרצה</a> › תוכנית שנתית</p>
+    <h1>תוכנית שנתית למורה <span class="badge">בבדיקה</span></h1>
+
+    <section class="card" id="yp-guard" hidden>
+      <p id="yp-guard-text"></p>
+    </section>
+    <p class="muted" id="yp-loading">טוען…</p>
+
+    <div id="yp-main" hidden>
+      <p class="no-print">ממלאים פעם אחת את מערכת השעות, הכיתות והנושאים. האתר בונה לכל כיתה לוח שבועי עד הבחינה: כמה שעות יש בפועל בכל שבוע אחרי חגים וחופשות, איזה נושא מלמדים, ושבועות חזרה לפני הבחינה. כל שינוי נשמר לבד.</p>
+      <p class="yp-save no-print" id="yp-save" role="status" aria-live="polite"></p>
+
+      <section class="card no-print">
+        <h2>1. הכיתות והשאלונים</h2>
+        <form class="yp-row" id="yp-add" onsubmit="return false">
+          <label>שם הכיתה <input id="yp-cname" required maxlength="40" placeholder="למשל: יג 1" /></label>
+          <label>שאלון
+            <select id="yp-cexam" required>
+              {data.map((e) => <option value={e.code}>{e.code} · {e.name}</option>)}
+            </select>
+          </label>
+          <button type="submit" class="btn btn-main">הוספת כיתה</button>
+        </form>
+        <div id="yp-classes"></div>
+      </section>
+
+      <section class="card no-print">
+        <h2>2. מערכת השעות השבועית</h2>
+        <div class="yp-row">
+          <label>ימי לימוד
+            <select id="yp-days"><option value="5">ראשון עד חמישי</option><option value="6">ראשון עד שישי</option></select>
+          </label>
+          <label>שעות ביום <input id="yp-periods" type="number" min="1" max="14" /></label>
+          <label>מתכננים מתאריך <input id="yp-start" type="date" min={Y.start} max={Y.end} /></label>
+        </div>
+        <p class="muted">בכל משבצת בוחרים איזו כיתה לומדת אצלך בשעה הזאת. אפשר לגלול את הטבלה הצידה.</p>
+        <div class="yp-scroll"><table class="yp-grid" id="yp-grid"></table></div>
+        <p class="muted" id="yp-weekly"></p>
+      </section>
+
+      <section class="card no-print">
+        <h2>3. ימים בלי שיעורים</h2>
+        <p>החגים והחופשות של משרד החינוך כבר בפנים, לפי <a href={Y.source.url} target="_blank" rel="noopener">{Y.source.name}</a> (נבדק ב־{Y.source.checked.split('-').reverse().join('/')}). כאן מוסיפים ימים של בית הספר: טיול, מבחני מגן, ימי שיא. <b>מכללת מה"ט</b> עובדת לפי לוח המכללה: את החופשות שלה מוסיפים כאן.</p>
+        <details class="yp-hol">
+          <summary>החגים והחופשות בלוח ({Y.label})</summary>
+          <ul>
+            {Y.closures.map((c) => <li>{c.label}: {c.from.split('-').reverse().join('/')}{c.to !== c.from && ` עד ${c.to.split('-').reverse().join('/')}`}</li>)}
+          </ul>
+          <p class="muted">שנת הלימודים בחטיבות העליונות ובכיתות י"ג–י"ד: מ־1/9/2026 עד 20/6/2027.</p>
+        </details>
+        <form class="yp-row" id="yp-badd" onsubmit="return false">
+          <label>מתאריך <input id="yp-bfrom" type="date" required min={Y.start} max={Y.end} /></label>
+          <label>עד תאריך <input id="yp-bto" type="date" min={Y.start} max={Y.end} /></label>
+          <label>סיבה <input id="yp-blabel" maxlength="60" placeholder="למשל: טיול שנתי" /></label>
+          <button type="submit" class="btn">הוספה</button>
+        </form>
+        <ul class="yp-blocks" id="yp-blocks"></ul>
+      </section>
+
+      <section class="card yp-out">
+        <div class="yp-row yp-between no-print">
+          <h2>4. התוכנית</h2>
+          <span class="yp-row">
+            <label class="yp-inline">כיתה <select id="yp-show"></select></label>
+            <button type="button" class="btn" id="yp-print">הדפסה</button>
+            <button type="button" class="btn" id="yp-csv">ייצוא לאקסל</button>
+          </span>
+        </div>
+        <div id="yp-plans"></div>
+        <details class="yp-backup no-print">
+          <summary>גיבוי ושחזור</summary>
+          <p>קובץ גיבוי שומר את כל מה שמילאת (כיתות, מערכת, ימים חסומים). אפשר לטעון אותו במכשיר אחר.</p>
+          <div class="yp-row">
+            <button type="button" class="btn" id="yp-json">הורדת קובץ גיבוי</button>
+            <label class="btn">טעינת קובץ גיבוי <input type="file" id="yp-load" accept="application/json,.json" hidden /></label>
+          </div>
+        </details>
+        <p class="muted yp-src">החגים לפי {Y.source.name}. מועדי הבחינות לפי נתוני האתר, ויש לאשר אותם מול לוח הבחינות הרשמי. משקל הנושאים לפי שאלות מבחינות עבר באתר ולפי מסמכי מיקוד תשפ"ז.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { openPlan, savePlan } from '../../lib/yearplan-store';
+  import {
+    planClass, emptyPlan, cellKey, hoursByDay, toCsv, kindText, heDate, addDays, DAY_NAMES, orphanCells, cleanPlan,
+    type YPlan, type YExam, type YClass, type ClassPlan,
+  } from '../../lib/yearplan';
+  import type { SchoolYear } from '../../data/schoolyear';
+  import { dayKey } from '../../lib/progress';
+
+  const root = document.getElementById('yp-root')!;
+  const EXAMS = JSON.parse(root.dataset.exams!) as YExam[];
+  const YEAR = JSON.parse(root.dataset.year!) as SchoolYear;
+  const LINKS = JSON.parse(root.dataset.links!) as { topic: string };
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const examOf = (code: string) => EXAMS.find((e) => e.code === code);
+  const dmy = (k: string) => k.split('-').reverse().join('/');
+  const hue = (i: number) => (i * 67 + 200) % 360;
+
+  let plan: YPlan;
+  let server = false;
+
+  // ---- שמירה: במכשיר מיד, בשרת אחרי שקט קצר ----
+  let timer = 0;
+  function changed(repaint = true) {
+    if (repaint) paintAll();
+    $('yp-save').textContent = 'שומר…';
+    clearTimeout(timer);
+    timer = window.setTimeout(async () => {
+      const where = await savePlan(plan);
+      const t = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      $('yp-save').textContent = where === 'server' ? `נשמר במכשיר ובשרת (${t})` : server ? `נשמר במכשיר בלבד (${t}). השמירה בשרת לא הצליחה, ננסה שוב בשינוי הבא.` : `נשמר במכשיר (${t})`;
+    }, 1200);
+  }
+
+  // ---- 1. כיתות ----
+  function addClass(name: string, code: string) {
+    const ex = examOf(code);
+    if (!ex) return;
+    const c: YClass = { id: 'c' + Date.now().toString(36), name, exam: code, topics: ex.topics.map((t) => t.id), examDate: ex.dates[0]?.date ?? '', reviewWeeks: 3 };
+    plan.classes.push(c);
+    changed();
+  }
+  function paintClasses() {
+    const box = $('yp-classes');
+    if (!plan.classes.length) { box.innerHTML = '<p class="muted">עדיין אין כיתות. מוסיפים כיתה לכל קבוצה שמלמדים (גם כמה כיתות על אותו שאלון).</p>'; return; }
+    box.innerHTML = plan.classes.map((c, i) => {
+      const ex = examOf(c.exam);
+      const known = (ex?.dates ?? []).map((d) => `<option value="${d.date}"${d.date === c.examDate ? ' selected' : ''}>${dmy(d.date)}${d.label ? ' · ' + esc(d.label) : ''}</option>`).join('');
+      const custom = c.examDate && !(ex?.dates ?? []).some((d) => d.date === c.examDate);
+      const maxF = Math.max(0, ...(ex?.topics ?? []).map((t) => t.focus));
+      const topics = (ex?.topics ?? []).map((t) => `<label class="yp-topic"><input type="checkbox" data-topic="${esc(t.id)}"${c.topics.includes(t.id) ? ' checked' : ''} /> <span>${esc(t.title)}${t.focus ? ` <small class="yp-tag yp-focus" title="שאלות במיקוד תשפ&quot;ז">במיקוד ×${t.focus}</small>` : ''}${t.past ? ` <small class="yp-tag" title="שאלות מבחינות עבר באתר">בחינות עבר ×${t.past}</small>` : ''}</span></label>`).join('');
+      return `<details class="yp-class" data-i="${i}" style="--c:${hue(i)}">
+        <summary><span class="yp-dot"></span><b>${esc(c.name)}</b> · ${esc(c.exam)} ${esc(ex?.name ?? '')} · ${c.topics.length} נושאים${c.examDate ? ' · בחינה ' + dmy(c.examDate) : ''}</summary>
+        <div class="yp-row">
+          <label>שם <input data-f="name" value="${esc(c.name)}" maxlength="40" /></label>
+          <label>מועד הבחינה <span class="yp-draft">${ex?.body === 'mahat' ? 'מה"ט' : 'משרד החינוך'} · לאשר מול הלוח הרשמי</span>
+            <select data-f="examSel">${known}<option value="custom"${custom ? ' selected' : ''}>תאריך אחר…</option><option value=""${!c.examDate ? ' selected' : ''}>בלי בחינה השנה (עד סוף השנה)</option></select>
+          </label>
+          <label${custom ? '' : ' hidden'} data-custom>תאריך <input type="date" data-f="examDate" value="${c.examDate}" /></label>
+          <label>שבועות חזרה לפני הבחינה <input type="number" min="0" max="12" data-f="reviewWeeks" value="${c.reviewWeeks}" /></label>
+        </div>
+        <fieldset class="yp-topics"><legend>הנושאים (לפי הסדר בתוכנית הלימודים)${maxF ? '. "במיקוד" = כמה שאלות במיקוד תשפ"ז מפנות לנושא' : ''}</legend>
+          <div class="yp-row yp-tbtn"><button type="button" class="btn btn-sm" data-all="1">כל הנושאים</button><button type="button" class="btn btn-sm" data-all="focus"${maxF ? '' : ' hidden'}>רק נושאים במיקוד</button><button type="button" class="btn btn-sm" data-all="0">ניקוי</button></div>
+          ${topics}
+        </fieldset>
+        <button type="button" class="btn btn-quiet yp-del">מחיקת הכיתה</button>
+      </details>`;
+    }).join('');
+  }
+  $('yp-classes').addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    const d = t.closest<HTMLElement>('.yp-class');
+    if (!d) return;
+    const c = plan.classes[+d.dataset.i!];
+    const f = t.dataset.f;
+    if (t.dataset.topic) {
+      c.topics = t.checked ? [...new Set([...c.topics, t.dataset.topic])] : c.topics.filter((x) => x !== t.dataset.topic);
+    } else if (f === 'name') c.name = t.value.trim() || c.name;
+    else if (f === 'examSel') {
+      const custom = d.querySelector<HTMLElement>('[data-custom]')!;
+      custom.hidden = t.value !== 'custom';
+      if (t.value !== 'custom') c.examDate = t.value;
+      else { custom.querySelector('input')!.focus(); return; }
+    } else if (f === 'examDate') c.examDate = t.value;
+    else if (f === 'reviewWeeks') c.reviewWeeks = Math.max(0, Math.min(12, Math.round(+t.value || 0)));
+    keepOpen(d, () => changed());
+  });
+  $('yp-classes').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    const d = b?.closest<HTMLElement>('.yp-class');
+    if (!b || !d) return;
+    const i = +d.dataset.i!;
+    const c = plan.classes[i];
+    if (b.classList.contains('yp-del')) {
+      if (!confirm(`למחוק את הכיתה "${c.name}"? היא תוסר גם ממערכת השעות.`)) return;
+      plan.classes.splice(i, 1);
+      for (const k of Object.keys(plan.grid)) if (plan.grid[k] === c.id) delete plan.grid[k];
+      changed();
+      return;
+    }
+    if (b.dataset.all) {
+      const ex = examOf(c.exam)!;
+      c.topics = b.dataset.all === '1' ? ex.topics.map((t) => t.id) : b.dataset.all === 'focus' ? ex.topics.filter((t) => t.focus).map((t) => t.id) : [];
+      keepOpen(d, () => changed());
+    }
+  });
+  // אחרי ציור מחדש: הכרטיס שעבדו עליו נשאר פתוח
+  function keepOpen(d: HTMLElement, fn: () => void) {
+    const i = d.dataset.i;
+    fn();
+    const again = document.querySelector<HTMLDetailsElement>(`.yp-class[data-i="${i}"]`);
+    if (again) again.open = true;
+  }
+  $('yp-add').addEventListener('submit', () => {
+    const n = $<HTMLInputElement>('yp-cname');
+    if (!n.value.trim()) return n.focus();
+    addClass(n.value.trim(), $<HTMLSelectElement>('yp-cexam').value);
+    n.value = '';
+    const all = document.querySelectorAll<HTMLDetailsElement>('.yp-class');
+    if (all.length) all[all.length - 1].open = true;
+  });
+
+  // ---- 2. מערכת השעות ----
+  function paintGrid() {
+    $<HTMLSelectElement>('yp-days').value = String(plan.days);
+    $<HTMLInputElement>('yp-periods').value = String(plan.periods);
+    $<HTMLInputElement>('yp-start').value = plan.start;
+    const opts = (v: string) => `<option value="">—</option>` + plan.classes.map((c) => `<option value="${c.id}"${c.id === v ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+    let h = '<thead><tr><th>שעה</th>' + DAY_NAMES.slice(0, plan.days).map((d) => `<th>${d}</th>`).join('') + '</tr></thead><tbody>';
+    for (let p = 1; p <= plan.periods; p++) {
+      h += `<tr><th>${p}</th>`;
+      for (let d = 0; d < plan.days; d++) {
+        const v = plan.grid[cellKey(d, p)] ?? '';
+        const i = plan.classes.findIndex((c) => c.id === v);
+        h += `<td${i >= 0 ? ` style="--c:${hue(i)}" class="on"` : ''}><select data-cell="${cellKey(d, p)}" aria-label="${DAY_NAMES[d]}, שעה ${p}">${opts(v)}</select></td>`;
+      }
+      h += '</tr>';
+    }
+    $('yp-grid').innerHTML = h + '</tbody>';
+    const sums = plan.classes.map((c) => `${c.name}: ${hoursByDay(plan, c.id).reduce((s, x) => s + x, 0)}`);
+    $('yp-weekly').textContent = sums.length ? 'שעות שבועיות: ' + sums.join(' · ') : '';
+  }
+  $('yp-grid').addEventListener('change', (e) => {
+    const s = e.target as HTMLSelectElement;
+    if (!s.dataset.cell) return;
+    if (s.value) plan.grid[s.dataset.cell] = s.value; else delete plan.grid[s.dataset.cell];
+    changed();
+  });
+  $('yp-days').addEventListener('change', (e) => { plan.days = (e.target as HTMLSelectElement).value === '6' ? 6 : 5; changed(); });
+  $('yp-periods').addEventListener('change', (e) => { plan.periods = Math.max(1, Math.min(14, Math.round(+(e.target as HTMLInputElement).value || 10))); changed(); });
+  $('yp-start').addEventListener('change', (e) => { const v = (e.target as HTMLInputElement).value; if (v) { plan.start = v; changed(); } });
+
+  // ---- 3. ימים חסומים ----
+  function paintBlocks() {
+    const ul = $('yp-blocks');
+    ul.innerHTML = plan.blocked.map((b, i) => `<li>${dmy(b.from)}${b.to !== b.from ? ' עד ' + dmy(b.to) : ''} · ${esc(b.label || 'יום חסום')} <button type="button" class="btn btn-quiet btn-sm" data-del="${i}" aria-label="הסרה">✕</button></li>`).join('');
+  }
+  $('yp-blocks').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-del]');
+    if (b) { plan.blocked.splice(+b.dataset.del!, 1); changed(); }
+  });
+  $('yp-badd').addEventListener('submit', () => {
+    const from = $<HTMLInputElement>('yp-bfrom').value;
+    if (!from) return $('yp-bfrom').focus();
+    let to = $<HTMLInputElement>('yp-bto').value || from;
+    if (to < from) to = from;
+    plan.blocked.push({ from, to, label: $<HTMLInputElement>('yp-blabel').value.trim() });
+    plan.blocked.sort((a, b) => a.from.localeCompare(b.from));
+    for (const id of ['yp-bfrom', 'yp-bto', 'yp-blabel']) $<HTMLInputElement>(id).value = '';
+    changed();
+  });
+
+  // ---- 4. התוכנית ----
+  let plans: ClassPlan[] = [];
+  function paintPlans() {
+    plans = plan.classes.map((c) => planClass(plan, c, examOf(c.exam), YEAR));
+    const sel = $<HTMLSelectElement>('yp-show');
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">כל הכיתות</option>' + plan.classes.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    sel.value = plan.classes.some((c) => c.id === keep) ? keep : '';
+    const shown = plans.filter((p) => !sel.value || p.cls.id === sel.value);
+    const out = $('yp-plans');
+    if (!plans.length) { out.innerHTML = '<p class="muted">התוכנית תופיע כאן אחרי שתוסיפו כיתה ותשבצו אותה במערכת השעות.</p>'; return; }
+    out.innerHTML = shown.map(paintOne).join('');
+  }
+  function topicLink(id: string, title: string) {
+    return `<a href="${LINKS.topic}${id}/">${esc(title)}</a>`;
+  }
+  function paintOne(cp: ClassPlan): string {
+    const ex = examOf(cp.cls.exam);
+    const i = plan.classes.indexOf(cp.cls);
+    const T = cp.totals;
+    const warn = cp.warnings.map((w) => `<li>${esc(w)}</li>`).join('');
+    const rows = cp.topics.map((t) => `<tr><td>${topicLink(t.id, t.title)}${t.focus ? ' <small class="yp-tag yp-focus">במיקוד</small>' : ''}</td><td class="num">${t.hours}</td><td>${t.first ? heDate(t.first) + (t.last !== t.first ? '–' + heDate(addDays(t.last, 5)) : '') : '—'}</td></tr>`).join('');
+    const weeks = cp.weeks.filter((w) => w.kind !== 'before').map((w) => {
+      const items = w.items.map((it) => {
+        const labs = it.from === 1 ? (ex?.topics.find((t) => t.id === it.topic)?.labs ?? []) : [];
+        const lessons = it.from === it.to ? `שיעור ${it.from}` : `שיעורים ${it.from}–${it.to}`;
+        return `<li>${topicLink(it.topic, it.title)} <span class="muted">· ${lessons} מתוך ${it.total}</span>${labs.length ? `<br><small>מעבדות: ${labs.map((l) => `<a href="${LINKS.topic}${it.topic}/#lab-${l.id}">${esc(l.title)}</a>`).join(' · ')}</small>` : ''}</li>`;
+      }).join('');
+      const what = w.kind === 'review' ? '<li><b>חזרה לבחינה</b>: מבחנים מלאים, שאלות במיקוד ותיקון טעויות</li>'
+        : w.kind === 'exam' ? `<li><b>שבוע הבחינה${w.exam ? ' · ' + dmy(w.exam) : ''}</b>${w.hours ? ': חזרה אחרונה לפני הבחינה' : ''}</li>`
+        : w.kind === 'after' ? '<li class="muted">אחרי הבחינה</li>'
+        : w.kind === 'off' ? `<li class="muted">${w.lost ? 'אין שיעורים השבוע' : 'אין שעות לכיתה'}</li>` : '';
+      const ev = [...w.events.map((e) => `<span class="yp-ev">${esc(e)}${w.lost ? ` (−${w.lost} ש׳)` : ''}</span>`), ...w.notes.map((n) => `<span class="yp-note">${esc(n)}</span>`)].join(' ');
+      return `<li class="yp-week k-${w.kind}"><div class="yp-wdate"><b>${heDate(w.start)}–${heDate(addDays(w.start, 5))}</b><span>${w.hours} ש׳</span></div><div><ul class="yp-items">${what}${items}</ul>${ev ? `<div class="yp-evs">${ev}</div>` : ''}</div></li>`;
+    }).join('');
+    return `<article class="yp-plan" style="--c:${hue(i)}">
+      <h3><span class="yp-dot"></span>${esc(cp.cls.name)} · ${esc(cp.cls.exam)} ${esc(ex?.name ?? '')}</h3>
+      <p class="yp-meta">${cp.cls.examDate ? `בחינה: <b>${dmy(cp.cls.examDate)}</b> <span class="yp-draft">לאשר מול הלוח הרשמי</span> · ` : 'בלי בחינה השנה · '}מתאריך ${dmy(plan.start > YEAR.start ? plan.start : YEAR.start)} · ${cp.weekly} שעות שבועיות</p>
+      <div class="yp-stats">
+        <div><b>${T.available}</b><span>שעות בפועל עד הבחינה</span></div>
+        <div><b>${T.lost}</b><span>ירדו בחגים ובימים חסומים</span></div>
+        <div><b>${T.teach}</b><span>להוראת נושאים</span></div>
+        <div><b>${T.review}</b><span>לחזרה (${cp.cls.reviewWeeks} שבועות)</span></div>
+      </div>
+      ${warn ? `<ul class="yp-warn">${warn}</ul>` : ''}
+      <h4>שעות לכל נושא</h4>
+      <table class="yp-table"><thead><tr><th>נושא</th><th>שעות</th><th>מתי</th></tr></thead><tbody>${rows || '<tr><td colspan="3" class="muted">אין נושאים</td></tr>'}</tbody></table>
+      <h4>לוח שבועי</h4>
+      <ol class="yp-weeks">${weeks}</ol>
+    </article>`;
+  }
+  $('yp-show').addEventListener('change', paintPlans);
+  $('yp-print').addEventListener('click', () => window.print());
+  const download = (name: string, text: string, type: string) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('yp-csv').addEventListener('click', () => {
+    const sel = $<HTMLSelectElement>('yp-show').value;
+    download(`תוכנית-שנתית-${YEAR.id}.csv`, toCsv(plans.filter((p) => !sel || p.cls.id === sel)), 'text/csv;charset=utf-8');
+  });
+  $('yp-json').addEventListener('click', () => download(`גיבוי-תוכנית-שנתית-${dayKey(Date.now())}.json`, JSON.stringify(plan, null, 1), 'application/json'));
+  $('yp-load').addEventListener('change', async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    let p: YPlan | null = null;
+    try { p = cleanPlan(JSON.parse(await f.text())); } catch { p = null; }
+    (e.target as HTMLInputElement).value = '';
+    if (!p) return alert('הקובץ לא נראה כמו גיבוי של התוכנית השנתית.');
+    if (!confirm('לטעון את הגיבוי? הוא יחליף את מה שמילאת עכשיו.')) return;
+    plan = p;
+    changed();
+  });
+
+  function paintAll() {
+    for (const k of orphanCells(plan)) delete plan.grid[k];
+    paintClasses();
+    paintGrid();
+    paintBlocks();
+    paintPlans();
+  }
+
+  // ---- כניסה ----
+  (async () => {
+    const r = await openPlan().catch((e) => { console.error(e); return { open: false, why: 'server' } as const; });
+    $('yp-loading').hidden = true;
+    if (!r.open) {
+      $('yp-guard').hidden = false;
+      $('yp-guard-text').textContent = {
+        login: 'הכלי הזה למרצים. כדי להיכנס: התנתקו (בכפתור למעלה), ובחלון הכניסה בחרו "אני מרצה".',
+        closed: 'התוכנית השנתית נמצאת כרגע בבדיקה, ותיפתח בקרוב למורים במנוי.',
+        server: 'לא הצלחנו להתחבר לשרת. נסו לרענן את הדף בעוד רגע.',
+      }[r.why];
+      return;
+    }
+    server = r.server;
+    plan = r.plan ?? emptyPlan(YEAR, dayKey(Date.now()));
+    $('yp-main').hidden = false;
+    paintAll();
+    $('yp-save').textContent = r.plan ? (r.server ? 'התוכנית נטענה.' : 'התוכנית נטענה מהמכשיר.') : '';
+  })();
+</script>
+
+<style is:global>
+  #yp-root .yp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 8px 0; }
+  #yp-root .yp-row > label { display: grid; gap: 4px; font-weight: 600; flex: 1 1 180px; min-width: 0; }
+  #yp-root .yp-row select, #yp-root .yp-row input { width: 100%; max-width: 100%; min-width: 0; }
+  #yp-root .yp-row .yp-inline select { width: auto; }
+  #yp-root .card { min-width: 0; overflow-wrap: anywhere; }
+  #yp-root .yp-row > label.btn { display: inline-flex; flex: 0 0 auto; font-weight: 500; }
+  #yp-root .yp-between { justify-content: space-between; align-items: center; }
+  #yp-root .yp-inline { display: inline-flex !important; align-items: center; gap: 6px; flex: 0 0 auto !important; }
+  #yp-root input, #yp-root select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); color: var(--ink); min-height: 38px; }
+  #yp-root .yp-save { min-height: 1.4em; color: var(--muted); font-size: 0.92rem; }
+  .yp-dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; background: hsl(var(--c) 70% 50%); margin-inline-end: 6px; vertical-align: middle; }
+  .yp-class { border: 1px solid var(--line); border-inline-start: 4px solid hsl(var(--c) 70% 50%); border-radius: var(--r-2); padding: 8px 12px; margin: 10px 0; }
+  .yp-class summary { cursor: pointer; padding: 4px 0; }
+  .yp-topics { border: 1px solid var(--line); border-radius: var(--r-2); padding: 8px 12px; margin: 10px 0; }
+  .yp-topics legend { font-weight: 600; padding: 0 6px; }
+  .yp-topic { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
+  .yp-topic input { min-height: 0 !important; margin-top: 4px; }
+  .yp-tag { display: inline-block; font-size: 0.78rem; padding: 0 6px; border-radius: var(--r-1); background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
+  .yp-focus { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+  .yp-draft { font-size: 0.78rem; font-weight: 500; color: var(--warn-ink); background: var(--warn-bg); padding: 0 6px; border-radius: var(--r-1); }
+  .yp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .yp-grid { border-collapse: collapse; min-width: 100%; }
+  .yp-grid th, .yp-grid td { border: 1px solid var(--line); padding: 3px; text-align: center; }
+  .yp-grid thead th { background: var(--accent-soft); padding: 6px; }
+  .yp-grid tbody th { background: var(--surface-2); width: 2.5em; }
+  .yp-grid td.on { background: hsl(var(--c) 80% 50% / 0.16); }
+  .yp-grid select { width: 100%; min-width: 84px; border: 0 !important; background: transparent !important; }
+  .yp-blocks { padding-inline-start: 1.2em; }
+  .yp-hol ul { columns: 2 220px; }
+  .yp-plan { border-top: 3px solid hsl(var(--c) 70% 50%); padding-top: 10px; margin-top: 18px; }
+  .yp-meta { color: var(--muted); }
+  .yp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+  .yp-stats div { background: var(--surface-2); border-radius: var(--r-2); padding: 8px 10px; display: grid; }
+  .yp-stats b { font-size: 1.5rem; }
+  .yp-stats span { font-size: 0.85rem; color: var(--muted); }
+  .yp-warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--r-2); padding: 8px 12px 8px 12px; padding-inline-start: 1.8em; }
+  .yp-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 0.95rem; }
+  .yp-table th, .yp-table td { border: 1px solid var(--line); padding: 5px 8px; text-align: start; }
+  .yp-table th { background: var(--accent-soft); }
+  .yp-table .num { text-align: center; font-weight: 600; }
+  .yp-weeks { list-style: none; padding: 0; margin: 0; }
+  .yp-week { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+  .yp-wdate { display: grid; align-content: start; }
+  .yp-wdate span { color: var(--muted); font-size: 0.88rem; }
+  .yp-items { margin: 0; padding-inline-start: 1.1em; }
+  .yp-week.k-review { background: hsl(140 60% 45% / 0.08); }
+  .yp-week.k-exam { background: hsl(0 80% 55% / 0.09); }
+  .yp-week.k-off, .yp-week.k-after { color: var(--muted); }
+  .yp-evs { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .yp-ev, .yp-note { font-size: 0.8rem; padding: 0 6px; border-radius: var(--r-1); }
+  .yp-ev { background: var(--warn-bg); color: var(--warn-ink); }
+  .yp-note { background: var(--surface-2); border: 1px solid var(--line); }
+  .yp-src { font-size: 0.85rem; margin-top: 14px; }
+  @media (max-width: 560px) {
+    .yp-week { grid-template-columns: 1fr; gap: 2px; }
+    .yp-wdate { display: flex; gap: 8px; align-items: baseline; }
+  }
+  @media print {
+    #yp-root .card { box-shadow: none; border: 0; padding: 0; }
+    .yp-plan { break-before: page; }
+    .yp-plan:first-child { break-before: auto; }
+    .yp-week { padding: 4px 0; }
+    .yp-weeks a, .yp-table a { color: inherit; text-decoration: none; }
+  }
+</style>

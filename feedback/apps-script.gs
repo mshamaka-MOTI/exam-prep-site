@@ -416,6 +416,15 @@ const CODES_HEAD = ['קוד', 'שם הכיתה', 'מרצה (דוא"ל)', 'שם �
 // רשימת הכיתה: מיילים שהמנהל או המרצים הדביקו (וגם מי שהצטרף פעם עם קוד, לפני שהקודים בוטלו). סטודנט יכול להיות בכמה כיתות
 const MEMBERS = 'חברי כיתה';
 const MEMBERS_HEAD = ['קוד כיתה', 'דוא"ל', 'שם', 'נוסף', 'נוסף על ידי', 'הזמנה נשלחה'];
+// התוכנית השנתית של כל מרצה (מסך /teacher/yearplan/): המערכת, הכיתות והנושאים, כ־JSON
+const YPLANS = 'תוכניות שנתיות';
+const YPLANS_HEAD = ['דוא"ל', 'שם', 'עודכן', 'תוכנית'];
+function yplanOpen_(email) {
+  let owner = '';
+  try { owner = norm_(Session.getEffectiveUser().getEmail()); } catch (e) { owner = ''; }
+  const extra = String(PropertiesService.getScriptProperties().getProperty('YPLAN_OWNERS') || '').split(',').map(norm_).filter(String);
+  return (!!owner && email === owner) || extra.indexOf(email) >= 0;
+}
 const FW_LABEL = { mahat: 'מה"ט', moe: 'משרד החינוך', other: 'אחר' };
 const fwId_ = function (v) { v = String(v || ''); for (const k in FW_LABEL) if (FW_LABEL[k] === v || k === v) return k; return ''; };
 const iso_ = function (d) { return d instanceof Date ? d.toISOString() : ''; };
@@ -770,6 +779,21 @@ function teacher_(req) {
     if (codesOf_(email).length >= 30) return json_({ ok: false, err: 'too-many' });
     newClass_(cname, email, name, settings_(req));
     return json_({ ok: true, codes: codesOf_(email) });
+  }
+  // התוכנית השנתית של המרצה (/teacher/yearplan/): JSON אחד לכל מרצה, בלשונית "תוכניות שנתיות"
+  // בשלב הבדיקה פתוח רק לבעל האתר: החשבון שהסקריפט רץ בשמו, ועוד מיילים במאפיין YPLAN_OWNERS (מופרדים בפסיק)
+  if ((req.a === 'yplan' || req.a === 'yplan-save') && !yplanOpen_(email)) return json_({ ok: false, err: 'closed' });
+  if (req.a === 'yplan') {
+    const r = tabRows_(YPLANS, YPLANS_HEAD).filter(function (x) { return norm_(x[0]) === email; })[0];
+    let plan = null;
+    try { plan = r ? JSON.parse(String(r[3] || 'null')) : null; } catch (e) { plan = null; }
+    return json_({ ok: true, plan: plan });
+  }
+  if (req.a === 'yplan-save') {
+    const text = JSON.stringify(req.plan || null);
+    if (!req.plan || req.plan.v !== 1 || text.length > 45000) return json_({ ok: false, err: 'bad' });
+    upsertRow_(YPLANS, YPLANS_HEAD, email, function () { return [email, name, new Date(), text]; });
+    return json_({ ok: true });
   }
   const c = classCode_(req.code);
   if (!c || !teaches_(c, email)) return json_({ ok: false, err: 'bad' });
