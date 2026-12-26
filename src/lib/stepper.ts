@@ -99,7 +99,15 @@ export function stepper(o: StepOpts) {
     const el = o.items()[cur];
     // מעבדה במסך רחב: גוללים כך שכל המעבדה (איור ושאלה) תיכנס במסך, מתחת לסרגל השלבים
     const lab = el?.matches('.lab-on') ? el : el?.querySelector('.lab-on');
-    (lab && matchMedia('(min-width: 900px)').matches ? lab : top).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (lab && matchMedia('(min-width: 900px)').matches) lab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else if (el) {
+      // סרגל השלבים דביק, ולכן scrollIntoView עליו לא זז (הוא תמיד "נראה"), ובטלפון הדף החדש נשאר מוצג מהסוף.
+      // גוללים לתחילת הפריט עצמו, מתחת לסרגל הדביק
+      const stick = parseFloat(getComputedStyle(top).top) || 0;
+      const y = el.getBoundingClientRect().top + scrollY - stick - top.offsetHeight - 12;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
+    }
     const h = el?.querySelector<HTMLElement>('h2, h3') ?? el;
     if (h) {
       h.setAttribute('tabindex', '-1');
