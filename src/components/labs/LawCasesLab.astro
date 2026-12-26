@@ -1,0 +1,284 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה: מקרים קצרים מהמוסך כהליכה בעץ החלטות (כמו flow-walk), לפי השיעור שבו היא מוצגת:
+// 737003/labor-law: דיני עבודה. 737003/ministry-of-transport: משרד התחבורה והמוסכים. בכל מקום אחר: שני הסטים.
+// כל עובדה מהשיעורים (src/lib/law-cases.ts, עם בדיקה שכל מספר מופיע בשיעור). השמות והסיפורים לדוגמה בלבד.
+import '../../styles/labs.css';
+import { lessonSets } from '../../lib/law-cases';
+const sets = lessonSets(Astro.url.pathname);
+const which = sets.length === 2 ? 'both' : sets[0];
+const head = which === 'labor' ? 'דיני עבודה במוסך' : which === 'mot' ? 'משרד התחבורה והמוסך' : 'דיני עבודה ומשרד התחבורה';
+---
+
+<section class="lab card" data-lab="law-cases" data-set={which} data-step-title={`התנסות: מקרים מהמוסך, ${head}`}>
+  <h2>התנסות: מקרים מהמוסך, {head}</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    מקרים קצרים כמו בבחינה. בכל שלב בוחרים מה נכון, ומקבלים הסבר לכל בחירה. העץ בתרשים מראה את הדרך שעשיתם. בסוף כל מקרה: <b>קביעה + נימוק + החוק</b>.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-lc-t" class="wd lc">
+        <title id="lab-lc-t">עץ החלטות של המקרה: בכל שלב שאלה ועיגולי בחירה. בחירה נכונה בירוק, שגויה באדום, והדרך שנעשתה מודגשת בכחול</title>
+        <g class="lc-tree"></g>
+        <g class="lc-quiz" hidden>
+          <rect x="70" y="120" width="200" height="130" rx="12" class="lc-card" transform="rotate(-8 170 185)" />
+          <rect x="90" y="110" width="200" height="130" rx="12" class="lc-card" transform="rotate(5 190 175)" />
+          <rect x="80" y="115" width="200" height="140" rx="12" class="lc-card lc-card-top" />
+          <text x="180" y="200" text-anchor="middle" class="lc-big">?</text>
+          <text x="180" y="300" text-anchor="middle" class="wd-t wd-b lc-mid">מושגים מהשיעור</text>
+          <text x="180" y="326" text-anchor="middle" class="wd-t wd-s">בכל כניסה מוגרל מושג אחר</text>
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>בתרשים:</b> מלבן = שלב (שאלה), עיגולים = הבחירות לפי הסדר. <b class="lc-k-ok">ירוק</b> = נכון, <b class="lc-k-no">אדום</b> = נבחר ולא נכון, <b class="lc-k-path">כחול</b> = הדרך שלכם עד הקביעה.</span>
+        <span><b>תשובה בבחינה:</b> קביעה (מי צודק), נימוק (מה במקרה), והחוק או המבחן שעליו מסתמכים.</span>
+        <span>השמות והמקרים לדוגמה. העובדות מהשיעור.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737003/labor-law': [
+      { id: '737003/practice/law-04', t: 'חוזה אישי מול הסכם קיבוצי' },
+      { id: '737003/practice/law-06', t: 'מומחה עם חשבונית' },
+      { id: '737003/practice/law-08', t: 'תשלום על שעות נוספות' },
+      { id: '737003/practice/law-09', t: 'מועד החופשה' },
+      { id: '737003/2024-spring/q04', t: 'סירוב לקבל עובד שלא מוכן לעבוד ביום המנוחה שלו' },
+      { id: '737003/2023-spring/q04', t: 'מומחה מיזוג: עובד או קבלן?' },
+    ],
+    '737003/ministry-of-transport': [
+      { id: '737003/practice/mot-01', t: 'מי מרשה מוסך' },
+      { id: '737003/practice/mot-02', t: 'רכב שניזוק: תקנה 309' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .lc .lc-quiz[hidden], .lc .lc-tree[hidden] { display: none; }
+  .lc .lc-head { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; }
+  .lc .lc-box { fill: #fff; stroke: #94a3b8; stroke-width: 1.4; }
+  .lc .lc-box.cur { stroke: #2563eb; stroke-width: 2.4; fill: #eff6ff; }
+  .lc .lc-box.done { stroke: #16a34a; }
+  .lc .lc-box.wait { stroke-dasharray: 4 3; }
+  .lc .lc-end { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .lc .lc-end.done { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.2; stroke-dasharray: none; }
+  .lc .lc-e { stroke: #cbd5e1; stroke-width: 1.4; stroke-dasharray: 3 3; }
+  .lc .lc-e.on { stroke: #2563eb; stroke-width: 4; stroke-dasharray: none; stroke-linecap: round; }
+  .lc .lc-c { fill: #fff; stroke: #64748b; stroke-width: 1.6; }
+  .lc .lc-c.cur { stroke: #2563eb; stroke-width: 2.2; }
+  .lc .lc-c.ok { fill: #16a34a; stroke: #14532d; }
+  .lc .lc-c.no { fill: #dc2626; stroke: #7f1d1d; }
+  .lc .lc-l { font: 700 13px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; pointer-events: none; }
+  .lc .lc-l.on-dark { fill: #fff; }
+  .lc .lc-hit { cursor: pointer; }
+  .lc .lc-hit:hover .lc-c:not(.ok):not(.no), .lc .lc-hit:focus-visible .lc-c:not(.ok):not(.no) { fill: #dbeafe; }
+  .lc .lc-hit:focus-visible { outline: none; }
+  .lc .lc-card { fill: #fff; stroke: #94a3b8; stroke-width: 1.4; }
+  .lc .lc-card-top { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+  .lc .lc-big { font: 700 72px "IBM Plex Sans Hebrew", sans-serif; fill: #1d4ed8; }
+  .lc-k-ok { color: #15803d; } .lc-k-no { color: #b91c1c; } .lc-k-path { color: #1d4ed8; }
+  .lc-q { margin: 0 0 8px; font-weight: 600; }
+  .lc-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .lc-nav .btn[hidden] { display: none; }
+  .lc-pick { margin: 0 0 8px; }
+  .lc-pick select { font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); max-width: 100%; }
+</style>
+
+<script>
+  import { runLab, type Task, type Option } from '../../lib/lab';
+  import { casesFor, termsFor, lessonSets, choiceXs, wrap, type Case, type LawSet } from '../../lib/law-cases';
+  const root = document.querySelector<HTMLElement>('[data-lab="law-cases"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.lc')!;
+    const tree = svg.querySelector<SVGGElement>('.lc-tree')!, quiz = svg.querySelector<SVGGElement>('.lc-quiz')!;
+    // הסט לפי כתובת הדף (כמו LabPractice בשרת); אם אין התאמה, לפי מה שהשרת כתב
+    let sets: LawSet[] = lessonSets(location.pathname);
+    if (sets.length === 2 && root.dataset.set && root.dataset.set !== 'both') sets = [root.dataset.set as LawSet];
+    const cases = casesFor(sets), terms = termsFor(sets);
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = <T,>(a: T[]) => a.map((v) => [Math.random(), v] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+    const L = ['א', 'ב', 'ג', 'ד'];
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+    // ---- מצב ההליכה במקרה ----
+    type Walk = { c: Case; step: number; picks: number[][]; done: boolean; mistakes: number };
+    let walk: Walk | null = null;
+    let api: ReturnType<typeof runLab> | null = null;
+    const BOX = (i: number) => 84 + i * 110; // ראש המלבן של שלב i
+    const CY = (i: number) => BOX(i) + 64; // מרכז עיגולי הבחירה
+
+    const drawTree = (w: Walk) => {
+      quiz.toggleAttribute('hidden', true);
+      tree.toggleAttribute('hidden', false);
+      const lines = wrap(w.c.short, 26).slice(0, 2);
+      let s = `<rect x="10" y="10" width="340" height="56" rx="8" class="lc-head"/>`;
+      s += lines.map((l, k) => `<text x="180" y="${lines.length === 1 ? 44 : 33 + k * 20}" text-anchor="middle" class="wd-t wd-b">${esc(l)}</text>`).join('');
+      const n = w.c.steps.length;
+      // קו מהכותרת לשלב הראשון
+      s += `<line x1="180" y1="66" x2="180" y2="${BOX(0)}" class="lc-e on"/>`;
+      w.c.steps.forEach((st, i) => {
+        const reached = i <= w.step;
+        const by = BOX(i), cy = CY(i), xs = choiceXs(st.choices.length);
+        const okIdx = st.choices.findIndex((x) => x.ok);
+        const passed = i < w.step || w.done;
+        const cls = passed ? 'done' : i === w.step ? 'cur' : 'wait';
+        s += `<rect x="60" y="${by}" width="240" height="30" rx="6" class="lc-box ${cls}"/>`;
+        s += `<text x="180" y="${by + 20}" text-anchor="middle" class="wd-t">${esc(`שלב ${L[i]}: ${st.short}`)}</text>`;
+        st.choices.forEach((_, k) => {
+          const picked = w.picks[i]?.includes(k);
+          const good = picked && k === okIdx;
+          s += `<line x1="180" y1="${by + 30}" x2="${xs[k]}" y2="${cy - 13}" class="lc-e${good ? ' on' : ''}"/>`;
+        });
+        st.choices.forEach((_, k) => {
+          const picked = w.picks[i]?.includes(k);
+          const c = picked ? (k === okIdx ? 'ok' : 'no') : i === w.step && !w.done ? 'cur' : '';
+          const hit = reached && !passed ? ` class="lc-hit" data-k="${k}" tabindex="0" role="button" aria-label="בחירה ${L[k]}"` : '';
+          s += `<g${hit}><circle cx="${xs[k]}" cy="${cy}" r="13" class="lc-c ${c}"/><text x="${xs[k]}" y="${cy + 5}" text-anchor="middle" class="lc-l${picked ? ' on-dark' : ''}">${L[k]}</text></g>`;
+        });
+        // מהבחירה הנכונה לשלב הבא או לקביעה
+        if (passed) {
+          const x = xs[okIdx];
+          const ny = i === n - 1 ? 420 : BOX(i + 1);
+          s += `<line x1="${x}" y1="${cy + 13}" x2="180" y2="${ny}" class="lc-e on"/>`;
+        }
+      });
+      s += `<rect x="60" y="420" width="240" height="34" rx="8" class="lc-end${w.done ? ' done' : ''}"/>`;
+      s += `<text x="180" y="442" text-anchor="middle" class="wd-t wd-b">קביעה, נימוק וחוק</text>`;
+      tree.innerHTML = s;
+      tree.querySelectorAll<SVGGElement>('.lc-hit').forEach((g) => {
+        const go = () => choose(Number(g.dataset.k));
+        g.addEventListener('click', go);
+        g.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); go(); } });
+      });
+    };
+
+    let box: HTMLElement | null = null;
+    let reportIt = true;
+    const renderStep = () => {
+      if (!walk || !box) return;
+      const w = walk, st = w.c.steps[w.step];
+      const okIdx = st.choices.findIndex((x) => x.ok);
+      const solved = w.picks[w.step]?.includes(okIdx);
+      box.querySelector('.lc-body')!.innerHTML = `<p class="lc-q">שלב ${L[w.step]} מתוך ${w.c.steps.length}: ${st.q}</p>
+        <div class="lab-opts">${st.choices.map((x, k) => {
+          const p = w.picks[w.step]?.includes(k);
+          const state = p ? (x.ok ? 'right' : 'wrong') : '';
+          return `<button type="button" class="option" data-k="${k}" data-state="${state}" ${solved || p ? 'disabled' : ''}><b>${L[k]}.</b> ${x.t}</button>`;
+        }).join('')}</div>`;
+      box.querySelectorAll<HTMLButtonElement>('.lc-body [data-k]').forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.k))));
+      box.querySelector<HTMLElement>('.lc-next')!.hidden = !(solved && !w.done);
+      box.querySelector<HTMLElement>('.lc-again')!.hidden = !w.done;
+      drawTree(w);
+    };
+    const choose = (k: number) => {
+      if (!walk || walk.done) return;
+      const w = walk, st = w.c.steps[w.step], x = st.choices[k];
+      const okIdx = st.choices.findIndex((c) => c.ok);
+      if (w.picks[w.step]?.includes(okIdx) || w.picks[w.step]?.includes(k)) return;
+      (w.picks[w.step] ??= []).push(k);
+      if (!x.ok) {
+        w.mistakes++;
+        api?.feedback(false, x.why + ' נסו בחירה אחרת.');
+      } else if (w.step === w.c.steps.length - 1) {
+        w.done = true;
+        api?.feedback(true, `${x.why}<br><b>הקביעה במקרה:</b> ${w.c.end}`);
+        if (reportIt) api?.report(w.mistakes === 0);
+      } else {
+        api?.feedback(true, x.why);
+      }
+      renderStep();
+    };
+    const startWalk = (c: Case, b: HTMLElement, rep: boolean, picker = '') => {
+      walk = { c, step: 0, picks: [], done: false, mistakes: 0 };
+      box = b; reportIt = rep;
+      b.innerHTML = `${picker}<div class="lc-body"></div><div class="lc-nav"><button type="button" class="btn btn-main lc-next" hidden>לשלב הבא ←</button><button type="button" class="btn lc-again" hidden>מתחילים את המקרה מחדש</button></div>`;
+      b.querySelector('.lc-next')!.addEventListener('click', () => {
+        if (!walk) return;
+        walk.step++;
+        root.querySelector<HTMLElement>('.lab-fb')!.hidden = true;
+        renderStep();
+      });
+      b.querySelector('.lc-again')!.addEventListener('click', () => {
+        root.querySelector<HTMLElement>('.lab-fb')!.hidden = true;
+        startWalk(c, b, false, picker ? b.querySelector('.lc-pick')!.outerHTML : '');
+        if (picker) bindPicker(b);
+      });
+      renderStep();
+    };
+    const showQuiz = () => { tree.toggleAttribute('hidden', true); quiz.toggleAttribute('hidden', false); walk = null; };
+
+    // ---- משימות ----
+    const caseTask = (c: Case): Task => ({
+      id: c.id,
+      title: c.title,
+      prompt: () => `<b>${c.title}.</b> ${c.story}`,
+      explore: (b) => startWalk(c, b, true),
+    });
+    let qT = terms[0], qMode: 'def' | 'term' = 'def';
+    const quizTask = (mode: 'def' | 'term'): Task => ({
+      id: mode === 'def' ? 'terms-def' : 'terms-term',
+      title: mode === 'def' ? 'מושג: מה הפירוש?' : 'מושג: מה השם?',
+      options: [],
+      setup() {
+        showQuiz();
+        qMode = mode;
+        let t = any(terms);
+        if (t === qT) t = any(terms);
+        qT = t;
+        const others = shuffle(terms.filter((x) => x !== t)).slice(0, 3);
+        this.options = shuffle([t, ...others]).map((o): Option => o === t
+          ? { t: mode === 'def' ? o.def : o.term, ok: true, why: `נכון! <b>${t.term}</b>: ${t.def}.` }
+          : { t: mode === 'def' ? o.def : o.term, why: `לא. זה ${mode === 'def' ? 'הפירוש של' : 'המושג'} <b>${o.term}</b>${mode === 'def' ? '' : `: ${o.def}`}. <b>${t.term}</b>: ${t.def}.` });
+      },
+      prompt: () => qMode === 'def'
+        ? `מה הפירוש של <b>${qT.term}</b>? (בכל כניסה מוגרל מושג אחר)`
+        : `איזה מושג מתאים להסבר: "${qT.def}"?`,
+    });
+    const bindPicker = (b: HTMLElement) => {
+      const sel = b.querySelector<HTMLSelectElement>('.lc-pick select')!;
+      sel.addEventListener('change', () => {
+        const c = cases[Number(sel.value)];
+        const html = b.querySelector('.lc-pick')!.outerHTML;
+        root.querySelector<HTMLElement>('.lab-fb')!.hidden = true;
+        startWalk(c, b, false, html);
+        const s2 = b.querySelector<HTMLSelectElement>('.lc-pick select')!;
+        s2.value = sel.value;
+        root.querySelector('.lab-prompt')!.innerHTML = `<span class="lab-n">מקרה חופשי:</span> <b>${c.title}.</b> ${c.story}`;
+        bindPicker(b);
+      });
+    };
+    const tasks: Task[] = [
+      ...cases.map(caseTask),
+      quizTask('def'),
+      quizTask('term'),
+      {
+        id: 'explore', title: 'כל המקרים, חופשי',
+        prompt: () => 'בחרו מקרה מהרשימה ונסו דרך אחרת: מה ההסבר של כל בחירה שגויה? (כאן לא נרשם ציון)',
+        explore: (b) => {
+          const picker = `<label class="lc-pick">מקרה: <select>${cases.map((c, i) => `<option value="${i}">${esc(c.title)}</option>`).join('')}</select></label>`;
+          startWalk(cases[0], b, false, picker);
+          bindPicker(b);
+        },
+      },
+    ];
+
+    api = runLab(root, 'law-cases', tasks, { speakFix: (s) => s.replace(/־/g, ' ') });
+  }
+</script>

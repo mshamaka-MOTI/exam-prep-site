@@ -3,7 +3,7 @@ title: "רשתות תקשורת ברכב (CAN, LIN)"
 exam: "97007"
 course: electrical
 order: 20
-labs: ["network-topo"]
+labs: ["network-topo", "can-arb"]
 draft: false
 mustKnow:
   - "לתאר CAN: שני חוטים, מצב רצסיבי ודומיננטי ומתחים"
@@ -57,6 +57,10 @@ mustKnow:
 ההודעה עם המזהה הנמוך מנצחת, וההודעה השנייה נשלחת מחדש. כך הודעות חשובות (בלמים, מנוע) לא מתעכבות.
 
 </div>
+
+במודל הבא רואים איך ההודעה עם המזהה הנמוך מנצחת, ביט אחרי ביט.
+
+<div data-lab-slot="can-arb"></div>
 
 ## מדידת התנגדות (CAN מהיר)
 

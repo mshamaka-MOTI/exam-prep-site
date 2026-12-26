@@ -1,0 +1,498 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: הזרם בגוף האדם (737919/hv-hazards, 737913/hv-safety).
+// איור מקורי: דמות אדם, מקור מתח עם שני קטבים, שלדה/רצפה, מסלול הזרם בגוף ומחוון זרם בסולם לוגריתמי עם ארבעת האזורים.
+// המודל (src/lib/bodyCurrent.ts): I = U / R, התנגדות לפי מסלול ועור, כפפות ונעליים מבודדות, מערכת צפה (IT) וזליגה.
+import '../../styles/labs.css';
+// נקודות המגע בגוף: יד ימין של הדמות (משמאל לצופה), יד שמאל, רגל ימין, רגל שמאל
+const pt = { H1: [106, 242], H2: [254, 242], F1: [148, 354], F2: [212, 354] };
+// סולם הזרם: 0.1 mA עד 10,000 mA, 64 פיקסלים לכל עשור
+const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
+---
+
+<section class="lab card" data-lab="body-current" data-step-title="התנסות: הזרם בגוף האדם">
+  <h2>התנסות: כמה זרם עובר בגוף?</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בוחרים מתח, מסלול בגוף, עור יבש או רטוב והגנה, ורואים כמה זרם עובר לפי <bdi dir="ltr">I = U / R</bdi>, ובאיזה אזור של גרף הרגישות הוא נמצא.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-bc-t" class="wd bc">
+        <title id="lab-bc-t">דמות אדם שנוגעת במקור מתח. קו זוהר מראה את מסלול הזרם בגוף. מתחת: מחוון הזרם במיליאמפר עם ארבעת האזורים של גרף הרגישות</title>
+
+        <!-- מקור המתח -->
+        <rect x="110" y="12" width="140" height="44" rx="6" class="bc-src" />
+        <text x="180" y="30" text-anchor="middle" class="wd-t wd-b">מקור המתח</text>
+        <text x="180" y="49" text-anchor="middle" class="wd-t bc-volt" direction="ltr">400 V DC</text>
+        <circle cx="128" cy="60" r="5" class="bc-term bc-plus" /><text x="116" y="76" class="wd-t wd-b" direction="ltr">+</text>
+        <circle cx="232" cy="60" r="5" class="bc-term" /><text x="238" y="76" class="wd-t wd-b" direction="ltr">−</text>
+        <text x="352" y="30" text-anchor="end" class="wd-t wd-s bc-class">מתח גבוה</text>
+
+        <!-- שלדה / רצפה -->
+        <line x1="24" y1="364" x2="336" y2="364" class="bc-floor" />
+        <path d="M30 364 l-8 9 M60 364 l-8 9 M90 364 l-8 9 M120 364 l-8 9 M150 364 l-8 9 M180 364 l-8 9 M210 364 l-8 9 M240 364 l-8 9 M270 364 l-8 9 M300 364 l-8 9 M330 364 l-8 9" class="wd-w bc-hatch" />
+        <text x="24" y="390" class="wd-t wd-s">שלדה</text>
+
+        <!-- חוטים: נקבעים לפי התרחיש -->
+        <polyline class="bc-wire" data-w="a" points="" />
+        <polyline class="bc-wire" data-w="b" points="" />
+        <polyline class="bc-wire bc-minus" data-w="m" points="232,65 232,70 330,70 330,364" />
+        <text x="326" y="92" text-anchor="end" class="wd-t wd-s bc-mtext">מינוס לשלדה</text>
+
+        <!-- הדמות -->
+        <g class="bc-body">
+          <polyline points="160,146 128,196 108,238" class="bc-limb" />
+          <polyline points="200,146 232,196 252,238" class="bc-limb" />
+          <polyline points="170,246 162,300 150,350" class="bc-limb" />
+          <polyline points="190,246 198,300 210,350" class="bc-limb" />
+          <rect x="154" y="132" width="52" height="122" rx="18" class="bc-skin" />
+          <circle cx="180" cy="110" r="19" class="bc-skin" />
+          <circle cx={pt.H1[0]} cy={pt.H1[1]} r="8" class="bc-skin" />
+          <circle cx={pt.H2[0]} cy={pt.H2[1]} r="8" class="bc-skin" />
+          <ellipse cx={pt.F1[0]} cy={pt.F1[1]} rx="13" ry="6" class="bc-skin" />
+          <ellipse cx={pt.F2[0]} cy={pt.F2[1]} rx="13" ry="6" class="bc-skin" />
+          <path d="M190 176 c-6 -5 -12 -9 -12 -14 a5 5 0 0 1 12 -2 a5 5 0 0 1 12 2 c0 5 -6 9 -12 14 z" class="bc-heart" />
+        </g>
+        <!-- מברג ביד (במשימת ההתנגדות בטור) -->
+        <g class="bc-tool" hidden>
+          <rect x="66" y="236" width="32" height="12" rx="3" class="bc-tool-h" />
+          <line x1="66" y1="242" x2="52" y2="242" class="bc-tool-s" />
+          <text x="40" y="226" class="wd-t wd-s">מברג</text>
+          <text x="40" y="270" class="wd-t wd-s bc-tool-r" direction="ltr">4000 Ω</text>
+        </g>
+        <!-- מסלול הזרם -->
+        <polyline class="bc-path" points="" />
+        <!-- הגנה -->
+        <g class="bc-gloves" hidden>
+          <rect x="94" y="230" width="24" height="24" rx="8" class="bc-glove" />
+          <rect x="242" y="230" width="24" height="24" rx="8" class="bc-glove" />
+        </g>
+        <g class="bc-shoes" hidden>
+          <rect x="132" y="350" width="32" height="12" rx="4" class="bc-shoe" />
+          <rect x="196" y="350" width="32" height="12" rx="4" class="bc-shoe" />
+        </g>
+        <!-- נקודות מגע -->
+        <circle class="bc-spot" data-s="a" r="7" cx="-20" cy="-20" />
+        <circle class="bc-spot" data-s="b" r="7" cx="-20" cy="-20" />
+
+        <!-- אזורים ללחיצה -->
+        <circle class="lab-hot bc-hit" data-part="head" cx="180" cy="110" r="21" />
+        <circle class="lab-hot bc-hit" data-part="heart" cx="190" cy="168" r="15" />
+        <rect class="lab-hot bc-hit" data-part="belly" x="156" y="200" width="48" height="50" rx="10" />
+        <circle class="lab-hot bc-hit" data-part="hand" cx={pt.H1[0]} cy={pt.H1[1]} r="13" />
+        <circle class="lab-hot bc-hit" data-part="hand" cx={pt.H2[0]} cy={pt.H2[1]} r="13" />
+        <ellipse class="lab-hot bc-hit" data-part="foot" cx={pt.F1[0]} cy={pt.F1[1]} rx="17" ry="10" />
+        <ellipse class="lab-hot bc-hit" data-part="foot" cx={pt.F2[0]} cy={pt.F2[1]} rx="17" ry="10" />
+
+        <!-- מחוון הזרם -->
+        <text x="180" y="398" text-anchor="middle" class="bc-read" direction="ltr">I = 400 mA</text>
+        <rect x={gx(0.1)} y="408" width={gx(1) - gx(0.1)} height="16" class="bc-z1" />
+        <rect x={gx(1)} y="408" width={gx(15) - gx(1)} height="16" class="bc-z2" />
+        <rect x={gx(15)} y="408" width={gx(30) - gx(15)} height="16" class="bc-z3" />
+        <rect x={gx(30)} y="408" width={gx(10000) - gx(30)} height="16" class="bc-z4" />
+        <line x1={gx(20)} y1="404" x2={gx(20)} y2="428" class="bc-warn" />
+        <text x={(gx(0.1) + gx(1)) / 2} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">1</text>
+        <text x={(gx(1) + gx(15)) / 2} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">2</text>
+        <text x={(gx(15) + gx(30)) / 2 - 3} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">3</text>
+        <text x={(gx(30) + gx(10000)) / 2} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">4</text>
+        {[1, 10, 100, 1000].map((v) => <text x={gx(v)} y="440" text-anchor="middle" class="wd-t wd-s bc-tick" direction="ltr">{v}</text>)}
+        <text x="340" y="440" text-anchor="end" class="wd-t wd-s bc-tick" direction="ltr">mA</text>
+        <g class="bc-mark"><polygon points="-6,-10 6,-10 0,0" class="bc-mark-p" /><line x1="0" y1="0" x2="0" y2="20" class="bc-mark-l" /></g>
+        <text x="180" y="462" text-anchor="middle" class="wd-t wd-b bc-zone">אזור רביעי: סכנת מוות</text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>חוק אוהם:</b> <bdi dir="ltr">I = U / R</bdi>. ‏<bdi dir="ltr">1 A = 1000 mA</bdi>. ההתנגדויות בטור (גוף + מברג) מתחברות.</span>
+        <span><b>התנגדות הגוף:</b> יד ליד ויד לרגל כ־<bdi dir="ltr">1,000 Ω</bdi> בעור יבש, רגל לרגל כ־<bdi dir="ltr">500 Ω</bdi> (מהשיעור). עור רטוב: <bdi dir="ltr">460 Ω</bdi> (מתוך שאלת בחינה 737913). רגל לרגל ברטוב, <bdi dir="ltr">230 Ω</bdi>: להמחשה.</span>
+        <span><b>האזורים:</b> 1 כמעט לא מורגש, 2 מורגש בלי נזק, 3 התכווצות שרירים וקושי לשחרר, 4 פרפור חדרים וסכנת מוות. הקו המקווקו: כ־<bdi dir="ltr">20 mA</bdi>, שבחצי שנייה כבר עלול להיות מסוכן. מ־<bdi dir="ltr">30 mA</bdi> בערך: הסף המסוכן. הגבול בין 1 ל־2 (<bdi dir="ltr">1 mA</bdi>) ובין 2 ל־3 (<bdi dir="ltr">15 mA</bdi>): להמחשה. ההשפעה תלויה גם במשך המגע.</span>
+        <span><b>מודל פשוט:</b> ההתנגדות קבועה, כמו בשיעור. בפועל, במתח נמוך התנגדות העור גבוהה יותר, ולכן 12 V נחשב לא מסוכן. כפפות ונעליים תקינות: הזרם זניח (להמחשה).</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter bc-meter" aria-label="נתוני התרחיש">
+        <p class="bc-sum" aria-live="polite"></p>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737919/hv-hazards': [
+      { id: '737919/practice/haz-02', t: 'הזרם בגוף ב־400 V' },
+      { id: '737919/practice/safety-05', t: 'התנגדות הגוף בין הידיים' },
+      { id: '737919/practice/safety-04', t: 'מתי חשמל מתחיל להיות מסוכן' },
+      { id: '737919/practice/safety-06', t: 'אזור 4 בגרף הרגישות' },
+      { id: '737919/practice/safety-19', t: 'למה המינוס מבודד מהשלדה' },
+      { id: '737919/practice/safety-20', t: 'עובד התחשמל: מה עושים' },
+    ],
+    '737913/hv-safety': [
+      { id: '737913/practice/hv-safety-10', t: 'זרם מסוכן בגוף האדם' },
+      { id: '737913/practice/hv-safety-09', t: 'היתרון של מערכת צפה' },
+      { id: '737913/2025-spring/q14', t: 'מברג, ידיים רטובות ו־230 V' },
+      { id: '737913/2026-spring/q13', t: 'האזורים A עד D בגרף' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .bc [hidden] { display: none; }
+  .bc .bc-src { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; }
+  .bc .bc-volt { font: 700 15px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .bc .bc-term { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .bc .bc-plus { stroke: #b91c1c; }
+  .bc .bc-class { fill: #b91c1c; font-weight: 700; }
+  .bc .bc-class[data-low] { fill: #15803d; }
+  .bc .bc-floor { stroke: #475569; stroke-width: 3; }
+  .bc .bc-hatch { stroke: #94a3b8; stroke-width: 1.2; }
+  .bc .bc-wire { fill: none; stroke: #ea580c; stroke-width: 2.5; stroke-linejoin: round; }
+  .bc .bc-minus[data-kind='leak'] { stroke: #dc2626; stroke-dasharray: 5 4; }
+  .bc .bc-minus[data-kind='chassis'] { stroke: #1f2937; }
+  .bc .bc-limb { fill: none; stroke: #e2e8f0; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+  .bc .bc-skin { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.2; }
+  .bc .bc-heart { fill: #fca5a5; stroke: #b91c1c; stroke-width: 1; }
+  .bc .bc-path { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 8 8; animation: bc-flow 0.6s linear infinite; opacity: 0.9; }
+  .bc.bc-still .bc-path { animation: none; stroke-dasharray: none; }
+  .bc .bc-path[data-z='0'] { stroke: #94a3b8; stroke-dasharray: 3 6; animation: none; opacity: 0.6; }
+  .bc .bc-path[data-z='1'] { stroke: #64748b; }
+  .bc .bc-path[data-z='2'] { stroke: #16a34a; }
+  .bc .bc-path[data-z='3'] { stroke: #d97706; }
+  .bc .bc-path[data-z='4'] { stroke: #dc2626; }
+  .bc .bc-path[data-z='?'] { stroke: #2563eb; animation: none; stroke-dasharray: none; opacity: 0.45; }
+  @keyframes bc-flow { to { stroke-dashoffset: -16; } }
+  @media (prefers-reduced-motion: reduce) { .bc .bc-path { animation: none; stroke-dasharray: none; } }
+  .bc .bc-glove { fill: #b91c1c; stroke: #7f1d1d; stroke-width: 1.2; }
+  .bc .bc-shoe { fill: #1f2937; }
+  .bc .bc-spot { fill: #facc15; stroke: #92400e; stroke-width: 1.5; pointer-events: none; }
+  .bc .bc-tool-h { fill: #facc15; stroke: #92400e; }
+  .bc .bc-tool-s { stroke: #64748b; stroke-width: 3; }
+  .bc .bc-hit { fill: transparent; }
+  .bc .bc-read { font: 700 16px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .bc .bc-z1 { fill: #e2e8f0; } .bc .bc-z2 { fill: #bbf7d0; } .bc .bc-z3 { fill: #fde68a; } .bc .bc-z4 { fill: #fca5a5; }
+  .bc .bc-warn { stroke: #7c2d12; stroke-width: 1.5; stroke-dasharray: 3 2; }
+  .bc .bc-tick { font-size: 11px; }
+  .bc .bc-mark-p { fill: #111827; }
+  .bc .bc-mark-l { stroke: #111827; stroke-width: 2; }
+  .bc-meter .bc-sum { margin: 0; font-size: 0.92rem; line-height: 1.5; }
+  .bc-ctl { display: grid; gap: 8px; }
+  .bc-ctl label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .bc-ctl select { font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); }
+  .bc-order-log { margin: 0 0 8px; padding-inline-start: 1.4em; }
+  .bc-order-acts { display: grid; gap: 6px; }
+</style>
+
+<script>
+  import { runLab, near, still, type Task, type Option } from '../../lib/lab';
+  import { VOLTS, PATHS, current, zone, isHighVoltage, contactsFor, FIRST_AID, type Scenario, type VoltId, type PathId, type Contact } from '../../lib/bodyCurrent';
+  const root = document.querySelector<HTMLElement>('[data-lab="body-current"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.bc')!;
+    const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const sum = root.querySelector<HTMLElement>('.bc-sum')!;
+    const PT: Record<string, [number, number]> = { H1: [106, 242], H2: [254, 242], F1: [148, 354], F2: [212, 354] };
+    const ENDS: Record<PathId, [string, string]> = { hh: ['H1', 'H2'], hf: ['H1', 'F2'], ff: ['F1', 'F2'] };
+    const ROUTE: Record<PathId, string> = {
+      hh: '106,242 128,196 160,148 190,168 200,148 232,196 254,242',
+      hf: '106,242 128,196 160,148 190,168 186,210 190,248 198,300 212,354',
+      ff: '148,354 162,300 170,248 180,256 190,248 198,300 212,354',
+    };
+    const ZNAME = ['אין זרם בגוף', 'אזור ראשון: כמעט לא מורגש', 'אזור שני: מורגש, בלי נזק', 'אזור שלישי: קשה לשחרר ולנשום', 'אזור רביעי: סכנת מוות'];
+    const gx = (mA: number) => 20 + (320 * (Math.log10(Math.min(10000, Math.max(0.1, mA))) + 1)) / 5;
+    const def: Scenario = { volt: '400dc', path: 'hh', wet: false, gloves: false, shoes: false, contact: 'poles' };
+    let s: Scenario = { ...def };
+    let hide = false;
+    const mAtxt = (x: number) => (x >= 100 ? Math.round(x).toString() : (Math.round(x * 10) / 10).toString());
+    const CNAME: Record<Contact, string> = { poles: 'שני הקטבים', chassis: 'קוטב + ושלדה', leak: 'קוטב + ושלדה, וה־− דולף לשלדה' };
+
+    const paint = () => {
+      if (still()) svg.classList.add('bc-still'); else svg.classList.remove('bc-still');
+      const v = VOLTS[s.volt];
+      const r = current(s);
+      const z = zone(r.mA);
+      const contact = contactsFor(s.volt).includes(s.contact) ? s.contact : 'poles';
+      q('.bc-volt').textContent = v.label;
+      const hv = isHighVoltage(v.u, v.ac);
+      q('.bc-class').textContent = hv ? 'מתח גבוה' : 'מתח נמוך';
+      q('.bc-class').toggleAttribute('data-low', !hv);
+      // חוטים
+      const [a, b] = ENDS[s.path];
+      const [ax, ay] = PT[a], [bx, by] = PT[b];
+      const toA = `128,65 128,80 48,80 48,${ay} ${ax - 12},${ay}`;
+      q('[data-w="a"]').setAttribute('points', s.tool ? `128,65 128,80 48,80 48,${ay} 52,${ay}` : toA);
+      const toB = contact === 'poles' ? `${bx + 12},${by} 300,${by} 300,80 232,80 232,65` : bx > 240 ? `${bx + 12},${by} 290,${by} 290,364` : `${bx},${by} ${bx},364`;
+      q('[data-w="b"]').setAttribute('points', toB);
+      const minus = q('[data-w="m"]'), mtext = q('.bc-mtext');
+      const showM = contact !== 'poles';
+      minus.toggleAttribute('hidden', !showM); mtext.toggleAttribute('hidden', !showM);
+      minus.setAttribute('data-kind', contact === 'leak' ? 'leak' : 'chassis');
+      mtext.textContent = contact === 'leak' ? 'זליגה לשלדה' : 'מינוס לשלדה';
+      if (contact === 'chassis' && v.it) { minus.toggleAttribute('hidden', true); mtext.toggleAttribute('hidden', true); }
+      q('.bc-tool').toggleAttribute('hidden', !s.tool);
+      if (s.tool) q('.bc-tool-r').textContent = `${s.tool} Ω`;
+      q('[data-s="a"]').setAttribute('cx', String(ax)); q('[data-s="a"]').setAttribute('cy', String(ay));
+      q('[data-s="b"]').setAttribute('cx', String(bx)); q('[data-s="b"]').setAttribute('cy', String(by));
+      q('.bc-gloves').toggleAttribute('hidden', !s.gloves);
+      q('.bc-shoes').toggleAttribute('hidden', !s.shoes);
+      const path = q('.bc-path');
+      path.setAttribute('points', ROUTE[s.path]);
+      path.setAttribute('data-z', hide ? '?' : String(z));
+      // מחוון
+      const mark = q('.bc-mark');
+      if (hide) {
+        q('.bc-read').textContent = `I = ? mA`;
+        q('.bc-zone').textContent = 'חשבו, ואז בדקו';
+        mark.toggleAttribute('hidden', true);
+      } else {
+        const R = r.R;
+        q('.bc-read').textContent = r.mA > 0 ? `I = ${v.u} / ${R} = ${mAtxt(r.mA)} mA` : 'I = 0 mA';
+        q('.bc-zone').textContent = r.why === 'no-circuit' ? 'אין מעגל סגור: אין זרם' : r.why ? 'הבידוד חוסם: הזרם זניח' : ZNAME[z];
+        mark.toggleAttribute('hidden', r.mA <= 0);
+        mark.setAttribute('transform', `translate(${gx(r.mA)},408)`);
+      }
+      const prot = [s.gloves && 'כפפות בידוד', s.shoes && 'נעליים מבודדות'].filter(Boolean).join(' + ') || 'בלי הגנה';
+      sum.innerHTML = `מתח <bdi dir="ltr">${v.label}</bdi> (${hv ? 'מתח גבוה' : 'לא מתח גבוה'}) · מסלול: ${PATHS[s.path].name} · עור ${s.wet ? 'רטוב' : 'יבש'} · ${prot} · מגע: ${CNAME[contact]}${s.tool ? ` · מברג <bdi dir="ltr">${s.tool} Ω</bdi> בטור` : ''}`;
+    };
+    const set = (p: Partial<Scenario>, h = false) => { s = { ...def, ...p }; hide = h; paint(); };
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const zoneOf = (sc: Scenario) => zone(current(sc).mA);
+    const calc = (sc: Scenario) => { const r = current(sc); return `<bdi dir="ltr">I = ${VOLTS[sc.volt].u} / ${r.R} = ${mAtxt(r.mA)} mA</bdi>`; };
+
+    // ---- משימת חיזוי אזור ----
+    const ZDESC = [
+      '',
+      'אזור ראשון: זרם זעיר, כמעט לא מורגש.',
+      'אזור שני: מורגש (עקצוץ), בלי נזק.',
+      'אזור שלישי: התכווצות שרירים, קשה לשחרר ולנשום. בדרך כלל חולף כשהזרם נפסק.',
+      'אזור רביעי: פרפור חדרים, הפסקת דופק ונשימה, כוויות. סכנת מוות.',
+    ];
+    const zoneOpts: Option[] = [1, 2, 3, 4].map((k) => ({ t: ZNAME[k], why: '' }));
+    let zq: Scenario = { ...def };
+    const zonePool: Scenario[] = [
+      { ...def, volt: '12dc' }, { ...def, volt: '12dc', path: 'hf' }, { ...def }, { ...def, volt: '230ac', path: 'hf' }, { ...def, volt: '800dc', path: 'ff' }, { ...def, volt: '400dc', path: 'hf', wet: true },
+    ];
+    const fillZone = () => {
+      const zz = zoneOf(zq);
+      zoneOpts.forEach((o, i) => {
+        o.ok = i + 1 === zz;
+        o.why = o.ok ? `נכון! ${calc(zq)}. ${ZDESC[zz]}` : `לא. ${calc(zq)}, וזה ${ZNAME[zz]}. ${ZNAME[i + 1].split(':')[0]} מתאים לזרם ${i + 1 < zz ? 'קטן' : 'גדול'} יותר.`;
+      });
+    };
+
+    // ---- תרחיש אקראי ----
+    const randOpts: Option[] = [
+      { t: 'אין זרם בגוף (או זרם זניח)', why: '' },
+      { t: 'זרם מורגש, בדרך כלל לא מסוכן (אזור 1–2)', why: '' },
+      { t: 'התכווצות שרירים, קשה לשחרר (אזור 3)', why: '' },
+      { t: 'מסוכן מאוד: פרפור חדרים (אזור 4)', why: '' },
+    ];
+    let rq: Scenario = { ...def };
+    const drawRandom = () => {
+      for (let n = 0; n < 50; n++) {
+        const volt = any<VoltId>(['12dc', '230ac', '400dc', '400dc', '800dc']);
+        const c: Scenario = { volt, path: any<PathId>(['hh', 'hf', 'ff']), wet: Math.random() < 0.4, gloves: Math.random() < 0.3, shoes: Math.random() < 0.3, contact: any(contactsFor(volt)) };
+        const mA = current(c).mA;
+        if (mA > 10 && mA < 40) continue; // לא מגרילים תרחיש על הגבול בין האזורים
+        rq = c; return;
+      }
+    };
+    const fillRandom = () => {
+      const r = current(rq), z = zone(r.mA);
+      const k = z === 0 ? 0 : z <= 2 ? 1 : z === 3 ? 2 : 3;
+      const reason = r.why === 'no-circuit' ? 'במערכת צפה קוטב אחד ושלדה לא סוגרים מעגל: הקוטב השני לא מחובר לשלדה.'
+        : r.why === 'gloves' ? 'המסלול עובר דרך הידיים, וכפפות הבידוד חוסמות אותו.'
+        : r.why === 'shoes' ? 'המסלול עובר דרך הרגליים, והנעליים המבודדות חוסמות אותו.'
+        : `${calc(rq)}. ${ZDESC[z]}`;
+      randOpts.forEach((o, i) => { o.ok = i === k; o.why = (o.ok ? 'נכון! ' : 'לא. ') + reason; });
+    };
+
+    // ---- סדר העזרה הראשונה ----
+    let lab: ReturnType<typeof runLab>;
+    const order = (box: HTMLElement) => {
+      let step = 0, mistakes = 0;
+      const mix = FIRST_AID.map((_, i) => i).sort(() => Math.random() - 0.5);
+      box.innerHTML = `<ol class="bc-order-log"></ol><div class="bc-order-acts">${mix.map((i) => `<button type="button" class="option" data-i="${i}">${FIRST_AID[i]}</button>`).join('')}</div>`;
+      const log = box.querySelector('.bc-order-log')!;
+      box.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.i);
+        if (i !== step) {
+          mistakes++;
+          const why = step === 0 ? 'קודם כול שומרים על עצמכם: מי שנוגע בנפגע שעדיין מחובר למתח מתחשמל בעצמו.'
+            : step === 1 ? 'לפני כל טיפול מנתקים את המתח או מרחיקים את הנפגע במוט המבודד.'
+            : step === 2 ? 'מזעיקים עזרה מוקדם, כדי שתגיע בזמן.'
+            : step === 3 ? 'עכשיו בודקים הכרה, נשימה ודופק.' : 'בסוף: בדיקה רפואית, גם אם הנפגע נראה בסדר.';
+          return lab.feedback(false, `עוד לא. ${why}`);
+        }
+        b.disabled = true; b.dataset.state = 'right';
+        const li = document.createElement('li'); li.textContent = FIRST_AID[i]; log.append(li);
+        step++;
+        if (step === FIRST_AID.length) {
+          const ok = mistakes === 0;
+          lab.feedback(ok, ok ? 'מושלם! זה הסדר. נזק ללב או כוויות פנימיות לא תמיד מורגשים מיד, ולכן גם הבדיקה הרפואית חובה.' : `סיימתם, עם ${mistakes} ${mistakes === 1 ? 'טעות' : 'טעויות'}. נסו שוב (לחצו על מספר המשימה) עד שתעברו בלי טעויות.`);
+          lab.report(ok);
+        } else lab.feedback(true, '✓ נכון. מה הצעד הבא?');
+      }));
+    };
+
+    let qU: VoltId = '400dc', qP: PathId = 'hh', qTool = 4000;
+    const REVEAL = new Set(['zone', 'why12', 'it-one', 'it-leak', 'random']);
+    const tasks: Task[] = [
+      {
+        id: 'heart', title: 'דרך מה עובר הזרם',
+        setup: () => set({ volt: '400dc', path: 'hh' }),
+        prompt: () => 'עובד נגע בשתי ידיו בשני הקטבים של סוללת ההנעה. הזרם עובר <b>יד ליד</b>. לחצו על האיבר שבדרך, שזרם דרכו מסוכן במיוחד.',
+        find: {
+          heart: [true, 'נכון! הלב. במסלול יד ליד הזרם עובר בחזה. עשרות מיליאמפר דרך הלב יכולים לגרום ל<b>פרפור חדרים</b> ולדום לב.'],
+          hand: [false, 'היד היא רק נקודת הכניסה והיציאה. הסכנה הגדולה היא באיבר שהזרם עובר בו בדרך: הלב.'],
+          head: [false, 'במסלול יד ליד הזרם לא עובר בראש. הוא עובר מכתף לכתף, דרך החזה.'],
+          belly: [false, 'במסלול יד ליד הזרם עובר בחלק העליון של הגוף, דרך החזה והלב, לא בבטן.'],
+          foot: [false, 'במסלול יד ליד הזרם לא מגיע לרגליים.'],
+        },
+      },
+      {
+        id: 'calc', title: 'חישוב הזרם', field: 'mA',
+        setup: () => { qU = any<VoltId>(['230ac', '400dc', '800dc']); qP = any<PathId>(['hh', 'hh', 'ff']); set({ volt: qU, path: qP }, true); },
+        prompt: () => `מתח <bdi dir="ltr">${VOLTS[qU].label}</bdi>, מסלול <b>${PATHS[qP].name}</b>, עור יבש (<bdi dir="ltr">${PATHS[qP].dry} Ω</bdi>). כמה זרם עובר בגוף, ב־<b>mA</b>?`,
+        check: (x) => {
+          const mA = (VOLTS[qU].u / PATHS[qP].dry) * 1000;
+          if (near(x, mA, 1)) { hide = false; paint(); return [true, `נכון! <bdi dir="ltr">I = ${VOLTS[qU].u} / ${PATHS[qP].dry} = ${mA / 1000} A = ${mA} mA</bdi>. זה פי ${Math.round(mA / 20)} בערך מכ־20 mA, שכבר עלולים להיות מסוכנים.`]; }
+          if (near(x, mA / 1000, 0.01)) return [false, `זו התוצאה ב<b>אמפר</b>. כפלו ב־1000: <bdi dir="ltr">1 A = 1000 mA</bdi>.`];
+          return [false, `הציבו בחוק אוהם: <bdi dir="ltr">I = U / R</bdi>, ואז המירו ל־mA.`];
+        },
+      },
+      {
+        id: 'zone', title: 'באיזה אזור?',
+        options: zoneOpts,
+        setup: () => { zq = { ...any(zonePool) }; set(zq, true); fillZone(); },
+        prompt: () => `התרחיש באיור: <bdi dir="ltr">${VOLTS[zq.volt].label}</bdi>, ${PATHS[zq.path].name}, עור ${zq.wet ? 'רטוב (460 Ω)' : 'יבש'}. חשבו את הזרם. לאיזה אזור בגרף הרגישות הוא מגיע?`,
+      },
+      {
+        id: 'why12', title: 'למה 12 V לא מסוכן',
+        setup: () => set({ volt: '12dc' }),
+        prompt: () => 'באיור: <bdi dir="ltr">12 V</bdi>, יד ליד, עור יבש. למה 12 V נחשב לא מסוכן ו־400 V קטלני?',
+        options: [
+          { t: 'באותה התנגדות גוף, הזרם גדל עם המתח: 12 mA מול 400 mA', ok: true, why: 'נכון! <bdi dir="ltr">12 / 1000 = 12 mA</bdi>: מורגש, בדרך כלל לא מסוכן. <bdi dir="ltr">400 / 1000 = 400 mA</bdi>: פי 20 בערך מהזרם שכבר עלול לגרום לפרפור חדרים.' },
+          { t: 'כי מתח של 12 V לא עובר בגוף בכלל', why: 'הוא עובר: <bdi dir="ltr">12 / 1000 = 12 mA</bdi>. זרם מורגש, אבל בדרך כלל לא מסוכן.' },
+          { t: 'כי למצבר 12 V אין מספיק זרם', why: 'המצבר יכול לספק זרם גדול. מה שקובע את הזרם בגוף הוא המתח והתנגדות הגוף: <bdi dir="ltr">I = U / R</bdi>.' },
+          { t: 'כי התנגדות הגוף גדלה במתח גבוה', why: 'בשיעור ההתנגדות קבועה, כ־1,000 Ω. הזרם גדל כי המתח גדל פי 33.' },
+        ],
+      },
+      {
+        id: 'wet', title: 'עור רטוב', field: 'mA',
+        setup: () => { qU = any<VoltId>(['230ac', '400dc']); set({ volt: qU, path: 'hf', wet: true }, true); },
+        prompt: () => `טכנאי עם ידיים רטובות נוגע ב־<bdi dir="ltr">${VOLTS[qU].label}</bdi>, מסלול יד לרגל. התנגדות הגוף ירדה ל־<bdi dir="ltr">460 Ω</bdi>. כמה זרם עובר, ב־mA?`,
+        check: (x) => {
+          const mA = (VOLTS[qU].u / 460) * 1000, dry = VOLTS[qU].u;
+          if (near(x, mA, mA * 0.02)) { hide = false; paint(); return [true, `נכון! <bdi dir="ltr">${VOLTS[qU].u} / 460 ≈ ${Math.round(mA)} mA</bdi>. בעור יבש (1,000 Ω) היו עוברים ${dry} mA. לחות, זיעה או פצע מורידים את R, והזרם גדל פי 2 בערך.`]; }
+          if (near(x, dry, 1)) return [false, 'זה הזרם בעור <b>יבש</b> (1,000 Ω). כאן העור רטוב: 460 Ω.'];
+          if (near(x, mA / 1000, 0.01)) return [false, 'זו התוצאה באמפר. כפלו ב־1000.'];
+          return [false, '<bdi dir="ltr">I = U / R</bdi> עם <bdi dir="ltr">R = 460 Ω</bdi>, ואז המירו ל־mA.'];
+        },
+      },
+      {
+        id: 'tool', title: 'מברג בטור', field: 'mA',
+        setup: () => { qTool = any([4000, 2000]); set({ volt: '230ac', path: 'hf', wet: qTool === 2000, tool: qTool }, true); },
+        prompt: () => `עובד נוגע ב־<bdi dir="ltr">230 V AC</bdi> דרך מברג ${qTool === 4000 ? 'נקי ויבש' : 'מלוכלך ורטוב'} (<bdi dir="ltr">${qTool} Ω</bdi>), מסלול יד לרגל, ${qTool === 4000 ? 'ידיים יבשות (1,000 Ω)' : 'ידיים רטובות (460 Ω)'}. ההתנגדויות בטור. כמה זרם עובר בגוף, ב־mA?`,
+        check: (x) => {
+          const Rb = qTool === 4000 ? 1000 : 460, Rt = qTool + Rb, mA = (230 / Rt) * 1000;
+          if (near(x, mA, 1)) { hide = false; paint(); return [true, `נכון! <bdi dir="ltr">R = ${qTool} + ${Rb} = ${Rt} Ω</bdi>, ‏<bdi dir="ltr">I = 230 / ${Rt} ≈ ${mAtxt(mA)} mA</bdi>. ${qTool === 4000 ? 'כלי נקי ויבש מקטין את הזרם, אבל הוא עדיין מעל 30 mA.' : 'לכלוך ולחות מכפילים את הזרם. לכן עובדים עם כלים מבודדים, נקיים ויבשים.'}`]; }
+          if (near(x, (230 / Rb) * 1000, 1)) return [false, 'שכחתם את המברג. ההתנגדויות <b>בטור</b>: מחברים את שתיהן.'];
+          return [false, 'בטור מחברים: <bdi dir="ltr">R = R<sub>מברג</sub> + R<sub>גוף</sub></bdi>, ואז <bdi dir="ltr">I = U / R</bdi>.'];
+        },
+      },
+      {
+        id: 'it-one', title: 'קוטב אחד במערכת צפה',
+        setup: () => set({ volt: '400dc', path: 'hh', contact: 'chassis' }, true),
+        prompt: () => 'ברכב חשמלי תקין, עובד נוגע ביד אחת ב<b>קוטב +</b> של <bdi dir="ltr">400 V</bdi>, וביד השנייה ב<b>שלדה</b>. מה קורה?',
+        options: [
+          { t: 'לא עובר זרם: הקוטב השני לא מחובר לשלדה, והמעגל לא נסגר', ok: true, why: 'נכון! שני הקטבים מבודדים מהשלדה (מערכת צפה, IT). בלי מסלול חזרה לקוטב השני אין זרם. ובכל זאת לא נוגעים: אם יש כבר זליגה, המעגל נסגר.' },
+          { t: 'עוברים 400 mA, כי השלדה היא המינוס', why: 'זה נכון ב־12 V, שם המינוס מחובר לשלדה. במתח הגבוה + ו־− מבודדים מהשלדה.' },
+          { t: 'עובר חצי מהזרם, כי נוגעים רק בקוטב אחד', why: 'אין "חצי מעגל". בלי מסלול חזרה לקוטב השני לא עובר זרם בכלל.' },
+          { t: 'עובר זרם רק אם הוא נועל נעליים מבודדות', why: 'נעליים מבודדות לא יוצרות זרם. הן רק חוסמות מסלול שעובר דרך הרגליים.' },
+        ],
+      },
+      {
+        id: 'it-leak', title: 'זליגה ועוד מגע',
+        setup: () => set({ volt: '400dc', path: 'hh', contact: 'leak' }, true),
+        prompt: () => 'הבידוד של <b>קוטב −</b> נפגע, והוא דולף לשלדה (הקו האדום המקווקו). עכשיו העובד נוגע בקוטב + ובשלדה. מה קורה?',
+        options: [
+          { t: 'מסוכן: דרך הזליגה המעגל נסגר, ועוברים כ־400 mA', ok: true, why: 'נכון! הזליגה הפכה את השלדה ל"קוטב −". לכן הרכב מנטר את הבידוד כל הזמן, ובמוסך בודקים בידוד במגר ומודדים שלוש מדידות.' },
+          { t: 'לא מסוכן, כי הוא עדיין נוגע רק בקוטב אחד', why: 'עם זליגה של הקוטב השני לשלדה, קוטב אחד ושלדה סוגרים מעגל דרך הגוף.' },
+          { t: 'מסוכן רק ב־800 V', why: 'גם ב־400 V: <bdi dir="ltr">400 / 1000 = 400 mA</bdi>, הרבה מעל הסף המסוכן.' },
+          { t: 'לא מסוכן, כי ניטור הבידוד תמיד מנתק מיד', why: 'ניטור הבידוד מתריע, ולפעמים משבית. לא סומכים עליו: מנתקים לפי הנוהל ומוודאים העדר מתח.' },
+        ],
+      },
+      {
+        id: 'protect', title: 'איזו הגנה חוסמת',
+        setup: () => set({ volt: '400dc', path: 'hh' }),
+        prompt: () => 'באיור: <bdi dir="ltr">400 V</bdi>, יד ליד, בלי הגנה. איזה ציוד יחסום את הזרם <b>במסלול הזה</b>?',
+        options: [
+          { t: 'כפפות בידוד (Class 0) בשתי הידיים', ok: true, why: 'נכון! הזרם נכנס ויוצא דרך הידיים. כפפה תקינה חוסמת אותו. לכן בודקים אותה לפני כל שימוש: תקן, תוקף, אטימות, בלי סדקים.' },
+          { t: 'נעליים מבודדות', why: 'נעליים מבודדות חוסמות מסלול שעובר ברגליים. ביד ליד הזרם לא עובר ברגליים.' },
+          { t: 'בגדי כותנה', why: 'כותנה מגינה מכוויות בקשת חשמלית (בד סינתטי נמס). היא לא מבודדת את הידיים.' },
+          { t: 'מגן פנים', why: 'מגן פנים מגן מקשת חשמלית, לא מזרם שעובר בין הידיים.' },
+        ],
+      },
+      {
+        id: 'random', title: 'תרחיש אקראי',
+        options: randOpts,
+        setup: () => { drawRandom(); set(rq, true); fillRandom(); },
+        prompt: () => 'תרחיש חדש בכל כניסה. קראו את הנתונים מתחת לאיור (מתח, מסלול, עור, הגנה, מגע). מה יקרה לעובד?',
+      },
+      {
+        id: 'first-aid', title: 'עובד התחשמל',
+        setup: () => set({ volt: '400dc', path: 'hh' }),
+        prompt: () => 'עובד התחשמל ועדיין נוגע ברכיב חי. לחצו על הפעולות <b>לפי הסדר</b>.',
+        explore: (box) => order(box),
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => set({ volt: '400dc', path: 'hh' }),
+        prompt: () => 'שנו את הנתונים וחזו את הזרם לפני שאתם מסתכלים. נסו: 12 V מול 400 V, יבש מול רטוב, קוטב אחד מול שני קטבים, כפפות מול נעליים.',
+        explore: (box) => {
+          box.innerHTML = `<div class="bc-ctl">
+            <label>מתח <select data-k="volt">${(Object.keys(VOLTS) as VoltId[]).map((k) => `<option value="${k}">${VOLTS[k].label}</option>`).join('')}</select></label>
+            <label>מסלול <select data-k="path">${(Object.keys(PATHS) as PathId[]).map((k) => `<option value="${k}">${PATHS[k].name}</option>`).join('')}</select></label>
+            <label>עור <select data-k="wet"><option value="0">יבש</option><option value="1">רטוב</option></select></label>
+            <label>מגע <select data-k="contact"></select></label>
+            <label><input type="checkbox" data-k="gloves"> כפפות בידוד</label>
+            <label><input type="checkbox" data-k="shoes"> נעליים מבודדות</label>
+          </div>`;
+          const g = <T extends HTMLElement>(k: string) => box.querySelector<T>(`[data-k="${k}"]`)!;
+          const selV = g<HTMLSelectElement>('volt'), selP = g<HTMLSelectElement>('path'), selW = g<HTMLSelectElement>('wet'), selC = g<HTMLSelectElement>('contact');
+          const cbG = g<HTMLInputElement>('gloves'), cbS = g<HTMLInputElement>('shoes');
+          selV.value = s.volt; selP.value = s.path;
+          const fillC = () => {
+            const list = contactsFor(selV.value as VoltId);
+            const keep = list.includes(selC.value as Contact) ? selC.value : 'poles';
+            selC.innerHTML = list.map((c) => `<option value="${c}">${CNAME[c]}</option>`).join('');
+            selC.value = keep;
+          };
+          const upd = () => {
+            fillC();
+            s = { volt: selV.value as VoltId, path: selP.value as PathId, wet: selW.value === '1', gloves: cbG.checked, shoes: cbS.checked, contact: selC.value as Contact };
+            hide = false; paint();
+          };
+          fillC();
+          box.querySelectorAll('select, input').forEach((el) => el.addEventListener('change', upd));
+        },
+      },
+    ];
+    lab = runLab(root, 'body-current', tasks);
+    // במשימות בחירה, הזרם במחוון נחשף אחרי הבדיקה
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (REVEAL.has(lab.current().id) && !root.querySelector<HTMLElement>('.lab-fb')!.hidden && root.querySelector('.lab-opts [data-state="right"]')) { hide = false; paint(); }
+    });
+  }
+</script>

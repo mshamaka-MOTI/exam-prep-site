@@ -9,7 +9,7 @@ mustKnow:
   - "לבדוק מערכת טעינה: מתח ויסות, זרם, אדוות AC ממיישרים"
   - "לבצע בדיקת מפל מתח במעגל המתנע ולאבחן התנעה איטית"
   - "למדוד זרם זליגה (parasitic drain) ולאתר צרכן"
-labs: ["alternator", "starter", "crank-current"]
+labs: ["alternator", "starter", "crank-current", "starter-solenoid"]
 ---
 
 ## רקע: שלוש מערכות שתלויות זו בזו
@@ -147,6 +147,10 @@ labs: ["alternator", "starter", "crank-current"]
 הסולנואיד נמשך (הקליק), אבל הזרם לא עובר במגע הראשי. מודדים מתח בהדק 30 ובהדק 50 בזמן ההפעלה.
 
 </div>
+
+בהתנסות הבאה רואים מה קורה בתוך הסולנואיד: סליל המשיכה, סליל ההחזקה, קליק ואין קליק.
+
+<div data-lab-slot="starter-solenoid"></div>
 
 <div data-lab-slot="starter"></div>
 

@@ -1,0 +1,456 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: עקרון פארטו, מלאי ABC, זמן תקן והצעת מחיר (שיעור 737003/service-center).
+// תצוגה א: טבלת חלפים → ערך = כמות × מחיר, ממוין, עם אחוז מצטבר וקבוצות A/B/C.
+// תצוגה ב: הצעת מחיר לפי זמן תקן, ומדדי ביצוע (ניצולת, יעילות, פריון).
+// החישובים ב־src/lib/paretoAbc.ts. גבולות הקבוצות 80/15/5 מקובלים (השיעור לא קובע). המחסן לדוגמה, הזמנים והמחירים להמחשה.
+import '../../styles/labs.css';
+const ROWS = Array.from({ length: 10 }, (_, i) => i);
+const X0 = 226, SC = 1.96; // 0% ב־x=250, 100% ב־x=30
+const RY = (i: number) => 58 + i * 30;
+---
+
+<section class="lab card" data-lab="pareto-abc" data-step-title="התנסות: פארטו, ABC וזמן תקן">
+  <h2>התנסות: איפה הכסף במחסן, וכמה עולה התיקון</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    ממיינים חלפים לפי <b>ערך</b> (כמות × מחיר), רואים איך <b>מעט פריטים</b> מרכזים את רוב הערך, ומחלקים לקבוצות <b>A, B, C</b>.
+    אחר כך מחשבים <b>מחיר עבודה</b> לפי זמן תקן, <b>הצעת מחיר</b>, ומדדי ביצוע של מכונאי.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-pa-t" class="pa">
+        <title id="lab-pa-t">תרשים פארטו של חלפים במחסן: עמודה לכל חלק לפי אחוז מהערך, קו של אחוז מצטבר, וקבוצות A, B, C. או: טופס הצעת מחיר לפי זמן תקן ומדדי ביצוע</title>
+
+        <!-- א. תרשים פארטו -->
+        <g class="pa-v" data-v="pareto">
+          <text x="350" y="22" class="wd-t wd-b pa-end">ניתוח פארטו: ערך החלפים במחסן</text>
+          <text x="350" y="46" class="wd-t wd-s pa-end pa-sm">חלק וערך</text>
+          <text x={X0} y="46" class="pa-ax pa-mid" direction="ltr">0%</text>
+          <text x={X0 - 50 * SC} y="46" class="pa-ax pa-mid" direction="ltr">50%</text>
+          <text x={X0 - 100 * SC} y="46" class="pa-ax pa-mid" direction="ltr">100%</text>
+          <line x1={X0} y1="52" x2={X0} y2="358" class="pa-axis" />
+          <line class="pa-lim" data-lim="a" x1={X0 - 80 * SC} y1="52" x2={X0 - 80 * SC} y2="358" />
+          <line class="pa-lim" data-lim="b" x1={X0 - 95 * SC} y1="52" x2={X0 - 95 * SC} y2="358" />
+          {ROWS.map((i) => (
+            <g class={`pa-row lab-hot${i % 2 ? " pa-odd" : ""}`} data-part={`r${i}`} data-i={String(i)}>
+              <rect x="20" y={RY(i)} width="336" height="28" class="pa-hit" />
+              <rect x={X0} y={RY(i) + 6} width="0" height="16" class="pa-bar" />
+              <circle cx="240" cy={RY(i) + 14} r="9" class="pa-badge" />
+              <text x="240" y={RY(i) + 18.5} class="pa-cls pa-mid" direction="ltr">A</text>
+              <text x="350" y={RY(i) + 13} class="wd-t pa-end pa-name">חלק</text>
+              <text x="350" y={RY(i) + 26} class="pa-val pa-end" direction="ltr">0</text>
+            </g>
+          ))}
+          <polyline class="pa-cum" points="0,0" />
+          {ROWS.map((i) => <circle class="pa-dot" data-i={String(i)} r="3.5" cx="-10" cy="-10" />)}
+          <text x={X0 - 80 * SC} y="374" class="pa-ax pa-mid" direction="ltr">80%</text>
+          <text x={X0 - 95 * SC} y="374" class="pa-ax pa-mid" direction="ltr">95%</text>
+          <text x="350" y="374" class="wd-t wd-s pa-end pa-sm">קו: אחוז מצטבר</text>
+          <!-- סיכום לפי קבוצות -->
+          <text x="330" y="398" class="wd-t wd-s pa-mid pa-sm">קבוצה</text>
+          <text x="250" y="398" class="wd-t wd-s pa-mid pa-sm">פריטים</text>
+          <text x="165" y="398" class="wd-t wd-s pa-mid pa-sm">מהיחידות</text>
+          <text x="75" y="398" class="wd-t wd-s pa-mid pa-sm">מהערך</text>
+          {['A', 'B', 'C'].map((c, k) => (
+            <g class="pa-sum" data-c={c}>
+              <circle cx="330" cy={414 + k * 20} r="8" class="pa-badge" data-cls={c} />
+              <text x="330" y={418 + k * 20} class="pa-cls pa-mid" direction="ltr">{c}</text>
+              <text x="250" y={419 + k * 20} class="pa-num pa-mid" data-f="n" direction="ltr">0</text>
+              <text x="165" y={419 + k * 20} class="pa-num pa-mid" data-f="q" direction="ltr">0%</text>
+              <text x="75" y={419 + k * 20} class="pa-num pa-mid" data-f="v" direction="ltr">0%</text>
+            </g>
+          ))}
+        </g>
+
+        <!-- ב. הצעת מחיר ומדדי ביצוע -->
+        <g class="pa-v" data-v="quote" hidden>
+          <text x="350" y="22" class="wd-t wd-b pa-end">הצעת מחיר לפי זמן תקן</text>
+          <rect x="14" y="34" width="332" height="216" rx="8" class="wd-box" />
+          <text x="334" y="58" class="wd-t pa-end">פעולה</text><text x="26" y="58" class="wd-t wd-b" data-pq="job">פעולה</text>
+          <text x="334" y="86" class="wd-t pa-end">זמן תקן לפי היצרן</text><text x="26" y="86" class="pa-num" direction="ltr" data-pq="std">0</text>
+          <text x="334" y="112" class="wd-t pa-end">זמן בפועל</text><text x="26" y="112" class="pa-num" direction="ltr" data-pq="act">0</text>
+          <text x="334" y="138" class="wd-t pa-end">מחיר שעת עבודה (בשלט)</text><text x="26" y="138" class="pa-num" direction="ltr" data-pq="rate">0</text>
+          <text x="334" y="164" class="wd-t pa-end">מחיר עבודה</text><text x="26" y="164" class="pa-num" direction="ltr" data-pq="labor">0</text>
+          <text x="334" y="190" class="wd-t pa-end">חלקים</text><text x="26" y="190" class="pa-num" direction="ltr" data-pq="parts">0</text>
+          <line x1="26" y1="204" x2="334" y2="204" class="wd-w" />
+          <text x="334" y="230" class="wd-t wd-b pa-end">סך הכול בהצעה</text><text x="26" y="230" class="pa-num pa-big" direction="ltr" data-pq="total">0</text>
+
+          <text x="350" y="282" class="wd-t wd-b pa-end">מדדי ביצוע של מכונאי ביום אחד</text>
+          {[['att', 'נוכחות במוסך'], ['worked', 'עבודה על רכבים'], ['done', 'שעות תקן שבוצעו']].map(([k, n], i) => (
+            <g>
+              <text x="350" y={308 + i * 28} class="wd-t pa-end pa-sm">{n}</text>
+              <rect x={X0 - 12} y={296 + i * 28} width="0" height="16" class={`pa-hbar pa-hbar-${k}`} data-h={k} />
+              <text x="20" y={308 + i * 28} class="pa-num" direction="ltr" data-hv={k}>0</text>
+            </g>
+          ))}
+          {[['util', 'ניצולת', 300], ['eff', 'יעילות', 180], ['prod', 'פריון', 60]].map(([k, n, x]) => (
+            <g>
+              <rect x={Number(x) - 52} y="390" width="104" height="66" rx="8" class="pa-kpi" />
+              <text x={x} y="412" class="wd-t pa-mid">{n}</text>
+              <text x={x} y="440" class="pa-num pa-big pa-mid" direction="ltr" data-k={k}>0%</text>
+            </g>
+          ))}
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>ערך:</b> כמות × מחיר יחידה. ממיינים מהיקר לזול. <b>אחוז מצטבר:</b> סכום הערכים עד החלק הזה, חלקי הערך הכולל.</span>
+        <span><b>קבוצות (חלוקה מקובלת 80/15/5, השיעור לא קובע גבולות):</b> מצטבר עד 80% → A, עד 95% → B, השאר C. החלק הראשון תמיד A.</span>
+        <span><b>מחיר עבודה</b> = זמן תקן × מחיר שעת עבודה. <b>הצעת מחיר</b> = מחיר עבודה + חלקים.</span>
+        <span><b>ניצולת</b> = עבודה על רכבים ÷ נוכחות. <b>יעילות</b> = שעות תקן ÷ עבודה על רכבים. <b>פריון</b> = שעות תקן ÷ נוכחות.</span>
+        <span>המחסן לדוגמה, זמני התקן והמחירים להמחשה בלבד. הדוגמה עם מחשבי הרכב מהשיעור.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737003/service-center': [
+      { id: '737003/practice/svc-02', t: 'פארטו במלאי' },
+      { id: '737003/practice/svc-01', t: 'עקרון פארטו' },
+      { id: '737003/practice/svc-05', t: 'זמן תקן' },
+      { id: '737003/practice/svc-07', t: 'יעילות' },
+      { id: '737003/practice/svc-06', t: 'ניצולת' },
+      { id: '737003/practice/svc-10', t: 'עלות גבוהה מההערכה' },
+      { id: '737003/2024-spring/q03', t: 'זמן תקן ועקרון פארטו בלקוחות ובמלאי' },
+      { id: '737003/2026-spring/q03', t: 'עקרון פארטו במחסן, ו־FIFO מול LIFO' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .pa [hidden] { display: none; }
+  .pa .pa-end { text-anchor: end; }
+  .pa .pa-mid { text-anchor: middle; }
+  .pa .pa-sm { font-size: 12.5px; }
+  .pa .pa-ax { font: 600 12.5px ui-monospace, Consolas, monospace; fill: #3f4b5e; }
+  .pa .pa-axis { stroke: #64748b; stroke-width: 1.2; }
+  .pa .pa-lim { stroke: #7c3aed; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .pa .pa-hit { fill: transparent; }
+  .pa .pa-odd .pa-hit { fill: #f1f5f9; }
+  .pa .pa-bar { fill: #94a3b8; }
+  .pa [data-cls='A'] .pa-bar, .pa .pa-badge[data-cls='A'] { fill: #dc2626; }
+  .pa [data-cls='B'] .pa-bar, .pa .pa-badge[data-cls='B'] { fill: #d97706; }
+  .pa [data-cls='C'] .pa-bar, .pa .pa-badge[data-cls='C'] { fill: #2563eb; }
+  .pa [data-cls='A'] .pa-badge { fill: #dc2626; }
+  .pa [data-cls='B'] .pa-badge { fill: #d97706; }
+  .pa [data-cls='C'] .pa-badge { fill: #2563eb; }
+  .pa .pa-badge { fill: #64748b; }
+  .pa .pa-cls { font: 700 12px ui-monospace, Consolas, monospace; fill: #fff; stroke: none !important; }
+  .pa .pa-name { font-size: 12.5px; }
+  .pa .pa-val { font: 600 10.5px ui-monospace, Consolas, monospace; fill: #3f4b5e; }
+  .pa .pa-ask .pa-val { fill: #b91c1c; }
+  .pa .pa-cum { fill: none; stroke: #1e293b; stroke-width: 2; }
+  .pa .pa-dot { fill: #fff; stroke: #1e293b; stroke-width: 2; }
+  .pa.pa-nocum .pa-cum, .pa.pa-nocum .pa-dot { display: none; }
+  .pa .pa-num { font: 700 13px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .pa .pa-big { font-size: 16px; }
+  .pa .pa-hbar { fill: #94a3b8; }
+  .pa .pa-hbar-worked { fill: #2563eb; }
+  .pa .pa-hbar-done { fill: #16a34a; }
+  .pa .pa-kpi { fill: #f8fafc; stroke: #94a3b8; }
+  .pa-tbl { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  .pa-tbl th { text-align: start; font-weight: 600; padding: 2px 4px; }
+  .pa-tbl td { padding: 2px 3px; }
+  .pa-tbl input { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); box-sizing: border-box; }
+  .pa-tbl td:first-child { width: 42%; }
+  .pa-tbl .btn { padding: 2px 8px; }
+  .pa-x .lab-controls .btn[aria-pressed='true'] { outline: 3px solid var(--accent); }
+  .pa-qf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; }
+  .pa-qf label { display: grid; gap: 2px; font-size: 0.88rem; }
+  .pa-qf input { font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); }
+</style>
+
+<script>
+  import { runLab, near, pick, type Task, type Option } from '../../lib/lab';
+  import { LESSON_PARTS, DEMO_PARTS, analyze, summary, laborPrice, quoteTotal, utilization, efficiency, productivity, type Part, type Cls } from '../../lib/paretoAbc';
+  const root = document.querySelector<HTMLElement>('[data-lab="pareto-abc"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.pa')!;
+    const X0 = 226, SC = 1.96, RY = (i: number) => 58 + i * 30;
+    const nis = (n: number) => '₪' + Math.round(n).toLocaleString('en-US');
+    const pc = (n: number, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString() + '%';
+    const hh = (n: number) => `${Math.round(n * 100) / 100} h`;
+    const JOBS = ['החלפת רצועת תזמון', 'החלפת מצמד', 'החלפת משאבת מים', 'החלפת רפידות ודיסקים', 'טיפול תקופתי'];
+    const st = {
+      view: 'pareto' as 'pareto' | 'quote',
+      parts: DEMO_PARTS.map((p) => ({ ...p })) as Part[],
+      ask: -1, // שורה שהערך שלה מוסתר (משימת חישוב)
+      nocum: false,
+      nocls: false, // מסתירים את הקבוצות (משימת לחיצה)
+      askCls: -1, // שורה שהקבוצה שלה מוסתרת (משימת סיווג)
+      q: { job: JOBS[0], std: 3, act: 3.5, rate: 250, parts: 1200, att: 8, worked: 7, done: 8.4 },
+    };
+    let A = analyze(st.parts);
+
+    const paint = () => {
+      A = analyze(st.parts);
+      svg.querySelectorAll<SVGGElement>('.pa-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== st.view));
+      svg.classList.toggle('pa-nocum', st.nocum);
+      const pts: string[] = [`${X0},${RY(0)}`];
+      svg.querySelectorAll<SVGGElement>('.pa-row').forEach((g) => {
+        const i = Number(g.dataset.i), r = A.rows[i];
+        g.toggleAttribute('hidden', !r);
+        const dot = svg.querySelector<SVGCircleElement>(`.pa-dot[data-i="${i}"]`)!;
+        dot.toggleAttribute('hidden', !r);
+        if (!r) return;
+        const hide = st.nocls || i === st.askCls;
+        g.dataset.cls = hide ? '' : r.cls;
+        g.classList.toggle('pa-ask', i === st.ask);
+        const bar = g.querySelector('.pa-bar')!;
+        bar.setAttribute('x', String(X0 - r.share * SC)); bar.setAttribute('width', String(Math.max(0.5, r.share * SC)));
+        g.querySelector('.pa-cls')!.textContent = hide ? '?' : r.cls;
+        g.querySelector('.pa-name')!.textContent = r.name || '(בלי שם)';
+        g.querySelector('.pa-val')!.textContent = i === st.ask ? `${r.qty}×${nis(r.price)} = ?` : `${r.qty}×${nis(r.price)}=${nis(r.value)}`;
+        const cx = X0 - r.cum * SC, cy = RY(i) + 28;
+        dot.setAttribute('cx', String(cx)); dot.setAttribute('cy', String(cy));
+        pts.push(`${cx.toFixed(1)},${cy}`);
+      });
+      svg.querySelector('.pa-cum')!.setAttribute('points', pts.join(' '));
+      const s = summary(A.rows);
+      (['A', 'B', 'C'] as Cls[]).forEach((c) => {
+        const g = svg.querySelector(`.pa-sum[data-c="${c}"]`)!;
+        const hid = st.nocls || st.askCls >= 0;
+        g.querySelector('[data-f="n"]')!.textContent = hid ? '?' : String(s[c].n);
+        g.querySelector('[data-f="q"]')!.textContent = hid ? '?' : pc(s[c].qtyShare);
+        g.querySelector('[data-f="v"]')!.textContent = hid ? '?' : pc(s[c].valueShare);
+      });
+      // הצעת מחיר
+      const Q = st.q, set = (k: string, v: string) => (svg.querySelector(`[data-pq="${k}"]`)!.textContent = v);
+      set('job', Q.job); set('std', hh(Q.std)); set('act', hh(Q.act)); set('rate', nis(Q.rate));
+      set('labor', `${Q.std} × ${Q.rate} = ${nis(laborPrice(Q.std, Q.rate))}`); set('parts', nis(Q.parts));
+      set('total', nis(quoteTotal(Q.std, Q.rate, Q.parts)));
+      const mx = Math.max(Q.att, Q.worked, Q.done, 1);
+      (['att', 'worked', 'done'] as const).forEach((k) => {
+        const b = svg.querySelector(`[data-h="${k}"]`)!, w = (Q[k] / mx) * 160;
+        b.setAttribute('x', String(X0 - 12 - w)); b.setAttribute('width', String(Math.max(0.5, w)));
+        svg.querySelector(`[data-hv="${k}"]`)!.textContent = hh(Q[k]);
+      });
+      svg.querySelector('[data-k="util"]')!.textContent = pc(utilization(Q.worked, Q.att));
+      svg.querySelector('[data-k="eff"]')!.textContent = pc(efficiency(Q.done, Q.worked));
+      svg.querySelector('[data-k="prod"]')!.textContent = pc(productivity(Q.done, Q.att));
+    };
+
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    // מחסן אקראי: כמויות שונות סביב המחסן לדוגמה
+    const randParts = () => DEMO_PARTS.map((p) => ({ ...p, qty: Math.max(1, Math.round((p.qty * pick(5, 15)) / 10)) }));
+    const reset = (s: Partial<typeof st> = {}) => { Object.assign(st, { view: 'pareto', ask: -1, nocum: false, nocls: false, askCls: -1 }, s); paint(); };
+    const randQuote = () => {
+      const std = pick(2, 12) / 2, rate = pick(20, 40) * 10;
+      st.q = { job: any(JOBS), std, act: std + pick(-2, 3) / 2, rate, parts: pick(4, 40) * 50, att: 8, worked: pick(12, 16) / 2, done: pick(10, 20) / 2 };
+      if (st.q.act <= 0) st.q.act = std;
+    };
+
+    const clsOpts: (Option & { c: Cls })[] = (['A', 'B', 'C'] as Cls[]).map((c) => ({ c, t: c === 'A' ? 'קבוצה A: בקרה צמודה' : c === 'B' ? 'קבוצה B: בקרה בינונית' : 'קבוצה C: ניהול פשוט', why: '' }));
+    const whyCls = (r: { name: string; cum: number; cls: Cls; rank: number }) =>
+      `${r.name} במקום ${r.rank + 1}, והאחוז המצטבר אצלו <bdi dir="ltr">${pc(r.cum)}</bdi>. ` +
+      (r.cls === 'A' ? (r.rank === 0 ? 'זה החלק היקר ביותר, ולכן A.' : 'עד 80% מצטבר → A.') : r.cls === 'B' ? 'מעל 80% ועד 95% → B.' : 'מעל 95% → C.');
+    let ki = 0, kk = 2, sh = { first: true, parts: LESSON_PARTS as Part[] };
+    let qx = { std: 3, rate: 250, parts: 0, act: 3.5 }, mk: 'util' | 'eff' | 'prod' = 'eff';
+
+    const tasks: Task[] = [
+      {
+        id: 'value', title: 'חישוב: ערך של חלק', field: '₪',
+        setup: () => { const p = randParts(); reset({ parts: p }); ki = pick(0, A.rows.length - 1); st.ask = ki; paint(); },
+        prompt: () => { const r = A.rows[ki]; return `בשורה המסומנת: <b>${r.name}</b>, <bdi dir="ltr">${r.qty}</bdi> יחידות בשנה, מחיר יחידה <bdi dir="ltr">${nis(r.price)}</bdi>. מה הערך השנתי של החלק הזה?`; },
+        check: (x) => {
+          const r = A.rows[ki];
+          if (near(x, r.value, 0.5)) return [true, `נכון! ערך = כמות × מחיר = <bdi dir="ltr">${r.qty} × ${r.price} = ${nis(r.value)}</bdi>. לפי הערך, ולא לפי מספר היחידות, ממיינים בפארטו.`];
+          return [false, 'ערך = כמות × מחיר יחידה. כופלים את מספר היחידות במחיר של יחידה אחת.'];
+        },
+      },
+      {
+        id: 'cum', title: 'חישוב: אחוז מצטבר', field: '%',
+        setup: () => { reset({ parts: randParts(), nocum: true }); kk = pick(2, 4); },
+        prompt: () => `הערך הכולל של המחסן <bdi dir="ltr">${nis(A.total)}</bdi>. הקו המצטבר מוסתר. מה <b>האחוז המצטבר</b> של ${kk} החלקים היקרים ביותר (השורות העליונות)? (ספרה אחת אחרי הנקודה)`,
+        check: (x) => {
+          const sum = A.rows.slice(0, kk).reduce((s, r) => s + r.value, 0), c = (sum / A.total) * 100;
+          const ok = near(x, c, 0.15);
+          if (ok) { st.nocum = false; paint(); }
+          if (ok) return [true, `נכון! <bdi dir="ltr">${A.rows.slice(0, kk).map((r) => r.value.toLocaleString('en-US')).join(' + ')} = ${sum.toLocaleString('en-US')}</bdi>, ו־<bdi dir="ltr">${sum.toLocaleString('en-US')} / ${A.total.toLocaleString('en-US')} = ${pc(c)}</bdi>. הקו המצטבר מוצג עכשיו.`];
+          if (near(x, A.rows[kk - 1].share, 0.15)) return [false, 'זה האחוז של שורה אחת בלבד. "מצטבר" = סכום כל השורות מהראשונה עד השורה הזו.'];
+          return [false, 'מחברים את הערכים של השורות העליונות, מחלקים בערך הכולל, וכופלים ב־100.'];
+        },
+      },
+      {
+        id: 'classify', title: 'לאיזו קבוצה שייך החלק',
+        options: clsOpts,
+        setup: () => {
+          reset({ parts: randParts() });
+          ki = pick(0, A.rows.length - 1);
+          const r = A.rows[ki];
+          st.askCls = ki; paint();
+          clsOpts.forEach((o) => { o.ok = o.c === r.cls; o.why = (o.ok ? 'נכון! ' : 'לא. ') + whyCls(r); });
+        },
+        prompt: () => `לפי התרשים (חלוקה מקובלת 80/15/5): לאיזו קבוצה שייך <b>${A.rows[ki].name}</b> (הסימן ? בתרשים)? מסתכלים על הנקודה של האחוז המצטבר שלו ועל הקווים של 80% ו־95%. (בכל כניסה מחסן אחר)`,
+      },
+      {
+        id: 'find-a', title: 'איזה חלק לבקרה צמודה',
+        setup: () => {
+          reset({ parts: randParts(), nocls: true });
+          const t = tasks.find((x) => x.id === 'find-a')!;
+          t.find = {};
+          A.rows.forEach((r, i) => {
+            t.find![`r${i}`] = r.cls === 'A'
+              ? [true, `נכון! ${r.name} בקבוצה A: <bdi dir="ltr">${pc(r.share)}</bdi> מהערך. לפריטים היקרים נותנים את מירב תשומת הלב: ספירה צמודה, הזמנה מדויקת ואחסון מאובטח.`]
+              : [false, `לא. ${r.name} בקבוצה ${r.cls}: רק <bdi dir="ltr">${pc(r.share)}</bdi> מהערך${r.qtyShare > 20 ? ', גם אם יש ממנו הרבה יחידות' : ''}. את הזולים והרבים מנהלים בפשטות.`];
+          });
+        },
+        prompt: () => 'לפי עקרון פארטו, <b>לחצו</b> על חלק שצריך לקבל <b>בקרה צמודה</b> (ספירה צמודה, הזמנה מדויקת, אחסון מאובטח).',
+        find: {},
+      },
+      {
+        id: 'why-a', title: 'למה בקרה צמודה ל־A',
+        setup: () => reset({ parts: DEMO_PARTS.map((p) => ({ ...p })) }),
+        options: [
+          { t: 'כי יש מהם הכי הרבה יחידות במחסן', why: 'לא. בתרשים רואים ש־A הם מעט יחידות (בערך 7% במחסן לדוגמה). הרבה יחידות יש דווקא ב־C, הזולים.' },
+          { t: 'כי מעט פריטים מרכזים את רוב ערך המלאי, וטעות בהם עולה הכי הרבה כסף', ok: true, why: 'נכון! במחסן לדוגמה 3 חלקים הם כ־79% מהערך. ספירה צמודה, הזמנה מדויקת ואחסון מאובטח שומרים על רוב הכסף שבמחסן.' },
+          { t: 'כי הם מתיישנים מהר, כמו צמיגים וגומיות', why: 'לא. התיישנות היא סיבה לשיטת FIFO (הוותיק יוצא ראשון), לא לחלוקת פארטו לפי ערך.' },
+          { t: 'כדי להחזיק מהם מלאי גדול, שלא יחסרו', why: 'לא. לפי השיעור, מפריטי A מחזיקים מלאי קטן ומזמינים לעיתים קרובות, כי מלאי גדול שלהם "מקפיא" הרבה כסף. מלאי גדול מחזיקים מ־C.' },
+        ],
+        prompt: () => 'במחסן לדוגמה: למה מפריטי <b dir="ltr">A</b> צריך את מירב תשומת הלב?',
+      },
+      {
+        id: 'lesson-share', title: 'הדוגמה מהשיעור: כמה אחוז מהערך', field: '%',
+        setup: () => {
+          if (sh.first) { sh = { first: false, parts: LESSON_PARTS.map((p) => ({ ...p })) }; }
+          else sh = { first: false, parts: [{ name: 'מחשב רכב', qty: pick(3, 8), price: pick(40, 80) * 100 }, { name: 'רפידות בלם', qty: pick(20, 60, 5), price: pick(15, 35) * 10 }, { name: 'מסנן', qty: pick(80, 200, 10), price: pick(2, 5) * 10 }] };
+          reset({ parts: sh.parts });
+        },
+        prompt: () => { const r = A.rows; const lesson = r.length === 3 && r[0].value === 30000 && r[1].value === 10000; return `${lesson ? 'הדוגמה מהשיעור' : 'מחסן קטן'}: ${r.map((x) => `${x.name} <bdi dir="ltr">${nis(x.value)}</bdi>`).join(', ')}. איזה אחוז <b>מהערך</b> הם מחשבי הרכב? (בלי סימן %)`; },
+        check: (x) => {
+          const r = A.rows.find((y) => y.name === 'מחשב רכב')!;
+          if (near(x, r.share, 0.6)) return [true, `נכון! <bdi dir="ltr">${r.value.toLocaleString('en-US')} / ${A.total.toLocaleString('en-US')} ≈ ${pc(r.share)}</bdi>, אבל הם רק <bdi dir="ltr">${pc(r.qtyShare)}</bdi> מהיחידות (<bdi dir="ltr">${r.qty} / ${A.units}</bdi>). מעט פריטים, רוב הערך.`];
+          if (near(x, r.qtyShare, 0.6)) return [false, 'זה האחוז מ<b>מספר היחידות</b>. השאלה על <b>הערך</b>: ערך מחשבי הרכב חלקי הערך הכולל.'];
+          return [false, 'מחלקים את ערך מחשבי הרכב בסכום הערכים של כל החלקים, וכופלים ב־100.'];
+        },
+      },
+      {
+        id: 'labor', title: 'חישוב: מחיר עבודה', field: '₪',
+        setup: () => { randQuote(); reset({ view: 'quote' }); qx = { ...st.q }; svg.querySelector('[data-pq="labor"]')!.textContent = '?'; svg.querySelector('[data-pq="total"]')!.textContent = '?'; },
+        prompt: () => `${st.q.job}: זמן התקן לפי היצרן <bdi dir="ltr">${qx.std} h</bdi>, ומחיר שעת עבודה <bdi dir="ltr">${nis(qx.rate)}</bdi>. מה מחיר העבודה בהצעת המחיר?`,
+        check: (x) => {
+          const L = laborPrice(qx.std, qx.rate);
+          if (near(x, L, 0.5)) { paint(); return [true, `נכון! מחיר עבודה = זמן תקן × מחיר שעה = <bdi dir="ltr">${qx.std} × ${qx.rate} = ${nis(L)}</bdi>. מחשבים לפי זמן התקן, לא לפי הזמן שהעבודה לקחה בפועל.`]; }
+          if (near(x, qx.act * qx.rate, 0.5)) return [false, 'חישבתם לפי הזמן <b>בפועל</b>. מחיר העבודה בהצעה נקבע לפי <b>זמן התקן</b>.'];
+          return [false, 'מחיר עבודה = זמן תקן (שעות) × מחיר שעת עבודה.'];
+        },
+      },
+      {
+        id: 'quote', title: 'חישוב: הצעת מחיר', field: '₪',
+        setup: () => { randQuote(); reset({ view: 'quote' }); qx = { ...st.q }; svg.querySelector('[data-pq="total"]')!.textContent = '?'; },
+        prompt: () => `${st.q.job}: זמן תקן <bdi dir="ltr">${qx.std} h</bdi>, מחיר שעה <bdi dir="ltr">${nis(qx.rate)}</bdi>, וחלקים ב־<bdi dir="ltr">${nis(qx.parts)}</bdi>. מה הסכום הכולל בהצעת המחיר?`,
+        check: (x) => {
+          const L = laborPrice(qx.std, qx.rate), Tt = quoteTotal(qx.std, qx.rate, qx.parts);
+          if (near(x, Tt, 0.5)) { paint(); return [true, `נכון! <bdi dir="ltr">${qx.std} × ${qx.rate} = ${nis(L)}</bdi> עבודה, ועוד <bdi dir="ltr">${nis(qx.parts)}</bdi> חלקים: <bdi dir="ltr">${nis(Tt)}</bdi>. לפי סעיף 132 ההצעה מפרטת פעולות, שעות עבודה צפויות, חלקים ותשלומים.`]; }
+          if (near(x, L, 0.5)) return [false, 'זה רק מחיר העבודה. מוסיפים את מחיר החלקים.'];
+          return [false, 'הצעת מחיר = זמן תקן × מחיר שעה + מחיר החלקים.'];
+        },
+      },
+      {
+        id: 'max-hours', title: 'עבד יותר מהתקן',
+        options: [{ t: '', ok: true, why: '' }, { t: '', why: '' }, { t: '', why: '' }],
+        setup: () => {
+          randQuote();
+          st.q.act = st.q.std + pick(1, 3) / 2;
+          reset({ view: 'quote' });
+          const t = tasks.find((x) => x.id === 'max-hours')!, Q = st.q;
+          t.options![0].t = `${Q.std} שעות (זמן התקן): <bdi dir="ltr">${nis(Q.std * Q.rate)}</bdi>`;
+          t.options![0].why = `נכון! לפי סעיף 139, אם היצרן קבע שעות עבודה לפעולה, הן <b>הזמן המרבי</b> שמותר לחייב. <bdi dir="ltr">${Q.std} × ${Q.rate} = ${nis(Q.std * Q.rate)}</bdi>. העיכוב פוגע ביעילות של המכונאי, לא בכיס הלקוח.`;
+          t.options![1].t = `${Q.act} שעות (הזמן בפועל): <bdi dir="ltr">${nis(Q.act * Q.rate)}</bdi>`;
+          t.options![1].why = 'לא. הזמן בפועל ארוך מהתקן. לפי סעיף 139, שעות היצרן הן הזמן המרבי לחיוב.';
+          t.options![2].t = `${(Q.std + Q.act) / 2} שעות (ממוצע): <bdi dir="ltr">${nis(((Q.std + Q.act) / 2) * Q.rate)}</bdi>`;
+          t.options![2].why = 'לא. אין "פשרה" בחוק: מחייבים לכל היותר לפי זמן התקן שקבע היצרן.';
+        },
+        prompt: () => `${st.q.job}: זמן התקן לפי היצרן <bdi dir="ltr">${st.q.std} h</bdi>, אבל המכונאי עבד <bdi dir="ltr">${st.q.act} h</bdi>. מחיר שעה <bdi dir="ltr">${nis(st.q.rate)}</bdi>. כמה מותר לחייב על העבודה?`,
+      },
+      {
+        id: 'kpi', title: 'חישוב: מדד ביצוע', field: '%',
+        setup: () => { randQuote(); mk = any(['util', 'eff', 'prod'] as const); reset({ view: 'quote' }); svg.querySelector(`[data-k="${mk}"]`)!.textContent = '?'; },
+        prompt: () => { const Q = st.q, n = { util: 'הניצולת', eff: 'היעילות', prod: 'הפריון' }[mk]; return `מכונאי נמצא במוסך <bdi dir="ltr">${Q.att} h</bdi>, עבד על רכבים <bdi dir="ltr">${Q.worked} h</bdi>, וביצע עבודות ששוות <bdi dir="ltr">${Q.done} h</bdi> תקן. מה <b>${n}</b> שלו, באחוזים?`; },
+        check: (x) => {
+          const Q = st.q, v = { util: utilization(Q.worked, Q.att), eff: efficiency(Q.done, Q.worked), prod: productivity(Q.done, Q.att) };
+          const f = { util: `${Q.worked} / ${Q.att}`, eff: `${Q.done} / ${Q.worked}`, prod: `${Q.done} / ${Q.att}` };
+          if (near(x, v[mk], 0.6)) { paint(); return [true, `נכון! <bdi dir="ltr">${f[mk]} = ${pc(v[mk])}</bdi>. ${mk === 'eff' && v.eff > 100 ? 'מעל 100%: הוא מהיר מזמן התקן.' : mk === 'util' ? 'ניצולת לא יכולה לעבור 100%.' : 'פריון = ניצולת × יעילות.'}`]; }
+          const other = (Object.keys(v) as (keyof typeof v)[]).find((k) => k !== mk && near(x, v[k], 0.6));
+          if (other) return [false, `זה מדד אחר (<bdi dir="ltr">${f[other]}</bdi>). ניצולת = עבודה ÷ נוכחות, יעילות = תקן ÷ עבודה, פריון = תקן ÷ נוכחות.`];
+          return [false, 'ניצולת = עבודה על רכבים ÷ נוכחות. יעילות = שעות תקן ÷ עבודה על רכבים. פריון = שעות תקן ÷ נוכחות. כפול 100.'];
+        },
+      },
+      {
+        id: 'over', title: 'התיקון יקר מההערכה',
+        setup: () => { randQuote(); reset({ view: 'quote' }); },
+        options: [
+          { t: 'ממשיכים, ומחייבים את ההפרש בסוף', why: 'לא. הלקוח חתם על הערכת מחיר. כל חריגה צריכה את אישורו <b>לפני</b> שממשיכים.' },
+          { t: 'עוצרים, מודיעים ללקוח ומבקשים את אישורו לפני שממשיכים', ok: true, why: 'נכון! לפי תנאי הרישיון, אם העלות גבוהה מההערכה עוצרים, מודיעים ומקבלים אישור. לפי סעיף 132, עדכון ההצעה רק בהסכמת הלקוח.' },
+          { t: 'מסיימים את התיקון בלי לחייב את ההפרש', why: 'לא. המוסך לא חייב להפסיד, אבל גם לא מחליט לבד: עוצרים ושואלים את הלקוח.' },
+        ],
+        prompt: () => 'באמצע התיקון מתברר שצריך עוד חלק, והעלות תהיה גבוהה מהערכת המחיר. מה עושים?',
+      },
+      {
+        id: 'explore', title: 'עורכים את המחסן',
+        setup: () => reset({ parts: DEMO_PARTS.map((p) => ({ ...p })) }),
+        prompt: () => 'ערכו את הטבלה: שנו כמות או מחיר, הוסיפו חלק או מחקו. ראו איך העמודות, הקו המצטבר והקבוצות משתנים. נסו: מה קורה כשמחיר המסנן קופץ פי 100?',
+        explore: (box) => {
+          box.innerHTML = `<div class="pa-x">
+            <div class="lab-controls"><button type="button" class="btn" data-x-v="pareto" aria-pressed="true">פארטו ו־ABC</button><button type="button" class="btn" data-x-v="quote" aria-pressed="false">הצעת מחיר</button></div>
+            <div data-x-p="pareto"><table class="pa-tbl"><thead><tr><th>חלק</th><th>כמות בשנה</th><th>מחיר יחידה (₪)</th><th></th></tr></thead><tbody></tbody></table>
+            <div class="lab-controls"><button type="button" class="btn pa-add">+ חלק</button><button type="button" class="btn pa-lesson">הדוגמה מהשיעור</button><button type="button" class="btn pa-demo">מחסן לדוגמה</button></div></div>
+            <div data-x-p="quote" hidden><div class="pa-qf">
+              ${[['std', 'זמן תקן (h)'], ['act', 'זמן בפועל (h)'], ['rate', 'מחיר שעה (₪)'], ['parts', 'חלקים (₪)'], ['att', 'נוכחות (h)'], ['worked', 'עבודה על רכבים (h)'], ['done', 'שעות תקן שבוצעו (h)']].map(([k, n]) => `<label>${n}<input type="number" min="0" step="any" dir="ltr" data-qk="${k}"></label>`).join('')}
+            </div></div></div>`;
+          const body = box.querySelector('tbody')!;
+          const fill = () => {
+            body.innerHTML = st.parts.map((p, i) => `<tr><td><input type="text" data-r="${i}" data-k="name" value="${p.name.replace(/"/g, '&quot;')}" aria-label="שם החלק"></td>` +
+              `<td><input type="number" min="0" step="any" dir="ltr" data-r="${i}" data-k="qty" value="${p.qty}" aria-label="כמות בשנה"></td>` +
+              `<td><input type="number" min="0" step="any" dir="ltr" data-r="${i}" data-k="price" value="${p.price}" aria-label="מחיר יחידה"></td>` +
+              `<td><button type="button" class="btn" data-del="${i}" aria-label="מחיקת שורה">✕</button></td></tr>`).join('');
+            box.querySelector<HTMLButtonElement>('.pa-add')!.disabled = st.parts.length >= 10;
+          };
+          body.addEventListener('input', (e) => {
+            const el = e.target as HTMLInputElement, i = Number(el.dataset.r), k = el.dataset.k as keyof Part;
+            if (!st.parts[i]) return;
+            if (k === 'name') st.parts[i].name = el.value; else st.parts[i][k] = Math.max(0, Number(el.value) || 0) as never;
+            paint();
+          });
+          body.addEventListener('click', (e) => {
+            const b = (e.target as HTMLElement).closest<HTMLElement>('[data-del]');
+            if (!b || st.parts.length <= 1) return;
+            st.parts.splice(Number(b.dataset.del), 1); fill(); paint();
+          });
+          box.querySelector('.pa-add')!.addEventListener('click', () => { if (st.parts.length < 10) { st.parts.push({ name: 'חלק חדש', qty: 10, price: 100 }); fill(); paint(); } });
+          box.querySelector('.pa-lesson')!.addEventListener('click', () => { st.parts = LESSON_PARTS.map((p) => ({ ...p })); fill(); paint(); });
+          box.querySelector('.pa-demo')!.addEventListener('click', () => { st.parts = DEMO_PARTS.map((p) => ({ ...p })); fill(); paint(); });
+          const qin = box.querySelectorAll<HTMLInputElement>('[data-qk]');
+          qin.forEach((el) => {
+            el.value = String(st.q[el.dataset.qk as 'std']);
+            el.addEventListener('input', () => { st.q[el.dataset.qk as 'std'] = Math.max(0, Number(el.value) || 0); paint(); });
+          });
+          box.querySelectorAll<HTMLElement>('[data-x-v]').forEach((b) => b.addEventListener('click', () => {
+            st.view = b.dataset.xV as 'pareto';
+            box.querySelectorAll<HTMLElement>('[data-x-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            box.querySelectorAll<HTMLElement>('[data-x-p]').forEach((p) => (p.hidden = p.dataset.xP !== st.view));
+            paint();
+          }));
+          fill();
+        },
+      },
+    ];
+    runLab(root, 'pareto-abc', tasks);
+  }
+</script>

@@ -14,25 +14,25 @@ export const LAB_CATEGORIES: LabCategory[] = [
     id: 'vehicle', title: 'רכב: שלדה והעברת כוח', blurb: 'מצמד, תיבות הילוכים, דיפרנציאל וגלי הינע, בלמים, היגוי, מתלים ומרכב.',
     labs: ['clutch-3d', 'tc-3d', 'gearbox-3d', 'gear-saw', 'planetary-3d', 'differential', 'differential-3d', 'cv-joint', 'ev-reduction',
       'brakes', 'brake-booster', 'airbrake-3d', 'abs-3d', 'ev-brake-blend', 'steering-geo', 'alignment', 'eps-3d',
-      'suspension', 'suspension-types', 'spring-rate', 'road-load', 'leaf-3d', 'susp-active', 'lift-hydraulic', 'defog'],
+      'suspension', 'suspension-types', 'spring-rate', 'road-load', 'leaf-3d', 'susp-active', 'lift-hydraulic', 'defog', 'ebs-flow'],
   },
   {
     id: 'electric', title: 'חשמל ואלקטרוניקה', blurb: 'מעגלים, מדידות וסקופ, רכיבים, התנעה וטעינה, חיישנים ותקשורת ברכב.',
     labs: ['resistor-net', 'wiring', 'circuit-diag', 'voltage-drop', 'scope', 'vref', 'comp-circuit', 'pn-junction', 'logic-gates', 'control-loop',
-      'lead-acid', 'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'abs-3d', 'network-topo', 'cyber-gateway', 'obd-dlc', 'eps-3d', 'headlight-level', 'srs-airbag'],
+      'lead-acid', 'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'abs-3d', 'network-topo', 'cyber-gateway', 'obd-dlc', 'eps-3d', 'headlight-level', 'srs-airbag', 'can-arb', 'starter-solenoid'],
   },
   {
     id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית וניהול חום.',
     labs: ['ev-3d', 'ev-drive', 'motor-3d', 'inverter', 'battery-sp-3d', 'smr-3d', 'hv-disconnect', 'insulation', 'charging',
-      'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam'],
+      'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam', 'body-current', 'hv-roles'],
   },
   {
     id: 'adas', title: 'ADAS ומערכות עזר לנהג', blurb: 'בקרת שיוט ושמירה על נתיב, חיישני תנועה, בקרה בחוג סגור, היגוי ומתלים חכמים.',
-    labs: ['adas-3d', 'imu-3d', 'control-loop', 'abs-3d', 'eps-3d', 'susp-active', 'network-topo', 'cyber-gateway', 'ml-learn', 'xil-v', 'sae-levels'],
+    labs: ['adas-3d', 'imu-3d', 'control-loop', 'abs-3d', 'eps-3d', 'susp-active', 'network-topo', 'cyber-gateway', 'ml-learn', 'xil-v', 'sae-levels', 'can-arb', 'v2x-junction'],
   },
   {
     id: 'thermo', title: 'תרמודינמיקה, מיזוג וזורמים', blurb: 'מחזורים תרמודינמיים, מיזוג אוויר ומשאבת חום, קירור, זרימה ולחות.',
-    labs: ['thermo-pv', 'otto-diesel', 'combustion', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'coolant', 'venturi', 'oil-wedge', 'lift-hydraulic'],
+    labs: ['thermo-pv', 'otto-diesel', 'combustion', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'coolant', 'venturi', 'oil-wedge', 'lift-hydraulic', 'fluid-symbols'],
   },
 ];
 

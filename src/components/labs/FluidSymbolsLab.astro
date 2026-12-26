@@ -1,0 +1,647 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: קוראים מעגל הידראולי ופנאומטי בסימנים מוסכמים (ISO 1219), כמו בשיעור 737001/fluid-power-symbols.
+// מעגל הידראולי: מיכל, מסנן, משאבה, אל־חוזר, שסתום ביטחון, מד לחץ, שסתום כיווני 4/3 או 4/2, חנק עם אל־חוזר וצילינדר דו־פעולה.
+// מעגל פנאומטי: מדחס, שסתום 3/2 עם לחצן וקפיץ, וצילינדר חד־פעולה עם קפיץ.
+// הסימנים מצוירים כאן במקור. הצבעים (אדום = לחץ, כחול = חזרה, סגול = שמן כלוא) הם של המעבדה בלבד, לא של התקן.
+// המודל: src/lib/fluid-symbols.ts. מהירות הבוכנה והלחץ במד להמחשה בלבד.
+import '../../styles/labs.css';
+const zig = (x0: number, x1: number, y: number, n = 4, a = 6) => {
+  const pts = [`${x0},${y}`];
+  const dx = (x1 - x0) / (n * 2);
+  for (let i = 1; i < n * 2; i++) pts.push(`${x0 + dx * i},${y + (i % 2 ? -a : a)}`);
+  pts.push(`${x1},${y}`);
+  return pts.join(' ');
+};
+---
+
+<section class="lab card" data-lab="fluid-symbols" data-step-title="התנסות: קוראים מעגל הידראולי">
+  <h2>התנסות: מעגל הידראולי ופנאומטי בסימנים מוסכמים</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    מזהים כל סימן במעגל, מזיזים את <b>השסתום הכיווני</b> ורואים לאן הזורם הולך ומה עושה <b>הבוכנה</b>. בסוף תדעו לקרוא מעגל פשוט: משאבה, שסתום ביטחון, שסתום כיווני וצילינדר.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-fs-t" class="wd fs">
+        <title id="lab-fs-t">מעגל בסימנים מוסכמים: מיכל, מסנן, משאבה, שסתום ביטחון, שסתום כיווני וצילינדר דו־פעולה, או מדחס, שסתום 3/2 וצילינדר חד־פעולה, לפי המשימה</title>
+
+        <!-- א. מעגל הידראולי -->
+        <g class="fs-v" data-v="A">
+          <!-- קווים (הצבע לפי המצב) -->
+          <path class="fs-ln" data-ln="P1" d="M169 332 V310" />
+          <path class="fs-ln" data-ln="P2" d="M169 310 V250" />
+          <path class="fs-ln" data-ln="A" d="M169 210 V190 H64 V76" />
+          <path class="fs-ln" data-ln="Bv" d="M191 210 V172" />
+          <path class="fs-ln" data-ln="Bthr" d="M191 172 V112" />
+          <path class="fs-ln" data-ln="Bchk" d="M191 172 H231 V112 H191" />
+          <path class="fs-ln" data-ln="Bc" d="M191 112 V76" />
+          <path class="fs-ln" data-ln="T" d="M191 250 V280 H300 V430" />
+          <path class="fs-ln" data-ln="rin" d="M169 310 H60 V330" />
+          <path class="fs-ln" data-ln="rout" d="M60 370 V430" />
+          <path class="fs-ln" data-ln="suc" d="M169 430 V364" />
+          <path class="fs-ln" data-ln="gau" d="M169 310 H237" />
+          <circle cx="169" cy="310" r="3.5" class="wd-splice" />
+          <circle cx="191" cy="172" r="3" class="wd-splice" /><circle cx="191" cy="112" r="3" class="wd-splice" />
+          <!-- אזורי לחיצה על הקווים A ו־B -->
+          <path class="lab-hot fs-hitln" data-part="lineA" d="M169 210 V190 H64 V78" />
+          <path class="lab-hot fs-hitln" data-part="lineB" d="M191 210 V78" />
+
+          <!-- צילינדר דו־פעולה -->
+          <g class="lab-hot" data-part="cyl">
+            <rect x="50" y="40" width="150" height="36" class="wd-box" />
+            <rect class="fs-ch" data-ch="A" x="51" y="41" width="10" height="34" />
+            <rect class="fs-ch" data-ch="B" x="70" y="41" width="10" height="34" />
+            <rect class="fs-rod" x="64" y="53" width="140" height="10" />
+            <rect class="fs-pist" x="56" y="41" width="8" height="34" />
+            <rect class="fs-load" x="204" y="44" width="14" height="28" rx="2" />
+            <rect x="46" y="30" width="160" height="50" fill="transparent" />
+          </g>
+
+          <!-- חנק ואל־חוזר במקביל בקו B -->
+          <g class="lab-hot" data-part="throttle">
+            <rect x="179" y="124" width="24" height="36" fill="transparent" />
+            <path d="M183 128 Q192 142 183 156 M199 128 Q190 142 199 156" class="wd-w fs-sym" />
+          </g>
+          <g class="lab-hot" data-part="bcheck">
+            <rect x="219" y="124" width="24" height="36" fill="transparent" />
+            <polyline points="222,134 231,152 240,134" class="wd-w fs-sym" />
+            <circle cx="231" cy="139" r="5.5" class="fs-ball" />
+          </g>
+
+          <!-- שסתום כיווני: הריבועים זזים כך שהמצב הפעיל עומד מול החיבורים -->
+          <g class="fs-env" data-env="A">
+            <g class="lab-hot" data-part="valve"></g>
+            <g class="lab-hot" data-part="sol"></g>
+            <g class="lab-hot" data-part="spring"></g>
+          </g>
+          <text x="173" y="204" class="wd-t fs-port">A</text><text x="195" y="204" class="wd-t fs-port">B</text>
+          <text x="173" y="264" class="wd-t fs-port">P</text><text x="195" y="264" class="wd-t fs-port">T</text>
+
+          <!-- אל־חוזר אחרי המשאבה -->
+          <g class="lab-hot" data-part="check">
+            <rect x="155" y="266" width="28" height="30" fill="transparent" />
+            <polyline points="160,275 169,293 178,275" class="wd-w fs-sym" />
+            <circle cx="169" cy="280" r="5.5" class="fs-ball" />
+          </g>
+
+          <!-- שסתום ביטחון: ריבוע, חץ, קפיץ וקו פיקוד מהכניסה -->
+          <g class="lab-hot" data-part="relief">
+            <rect x="22" y="314" width="82" height="62" fill="transparent" />
+            <rect x="40" y="330" width="40" height="40" class="fs-sq" />
+            <g class="fs-rarrow"><line x1="50" y1="335" x2="50" y2="358" class="wd-w fs-sym" /><polygon points="50,366 46,357 54,357" class="fs-head" /></g>
+            <polyline points={zig(80, 100, 350, 3, 6)} class="wd-w fs-sym" />
+            <polyline points="60,320 28,320 28,350 40,350" class="fs-pilot" />
+          </g>
+
+          <!-- מד לחץ -->
+          <g class="lab-hot" data-part="gauge">
+            <circle cx="250" cy="310" r="13" class="wd-coil" />
+            <line x1="250" y1="310" x2="250" y2="299" class="fs-needle" />
+          </g>
+
+          <!-- משאבה ומנוע חשמלי -->
+          <g class="lab-hot" data-part="motor">
+            <circle cx="115" cy="348" r="13" class="wd-coil" />
+            <text x="115" y="353" text-anchor="middle" class="wd-t wd-b">M</text>
+            <line x1="128" y1="345" x2="153" y2="345" class="wd-w" /><line x1="128" y1="351" x2="153" y2="351" class="wd-w" />
+          </g>
+          <g class="lab-hot" data-part="pump">
+            <circle cx="169" cy="348" r="16" class="wd-coil" />
+            <polygon points="169,333 161,346 177,346" class="fs-tri-full" />
+          </g>
+
+          <!-- מסנן ומיכל -->
+          <g class="lab-hot" data-part="filter">
+            <polygon points="169,385 182,398 169,411 156,398" class="wd-coil" />
+            <line x1="156" y1="398" x2="182" y2="398" class="fs-pilot" />
+          </g>
+          <g class="lab-hot" data-part="tank">
+            <rect x="22" y="428" width="312" height="32" fill="transparent" />
+            <path d="M24 430 V456 H332 V430" class="wd-w wd-thick" />
+          </g>
+
+          <!-- שמות (רק כשמבקשים) -->
+          <g class="fs-names" hidden>
+            <text x="125" y="30" text-anchor="middle" class="wd-t wd-b">צילינדר דו־פעולה</text>
+            <text x="178" y="120" text-anchor="end" class="wd-t">חנק</text>
+            <text x="246" y="128" class="wd-t">אל־חוזר</text>
+            <text x="296" y="200" text-anchor="middle" class="wd-t wd-b">שסתום כיווני</text>
+            <text x="154" y="290" text-anchor="end" class="wd-t">אל־חוזר</text>
+            <text x="66" y="394" class="wd-t">שסתום ביטחון</text>
+            <text x="250" y="340" text-anchor="middle" class="wd-t">מד לחץ</text>
+            <text x="190" y="356" class="wd-t">משאבה</text>
+            <text x="115" y="378" text-anchor="middle" class="wd-t">מנוע</text>
+            <text x="188" y="404" class="wd-t">מסנן</text>
+            <text x="250" y="450" text-anchor="middle" class="wd-t">מיכל</text>
+          </g>
+        </g>
+
+        <!-- ב. מעגל פנאומטי -->
+        <g class="fs-v" data-v="B" hidden>
+          <path class="fs-ln" data-ln="P" d="M169 334 V270" />
+          <path class="fs-ln" data-ln="A2" d="M180 230 V200 H64 V86" />
+          <path class="fs-ln" data-ln="T3" d="M191 270 V302" />
+          <g class="lab-hot" data-part="cyl1">
+            <rect x="50" y="50" width="150" height="36" class="wd-box" />
+            <rect class="fs-ch" data-ch="A2" x="51" y="51" width="10" height="34" />
+            <rect class="fs-rod" x="64" y="63" width="140" height="10" />
+            <polyline class="fs-spring" points="64,68 199,68" />
+            <rect class="fs-pist" x="56" y="51" width="8" height="34" />
+            <line x1="192" y1="50" x2="192" y2="42" class="wd-w" />
+            <rect class="fs-load" x="204" y="54" width="14" height="28" rx="2" />
+            <rect x="46" y="38" width="160" height="52" fill="transparent" />
+          </g>
+          <g class="fs-env" data-env="B">
+            <g class="lab-hot" data-part="valve32"></g>
+            <g class="lab-hot" data-part="button"></g>
+            <g class="lab-hot" data-part="spring32"></g>
+          </g>
+          <text x="184" y="224" class="wd-t fs-port">2</text>
+          <text x="158" y="286" class="wd-t fs-port">1</text><text x="196" y="292" class="wd-t fs-port">3</text>
+          <text x="200" y="312" class="wd-t wd-s">פליטה</text>
+          <g class="lab-hot" data-part="motor">
+            <circle cx="115" cy="350" r="13" class="wd-coil" />
+            <text x="115" y="355" text-anchor="middle" class="wd-t wd-b">M</text>
+            <line x1="128" y1="347" x2="153" y2="347" class="wd-w" /><line x1="128" y1="353" x2="153" y2="353" class="wd-w" />
+          </g>
+          <g class="lab-hot" data-part="comp">
+            <circle cx="169" cy="350" r="16" class="wd-coil" />
+            <polygon points="169,335 161,348 177,348" class="fs-tri-empty" />
+          </g>
+          <g class="fs-names" hidden>
+            <text x="125" y="34" text-anchor="middle" class="wd-t wd-b">צילינדר חד־פעולה עם קפיץ</text>
+            <text x="290" y="226" text-anchor="middle" class="wd-t wd-b">שסתום</text><text x="290" y="244" text-anchor="middle" class="wd-t wd-b" direction="ltr">3/2</text>
+            <text x="190" y="358" class="wd-t">מדחס</text>
+            <text x="115" y="380" text-anchor="middle" class="wd-t">מנוע</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>שם השסתום:</b> המספר הראשון = חיבורים, השני = מצבים (ריבועים). הצינורות מחוברים לריבוע של המצב הפעיל, ובהפעלה הריבוע השני "זז" למקומו.</span>
+        <span><b>בתוך ריבוע:</b> חץ = כיוון הזרימה, <b>T</b> = חיבור סגור. P = לחץ מהמשאבה, A ו־B = לצרכן, T = חזרה למיכל.</span>
+        <span><b>צבעי הקווים במעבדה</b> (לא חלק מהתקן): <b class="fs-k-p">אדום</b> = לחץ, <b class="fs-k-r">כחול</b> = יניקה וחזרה, <b class="fs-k-h">סגול</b> = שמן כלוא בצילינדר. הלחץ במד ומהירות הבוכנה להמחשה.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter fs-panel" aria-label="הפעלת השסתום">
+        <p class="fs-status" aria-live="polite"></p>
+        <p class="meter-hint">לוחצים על ריבוע בשסתום, על הסולנואיד או הלחצן, או על הכפתורים:</p>
+        <div class="meter-row fs-pos">
+          <button type="button" class="btn" data-pos="a"></button>
+          <button type="button" class="btn" data-pos="n"></button>
+          <button type="button" class="btn" data-pos="b"></button>
+        </div>
+        <div class="meter-row fs-row-thr">
+          <label class="fs-thr">פתיחת החנק <input type="range" min="0.1" max="1" step="0.05" value="0.6"> </label>
+          <button type="button" class="btn fs-stepb" hidden>צעד ←</button>
+        </div>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737001/fluid-power-symbols': [
+      { id: '737001/practice/sym-01', t: 'משולש מלא כלפי חוץ' },
+      { id: '737001/practice/sym-02', t: 'שם השסתום' },
+      { id: '737001/practice/sym-03', t: 'קו מקווקו' },
+      { id: '737001/practice/sym-04', t: 'שסתום ביטחון' },
+    ],
+    '737001/hydraulics-pneumatics': [
+      { id: '737001/2024-spring/q10', t: 'שסתום 3/2 וצילינדר חד־פעולה' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .fs .fs-v[hidden], .fs .fs-names[hidden] { display: none; }
+  .meter-row[hidden], .fs-stepb[hidden] { display: none; }
+  .fs .fs-ln { fill: none; stroke: #1f2937; stroke-width: 2.2; }
+  .fs .fs-ln[data-s='press'] { stroke: #dc2626; stroke-width: 3.2; }
+  .fs .fs-ln[data-s='ret'] { stroke: #2563eb; stroke-width: 3.2; }
+  .fs .fs-ln[data-s='held'] { stroke: #7c3aed; stroke-width: 3.2; }
+  .fs .fs-ln.flow { stroke-dasharray: 8 5; animation: fs-run 0.7s linear infinite; }
+  .fs .fs-ln.flow.rev { animation-direction: reverse; }
+  .fs.fs-still .fs-ln.flow { animation: none; }
+  @keyframes fs-run { to { stroke-dashoffset: -26; } }
+  .fs .fs-hitln { fill: none; stroke: transparent; stroke-width: 14; }
+  .fs .fs-sym { stroke-width: 1.8; }
+  .fs .fs-ball { fill: #fff; stroke: #1f2937; stroke-width: 1.6; }
+  .fs .fs-head { fill: #1f2937; }
+  .fs .fs-sq { fill: #fff; stroke: #1f2937; stroke-width: 1.6; }
+  .fs .fs-sq.on { fill: #eff6ff; }
+  .fs .fs-sq[data-sq] { cursor: pointer; }
+  .fs .fs-pilot { fill: none; stroke: #1f2937; stroke-width: 1.4; stroke-dasharray: 7 4; }
+  .fs .fs-needle { stroke: #dc2626; stroke-width: 2.4; stroke-linecap: round; transform-box: view-box; transform-origin: 250px 310px; transition: transform 0.4s; }
+  .fs .fs-tri-full { fill: #111827; }
+  .fs .fs-tri-empty { fill: #fff; stroke: #111827; stroke-width: 1.6; }
+  .fs .fs-rod { fill: #cbd5e1; stroke: #475569; stroke-width: 1; }
+  .fs .fs-pist { fill: #94a3b8; stroke: #334155; stroke-width: 1.2; }
+  .fs .fs-load { fill: #e2e8f0; stroke: #475569; }
+  .fs .fs-ch { fill: transparent; }
+  .fs .fs-ch[data-s='press'] { fill: #fecaca; }
+  .fs .fs-ch[data-s='ret'] { fill: #dbeafe; }
+  .fs .fs-ch[data-s='held'] { fill: #ede9fe; }
+  .fs .fs-spring { fill: none; stroke: #1f2937; stroke-width: 1.6; }
+  .fs .fs-port { font-size: 12px; fill: #334155; }
+  .fs .fs-rarrow { transition: transform 0.3s; }
+  .fs .fs-rarrow.open { transform: translateX(10px); }
+  .fs .fs-rarrow.open .fs-sym { stroke: #2563eb; }
+  .fs .fs-rarrow.open .fs-head { fill: #2563eb; }
+  .fs.fs-ready .fs-env { transition: transform 0.35s; }
+  .fs.fs-still .fs-env, .fs.fs-still .fs-rarrow, .fs.fs-still .fs-needle { transition: none; }
+  .fs .fs-glow { filter: drop-shadow(0 0 4px #f59e0b) drop-shadow(0 0 2px #f59e0b); }
+  .fs .fs-glow .fs-sq, .fs .fs-glow .wd-coil, .fs .fs-glow .wd-box { stroke: #d97706; stroke-width: 2.6; }
+  .fs-status { margin: 0 0 4px; font-weight: 700; color: #fde68a; min-height: 2.6em; }
+  .fs-pos .btn[aria-pressed='true'] { outline: 3px solid #facc15; }
+  .fs-pos .btn[hidden] { display: none; }
+  .fs-thr { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; font-size: 0.9rem; }
+  .fs-thr input { flex: 1; accent-color: #facc15; }
+  .fs-thr[hidden] { display: none; }
+  .fs-k-p { color: #b91c1c; } .fs-k-r { color: #1d4ed8; } .fs-k-h { color: #6d28d9; }
+</style>
+
+<script>
+  import { runLab, still, type Task, type Option } from '../../lib/lab';
+  import { squares, solve, step, links, parseName, type Kind, type Center, type Pos, type Line } from '../../lib/fluid-symbols';
+  const root = document.querySelector<HTMLElement>('[data-lab="fluid-symbols"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.fs')!;
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const st = { kind: '4/3' as Kind, center: 'closed' as Center, pos: 'n' as Pos, x: 0.3, thr: 0.6, mono: false, frozen: false, hide: false, names: false };
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = <T,>(a: T[]) => a.map((v) => [Math.random(), v] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+
+    // ---- ציור השסתום ----
+    const W = 44, H = 40;
+    const arrow = (x1: number, y1: number, x2: number, y2: number) => {
+      const a = Math.atan2(y2 - y1, x2 - x1), h = 8, w = 4;
+      const bx = x2 - h * Math.cos(a), by = y2 - h * Math.sin(a), px = -Math.sin(a), py = Math.cos(a);
+      return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" class="wd-w fs-sym"/><polygon points="${x2},${y2} ${bx + px * w},${by + py * w} ${bx - px * w},${by - py * w}" class="fs-head"/>`;
+    };
+    const block = (x: number, top: boolean) => top
+      ? `<line x1="${x}" y1="0" x2="${x}" y2="9" class="wd-w fs-sym"/><line x1="${x - 5}" y1="9" x2="${x + 5}" y2="9" class="wd-w fs-sym"/>`
+      : `<line x1="${x}" y1="${H}" x2="${x}" y2="${H - 9}" class="wd-w fs-sym"/><line x1="${x - 5}" y1="${H - 9}" x2="${x + 5}" y2="${H - 9}" class="wd-w fs-sym"/>`;
+    const square = (kind: Kind, center: Center, p: Pos) => {
+      if (kind === '3/2') return p === 'a' ? arrow(11, H, 22, 0) + block(33, false) : arrow(22, 0, 33, H) + block(11, false);
+      if (p === 'a') return arrow(11, H, 11, 0) + arrow(33, 0, 33, H);
+      if (p === 'b' || kind === '4/2') return arrow(11, H, 33, 0) + arrow(11, 0, 33, H);
+      if (center === 'tandem') return `<polyline points="11,${H} 11,22 33,22" class="wd-w fs-sym" fill="none"/>` + arrow(33, 22, 33, H) + block(11, true) + block(33, true);
+      return block(11, true) + block(33, true) + block(11, false) + block(33, false);
+    };
+    const zig = (x0: number, x1: number, y: number, n = 3, a = 6) => {
+      const pts = [`${x0},${y}`];
+      const dx = (x1 - x0) / (n * 2);
+      for (let i = 1; i < n * 2; i++) pts.push(`${x0 + dx * i},${y + (i % 2 ? -a : a)}`);
+      pts.push(`${x1},${y}`);
+      return pts.join(' ');
+    };
+    const sol = (x: number, side: string) => `<g data-side="${side}" style="cursor:pointer"><rect x="${x}" y="10" width="18" height="20" class="fs-sq"/><line x1="${x}" y1="30" x2="${x + 18}" y2="10" class="wd-w fs-sym"/></g>`;
+    let drawn = '';
+    const drawValve = () => {
+      const key = `${st.kind}|${st.center}|${st.pos}`;
+      const sq = squares(st.kind), n = sq.length, w = n * W;
+      const B = st.kind === '3/2';
+      const env = svg.querySelector<SVGGElement>(`[data-env="${B ? 'B' : 'A'}"]`)!;
+      if (key.split('|').slice(0, 2).join('|') !== drawn.split('|').slice(0, 2).join('|')) {
+        const vg = env.querySelector(B ? '[data-part="valve32"]' : '[data-part="valve"]')!;
+        vg.innerHTML = sq.map((p, i) => `<rect data-sq="${i}" x="${i * W}" y="0" width="${W}" height="${H}" class="fs-sq"/><g transform="translate(${i * W},0)" style="pointer-events:none">${square(st.kind, st.center, p)}</g>`).join('');
+        if (B) {
+          env.querySelector('[data-part="button"]')!.innerHTML = `<g data-side="a" style="cursor:pointer"><line x1="-8" y1="20" x2="0" y2="20" class="wd-w fs-sym"/><path d="M-8 12 C-19 12 -19 28 -8 28 Z" class="fs-sq"/></g>`;
+          env.querySelector('[data-part="spring32"]')!.innerHTML = `<polyline points="${zig(w, w + 18, 20)}" class="wd-w fs-sym" fill="none"/>`;
+        } else if (st.kind === '4/3') {
+          env.querySelector('[data-part="sol"]')!.innerHTML = sol(-18, 'a') + sol(w, 'b');
+          env.querySelector('[data-part="spring"]')!.innerHTML = `<polyline points="${zig(-36, -18, 20)}" class="wd-w fs-sym" fill="none"/><polyline points="${zig(w + 18, w + 36, 20)}" class="wd-w fs-sym" fill="none"/>`;
+        } else {
+          env.querySelector('[data-part="sol"]')!.innerHTML = sol(-18, 'a');
+          env.querySelector('[data-part="spring"]')!.innerHTML = `<polyline points="${zig(w, w + 18, 20)}" class="wd-w fs-sym" fill="none"/>`;
+        }
+      }
+      drawn = key;
+      const idx = sq.indexOf(st.pos);
+      env.style.transform = `translate(${158 - W * idx}px, ${B ? 230 : 210}px)`;
+      env.querySelectorAll('[data-sq]').forEach((r, i) => r.classList.toggle('on', i === idx));
+    };
+
+    // ---- צביעת הקווים, הבוכנה, שסתום הביטחון והמד ----
+    const setLn = (id: string, s: Line, flow = false, rev = false) => {
+      const el = svg.querySelector(`[data-ln="${id}"]`);
+      if (!el) return;
+      el.setAttribute('data-s', st.mono ? 'idle' : s);
+      el.classList.toggle('flow', !st.mono && flow);
+      el.classList.toggle('rev', rev);
+    };
+    const status = () => {
+      const s = solve(st.kind, st.center, st.pos, st.x);
+      if (st.hide) return 'חזו בעצמכם מה יקרה. הצבעים והתנועה יופיעו אחרי התשובה.';
+      const m = s.motion === 'extend' ? 'הבוכנה <b>יוצאת</b>' : s.motion === 'retract' ? (st.kind === '3/2' ? 'הקפיץ <b>מחזיר</b> את הבוכנה' : 'הבוכנה <b>נכנסת</b>')
+        : (st.x >= 0.999 || st.x <= 0.001) && !(st.kind === '4/3' && st.pos === 'n') ? 'הבוכנה <b>עומדת בסוף המהלך</b>' : 'הבוכנה <b>עומדת</b> ומוחזקת במקום';
+      if (st.kind === '3/2') return m + '.';
+      return `${m}. שסתום הביטחון: ${s.relief ? '<b>פתוח</b>, כל השמן מהמשאבה חוזר דרכו למיכל.' : 'סגור.'}`;
+    };
+    const paint = () => {
+      svg.classList.toggle('fs-still', still());
+      const B = st.kind === '3/2';
+      svg.querySelectorAll<SVGGElement>('.fs-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== (B ? 'B' : 'A')));
+      svg.querySelectorAll<SVGGElement>('.fs-names').forEach((g) => g.toggleAttribute('hidden', !st.names));
+      drawValve();
+      const s = solve(st.kind, st.center, st.pos, st.x);
+      const ext = s.motion === 'extend', ret = s.motion === 'retract', mov = ext || ret;
+      const px = 56 + st.x * 130;
+      const v = svg.querySelector<SVGGElement>(`.fs-v[data-v="${B ? 'B' : 'A'}"]`)!;
+      v.querySelector('.fs-pist')!.setAttribute('x', String(px));
+      v.querySelector('.fs-rod')!.setAttribute('x', String(px + 8));
+      v.querySelector('.fs-load')!.setAttribute('x', String(px + 148));
+      if (B) {
+        setLn('P', 'press', ext); setLn('A2', s.lineA, mov, ret); setLn('T3', s.lineT, ret);
+        const ch = v.querySelector('[data-ch="A2"]')!;
+        ch.setAttribute('width', String(Math.max(0, px - 51))); ch.setAttribute('data-s', st.mono ? '' : s.lineA);
+        v.querySelector('.fs-spring')!.setAttribute('points', zig(px + 8, 199, 68, 6, 12));
+      } else {
+        const tand = st.kind === '4/3' && st.pos === 'n' && st.center === 'tandem';
+        setLn('P1', s.lineP, true); setLn('P2', s.lineP, mov || tand); setLn('gau', s.lineP);
+        setLn('A', s.lineA, mov, ret);
+        for (const id of ['Bv', 'Bc', 'Bthr']) setLn(id, s.lineB, mov, ext);
+        setLn('Bchk', s.lineB, ret);
+        setLn('T', s.lineT, mov || tand);
+        setLn('rin', s.lineP, s.relief); setLn('rout', s.relief ? 'ret' : 'idle', s.relief);
+        setLn('suc', 'ret', true);
+        const chA = v.querySelector('[data-ch="A"]')!, chB = v.querySelector('[data-ch="B"]')!;
+        chA.setAttribute('width', String(Math.max(0, px - 51))); chA.setAttribute('data-s', st.mono ? '' : s.lineA);
+        chB.setAttribute('x', String(px + 8)); chB.setAttribute('width', String(Math.max(0, 199 - px - 8))); chB.setAttribute('data-s', st.mono ? '' : s.lineB);
+        v.querySelector('.fs-rarrow')!.classList.toggle('open', !st.mono && s.relief);
+        const lvl = st.mono ? 0 : s.pressure;
+        v.querySelector<SVGElement>('.fs-needle')!.style.transform = `rotate(${-120 + 240 * lvl}deg)`;
+      }
+      $('.fs-status').innerHTML = status();
+      // כפתורי המצבים
+      const lab: Record<Kind, Partial<Record<Pos, string>>> = {
+        '4/3': { a: 'ריבוע שמאל (סולנואיד שמאל)', n: 'ריבוע אמצע (בלי הפעלה)', b: 'ריבוע ימין (סולנואיד ימין)' },
+        '4/2': { a: 'ריבוע שמאל (סולנואיד)', n: 'ריבוע ימין (קפיץ, מצב רגיל)' },
+        '3/2': { a: 'לחצן לחוץ', n: 'לחצן משוחרר (קפיץ)' },
+      };
+      root.querySelectorAll<HTMLButtonElement>('.fs-pos [data-pos]').forEach((b) => {
+        const p = b.dataset.pos as Pos, t = lab[st.kind][p];
+        b.hidden = !t; b.textContent = t ?? ''; b.disabled = st.frozen;
+        b.setAttribute('aria-pressed', String(p === st.pos));
+      });
+      $('.fs-row-thr').hidden = B && !still();
+      $('.fs-thr').hidden = B;
+      $('.fs-stepb').hidden = !still();
+    };
+    const setPos = (p: Pos) => { if (st.frozen) return; st.pos = p; paint(); };
+
+    // לחיצה על ריבוע, סולנואיד או לחצן (לא במשימת "מצאו")
+    svg.addEventListener('click', (e) => {
+      if (root.classList.contains('lab-finding') || st.frozen) return;
+      const el = e.target as Element;
+      const side = el.closest<SVGElement>('[data-side]')?.dataset.side;
+      if (side) return setPos(st.pos === side ? 'n' : (side as Pos));
+      const sq = el.closest('[data-sq]')?.getAttribute('data-sq');
+      if (sq !== null && sq !== undefined) setPos(squares(st.kind)[Number(sq)]);
+    });
+    root.querySelectorAll<HTMLButtonElement>('.fs-pos [data-pos]').forEach((b) => b.addEventListener('click', () => setPos(b.dataset.pos as Pos)));
+    root.querySelector<HTMLInputElement>('.fs-thr input')!.addEventListener('input', (e) => { st.thr = Number((e.target as HTMLInputElement).value); });
+    $('.fs-stepb').addEventListener('click', () => { if (!st.frozen) { st.x = step(st.kind, st.center, st.pos, st.x, st.thr, 0.8); paint(); } });
+
+    // תנועה: requestAnimationFrame. בתנועה מופחתת: כפתור "צעד"
+    let last = performance.now();
+    const frame = (t: number) => {
+      const dt = Math.min(0.05, (t - last) / 1000); last = t;
+      if (!st.frozen && !still()) {
+        const nx = step(st.kind, st.center, st.pos, st.x, st.thr, dt);
+        if (nx !== st.x) { st.x = nx; paint(); }      }
+      requestAnimationFrame(frame);
+    };
+
+    const reset = (o: Partial<typeof st> = {}) => {
+      Object.assign(st, { kind: '4/3', center: 'closed', pos: 'n', x: 0.3, mono: false, frozen: false, hide: false, names: false }, o);
+      svg.querySelectorAll('.fs-glow').forEach((x) => x.classList.remove('fs-glow'));
+      paint();
+    };
+
+    // ---- הסימנים: שם, איך מציירים, מה עושה (לפי השיעור) ----
+    type Sym = { n: string; how: string; does: string; v: 'A' | 'B' };
+    const SYM: Record<string, Sym> = {
+      pump: { n: 'משאבה הידראולית', how: 'עיגול עם משולש מלא שמצביע החוצה', does: 'עיגול = מכונה מסתובבת, משולש מלא = הידראולי, כלפי חוץ = מוציא אנרגיה לזורם.', v: 'A' },
+      tank: { n: 'מיכל', how: 'מלבן פתוח למעלה בתחתית המעגל', does: 'ממנו המשאבה יונקת, ואליו חוזר השמן דרך T ודרך שסתום הביטחון.', v: 'A' },
+      filter: { n: 'מסנן', how: 'מעוין בקו היניקה', does: 'מעוין = טיפול בזורם (מסנן, מייבש, מצנן).', v: 'A' },
+      check: { n: 'שסתום אל־חוזר', how: 'כדור על מושב (V)', does: 'זרימה רק בכיוון אחד: כאן מהמשאבה אל השסתום, ולא חזרה.', v: 'A' },
+      relief: { n: 'שסתום ביטחון', how: 'ריבוע עם חץ, קפיץ וקו פיקוד מקווקו מהכניסה', does: 'נפתח למיכל כשהלחץ עובר את הערך שנקבע בקפיץ, ומגן על המשאבה ועל הצינורות.', v: 'A' },
+      throttle: { n: 'חנק', how: 'שני קווים מעוקלים שמצרים את הקו', does: 'מגביל ספיקה, כלומר את מהירות הצילינדר. יחד עם האל־חוזר שלידו הוא "חנק עם אל־חוזר".', v: 'A' },
+      bcheck: { n: 'אל־חוזר של החנק', how: 'כדור על מושב, במקביל לחנק', does: 'נותן לשמן לעקוף את החנק בכיוון אחד. כך המהירות מבוקרת בכיוון אחד בלבד.', v: 'A' },
+      valve: { n: 'שסתום כיווני', how: 'שורת ריבועים, ריבוע לכל מצב', does: 'מפנה את הלחץ לצד אחד של הצילינדר ואת הצד השני לחזרה.', v: 'A' },
+      sol: { n: 'סולנואיד', how: 'מלבן קטן עם קו אלכסוני בצד השסתום', does: 'הפעלה חשמלית של השסתום.', v: 'A' },
+      spring: { n: 'קפיץ', how: 'קו זיגזג בצד השסתום', does: 'מחזיר את השסתום למצב הרגיל כשאין הפעלה.', v: 'A' },
+      cyl: { n: 'צילינדר דו־פעולה', how: 'מלבן עם בוכנה ומוט ושני פתחי לחץ, בלי קפיץ', does: 'לחץ בצד הבוכנה דוחף החוצה, לחץ בצד המוט מושך פנימה.', v: 'A' },
+      comp: { n: 'מדחס', how: 'עיגול עם משולש ריק שמצביע החוצה', does: 'משולש ריק = פנאומטי (אוויר), כלפי חוץ = מוציא אנרגיה לזורם.', v: 'B' },
+      valve32: { n: 'שסתום 3/2', how: 'שני ריבועים, ובכל אחד שלושה חיבורים', does: 'שלושה חיבורים (1 לחץ, 2 לצרכן, 3 פליטה) ושני מצבים.', v: 'B' },
+      button: { n: 'לחצן ידני', how: 'חצי עיגול בצד השסתום', does: 'הפעלה ידנית: לוחצים, והשסתום עובר לריבוע השני.', v: 'B' },
+      spring32: { n: 'קפיץ', how: 'קו זיגזג בצד השסתום', does: 'מחזיר את השסתום למצב הרגיל כשמשחררים את הלחצן.', v: 'B' },
+      cyl1: { n: 'צילינדר חד־פעולה עם קפיץ', how: 'מלבן עם פתח לחץ אחד וקפיץ בצד המוט', does: 'האוויר דוחף לכיוון אחד, והקפיץ מחזיר.', v: 'B' },
+      motor: { n: 'מנוע חשמלי', how: 'עיגול עם האות M', does: 'מסובב את המשאבה או את המדחס.', v: 'A' },
+      gauge: { n: 'מד לחץ', how: 'עיגול עם מחוג', does: 'מראה את הלחץ בקו המשאבה.', v: 'A' },
+    };
+    const symName = (k: string) => (k === 'valve' ? `שסתום כיווני <bdi dir="ltr">${st.kind}</bdi>` : SYM[k].n);
+    const findMap = (target: string, view: 'A' | 'B') => {
+      const m: Record<string, [boolean, string]> = {};
+      for (const k of Object.keys(SYM)) {
+        if (SYM[k].v !== view && k !== 'motor') continue;
+        m[k] = k === target ? [true, `נכון! ${symName(k)}: ${SYM[k].how}. ${SYM[k].does}`] : [false, `לא. זה <b>${symName(k)}</b>: ${SYM[k].how}. ${symName(target)} מסומן כך: ${SYM[target].how}.`];
+      }
+      m.lineA = [false, 'זה קו A, קו עבודה בין השסתום לצד הבוכנה של הצילינדר. חפשו סימן, לא קו.'];
+      m.lineB = [false, 'זה קו B, קו עבודה בין השסתום לצד המוט של הצילינדר. חפשו סימן, לא קו.'];
+      return m;
+    };
+
+    // הסבר קריאת הריבוע הפעיל
+    const reading = (kind: Kind, center: Center, pos: Pos) => {
+      const L = links(kind, center, pos).map(([a, b]) => `${a}→${b}`);
+      if (kind === '4/3' && pos === 'n') return center === 'tandem' ? 'בריבוע האמצעי P מחובר ל־T, ו־A ו־B חסומים (T). הצילינדר כלוא ולא זז, והשמן מהמשאבה חוזר דרך השסתום למיכל.' : 'בריבוע האמצעי כל החיבורים חסומים (T). הצילינדר כלוא ולא זז.';
+      const ext = links(kind, center, pos).some(([a, b]) => a === 'P' && b === 'A');
+      return `בריבוע שמול החיבורים החצים מראים <bdi dir="ltr">${L.join(', ')}</bdi>. ${ext ? 'הלחץ נכנס לצד הבוכנה (A), ומצד המוט (B) השמן חוזר למיכל: הבוכנה יוצאת.' : 'הלחץ נכנס לצד המוט (B), ומצד הבוכנה (A) השמן חוזר למיכל: הבוכנה נכנסת.'}`;
+    };
+
+    let api: ReturnType<typeof runLab> | null = null;
+    let tgt = 'relief', glow = 'pump', vName = '4/2', vAsk: 'ports' | 'positions' = 'ports';
+    const sides = (k: string) => svg.querySelector(`.fs-v[data-v="${SYM[k].v}"] [data-part="${k}"]`);
+
+    const tasks: Task[] = [
+      {
+        id: 'find-relief', title: 'מצאו: שסתום ביטחון', find: {},
+        setup() { reset({ x: 0.3 }); this.find = findMap('relief', 'A'); },
+        prompt: () => 'לפני שמזיזים משהו: לחצו על <b>שסתום הביטחון</b> במעגל. רמז: יש לו קפיץ וקו פיקוד מקווקו מהכניסה.',
+      },
+      {
+        id: 'find-any', title: 'מצאו סימן (מוגרל)', find: {},
+        setup() {
+          const view: 'A' | 'B' = Math.random() < 0.3 ? 'B' : 'A';
+          reset(view === 'B' ? { kind: '3/2', x: 0 } : { kind: any(['4/3', '4/2'] as Kind[]), x: 0.3 });
+          tgt = any(Object.keys(SYM).filter((k) => SYM[k].v === view && !['motor', 'gauge', 'bcheck'].includes(k) && k !== tgt));
+          this.find = findMap(tgt, view);
+        },
+        prompt: () => `לחצו על הסימן: <b>${symName(tgt)}</b>. בכל כניסה מוגרל סימן אחר.`,
+      },
+      {
+        id: 'read-name', title: 'מה שם הסימן?',
+        setup() {
+          const view: 'A' | 'B' = Math.random() < 0.35 ? 'B' : 'A';
+          reset(view === 'B' ? { kind: '3/2', x: 0 } : { kind: '4/3', x: 0.3 });
+          glow = any(Object.keys(SYM).filter((k) => SYM[k].v === view && !['motor', 'gauge', 'bcheck', 'valve', 'valve32'].includes(k)));
+          sides(glow)?.classList.add('fs-glow');
+          const names = new Set([SYM[glow].n]);
+          const others = shuffle(Object.keys(SYM).filter((k) => !['motor', 'gauge', 'bcheck', 'valve', 'valve32'].includes(k))).filter((k) => { if (names.has(SYM[k].n)) return false; names.add(SYM[k].n); return true; }).slice(0, 3);
+          this.options = shuffle([glow, ...others]).map((k): Option => k === glow
+            ? { t: SYM[k].n, ok: true, why: `נכון! ${SYM[k].how}: ${SYM[k].n}. ${SYM[k].does}` }
+            : { t: SYM[k].n, why: `לא. ${SYM[k].n} מצויר כ${SYM[k].how}. הסימן המודגש הוא ${SYM[glow].how}: ${SYM[glow].n}.` });
+        },
+        options: [],
+        prompt: () => 'הסימן המודגש בכתום במעגל: מה שמו?',
+      },
+      {
+        id: 'ports', title: 'כמה חיבורים וכמה מצבים?', field: '',
+        setup() {
+          vName = any(['4/2', '5/3', '4/3', '3/2', '5/2'].filter((x) => x !== vName));
+          vAsk = Math.random() < 0.5 ? 'ports' : 'positions';
+          this.field = vAsk === 'ports' ? 'חיבורים' : 'ריבועים';
+          if (vName === '4/3' || vName === '4/2' || vName === '3/2') reset({ kind: vName as Kind, x: vName === '3/2' ? 0 : 0.3 }); else reset({ x: 0.3 });
+        },
+        prompt: () => `לשסתום <b><bdi dir="ltr">${vName}</bdi></b>: ${vAsk === 'ports' ? 'כמה <b>חיבורים</b> (פתחים) יש לו?' : 'בכמה <b>ריבועים</b> מציירים אותו?'}`,
+        check: (x) => {
+          const { ports, positions } = parseName(vName);
+          const want = vAsk === 'ports' ? ports : positions;
+          if (x === want) return [true, `נכון! <bdi dir="ltr">${vName}</bdi>: המספר הראשון = ${ports} חיבורים, השני = ${positions} מצבים, כלומר ${positions} ריבועים.`];
+          if (x === (vAsk === 'ports' ? positions : ports)) return [false, 'התבלבלתם בסדר: המספר <b>הראשון</b> הוא מספר החיבורים, <b>השני</b> מספר המצבים. כל מצב = ריבוע אחד.'];
+          return [false, `קראו את השם: המספר הראשון = חיבורים, השני = מצבים. ב־<bdi dir="ltr">${vName}</bdi> התשובה היא ${want}.`];
+        },
+      },
+      {
+        id: 'compare', title: 'שסתום 4/2 מול 5/3',
+        setup: () => reset({ kind: '4/2', x: 0.3 }),
+        prompt: () => 'במעגל עכשיו שסתום <bdi dir="ltr">4/2</bdi>. מה ההבדל בינו לבין שסתום <bdi dir="ltr">5/3</bdi>?',
+        options: [
+          { t: 'ל־4/2 יש 4 חיבורים ו־2 מצבים. ל־5/3 יש 5 חיבורים ו־3 מצבים, ולכן מציירים אותו בשלושה ריבועים', ok: true, why: 'נכון! המספר הראשון = חיבורים, השני = מצבים. ספרו במעגל: 4 חיבורים (P, T, A, B) ושני ריבועים.' },
+          { t: 'ל־4/2 יש 4 מצבים ו־2 חיבורים', why: 'הפוך. המספר הראשון הוא החיבורים. שסתום עם 2 חיבורים בלבד לא יכול להפעיל צילינדר דו־פעולה.' },
+          { t: 'אין הבדל במספרים, רק בלחץ העבודה', why: 'השם לא מתאר לחץ. הוא מתאר כמה פתחים יש לשסתום וכמה מצבים (ריבועים).' },
+          { t: 'ל־5/3 יש 5 ריבועים', why: 'מספר הריבועים = מספר המצבים, המספר השני. ל־5/3 שלושה ריבועים.' },
+        ],
+      },
+      {
+        id: 'predict', title: 'חזו: מה תעשה הבוכנה?',
+        setup() {
+          const c = any([['4/3', 'closed'], ['4/3', 'tandem'], ['4/2', 'closed']] as [Kind, Center][]);
+          let pos = any(squares(c[0]));
+          if (pos === st.pos && Math.random() < 0.6) pos = any(squares(c[0]));
+          reset({ kind: c[0], center: c[1], pos, x: 0.5, mono: true, frozen: true, hide: true });
+          const m = solve(c[0], c[1], pos, 0.5).motion;
+          const r = reading(c[0], c[1], pos);
+          this.options = ([['extend', 'הבוכנה יוצאת'], ['retract', 'הבוכנה נכנסת'], ['stop', 'הבוכנה עומדת ומוחזקת במקום']] as const).map(([k, t]): Option => ({ t, ok: k === m, why: (k === m ? 'נכון! ' : 'לא. ') + r }));
+        },
+        options: [],
+        prompt: () => 'הקווים שחורים, וצריך לקרוא את הסימן: הסתכלו על <b>הריבוע שמול החיבורים</b> בשסתום (המודגש). לאן החצים מובילים, ומה תעשה הבוכנה?',
+      },
+      {
+        id: 'center', title: 'המצב האמצעי של 4/3',
+        setup() {
+          const c: Center = Math.random() < 0.5 ? 'closed' : 'tandem';
+          reset({ kind: '4/3', center: c, pos: 'n', x: 0.5 });
+          this.options = [
+            { t: 'הצילינדר נעצר ונשאר במקום. המשאבה דוחפת נגד חיבור חסום, והשמן חוזר למיכל דרך שסתום הביטחון', ok: c === 'closed', why: c === 'closed' ? 'נכון! בריבוע האמצעי כל החיבורים חסומים (T). לשמן מהמשאבה אין לאן לזרום, הלחץ עולה, ושסתום הביטחון נפתח למיכל.' : 'לא. כאן P מחובר ל־T בריבוע האמצעי, ולכן השמן חוזר דרך השסתום הכיווני ושסתום הביטחון נשאר סגור. בדקו את הצבע של קו שסתום הביטחון.' },
+            { t: 'הצילינדר נעצר ונשאר במקום. השמן מהמשאבה עובר דרך השסתום הכיווני ישר למיכל', ok: c === 'tandem', why: c === 'tandem' ? 'נכון! בריבוע האמצעי P מחובר ל־T, ו־A ו־B חסומים. הצילינדר כלוא, והמשאבה מחזירה את השמן למיכל בלחץ נמוך (ראו את המד).' : 'לא. כאן כל החיבורים בריבוע האמצעי חסומים (T), גם P. השמן לא יכול לעבור דרך השסתום הכיווני, ולכן הוא חוזר דרך שסתום הביטחון.' },
+            { t: 'הבוכנה ממשיכה לזוז לאט', why: 'לא. A ו־B חסומים בשני סוגי האמצע, השמן כלוא בצילינדר (סגול), ולכן הוא נעצר ונשאר במקום.' },
+          ];
+        },
+        options: [],
+        prompt: () => 'השסתום במצב <b>האמצעי</b> (בלי הפעלה, הקפיצים מרכזים אותו). קראו את הריבוע האמצעי וראו את הצבעים. מה קורה?',
+      },
+      {
+        id: 'relief-end', title: 'סוף המהלך ושסתום הביטחון',
+        setup: () => reset({ kind: '4/3', pos: 'a', x: 0.55 }),
+        prompt: () => 'השסתום במצב יציאה. חכו שהבוכנה <b>תגיע לסוף המהלך</b> (בתנועה מופחתת לחצו "צעד"). מה עושה שסתום הביטחון עכשיו?',
+        options: [
+          { t: 'נפתח ומחזיר את השמן מהמשאבה למיכל, כי הלחץ עלה מעל הערך שבקפיץ', ok: true, why: 'נכון! המשאבה ממשיכה לדחוף, אבל הבוכנה כבר לא יכולה לזוז. הלחץ עולה עד שהוא מתגבר על הקפיץ, והשסתום נפתח למיכל. כך הוא מגן על המשאבה ועל הצינורות.' },
+          { t: 'נשאר סגור, כי המשאבה נעצרת לבד בסוף המהלך', why: 'המשאבה ממשיכה להסתובב, המנוע מסובב אותה. בלי שסתום ביטחון הלחץ היה עולה עד שמשהו נשבר.' },
+          { t: 'מחזיר את הבוכנה פנימה', why: 'שסתום הביטחון לא מחובר לצילינדר. מה שמחזיר את הבוכנה הוא השסתום הכיווני, כשמעבירים אותו לריבוע השני.' },
+          { t: 'מאט את הבוכנה בזמן התנועה', why: 'את המהירות קובע החנק. בזמן התנועה שסתום הביטחון סגור. הוא נפתח רק כשהלחץ עולה מעל הגבול.' },
+        ],
+      },
+      {
+        id: 'throttle', title: 'החנק עם האל־חוזר',
+        setup: () => reset({ kind: '4/3', pos: 'n', x: 0 }),
+        prompt: () => 'בקו B יש <b>חנק עם אל־חוזר</b>. הזיזו את פתיחת החנק ונסו יציאה וכניסה. באיזה כיוון החנק מאט את הבוכנה?',
+        options: [
+          { t: 'רק ביציאה: השמן יוצא מצד המוט דרך החנק, והאל־חוזר חוסם את הדרך העוקפת', ok: true, why: 'נכון! ביציאה השמן מצד המוט חוזר בקו B. האל־חוזר לא נותן לו לעקוף, ולכן הוא עובר בחנק המצר. בכניסה השמן עוקף את החנק דרך האל־חוזר. מהירות מבוקרת בכיוון אחד בלבד.' },
+          { t: 'רק בכניסה', why: 'בכניסה השמן זורם בקו B אל הצילינדר, ובכיוון הזה האל־חוזר נפתח ועוקף את החנק. לכן הכניסה מהירה.' },
+          { t: 'בשני הכיוונים באותה מידה', why: 'כך עובד חנק בלי אל־חוזר. האל־חוזר במקביל לחנק משאיר את הבקרה בכיוון אחד בלבד.' },
+          { t: 'החנק קובע את הלחץ המרבי במעגל', why: 'את הלחץ המרבי קובע שסתום הביטחון. החנק מגביל ספיקה, כלומר מהירות.' },
+        ],
+      },
+      {
+        id: 'line', title: 'איזה קו בלחץ?', find: {},
+        setup() {
+          const pos: Pos = Math.random() < 0.5 ? 'a' : 'b';
+          reset({ kind: '4/3', pos, x: 0.5, mono: true, frozen: true, hide: true });
+          const ok = 'נכון! ' + reading('4/3', 'closed', pos);
+          const no = 'לא. ' + reading('4/3', 'closed', pos);
+          this.find = { lineA: pos === 'a' ? [true, ok] : [false, no], lineB: pos === 'b' ? [true, ok] : [false, no] };
+        },
+        prompt: () => 'הקווים שחורים. קראו את הריבוע הפעיל בשסתום, ולחצו על הקו (A או B) שמוביל עכשיו שמן <b>בלחץ</b> אל הצילינדר.',
+      },
+      {
+        id: 'single', title: 'פנאומטי: צילינדר חד־פעולה',
+        setup: () => reset({ kind: '3/2', pos: 'n', x: 0 }),
+        prompt: () => 'מעגל פנאומטי: מדחס, שסתום <bdi dir="ltr">3/2</bdi> עם לחצן וקפיץ, וצילינדר חד־פעולה. לחצו על הלחצן, ואחר כך שחררו. מה מחזיר את הבוכנה?',
+        options: [
+          { t: 'הקפיץ שבצילינדר, כשהשסתום חוזר למצב הרגיל והאוויר יוצא מ־2 ל־3 (פליטה)', ok: true, why: 'נכון! לחוץ: 1 → 2, האוויר דוחף את הבוכנה החוצה. משוחרר: הקפיץ בשסתום מחזיר אותו, 2 → 3, האוויר נפלט, והקפיץ בצילינדר מחזיר את הבוכנה. 1 חסום.' },
+          { t: 'לחץ אוויר בפתח השני של הצילינדר', why: 'לצילינדר חד־פעולה יש פתח לחץ אחד בלבד. שני פתחי לחץ ובלי קפיץ: זה צילינדר דו־פעולה.' },
+          { t: 'המדחס מסתובב הפוך ויונק את האוויר', why: 'המדחס תמיד מוציא אנרגיה לזורם (משולש כלפי חוץ). כשהשסתום משוחרר, חיבור 1 חסום.' },
+          { t: 'השסתום 3/2 מושך את הבוכנה', why: 'השסתום רק מכוון את האוויר: 1 → 2 או 2 → 3. את הבוכנה מחזיר הקפיץ שבצילינדר.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'מעגל חופשי',
+        setup: () => reset({ x: 0.3 }),
+        prompt: () => 'בחרו מעגל והפעילו את השסתום. נסו לחזות לפני כל לחיצה: לאן ילך השמן, ומה יעשו הבוכנה ושסתום הביטחון?',
+        explore: (box) => {
+          box.innerHTML = `<label class="lab-num">מעגל <select class="fs-x-c">
+            <option value="4/3|closed">הידראולי, 4/3, אמצע סגור</option>
+            <option value="4/3|tandem">הידראולי, 4/3, באמצע P מחובר ל־T</option>
+            <option value="4/2|closed">הידראולי, 4/2</option>
+            <option value="3/2|closed">פנאומטי, 3/2 וצילינדר חד־פעולה</option></select></label>
+            <label class="lab-num"><input type="checkbox" class="fs-x-n"> הצגת שמות הסימנים</label>`;
+          const sel = box.querySelector<HTMLSelectElement>('.fs-x-c')!, nm = box.querySelector<HTMLInputElement>('.fs-x-n')!;
+          sel.addEventListener('change', () => {
+            const [k, c] = sel.value.split('|') as [Kind, Center];
+            reset({ kind: k, center: c, x: k === '3/2' ? 0 : 0.3, names: nm.checked });
+          });
+          nm.addEventListener('change', () => { st.names = nm.checked; paint(); });
+        },
+      },
+    ];
+
+    // אחרי תשובה במשימות "חזו": מראים את הצבעים ומפעילים את התנועה
+    const reveal = () => { if (st.frozen) { st.mono = false; st.frozen = false; st.hide = false; paint(); } };
+    $('.lab-check').addEventListener('click', () => {
+      if (api?.current().id === 'predict' && root.querySelector('.lab-input [data-state="right"]')) reveal();
+    });
+    svg.querySelectorAll('.fs-hitln').forEach((el) => el.addEventListener('click', () => { if (api?.current().id === 'line') reveal(); }));
+
+    api = runLab(root, 'fluid-symbols', tasks, { speakFix: (s) => s.replace(/(\d)\/(\d)/g, '$1 $2') });
+    svg.classList.add('fs-ready');
+    requestAnimationFrame(frame);
+  }
+</script>

@@ -1,0 +1,418 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: מי רשאי לעשות מה ברכב מתח גבוה (737919/procedure-146).
+// איור מקורי: רכב במוסך עם כובע צהוב על הגג, שלט על השמשה (אדום: מחושמל, לבן: מנותק), שרשרת ועמודי תיחום,
+// כרטיס עבודה עם שלוש הפעולות המתועדות, ותגי רמות ההסמכה. משחק מיון, רכב שמגיע (מי, מה קודם, איזה שלט) וסדר הניתוק.
+// הכללים: src/lib/hvRoles.ts, לפי השיעורים procedure-146 ו־hv-disconnect.
+import '../../styles/labs.css';
+const badges: [string, string, number][] = [['any', 'כל עובד', 300], ['1', '1', 340], ['2', '2', 380], ['3', '3', 420]];
+---
+
+<section class="lab card" data-lab="hv-roles" data-step-title="התנסות: מי רשאי לעשות מה">
+  <h2>התנסות: מי רשאי לעשות מה ברכב מתח גבוה</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    רכבים מגיעים למוסך עם עבודה. מחליטים איזו רמת הסמכה רשאית לבצע אותה, מה צריך לקרות קודם, ואיזה סימון יש על הרכב. בסוף מסדרים את שלבי הניתוק.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-hr-t" class="wd hr">
+        <title id="lab-hr-t">רכב חשמלי במוסך: כובע צהוב על הגג, שלט על השמשה, שרשרת ועמודי תיחום, סוללת הנעה ברצפה. מתחת: כרטיס העבודה ותגי רמות ההסמכה</title>
+        <text x="180" y="24" text-anchor="middle" class="wd-t wd-b">רכב בעמדת העבודה</text>
+        <!-- רצפה -->
+        <line x1="10" y1="236" x2="350" y2="236" class="hr-floor" />
+        <!-- רכב -->
+        <path d="M34 214 L38 176 Q44 160 70 156 L128 150 L166 110 Q172 104 182 104 L262 104 Q272 104 280 112 L318 152 Q330 158 330 176 L332 214 Z" class="hr-car" />
+        <path d="M140 150 L170 116 L214 116 L214 150 Z" class="hr-win" />
+        <path d="M222 116 L262 116 Q268 116 272 122 L298 150 L222 150 Z" class="hr-win" />
+        <g class="lab-hot" data-part="pack">
+          <rect x="116" y="200" width="134" height="14" rx="3" class="hr-pack" />
+        </g>
+        <circle cx="94" cy="214" r="22" class="hr-tyre" /><circle cx="94" cy="214" r="9" class="hr-rim" />
+        <circle cx="276" cy="214" r="22" class="hr-tyre" /><circle cx="276" cy="214" r="9" class="hr-rim" />
+        <!-- כובע צהוב (שילוט מגנטי) על הגג -->
+        <g class="lab-hot" data-part="hat">
+          <polygon points="196,104 238,104 229,70 205,70" class="hr-hat" />
+          <rect x="192" y="100" width="50" height="6" rx="2" class="hr-hat-base" />
+          <path d="M219 74 l-7 13 h6 l-4 11 l10 -15 h-6 l4 -9 z" class="hr-bolt" />
+        </g>
+        <!-- שלט על השמשה -->
+        <g class="lab-hot hr-sign" data-part="sign">
+          <rect x="86" y="112" width="90" height="44" rx="5" class="hr-sign-r" />
+          <text x="131" y="131" text-anchor="middle" class="wd-t wd-b hr-sign-1">מחושמל!</text>
+          <text x="131" y="148" text-anchor="middle" class="wd-t hr-sign-2">שם האחראי, טלפון</text>
+        </g>
+        <!-- שרשרת ועמודי תיחום -->
+        <g class="lab-hot hr-chain" data-part="chain">
+          <rect x="12" y="168" width="8" height="68" rx="2" class="hr-post" />
+          <rect x="340" y="168" width="8" height="68" rx="2" class="hr-post" />
+          <path d="M16 172 Q180 236 344 172" class="hr-chain-l" />
+          <path d="M16 172 Q180 236 344 172" class="hr-hit-l" />
+        </g>
+
+        <!-- כרטיס העבודה -->
+        <g class="lab-hot" data-part="card">
+          <rect x="14" y="258" width="196" height="200" rx="8" class="hr-card" />
+          <rect x="84" y="250" width="56" height="16" rx="4" class="hr-clip" />
+          <text x="196" y="290" text-anchor="end" class="wd-t wd-b">כרטיס עבודה</text>
+          {[['hv', 'רכב מתח גבוה', 322], ['disc', 'ניתוק הסוללה', 356], ['conn', 'חיבור הסוללה', 390], ['safety', 'בדיקת בטיחות', 424]].map(([k, t, y]) => (
+            <g>
+              <rect x="30" y={Number(y) - 14} width="18" height="18" rx="3" class="hr-box" />
+              <path d={`M33 ${Number(y) - 5} l5 6 l8 -12`} class="hr-tick" data-tick={k} />
+              <text x="196" y={y} text-anchor="end" class="wd-t">{t}</text>
+            </g>
+          ))}
+          <text x="196" y="448" text-anchor="end" class="wd-t wd-s">שם, חתימה ומועד בכל פעולה</text>
+        </g>
+
+        <!-- תגי רמות ההסמכה -->
+        <text x="285" y="290" text-anchor="middle" class="wd-t wd-b">מי עובד עכשיו</text>
+        {badges.map(([k, t, y]) => (
+          <g class="hr-badge" data-who={k}>
+            <rect x="226" y={y - 22} width="118" height="32" rx="16" class="hr-badge-r" />
+            {k === 'any'
+              ? <text x="285" y={y} text-anchor="middle" class="wd-t wd-b">{t}</text>
+              : <><text x="300" y={y} text-anchor="end" class="wd-t wd-b">רמה</text><text x="252" y={y} text-anchor="middle" class="wd-t wd-b hr-num" direction="ltr">{t}</text></>}
+          </g>
+        ))}
+        <text x="285" y="452" text-anchor="middle" class="wd-t wd-s hr-stop" hidden>אף אחד: אסור</text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>כובע צהוב</b> (שילוט מגנטי על הגג): זה רכב מתח גבוה. נשאר על הרכב כל הזמן.</span>
+        <span><b>שלט אדום</b> על השמשה: הרכב עדיין מחושמל. עליו שם בעל רמה 3 האחראי והטלפון שלו. <b>שרשרת</b> מסביב: רכב שלא נותק.</span>
+        <span><b>שלט לבן</b> במקום האדום: רק אחרי שבעל הסמכה ברמה 3 (03) ניתק את המתח לפי הוראות היצרן ובכפוף לנוהל 146.</span>
+        <span><b>הרמות:</b> 1 (10 שעות) עבודות בסיסיות שלא קשורות למתח הגבוה, אחרי אישור ותיעוד של בעל רמה 3. 2 (16 שעות) החלפת רכיב כיחידה סגורה אחרי ניתוק. 3, ‏HVE03 (60 שעות): ניתוק וחיבור, מדידה, איתור תקלות ותיקון.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter hr-meter" aria-label="כרטיס הרכב">
+        <p class="hr-job" aria-live="polite"></p>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737919/procedure-146': [
+      { id: '737919/practice/safety-01', t: 'מי רשאי לנתק את המתח הגבוה' },
+      { id: '737919/practice/safety-02', t: 'מה מותר לעובד ברמה 1' },
+      { id: '737919/practice/p146-02', t: 'מה אסור לעובד ברמה 2' },
+      { id: '737919/practice/safety-03', t: 'רמה 2 נתקלת במדחס המזגן החשמלי' },
+      { id: '737919/practice/p146-01', t: 'היקף השעות של כל רמה' },
+      { id: '737919/practice/p146-06', t: 'שמאי ורכב עם נזק חשמלי' },
+      { id: '737919/practice/p146-08', t: 'מה כתוב על השלט האדום' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .hr [hidden] { display: none; }
+  .hr .hr-floor { stroke: #94a3b8; stroke-width: 3; }
+  .hr .hr-car { fill: #dbeafe; stroke: #1e3a8a; stroke-width: 2; }
+  .hr .hr-win { fill: #f8fafc; stroke: #1e3a8a; stroke-width: 1.4; }
+  .hr .hr-pack { fill: #f97316; stroke: #9a3412; }
+  .hr .hr-tyre { fill: #1f2937; } .hr .hr-rim { fill: #cbd5e1; }
+  .hr .hr-hat { fill: #facc15; stroke: #854d0e; stroke-width: 1.5; }
+  .hr .hr-hat-base { fill: #1f2937; }
+  .hr .hr-bolt { fill: #111827; }
+  .hr .hr-sign-r { fill: #dc2626; stroke: #7f1d1d; stroke-width: 1.5; }
+  .hr .hr-sign-1, .hr .hr-sign-2 { fill: #fff; stroke: none; }
+  .hr .hr-sign-2 { font-size: 10px; }
+  .hr .hr-sign[data-s='white'] .hr-sign-r { fill: #fff; stroke: #1f2937; }
+  .hr .hr-sign[data-s='white'] .hr-sign-1, .hr .hr-sign[data-s='white'] .hr-sign-2 { fill: #1f2937; }
+  .hr .hr-sign-2 { font-weight: 600; }
+  .hr .hr-post { fill: #f59e0b; stroke: #92400e; }
+  .hr .hr-chain-l { fill: none; stroke: #b91c1c; stroke-width: 4; stroke-dasharray: 7 4; stroke-linecap: round; }
+  .hr .hr-hit-l { fill: none; stroke: transparent; stroke-width: 16; }
+  .hr .hr-card { fill: #fffbeb; stroke: #92400e; stroke-width: 1.4; }
+  .hr .hr-clip { fill: #64748b; }
+  .hr .hr-box { fill: #fff; stroke: #1f2937; stroke-width: 1.4; }
+  .hr .hr-tick { fill: none; stroke: #15803d; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.3s; }
+  .hr .hr-tick.on { opacity: 1; }
+  .hr .hr-badge-r { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.4; transition: fill 0.3s; }
+  .hr .hr-badge.on .hr-badge-r { fill: #bbf7d0; stroke: #15803d; stroke-width: 2.5; }
+  .hr .hr-num { font: 700 16px ui-monospace, Consolas, monospace; }
+  .hr-meter .hr-job { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+  .hr-game { display: grid; gap: 8px; }
+  .hr-game .hr-card-q { font-weight: 700; background: var(--surface); padding: 8px; border-radius: var(--r-2); border: 1px solid var(--line); }
+  .hr-game .hr-score { color: var(--muted); font-size: 0.9rem; }
+  .hr-opts { display: grid; gap: 6px; }
+  .hr-log { margin: 0 0 8px; padding-inline-start: 1.4em; }
+  .hr-ctl select { font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); max-width: 100%; }
+  .hr-ctl label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+</style>
+
+<script>
+  import { runLab, type Task, type Option } from '../../lib/lab';
+  import { JOBS, WHO, WHO_RULE, FIRST, HOURS, STEPS, marks, type Job, type Who, type First, type Sign } from '../../lib/hvRoles';
+  const root = document.querySelector<HTMLElement>('[data-lab="hv-roles"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.hr')!;
+    const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const jobLine = root.querySelector<HTMLElement>('.hr-job')!;
+    type St = { sign: Sign | 'none'; who: Who | null; ticks: string[]; job: Job | null };
+    let st: St = { sign: 'red', who: null, ticks: ['hv'], job: null };
+
+    const paint = () => {
+      const sign = q('.hr-sign');
+      sign.toggleAttribute('hidden', st.sign === 'none');
+      sign.setAttribute('data-s', st.sign);
+      q('.hr-sign-1').textContent = st.sign === 'white' ? 'מנותק' : 'מחושמל!';
+      q('.hr-sign-2').textContent = st.sign === 'white' ? 'בטוח לעבודה' : 'שם האחראי, טלפון';
+      q('.hr-chain').toggleAttribute('hidden', st.sign !== 'red');
+      svg.querySelectorAll<SVGElement>('.hr-tick').forEach((t) => t.classList.toggle('on', st.ticks.includes(t.dataset.tick!)));
+      svg.querySelectorAll<SVGElement>('.hr-badge').forEach((b) => b.classList.toggle('on', b.dataset.who === st.who));
+      q('.hr-stop').toggleAttribute('hidden', st.who !== 'no');
+      jobLine.innerHTML = st.job ? `<b>העבודה:</b> ${st.job.t}` : '<b>רכב חשמלי בעמדת העבודה.</b> בוחרים עבודה במשימות.';
+    };
+    const set = (p: Partial<St>) => { st = { sign: 'red', who: null, ticks: ['hv'], job: null, ...p }; paint(); };
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as [number, T]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const WHO_KEYS = Object.keys(WHO) as Who[];
+    const SIGN_TXT = { red: 'כובע צהוב על הגג, שלט אדום על השמשה ושרשרת מסביב', white: 'כובע צהוב על הגג ושלט לבן על השמשה' };
+    const markOf = (j: Job): Partial<St> => (j.sign ? { sign: j.sign, ticks: j.sign === 'white' ? ['hv', 'disc'] : ['hv'] } : {});
+
+    // ---- מי רשאי (בחירה, עבודה אקראית) ----
+    let qj: Job = JOBS[0];
+    const whoOpts: Option[] = WHO_KEYS.map((k) => ({ t: WHO[k], why: '' }));
+    const fillWho = () => whoOpts.forEach((o, i) => {
+      const k = WHO_KEYS[i];
+      o.ok = k === qj.who;
+      o.why = o.ok ? `נכון! ${qj.why}` : `לא. ${WHO_RULE[k]} כאן: ${qj.why}`;
+    });
+    // ---- מה קודם ----
+    const firstOpts: Option[] = [0, 1, 2, 3].map(() => ({ t: '', why: '' }));
+    const fillFirst = () => {
+      const others = shuffle((Object.keys(FIRST) as First[]).filter((f) => f !== qj.first)).slice(0, 3);
+      const list = shuffle([qj.first!, ...others]);
+      list.forEach((f, i) => {
+        const o = firstOpts[i];
+        o.t = FIRST[f]; o.ok = f === qj.first;
+        o.why = o.ok ? `נכון! ${qj.why}` : `לא. התנאי כאן: <b>${FIRST[qj.first!]}</b>. ${qj.why}`;
+      });
+    };
+    // ---- איזה סימון ----
+    const signOpts: Option[] = [
+      { t: SIGN_TXT.red, why: '' },
+      { t: SIGN_TXT.white, why: '' },
+      { t: 'בלי סימון: זו עבודה קצרה', why: '' },
+      { t: 'שלט לבן בלבד, בלי כובע על הגג', why: '' },
+    ];
+    const fillSign = () => {
+      const red = qj.sign === 'red';
+      signOpts[0].ok = red; signOpts[1].ok = !red; signOpts[2].ok = false; signOpts[3].ok = false;
+      signOpts[0].why = red ? `נכון! המתח לא נותק: שלט אדום ושרשרת. ${qj.why}` : 'לא. כאן בעל רמה 3 כבר ניתק את המתח, ולכן השלט האדום הוחלף בלבן והשרשרת הוסרה.';
+      signOpts[1].why = red ? 'לא. השלט הלבן מוצב רק אחרי שבעל רמה 3 ניתק את המתח לפי היצרן ונוהל 146. כאן הרכב עדיין מחושמל.' : `נכון! ${qj.why} הכובע הצהוב נשאר: זה עדיין רכב מתח גבוה.`;
+      signOpts[2].why = 'לא. כל רכב חשמלי בשטח העבודה מסומן, גם בעבודה קצרה.';
+      signOpts[3].why = 'לא. הכובע הצהוב מסמן שזה רכב מתח גבוה, והוא נשאר גם אחרי הניתוק.';
+    };
+
+    let lab: ReturnType<typeof runLab>;
+
+    // ---- משחק מיון ----
+    const sortGame = (box: HTMLElement) => {
+      const deck = shuffle(JOBS).slice(0, 8);
+      let n = 0, good = 0;
+      box.innerHTML = `<div class="hr-game"><p class="hr-score"></p><p class="hr-card-q"></p><div class="hr-opts">${WHO_KEYS.map((k) => `<button type="button" class="option" data-w="${k}">${WHO[k]}</button>`).join('')}</div></div>`;
+      const card = box.querySelector('.hr-card-q')!, score = box.querySelector('.hr-score')!;
+      const show = () => {
+        score.textContent = `כרטיס ${n + 1} מתוך ${deck.length} · נכונות: ${good}`;
+        card.textContent = deck[n].t;
+        st.job = deck[n]; st.who = null; paint();
+      };
+      box.querySelectorAll<HTMLButtonElement>('[data-w]').forEach((b) => b.addEventListener('click', () => {
+        if (n >= deck.length) return;
+        const j = deck[n], k = b.dataset.w as Who, ok = k === j.who;
+        if (ok) good++;
+        st.who = j.who; paint();
+        lab.feedback(ok, `${ok ? '✓ נכון.' : `✗ התשובה: <b>${WHO[j.who]}</b>.`} ${j.why}`);
+        n++;
+        if (n < deck.length) { show(); return; }
+        score.textContent = `סיימתם: ${good} מתוך ${deck.length}`;
+        card.textContent = good >= 7 ? 'כל הכבוד! אתם יודעים מי רשאי לעשות מה.' : 'נסו שוב: לחצו על מספר המשימה לחפיסה חדשה. המטרה: 7 מתוך 8 לפחות.';
+        box.querySelectorAll<HTMLButtonElement>('[data-w]').forEach((x) => (x.disabled = true));
+        lab.report(good >= 7);
+      }));
+      show();
+    };
+
+    // ---- רכב מגיע: שלוש החלטות ----
+    const FLOW_JOBS = JOBS.filter((j) => j.first && j.sign && j.who !== 'no');
+    const flow = (box: HTMLElement) => {
+      qj = any(FLOW_JOBS);
+      set({ job: qj, sign: 'none', ticks: [] });
+      let step = 0, mistakes = 0;
+      const stepsQ = ['1. מי רשאי לבצע את העבודה?', '2. מה צריך לקרות לפני שמתחילים?', '3. איזה סימון יש על הרכב בזמן העבודה?'];
+      const render = () => {
+        let opts: Option[];
+        if (step === 0) { fillWho(); opts = whoOpts; } else if (step === 1) { fillFirst(); opts = firstOpts; } else { fillSign(); opts = signOpts; }
+        box.innerHTML = `<div class="hr-game"><p class="hr-card-q">${qj.t}</p><p><b>${stepsQ[step]}</b></p><div class="hr-opts">${opts.map((o, i) => `<button type="button" class="option" data-i="${i}">${o.t}</button>`).join('')}</div></div>`;
+        box.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((b) => b.addEventListener('click', () => {
+          const o = opts[Number(b.dataset.i)];
+          if (!o.ok) { mistakes++; b.dataset.state = 'wrong'; b.disabled = true; return lab.feedback(false, o.why); }
+          if (step === 0) st.who = qj.who;
+          if (step === 2) Object.assign(st, markOf(qj));
+          paint();
+          if (step < 2) { step++; lab.feedback(true, o.why); render(); return; }
+          const ok = mistakes === 0;
+          b.dataset.state = 'right';
+          box.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((x) => (x.disabled = true));
+          lab.feedback(ok, `${o.why}<br>${ok ? 'שלוש החלטות נכונות!' : `סיימתם עם ${mistakes} ${mistakes === 1 ? 'טעות' : 'טעויות'}. לחצו על מספר המשימה לרכב חדש.`}`);
+          lab.report(ok);
+        }));
+      };
+      render();
+    };
+
+    // ---- סדר הניתוק ----
+    const order = (box: HTMLElement) => {
+      set({ sign: 'none', ticks: [], job: { id: 'seq', t: 'ניתוק המתח הגבוה (בעל רמה 3)', who: '3', why: '' } });
+      st.who = '3'; paint();
+      let done = 0, mistakes = 0;
+      const mix = shuffle(STEPS.map((_, i) => i));
+      box.innerHTML = `<ol class="hr-log"></ol><div class="hr-opts">${mix.map((i) => `<button type="button" class="option" data-i="${i}">${STEPS[i][0]}</button>`).join('')}</div>`;
+      const log = box.querySelector('.hr-log')!;
+      box.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.i);
+        if (i !== done) { mistakes++; return lab.feedback(false, `עוד לא. קודם: <b>${STEPS[done][0]}</b>. ${STEPS[done][1]}`); }
+        b.disabled = true; b.dataset.state = 'right';
+        const li = document.createElement('li'); li.textContent = STEPS[i][0]; log.append(li);
+        done++;
+        if (done === 1) st.sign = 'red';
+        if (done === 2) st.ticks = ['hv'];
+        if (done === STEPS.length) { Object.assign(st, { sign: marks(true).sign, ticks: ['hv', 'disc'] }); st.who = '2'; }
+        paint();
+        if (done === STEPS.length) {
+          const ok = mistakes === 0;
+          lab.feedback(ok, ok ? 'מושלם! הרכב מנותק: שלט לבן, הניתוק רשום בכרטיס, ועכשיו עובד ברמה 2 רשאי להחליף רכיב כיחידה סגורה.' : `סיימתם, עם ${mistakes} ${mistakes === 1 ? 'טעות' : 'טעויות'}. לחצו על מספר המשימה ונסו בלי טעויות.`);
+          lab.report(ok);
+        } else lab.feedback(true, `✓ ${STEPS[i][1]}`);
+      }));
+    };
+
+    let qL: '1' | '2' | '3' = '2';
+    const tasks: Task[] = [
+      {
+        id: 'hat', title: 'רכב מתח גבוה',
+        setup: () => set({}),
+        prompt: () => 'לחצו על הסימון שאומר לכל מי שבמוסך: <b>זה רכב מתח גבוה</b>.',
+        find: {
+          hat: [true, 'נכון! הכובע הצהוב (שילוט מגנטי) על הגג מסמן רכב מתח גבוה. הוא נשאר גם אחרי שהמתח נותק.'],
+          sign: [false, 'השלט על השמשה אומר אם הרכב <b>עדיין מחושמל</b> (אדום) או <b>מנותק</b> (לבן). רכב מתח גבוה מסמן משהו אחר.'],
+          chain: [false, 'השרשרת מרחיקה עובדים לא מורשים מרכב <b>שלא נותק</b>. היא מוסרת אחרי הניתוק.'],
+          card: [false, 'כרטיס העבודה מתעד, אבל לא מסמן את הרכב עצמו. חפשו סימון על הרכב.'],
+          pack: [false, 'זו סוללת ההנעה, לא סימון. חפשו סימון שרואים מרחוק.'],
+        },
+      },
+      {
+        id: 'red', title: 'עדיין מחושמל',
+        setup: () => set({}),
+        prompt: () => 'לחצו על הסימון שאומר ש<b>הרכב עדיין מחושמל</b>, ושעליו כתוב מי האחראי.',
+        find: {
+          sign: [true, 'נכון! השלט האדום על השמשה: הרכב עדיין מחושמל. עליו שם <b>בעל רמה 3</b> האחראי ומספר הטלפון שלו.'],
+          hat: [false, 'הכובע הצהוב אומר רק שזה רכב מתח גבוה. הוא נשאר גם אחרי הניתוק.'],
+          chain: [false, 'השרשרת אכן מסמנת רכב שלא נותק, אבל שם האחראי כתוב על השלט שעל השמשה.'],
+          card: [false, 'בכרטיס מתעדים ניתוק, חיבור ובדיקת בטיחות. את מצב הרכב רואים על השמשה.'],
+          pack: [false, 'זו סוללת ההנעה. חפשו את השלט.'],
+        },
+      },
+      {
+        id: 'white', title: 'מתי שלט לבן',
+        setup: () => set({ sign: 'white', ticks: ['hv', 'disc'] }),
+        prompt: () => 'על השמשה כבר תלוי <b>שלט לבן</b>. מתי מותר להציב אותו?',
+        options: [
+          { t: 'רק אחרי שבעל רמה 3 (03) ניתק את המתח לפי הוראות היצרן ובכפוף לנוהל 146', ok: true, why: 'נכון! השלט הלבן מחליף את האדום רק אחרי ניתוק של בעל רמה 3, לפי היצרן והנוהל. אז רושמים בכרטיס מי ניתק ומתי.' },
+          { t: 'כשמתג ההנעה כבוי והמפתח רחוק מהרכב', why: 'זה רק שלב אחד בניתוק. הסוללה עדיין מחוברת, והרכב מחושמל.' },
+          { t: 'אחרי שעובד ברמה 2 שלף את תקע השירות', why: 'לרמה 2 אסור לנתק מתח. ניתוק וחיבור: רק בעל רמה 3 או מורשה יצרן/יבואן.' },
+          { t: 'כשמסירים את הכובע הצהוב מהגג', why: 'הכובע הצהוב לא מוסר: הוא מסמן רכב מתח גבוה, גם כשהמתח נותק.' },
+        ],
+      },
+      {
+        id: 'who', title: 'מי רשאי',
+        options: whoOpts,
+        setup: () => { qj = any(JOBS); set({ job: qj, sign: 'none', ticks: [] }); fillWho(); },
+        prompt: () => `העבודה: <b>${qj.t}</b>. מי רשאי לבצע אותה?`,
+      },
+      {
+        id: 'first', title: 'מה קודם',
+        options: firstOpts,
+        setup: () => { qj = any(JOBS.filter((j) => j.first && j.who !== 'any' && j.who !== 'no')); set({ job: qj }); fillFirst(); },
+        prompt: () => `העבודה: <b>${qj.t}</b> (${WHO[qj.who]}). מה צריך לקרות <b>לפני</b> שמתחילים?`,
+      },
+      {
+        id: 'sign', title: 'איזה סימון',
+        options: signOpts,
+        setup: () => { qj = any(JOBS.filter((j) => j.sign)); set({ job: qj, sign: 'none', ticks: [] }); fillSign(); },
+        prompt: () => `העבודה: <b>${qj.t}</b>. איזה סימון יש על הרכב <b>בזמן העבודה</b>?`,
+      },
+      {
+        id: 'sort', title: 'משחק מיון',
+        setup: () => set({}),
+        prompt: () => 'שמונה כרטיסי עבודה. לכל כרטיס בחרו מי רשאי לבצע אותו. המטרה: 7 נכונות לפחות.',
+        explore: (box) => sortGame(box),
+      },
+      {
+        id: 'arrive', title: 'רכב מגיע',
+        setup: () => set({}),
+        prompt: () => 'רכב חדש מגיע לעמדה. קבלו שלוש החלטות: מי, מה קודם, ואיזה סימון.',
+        explore: (box) => flow(box),
+      },
+      {
+        id: 'order', title: 'סדר הניתוק',
+        setup: () => set({ sign: 'none', ticks: [] }),
+        prompt: () => 'אתם בעלי רמה 3. לחצו על שלבי הניתוק <b>לפי הסדר</b> של נוהל 146. האיור משתנה.',
+        explore: (box) => order(box),
+      },
+      {
+        id: 'hours', title: 'שעות ההכשרה', field: 'שעות',
+        setup: () => { qL = any<'1' | '2' | '3'>(['1', '2', '3']); set({ who: qL }); },
+        prompt: () => `כמה שעות הכשרה כוללת <b>רמה <bdi dir="ltr">${qL}</bdi></b>${qL === '3' ? ' (HVE03, מומחה מתח גבוה)' : qL === '2' ? ' (מוסמך מתח גבוה ברכב)' : ' (הכרות, בטיחות ונוהלי עבודה)'}?`,
+        check: (x) => {
+          if (x === HOURS[qL]) return [true, `נכון! רמה 1: 10 שעות, רמה 2: 16 שעות, רמה 3: 60 שעות. נוכחות 100%, מבחן בטיחות בציון 100, וקורס החייאה בכל רמה.`];
+          const other = (Object.entries(HOURS) as ['1' | '2' | '3', number][]).find(([, h]) => h === x);
+          return [false, other ? `${x} שעות הן של רמה ${other[0]}. נסו שוב.` : 'לא. הרמות הן 10, 16 ו־60 שעות. איזו מהן?'];
+        },
+      },
+      {
+        id: 'manager', title: 'המנהל המקצועי',
+        setup: () => set({ who: '2' }),
+        prompt: () => 'מוסך רוצה לטפל ברכב חשמלי. המנהל המקצועי שלו הוא בעל <b>רמה 2</b> בלבד, ויש במוסך עובד ברמה 3. מה הדין?',
+        options: [
+          { t: 'המוסך לא יורשה לטפל ברכב חשמלי', ok: true, why: 'נכון! המנהל המקצועי חייב להיות בעל רמה 3, והוא אחראי ליישום הנוהל. גם ממלא מקומו צריך אותה הכשרה.' },
+          { t: 'מותר, כי יש במוסך עובד ברמה 3', why: 'לא מספיק. הנוהל דורש שהמנהל המקצועי עצמו יהיה בעל רמה 3.' },
+          { t: 'מותר לטפל רק ברכב היברידי', why: 'הנוהל חל על היברידי, חשמלי ותאי דלק. בלי מנהל ברמה 3 אין טיפול באף אחד מהם.' },
+          { t: 'מותר, אם כל העובדים ברמה 2 לפחות', why: 'רמה 2 לכל עובד מקצועי היא תנאי נוסף, לא תחליף. המנהל המקצועי חייב רמה 3.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'חקירה חופשית',
+        setup: () => set({}),
+        prompt: () => 'בחרו עבודה, וראו מי רשאי, מה קודם ואיזה סימון על הרכב.',
+        explore: (box) => {
+          box.innerHTML = `<div class="hr-ctl"><label>עבודה <select>${JOBS.map((j, i) => `<option value="${i}">${j.t}</option>`).join('')}</select></label><p class="lab-result hr-res"></p></div>`;
+          const sel = box.querySelector('select')!, res = box.querySelector<HTMLElement>('.hr-res')!;
+          const upd = () => {
+            const j = JOBS[Number(sel.value)];
+            set({ job: j, who: j.who, ...markOf(j) });
+            res.innerHTML = `<b>מי:</b> ${WHO[j.who]}.<br>${j.first ? `<b>קודם:</b> ${FIRST[j.first]}.<br>` : ''}${j.sign ? `<b>סימון בזמן העבודה:</b> ${SIGN_TXT[j.sign]}.<br>` : ''}${j.why}`;
+          };
+          sel.addEventListener('change', upd); upd();
+        },
+      },
+    ];
+    lab = runLab(root, 'hv-roles', tasks);
+  }
+</script>

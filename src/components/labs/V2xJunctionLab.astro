@@ -1,0 +1,541 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: צומת במבט מלמעלה, עם V2X ובלי (רק חיישנים). שיעור 737001/smart-mobility.
+// רכב A מתקרב לצומת. ארבעה תרחישים: רכב B מאחורי בניין (V2V), רמזור שמתחלף (V2I), הולך רגל מאחורי משאית (V2P), רכב חירום (V2V ו־V2I).
+// החישובים ב־src/lib/v2xJunction.ts. המהירויות, הטווחים, ההשהיה, התאוטה וזמן התגובה להמחשה בלבד.
+import '../../styles/labs.css';
+// מטרים → פיקסלים: מרכז הצומת ב־(180,110), 3 פיקסלים למטר
+const X = (x: number) => 180 + 3 * x;
+const Y = (y: number) => 110 - 3 * y;
+const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
+---
+
+<section class="lab card" data-lab="v2x-junction" data-step-title="התנסות: צומת עם V2X">
+  <h2>התנסות: מה רואים החיישנים, ומה מספרת תקשורת V2X</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    רכב A מתקרב לצומת. בוחרים תרחיש ומשווים: <b>רק חיישנים</b> (מצלמה ומכ"ם, רואים רק בקו ראייה) מול <b>V2X</b> (Vehicle to Everything, תקשורת עם הכול), שמגיעה גם מאחורי בניין.
+    רואים כמה שניות מרוויחים, ואם הרכב מספיק לעצור.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-vx-t" class="vx">
+        <title id="lab-vx-t">צומת במבט מלמעלה: רכב A מתקרב מדרום בין שני בניינים. רכב B, הולך רגל ורכב חירום מתקרבים מאחורי הבניינים, ורמזור בצד הצפוני</title>
+        <defs>
+          <mask id="vx-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="470">
+            <polygon class="vx-cone-m" points="0,0 0,0 0,0" fill="#fff" />
+            <polygon class="vx-sh-m" data-sh="0" points="0,0" fill="#000" />
+            <polygon class="vx-sh-m" data-sh="1" points="0,0" fill="#000" />
+            <polygon class="vx-sh-m" data-sh="2" points="0,0" fill="#000" />
+          </mask>
+        </defs>
+        <rect x="0" y="0" width="360" height="470" class="vx-ground" />
+        <!-- כבישים -->
+        <rect x={X(-6)} y="0" width="36" height="470" class="vx-road" />
+        <rect x="0" y={Y(6)} width="360" height="36" class="vx-road" />
+        <line x1={X(0)} y1="0" x2={X(0)} y2={Y(6)} class="vx-lane" />
+        <line x1={X(0)} y1={Y(-12)} x2={X(0)} y2="470" class="vx-lane" />
+        <line x1="0" y1={Y(0)} x2={X(-6)} y2={Y(0)} class="vx-lane" />
+        <line x1={X(6)} y1={Y(0)} x2="360" y2={Y(0)} class="vx-lane" />
+        {zebra.map((x) => <rect x={x} y={Y(-8.2)} width="3.5" height="7" class="vx-zebra" />)}
+        <line x1={X(0)} y1={Y(-12)} x2={X(6)} y2={Y(-12)} class="vx-stop" />
+        <!-- שדה הראייה של החיישנים (מצלמה ומכ"ם): מוסתר מאחורי הבניינים -->
+        <rect x="0" y="0" width="360" height="470" class="vx-cone" mask="url(#vx-mask)" />
+        <!-- בניינים -->
+        <rect x="0" y="0" width={X(-10)} height={Y(10)} class="vx-bld vx-bld-n" />
+        <rect x={X(10)} y="0" width={360 - X(10)} height={Y(10)} class="vx-bld vx-bld-n" />
+        <g class="lab-hot" data-part="bldSW">
+          <rect x="0" y={Y(-10)} width={X(-10)} height={470 - Y(-10)} class="vx-bld" />
+          <text x="75" y="250" class="wd-t vx-mid">בניין</text>
+        </g>
+        <g class="lab-hot" data-part="bldSE">
+          <rect x={X(10)} y={Y(-10)} width={360 - X(10)} height={470 - Y(-10)} class="vx-bld" />
+          <text x="285" y="250" class="wd-t vx-mid">בניין</text>
+        </g>
+        <g class="vx-truck lab-hot" data-part="truck">
+          <rect x={X(6.5)} y={Y(-12)} width="9" height="42" rx="1.5" class="vx-truck-b" />
+          <rect x={X(6.5) + 1} y={Y(-12) + 1} width="7" height="9" class="vx-truck-c" />
+        </g>
+        <!-- רמזור בצד הרחוק של הצומת -->
+        <g class="lab-hot" data-part="light">
+          <line x1="204" y1="90" x2="204" y2="84" class="wd-w" />
+          <rect x="198" y="50" width="12" height="34" rx="3" class="vx-lt-box" />
+          <circle cx="204" cy="58" r="4" class="vx-lt" data-lt="r" />
+          <circle cx="204" cy="67" r="4" class="vx-lt" data-lt="y" />
+          <circle cx="204" cy="76" r="4" class="vx-lt" data-lt="g" />
+        </g>
+        <!-- נקודת המפגש -->
+        <circle class="vx-conf" r="9" cx="-50" cy="-50" />
+        <!-- קו ראייה מהחיישנים אל הסכנה -->
+        <line class="vx-los" x1="0" y1="0" x2="0" y2="0" />
+        <!-- גלי רדיו של V2X -->
+        <circle class="vx-ring" data-ring="0" r="0" cx="-50" cy="-50" />
+        <circle class="vx-ring" data-ring="1" r="0" cx="-50" cy="-50" />
+        <!-- רכב B -->
+        <g class="vx-obj lab-hot" data-part="carB" data-o="car">
+          <rect x="-11" y="-5" width="22" height="10" rx="2.5" class="vx-car-b" />
+          <rect x="3" y="-4" width="4" height="8" class="vx-glass" />
+        </g>
+        <!-- רכב חירום -->
+        <g class="vx-obj lab-hot" data-part="ems" data-o="ems">
+          <rect x="-13" y="-5.5" width="26" height="11" rx="2" class="vx-ems-b" />
+          <rect x="-2" y="-5.5" width="4" height="11" class="vx-ems-x" />
+          <rect x="-9" y="-3" width="3" height="6" class="vx-siren" />
+        </g>
+        <!-- הולך רגל -->
+        <g class="vx-obj lab-hot" data-part="ped" data-o="ped">
+          <circle r="6" class="vx-ped-halo" />
+          <circle r="3.2" class="vx-ped" />
+        </g>
+        <!-- רכב A -->
+        <g class="vx-a lab-hot" data-part="carA">
+          <rect x="-5" y="-11" width="10" height="22" rx="2.5" class="vx-car-a" />
+          <rect x="-4" y="-8" width="8" height="4" class="vx-glass" />
+          <rect x="-4.5" y="9" width="3" height="2" class="vx-brake" />
+          <rect x="1.5" y="9" width="3" height="2" class="vx-brake" />
+        </g>
+        <text class="wd-t vx-a-lbl" x="0" y="0" direction="ltr">A</text>
+        <!-- בועות הודעה -->
+        <g class="vx-bub" data-bub="0"><rect rx="5" /><text class="vx-bt vx-bt-l" direction="ltr" /><text class="vx-bt" /><text class="vx-bt vx-bt-n" direction="ltr" /></g>
+        <g class="vx-bub" data-bub="1"><rect rx="5" /><text class="vx-bt vx-bt-l" direction="ltr" /><text class="vx-bt" /><text class="vx-bt vx-bt-n" direction="ltr" /></g>
+        <g class="vx-bub vx-warn" data-bub="w"><rect rx="5" /><text class="vx-bt vx-bt-l" direction="ltr" /><text class="vx-bt" /><text class="vx-bt vx-bt-n" direction="ltr" /></g>
+        <!-- שורת מצב -->
+        <rect x="6" y="436" width="150" height="28" rx="6" class="vx-mode-bg" />
+        <text x="81" y="455" class="wd-t vx-mid vx-mode-t on-dark"></text>
+        <rect x="204" y="436" width="150" height="28" rx="6" class="vx-out-bg" />
+        <text x="279" y="455" class="wd-t vx-mid vx-out-t on-dark"></text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>V2X</b> (Vehicle to Everything, רכב לכול): <b>V2V</b> רכב לרכב, <b>V2I</b> רכב לתשתית (רמזורים, שלטים), <b>V2P</b> רכב להולכי רגל, <b>V2N</b> רכב לרשת הסלולרית.</span>
+        <span><b>רק חיישנים:</b> הקו מהרכב אל הסכנה ירוק כשיש קו ראייה, ואדום מקווקו כשבניין או משאית חוסמים. האזור הכחול הוא מה שהחיישנים רואים.</span>
+        <span><b>דרך בזמן נתון:</b> <bdi dir="ltr">S = v · t</bdi>. <b>דרך עצירה:</b> <bdi dir="ltr">s = v · t<sub>r</sub> + v² / (2a)</bdi>.</span>
+        <span>להמחשה: זמן תגובה <bdi dir="ltr">t<sub>r</sub> = 1 s</bdi>, תאוטה <bdi dir="ltr">a = 7 m/s²</bdi>, השהיה <bdi dir="ltr">0.1 s</bdi>, טווח חיישנים <bdi dir="ltr">100 m</bdi>, ושאר המהירויות והמרחקים. לא נתוני תקן.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter vx-meter" aria-label="פקדי הצומת">
+        <output class="meter-read" dir="ltr" aria-live="off">t = 0.0 s</output>
+        <div class="meter-row">
+          <button type="button" class="btn" data-vx-mode="v2x" aria-pressed="true">עם V2X</button>
+          <button type="button" class="btn" data-vx-mode="sensors" aria-pressed="false">רק חיישנים</button>
+        </div>
+        <div class="meter-row">
+          <button type="button" class="btn" data-vx-scn="car">רכב מוסתר</button>
+          <button type="button" class="btn" data-vx-scn="light">רמזור</button>
+          <button type="button" class="btn" data-vx-scn="ped">הולך רגל</button>
+          <button type="button" class="btn" data-vx-scn="ems">רכב חירום</button>
+        </div>
+        <div class="meter-row">
+          <label class="vx-speed">מהירות A <select class="vx-v">{[30, 40, 50, 60, 70].map((v) => <option value={String(v)} selected={v === 50}>{v} קמ"ש</option>)}</select></label>
+          <button type="button" class="btn vx-play">▶ הפעלה</button>
+          <button type="button" class="btn vx-step">צעד ½ שנייה</button>
+          <button type="button" class="btn vx-reset">מההתחלה</button>
+        </div>
+        <p class="meter-hint vx-read" aria-live="polite"></p>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737001/smart-mobility': [
+      { id: '737001/practice/mob-04', t: 'תקשורת V2V' },
+      { id: '737001/practice/mob-05', t: 'השהיה ומספר כלי הרכב' },
+      { id: '737001/practice/mob-06', t: 'מרחק בזמן ההשהיה' },
+      { id: '737001/2026-spring/q01', t: 'V2V: השהיה ומרחק שהרכב עובר' },
+      { id: '737001/2024-spring/q01', t: 'תקשורת V2V והפחתת עומסים' },
+      { id: '737001/2022-spring/q02', t: 'מערכת V2V ותקן עולמי אחיד' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .vx [hidden] { display: none; }
+  .vx .vx-ground { fill: #eef2f6; }
+  .vx .vx-road { fill: #9ca3af; }
+  .vx .vx-lane { stroke: #f8fafc; stroke-width: 1.2; stroke-dasharray: 7 6; }
+  .vx .vx-zebra { fill: #f8fafc; }
+  .vx .vx-stop { stroke: #f8fafc; stroke-width: 2.5; }
+  .vx .vx-cone { fill: #2563eb; opacity: 0.16; pointer-events: none; }
+  .vx .vx-bld { fill: #cbd5e1; stroke: #64748b; stroke-width: 1.2; }
+  .vx .vx-bld-n { fill: #dbe3ec; }
+  .vx .vx-truck-b { fill: #f8fafc; stroke: #334155; stroke-width: 1.2; }
+  .vx .vx-truck-c { fill: #94a3b8; }
+  .vx .vx-lt-box { fill: #1f2937; }
+  .vx .vx-lt { fill: #4b5563; }
+  .vx .vx-lt.on[data-lt='r'] { fill: #ef4444; }
+  .vx .vx-lt.on[data-lt='y'] { fill: #facc15; }
+  .vx .vx-lt.on[data-lt='g'] { fill: #22c55e; }
+  .vx .vx-conf { fill: none; stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 3 2; }
+  .vx .vx-los { stroke-width: 2; pointer-events: none; }
+  .vx .vx-los.clear { stroke: #16a34a; }
+  .vx .vx-los.blocked { stroke: #dc2626; stroke-dasharray: 5 4; }
+  .vx .vx-ring { fill: none; stroke: #7c3aed; stroke-width: 1.5; pointer-events: none; }
+  .vx .vx-car-a { fill: #2563eb; stroke: #1e3a8a; }
+  .vx .vx-car-b { fill: #ea580c; stroke: #7c2d12; }
+  .vx .vx-glass { fill: #bfdbfe; }
+  .vx .vx-brake { fill: #7f1d1d; }
+  .vx .vx-a.braking .vx-brake { fill: #ef4444; }
+  .vx .vx-ems-b { fill: #f8fafc; stroke: #b91c1c; stroke-width: 1.2; }
+  .vx .vx-ems-x { fill: #dc2626; }
+  .vx .vx-siren { fill: #2563eb; }
+  .vx .vx-siren.blink { fill: #ef4444; }
+  .vx .vx-ped-halo { fill: #fde68a; opacity: 0.7; }
+  .vx .vx-ped { fill: #7c2d12; }
+  .vx .vx-a-lbl { font-weight: 700; }
+  .vx .vx-mid { text-anchor: middle; }
+  .vx .vx-bub rect { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 1.3; }
+  .vx .vx-warn rect { fill: #fef2f2; stroke: #dc2626; }
+  .vx .vx-bt { font: 600 11.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; text-anchor: middle; }
+  .vx .vx-bt-l { font: 700 12px ui-monospace, Consolas, monospace; fill: #6d28d9; }
+  .vx .vx-warn .vx-bt-l { fill: #b91c1c; }
+  .vx .vx-bt-n { font: 700 11.5px ui-monospace, Consolas, monospace; }
+  .vx .vx-mode-bg { fill: #1e3a8a; }
+  .vx .vx-out-bg { fill: #475569; }
+  .vx .vx-out-bg.ok { fill: #15803d; }
+  .vx .vx-out-bg.bad { fill: #b91c1c; }
+  .vx .vx-mode-t, .vx .vx-out-t { fill: #fff; font-size: 13px; }
+  .vx-speed { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+  .vx-speed select { font: inherit; }
+  .vx-meter .btn[data-vx-scn][aria-pressed='true'] { outline: 3px solid #facc15; }
+  .vx-read { min-height: 3.2em; }
+</style>
+
+<script>
+  import { runLab, near, still, type Task, type Option } from '../../lib/lab';
+  import { P, ms, distIn, stopDist, detect, carA, hazardAt, lightAt, conflictY, losClear, blockers, LANE, type Scn, type Mode } from '../../lib/v2xJunction';
+  const root = document.querySelector<HTMLElement>('[data-lab="v2x-junction"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.vx')!;
+    const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const X = (x: number) => 180 + 3 * x, Y = (y: number) => 110 - 3 * y;
+    const NAME: Record<Scn, string> = { car: 'רכב מוסתר', light: 'רמזור', ped: 'הולך רגל', ems: 'רכב חירום' };
+    const st = { scn: 'car' as Scn, mode: 'v2x' as Mode, v: 50, t: 0, playing: false, all: false };
+    const T_END = P.T + 2.5;
+    const f1 = (n: number) => n.toFixed(1);
+
+    const bub = (key: string, show: boolean, x = 0, y = 0, lbl = '', he = '', num = '') => {
+      const g = q<SVGGElement>(`[data-bub="${key}"]`);
+      g.toggleAttribute('hidden', !show);
+      if (!show) return;
+      const lines = [lbl, he, num].filter(Boolean).length;
+      const w = Math.max(lbl.length * 8, he.length * 6.3, num.length * 7.5) + 14, h = lines * 14 + 8;
+      const bx = Math.max(4, Math.min(356 - w, x - w / 2)), by = Math.max(4, Math.min(430 - h, y - h));
+      const r = g.querySelector('rect')!;
+      r.setAttribute('x', String(bx)); r.setAttribute('y', String(by)); r.setAttribute('width', String(w)); r.setAttribute('height', String(h));
+      const [tl, th, tn] = Array.from(g.querySelectorAll('text'));
+      let yy = by + 15;
+      for (const [el, s] of [[tl, lbl], [th, he], [tn, num]] as const) {
+        el.textContent = s; el.toggleAttribute('hidden', !s);
+        if (s) { el.setAttribute('x', String(bx + w / 2)); el.setAttribute('y', String(yy)); yy += 14; }
+      }
+    };
+    const place = (sel: string, x: number, y: number, rot = 0) => q(sel).setAttribute('transform', `translate(${X(x).toFixed(1)} ${Y(y).toFixed(1)}) rotate(${rot})`);
+
+    // שדה הראייה: מניפה מחזית הרכב, ובכל בניין "צל" שהחיישנים לא רואים מאחוריו
+    const shadow = (ax: number, ay: number, r: [number, number, number, number]) => {
+      const cs = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]].map(([x, y]) => [X(x), Y(y)]);
+      const cx = (cs[0][0] + cs[2][0]) / 2, cy = (cs[0][1] + cs[2][1]) / 2;
+      const base = Math.atan2(cy - ay, cx - ax);
+      const rel = cs.map(([x, y]) => { let d = Math.atan2(y - ay, x - ax) - base; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; });
+      const i1 = rel.indexOf(Math.min(...rel)), i2 = rel.indexOf(Math.max(...rel));
+      const far = (p: number[]) => [p[0] + (p[0] - ax) * 60, p[1] + (p[1] - ay) * 60];
+      return [cs[i1], far(cs[i1]), far(cs[i2]), cs[i2]].map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ');
+    };
+
+    const lightState = (t: number): 'g' | 'y' | 'r' => {
+      if (st.scn === 'light') return lightAt(t);
+      if (st.scn === 'ems' && st.mode === 'v2x' && !st.all) return t < 0.6 ? 'g' : t < 1.6 ? 'y' : 'r'; // עדיפות לרכב החירום
+      return 'g';
+    };
+
+    const paint = () => {
+      const d = detect(st.scn, st.v);
+      const ok = st.mode === 'v2x' ? d.okV2x : d.okSensor;
+      const tWarn = st.mode === 'v2x' ? d.tV2x : d.tSensor;
+      // בלי עצירה בזמן נעצרים ברגע המפגש (לא מציירים את ההתנגשות)
+      const crash = !ok && st.scn !== 'light' && st.t >= P.T;
+      const t = st.all ? 4 : crash ? P.T : st.t;
+      const a = carA(st.scn, st.v, st.mode, t);
+      place('.vx-a', LANE, a.y);
+      q('.vx-a').classList.toggle('braking', a.braking);
+      const lbl = q('.vx-a-lbl'); lbl.setAttribute('x', String(X(LANE) + 9)); lbl.setAttribute('y', String(Math.min(466, Y(a.y) + 4)));
+      // הסכנות
+      const objs: [string, Scn][] = [['car', 'car'], ['ems', 'ems'], ['ped', 'ped']];
+      for (const [o, s] of objs) {
+        const show = st.all || st.scn === s;
+        const g = q(`[data-o="${o}"]`);
+        g.toggleAttribute('hidden', !show);
+        if (!show) continue;
+        const h = st.all ? { car: { x: -20, y: -LANE }, ems: { x: 40, y: LANE }, ped: { x: 14, y: -9.5 } }[s as 'car'] : hazardAt(s, t);
+        place(`[data-o="${o}"]`, h.x, h.y);
+      }
+      q('.vx-siren').classList.toggle('blink', !still() && Math.floor(st.t * 4) % 2 === 1);
+      q('.vx-truck').toggleAttribute('hidden', !(st.all || st.scn === 'ped'));
+      const ls = lightState(t);
+      svg.querySelectorAll<SVGElement>('.vx-lt').forEach((c) => c.classList.toggle('on', c.dataset.lt === ls));
+      // נקודת המפגש
+      const conf = q('.vx-conf');
+      conf.setAttribute('cx', String(X(LANE))); conf.setAttribute('cy', String(st.all ? -50 : Y(conflictY[st.scn])));
+      // שדה הראייה וקו הראייה
+      const ax = X(LANE), ay = Y(a.y) - 11;
+      q('.vx-cone-m').setAttribute('points', `${ax},${ay} ${ax - 520},${ay - 300} ${ax + 520},${ay - 300}`);
+      const rs = blockers(st.all ? 'ped' : st.scn);
+      svg.querySelectorAll<SVGPolygonElement>('.vx-sh-m').forEach((p, i) => p.setAttribute('points', rs[i] ? shadow(ax, ay, rs[i]) : '0,0'));
+      const los = q('.vx-los');
+      if (st.scn !== 'light' && !st.all) {
+        const h = hazardAt(st.scn, t), clear = losClear(LANE, a.y, h.x, h.y, rs);
+        los.removeAttribute('hidden');
+        los.setAttribute('x1', String(ax)); los.setAttribute('y1', String(ay)); los.setAttribute('x2', String(X(h.x))); los.setAttribute('y2', String(Y(h.y)));
+        los.setAttribute('class', 'vx-los ' + (clear ? 'clear' : 'blocked'));
+      } else los.setAttribute('hidden', '');
+      // הודעות V2X
+      const v2x = st.mode === 'v2x' && !st.all && t >= d.tV2x;
+      const src = st.scn === 'light' ? { x: 8, y: 14 } : hazardAt(st.scn, t);
+      const rings = svg.querySelectorAll<SVGCircleElement>('.vx-ring');
+      rings.forEach((c, i) => {
+        const on = v2x && !still() && t < P.T;
+        c.toggleAttribute('hidden', !on);
+        if (!on) return;
+        const ph = ((st.t + i * 0.35) % 0.7) / 0.7;
+        c.setAttribute('cx', String(X(src.x))); c.setAttribute('cy', String(Y(src.y))); c.setAttribute('r', String(6 + ph * 40)); c.style.opacity = String(1 - ph);
+      });
+      const toChange = Math.max(0, P.T - P.lightLead - t);
+      if (v2x && t < P.T + 0.5) {
+        if (st.scn === 'car') bub('0', true, X(src.x) + 30, Y(src.y) - 10, 'V2V', 'מיקום ומהירות');
+        else if (st.scn === 'ped') bub('0', true, X(src.x) + 10, Y(src.y) - 10, 'V2P', 'הולך רגל קרוב');
+        else if (st.scn === 'ems') bub('0', true, X(Math.min(src.x, 50)) - 10, Y(src.y) - 12, 'V2V', 'רכב חירום מתקרב');
+        else bub('0', true, 290, 70, 'V2I', toChange > 0 ? 'מתחלף לצהוב בעוד' : 'שלב: צהוב ואדום', toChange > 0 ? `${f1(toChange)} s` : '');
+        if (st.scn === 'ems') bub('1', true, 290, 40, 'V2I', 'עדיפות לרכב חירום'); else bub('1', false);
+      } else { bub('0', false); bub('1', false); }
+      const warned = !st.all && t >= tWarn;
+      if (warned && t < T_END) bub('w', true, X(LANE) - 52, Y(a.y) + 4, st.mode === 'v2x' ? 'V2X' : '', 'אזהרה: בולמים', '');
+      else bub('w', false);
+      // שורת מצב ותוצאה
+      q('.vx-mode-t').textContent = st.mode === 'v2x' ? 'עם תקשורת' : 'רק חיישנים'; // בלי לערבב עברית ולטינית באותו text
+      const outBg = q('.vx-out-bg'), outT = q('.vx-out-t');
+      const done = st.t >= P.T && !st.all;
+      outBg.setAttribute('class', 'vx-out-bg' + (done ? (ok ? ' ok' : ' bad') : ''));
+      outT.textContent = st.all ? 'כל המשתתפים' : !done ? NAME[st.scn] : ok ? 'נעצר בזמן' : st.scn === 'light' ? 'עבר באור אדום' : 'לא הספיק לעצור';
+      // מודד
+      root.querySelector('.meter-read')!.textContent = `t = ${f1(Math.min(st.t, T_END))} s`;
+      root.querySelectorAll<HTMLElement>('[data-vx-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vxMode === st.mode)));
+      root.querySelectorAll<HTMLElement>('[data-vx-scn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vxScn === st.scn)));
+      root.querySelector<HTMLSelectElement>('.vx-v')!.value = String(st.v);
+      root.querySelector('.vx-read')!.innerHTML = st.all ? 'כל המשתתפים בצומת, בלי תנועה.' :
+        `אזהרה: V2X אחרי <bdi dir="ltr">${f1(d.tV2x)} s</bdi>, חיישנים אחרי <bdi dir="ltr">${f1(d.tSensor)} s</bdi>. הורווחו <b><bdi dir="ltr">${f1(d.gain)} s</bdi></b>.<br>` +
+        `דרך עצירה נדרשת <bdi dir="ltr">${f1(d.need)} m</bdi>. נשארו עד נקודת המפגש: V2X <bdi dir="ltr">${f1(d.dV2x)} m</bdi>, חיישנים <bdi dir="ltr">${f1(d.dSensor)} m</bdi>.`;
+      const play = root.querySelector<HTMLButtonElement>('.vx-play')!;
+      play.hidden = still();
+      play.textContent = st.playing ? '❚❚ עצירה' : '▶ הפעלה';
+    };
+
+    let last = 0, raf = 0;
+    const loop = (now: number) => {
+      raf = 0;
+      if (!st.playing || !root.isConnected) return;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      st.t = Math.min(T_END, st.t + dt);
+      if (st.t >= T_END) st.playing = false;
+      paint();
+      if (st.playing) raf = requestAnimationFrame(loop);
+    };
+    const start = () => { if (still()) { paint(); return; } st.playing = true; last = 0; if (!raf) raf = requestAnimationFrame(loop); paint(); };
+    const reset = (s: Partial<typeof st> = {}, autoplay = true) => {
+      Object.assign(st, { t: 0, playing: false, all: false }, s);
+      paint();
+      if (autoplay && !st.all) start();
+    };
+    root.querySelectorAll<HTMLElement>('[data-vx-mode]').forEach((b) => b.addEventListener('click', () => reset({ mode: b.dataset.vxMode as Mode, scn: st.scn, v: st.v })));
+    root.querySelectorAll<HTMLElement>('[data-vx-scn]').forEach((b) => b.addEventListener('click', () => reset({ scn: b.dataset.vxScn as Scn, mode: st.mode, v: st.v })));
+    root.querySelector('.vx-v')!.addEventListener('change', (e) => reset({ v: Number((e.target as HTMLSelectElement).value) }));
+    root.querySelector('.vx-play')!.addEventListener('click', () => {
+      if (st.playing) { st.playing = false; paint(); return; }
+      if (st.t >= T_END || st.all) { st.t = 0; st.all = false; }
+      start();
+    });
+    root.querySelector('.vx-step')!.addEventListener('click', () => { st.playing = false; st.all = false; st.t = Math.min(T_END, st.t + 0.5); paint(); });
+    root.querySelector('.vx-reset')!.addEventListener('click', () => reset({}, false));
+    // כשהמעבדה לא נראית לא מריצים אנימציה
+    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { if (!es[0].isIntersecting && st.playing) { st.playing = false; paint(); } }).observe(svg);
+
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const ABBR: Record<string, string> = { V2V: 'רכב לרכב', V2I: 'רכב לתשתית (רמזורים, שלטים)', V2P: 'רכב להולכי רגל', V2N: 'רכב לרשת הסלולרית', V2X: 'רכב לכול (השם הכולל)' };
+    const abbrWhy: Record<string, string> = {
+      V2V: 'V2V (Vehicle to Vehicle): כלי רכב מחליפים ביניהם מיקום, מהירות, בלימה פתאומית ומכשולים, כמה פעמים בשנייה.',
+      V2I: 'V2I (Vehicle to Infrastructure): למשל רמזור שמשדר לרכב מתי יתחלף, והרכב מתאים מהירות.',
+      V2P: 'V2P (Vehicle to Pedestrian): תקשורת בין הרכב להולכי רגל.',
+      V2N: 'V2N (Vehicle to Network): תקשורת עם הרשת הסלולרית.',
+      V2X: 'V2X (Vehicle to Everything): השם הכולל ל־V2V, V2I, V2P ו־V2N.',
+    };
+    const abbrOpts: (Option & { k: string })[] = Object.keys(ABBR).map((k) => ({ k, t: ABBR[k], why: '' }));
+    let ab = 'V2P', gv = 50, gt = 6, gs: Scn = 'car', lv = 72, lt = 0.05, sv = 50;
+
+    const tasks: Task[] = [
+      {
+        id: 'find-v2i', title: 'מי מדבר ב־V2I',
+        setup: () => reset({ scn: 'car', mode: 'v2x', all: true }, false),
+        prompt: () => 'כל המשתתפים בצומת. <b>לחצו</b> על מי שמחליף מידע עם רכב A בתקשורת <b>V2I</b> (רכב לתשתית).',
+        find: {
+          light: [true, 'נכון! הרמזור הוא חלק מהתשתית. ב־V2I הוא משדר לרכב מתי יתחלף, והרכב מתאים מהירות.'],
+          carB: [false, 'רכב B הוא רכב: התקשורת איתו היא V2V (רכב לרכב). תשתית היא רמזורים ושלטים.'],
+          ems: [false, 'רכב החירום הוא רכב: איתו מדברים ב־V2V. הוא מקבל מהרמזורים "גל ירוק" דרך V2I, אבל הוא עצמו לא תשתית.'],
+          ped: [false, 'הולך רגל: זו תקשורת V2P (רכב להולכי רגל). חפשו תשתית: רמזור או שלט.'],
+          bldSW: [false, 'הבניין לא משדר. הוא רק מסתיר מהחיישנים. חפשו תשתית תחבורה: רמזור.'],
+          bldSE: [false, 'הבניין לא משדר. הוא רק מסתיר מהחיישנים. חפשו תשתית תחבורה: רמזור.'],
+          truck: [false, 'המשאית חונה ולא חלק מהתשתית. חפשו את הרמזור.'],
+          carA: [false, 'זה רכב A עצמו. חפשו עם מי הוא מדבר ב־V2I.'],
+        },
+      },
+      {
+        id: 'abbr', title: 'מה פירוש הקיצור',
+        options: abbrOpts,
+        setup: () => {
+          ab = any(Object.keys(ABBR));
+          reset({ scn: ab === 'V2I' ? 'light' : ab === 'V2P' ? 'ped' : 'car', mode: 'v2x' });
+          abbrOpts.forEach((o) => { o.ok = o.k === ab; o.why = o.ok ? 'נכון! ' + abbrWhy[ab] : `לא. "${o.t}" הוא ${o.k}. ${abbrWhy[ab]}`; });
+        },
+        prompt: () => `מה פירוש <b dir="ltr">${ab}</b>? (בכל כניסה קיצור אחר)`,
+      },
+      {
+        id: 'blocked', title: 'מה מסתיר מהחיישנים',
+        setup: () => { reset({ scn: 'car', mode: 'sensors' }, false); st.t = 4; paint(); },
+        prompt: () => 'מצב "רק חיישנים", ארבע שניות אחרי ההתחלה. הקו האדום המקווקו אומר שהחיישנים <b>לא רואים</b> את רכב B. <b>לחצו</b> על מה שחוסם אותם.',
+        find: {
+          bldSW: [true, 'נכון! מצלמה ומכ"ם רואים רק בקו ראייה. הבניין בפינה מסתיר את הרחוב הצדדי, ולכן רכב B "נעלם" עד שהוא כמעט בצומת. הודעת V2V עוברת גם מאחורי הבניין.'],
+          bldSE: [false, 'הבניין הזה בצד המזרחי. רכב B בא ממערב: עקבו אחרי הקו האדום מרכב A אליו.'],
+          light: [false, 'הרמזור דק ולא חוסם. עקבו אחרי הקו האדום מרכב A לרכב B: איפה הוא נחתך?'],
+          carB: [false, 'זה רכב B עצמו, שהחיישנים לא רואים. מה עומד בדרך?'],
+          carA: [false, 'זה רכב A. עקבו אחרי הקו האדום אל רכב B.'],
+        },
+      },
+      {
+        id: 'only-v2x', title: 'מה רק V2X פותר',
+        setup: () => reset({ scn: 'car', mode: 'sensors' }),
+        options: [
+          { t: 'רכב שבולם פתאום ממש לפניכם, באותו נתיב', why: 'לא. הוא בקו ראייה ישיר, ולכן מצלמה ומכ"ם רואים אותו. V2V יכול לעזור, אבל החיישנים לבד מספיקים לגלות אותו.' },
+          { t: 'רכב שמתקרב לצומת מרחוב צדדי, מאחורי בניין', ok: true, why: 'נכון! אין קו ראייה, ולכן החיישנים רואים אותו רק כשהוא כמעט בצומת. הודעת V2V עם מיקום ומהירות מגיעה הרבה קודם. הפעילו בשני המצבים והשוו.' },
+          { t: 'קו נתיב צבוע על הכביש', why: 'לא. את קווי הנתיב המצלמה רואה. הם לא מוסתרים, ואין להם מה לשדר.' },
+          { t: 'שלט מהירות בצד הדרך, בלי שום דבר שמסתיר אותו', why: 'לא. שלט גלוי המצלמה יכולה לקרוא. V2X נחוץ כשאין קו ראייה, או כדי לדעת מראש מה יקרה (למשל מתי הרמזור יתחלף).' },
+        ],
+        prompt: () => 'באיזה מצב רק תקשורת V2X נותנת אזהרה בזמן, והחיישנים לבד לא?',
+      },
+      {
+        id: 'gain-dist', title: 'כמה מטרים שווה האזהרה', field: 'm',
+        setup: () => {
+          gs = any(['car', 'ped', 'ems'] as Scn[]); gv = any([30, 40, 50, 60, 70]);
+          gt = Math.round(detect(gs, gv).gain * 10) / 10;
+          reset({ scn: gs, mode: 'v2x', v: gv });
+        },
+        prompt: () => `תרחיש "${NAME[gs]}", רכב A נוסע ב־<b>${gv} קמ"ש</b>. ה־V2X הזהיר <b>${f1(gt)} s</b> לפני החיישנים. כמה מטרים עובר רכב A בזמן הזה? (<bdi dir="ltr">S = v · t</bdi>)`,
+        check: (x) => {
+          const s = distIn(ms(gv), gt);
+          if (near(x, s, Math.max(0.5, s * 0.02))) return [true, `נכון! <bdi dir="ltr">${gv} / 3.6 = ${(gv / 3.6).toFixed(2)} m/s</bdi>, ו־<bdi dir="ltr">S = ${(gv / 3.6).toFixed(2)} · ${f1(gt)} ≈ ${f1(s)} m</bdi>. זה המרחק שהרכב "מרוויח" לבלימה.`];
+          if (near(x, gv * gt, 1)) return [false, 'הצבתם קמ"ש. קודם ממירים למטר לשנייה: מחלקים ב־3.6.'];
+          return [false, 'ממירים את המהירות ל־m/s (חלקי 3.6), וכופלים בזמן בשניות.'];
+        },
+      },
+      {
+        id: 'latency', title: 'השהיה: כמה זז הרכב', field: 'm',
+        setup: () => { lv = any([36, 54, 72, 90, 108]); lt = any([0.05, 0.1, 0.15, 0.2]); reset({ scn: 'car', mode: 'v2x', v: 50 }); },
+        prompt: () => `השהיה (latency) היא הזמן מרגע השידור עד הקליטה. רכב נוסע ב־<b>${lv} קמ"ש</b>, וההשהיה <b>${lt} s</b>. כמה מטרים הוא עובר בזמן ההשהיה?`,
+        check: (x) => {
+          const s = distIn(lv / 3.6, lt);
+          if (near(x, s, 0.05)) return [true, `נכון! <bdi dir="ltr">${lv} / 3.6 = ${lv / 3.6} m/s</bdi>, ו־<bdi dir="ltr">S = ${lv / 3.6} · ${lt} = ${s.toFixed(2)} m</bdi>. לכן המיקום שהתקבל כבר "ישן" בכמה מטרים.`];
+          if (near(x, lv * lt, 0.05)) return [false, 'הצבתם קמ"ש. ממירים ל־m/s: חלקי 3.6.'];
+          return [false, '<bdi dir="ltr">S = v · t</bdi>: המהירות ב־m/s (קמ"ש חלקי 3.6), הזמן בשניות.'];
+        },
+      },
+      {
+        id: 'stop', title: 'דרך עצירה', field: 'm',
+        setup: () => { sv = any([30, 40, 50, 60, 70]); reset({ scn: 'car', mode: 'sensors', v: sv }); },
+        prompt: () => `רכב A נוסע ב־<b>${sv} קמ"ש</b>. זמן תגובה 1 s ותאוטה 7 m/s² (להמחשה). מה דרך העצירה? <bdi dir="ltr">s = v · t<sub>r</sub> + v² / (2a)</bdi>`,
+        check: (x) => {
+          const v = ms(sv), s = stopDist(v);
+          if (near(x, s, Math.max(0.5, s * 0.02))) return [true, `נכון! <bdi dir="ltr">v = ${v.toFixed(2)} m/s</bdi>. דרך תגובה <bdi dir="ltr">${v.toFixed(1)} m</bdi> ודרך בלימה <bdi dir="ltr">${(v * v / 14).toFixed(1)} m</bdi>, יחד <bdi dir="ltr">${f1(s)} m</bdi>. במודד תראו כמה מטרים נשארו לחיישנים: ${detect('car', sv).okSensor ? 'מספיק' : 'לא מספיק'}.`];
+          if (near(x, v * v / 14, 0.5)) return [false, 'זו רק דרך הבלימה. בזמן התגובה הרכב עוד נוסע במהירות מלאה: מוסיפים <bdi dir="ltr">v · t<sub>r</sub></bdi>.'];
+          return [false, 'ממירים ל־m/s (חלקי 3.6). דרך תגובה = v · 1, דרך בלימה = v² / 14. מחברים.'];
+        },
+      },
+      {
+        id: 'speed', title: 'המהירות משנה',
+        setup: () => reset({ scn: 'car', mode: 'sensors', v: 30 }),
+        options: [
+          { t: 'רק ב־30 קמ"ש', ok: true, why: '' },
+          { t: 'רק ב־50 קמ"ש', why: 'לא. במהירות גבוהה יותר דרך העצירה ארוכה יותר, והחיישנים רואים את רכב B כמעט באותו מקום. החליפו מהירות במודד ובדקו.' },
+          { t: 'בשתי המהירויות', why: '' },
+          { t: 'באף אחת', why: '' },
+        ],
+        prompt: () => 'מצב "רק חיישנים", תרחיש הרכב המוסתר. הפעילו ב־30 קמ"ש ואז ב־50 קמ"ש (בחירת מהירות במודד). באיזו מהירות רכב A עוצר בזמן?',
+      },
+      {
+        id: 'latency-grows', title: 'למה ההשהיה גדלה',
+        setup: () => reset({ scn: 'car', mode: 'v2x', v: 50 }),
+        options: [
+          { t: 'כשיש באזור יותר כלי רכב, יש יותר מידע בערוץ', ok: true, why: 'נכון! כל רכב משדר כמה פעמים בשנייה. יותר רכבים = יותר מידע בערוץ = השהיה גדולה יותר.' },
+          { t: 'כשהרכב נוסע מהר יותר', why: 'לא. המהירות קובעת כמה מטרים הרכב עובר <b>בזמן</b> ההשהיה, אבל לא את ההשהיה עצמה.' },
+          { t: 'כשיש בניין בין הרכבים', why: 'לא. בניין חוסם את החיישנים (קו ראייה). בשיעור ההשהיה גדלה בגלל כמות המידע בערוץ.' },
+          { t: 'בלילה, כשאין אור', why: 'לא. חושך משפיע על המצלמה, לא על תקשורת הרדיו.' },
+        ],
+        prompt: () => 'השהיה (latency) היא הזמן מהשידור עד הקליטה. לפי השיעור, מתי היא <b>גדלה</b>?',
+      },
+      {
+        id: 'v2i-light', title: 'מה הרמזור משדר',
+        setup: () => reset({ scn: 'light', mode: 'v2x', v: 50 }),
+        options: [
+          { t: 'מתי יתחלף, והרכב מתאים מהירות מראש', ok: true, why: 'נכון! כך הרכב לא מגיע לרמזור ברגע ההחלפה. הוא מאט בהדרגה וחוסך דלק ובלימות. במצב "רק חיישנים" המצלמה רואה את הצהוב רק כשהוא נדלק, ולפעמים מאוחר מדי.' },
+          { t: 'צילום של הצומת, כדי שהרכב יראה מה קורה', why: 'לא. V2I מעביר הודעות קצרות, כמו שלב הרמזור והזמן עד ההחלפה, לא צילום.' },
+          { t: 'פקודה שבולמת את הרכב מרחוק', why: 'לא. הרמזור מוסר מידע, והרכב (או הנהג) מחליט איך להגיב.' },
+          { t: 'כמה דלק נשאר ברכב', why: 'לא. המידע זורם מהרמזור אל הרכב: שלב הרמזור ומתי יתחלף.' },
+        ],
+        prompt: () => 'הפעילו את תרחיש הרמזור עם V2X. מה הרמזור משדר לרכב ב־V2I?',
+      },
+      {
+        id: '5g', title: 'למה 5G',
+        setup: () => reset({ scn: 'ems', mode: 'v2x', v: 50 }),
+        options: [
+          { t: 'קצב גבוה והשהיה נמוכה, כדי שההודעות יגיעו מהר', ok: true, why: 'נכון! לפי השיעור, רכב אוטונומי ו־V2X צריכים קצב גבוה והשהיה נמוכה. ההודעה צריכה להגיע כשהמידע עוד עדכני. התקשורת גם חייבת להיות מאובטחת מפני מתקפות סייבר.' },
+          { t: 'כדי שהרכב לא יצטרך מצלמות ומכ"ם', why: 'לא. התקשורת משלימה את החיישנים. בתרחיש הזה היא מזהירה על מה שהם לא רואים, אבל לא מחליפה אותם.' },
+          { t: 'כדי לטעון את הסוללה בזמן נסיעה', why: 'לא. טעינה בזמן נסיעה היא "כביש מטעין" עם סלילים מתחת לכביש. 5G הוא תקשורת.' },
+          { t: 'כדי שהרמזורים יתחלפו תמיד באותו זמן', why: 'לא. להפך: רמזור חכם משנה את זמני הירוק לפי התנועה, ונותן עדיפות לרכב חירום.' },
+        ],
+        prompt: () => 'בתרחיש רכב החירום הרמזור נותן לו "גל ירוק", ורכב A מקבל אזהרה. למה V2X צריך תקשורת כמו <b dir="ltr">5G</b>?',
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => reset({ scn: 'car', mode: 'sensors', v: 50 }),
+        prompt: () => 'בחרו תרחיש, מצב ומהירות במודד, והפעילו. נסו למצוא: באיזו מהירות החיישנים לבד עוד מספיקים בכל תרחיש? ומה קורה עם V2X?',
+        explore: (box) => {
+          box.innerHTML = '<div class="lab-controls"><button type="button" class="btn vx-x-both">השוואה: אותו תרחיש בשני המצבים</button></div><p class="lab-result vx-x-r"></p>';
+          box.querySelector('.vx-x-both')!.addEventListener('click', () => {
+            const d = detect(st.scn, st.v);
+            box.querySelector('.vx-x-r')!.innerHTML = `${NAME[st.scn]}, <bdi dir="ltr">${st.v}</bdi> קמ"ש: דרך עצירה <bdi dir="ltr">${f1(d.need)} m</bdi>. ` +
+              `עם V2X נשארו <bdi dir="ltr">${f1(d.dV2x)} m</bdi> (${d.okV2x ? 'עוצר' : 'לא עוצר'}). רק חיישנים: <bdi dir="ltr">${f1(d.dSensor)} m</bdi> (${d.okSensor ? 'עוצר' : 'לא עוצר'}).`;
+            reset({ mode: st.mode === 'v2x' ? 'sensors' : 'v2x' });
+          });
+        },
+      },
+    ];
+    // תשובות לשאלת המהירות לפי המודל
+    const sp = tasks.find((t) => t.id === 'speed')!;
+    const d30 = detect('car', 30), d50 = detect('car', 50);
+    sp.options![0].why = `נכון! ב־30 קמ"ש דרך העצירה <bdi dir="ltr">${f1(d30.need)} m</bdi>, והחיישנים רואים את רכב B כשנשארו <bdi dir="ltr">${f1(d30.dSensor)} m</bdi>. ב־50 קמ"ש צריך <bdi dir="ltr">${f1(d50.need)} m</bdi>, ונשארו רק <bdi dir="ltr">${f1(d50.dSensor)} m</bdi>.`;
+    sp.options![2].why = `לא. ב־50 קמ"ש צריך <bdi dir="ltr">${f1(d50.need)} m</bdi> כדי לעצור, אבל כשהחיישנים רואים את רכב B נשארו רק <bdi dir="ltr">${f1(d50.dSensor)} m</bdi>.`;
+    sp.options![3].why = `לא. ב־30 קמ"ש דרך העצירה <bdi dir="ltr">${f1(d30.need)} m</bdi> קצרה מ־<bdi dir="ltr">${f1(d30.dSensor)} m</bdi> שנשארו, ולכן הרכב עוצר.`;
+    runLab(root, 'v2x-junction', tasks, { speakFix: (s) => s.replace(/V2V/g, 'וי טו וי').replace(/V2I/g, 'וי טו איי').replace(/V2P/g, 'וי טו פי').replace(/V2X/g, 'וי טו אקס').replace(/V2N/g, 'וי טו אן') });
+  }
+</script>

@@ -1,0 +1,706 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: מה קורה בתוך הסולנואיד בזמן ההתנעה, ותמסורת ההפחתה הפלנטרית במתנע.
+// משלימה את StarterLab (שעוסקת במעגל כולו, במפלי מתח ובמצמד החד־כיווני): כאן ציר זמן של שני הסלילים,
+// גרף זרם לכל סליל ולמנוע (להמחשה), תקלות בסולנואיד, וחישוב היחס הכולל 4 · 135 / 9 לפי 737911/electrical.
+// המודל ב־src/lib/starter-solenoid.ts. איור מקורי. הזמנים, צורות הזרם והמתחים להמחשה בלבד.
+import '../../styles/labs.css';
+const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
+---
+
+<section class="lab card" data-lab="starter-solenoid" data-step-title="התנסות: בתוך הסולנואיד">
+  <h2>התנסות: שני הסלילים בסולנואיד ותמסורת ההפחתה</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    עוקבים בציר זמן אחרי סליל המשיכה, סליל ההחזקה והמנוע, מאבחנים "קליק" ו"אין קליק", ומחשבים את יחס ההפחתה הכולל של המתנע.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-ss-t" class="wd ss">
+        <title id="lab-ss-t">סולנואיד המתנע: סליל משיכה עבה בטור למנוע, סליל החזקה דק להארקה, בוכנה, מזלג, גלגל שיניים קטן, מגע ראשי בין הדק 30 להדק M והדק פיקוד 50. מתחת: המעגל החשמלי וגרף זרם להמחשה. במבט השני: תמסורת פלנטרית</title>
+
+        <!-- א. הסולנואיד -->
+        <g class="ss-v" data-v="A">
+          <!-- גלגל תנופה -->
+          <g class="lab-hot" data-part="flywheel">
+            <g class="ss-fly">
+              <circle cx="-62" cy="168" r="108" class="ss-fly-disc" />
+              <circle cx="-62" cy="168" r="104" class="ss-fly-teeth" />
+            </g>
+          </g>
+          <text x="4" y="120" class="wd-t wd-s ss-sm">גלגל</text>
+          <text x="4" y="134" class="wd-t wd-s ss-sm">תנופה</text>
+          <!-- מצבר וכבל ראשי -->
+          <rect x="8" y="22" width="44" height="24" rx="3" class="wd-box" />
+          <text x="13" y="39" class="wd-t ss-sm">מצבר</text>
+          <path d="M44 22 V8 H340 V46 H322" class="ss-cab ss-main" />
+          <path d="M322 90 H344 V168 H300" class="ss-cab ss-mcab" />
+          <!-- מפתח והדק 50 -->
+          <circle cx="90" cy="8" r="3" class="wd-splice" />
+          <path d="M90 8 V20" class="wd-w ss-key-w" />
+          <line x1="90" y1="20" x2="110" y2="10" class="ss-blade" data-key="off" />
+          <line x1="90" y1="20" x2="112" y2="20" class="ss-blade" data-key="on" />
+          <path d="M114 20 H225 V30" class="wd-w ss-50w" />
+          <text x="62" y="40" class="wd-t wd-s ss-sm">מפתח</text>
+          <g class="lab-hot" data-part="t50">
+            <rect x="219" y="24" width="12" height="8" class="ss-stud" />
+            <rect x="208" y="12" width="40" height="22" fill="transparent" />
+          </g>
+          <text x="234" y="27" class="wd-t ss-sm" direction="ltr">50</text>
+          <!-- גוף הסולנואיד -->
+          <rect x="150" y="30" width="112" height="76" rx="4" class="wd-box" />
+          <rect x="262" y="34" width="56" height="68" rx="3" class="wd-box ss-chamber" />
+          <g class="lab-hot" data-part="pull">
+            <rect x="158" y="36" width="98" height="17" class="ss-band" />
+            {WIND.map((x) => <line x1={x} y1="37" x2={x} y2="52" class="ss-wind-thick ss-pull" />)}
+          </g>
+          <text x="207" y="49" text-anchor="middle" class="wd-t ss-sm ss-mid">סליל משיכה</text>
+          <g class="lab-hot" data-part="hold">
+            <rect x="158" y="86" width="98" height="15" class="ss-band" />
+            {WIND.map((x) => <line x1={x} y1="87" x2={x} y2="100" class="ss-wind-thin ss-hold" />)}
+          </g>
+          <text x="207" y="98" text-anchor="middle" class="wd-t ss-sm ss-mid">סליל החזקה</text>
+          <path d="M200 69 L262 69" class="ss-spring" />
+          <!-- הדקים 30 ו־M -->
+          <g class="lab-hot" data-part="contacts">
+            <rect x="306" y="40" width="16" height="12" class="ss-stud" />
+            <rect x="306" y="84" width="16" height="12" class="ss-stud" />
+            <g class="ss-plg-d"><rect x="280" y="38" width="6" height="60" rx="2" class="ss-disc" /></g>
+          </g>
+          <text x="325" y="64" class="wd-t ss-sm" direction="ltr">30</text>
+          <text x="325" y="82" class="wd-t ss-sm" direction="ltr">M</text>
+          <!-- בוכנה -->
+          <g class="ss-plg">
+            <line x1="200" y1="69" x2="282" y2="69" class="ss-rod" />
+            <g class="lab-hot" data-part="plunger"><rect x="110" y="58" width="90" height="22" rx="3" class="ss-core" /></g>
+          </g>
+          <text x="225" y="128" text-anchor="middle" class="ss-sound ss-mid"></text>
+          <!-- מזלג -->
+          <g class="lab-hot" data-part="fork">
+            <line x1="110" y1="69" x2="131" y2="179" class="ss-fork" />
+            <line x1="110" y1="69" x2="131" y2="179" class="ss-fork-hit" />
+          </g>
+          <circle cx="118" cy="110" r="4" class="ss-pivot" />
+          <!-- מנוע -->
+          <g class="lab-hot" data-part="motor">
+            <rect x="150" y="140" width="150" height="56" rx="8" class="ss-motor" />
+            <g class="ss-arm"><circle cx="178" cy="168" r="14" class="ss-arm-c" /><line x1="164" y1="168" x2="192" y2="168" class="ss-arm-l" /></g>
+          </g>
+          <text x="240" y="173" text-anchor="middle" class="wd-t ss-mid">מנוע המתנע</text>
+          <path d="M225 196 V204 M213 204 h24 M217 208 h16 M221 212 h8" class="wd-w" />
+          <line x1="150" y1="168" x2="48" y2="168" class="ss-shaft" />
+          <!-- גלגל קטן, מצמד וטבעת -->
+          <g class="ss-pin">
+            <rect x="128" y="158" width="6" height="20" class="ss-collar" />
+            <rect x="104" y="160" width="24" height="16" rx="2" class="ss-clutch" />
+            <g class="lab-hot" data-part="pinion">
+              <rect x="84" y="154" width="20" height="28" rx="2" class="ss-pinion" />
+              <path d="M86 152 h4 M93 152 h4 M100 152 h3 M86 184 h4 M93 184 h4 M100 184 h3" class="ss-pin-teeth" />
+            </g>
+          </g>
+          <text x="96" y="204" text-anchor="middle" class="wd-t wd-s ss-sm ss-mid">גלגל קטן</text>
+
+          <!-- המעגל שבתוך הסולנואיד -->
+          <line x1="0" y1="226" x2="360" y2="226" class="ss-sep" />
+          <text x="8" y="242" class="wd-t wd-b">המעגל בתוך הסולנואיד</text>
+          <path d="M40 262 V252" class="wd-w ss-s50" />
+          <text x="48" y="256" class="wd-t ss-sm" direction="ltr">50</text>
+          <path d="M40 262 H70" class="wd-w ss-s-pull" />
+          <g class="lab-hot" data-part="pull">
+            <rect x="70" y="254" width="80" height="16" rx="3" class="ss-sc-coil ss-sc-thick" />
+            <path d="M78 254 v16 M90 254 v16 M102 254 v16 M114 254 v16 M126 254 v16 M138 254 v16" class="ss-sc-w3" />
+          </g>
+          <path d="M150 262 H190" class="wd-w ss-s-pull" />
+          <circle cx="40" cy="262" r="3.5" class="wd-splice" />
+          <circle cx="190" cy="262" r="3.5" class="wd-splice" />
+          <text x="178" y="282" class="wd-t ss-sm" direction="ltr">M</text>
+          <!-- מגע ראשי -->
+          <text x="200" y="244" class="wd-t ss-sm" direction="ltr">30</text>
+          <path d="M190 232 V242" class="wd-w ss-s30" />
+          <line x1="190" y1="242" x2="202" y2="254" class="wd-w ss-sc-sw" data-sw="open" />
+          <line x1="190" y1="242" x2="190" y2="256" class="wd-w ss-sc-sw ss-s30" data-sw="closed" />
+          <path d="M190 256 V262" class="wd-w ss-s30" />
+          <!-- מנוע -->
+          <path d="M190 262 H236" class="wd-w ss-s-mot" />
+          <circle cx="250" cy="262" r="14" class="wd-coil" />
+          <path d="M264 262 H300 V300" class="wd-w ss-s-mot" />
+          <path d="M288 300 h24 M292 305 h16 M296 310 h8" class="wd-w" />
+          <text x="234" y="294" class="wd-t wd-s ss-sm">מנוע</text>
+          <!-- סליל החזקה -->
+          <path d="M40 262 V276" class="wd-w ss-s-hold" />
+          <g class="lab-hot" data-part="hold">
+            <rect x="33" y="276" width="14" height="30" rx="3" class="ss-sc-coil" />
+            <path d="M33 282 h14 M33 288 h14 M33 294 h14 M33 300 h14" class="ss-sc-w1" />
+          </g>
+          <path d="M40 306 V314 M28 314 h24 M32 319 h16 M36 324 h8" class="wd-w ss-s-hold" />
+          <text x="56" y="300" class="wd-t wd-s ss-sm">החזקה</text>
+          <text x="84" y="250" class="wd-t wd-s ss-sm">משיכה</text>
+          <!-- מתחים (להמחשה) -->
+          <text x="64" y="320" class="ss-volt" direction="ltr" data-u="50"></text>
+          <text x="148" y="320" class="ss-volt" direction="ltr" data-u="M"></text>
+          <text x="80" y="287" class="ss-volt ss-du" direction="ltr" data-u="d"></text>
+
+          <!-- גרף זרם (להמחשה) -->
+          <line x1="0" y1="332" x2="360" y2="332" class="ss-sep" />
+          <text x="8" y="348" class="wd-t wd-b">זרם בזמן ההתנעה</text>
+          <text x="200" y="348" class="wd-t wd-s ss-sm">להמחשה, סקאלה לכל קו</text>
+          {[['משיכה', 384], ['החזקה', 420], ['מנוע', 456]].map(([n, y]) => (
+            <g>
+              <text x="8" y={Number(y) - 8} class="wd-t ss-sm">{n}</text>
+              <line x1="70" y1={y} x2="352" y2={y} class="ss-axis" />
+              <line x1="70" y1={Number(y) - 30} x2="70" y2={y} class="ss-axis" />
+            </g>
+          ))}
+          <path class="ss-tr ss-tr-pull" d="" />
+          <path class="ss-tr ss-tr-hold" d="" />
+          <path class="ss-tr ss-tr-mot" d="" />
+          <text x="66" y="468" class="wd-t ss-xs" direction="ltr">0</text>
+          <text x="179" y="468" class="wd-t ss-xs" direction="ltr">1 s</text>
+          <text x="297" y="468" class="wd-t ss-xs" direction="ltr">2 s</text>
+          <line x1="70" y1="352" x2="70" y2="458" class="ss-cursor" />
+        </g>
+
+        <!-- ב. תמסורת פלנטרית -->
+        <g class="ss-v" data-v="B" hidden>
+          <text x="8" y="22" class="wd-t wd-b">תמסורת פלנטרית בתוך המתנע</text>
+          <g class="lab-hot" data-part="ring">
+            <circle cx="180" cy="140" r="100" class="ss-ring" />
+            <circle cx="180" cy="140" r="86" class="ss-ring-in" />
+            <circle cx="180" cy="140" r="86" class="ss-teeth" />
+          </g>
+          <g class="lab-hot" data-part="carrier">
+            <g class="ss-car">
+              <path d="M180 84 L228.5 168 L131.5 168 Z" class="ss-carrier" />
+            </g>
+          </g>
+          <g class="lab-hot" data-part="planet">
+            {[0, 1, 2].map((k) => (
+              <g class="ss-pl" data-k={String(k)}>
+                <circle cx="0" cy="0" r="26" class="ss-gear ss-gear-pl" />
+                <circle cx="0" cy="0" r="27" class="ss-teeth" />
+                <line x1="0" y1="0" x2="0" y2="-22" class="ss-mark" />
+                <circle cx="0" cy="0" r="4" class="ss-axle" />
+              </g>
+            ))}
+          </g>
+          <g class="lab-hot" data-part="sun">
+            <g class="ss-sun">
+              <circle cx="180" cy="140" r="26" class="ss-gear ss-gear-sun" />
+              <circle cx="180" cy="140" r="27" class="ss-teeth" />
+              <line x1="180" y1="140" x2="180" y2="118" class="ss-mark" />
+              <circle cx="180" cy="140" r="5" class="ss-axle" />
+            </g>
+          </g>
+          <text x="290" y="40" class="wd-t ss-sm">טבעת נייחת</text>
+          <text x="8" y="262" class="wd-t wd-s ss-sm">שמש: על ציר המנוע · לוויינים: סביבה · מוביל: ציר היציאה</text>
+          <!-- שרשרת הסל"ד -->
+          {[['מנוע', 276, 'm'], ['פלנטרית', 186, 'p'], ['גלגל קטן', 96, 'z'], ['גל ארכובה', 6, 'c']].map(([n, x, k]) => (
+            <g>
+              <rect x={x} y="276" width="78" height="62" rx="6" class="wd-box" />
+              <text x={Number(x) + 39} y="294" text-anchor="middle" class="wd-t ss-sm ss-mid">{n}</text>
+              <text x={Number(x) + 39} y="314" text-anchor="middle" class="wd-t wd-b ss-mid" direction="ltr" data-ch={k}></text>
+              <text x={Number(x) + 39} y="331" text-anchor="middle" class="wd-t wd-s ss-xs ss-mid" data-chu={k}></text>
+            </g>
+          ))}
+          <path d="M274 307 h-8 M184 307 h-8 M94 307 h-8" class="ss-arrow" />
+          <text x="8" y="366" class="wd-t ss-sm">יחס כולל: הפחתה פלנטרית כפול שיני גלגל התנופה,</text>
+          <text x="8" y="384" class="wd-t ss-sm">חלקי שיני הגלגל הקטן. סל״ד הארכובה: סל״ד המנוע חלקי היחס.</text>
+          <text x="8" y="414" class="ss-formula" direction="ltr" data-f="i"></text>
+          <text x="8" y="440" class="ss-formula" direction="ltr" data-f="n"></text>
+          <text x="8" y="462" class="wd-t wd-s ss-xs">בציור, שיני השמש, הלוויין והטבעת:</text>
+          <text x="190" y="462" class="wd-t wd-s ss-xs" direction="ltr">12 / 12 / 36 → 4:1</text>
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>סליל משיכה</b> (Pull-in): עבה, זרם גדול, <b>בטור למנוע</b>. מושך את הבוכנה, והמזלג דוחף את הגלגל הקטן אל גלגל התנופה. הזרם שלו עובר במנוע, והמנוע מסתובב לאט.</span>
+        <span><b>סליל החזקה</b> (Hold-in): דק, זרם קטן, <b>להארקה</b>. מחזיק את הבוכנה אחרי שהמגע הראשי נסגר.</span>
+        <span>כשהמגע הראשי סגור, הדק 30 מחובר להדק M: לשני קצות סליל המשיכה <b>אותו מתח</b>, ואין בו זרם.</span>
+        <span><b>יחס כולל</b> = הפחתה פלנטרית × שיני גלגל התנופה ÷ שיני הגלגל הקטן. בשיעור: <bdi dir="ltr">4 · 135 / 9 = 60</bdi>, ו־<bdi dir="ltr">10000 / 60 ≈ 167</bdi> סל״ד.</span>
+        <span>הזמנים, צורות הזרם והמתחים <b>להמחשה</b> בלבד, לא נתוני יצרן.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter ss-meter" aria-label="מצב המתנע">
+        <div class="meter-row ss-views">
+          <button type="button" class="btn" data-view="A" aria-pressed="true">הסולנואיד</button>
+          <button type="button" class="btn" data-view="B" aria-pressed="false">תמסורת ההפחתה</button>
+        </div>
+        <div class="ss-rowA">
+          <p class="ss-status" aria-live="polite"><b class="ss-phase">מנוחה</b><br><span class="ss-obs"></span></p>
+          <div class="meter-row">
+            <button type="button" class="btn btn-main ss-play">▶ התנעה</button>
+            <button type="button" class="btn ss-prevst">→ שלב</button>
+            <button type="button" class="btn ss-nextst">שלב ←</button>
+          </div>
+          <label class="ss-slider">זמן <input type="range" min="0" max="2.4" step="0.01" value="0" class="ss-t" aria-label="זמן מתחילת ההתנעה, בשניות"> <bdi dir="ltr" class="ss-tv">0.00 s</bdi></label>
+        </div>
+        <div class="ss-rowB" hidden>
+          <div class="meter-row">
+            <button type="button" class="btn ss-spin" aria-pressed="false">סיבוב הגלגלים</button>
+            <button type="button" class="btn ss-step90">שמש ¼ סיבוב</button>
+          </div>
+          <p class="ss-status ss-gearnote"></p>
+        </div>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '97007/charging-starting': [
+      { id: '97007/2022-summer-b/q21', t: 'מדידה בין S ל־M: איזה סליל נבדק' },
+      { id: '97007/2025-summer-a/q22', t: 'שחיקת מגעי הסולנואיד' },
+      { id: '97007/2025-spring-a/q22', t: 'הדק הפיקוד של הסולנואיד' },
+      { id: '97007/2025-spring-b/q22', t: 'נתק בממסר המתנע' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .ss [hidden], .ss-meter [hidden] { display: none; }
+  .ss .ss-sm { font-size: 11.5px; }
+  .ss .ss-xs { font-size: 10.5px; }
+  .ss .ss-mid { text-anchor: middle; }
+  .ss .ss-cab { fill: none; stroke: #1f2937; stroke-width: 4; stroke-linejoin: round; }
+  .ss .ss-cab.on { stroke: #f59e0b; }
+  .ss .ss-blade { stroke: #1f2937; stroke-width: 2.4; stroke-linecap: round; }
+  .ss .ss-blade[data-key='on'] { display: none; }
+  .ss.ss-key .ss-blade[data-key='on'] { display: inline; }
+  .ss.ss-key .ss-blade[data-key='off'] { display: none; }
+  .ss .wd-w.on { stroke: #f59e0b; stroke-width: 2.6; }
+  .ss .ss-stud { fill: #b45309; stroke: #78350f; }
+  .ss .ss-chamber { fill: #f1f5f9; }
+  .ss .ss-band { fill: #fff7ed; stroke: #9a3412; stroke-width: 1; }
+  .ss .ss-wind-thick { stroke: #b45309; stroke-width: 4; }
+  .ss .ss-wind-thin { stroke: #b45309; stroke-width: 1.3; }
+  .ss .ss-pull.on, .ss .ss-sc-w3.on { stroke: #dc2626; }
+  .ss .ss-hold.on, .ss .ss-sc-w1.on { stroke: #2563eb; }
+  .ss .ss-spring { fill: none; stroke: #475569; stroke-width: 1.6; }
+  .ss .ss-core { fill: #94a3b8; stroke: #334155; }
+  .ss .ss-rod { stroke: #334155; stroke-width: 3; }
+  .ss .ss-disc { fill: #d97706; stroke: #78350f; }
+  .ss .ss-disc.burnt { fill: #3f3f46; }
+  .ss .ss-fork { stroke: #475569; stroke-width: 5; stroke-linecap: round; }
+  .ss .ss-fork-hit { stroke: transparent; stroke-width: 16; }
+  .ss .ss-pivot { fill: #fff; stroke: #1f2937; stroke-width: 1.6; }
+  .ss .ss-motor { fill: #e2e8f0; stroke: #334155; stroke-width: 1.4; }
+  .ss .ss-arm-c { fill: #fde68a; stroke: #92400e; }
+  .ss .ss-arm-l { stroke: #92400e; stroke-width: 2; }
+  .ss .ss-shaft { stroke: #475569; stroke-width: 5; }
+  .ss .ss-collar { fill: #64748b; }
+  .ss .ss-clutch { fill: #cbd5e1; stroke: #475569; }
+  .ss .ss-pinion { fill: #9ca3af; stroke: #374151; }
+  .ss .ss-pin-teeth { stroke: #374151; stroke-width: 3; }
+  .ss .ss-fly-disc { fill: #e5e7eb; stroke: #6b7280; }
+  .ss .ss-fly-teeth { fill: none; stroke: #6b7280; stroke-width: 8; stroke-dasharray: 4 3; }
+  .ss .ss-sound { font: 800 16px "IBM Plex Sans Hebrew", sans-serif; fill: #b91c1c; }
+  .ss .ss-sep { stroke: #cbd5e1; stroke-dasharray: 4 3; }
+  .ss .ss-sc-coil { fill: #fff7ed; stroke: #9a3412; }
+  .ss .ss-sc-w3 { stroke: #b45309; stroke-width: 3; }
+  .ss .ss-sc-w1 { stroke: #b45309; stroke-width: 1.2; }
+  .ss .ss-sc-sw[data-sw='closed'] { display: none; }
+  .ss.ss-closed .ss-sc-sw[data-sw='closed'] { display: inline; }
+  .ss.ss-closed .ss-sc-sw[data-sw='open'] { display: none; }
+  .ss .ss-volt { font: 700 12px ui-monospace, Consolas, monospace; fill: #1e3a8a; }
+  .ss .ss-du { fill: #b91c1c; }
+  .ss .ss-axis { stroke: #94a3b8; stroke-width: 1; }
+  .ss .ss-tr { fill: none; stroke-width: 2; }
+  .ss .ss-tr-pull { stroke: #dc2626; }
+  .ss .ss-tr-hold { stroke: #2563eb; }
+  .ss .ss-tr-mot { stroke: #b45309; }
+  .ss .ss-cursor { stroke: #111827; stroke-width: 1.2; stroke-dasharray: 3 2; }
+  .ss .ss-ring { fill: #cbd5e1; stroke: #475569; }
+  .ss .ss-ring-in { fill: #fff; }
+  .ss .ss-teeth { fill: none; stroke: #475569; stroke-width: 5; stroke-dasharray: 4 3.4; }
+  .ss .ss-gear { stroke: #334155; stroke-width: 1.2; }
+  .ss .ss-gear-sun { fill: #fde68a; }
+  .ss .ss-gear-pl { fill: #bfdbfe; }
+  .ss .ss-mark { stroke: #b91c1c; stroke-width: 3; stroke-linecap: round; }
+  .ss .ss-axle { fill: #334155; }
+  .ss .ss-carrier { fill: #86efac; fill-opacity: 0.55; stroke: #15803d; stroke-width: 6; stroke-linejoin: round; }
+  .ss .ss-arrow { stroke: #1f2937; stroke-width: 2; }
+  .ss .ss-formula { font: 700 15px ui-monospace, Consolas, monospace; fill: #1e3a8a; }
+  .ss-meter .ss-status { margin: 0 0 6px; font-size: 0.92rem; }
+  .ss-slider { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 0.9rem; }
+  .ss-slider input { flex: 1; min-width: 0; }
+  .ss-views .btn[aria-pressed='true'], .ss-spin[aria-pressed='true'] { outline: 3px solid #facc15; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import { stateAt, soundOf, totalRatio, crankRpm, pinionRpm, planetarySpeeds, T_CLOSE, T_OFF, T_END, type Fault, type State } from '../../lib/starter-solenoid';
+  const root = document.querySelector<HTMLElement>('[data-lab="starter-solenoid"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.ss')!;
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const qs = <T extends Element = SVGElement>(s: string) => [...svg.querySelectorAll<T>(s)];
+    const st = {
+      v: 'A' as 'A' | 'B', t: 0, fault: 'none' as Fault, playing: false, spin: false,
+      reveal: true, // להציג את שם השלב (במשימת אבחון: רק מה שרואים ושומעים)
+      volt: null as null | { u50: number; uM: number }, // מתחים קבועים למשימת החישוב
+      gear: { pl: 4, fly: 135, pin: 9, rpm: 10000, show: true },
+      sun: 0, fly: 0, arm: 0,
+    };
+    const SLOW = 3; // הילוך איטי: שנייה במודל = 3 שניות על המסך
+    const X0 = 70, XW = 282;
+    const xt = (t: number) => X0 + (XW * t) / T_END;
+    const CP: [number, string][] = [[0, 'מנוחה'], [0.2, 'שלב 1: שני הסלילים'], [0.9, 'שלב 2: רק סליל ההחזקה'], [T_OFF + 0.07, 'שחרור המפתח'], [T_END, 'חזרה למנוחה']];
+    const fmt1 = (x: number) => x.toFixed(1);
+    const nf = (x: number) => Math.round(x).toLocaleString('en-US');
+
+    // ---- גרף הזרם: דגימה של המודל לתקלה הנוכחית ----
+    let traced: Fault | '' = '';
+    const trace = () => {
+      if (traced === st.fault) return;
+      traced = st.fault;
+      const keys: [keyof State, string, number][] = [['pull', '.ss-tr-pull', 384], ['hold', '.ss-tr-hold', 420], ['motor', '.ss-tr-mot', 456]];
+      keys.forEach(([k, sel, y0]) => {
+        let d = '';
+        for (let t = 0; t <= T_END + 1e-9; t += 0.004) {
+          const v = Math.min(1.05, stateAt(t, st.fault)[k] as number);
+          d += `${d ? 'L' : 'M'}${xt(t).toFixed(1)} ${(y0 - 26 * v).toFixed(1)}`;
+        }
+        svg.querySelector(sel)!.setAttribute('d', d);
+      });
+    };
+
+    const phaseText = (s: State) => {
+      if (!s.key && s.phase === 'rest') return st.t > T_OFF ? 'חזרה למנוחה' : 'מנוחה: המפתח לא ב־START';
+      if (!s.key) return 'המפתח שוחרר: הקפיץ מחזיר את הבוכנה';
+      if (st.fault !== 'none' && !st.reveal) return 'המפתח ב־START';
+      if (s.phase === 'pull') return 'שלב 1: זרם בשני הסלילים, הבוכנה נמשכת';
+      if (s.phase === 'closed') return 'שלב 2: המגע הראשי סגור';
+      if (s.phase === 'release') return 'הבוכנה חוזרת';
+      return 'המפתח ב־START, הבוכנה לא זזה';
+    };
+    const obsText = (s: State) => {
+      const heard = st.t < T_CLOSE ? '' : soundOf(st.fault) === 'none' ? 'שקט: אין קליק' : soundOf(st.fault) === 'chatter' ? 'נקישות חוזרות (תק־תק־תק)' : 'קליק';
+      const crank = !s.key ? '' : s.crank === 'full' ? 'המתנע מסובב את המנוע' : s.crank === 'slow' ? 'המנוע החשמלי מסתובב לאט (השתלבות)' : s.crank === 'weak' ? 'המתנע מסתובב חלש מאוד' : 'המתנע לא מסתובב';
+      return [heard && 'נשמע: ' + heard, crank].filter(Boolean).join(' · ');
+    };
+
+    const paint = () => {
+      qs<SVGGElement>('.ss-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== st.v));
+      q('.ss-rowA').hidden = st.v !== 'A';
+      q('.ss-rowB').hidden = st.v !== 'B';
+      root.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === st.v)));
+      if (st.v === 'A') paintA(); else paintB();
+    };
+
+    const paintA = () => {
+      trace();
+      const s = stateAt(st.t, st.fault);
+      const p = s.plunger;
+      svg.classList.toggle('ss-key', s.key);
+      svg.classList.toggle('ss-closed', s.contacts);
+      q<SVGGElement>('.ss-plg').setAttribute('transform', `translate(${(24 * p).toFixed(2)} 0)`);
+      q<SVGGElement>('.ss-plg-d').setAttribute('transform', `translate(${(24 * p).toFixed(2)} 0)`);
+      q('.ss-disc').classList.toggle('burnt', st.fault === 'contacts' && st.reveal);
+      // המזלג: ציר ב־(118,110). הקצה העליון זז ימינה, התחתון שמאלה (יחס זרועות כ־1.7)
+      const tx = 110 + 24 * p, bx = 118 - (tx - 118) * 1.68;
+      qs('.ss-fork, .ss-fork-hit').forEach((l) => { l.setAttribute('x1', String(tx)); l.setAttribute('x2', bx.toFixed(1)); });
+      q<SVGGElement>('.ss-pin').setAttribute('transform', `translate(${(bx - 131.4).toFixed(1)} 0)`);
+      // קפיץ מקצה הבוכנה לדופן
+      const a = 200 + 24 * p, n = 9, w = (262 - a) / n;
+      let d = `M${a} 69`;
+      for (let k = 1; k <= n; k++) d += ` L${(a + w * k - w / 2).toFixed(1)} ${k % 2 ? 62 : 76} L${(a + w * k).toFixed(1)} 69`;
+      q('.ss-spring').setAttribute('d', d);
+      // זרמים: צבע לסלילים ולחוטים
+      qs('.ss-pull').forEach((e) => e.classList.toggle('on', s.pull > 0.01));
+      qs('.ss-hold').forEach((e) => e.classList.toggle('on', s.hold > 0.01));
+      qs('.ss-sc-w3').forEach((e) => e.classList.toggle('on', s.pull > 0.01));
+      qs('.ss-sc-w1').forEach((e) => e.classList.toggle('on', s.hold > 0.01));
+      qs('.ss-s-pull').forEach((e) => e.classList.toggle('on', s.pull > 0.01));
+      qs('.ss-s-hold').forEach((e) => e.classList.toggle('on', s.hold > 0.01));
+      qs('.ss-s50, .ss-50w, .ss-key-w').forEach((e) => e.classList.toggle('on', s.pull + s.hold > 0.01));
+      qs('.ss-s-mot').forEach((e) => e.classList.toggle('on', s.motor > 0.01));
+      qs('.ss-s30').forEach((e) => e.classList.toggle('on', s.conduct));
+      qs('.ss-main, .ss-mcab').forEach((e) => e.classList.toggle('on', s.conduct));
+      // מתחים
+      const u50 = st.volt ? st.volt.u50 : s.v50, uM = st.volt ? st.volt.uM : s.vM;
+      q('[data-u="50"]').textContent = `U50 = ${fmt1(u50)} V`;
+      q('[data-u="M"]').textContent = `UM = ${fmt1(uM)} V`;
+      q('[data-u="d"]').textContent = st.volt ? 'ΔU = ?' : `ΔU = ${fmt1(u50 - uM)} V`;
+      // צליל: הבזק קצר כשהבוכנה מגיעה לסוף
+      const clickNow = p > 0.97 && (st.fault === 'hold' ? s.contacts : st.t - T_CLOSE < 0.3 && st.t >= T_CLOSE);
+      q('.ss-sound').textContent = clickNow ? (st.fault === 'hold' ? 'תק!' : 'קליק!') : '';
+      // סמן זמן
+      qs('.ss-cursor').forEach((l) => { l.setAttribute('x1', xt(st.t).toFixed(1)); l.setAttribute('x2', xt(st.t).toFixed(1)); });
+      q<SVGGElement>('.ss-arm').setAttribute('transform', `rotate(${st.arm.toFixed(1)} 178 168)`);
+      q<SVGGElement>('.ss-fly').setAttribute('transform', `rotate(${st.fly.toFixed(2)} -62 168)`);
+      q('.ss-phase').textContent = phaseText(s);
+      q('.ss-obs').textContent = obsText(s);
+      q<HTMLInputElement>('.ss-t').value = String(st.t);
+      q('.ss-tv').textContent = st.t.toFixed(2) + ' s';
+      q('.ss-play').textContent = st.playing ? '❚❚ עצירה' : '▶ התנעה';
+    };
+
+    const PS = planetarySpeeds(12, 12);
+    const paintB = () => {
+      const cx = 180, cy = 140, rc = 56;
+      const car = st.sun * PS.carrier, pl = st.sun * PS.planet;
+      q<SVGGElement>('.ss-sun').setAttribute('transform', `rotate(${st.sun.toFixed(1)} ${cx} ${cy})`);
+      q<SVGGElement>('.ss-car').setAttribute('transform', `rotate(${car.toFixed(1)} ${cx} ${cy})`);
+      qs<SVGGElement>('.ss-pl').forEach((g) => {
+        const k = Number(g.dataset.k), ang = ((car - 90 + k * 120) * Math.PI) / 180;
+        g.setAttribute('transform', `translate(${(cx + rc * Math.cos(ang)).toFixed(2)} ${(cy + rc * Math.sin(ang)).toFixed(2)}) rotate(${pl.toFixed(1)})`);
+      });
+      const g = st.gear, i = totalRatio(g.pl, g.fly, g.pin);
+      const ch: Record<string, [string, string]> = {
+        m: [nf(g.rpm), 'סל״ד'],
+        p: [`${g.pl}:1`, 'הפחתה'],
+        z: [g.show ? nf(pinionRpm(g.rpm, g.pl)) : '?', 'סל״ד'],
+        c: [g.show ? nf(crankRpm(g.rpm, g.pl, g.fly, g.pin)) : '?', 'סל״ד'],
+      };
+      Object.entries(ch).forEach(([k, [v, u]]) => { q(`[data-ch="${k}"]`).textContent = v; q(`[data-chu="${k}"]`).textContent = u; });
+      q('[data-f="i"]').textContent = `i = ${g.pl} × ${g.fly} / ${g.pin} = ${g.show ? fmt1(i) : '?'}`;
+      q('[data-f="n"]').textContent = `n = ${nf(g.rpm)} / ${g.show ? fmt1(i) : 'i'} ≈ ${g.show ? nf(g.rpm / i) : '?'} rpm`;
+      q('.ss-spin').setAttribute('aria-pressed', String(st.spin));
+      q('.ss-gearnote').textContent = `השמש מסתובבת סיבוב שלם, והמוביל רק רבע סיבוב. הטבעת לא זזה.`;
+    };
+
+    // ---- אנימציה ----
+    let last = 0, raf = 0;
+    const loop = (now: number) => {
+      raf = 0;
+      if (!root.isConnected) return;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (st.v === 'A' && st.playing) {
+        st.t = Math.min(T_END, st.t + dt / SLOW);
+        const s = stateAt(st.t, st.fault);
+        const sp = s.crank === 'full' ? 900 : s.crank === 'weak' ? 120 : s.crank === 'slow' && s.motor > 0 ? 160 : 0;
+        st.arm += (sp * dt) / SLOW * 2;
+        if (s.plunger > 0.9 && (s.crank === 'full' || s.crank === 'weak')) st.fly -= (sp / 15) * dt / SLOW * 2;
+        if (st.t >= T_END) st.playing = false;
+      }
+      if (st.v === 'B' && st.spin) st.sun += 120 * dt;
+      paint();
+      if ((st.v === 'A' && st.playing) || (st.v === 'B' && st.spin)) { raf = requestAnimationFrame(loop); } else last = 0;
+    };
+    const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } };
+    const jump = (dir: 1 | -1) => {
+      st.playing = false;
+      const i = dir > 0 ? CP.findIndex(([t]) => t > st.t + 1e-6) : CP.map(([t]) => t < st.t - 1e-6).lastIndexOf(true);
+      if (i >= 0) st.t = CP[i][0];
+      paint();
+    };
+    q('.ss-play').addEventListener('click', () => {
+      if (st.playing) { st.playing = false; paint(); return; }
+      if (still()) return jump(1);
+      if (st.t >= T_END - 1e-3) st.t = 0;
+      st.playing = true; kick();
+    });
+    q('.ss-nextst').addEventListener('click', () => jump(1));
+    q('.ss-prevst').addEventListener('click', () => jump(-1));
+    q<HTMLInputElement>('.ss-t').addEventListener('input', (e) => { st.playing = false; st.t = Number((e.target as HTMLInputElement).value); paint(); });
+    root.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.addEventListener('click', () => { st.v = b.dataset.view as 'A'; st.playing = false; st.spin = false; paint(); }));
+    q('.ss-spin').addEventListener('click', () => {
+      if (still()) { st.sun += 90; paint(); return; }
+      st.spin = !st.spin; paint(); kick();
+    });
+    q('.ss-step90').addEventListener('click', () => { st.sun += 90; paint(); });
+
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { v: 'A', t: 0, fault: 'none', playing: false, spin: false, reveal: true, volt: null }, s);
+      paint();
+    };
+
+    // ---- חלקים לזיהוי ----
+    const PARTS: Record<string, string> = {
+      pull: 'סליל המשיכה (עבה, בטור למנוע)', hold: 'סליל ההחזקה (דק, להארקה)', plunger: 'הבוכנה של הסולנואיד',
+      fork: 'המזלג (ידית ההסטה)', contacts: 'המגע הראשי: הדסקית וההדקים 30 ו־M', t50: 'הדק 50: הפיקוד מהמפתח',
+      pinion: 'הגלגל הקטן של המתנע', motor: 'מנוע המתנע', flywheel: 'גלגל התנופה',
+    };
+    const PARTS_B: Record<string, string> = {
+      sun: 'גלגל השמש, על ציר המנוע', planet: 'גלגל לוויין', ring: 'הטבעת הנייחת עם השיניים הפנימיות', carrier: 'המוביל של הלוויינים: ציר היציאה',
+    };
+    const PART_WHY: Record<string, string> = {
+      pull: 'הוא מחובר בין הדק 50 להדק M, כלומר בטור למנוע. במעגל שלמטה הוא המלבן העבה.',
+      hold: 'הוא מחובר בין הדק 50 להארקה. במעגל שלמטה הוא הסליל האנכי.',
+      plunger: 'סליל המשיכה מושך אותה ימינה, אל תוך הסלילים.',
+      fork: 'הוא מסתובב סביב הציר: כשהבוכנה זזה ימינה, הקצה התחתון דוחף את הגלגל הקטן שמאלה.',
+      contacts: 'הדסקית שבקצה הבוכנה מחברת את הדק 30 (מצבר) להדק M (מנוע).',
+      t50: 'ממנו מגיע הזרם לשני הסלילים כשהמפתח במצב START.',
+      pinion: 'המזלג דוחף אותו אל השיניים של גלגל התנופה.',
+      sun: 'הוא יושב על ציר המנוע החשמלי, ולכן הוא המהיר ביותר.',
+      planet: 'הלוויינים משתלבים גם בשמש וגם בטבעת.',
+      ring: 'היא קבועה בבית המתנע ולא מסתובבת.',
+      carrier: 'הוא מחבר את צירי הלוויינים ומסובב את ציר היציאה, לאט יותר מהשמש.',
+    };
+    let target = 'pull';
+    const findMap = (names: Record<string, string>) => Object.fromEntries(Object.keys(names).map((k) => [k, [k === target,
+      k === target ? `נכון! זה ${names[k]}. ${PART_WHY[k] ?? ''}` : `זה ${names[k]}. חפשו את ${names[target]}.`] as [boolean, string]]));
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+    // ---- אבחון ----
+    const DIAG: Record<Exclude<Fault, 'none'>, [string, string]> = {
+      contacts: ['מגעי הסולנואיד הראשיים שרופים', 'יש קליק אחד (הבוכנה נמשכה), אבל המתנע לא מסתובב. המגע סגור ולא מעביר זרם, ולכן הדק M כמעט בלי מתח. שימו לב לגרף: גם הזרם בסליל המשיכה לא נעלם, כי יש עליו מתח.'],
+      hold: ['סליל ההחזקה פתוח (נתק)', 'נקישות חוזרות. סליל המשיכה סוגר את המגע, ואז הזרם בו נעלם. אין סליל החזקה שיחזיק, ולכן הקפיץ מחזיר את הבוכנה, המגע נפתח, וסליל המשיכה מושך שוב. בגרף: אין זרם החזקה בכלל.'],
+      battery: ['מצבר חלש', 'יש קליק, אבל כל הזרמים קטנים והמתנע מסתובב חלש מאוד. לפי השיעור, קליק בלי סיבוב יכול להיות גם מצבר חלש. בודקים קודם את המצבר.'],
+      t50: ['נתק בהדק 50 (מעגל הפיקוד)', 'שקט: אין קליק, ואין זרם באף סליל. הפיקוד לא מגיע לסולנואיד. בודקים את הדק 50, הממסר, המתג והאימובילייזר.'],
+    };
+    const diagOpts: (Option & { f: Fault })[] = (Object.keys(DIAG) as Exclude<Fault, 'none'>[]).map((f) => ({ f, t: DIAG[f][0], why: '' }));
+    let mystery: Exclude<Fault, 'none'> = 'contacts';
+
+    let du = { u50: 12, uM: 1, closed: false };
+    let gq = { pl: 4, fly: 135, pin: 9, rpm: 10000 };
+    const newGear = () => { gq = { pl: any([4, 5]), fly: pick(120, 150), pin: pick(8, 12), rpm: pick(8000, 12000, 500) }; };
+
+    const tasks: Task[] = [
+      {
+        id: 'parts', title: 'זיהוי חלקים',
+        setup: () => { reset({ t: 0 }); target = any(Object.keys(PARTS).filter((k) => k !== 'motor' && k !== 'flywheel')); tasks.find((x) => x.id === 'parts')!.find = findMap(PARTS); },
+        prompt: () => `לחצו באיור על <b>${PARTS[target]}</b>. בכל כניסה מוגרל חלק אחר.`,
+      },
+      {
+        id: 'pull-motor', title: 'שלב 1: המנוע מסתובב לאט',
+        setup: () => reset({ t: 0.2 }),
+        prompt: () => 'זה שלב 1: המפתח ב־START, ושני הסלילים מוליכים. לאן ממשיך הזרם של סליל המשיכה, ומה זה נותן?',
+        options: [
+          { t: 'דרך המנוע. המנוע מסתובב לאט, והשיניים של הגלגל הקטן נכנסות בקלות', ok: true, why: 'נכון. סליל המשיכה מחובר בטור למנוע (מהדק 50 להדק M). הזרם שלו קטן מדי לסיבוב חזק, אבל מספיק כדי לסובב לאט בזמן ההשתלבות.' },
+          { t: 'ישר להארקה, כמו סליל ההחזקה', why: 'זה סליל ההחזקה: הוא מחובר בין הדק 50 להארקה. סליל המשיכה מחובר להדק M, כלומר דרך המנוע.' },
+          { t: 'אל המצבר, כדי לטעון אותו', why: 'בזמן ההתנעה המצבר רק נותן זרם. הזרם של סליל המשיכה עובר במנוע, ומשם להארקה.' },
+        ],
+      },
+      {
+        id: 'pull-stops', title: 'למה סליל המשיכה מפסיק',
+        setup: () => reset({ t: 0.9 }),
+        prompt: () => 'זה שלב 2: המגע הראשי נסגר. בגרף, הזרם בסליל המשיכה ירד לאפס. גררו את הזמן קדימה ואחורה וקראו את המתחים. למה?',
+        options: [
+          { t: 'לשני הקצוות שלו (50 ו־M) יש אותו מתח, ולכן לא עובר בו זרם', ok: true, why: 'נכון. המגע מחבר את הדק 30 להדק M, ועכשיו גם בהדק M יש מתח מצבר. אין הפרש מתח על הסליל, ואין זרם. נשאר רק סליל ההחזקה הדק, וזה חוסך זרם וחום.' },
+          { t: 'הוא נשרף מהזרם הגדול', why: 'אם היה נשרף, הוא לא היה עובד בהתנעה הבאה. הזרם נעלם כי אין עליו הפרש מתח.' },
+          { t: 'המחשב מנתק אותו', why: 'אין כאן מחשב: זו פיזיקה של המעגל. כשהמגע סגור, שני הקצוות של הסליל באותו מתח.' },
+          { t: 'סליל ההחזקה מנתק אותו', why: 'סליל ההחזקה רק מחזיק את הבוכנה. הוא לא מנתק כלום.' },
+        ],
+      },
+      {
+        id: 'du', title: 'חישוב: המתח על סליל המשיכה', field: 'V',
+        setup: () => {
+          du.closed = Math.random() < 0.5;
+          if (du.closed) { const u = pick(95, 108) / 10; du = { u50: u, uM: u, closed: true }; } else du = { u50: pick(110, 124) / 10, uM: pick(5, 15) / 10, closed: false };
+          reset({ t: du.closed ? 0.9 : 0.2, volt: { u50: du.u50, uM: du.uM } });
+        },
+        prompt: () => `${du.closed ? 'המגע הראשי סגור' : 'הבוכנה עוד נמשכת, והמגע פתוח'}. נמדדו <bdi dir="ltr">U50 = ${du.u50.toFixed(1)} V</bdi> ו־<bdi dir="ltr">UM = ${du.uM.toFixed(1)} V</bdi>. כמה וולט יש על סליל המשיכה? (המתחים להמחשה)`,
+        check: (x) => {
+          const d = du.u50 - du.uM;
+          if (near(x, d, 0.05)) return [true, du.closed ? 'נכון! 0 V: אותו מתח בשני הקצוות, ולכן אין זרם בסליל המשיכה. רק סליל ההחזקה מחזיק.' : `נכון! <bdi dir="ltr">${du.u50.toFixed(1)} − ${du.uM.toFixed(1)} = ${d.toFixed(1)} V</bdi>. יש מתח, ולכן עובר זרם גדול בסליל העבה, והוא מושך את הבוכנה.`];
+          if (near(x, du.u50, 0.05)) return [false, 'זה המתח בהדק 50 מול הארקה. על הסליל יש את <b>ההפרש</b> בין שני הקצוות שלו: 50 ו־M.'];
+          return [false, 'המתח על רכיב = ההפרש בין המתחים בשני הקצוות שלו: <bdi dir="ltr">U50 − UM</bdi>.'];
+        },
+      },
+      {
+        id: 'release', title: 'משחררים את המפתח',
+        setup: () => reset({ t: T_OFF + 0.07 }),
+        prompt: () => 'המנוע הותנע, והנהג משחרר את המפתח. אין יותר זרם בהדק 50. מה מחזיר את הבוכנה?',
+        options: [
+          { t: 'קפיץ: הוא מחזיר את הבוכנה, המגע הראשי נפתח, והגלגל הקטן יוצא משילוב', ok: true, why: 'נכון. בלי זרם בסלילים אין כוח מגנטי. הקפיץ דוחף את הבוכנה החוצה, הדסקית מתרחקת מההדקים 30 ו־M, והמזלג מושך את הגלגל הקטן אחורה.' },
+          { t: 'סליל המשיכה דוחף אותה החוצה', why: 'סליל רק מושך את הבוכנה פנימה, ורק כשעובר בו זרם. כאן אין זרם בהדק 50.' },
+          { t: 'המנוע של הרכב דוחף את הגלגל הקטן החוצה', why: 'המנוע מסתובב מהר, אבל את הגלגל הקטן מחזירים הקפיץ והמזלג. המצמד החד־כיווני רק מגן על המתנע עד אז.' },
+        ],
+      },
+      {
+        id: 'diagnose', title: 'אבחון: מה שומעים?',
+        options: diagOpts,
+        setup: () => {
+          mystery = any(Object.keys(DIAG) as Exclude<Fault, 'none'>[]);
+          reset({ fault: mystery, reveal: false });
+          diagOpts.forEach((o) => { o.ok = o.f === mystery; o.why = o.ok ? 'נכון! ' + DIAG[mystery][1] : 'לא. ' + DIAG[mystery][1]; });
+        },
+        prompt: () => 'יש תקלה בסולנואיד או בפיקוד. לחצו על <b>התנעה</b> (או עברו בשלבים), הקשיבו, והסתכלו בגרף הזרם. מה התקלה? בכל כניסה מוגרלת תקלה אחרת.',
+      },
+      {
+        id: 'no-click', title: 'אין קליק בכלל',
+        setup: () => reset({ fault: 't50', t: 0.9 }),
+        prompt: () => 'מסובבים את המפתח, ו<b>אין קליק בכלל</b>. איפה מחפשים קודם?',
+        options: [
+          { t: 'במעגל הפיקוד: הדק 50, ממסר, מתג ואימובילייזר', ok: true, why: 'נכון. אין קליק = הבוכנה לא זזה, כלומר אין זרם בסלילים. הפיקוד לא מגיע להדק 50.' },
+          { t: 'במגעים הראשיים של הסולנואיד', why: 'כשהמגעים שרופים, הבוכנה עדיין נמשכת ונשמע קליק. כאן אין קליק בכלל.' },
+          { t: 'בכבל ההארקה העבה של המתנע', why: 'כבל ההארקה העבה נושא את זרם המנוע. הסלילים עדיין היו מושכים את הבוכנה, ושומעים קליק.' },
+        ],
+      },
+      {
+        id: 'planet-parts', title: 'זיהוי: התמסורת הפלנטרית',
+        setup: () => { reset({ v: 'B' }); target = any(Object.keys(PARTS_B)); tasks.find((x) => x.id === 'planet-parts')!.find = findMap(PARTS_B); },
+        prompt: () => `לחצו על <b>${PARTS_B[target]}</b>. אפשר לסובב את הגלגלים בכפתור "סיבוב הגלגלים".`,
+      },
+      {
+        id: 'ratio', title: 'חישוב: יחס כולל', field: ': 1',
+        setup: () => { newGear(); st.gear = { ...gq, show: false }; reset({ v: 'B' }); },
+        prompt: () => `הפחתה פלנטרית <bdi dir="ltr">${gq.pl}:1</bdi>, לגלגל הקטן <b>${gq.pin}</b> שיניים ולגלגל התנופה <b>${gq.fly}</b>. מה היחס הכולל בין מנוע המתנע לגל הארכובה?`,
+        check: (x) => {
+          const i = totalRatio(gq.pl, gq.fly, gq.pin);
+          if (near(x, i, Math.max(0.1, i * 0.005))) { st.gear.show = true; paint(); return [true, `נכון! <bdi dir="ltr">i = ${gq.pl} · ${gq.fly} / ${gq.pin} ≈ ${i.toFixed(1)}</bdi>. מנוע המתנע מסתובב פי ${i.toFixed(0)} בערך מהר יותר מגל הארכובה, והמומנט גדל באותו יחס (בלי הפסדים).`]; }
+          if (near(x, gq.fly / gq.pin, 0.1)) return [false, `זה רק היחס בין הגלגל הקטן לגלגל התנופה (<bdi dir="ltr">${gq.fly} / ${gq.pin}</bdi>). שכחתם את ההפחתה הפלנטרית: כופלים גם ב־${gq.pl}.`];
+          if (near(x, gq.pin / gq.fly * gq.pl, 0.02) || near(x, 1 / i, 0.01)) return [false, 'הפכתם את השבר. גלגל התנופה גדול, ולכן מסתובב לאט: שיני גלגל התנופה במונה.'];
+          return [false, 'יחס כולל = הפחתה פלנטרית × שיני גלגל התנופה ÷ שיני הגלגל הקטן.'];
+        },
+      },
+      {
+        id: 'rpm', title: 'חישוב: סל״ד גל הארכובה', field: 'סל״ד',
+        setup: () => { newGear(); st.gear = { ...gq, show: false }; reset({ v: 'B' }); },
+        prompt: () => `מנוע המתנע ב־<bdi dir="ltr">${nf(gq.rpm)}</bdi> סל״ד, הפחתה פלנטרית <bdi dir="ltr">${gq.pl}:1</bdi>, גלגל קטן עם ${gq.pin} שיניים וגלגל תנופה עם ${gq.fly}. באיזה סל״ד מסתובב גל הארכובה?`,
+        check: (x) => {
+          const n = crankRpm(gq.rpm, gq.pl, gq.fly, gq.pin), zp = pinionRpm(gq.rpm, gq.pl);
+          if (near(x, n, Math.max(2, n * 0.01))) { st.gear.show = true; paint(); return [true, `נכון! הגלגל הקטן: <bdi dir="ltr">${nf(gq.rpm)} / ${gq.pl} = ${nf(zp)}</bdi> סל״ד. גל הארכובה: <bdi dir="ltr">${nf(zp)} / (${gq.fly} / ${gq.pin}) ≈ ${nf(n)}</bdi> סל״ד. בשיעור התחום הדרוש הוא בערך 100–300 סל״ד.`]; }
+          if (near(x, zp, 2)) return [false, `זה סל״ד הגלגל הקטן, אחרי התמסורת הפלנטרית. עכשיו מחלקים גם ביחס שבין הגלגל הקטן לגלגל התנופה (<bdi dir="ltr">${gq.fly} / ${gq.pin}</bdi>).`];
+          if (near(x, gq.rpm / (gq.fly / gq.pin), 3)) return [false, `שכחתם את ההפחתה הפלנטרית: מחלקים גם ב־${gq.pl}.`];
+          return [false, 'סל״ד גל הארכובה = סל״ד המנוע ÷ (הפחתה פלנטרית × שיני גלגל התנופה ÷ שיני הגלגל הקטן).'];
+        },
+      },
+      {
+        id: 'why-reduction', title: 'למה תמסורת הפחתה',
+        setup: () => { st.gear = { pl: 4, fly: 135, pin: 9, rpm: 10000, show: true }; reset({ v: 'B' }); },
+        prompt: () => 'כמעט כל המתנעים היום, ובמיוחד בדיזל, בנויים עם תמסורת הפחתה. מה היתרון?',
+        options: [
+          { t: 'מנוע חשמלי קטן, קל ומהיר מספיק: התמסורת מגדילה את המומנט, והמתנע צורך פחות זרם', ok: true, why: 'נכון. המנוע מסתובב מהר עם מומנט קטן, והתמסורת מכפילה את המומנט. לפי השיעור: משקל קטן ב־30–40%, פחות זרם, והתנעה טובה גם במצבר חלש ובקור. בפלנטרית הציר גם נשאר באותו קו.' },
+          { t: 'גל הארכובה מסתובב מהר יותר מאשר במתנע רגיל', why: 'המטרה היא מומנט, לא מהירות. גל הארכובה צריך רק בערך 100–300 סל״ד.' },
+          { t: 'אין צורך במצמד חד־כיווני', why: 'עדיין צריך מצמד חד־כיווני: כשהמנוע מתניע, הוא היה מסובב את המתנע מהר מדי. עם הפחתה זה אפילו מסוכן יותר.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'התנסות חופשית',
+        setup: () => { st.gear = { pl: 4, fly: 135, pin: 9, rpm: 10000, show: true }; reset(); },
+        prompt: () => 'בחרו תקלה ומבט, והפעילו התנעה. נסו לחזות את הגרף <b>לפני</b> שאתם לוחצים. בתמסורת אפשר לשנות את מספרי השיניים.',
+        explore: (box) => {
+          box.innerHTML = `<label class="lab-num">תקלה <select class="ss-x-f">
+              <option value="none">אין תקלה</option><option value="contacts">מגעים ראשיים שרופים</option><option value="hold">סליל החזקה פתוח</option>
+              <option value="battery">מצבר חלש</option><option value="t50">נתק בהדק 50</option></select></label>
+            <label class="lab-num">הפחתה פלנטרית <select class="ss-x-p"><option>4</option><option>4.5</option><option>5</option></select></label>
+            <label class="lab-num">שיני הגלגל הקטן <input type="number" class="ss-x-z" min="8" max="14" value="9" dir="ltr"></label>
+            <label class="lab-num">שיני גלגל התנופה <input type="number" class="ss-x-y" min="100" max="160" value="135" dir="ltr"></label>`;
+          box.querySelector<HTMLSelectElement>('.ss-x-f')!.addEventListener('change', (e) => { st.fault = (e.target as HTMLSelectElement).value as Fault; st.t = 0; st.playing = false; st.v = 'A'; paint(); });
+          const upd = () => {
+            const z = Number(box.querySelector<HTMLInputElement>('.ss-x-z')!.value), y = Number(box.querySelector<HTMLInputElement>('.ss-x-y')!.value);
+            st.gear = { pl: Number(box.querySelector<HTMLSelectElement>('.ss-x-p')!.value), pin: Math.max(8, Math.min(14, z || 9)), fly: Math.max(100, Math.min(160, y || 135)), rpm: 10000, show: true };
+            st.v = 'B'; st.playing = false; paint();
+          };
+          box.querySelectorAll('.ss-x-p, .ss-x-z, .ss-x-y').forEach((el) => el.addEventListener('change', upd));
+        },
+      },
+    ];
+    // סדר האפשרויות מתערבב בכל כניסה, כך שהתשובה הנכונה לא תמיד במקום הראשון
+    const base = new Map(tasks.map((t) => [t.id, t.options]));
+    runLab(root, 'starter-solenoid', tasks, {
+      onShow: (t) => {
+        const o = base.get(t.id);
+        if (o && t.id !== 'diagnose') t.options = shuffle(o);
+        paint();
+      },
+    });
+  }
+</script>

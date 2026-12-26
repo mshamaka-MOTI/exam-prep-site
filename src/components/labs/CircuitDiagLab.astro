@@ -1,9 +1,11 @@
 ---
 import LabPractice from './LabPractice.astro';
 import Icon from '../Icon.astro';
-// מעבדה אינטראקטיבית: אבחון במעגלי חשמל, שלושה תרשימים מקוריים (לא מיצרן):
+// מעבדה אינטראקטיבית: אבחון במעגלי חשמל, שישה תרשימים מקוריים (לא מיצרן):
 // א. מעגל פנסים: נתיך, מתג, מחבר, שני פנסים במקביל והארקה. ב. שני חיישני NTC עם הארקת חיישנים משותפת.
-// ג. תיבת נתיכים לאיתור צרכן נסתר במפל מתח על הנתיכים.
+// ג. תיבת נתיכים לאיתור צרכן נסתר במפל מתח על הנתיכים. ד. מאוורר בשתי מהירויות (שני ממסרים ונגד טורי).
+// ה. חלון חשמלי עם שני ממסרים מחליפים (היפוך קוטביות). ו. נורות כפולות עם הארקה פגומה (הזנה חוזרת).
+// המודל החשמלי של ד–ו ופתרון הצמתים: src/lib/circuitDiag.ts (נבדק ב־tests/circuitDiag.test.ts).
 // המתחים במעגלים א–ב מחושבים בפתרון צמתים אמיתי (חוק קירכהוף) לפי ההתנגדויות והתקלה שהוגרלה.
 // כל הערכים (התנגדויות, עקומת ה־NTC, התנגדות הנתיכים, זרמי השינה) להמחשה בלבד. בפועל: נתוני היצרן.
 import '../../styles/labs.css';
@@ -19,6 +21,27 @@ const pinsB: Pin[] = [
   ['T1', 112, 96, 'ECT אות'], ['T2', 112, 136, 'ECT הארקה'], ['A1', 112, 216, 'IAT אות'], ['A2', 112, 256, 'IAT הארקה'],
   ['SJ', 180, 316, 'צומת S2'], ['E1', 250, 96, 'מחשב פין 21 (ECT)'], ['E2', 250, 216, 'מחשב פין 22 (IAT)'], ['E3', 250, 336, 'מחשב פין 30 (הארקת חיישנים)'], ['GND', 214, 360, 'גוף הרכב'],
 ];
+const pinsD: Pin[] = [
+  ['Bp', 20, 40, 'מצבר +'], ['F2b', 76, 40, 'F2 יציאה'],
+  ['K1_86', 90, 70, 'K1 86 (סליל, פלוס)'], ['K1_85', 90, 128, 'K1 85 (סליל, אל המחשב)'], ['K1_30', 140, 70, 'K1 30'], ['K1_87', 140, 128, 'K1 87'],
+  ['Ra', 140, 170, 'R1 כניסה'], ['Rb', 140, 232, 'R1 יציאה'],
+  ['K2_30', 240, 70, 'K2 30'], ['K2_87', 240, 128, 'K2 87'], ['K2_86', 300, 70, 'K2 86 (סליל, פלוס)'], ['K2_85', 300, 128, 'K2 85 (סליל, אל המחשב)'],
+  ['Mp', 190, 262, 'מאוורר +'], ['Mn', 190, 330, 'מאוורר −'], ['G2', 190, 352, 'הארקה G2'],
+  ['E1', 90, 410, 'מחשב: פיקוד K1'], ['E2', 300, 410, 'מחשב: פיקוד K2'], ['GND', 30, 352, 'גוף הרכב'],
+];
+const pinsE: Pin[] = [
+  ['Bp', 12, 40, 'מצבר +'], ['K3_87', 90, 90, 'K3 87 (פלוס)'], ['K3_87a', 90, 166, 'K3 87a (הארקה)'], ['K3c', 130, 128, 'K3 30 (משותף)'],
+  ['MA', 148, 290, 'מנוע הדק A'], ['MB', 212, 290, 'מנוע הדק B'],
+  ['K4c', 230, 128, 'K4 30 (משותף)'], ['K4_87', 270, 90, 'K4 87 (פלוס)'], ['K4_87a', 270, 166, 'K4 87a (הארקה)'],
+  ['GJ', 180, 360, 'צומת ההארקה'], ['G3', 180, 384, 'הארקה G3'], ['GND', 334, 388, 'גוף הרכב'],
+];
+const pinsF: Pin[] = [
+  ['Bp', 180, 446, 'מצבר +'], ['F4b', 180, 388, 'F4 יציאה'], ['S2a', 180, 350, 'S2 כניסה (מתג בלם)'], ['S2b', 180, 290, 'S2 יציאה (קו בלם)'],
+  ['S3a', 150, 370, 'S3 כניסה (מתג אורות)'], ['S3b', 100, 370, 'S3 יציאה (קו אורות)'],
+  ['TL', 40, 170, 'נורה שמאל: חוט אורות 5W'], ['BL', 110, 170, 'נורה שמאל: חוט בלם 21W'], ['NL', 75, 240, 'נורה שמאל: נקודה משותפת'], ['GL', 75, 300, 'הארקה G4 (שמאל)'],
+  ['BR', 250, 170, 'נורה ימין: חוט בלם 21W'], ['TR', 320, 170, 'נורה ימין: חוט אורות 5W'], ['NR', 285, 240, 'נורה ימין: נקודה משותפת'], ['GR', 285, 300, 'הארקה G5 (ימין)'],
+  ['GND', 300, 420, 'גוף הרכב'],
+];
 const fuses: [string, string, number, number, number][] = [
   // מזהה, שם, אמפר, x, y
   ['F21', 'מולטימדיה', 10, 30, 70], ['F22', 'מגבר שמע', 15, 110, 70], ['F23', 'תאורת פנים', 7.5, 190, 70], ['F24', 'נעילה מרכזית', 15, 270, 70],
@@ -29,14 +52,14 @@ const fuses: [string, string, number, number, number][] = [
 <section class="lab card" data-lab="circuit-diag" data-step-title="התנסות: אבחון במעגל חשמלי">
   <h2>התנסות: מודדים, חושבים ומוצאים את התקלה</h2>
   <p class="lab-meta">
-    <span class="chip">כ־15 דקות</span>
-    שלושה תרשימים: <b>מעגל פנסים</b> (מפל מתח, נתק ומגע רע), <b>שני חיישני טמפרטורה</b> עם הארקה משותפת (אות גבוה, נמוך ומוטה), ו<b>תיבת נתיכים</b> לאיתור צרכן נסתר.
+    <span class="chip">כ־25 דקות</span>
+    שישה תרשימים: <b>מעגל פנסים</b> (מפל מתח, נתק ומגע רע), <b>שני חיישני טמפרטורה</b> עם הארקה משותפת, <b>תיבת נתיכים</b> לאיתור צרכן נסתר, <b>מאוורר בשתי מהירויות</b> (ממסרים ונגד טורי), <b>חלון חשמלי</b> (היפוך קוטביות) ו<b>פנסים אחוריים</b> עם הזנה חוזרת.
     בכל כניסה למשימת תקלה מוגרלת תקלה אחרת. המודד מראה את ההפרש בין הבדק האדום לשחור. כל הערכים להמחשה.
   </p>
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
       <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-cd-t" class="wd cd">
-        <title id="lab-cd-t">תרשים חשמל לאבחון: מעגל פנסים, שני חיישני טמפרטורה עם הארקה משותפת, או תיבת נתיכים, לפי המשימה</title>
+        <title id="lab-cd-t">תרשים חשמל לאבחון לפי המשימה: מעגל פנסים, חיישני טמפרטורה עם הארקה משותפת, תיבת נתיכים, מאוורר בשתי מהירויות, חלון חשמלי או פנסים אחוריים</title>
 
         <!-- א. מעגל פנסים -->
         <g class="cd-c" data-c="A">
@@ -131,6 +154,152 @@ const fuses: [string, string, number, number, number][] = [
           <text x="44" y="404" class="wd-t wd-s">הזרם בנתיך: I = U / R</text>
         </g>
 
+        <!-- ד. מאוורר רדיאטור בשתי מהירויות -->
+        <g class="cd-c" data-c="D" hidden>
+          <text x="8" y="22" class="wd-t wd-b">ד. מאוורר רדיאטור בשתי מהירויות</text>
+          <line x1="20" y1="40" x2="34" y2="40" class="wd-w" />
+          <rect x="34" y="32" width="34" height="16" class="wd-fuse" /><line x1="34" y1="48" x2="68" y2="32" class="wd-w" />
+          <line x1="68" y1="40" x2="300" y2="40" class="wd-w" />
+          <text x="22" y="66" class="wd-t wd-s cd-small" direction="ltr">F2 30A</text>
+          <circle cx="90" cy="40" r="3.5" class="wd-splice" /><circle cx="140" cy="40" r="3.5" class="wd-splice" /><circle cx="240" cy="40" r="3.5" class="wd-splice" />
+          <!-- K1: מהירות נמוכה -->
+          <rect x="70" y="58" width="92" height="86" class="wd-box wd-relay" />
+          <line x1="90" y1="40" x2="90" y2="86" class="wd-w" />
+          <rect x="80" y="86" width="20" height="28" class="wd-coil" /><line x1="80" y1="114" x2="100" y2="86" class="wd-w" />
+          <line x1="90" y1="114" x2="90" y2="410" class="wd-w" />
+          <line x1="140" y1="40" x2="140" y2="80" class="wd-w" />
+          <line x1="140" y1="80" x2="154" y2="112" class="wd-w cd-arm" data-arm="K1" data-pos="0" />
+          <line x1="140" y1="80" x2="140" y2="116" class="wd-w cd-arm" data-arm="K1" data-pos="1" hidden />
+          <line x1="140" y1="116" x2="140" y2="176" class="wd-w" />
+          <line x1="100" y1="100" x2="146" y2="100" class="wd-link" />
+          <text x="104" y="160" class="wd-t" direction="ltr">K1</text>
+          <rect x="132" y="176" width="16" height="50" class="wd-box" /><text x="154" y="206" class="wd-t" direction="ltr">R1</text>
+          <polyline points="140,226 140,250 240,250" class="wd-w" />
+          <!-- K2: מהירות גבוהה, עוקף את R1 -->
+          <rect x="220" y="58" width="100" height="86" class="wd-box wd-relay" />
+          <line x1="240" y1="40" x2="240" y2="80" class="wd-w" />
+          <line x1="240" y1="80" x2="254" y2="112" class="wd-w cd-arm" data-arm="K2" data-pos="0" />
+          <line x1="240" y1="80" x2="240" y2="116" class="wd-w cd-arm" data-arm="K2" data-pos="1" hidden />
+          <line x1="240" y1="116" x2="240" y2="250" class="wd-w" />
+          <line x1="300" y1="40" x2="300" y2="86" class="wd-w" />
+          <rect x="290" y="86" width="20" height="28" class="wd-coil" /><line x1="290" y1="114" x2="310" y2="86" class="wd-w" />
+          <line x1="300" y1="114" x2="300" y2="410" class="wd-w" />
+          <line x1="246" y1="100" x2="290" y2="100" class="wd-link" />
+          <text x="252" y="160" class="wd-t" direction="ltr">K2</text>
+          <!-- המאוורר -->
+          <circle cx="190" cy="250" r="3.5" class="wd-splice" />
+          <line x1="190" y1="250" x2="190" y2="272" class="wd-w" />
+          <circle cx="190" cy="296" r="24" class="wd-coil" />
+          <g data-fan><ellipse cx="190" cy="296" rx="19" ry="5" class="cd-blade" /><ellipse cx="190" cy="296" rx="5" ry="19" class="cd-blade" /></g>
+          <line x1="190" y1="320" x2="190" y2="360" class="wd-w" />
+          <circle cx="190" cy="372" r="12" class="wd-gnd" /><text x="182" y="377" class="wd-t cd-small" direction="ltr">G2</text>
+          <text x="218" y="284" class="wd-t">מאוורר</text>
+          <text x="218" y="302" class="wd-t wd-b" data-fan-t>עומד</text>
+          <!-- גוף הרכב ומחשב -->
+          <line x1="30" y1="352" x2="30" y2="364" class="wd-w" /><path d="M18 364 h24 M23 370 h14 M28 376 h4" class="wd-w" />
+          <text x="8" y="396" class="wd-t wd-s">גוף הרכב</text>
+          <rect x="20" y="410" width="320" height="48" class="wd-box" />
+          <text x="100" y="430" class="wd-t wd-s cd-small">פיקוד נמוכה</text>
+          <text x="236" y="430" class="wd-t wd-s cd-small">פיקוד גבוהה</text>
+          <text x="140" y="450" class="wd-t wd-b">מחשב מנוע</text>
+          {pinsD.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        </g>
+
+        <!-- ה. חלון חשמלי: שני ממסרים מחליפים -->
+        <g class="cd-c" data-c="E" hidden>
+          <text x="8" y="22" class="wd-t wd-b">ה. חלון חשמלי: שני ממסרים מחליפים</text>
+          <line x1="12" y1="40" x2="18" y2="40" class="wd-w" />
+          <rect x="18" y="33" width="26" height="14" class="wd-fuse" /><line x1="18" y1="47" x2="44" y2="33" class="wd-w" />
+          <line x1="44" y1="40" x2="308" y2="40" class="wd-w" />
+          <text x="6" y="64" class="wd-t wd-s cd-small" direction="ltr">F3 20A</text>
+          <circle cx="52" cy="40" r="3.5" class="wd-splice" /><circle cx="90" cy="40" r="3.5" class="wd-splice" /><circle cx="270" cy="40" r="3.5" class="wd-splice" />
+          <!-- K3: למעלה -->
+          <rect x="30" y="76" width="120" height="110" class="wd-box wd-relay" />
+          <line x1="52" y1="40" x2="52" y2="104" class="wd-w" />
+          <rect x="42" y="104" width="20" height="30" class="wd-coil" /><line x1="42" y1="134" x2="62" y2="104" class="wd-w" />
+          <line x1="52" y1="134" x2="52" y2="430" class="wd-w" />
+          <line x1="90" y1="40" x2="90" y2="98" class="wd-w" /><line x1="90" y1="158" x2="90" y2="360" class="wd-w" />
+          <line x1="130" y1="128" x2="92" y2="156" class="wd-w cd-arm" data-arm="K3" data-pos="0" />
+          <line x1="130" y1="128" x2="92" y2="100" class="wd-w cd-arm" data-arm="K3" data-pos="1" hidden />
+          <line x1="62" y1="119" x2="108" y2="119" class="wd-link" />
+          <polyline points="130,128 130,290 158,290" class="wd-w" />
+          <text x="98" y="180" class="wd-t" direction="ltr">K3</text>
+          <text x="95" y="202" class="wd-t wd-s cd-small">למעלה</text>
+          <!-- K4: למטה -->
+          <rect x="210" y="76" width="120" height="110" class="wd-box wd-relay" />
+          <line x1="270" y1="40" x2="270" y2="98" class="wd-w" /><line x1="270" y1="158" x2="270" y2="360" class="wd-w" />
+          <line x1="230" y1="128" x2="268" y2="156" class="wd-w cd-arm" data-arm="K4" data-pos="0" />
+          <line x1="230" y1="128" x2="268" y2="100" class="wd-w cd-arm" data-arm="K4" data-pos="1" hidden />
+          <line x1="308" y1="40" x2="308" y2="104" class="wd-w" />
+          <rect x="298" y="104" width="20" height="30" class="wd-coil" /><line x1="298" y1="134" x2="318" y2="104" class="wd-w" />
+          <line x1="308" y1="134" x2="308" y2="430" class="wd-w" />
+          <line x1="252" y1="119" x2="298" y2="119" class="wd-link" />
+          <polyline points="230,128 230,290 202,290" class="wd-w" />
+          <text x="236" y="180" class="wd-t" direction="ltr">K4</text>
+          <text x="236" y="202" class="wd-t wd-s cd-small">למטה</text>
+          <!-- חלון ומנוע -->
+          <text x="166" y="62" class="wd-t wd-s cd-small">חלון</text>
+          <rect x="156" y="70" width="48" height="144" rx="3" class="cd-frame" />
+          <rect x="160" y="142" width="40" height="68" class="cd-glass" data-glass />
+          <circle cx="180" cy="290" r="22" class="wd-coil" /><text x="174" y="295" class="wd-t" direction="ltr">M</text>
+          <text x="150" y="338" class="wd-t wd-b" data-win-t>עומד</text>
+          <line x1="90" y1="360" x2="270" y2="360" class="wd-w" /><line x1="180" y1="360" x2="180" y2="398" class="wd-w" />
+          <circle cx="180" cy="410" r="12" class="wd-gnd" /><text x="172" y="415" class="wd-t cd-small" direction="ltr">G3</text>
+          <line x1="334" y1="388" x2="334" y2="398" class="wd-w" /><path d="M322 398 h24 M327 404 h14 M332 410 h4" class="wd-w" />
+          <rect x="20" y="430" width="320" height="32" class="wd-box" />
+          <text x="130" y="451" class="wd-t wd-b">מתג החלון בדלת</text>
+          {pinsE.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        </g>
+
+        <!-- ו. פנסים אחוריים: נורה כפולה והזנה חוזרת -->
+        <g class="cd-c" data-c="F" hidden>
+          <text x="8" y="22" class="wd-t wd-b">ו. פנסים אחוריים והזנה חוזרת</text>
+          <!-- קו אורות -->
+          <polyline points="100,370 14,370 14,60 320,60 320,188" class="wd-w" />
+          <line x1="40" y1="60" x2="40" y2="188" class="wd-w" /><circle cx="40" cy="60" r="3.5" class="wd-splice" />
+          <text x="196" y="52" class="wd-t wd-s">קו אורות</text>
+          <!-- קו בלם -->
+          <line x1="110" y1="120" x2="250" y2="120" class="wd-w" />
+          <line x1="110" y1="120" x2="110" y2="186" class="wd-w" /><line x1="250" y1="120" x2="250" y2="186" class="wd-w" />
+          <line x1="180" y1="120" x2="180" y2="296" class="wd-w" /><circle cx="180" cy="120" r="3.5" class="wd-splice" />
+          <text x="118" y="112" class="wd-t wd-s">קו בלם</text>
+          <!-- נורות כפולות -->
+          <rect x="22" y="150" width="106" height="102" class="wd-box wd-relay" />
+          <rect x="232" y="150" width="106" height="102" class="wd-box wd-relay" />
+          <circle cx="40" cy="200" r="20" class="cd-glow" data-glow="tl" />
+          <circle cx="110" cy="200" r="22" class="cd-glow cd-glow-r" data-glow="bl" />
+          <circle cx="250" cy="200" r="22" class="cd-glow cd-glow-r" data-glow="br" />
+          <circle cx="320" cy="200" r="20" class="cd-glow" data-glow="tr" />
+          <circle cx="40" cy="200" r="12" class="wd-coil" /><path d="M32 192 l16 16 M48 192 l-16 16" class="wd-w" />
+          <circle cx="110" cy="200" r="14" class="wd-coil" /><path d="M100 190 l20 20 M120 190 l-20 20" class="wd-w" />
+          <circle cx="250" cy="200" r="14" class="wd-coil" /><path d="M240 190 l20 20 M260 190 l-20 20" class="wd-w" />
+          <circle cx="320" cy="200" r="12" class="wd-coil" /><path d="M312 192 l16 16 M328 192 l-16 16" class="wd-w" />
+          <polyline points="40,212 40,240 110,240 110,214" class="wd-w" /><circle cx="75" cy="240" r="3.5" class="wd-splice" />
+          <polyline points="250,214 250,240 320,240 320,212" class="wd-w" /><circle cx="285" cy="240" r="3.5" class="wd-splice" />
+          <line x1="75" y1="240" x2="75" y2="302" class="wd-w" /><line x1="285" y1="240" x2="285" y2="302" class="wd-w" />
+          <circle cx="75" cy="314" r="12" class="wd-gnd" /><text x="67" y="319" class="wd-t cd-small" direction="ltr">G4</text>
+          <circle cx="285" cy="314" r="12" class="wd-gnd" /><text x="277" y="319" class="wd-t cd-small" direction="ltr">G5</text>
+          <text x="28" y="268" class="wd-t wd-s cd-small" direction="ltr">5W</text><text x="98" y="268" class="wd-t wd-s cd-small" direction="ltr">21W</text>
+          <text x="238" y="268" class="wd-t wd-s cd-small" direction="ltr">21W</text><text x="312" y="268" class="wd-t wd-s cd-small" direction="ltr">5W</text>
+          <text x="84" y="292" class="wd-t">שמאל</text><text x="294" y="292" class="wd-t">ימין</text>
+          <!-- מצבר, נתיך ומתגים -->
+          <line x1="180" y1="446" x2="180" y2="430" class="wd-w" />
+          <rect x="172" y="398" width="16" height="32" class="wd-fuse" /><line x1="172" y1="430" x2="188" y2="398" class="wd-w" />
+          <line x1="180" y1="398" x2="180" y2="344" class="wd-w" /><circle cx="180" cy="370" r="3.5" class="wd-splice" />
+          <text x="194" y="418" class="wd-t wd-s cd-small" direction="ltr">F4 10A</text>
+          <text x="194" y="452" class="wd-t wd-s">מצבר</text>
+          <line x1="180" y1="344" x2="164" y2="300" class="wd-w cd-arm" data-arm="S2" data-pos="0" />
+          <line x1="180" y1="344" x2="180" y2="296" class="wd-w cd-arm" data-arm="S2" data-pos="1" hidden />
+          <text x="190" y="318" class="wd-t" direction="ltr">S2</text><text x="190" y="334" class="wd-t wd-s cd-small">מתג בלם</text>
+          <line x1="146" y1="370" x2="180" y2="370" class="wd-w" />
+          <line x1="146" y1="370" x2="108" y2="354" class="wd-w cd-arm" data-arm="S3" data-pos="0" />
+          <line x1="146" y1="370" x2="100" y2="370" class="wd-w cd-arm" data-arm="S3" data-pos="1" hidden />
+          <text x="112" y="392" class="wd-t" direction="ltr">S3</text><text x="104" y="408" class="wd-t wd-s cd-small">מתג אורות</text>
+          <line x1="300" y1="420" x2="300" y2="430" class="wd-w" /><path d="M288 430 h24 M293 436 h14 M298 442 h4" class="wd-w" />
+          <text x="252" y="462" class="wd-t wd-s cd-small">גוף הרכב</text>
+          {pinsF.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        </g>
+
         <circle class="wd-probe" data-probe="red" r="9" cx="-20" cy="-20" />
         <circle class="wd-probe" data-probe="black" r="9" cx="-20" cy="-20" />
       </svg>
@@ -138,7 +307,9 @@ const fuses: [string, string, number, number, number][] = [
         <span><b>מפל מתח:</b> בדק אדום בצד אחד של רכיב, שחור בצד השני, <b>כשהמעגל עובד</b>. חוט או מגע תקין: כמעט 0 V. מגע פתוח במעגל שלם: כל מתח המצבר עליו.</span>
         <span><b>NTC:</b> התנגדות יורדת כשהטמפרטורה עולה. החיישן והנגד שבמחשב הם מחלק מתח: <bdi dir="ltr">U = 5 · R / (2490 + R)</bdi>.</span>
         <span><b>צרכן נסתר:</b> <bdi dir="ltr">I = U / R</bdi> על הנתיך, ו־<bdi dir="ltr">Q = I · t</bdi> ביממה (Ah).</span>
-        <span>ערכים להמחשה בלבד. ברכב אמיתי עובדים לפי נתוני היצרן.</span>
+        <span><b>ממסר:</b> 85–86 סליל, 30 משותף, 87 נסגר כשהסליל מופעל, 87a סגור במנוחה. כאן המחשב (או המתג) מפעיל את הסליל.</span>
+        <span><b>הזנה חוזרת:</b> כשהארקה משותפת פגומה, הזרם חוזר דרך צרכן אחר, וצרכנים שלא הופעלו נדלקים חלש.</span>
+        <span>ערכים להמחשה בלבד (גם המנועים מיוצגים כנגד קבוע, וחוטי הלהט בהתנגדות של נורה חמה). ברכב אמיתי עובדים לפי נתוני היצרן.</span>
       </figcaption>
     </figure>
 
@@ -157,6 +328,17 @@ const fuses: [string, string, number, number, number][] = [
           <span class="cd-clamp" dir="rtl">צבת זרם על כבל ההארקה: <b dir="ltr">---</b></span>
           <span class="cd-time">זמן מאז הנעילה: <b>2</b> דק׳</span>
           <span class="cd-tbtns">{[2, 10, 30, 60].map((m) => <button type="button" class="btn" data-min={String(m)}>{m} דק׳</button>)}</span>
+        </div>
+        <div class="meter-row cd-row-D" hidden>
+          <button type="button" class="btn meter-sw" data-cd-fan aria-pressed="false">פקודת המחשב למאוורר: <b>כבוי</b></button>
+        </div>
+        <div class="meter-row cd-row-E" hidden>
+          <button type="button" class="btn meter-sw" data-cd-win="up" aria-pressed="false">מתג החלון: למעלה</button>
+          <button type="button" class="btn meter-sw" data-cd-win="down" aria-pressed="false">מתג החלון: למטה</button>
+        </div>
+        <div class="meter-row cd-row-F" hidden>
+          <button type="button" class="btn meter-sw" data-cd-brake aria-pressed="false">דוושת הבלם: <b>משוחררת</b></button>
+          <button type="button" class="btn meter-sw" data-cd-lights aria-pressed="false">אורות: <b>כבויים</b></button>
         </div>
       </div>
       <ol class="lab-dots" aria-label="משימות"></ol>
@@ -216,51 +398,39 @@ const fuses: [string, string, number, number, number][] = [
   .cd-clamp b { font: 700 1.05rem ui-monospace, Consolas, monospace; color: #fde68a; }
   .cd-tbtns { display: flex; flex-wrap: wrap; gap: 6px; }
   .cd-tbtns .btn[aria-pressed='true'] { outline: 3px solid #facc15; }
+  .cd .cd-arm[hidden] { display: none; }
+  .cd .cd-blade { fill: #93c5fd; stroke: #1e3a8a; stroke-width: 1; }
+  .cd .cd-frame { fill: #f1f5f9; stroke: #1f2937; stroke-width: 1.4; }
+  .cd .cd-glass { fill: #bfdbfe; stroke: #2563eb; }
+  .cd .cd-glow-r { fill: #ef4444; }
+  .cd .cd-flk { animation: cd-flick 1.3s steps(1) infinite; }
+  @keyframes cd-flick { 0% { fill-opacity: 1; } 18% { fill-opacity: 0.5; } 28% { fill-opacity: 1; } 55% { fill-opacity: 0.7; } 62% { fill-opacity: 1; } 84% { fill-opacity: 0.45; } 90% { fill-opacity: 1; } }
 </style>
 
 <script>
-  import { runLab, near, pick, type Task, type Option } from '../../lib/lab';
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import {
+    solve, OPEN, EMF, type R, solveFan, fanCoils, fanSpeed, fanLowIdeal, FAN_DEF, solveWin, winCoils, winDrive, winMove,
+    solveLamps, lampPower, type FanFault, type WinFault, type WinDir, type LampFault,
+  } from '../../lib/circuitDiag';
   const root = document.querySelector<HTMLElement>('[data-lab="circuit-diag"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
     const svg = root.querySelector<SVGSVGElement>('svg.cd')!;
     const read = root.querySelector('.meter-read')!;
-    type C = 'A' | 'B' | 'C';
+    type C = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
     type FaultA = '' | 'conn' | 'gnd' | 'sw' | 'fuse' | 'wire2' | 'bulb2';
     type FaultB = '' | 'sj' | 'open' | 'short12' | 'shortg';
-    const st = { c: 'A' as C, on: false, fa: '' as FaultA, fb: '' as FaultB, min: 2, leak: 'F21', leakmA: 300, fz: '' };
+    const st = {
+      c: 'A' as C, on: false, fa: '' as FaultA, fb: '' as FaultB, min: 2, leak: 'F21', leakmA: 300, fz: '',
+      fan: 0 as 0 | 1 | 2, fd: '' as FanFault, rs: FAN_DEF.rs, rm: FAN_DEF.rm,
+      win: '' as WinDir, fe: '' as WinFault, brake: false, lights: false, ff: '' as LampFault,
+    };
     const probe: Record<'red' | 'black', string> = { red: '', black: 'GND' };
     let use: 'red' | 'black' = 'red';
 
-    // ---- פתרון צמתים: מטריצת מוליכויות, צמתים קבועים (מקורות מתח) וחילוץ גאוס ----
-    type R = [string, string, number];
-    const solve = (fixed: Record<string, number>, rs: R[]) => {
-      const names = [...new Set(rs.flatMap(([a, b]) => [a, b]))].filter((n) => !(n in fixed));
-      const ix = new Map(names.map((n, i) => [n, i]));
-      const n = names.length;
-      const G = Array.from({ length: n }, () => new Array(n + 1).fill(0));
-      for (const [a, b, r] of rs) {
-        const g = 1 / r;
-        const ia = ix.get(a), ib = ix.get(b);
-        if (ia !== undefined) { G[ia][ia] += g; if (ib !== undefined) G[ia][ib] -= g; else G[ia][n] += g * fixed[b]; }
-        if (ib !== undefined) { G[ib][ib] += g; if (ia !== undefined) G[ib][ia] -= g; else G[ib][n] += g * fixed[a]; }
-      }
-      for (let c = 0; c < n; c++) {
-        let p = c;
-        for (let r = c + 1; r < n; r++) if (Math.abs(G[r][c]) > Math.abs(G[p][c])) p = r;
-        [G[c], G[p]] = [G[p], G[c]];
-        for (let r = 0; r < n; r++) {
-          if (r === c || !G[r][c]) continue;
-          const f = G[r][c] / G[c][c];
-          for (let k = c; k <= n; k++) G[r][k] -= f * G[c][k];
-        }
-      }
-      const v: Record<string, number> = { ...fixed };
-      names.forEach((nm, i) => (v[nm] = G[i][n] / G[i][i]));
-      return v;
-    };
-    const OPEN = 1e9;
+    // פתרון הצמתים (חוק קירכהוף) נמצא ב־src/lib/circuitDiag.ts
     const LAMP = 2.62; // 55 W ב־12 V, חוט להט חם (להמחשה)
 
     // מעגל א: פנסים
@@ -309,17 +479,79 @@ const fuses: [string, string, number, number, number][] = [
     const fzmV = (id: string) => fzmA(id) * RF[String(FZ[id].a)];
     const totalmA = () => Object.keys(FZ).reduce((s, id) => s + fzmA(id), 0);
 
-    let VA: Record<string, number> = {}, VB: Record<string, number> = {};
-    const V = (p: string) => (st.c === 'A' ? VA : VB)[p] ?? 0;
+    type Vs = Record<string, number>;
+    let VA: Vs = {}, VB: Vs = {}, VD: Vs = {}, VE: Vs = {}, VF: Vs = {};
+    const V = (p: string) => ({ A: VA, B: VB, C: VA, D: VD, E: VE, F: VF } as Record<C, Vs>)[st.c][p] ?? 0;
+    const setArm = (id: string, on: boolean) =>
+      svg.querySelectorAll<SVGElement>(`[data-arm="${id}"]`).forEach((el) => el.toggleAttribute('hidden', (el.dataset.pos === '1') !== on));
+    const FAN_T = { stop: 'עומד', slow: 'מסתובב לאט', fast: 'מסתובב מהר' };
+    const WIN_T = { up: 'עולה', down: 'יורד', slowup: 'עולה לאט', slowdown: 'יורד לאט', stop: 'עומד' };
+    // תנועה: סיבוב המאוורר ותנועת החלון (בלי אנימציה כשמבקשים תנועה מופחתת)
+    let raf = 0, last = 0, ang = 0, pos = 0.5;
+    const drawMotion = () => {
+      svg.querySelector('[data-fan]')!.setAttribute('transform', `rotate(${ang.toFixed(1)} 190 296)`);
+      const g = svg.querySelector('[data-glass]')!;
+      g.setAttribute('y', String(74 + (1 - pos) * 136));
+      g.setAttribute('height', String(Math.max(0.1, pos * 136)));
+    };
+    const loop = (t: number) => {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      let more = false;
+      if (st.c === 'D') {
+        const u = VD.Mp - VD.Mn;
+        if (fanSpeed(u) !== 'stop') { ang = (ang + u * 70 * dt) % 360; more = true; }
+      } else if (st.c === 'E') {
+        const u = winDrive(VE, st.fe);
+        if (winMove(u) !== 'stop') {
+          const np = Math.max(0, Math.min(1, pos + (u / EMF) * 0.3 * dt));
+          if (np !== pos || !dt) { pos = np; more = true; }
+        }
+      }
+      drawMotion();
+      if (more) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; }
+    };
+    const kick = () => {
+      if (still() && st.c === 'E') { const m = winMove(winDrive(VE, st.fe)); if (m !== 'stop') pos = m.endsWith('up') ? 1 : 0; }
+      drawMotion();
+      if (!raf && !still()) raf = requestAnimationFrame(loop);
+    };
     const pinName = (p: string) => (p === 'GND' ? 'גוף הרכב' : svg.querySelector<SVGElement>(`.cd-c[data-c="${st.c}"] [data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר');
     const fmtV = (u: number) => `${(Math.abs(u) < 0.005 ? 0 : u).toFixed(2)} V`;
 
     const paint = () => {
       VA = solveA(); VB = solveB();
+      VD = solveFan({ speed: st.fan, fault: st.fd, rs: st.rs, rm: st.rm });
+      VE = solveWin(st.win, st.fe);
+      VF = solveLamps(st.brake, st.lights, st.ff);
       svg.querySelectorAll<SVGGElement>('.cd-c').forEach((g) => g.toggleAttribute('hidden', g.dataset.c !== st.c));
       root.querySelector<HTMLElement>('.cd-probes')!.hidden = st.c === 'C';
-      root.querySelector<HTMLElement>('.cd-row-A')!.hidden = st.c !== 'A';
-      root.querySelector<HTMLElement>('.cd-row-C')!.hidden = st.c !== 'C';
+      (['A', 'C', 'D', 'E', 'F'] as const).forEach((c) => (root.querySelector<HTMLElement>(`.cd-row-${c}`)!.hidden = st.c !== c));
+      // ד. מאוורר
+      const fc = fanCoils({ speed: st.fan, fault: st.fd });
+      setArm('K1', fc.k1); setArm('K2', fc.k2 || st.fd === 'k2');
+      svg.querySelector('[data-fan-t]')!.textContent = FAN_T[fanSpeed(VD.Mp - VD.Mn)];
+      const fanBtn = root.querySelector<HTMLElement>('[data-cd-fan]')!;
+      fanBtn.setAttribute('aria-pressed', String(st.fan > 0));
+      fanBtn.querySelector('b')!.textContent = ['כבוי', 'מהירות נמוכה', 'מהירות גבוהה'][st.fan];
+      // ה. חלון
+      const wc = winCoils(st.win, st.fe);
+      setArm('K3', wc.k3); setArm('K4', wc.k4);
+      svg.querySelector('[data-win-t]')!.textContent = WIN_T[winMove(winDrive(VE, st.fe))];
+      root.querySelectorAll<HTMLElement>('[data-cd-win]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cdWin === st.win)));
+      // ו. פנסים אחוריים: עוצמת האור לפי ההספק בפועל ביחס להספק הנקוב
+      setArm('S2', st.brake); setArm('S3', st.lights);
+      const lp = lampPower(VF, st.ff);
+      // מגע חלוד בהארקה: הנורות החלשות מהבהבות (רק כשאין בקשה לתנועה מופחתת)
+      const flick = st.c === 'F' && (st.ff === 'gl' || st.ff === 'gr') && !still();
+      ([['bl', 21], ['tl', 5], ['br', 21], ['tr', 5]] as const).forEach(([k, w]) => {
+        const r = lp[k] / w, el = svg.querySelector<SVGElement>(`[data-glow="${k}"]`)!;
+        el.style.opacity = String(r < 0.003 ? 0 : Math.min(0.9, Math.sqrt(r) * 0.9));
+        el.classList.toggle('cd-flk', flick && r >= 0.003 && r < 0.6);
+      });
+      const bb = root.querySelector<HTMLElement>('[data-cd-brake]')!, lb = root.querySelector<HTMLElement>('[data-cd-lights]')!;
+      bb.setAttribute('aria-pressed', String(st.brake)); bb.querySelector('b')!.textContent = st.brake ? 'לחוצה' : 'משוחררת';
+      lb.setAttribute('aria-pressed', String(st.lights)); lb.querySelector('b')!.textContent = st.lights ? 'דולקים' : 'כבויים';
       root.querySelector<HTMLElement>('.meter-hint')!.textContent = st.c === 'C' ? 'לוחצים על נתיך כדי למדוד את מפל המתח עליו (mV).' : 'בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.';
       svg.classList.toggle('cd-on', st.on);
       const swb = root.querySelector<HTMLElement>('[data-cd-sw]')!;
@@ -355,10 +587,18 @@ const fuses: [string, string, number, number, number][] = [
         dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
         dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
       });
+      kick();
     };
 
     root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paint(); }));
     root.querySelector('[data-cd-sw]')!.addEventListener('click', () => { st.on = !st.on; paint(); });
+    root.querySelector('[data-cd-fan]')!.addEventListener('click', () => { st.fan = ((st.fan + 1) % 3) as 0 | 1 | 2; paint(); });
+    root.querySelectorAll<HTMLElement>('[data-cd-win]').forEach((b) => b.addEventListener('click', () => {
+      const d = b.dataset.cdWin as WinDir;
+      st.win = st.win === d ? '' : d; paint();
+    }));
+    root.querySelector('[data-cd-brake]')!.addEventListener('click', () => { st.brake = !st.brake; paint(); });
+    root.querySelector('[data-cd-lights]')!.addEventListener('click', () => { st.lights = !st.lights; paint(); });
     root.querySelectorAll<HTMLElement>('[data-min]').forEach((b) => b.addEventListener('click', () => { st.min = Number(b.dataset.min); paint(); }));
     svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
       el.setAttribute('tabindex', '0');
@@ -375,8 +615,11 @@ const fuses: [string, string, number, number, number][] = [
     });
 
     const reset = (s: Partial<typeof st> = {}) => {
-      Object.assign(st, { c: 'A', on: false, fa: '', fb: '', min: 2, fz: '' }, s);
-      probe.red = ''; probe.black = 'GND'; use = 'red';
+      Object.assign(st, {
+        c: 'A', on: false, fa: '', fb: '', min: 2, fz: '',
+        fan: 0, fd: '', rs: FAN_DEF.rs, rm: FAN_DEF.rm, win: '', fe: '', brake: false, lights: false, ff: '',
+      }, s);
+      probe.red = ''; probe.black = 'GND'; use = 'red'; pos = 0.5;
       paint();
     };
     const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -414,6 +657,55 @@ const fuses: [string, string, number, number, number][] = [
     };
     const leakOpts = (): (Option & { f: string })[] => Object.entries(FZ).map(([id, z]) => ({ f: id, t: `${id}: ${z.n}`, why: '' }));
     const cFind = leakOpts();
+
+    // ד. מאוורר: רק מהירות גבוהה עובדת / המאוורר לא מפסיק
+    const fanHiOpts: (Option & { f: string })[] = [
+      { f: 'rs', t: 'הנגד R1 פתוח (נתק)', why: '' },
+      { f: 'k1', t: 'מגעי הממסר K1 שרופים: הסליל נמשך, אבל המגע לא סוגר', why: '' },
+      { f: 'ecu', t: 'המחשב לא מפעיל את K1', why: 'לא. בהדק 85 של K1 יש כמעט 0 V: המחשב מאריק את הסליל, והממסר נמשך (הזרוע זזה, "קליק").' },
+      { f: 'gnd', t: 'הארקת המאוורר G2 פגומה', why: 'לא. ההארקה משותפת לשתי המהירויות. אם הייתה פגומה, גם המהירות הגבוהה הייתה חלשה.' },
+      { f: 'm', t: 'מנוע המאוורר שרוף', why: 'לא. במהירות גבוהה המאוורר מסתובב, כלומר המנוע תקין.' },
+    ];
+    const fanHiWhy: Record<string, string> = {
+      rs: 'ב"R1 כניסה" יש מתח מלא, וב"R1 יציאה" 0 V: כל המתח נופל על הנגד, ואין זרם. הנגד פתוח. במהירות גבוהה K2 עוקף אותו, ולכן היא עובדת.',
+      k1: 'בהדק 85 של K1 יש כמעט 0 V (המחשב מאריק, והסליל נמשך). ב־30 של K1 יש מתח מלא, אבל ב־87 אפס: המתח לא עובר את המגע. מגעים שרופים, מחליפים ממסר.',
+    };
+    const fanOnOpts: (Option & { f: string })[] = [
+      { f: 'k2', t: 'מגעי K2 נדבקו ונשארו סגורים', why: '' },
+      { f: 'k2w', t: 'קצר לגוף בחוט הפיקוד שבין K2 למחשב', why: '' },
+      { f: 'k1', t: 'מגעי K1 נדבקו', why: 'לא. דרך K1 הזרם עובר בנגד R1, והמאוורר היה מסתובב <b>לאט</b>. הוא מסתובב מהר: הזרם עוקף את הנגד דרך K2.' },
+      { f: 'rs', t: 'הנגד R1 בקצר', why: 'לא. נגד בקצר היה הופך את המהירות הנמוכה למהירה, אבל רק כשהמחשב מפעיל את K1. כאן המחשב לא מפעיל כלום.' },
+    ];
+    const fanOnWhy: Record<string, string> = {
+      k2: 'בהדק 85 של K2 יש מתח מלא, כמו ב־86: אין זרם בסליל, כלומר הממסר לא מופעל. ובכל זאת ב־87 יש מתח: המגעים נדבקו. מחליפים ממסר.',
+      k2w: 'בהדק 85 של K2 כמעט 0 V, אף שהמחשב לא מפעיל: החוט נוגע בגוף ומאריק את הסליל כל הזמן. אימות: מנתקים את מחבר המחשב. אם המאוורר עדיין מסתובב, הקצר ברתמה.',
+    };
+    // ה. חלון
+    const winOpts: (Option & { f: string })[] = [
+      { f: 'up', t: 'K3 עובר ל־87 ונותן פלוס ל־MA. הצד השני, MB, מוארק דרך 87a של K4', why: '' },
+      { f: 'down', t: 'K4 עובר ל־87 ונותן פלוס ל־MB. הצד השני, MA, מוארק דרך 87a של K3', why: '' },
+      { f: 'both', t: 'שני הממסרים עוברים יחד: אחד נותן פלוס והשני מינוס', why: 'לא. ממסר מופעל יכול לתת רק פלוס (מ־87). אם שניהם מופעלים, בשני צדי המנוע יש מתח מלא, אין הפרש מתח, והמנוע עומד.' },
+      { f: 'flip', t: 'ממסר אחד הופך את הקוטביות של המצבר', why: 'לא. כל ממסר רק מחבר צד אחד של המנוע לפלוס או להארקה. הכיוון משתנה לפי <b>איזה צד</b> של המנוע מקבל את הפלוס.' },
+    ];
+    const upOpts: (Option & { f: string })[] = [
+      { f: 'k3w', t: 'מגע 87 של K3 שחוק: הממסר נמשך, אבל לא מעביר פלוס', why: '' },
+      { f: 'k4nc', t: 'מגע 87a של K4 שחוק: MB לא מקבל הארקה', why: '' },
+      { f: 'k3coil', t: 'הסליל של K3 (או הפיקוד שלו) פתוח: הממסר לא נמשך', why: '' },
+      { f: 'mopen', t: 'מנוע החלון שרוף', why: 'לא. מנוע שרוף לא היה מוריד את החלון. הירידה עובדת, כלומר המנוע תקין.' },
+      { f: 'gnd', t: 'ההארקה המשותפת G3 פגומה', why: 'לא. ההארקה משותפת לשני הכיוונים. אם הייתה פגומה, גם הירידה הייתה חלשה.' },
+    ];
+    const upWhy: Record<string, string> = {
+      k3w: 'K3 נמשך (הזרוע זזה, "קליק"). ב־87 של K3 יש מתח מלא, אבל ב־MA כמעט 0 V: המתח לא עובר את המגע השחוק.',
+      k4nc: 'ב־MA יש מתח מלא, וגם ב־MB כמעט אותו מתח: אין הפרש מתח ואין זרם. MB צריך לקבל הארקה דרך 87a של K4, והמגע הזה שחוק. בירידה K4 עובר ל־87, ולכן הירידה עובדת. התקלה בממסר <b>השני</b>!',
+      k3coil: 'הזרוע של K3 לא זזה (אין "קליק"), וב־MA וב־MB יש 0 V. הסליל לא מקבל זרם: בודקים את הסליל, את החוט ואת המתג.',
+    };
+    // ו. הזנה חוזרת
+    const bfOpts: Option[] = [
+      { t: 'קצר ברתמה בין קו הבלם לקו האורות', why: 'לא. בקצר כזה האורות היו מקבלים מתח מלא ומאירים <b>חזק</b>, ופנס הבלם השמאלי היה מאיר רגיל. כאן הכול חלש.' },
+      { t: 'ההארקה של הנורה השמאלית פגומה. הזרם מחפש דרך אחרת: עולה בחוט ה־5W, עובר בקו האורות ויורד בנורה הימנית', ok: true, why: '' },
+      { t: 'מתג האורות S3 דולף', why: 'לא. מתג דולף היה מדליק את האורות גם בלי בלם. מדדו על S3: יש עליו כמה וולט, כלומר הוא פתוח. המתח מגיע לקו האורות <b>מצד הנורות</b>.' },
+      { t: 'חוט הבלם (21W) בנורה השמאלית שרוף', why: 'לא. בחוט שרוף לא עובר זרם בכלל: הבלם השמאלי היה כבוי לגמרי, והאורות לא היו נדלקים.' },
+    ];
 
     let qR = 0, qT = 0, qmV = 0, qA = 0, qI = 0;
     const tasks: Task[] = [
@@ -545,26 +837,126 @@ const fuses: [string, string, number, number, number][] = [
         },
       },
       {
+        id: 'fan-low', title: 'חישוב: מאוורר במהירות נמוכה', field: 'V',
+        setup: () => reset({ c: 'D', fan: 1, rs: any([0.3, 0.4, 0.5, 0.6]), rm: any([0.5, 0.6, 0.8, 1]) }),
+        prompt: () => `המחשב מפעיל <b>מהירות נמוכה</b>: K1 סגור, והזרם עובר דרך הנגד <bdi dir="ltr">R1 = ${st.rs} Ω</bdi> אל המאוורר. נניח שהמאוורר מתנהג כמו נגד של <bdi dir="ltr">${st.rm} Ω</bdi> (להמחשה), והמצבר <bdi dir="ltr">12.6 V</bdi>. כמה וולט יהיו על המאוורר? הזניחו את החוטים. אחר כך מדדו: אדום ב"מאוורר +", שחור ב"מאוורר −".`,
+        check: (x) => {
+          const ideal = fanLowIdeal(st.rs, st.rm), meas = VD.Mp - VD.Mn;
+          if (near(x, ideal, 0.25) || near(x, meas, 0.25)) return [true, `נכון! זה מחלק מתח: <bdi dir="ltr">U = 12.6 · ${st.rm} / (${st.rs} + ${st.rm}) ≈ ${ideal.toFixed(2)} V</bdi>. המודד מראה <bdi dir="ltr">${meas.toFixed(2)} V</bdi>, קצת פחות, כי גם החוטים, הנתיך והמצבר "גונבים" מעט מתח בזרם של כ־<bdi dir="ltr">${Math.round(meas / st.rm)} A</bdi>. במהירות גבוהה K2 עוקף את הנגד, ועל המאוורר כמעט כל המתח.`];
+          if (near(x, EMF - ideal, 0.25)) return [false, 'זה המתח <b>על הנגד</b> R1. על המאוורר נשאר השאר: <bdi dir="ltr">U = 12.6 · R<sub>M</sub> / (R1 + R<sub>M</sub>)</bdi>.'];
+          if (near(x, EMF, 0.5)) return [false, 'כמעט 12.6 V יש על המאוורר רק במהירות <b>גבוהה</b>, כש־K2 עוקף את הנגד. כאן הנגד בטור, והוא "לוקח" חלק מהמתח.'];
+          return [false, 'רמז: הנגד והמאוורר בטור, ועובר בהם אותו זרם. המתח מתחלק ביניהם ביחס ההתנגדויות.'];
+        },
+      },
+      {
+        id: 'fan-high-only', title: 'תקלה: רק מהירות גבוהה',
+        options: fanHiOpts,
+        setup: () => {
+          const f = any(['rs', 'k1'] as FanFault[]);
+          reset({ c: 'D', fan: 1, fd: f });
+          mark(fanHiOpts, f);
+          fanHiOpts.forEach((o) => { if (o.f === 'rs' || o.f === 'k1') o.why = (o.ok ? 'נכון! ' : 'לא. ') + fanHiWhy[f]; });
+        },
+        prompt: () => 'רק <b>המהירות הגבוהה</b> עובדת. עכשיו המחשב מפעיל מהירות נמוכה, והמאוורר עומד. מדדו מול גוף הרכב ב־K1 (85, 30, 87) ובשני הצדדים של R1. מה התקלה? בכל כניסה מוגרלת תקלה אחרת.',
+      },
+      {
+        id: 'fan-always', title: 'תקלה: המאוורר לא מפסיק',
+        options: fanOnOpts,
+        setup: () => {
+          const f = any(['k2', 'k2w'] as FanFault[]);
+          reset({ c: 'D', fan: 0, fd: f });
+          mark(fanOnOpts, f);
+          fanOnOpts.forEach((o) => { if (o.f === 'k2' || o.f === 'k2w') o.why = (o.ok ? 'נכון! ' : 'לא. ') + fanOnWhy[f]; });
+        },
+        prompt: () => 'המנוע קר, והמחשב <b>לא מפעיל</b> את המאוורר, אבל הוא מסתובב <b>מהר</b> כל הזמן. מדדו בהדקים 86 ו־85 של K2 (מול גוף הרכב), ובחרו מה התקלה. בכל כניסה מוגרלת תקלה אחרת.',
+      },
+      {
+        id: 'win-relay', title: 'חלון: איזה ממסר עובד',
+        options: winOpts,
+        setup: () => {
+          const d = any(['up', 'down'] as WinDir[]);
+          reset({ c: 'E', win: d });
+          mark(winOpts, d);
+          const okWhy = d === 'up'
+            ? `נכון! ב־MA נמדדים ${fmtV(VE.MA)} וב־MB כמעט 0. K3 נמשך ומעביר פלוס מ־87 אל ההדק המשותף (30). K4 במנוחה, וההדק המשותף שלו מחובר דרך 87a להארקה.`
+            : `נכון! ב־MB נמדדים ${fmtV(VE.MB)} וב־MA כמעט 0. K4 נמשך ומעביר פלוס, ו־K3 במנוחה מאריק את MA דרך 87a. הפלוס בצד השני, ולכן המנוע מסתובב הפוך והחלון יורד.`;
+          const wrongWhy = 'לא. מדדו: ' + (d === 'up' ? 'ב־MA יש פלוס, וב־MB אפס.' : 'ב־MB יש פלוס, וב־MA אפס.') + ' את הפלוס נותן הממסר שנמשך, והצד השני מוארק דרך 87a של הממסר שבמנוחה.';
+          winOpts.forEach((o) => { if (o.f === 'up' || o.f === 'down') o.why = o.ok ? okWhy : wrongWhy; });
+        },
+        prompt: () => `המתג לחוץ <b>${st.win === 'up' ? 'למעלה' : 'למטה'}</b>, והחלון ${st.win === 'up' ? 'עולה' : 'יורד'}. מדדו את MA ואת MB מול גוף הרכב. איך המנוע מקבל מתח?`,
+      },
+      {
+        id: 'win-meter', title: 'מדידה: שני הדקי המנוע', field: 'V',
+        setup: () => reset({ c: 'E' }),
+        prompt: () => 'במנוחה שני הדקי המנוע מוארקים דרך 87a. שימו אדום ב־MA ושחור ב־MB: המודד מראה 0. עכשיו לחצו על המתג <b>למטה</b>, והשאירו את הבדקים. מה יראה המודד? כתבו גם סימן מינוס, אם צריך.',
+        check: (x) => {
+          const v = solveWin('down', ''), u = v.MA - v.MB;
+          if (near(x, u, 0.4)) return [true, `נכון! <bdi dir="ltr">${u.toFixed(2)} V</bdi>. המודד מראה אדום פחות שחור. בירידה הפלוס מגיע ל־MB (השחור), ו־MA מוארק, ולכן הקריאה שלילית. בעלייה תראו אותו מספר עם סימן חיובי, ובמנוחה 0 V.`];
+          if (near(x, -u, 0.4)) return [false, 'המספר נכון, הסימן לא. המודד מראה <b>אדום פחות שחור</b>. בירידה הפלוס מגיע ל־MB, ושם השחור.'];
+          if (near(x, 0, 0.3)) return [false, '0 V יש במנוחה, כששני הצדדים מוארקים. כשלוחצים, אחד הממסרים נותן פלוס לצד אחד של המנוע.'];
+          return [false, 'רמז: בירידה צד אחד של המנוע מקבל פלוס מלא, והשני מוארק. על איזה צד שמתם את השחור?'];
+        },
+      },
+      {
+        id: 'win-up', title: 'תקלה: החלון לא עולה',
+        options: upOpts,
+        setup: () => {
+          const f = any(['k3w', 'k4nc', 'k3coil'] as WinFault[]);
+          reset({ c: 'E', win: 'up', fe: f });
+          mark(upOpts, f);
+          upOpts.forEach((o) => { if (o.f in upWhy) o.why = (o.ok ? 'נכון! ' : 'לא. ') + upWhy[f]; });
+        },
+        prompt: () => 'החלון יורד, אבל <b>לא עולה</b>. המתג לחוץ למעלה. הסתכלו אם K3 נמשך (הזרוע זזה), מדדו את MA ואת MB מול גוף הרכב, ובחרו מה התקלה. בכל כניסה מוגרלת תקלה אחרת.',
+      },
+      {
+        id: 'backfeed-why', title: 'הזנה חוזרת: תסמין מוזר',
+        options: bfOpts,
+        setup: () => {
+          reset({ c: 'F', ff: 'gl', brake: true });
+          bfOpts[1].why = `נכון! בנקודה המשותפת של הנורה השמאלית יש ${fmtV(VF.NL)} מול גוף הרכב (תקין: כמעט 0). שני חוטי הלהט יושבים על אותה הארקה, והיא חלודה. חלק מהזרם עולה בחוט ה־5W אל קו האורות (שם ${fmtV(VF.TJ)}, אף שהמתג כבוי), ויורד בנורה הימנית להארקה התקינה שלה. הזרם קטן, ולכן הכול חלש, ולפעמים מהבהב כשהמגע החלוד זז.`;
+        },
+        prompt: () => 'האורות <b>כבויים</b>. לוחצים על דוושת הבלם: פנס הבלם השמאלי חלש, ושני האורות האחוריים (חוטי ה־5W) <b>נדלקים חלש</b>. מדדו, ובחרו מה קורה.',
+      },
+      {
+        id: 'backfeed-find', title: 'הזנה חוזרת: איזו הארקה',
+        setup: () => reset({ c: 'F', ff: any(['gl', 'gr'] as LampFault[]) }),
+        prompt: () => 'שוב יש הזנה חוזרת, אבל לא ידוע באיזה צד. מדדו <b>מפל מתח על ההארקה</b>: אדום בנקודה המשותפת של נורה (או בהארקה שלה), שחור על גוף הרכב, כשהבלם <b>לחוץ</b>. השאירו את הבדקים על הצד הפגום, ולחצו "בדיקה".',
+        check: () => {
+          if (!st.brake && !st.lights) return [false, 'מפל מתח מודדים <b>כשיש זרם</b>: לחצו על דוושת הבלם. בלי זרם גם הארקה חלודה תראה 0 V.'];
+          if (probe.black !== 'GND') return [false, 'השחור צריך להיות על <b>גוף הרכב</b>. כך המודד מראה מה נופל בין הנורה לגוף.'];
+          const bad = st.ff === 'gl' ? ['NL', 'GL'] : ['NR', 'GR'], good = st.ff === 'gl' ? ['NR', 'GR'] : ['NL', 'GL'];
+          const u = V(probe.red) - V(probe.black);
+          if (bad.includes(probe.red)) return [true, `נכון! ${fmtV(u)} על ההארקה ${st.ff === 'gl' ? 'G4 של הנורה השמאלית' : 'G5 של הנורה הימנית'}. תקין: כמה מיליוולט, כמו בצד השני. מפרקים, מנקים את החלודה ומהדקים, וההזנה החוזרת נעלמת.`];
+          if (good.includes(probe.red)) return [false, `כאן ${fmtV(u)}: כמעט 0, כלומר ההארקה בצד הזה תקינה. מדדו בצד השני.`];
+          return [false, 'האדום צריך להיות בנקודה המשותפת של אחת הנורות (או בהדק ההארקה שלה), לא בצד הפלוס.'];
+        },
+      },
+      {
         id: 'explore', title: 'מדידה חופשית',
         setup: () => reset({ on: true }),
-        prompt: () => 'בחרו תרשים ותקלה, ומדדו חופשי. נסו לחזות את הקריאה <b>לפני</b> שאתם מניחים את הבדקים.',
+        prompt: () => 'בחרו תרשים ותקלה, הפעילו את המתגים במודד, ומדדו חופשי. נסו לחזות את הקריאה <b>לפני</b> שאתם מניחים את הבדקים.',
         explore: (box) => {
-          box.innerHTML = `<label class="lab-num">תרשים <select class="cd-x-c"><option value="A">א. פנסים</option><option value="B">ב. חיישנים</option><option value="C">ג. נתיכים</option></select></label>
+          box.innerHTML = `<label class="lab-num">תרשים <select class="cd-x-c"><option value="A">א. פנסים</option><option value="B">ב. חיישנים</option><option value="C">ג. נתיכים</option><option value="D">ד. מאוורר</option><option value="E">ה. חלון</option><option value="F">ו. פנסים אחוריים</option></select></label>
             <label class="lab-num">תקלה <select class="cd-x-f"></select></label>`;
           const selC = box.querySelector<HTMLSelectElement>('.cd-x-c')!, selF = box.querySelector<HTMLSelectElement>('.cd-x-f')!;
           const list: Record<C, [string, string][]> = {
             A: [['', 'אין תקלה'], ['conn', 'תקלה 1'], ['gnd', 'תקלה 2'], ['sw', 'תקלה 3'], ['fuse', 'תקלה 4'], ['wire2', 'תקלה 5'], ['bulb2', 'תקלה 6']],
             B: [['', 'אין תקלה'], ['sj', 'תקלה 1'], ['open', 'תקלה 2'], ['short12', 'תקלה 3'], ['shortg', 'תקלה 4']],
             C: Object.keys(FZ).map((id, i) => [id, `צרכן נסתר ${i + 1}`]),
+            D: [['', 'אין תקלה'], ['rs', 'תקלה 1'], ['k1', 'תקלה 2'], ['k2', 'תקלה 3'], ['k2w', 'תקלה 4'], ['gnd', 'תקלה 5']],
+            E: [['', 'אין תקלה'], ['k3w', 'תקלה 1'], ['k4nc', 'תקלה 2'], ['k3coil', 'תקלה 3'], ['mopen', 'תקלה 4'], ['gnd', 'תקלה 5']],
+            F: [['', 'אין תקלה'], ['gl', 'תקלה 1'], ['gr', 'תקלה 2'], ['bl', 'תקלה 3']],
           };
           const fill = () => { selF.innerHTML = list[st.c].map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); };
           selC.addEventListener('change', () => {
             const c = selC.value as C;
             if (c === 'C') { st.leak = 'F21'; st.leakmA = 250; }
-            reset({ c, on: true, min: 60 }); fill();
+            reset({ c, on: true, min: 60, fan: c === 'D' ? 1 : 0, brake: c === 'F' }); fill();
           });
           selF.addEventListener('change', () => {
-            if (st.c === 'A') st.fa = selF.value as FaultA; else if (st.c === 'B') st.fb = selF.value as FaultB; else { st.leak = selF.value; st.leakmA = 250; }
+            const x = selF.value;
+            if (st.c === 'A') st.fa = x as FaultA; else if (st.c === 'B') st.fb = x as FaultB; else if (st.c === 'D') st.fd = x as FanFault;
+            else if (st.c === 'E') st.fe = x as WinFault; else if (st.c === 'F') st.ff = x as LampFault; else { st.leak = x; st.leakmA = 250; }
             paint();
           });
           fill();

@@ -3,6 +3,7 @@ title: "אנגלית טכנית: קריאת קטע ומונחים"
 exam: "737001"
 course: english
 order: 13
+labs: ["tech-reading"]
 draft: false
 mustKnow:
   - "לענות בעברית בלבד ורק לפי מה שכתוב בקטע, ולציין מספרי שורות כשמבקשים"
@@ -154,6 +155,10 @@ strut = תומכן. sway bar = מוט מייצב נגד הטיה. control arm = 
 | jack / jack stands / ramps | מגבה (ג'ק) / תומכים (חמורים) / רמפות |
 | warranty / liability | אחריות יצרן / אחריות משפטית |
 | manufacturer's instructions | הוראות היצרן |
+
+לפני המסמכים הארוכים, מתרגלים קטע קצר עם מילון צף: לוחצים על מונח ורואים תרגום, ועונים על שאלות הבנה.
+
+<div data-lab-slot="tech-reading"></div>
 
 ## קריאת מסמך טכני ושליפת מידע
 

@@ -1,0 +1,537 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: EBS במשאית, מצב רגיל מול גיבוי פנאומטי (לפי השיעור 737911/air-brakes-ebs).
+// סכמה מקורית ומפושטת, מבט מלמעלה: דוושה חשמלית, יחידת בקרה, מודולטורים עם חיישן לחץ, חיישני מהירות,
+// חיישן עומס, שסתום גיבוי, מכלים, מודול בקרת נגרר וקווי הנגרר. כתום = פקודה חשמלית, כחול = אוויר.
+// המודל ב־src/lib/ebsFlow.ts. לחצי הבלימה בכל מעגל וקצב העלייה להמחשה. 2 bar, 0.5 bar ו־8 bar מהשיעור.
+import '../../styles/labs.css';
+---
+
+<section class="lab card" data-lab="ebs-flow" data-step-title="התנסות: EBS, מצב רגיל מול גיבוי פנאומטי">
+  <h2>התנסות: EBS, מצב רגיל מול גיבוי פנאומטי</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    לוחצים על הדוושה ועוקבים אחרי הפקודה: <b>בחשמל</b> (כתום) עד המודולטורים, ו<b>באוויר</b> (כחול) מהמכלים לתאי הבלימה. אחר כך שורפים נתיך, ורואים מה נשאר ב<b>גיבוי הפנאומטי</b>.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-eb-t" class="wd eb">
+        <title id="lab-eb-t">סכמת EBS במשאית, מבט מלמעלה: דוושה חשמלית, יחידת בקרה, מודולטור לכל סרן, מכלי אוויר, שסתום גיבוי, מודול נגרר וקווי הנגרר. קווים כתומים הם פקודה חשמלית, וקווים כחולים הם אוויר</title>
+        <text x="352" y="20" class="wd-t wd-b" text-anchor="end">משאית, מבט מלמעלה</text>
+        <circle class="eb-lamp" cx="18" cy="16" r="8" />
+        <text x="30" y="21" class="wd-t wd-s">נורית תקלה</text>
+        <text x="352" y="40" class="wd-t eb-mode" text-anchor="end">מצב רגיל: הפקודה בחשמל</text>
+
+        <!-- קווים: אוויר מהמכלים -->
+        <polyline data-fl="sf" class="eb-air" points="262,144 245,144 245,72 210,72" />
+        <polyline data-fl="sr" class="eb-air" points="262,178 252,178 252,272 210,272" />
+        <polyline data-fl="st" class="eb-air" points="330,190 330,200 344,200 344,345 220,345" />
+        <!-- אוויר מהמודולטורים לתאי הבלימה -->
+        <polyline data-fl="cf" class="eb-air" points="150,88 62,88" />
+        <polyline data-fl="cf" class="eb-air" points="210,88 298,88" />
+        <polyline data-fl="cr" class="eb-air" points="150,288 62,288" />
+        <polyline data-fl="cr" class="eb-air" points="210,288 298,288" />
+        <!-- מעגל הגיבוי מהדוושה -->
+        <polyline data-fl="bf" class="eb-bk" points="58,140 58,120 165,120 165,98" />
+        <polyline data-fl="br1" class="eb-bk" points="58,196 58,232" />
+        <polyline data-fl="br2" class="eb-bk" points="70,241 165,241 165,264" />
+        <polyline data-fl="bt" class="eb-bk" points="16,186 8,186 8,360 140,360" />
+        <!-- פקודה חשמלית -->
+        <polyline data-fl="ped" class="eb-el" points="100,165 140,165" />
+        <polyline data-fl="ef" class="eb-el" points="185,140 185,98" />
+        <polyline data-fl="er" class="eb-el" points="185,190 185,264" />
+        <polyline data-fl="et" class="eb-el" points="220,175 236,175 236,352 220,352" />
+        <polyline data-fl="iso" class="eb-el" points="160,370 160,410" />
+        <!-- קווי הנגרר -->
+        <polyline data-fl="red" class="eb-red" points="196,370 196,410" />
+        <polyline data-fl="yel" class="eb-yel" points="212,370 212,410" />
+        <g class="eb-break"><path d="M188 384 l16 12 M204 384 l-16 12" /></g>
+
+        <!-- סרן קדמי -->
+        <line x1="46" y1="88" x2="314" y2="88" class="eb-axle" />
+        <g class="lab-hot" data-part="wheelF">
+          <rect x="24" y="66" width="22" height="44" rx="4" class="eb-wheel" />
+          <rect x="314" y="66" width="22" height="44" rx="4" class="eb-wheel" />
+        </g>
+        <circle cx="62" cy="88" r="7" class="eb-ch" data-ch="f" />
+        <circle cx="298" cy="88" r="7" class="eb-ch" data-ch="f" />
+        <g class="lab-hot" data-part="modF">
+          <rect x="150" y="64" width="60" height="34" rx="4" class="eb-box eb-mod" />
+          <text x="180" y="86" class="wd-t wd-s eb-mid">מודולטור</text>
+          <circle cx="210" cy="64" r="7" class="eb-ps" /><text x="210" y="68" class="eb-pt eb-mid" direction="ltr">P</text>
+        </g>
+        <text x="180" y="58" class="wd-t wd-s eb-mid">סרן קדמי</text>
+
+        <!-- דוושה -->
+        <g class="lab-hot" data-part="pedal">
+          <rect x="16" y="140" width="84" height="56" rx="6" class="eb-box" />
+          <text x="58" y="157" class="wd-t wd-b eb-mid">דוושה</text>
+          <rect x="22" y="164" width="32" height="15" rx="3" class="eb-sens" /><text x="38" y="176" class="eb-pt eb-mid" direction="ltr">S1</text>
+          <rect x="62" y="164" width="32" height="15" rx="3" class="eb-sens" /><text x="78" y="176" class="eb-pt eb-mid" direction="ltr">S2</text>
+          <text x="58" y="192" class="wd-t eb-mid eb-tiny">ומעגל גיבוי</text>
+        </g>
+
+        <!-- יחידת בקרה -->
+        <g class="lab-hot" data-part="ecu">
+          <rect x="140" y="140" width="80" height="50" rx="6" class="eb-box eb-ecu" />
+          <text x="180" y="161" class="wd-t wd-b eb-mid">יחידת</text>
+          <text x="180" y="178" class="wd-t wd-b eb-mid">בקרה</text>
+          <path d="M146 146 l68 38 M214 146 l-68 38" class="eb-x eb-x-ecu" />
+        </g>
+        <g class="eb-fuse">
+          <rect x="198" y="124" width="16" height="9" rx="2" class="wd-fuse" />
+          <line x1="198" y1="133" x2="214" y2="124" class="wd-w" />
+          <path d="M194 120 l24 16 M218 120 l-24 16" class="eb-x eb-x-fuse" />
+        </g>
+
+        <!-- מכלים -->
+        <g class="lab-hot" data-part="tanks">
+          <rect x="262" y="132" width="82" height="24" rx="12" class="eb-tank" />
+          <rect x="262" y="166" width="82" height="24" rx="12" class="eb-tank" />
+          <text x="303" y="149" class="eb-pt eb-mid" direction="ltr">8 bar</text>
+          <text x="303" y="183" class="eb-pt eb-mid" direction="ltr">8 bar</text>
+        </g>
+        <text x="303" y="206" class="wd-t wd-s eb-mid">מכלי אוויר</text>
+
+        <!-- שסתום גיבוי -->
+        <g class="lab-hot" data-part="bv">
+          <rect x="46" y="232" width="24" height="18" rx="3" class="eb-box eb-bv" />
+          <line x1="50" y1="241" x2="66" y2="241" class="eb-bv-bar" />
+        </g>
+        <text x="14" y="226" class="wd-t wd-s">שסתום גיבוי</text>
+
+        <!-- חיישן עומס -->
+        <g class="lab-hot" data-part="load">
+          <rect x="262" y="226" width="64" height="24" rx="4" class="eb-box eb-load" />
+          <text x="294" y="243" class="wd-t wd-s eb-mid">עומס</text>
+        </g>
+        <text x="294" y="220" class="wd-t wd-s eb-mid eb-tiny">חיישן במתלה</text>
+
+        <!-- סרן אחורי -->
+        <line x1="46" y1="288" x2="314" y2="288" class="eb-axle" />
+        <g class="lab-hot" data-part="wheelR">
+          <rect x="24" y="266" width="22" height="44" rx="4" class="eb-wheel" />
+          <rect x="314" y="266" width="22" height="44" rx="4" class="eb-wheel" />
+        </g>
+        <circle cx="62" cy="288" r="7" class="eb-ch" data-ch="r" />
+        <circle cx="298" cy="288" r="7" class="eb-ch" data-ch="r" />
+        <g class="lab-hot" data-part="modR">
+          <rect x="150" y="264" width="60" height="34" rx="4" class="eb-box eb-mod" />
+          <text x="180" y="286" class="wd-t wd-s eb-mid">מודולטור</text>
+          <circle cx="210" cy="264" r="7" class="eb-ps" /><text x="210" y="268" class="eb-pt eb-mid" direction="ltr">P</text>
+        </g>
+        <text x="180" y="314" class="wd-t wd-s eb-mid">סרן אחורי</text>
+
+        <!-- חיישני מהירות -->
+        <g class="lab-hot" data-part="wss">
+          {[[35, 116], [325, 116], [35, 316], [325, 316]].map(([x, y]) => <g><circle cx={x} cy={y} r="6" class="eb-wss" /><text x={x} y={y + 4} class="eb-pt eb-mid eb-tiny" direction="ltr">S</text></g>)}
+        </g>
+        <text x="352" y="129" class="wd-t wd-s eb-tiny" text-anchor="end">חיישן מהירות</text>
+
+        <!-- מודול נגרר -->
+        <g class="lab-hot" data-part="tcm">
+          <rect x="140" y="338" width="80" height="32" rx="5" class="eb-box" />
+          <text x="180" y="359" class="wd-t wd-s eb-mid">מודול נגרר</text>
+        </g>
+        <text x="132" y="404" class="eb-pt" text-anchor="end" direction="ltr">ISO 7638</text>
+        <text x="222" y="404" class="wd-t wd-s eb-tiny">אדום, צהוב</text>
+
+        <!-- נגרר -->
+        <rect x="16" y="410" width="328" height="54" rx="6" class="eb-trailer" />
+        <text x="24" y="428" class="wd-t wd-b">נגרר</text>
+        <g class="lab-hot" data-part="prev">
+          <rect x="230" y="418" width="76" height="22" rx="4" class="eb-box" />
+          <text x="268" y="434" class="wd-t wd-s eb-mid">שסתום חירום</text>
+        </g>
+        <polyline data-fl="red2" class="eb-red" points="196,410 196,433 230,433" />
+        <polyline data-fl="yel" class="eb-yel" points="212,410 212,424 230,424" />
+        <polyline data-fl="tch" class="eb-air" points="268,440 268,452 69,452" />
+        <polyline data-fl="tch" class="eb-air" points="306,429 326,429 326,445" />
+        <circle cx="62" cy="452" r="7" class="eb-ch" data-ch="t" />
+        <circle cx="326" cy="452" r="7" class="eb-ch" data-ch="t" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>EBS</b> (Electronic Braking System, מערכת בלימה אלקטרונית): הפקודה עוברת <b>בחשמל</b>, והאנרגיה לבלימה נשארת <b>אוויר דחוס</b>.</span>
+        <span><span class="eb-key eb-key-el"></span> פקודה חשמלית. <span class="eb-key eb-key-air"></span> אוויר. <span class="eb-key eb-key-bk"></span> מעגל הגיבוי מהדוושה (באוויר).</span>
+        <span>P = חיישן לחץ במודולטור. S1, S2 = שני חיישני המהלך בדוושה. S = חיישן מהירות גלגל. חיישני המהירות, העומס והלחץ מדווחים ליחידת הבקרה (החוטים שלהם לא מצוירים).</span>
+        <span>מהשיעור: <bdi dir="ltr">8 bar</bdi> במכלים, דחיפת לחץ של כ־<bdi dir="ltr">2 bar</bdi> לנגרר, השוואת בלאי עד <bdi dir="ltr">0.5 bar</bdi>. לחצי הבלימה בכל מעגל וקצב העלייה <b>להמחשה</b>.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter eb-ctl" aria-label="דוושה, תקלות וסורק">
+        <label class="br-foot">דוושה <input type="range" min="0" max="100" step="5" value="0" class="eb-ped" /> <b dir="ltr" class="eb-pv">0%</b></label>
+        <div class="meter-row">
+          <button type="button" class="btn eb-load-b" aria-pressed="true">משאית: <b>טעונה</b></button>
+          <button type="button" class="btn eb-wear-b" aria-pressed="false">רפידות אחוריות שחוקות</button>
+        </div>
+        <div class="meter-row eb-faults">
+          <button type="button" class="btn" data-fault="none" aria-pressed="true">תקין</button>
+          <button type="button" class="btn" data-fault="fuse" aria-pressed="false">נתיך שרוף</button>
+          <button type="button" class="btn" data-fault="ecu" aria-pressed="false">תקלה ביחידה</button>
+          <button type="button" class="btn" data-fault="supply" aria-pressed="false">קו אדום נקרע</button>
+        </div>
+        <table class="eb-scan" aria-label="סורק: לחץ רצוי, לחץ בסורק ומד לחץ">
+          <thead><tr><th>מעגל</th><th>רצוי</th><th>בפועל בסורק</th><th>מד לחץ</th></tr></thead>
+          <tbody>
+            <tr data-c="f"><th>קדמי</th><td></td><td></td><td></td></tr>
+            <tr data-c="r"><th>אחורי</th><td></td><td></td><td></td></tr>
+            <tr data-c="t"><th>נגרר (צהוב)</th><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <p class="meter-hint eb-status" aria-live="polite"></p>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737911/air-brakes-ebs': [
+      { id: '737911/practice/ebs-03', t: 'EBS במצב גיבוי' },
+      { id: '737911/practice/ebs-04', t: 'יתרון EBS' },
+    ],
+  }} />
+</section>
+
+<style>
+  .eb .eb-mid { text-anchor: middle; }
+  .eb .eb-tiny { font-size: 11px; }
+  .eb .eb-pt { font: 700 12px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .eb .eb-box { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; }
+  .eb .eb-mod { fill: #eff6ff; }
+  .eb .eb-sens { fill: #fff7ed; stroke: #c2410c; }
+  .eb .eb-ps { fill: #fff; stroke: #0369a1; stroke-width: 1.4; }
+  .eb .eb-wss { fill: #fff; stroke: #475569; }
+  .eb .eb-wheel { fill: #334155; }
+  .eb .eb-axle { stroke: #94a3b8; stroke-width: 4; }
+  .eb .eb-tank { fill: #e0f2fe; stroke: #0369a1; stroke-width: 1.4; }
+  .eb .eb-trailer { fill: #f8fafc; stroke: #64748b; stroke-dasharray: 6 4; }
+  .eb .eb-ch { fill: rgb(14, 165, 233); fill-opacity: calc(0.12 + 0.88 * var(--p, 0)); stroke: #0369a1; stroke-width: 1.4; }
+  .eb .eb-lamp { fill: #e2e8f0; stroke: #64748b; }
+  .eb.eb-backup .eb-lamp { fill: #f59e0b; stroke: #92400e; }
+  .eb .eb-mode { font-weight: 700; fill: #15803d; }
+  .eb.eb-backup .eb-mode { fill: #b45309; }
+  .eb .eb-x { stroke: #dc2626; stroke-width: 3; display: none; }
+  .eb.f-ecu .eb-x-ecu, .eb.f-fuse .eb-x-fuse { display: inline; }
+  .eb.f-ecu .eb-ecu { stroke: #dc2626; }
+  .eb .eb-bv-bar { stroke: #dc2626; stroke-width: 3; }
+  .eb.eb-backup .eb-bv-bar { stroke: #16a34a; transform: rotate(90deg); transform-box: fill-box; transform-origin: center; }
+  .eb .eb-break { display: none; }
+  .eb .eb-break path { stroke: #dc2626; stroke-width: 3; }
+  .eb.f-supply .eb-break { display: inline; }
+  /* קווים: idle = דק ובהיר, held = בלחץ בלי זרימה, on = זרימה, dead = מת */
+  .eb [data-fl] { fill: none; stroke-linejoin: round; stroke-width: 2; opacity: 0.35; }
+  .eb .eb-el { stroke: #ea580c; }
+  .eb .eb-air { stroke: #0284c7; }
+  .eb .eb-bk { stroke: #0284c7; stroke-dasharray: 2 3; }
+  .eb .eb-red { stroke: #dc2626; }
+  .eb .eb-yel { stroke: #ca8a04; }
+  .eb [data-fl].held { opacity: 0.9; stroke-width: 3; }
+  .eb [data-fl].on { opacity: 1; stroke-width: 4; stroke-dasharray: 7 5; animation: eb-run 0.7s linear infinite; }
+  .eb .eb-el.on { stroke-dasharray: 3 4; animation-duration: 0.3s; }
+  .eb [data-fl].dead { opacity: 0.25; stroke: #94a3b8; stroke-dasharray: 3 3; animation: none; }
+  .eb [data-fl].broken { opacity: 1; stroke-dasharray: 10 18 100; }
+  .eb.eb-still [data-fl].on { animation: none; stroke-dasharray: none; }
+  @keyframes eb-run { to { stroke-dashoffset: -24; } }
+  .eb-key { display: inline-block; width: 18px; height: 4px; vertical-align: middle; border-radius: 2px; }
+  .eb-key-el { background: #ea580c; }
+  .eb-key-air { background: #0284c7; }
+  .eb-key-bk { background: repeating-linear-gradient(90deg, #0284c7 0 3px, transparent 3px 6px); }
+  .eb-ctl .meter-row .btn[aria-pressed='true'] { outline: 3px solid #facc15; }
+  .eb-scan { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; }
+  .eb-scan th, .eb-scan td { padding: 2px 4px; text-align: start; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+  .eb-scan thead th { color: #cbd5e1; font-weight: 600; }
+  .eb-scan td { font: 700 0.9rem ui-monospace, Consolas, monospace; color: #a7f3d0; direction: ltr; text-align: end; }
+  .eb-scan td.bad { color: #fca5a5; }
+  .eb-ctl .eb-status { color: #f8fafc; }
+  .eb-ctl .eb-status b { color: #fde68a; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import { ebs, approach, type Fault, type Load, type Circuit, type Out } from '../../lib/ebsFlow';
+  const root = document.querySelector<HTMLElement>('[data-lab="ebs-flow"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.eb')!;
+    const ped = root.querySelector<HTMLInputElement>('.eb-ped')!;
+    const st = { pedal: 0, load: 'loaded' as Load, fault: 'none' as Fault, worn: false, t0: 0 };
+    const pa: Record<Circuit, number> = { f: 0, r: 0, t: 0 }; // לחץ בתאים (מונפש)
+    const ps: Record<Circuit, number> = { f: 0, r: 0, t: 0 }; // מה שהחיישן מדווח (מונפש)
+    let O: Out = ebs({ pedal: 0, load: 'loaded', fault: 'none' });
+    const C: Circuit[] = ['f', 'r', 't'];
+    const f1 = (x: number) => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1);
+
+    const target = () => ebs({ pedal: st.pedal, load: st.load, fault: st.fault, worn: st.worn ? 'r' : 'none', t: st.pedal > 0 ? (performance.now() - st.t0) / 1000 : 10 });
+
+    const setFl = (key: string, state: '' | 'held' | 'on' | 'dead' | 'broken') =>
+      svg.querySelectorAll(`[data-fl="${key}"]`).forEach((el) => el.setAttribute('class', el.getAttribute('class')!.replace(/\s*\b(held|on|dead|broken)\b/g, '') + (state ? ' ' + state : '')));
+
+    const paintLines = () => {
+      const brake = st.pedal > 0, backup = O.mode === 'backup';
+      const on = brake ? 'on' : 'held';
+      ['ped', 'ef', 'er', 'et', 'iso'].forEach((k) => setFl(k, backup ? 'dead' : brake ? 'on' : ''));
+      ['sf', 'sr', 'st'].forEach((k) => setFl(k, on));
+      ['cf', 'cr', 'yel'].forEach((k) => setFl(k, brake ? 'on' : ''));
+      if (backup) ['bf', 'br1', 'br2', 'bt'].forEach((k) => setFl(k, brake ? 'on' : ''));
+      else { ['bf', 'br1', 'bt'].forEach((k) => setFl(k, brake ? 'held' : '')); setFl('br2', 'dead'); }
+      setFl('red', st.fault === 'supply' ? 'broken' : 'held');
+      setFl('red2', st.fault === 'supply' ? 'dead' : 'held');
+      setFl('tch', O.trailerAuto || brake ? 'on' : '');
+    };
+
+    const paintText = () => {
+      svg.classList.toggle('eb-backup', O.mode === 'backup');
+      svg.classList.toggle('eb-still', still());
+      ['ecu', 'fuse', 'supply'].forEach((f) => svg.classList.toggle('f-' + f, st.fault === f));
+      svg.querySelector('.eb-mode')!.textContent = O.mode === 'backup' ? 'גיבוי פנאומטי: אוויר בלבד' : 'מצב רגיל: הפקודה בחשמל';
+      root.querySelector('.eb-pv')!.textContent = `${Math.round(st.pedal * 100)}%`;
+      const lb = root.querySelector<HTMLElement>('.eb-load-b')!;
+      lb.querySelector('b')!.textContent = st.load === 'loaded' ? 'טעונה' : 'ריקה';
+      root.querySelector('.eb-wear-b')!.setAttribute('aria-pressed', String(st.worn));
+      root.querySelectorAll<HTMLElement>('[data-fault]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fault === st.fault)));
+      const s: string[] = [];
+      if (O.mode === 'backup') s.push('<b>גיבוי:</b> הדוושה בולמת באוויר. אין ABS, אין חלוקה לפי עומס, והלחץ עולה לאט יותר. הסורק לא מקבל נתונים מהיחידה.');
+      else s.push('<b>רגיל:</b> ABS פעיל, הלחץ האחורי לפי העומס. מעגל הגיבוי ממתין: שסתום הגיבוי חוסם אותו לסרן האחורי.');
+      if (O.pre) s.push('<b>דחיפת לחץ</b> של כ־<bdi dir="ltr">2 bar</bdi> לקו הצהוב, כדי שהרפידות בנגרר ייגעו מהר.');
+      if (O.wear) s.push(`<b>השוואת בלאי:</b> פחות לחץ באחורי השחוק ויותר בקדמי (הפרש <bdi dir="ltr">${O.wear.toFixed(1)} bar</bdi>).`);
+      if (O.trailerAuto) s.push('<b>הקו האדום נקרע:</b> שסתום החירום בנגרר בולם אותו מהאוויר שבמכל שלו.');
+      root.querySelector('.eb-status')!.innerHTML = s.join(' ');
+    };
+
+    const paintScan = () => {
+      root.querySelectorAll<HTMLTableRowElement>('.eb-scan tbody tr').forEach((tr) => {
+        const c = tr.dataset.c as Circuit;
+        const td = tr.querySelectorAll('td');
+        if (!O.desired) { td[0].textContent = '---'; td[1].textContent = '---'; }
+        else { td[0].textContent = f1(O.desired[c]); td[1].textContent = f1(ps[c]); }
+        td[2].textContent = f1(pa[c]);
+        const bad = !!O.desired && (Math.abs(O.desired[c] - O.scanner![c]) > 0.3 || Math.abs(O.actual[c] - O.scanner![c]) > 0.3);
+        td.forEach((x) => x.classList.toggle('bad', bad));
+      });
+      svg.querySelectorAll<SVGCircleElement>('.eb-ch').forEach((ch) => {
+        const c = ch.dataset.ch as Circuit;
+        const p = c === 't' && O.trailerAuto ? 1 : pa[c] / 6.5;
+        ch.style.setProperty('--p', String(Math.max(0, Math.min(1, p))));
+      });
+    };
+
+    const paint = () => { O = target(); paintLines(); paintText(); paintScan(); };
+
+    // לולאת הנפשה: הלחץ עולה לפי קבוע הזמן (בגיבוי לאט יותר)
+    let last = performance.now(), raf = 0;
+    const tick = (now: number) => {
+      raf = 0;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const prevPre = O.pre;
+      O = target();
+      let moving = false;
+      C.forEach((c) => {
+        const want = O.actual[c], wantS = O.scanner ? O.scanner[c] : 0;
+        pa[c] = still() ? want : approach(pa[c], want, dt, O.tau);
+        ps[c] = still() ? wantS : approach(ps[c], wantS, dt, O.tau);
+        if (Math.abs(pa[c] - want) > 0.01 || Math.abs(ps[c] - wantS) > 0.01) moving = true;
+      });
+      if (prevPre !== O.pre) { paintLines(); paintText(); }
+      paintScan();
+      if (moving || O.pre) loop();
+    };
+    const loop = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const update = () => { paint(); loop(); };
+
+    ped.addEventListener('input', () => {
+      const v = Number(ped.value) / 100;
+      if (st.pedal === 0 && v > 0) st.t0 = performance.now();
+      st.pedal = v; update();
+    });
+    root.querySelector('.eb-load-b')!.addEventListener('click', () => { st.load = st.load === 'loaded' ? 'empty' : 'loaded'; root.querySelector('.eb-load-b')!.setAttribute('aria-pressed', String(st.load === 'loaded')); update(); });
+    root.querySelector('.eb-wear-b')!.addEventListener('click', () => { st.worn = !st.worn; update(); });
+    root.querySelectorAll<HTMLElement>('[data-fault]').forEach((b) => b.addEventListener('click', () => { st.fault = b.dataset.fault as Fault; update(); }));
+
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, { pedal: 0, load: 'loaded', fault: 'none', worn: false }, s);
+      if (st.pedal > 0) st.t0 = performance.now() - 5000; // בלי דחיפת הלחץ, אלא אם ביקשו
+      ped.value = String(Math.round(st.pedal * 100));
+      C.forEach((c) => { pa[c] = 0; ps[c] = 0; });
+      update();
+    };
+
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const NAME: Record<Circuit, string> = { f: 'הקדמי', r: 'האחורי', t: 'של הנגרר' };
+    const backupOpts: Option[] = [
+      { t: 'הבלמים עובדים באוויר בלבד: בלי ABS, בלי חלוקה לפי עומס, ובתגובה איטית יותר', ok: true, why: 'נכון! הדוושה מפעילה את הבלמים דרך מעגל הגיבוי, כמו במערכת אוויר רגילה. נדלקת נורית תקלה. הזיזו את הדוושה וראו שהלחץ עולה לאט יותר.' },
+      { t: 'אין בלמים בכלל, עד שמחליפים את הנתיך', why: 'לא. האנרגיה לבלימה היא אוויר, והוא עדיין במכלים. בכל EBS יש גיבוי פנאומטי מהדוושה.' },
+      { t: 'הכול עובד כרגיל, רק נדלקת נורית', why: 'לא. בלי היחידה אין מי שיחשב ABS או חלוקה לפי עומס. נשארת בלימה באוויר בלבד.' },
+      { t: 'הבלמים ננעלים מיד, והמשאית נעצרת', why: 'לא. המערכת לא בולמת לבד. הנהג ממשיך לבלום בדוושה, דרך מעגל הגיבוי.' },
+    ];
+    const diagOpts: (Option & { c: string })[] = [
+      { c: 'f', t: 'מעגל הסרן הקדמי (מודולטור או חיישן הלחץ שלו)', why: '' },
+      { c: 'r', t: 'מעגל הסרן האחורי (מודולטור או חיישן הלחץ שלו)', why: '' },
+      { c: 't', t: 'מעגל הנגרר (מודול הנגרר או חיישן הלחץ שלו)', why: '' },
+      { c: 'p', t: 'חיישני המהלך בדוושה', why: '' },
+    ];
+    let qC: Circuit = 'r', qKind: 'mod' | 'sens' = 'mod', qP = 0.5;
+
+    const tasks: Task[] = [
+      {
+        id: 'modulator', title: 'מי מכניס את הלחץ',
+        setup: () => reset({ pedal: 0.5 }),
+        find: {
+          modF: [true, 'נכון! המודולטור הוא שסתום אלקטרו־פנאומטי ליד הסרן. הוא מקבל פקודה חשמלית ומכניס לתאי הבלימה בדיוק את הלחץ הנדרש, ובודק את עצמו בחיישן הלחץ (P).'],
+          modR: [true, 'נכון! המודולטור ליד הסרן מקבל פקודה חשמלית ומכניס לתאי הבלימה בדיוק את הלחץ הנדרש. חיישן הלחץ שבו (P) נותן משוב ליחידה.'],
+          ecu: [false, 'לא. יחידת הבקרה <b>מחשבת</b> כמה לחץ צריך, אבל לא מכניסה אוויר. היא שולחת פקודה חשמלית למודולטורים.'],
+          pedal: [false, 'לא. הדוושה רק מודדת כמה הנהג לוחץ (שני חיישני מהלך) ושולחת אות חשמלי.'],
+          tanks: [false, 'לא. המכלים הם מקור האנרגיה, האוויר הדחוס. מישהו צריך לווסת כמה ממנו נכנס לתאים.'],
+          tcm: [false, 'לא. מודול הנגרר מעביר את הפקודה לנגרר. השאלה על הסרנים של המשאית.'],
+          bv: [false, 'לא. שסתום הגיבוי שייך למעגל הגיבוי, ובמצב רגיל הוא סגור.'],
+          load: [false, 'לא. חיישן העומס רק מודד כמה המשאית טעונה, כדי שהיחידה תחשב את הלחץ.'],
+          wss: [false, 'לא. חיישני המהירות מודדים סיבוב גלגלים (בשביל ABS). הם לא מכניסים לחץ.'],
+          wheelF: [false, 'זה הגלגל עם תא הבלימה. חפשו את הרכיב <b>באמצע הסרן</b> שמחליט כמה אוויר ייכנס לתא.'],
+          wheelR: [false, 'זה הגלגל עם תא הבלימה. חפשו את הרכיב <b>באמצע הסרן</b> שמחליט כמה אוויר ייכנס לתא.'],
+          prev: [false, 'לא. זה שסתום החירום של הנגרר.'],
+        },
+        prompt: () => 'הדוושה לחוצה לחצי. <b>לחצו על הרכיב</b> שמקבל פקודה חשמלית ומכניס לתאי הבלימה את הלחץ הנדרש.',
+      },
+      {
+        id: 'path', title: 'מסלול הפקודה',
+        setup: () => reset({ pedal: 0.5 }),
+        options: [
+          { t: 'חיישני הדוושה ← יחידת הבקרה ← מודולטורים ← אוויר מהמכלים לתאי הבלימה', ok: true, why: 'נכון! עד המודולטורים הפקודה בחשמל (כתום), ומשם האנרגיה היא אוויר (כחול). לכן התגובה מהירה ואחידה בכל הסרנים.' },
+          { t: 'הדוושה ← אוויר בצינור לכל תא בלימה ← יחידת הבקרה מאשרת', why: 'לא. כך עובד מעגל הגיבוי, ולא המצב הרגיל. ב־EBS הפקודה עוברת בחשמל.' },
+          { t: 'יחידת הבקרה ← הדוושה ← מכלים ← מודולטורים', why: 'לא. הכול מתחיל ברגל של הנהג: חיישני המהלך בדוושה מודדים כמה הוא לוחץ.' },
+          { t: 'הדוושה ← מכלי האוויר ← יחידת הבקרה ← תאי הבלימה', why: 'לא. יחידת הבקרה לא מעבירה אוויר. היא שולחת פקודה חשמלית למודולטורים, והם מכניסים אוויר מהמכלים.' },
+        ],
+        prompt: () => 'הזיזו את הדוושה ועקבו אחרי הקווים. מה סדר הפקודה <b>במצב רגיל</b>?',
+      },
+      {
+        id: 'backup', title: 'מה נשאר בגיבוי',
+        options: backupOpts,
+        setup: () => reset({ pedal: 0.5, fault: any(['fuse', 'ecu'] as Fault[]) }),
+        prompt: () => `${st.fault === 'fuse' ? 'נשרף הנתיך של יחידת הבקרה' : 'יש תקלה ביחידת הבקרה'}. הזיזו את הדוושה והסתכלו בקווים ובסורק. מה המצב? בכל כניסה מוגרלת תקלה אחרת.`,
+      },
+      {
+        id: 'bv-find', title: 'שסתום הגיבוי',
+        setup: () => reset({ pedal: 0.5 }),
+        find: {
+          bv: [true, 'נכון! שסתום הגיבוי חוסם את מעגל הגיבוי לסרן האחורי כל זמן שה־EBS תקין (הפס האדום). למה? במעגל הגיבוי <b>אין וסת לפי עומס</b>, והוא עלול לבלום חזק מדי את הסרן האחורי, למשל במשאית ריקה. בגיבוי השסתום נפתח (ירוק): לחצו "נתיך שרוף" וראו.'],
+          modF: [false, 'לא. המודולטור הקדמי מקבל גם אוויר גיבוי, אבל השאלה על <b>הסרן האחורי</b>. חפשו רכיב בקו המקווקו שיורד מהדוושה.'],
+          modR: [false, 'קרוב: אוויר הגיבוי מגיע למודולטור האחורי, אבל לפני כן הוא עובר ברכיב שחוסם אותו. עקבו אחרי הקו המקווקו מהדוושה.'],
+          pedal: [false, 'לא. בדוושה נוצר לחץ הגיבוי. הוא נחסם בהמשך הדרך לסרן האחורי.'],
+          ecu: [false, 'לא. היחידה שולטת בחשמל. החסימה היא רכיב פנאומטי בקו הגיבוי.'],
+          tanks: [false, 'לא. המכלים מספקים אוויר לכל המעגלים.'],
+          tcm: [false, 'לא. מודול הנגרר מעביר פקודה לנגרר.'],
+          load: [false, 'לא. חיישן העומס רק מודד.'],
+          wss: [false, 'לא. חיישני המהירות שייכים ל־ABS.'],
+          prev: [false, 'לא. זה שסתום החירום של הנגרר.'],
+        },
+        prompt: () => 'במצב רגיל, <b>לחצו על הרכיב</b> שחוסם את מעגל הגיבוי לסרן האחורי. (רמז: עקבו אחרי הקו הכחול המקווקו מהדוושה.)',
+      },
+      {
+        id: 'load', title: 'ריקה מול טעונה',
+        setup: () => reset({ pedal: 0.5, load: 'empty' }),
+        options: [
+          { t: 'בטעונה: היחידה מקבלת את העומס מהחיישן, ונותנת יותר לחץ כדי לקבל אותה בלימה', ok: true, why: 'נכון! אותה לחיצה נותנת אותה בלימה בלי קשר לעומס. לחצו על "משאית" והשוו את הלחץ האחורי בסורק. הלחצים עצמם להמחשה.' },
+          { t: 'בריקה: היא קלה, ולכן צריך לבלום אותה חזק', why: 'הפוך. למשאית ריקה יש פחות משקל על הסרן האחורי. יותר מדי לחץ ינעל את הגלגלים.' },
+          { t: 'אותו לחץ בשתיהן, כי הדוושה באותו מקום', why: 'כך זה בגיבוי, שאין בו חלוקה לפי עומס. במצב רגיל היחידה משנה את הלחץ לפי העומס.' },
+          { t: 'בטעונה, אבל רק בסרן הקדמי', why: 'לא. חיישן העומס במתלה משפיע בעיקר על הסרן האחורי, שעליו המטען.' },
+        ],
+        prompt: () => 'הדוושה בחצי. החליפו בין <b>ריקה</b> ל<b>טעונה</b> והסתכלו בסורק. באיזו משאית הלחץ בסרן האחורי גבוה יותר, ולמה?',
+      },
+      {
+        id: 'wear', title: 'השוואת בלאי',
+        setup: () => reset({ pedal: 0.3, worn: true }),
+        options: [
+          { t: 'מורידה מעט לחץ בבלם השחוק ומעלה בשחוק פחות, עד הפרש של 0.5 bar, רק בבלימות רגילות', ok: true, why: 'נכון! כך הרפידות נשחקות באופן אחיד, והנהג לא מרגיש. בבלימה חזקה (דוושה מעל 60% כאן) אין השוואה. נסו.' },
+          { t: 'מדליקה נורית ומחכה להחלפת רפידות', why: 'לא. חיישני הבלאי מדווחים על הרפידות, וה־EBS משתמש בזה גם כדי לחלק את הבלימה.' },
+          { t: 'מעלה את הלחץ בבלם השחוק, כדי שיבלום כמו החדש', why: 'הפוך. בבלם השחוק מורידים מעט לחץ, כדי שהרפידות השחוקות פחות יעבדו יותר.' },
+          { t: 'משנה את הלחץ בכל בלימה, גם בבלימת חירום', why: 'לא. השוואת הבלאי פועלת רק בבלימות רגילות. בבלימה חזקה כל הבלמים עובדים כמה שצריך.' },
+        ],
+        prompt: () => 'הרפידות האחוריות שחוקות יותר. בבלימה קלה, מה עושה היחידה? הסתכלו בסורק ובשורת המצב.',
+      },
+      {
+        id: 'pre', title: 'דחיפת הלחץ לנגרר',
+        setup: () => reset(),
+        options: [
+          { t: 'כדי שהרפידות בנגרר ייגעו מהר, ואחר כך הלחץ מותאם לפקודה', ok: true, why: 'נכון! בתחילת הבלימה נשלחת לקו הצהוב דחיפה קצרה של כ־2 bar. הזיזו את הדוושה מאפס לקצת, והסתכלו בשורת "נגרר" בסורק.' },
+          { t: 'כדי לבדוק שהנגרר מחובר', why: 'לא. החיבור נבדק בשקע החשמלי ובקווים. הדחיפה נועדה לבלימה מהירה של הנגרר.' },
+          { t: 'כדי שהנגרר ייבלם חזק יותר מהמשאית לאורך כל הבלימה', why: 'לא. הדחיפה קצרה. אחריה הלחץ מותאם לפקודה, ו־EBS משווה את התאוטה של הנגרר לרצויה.' },
+          { t: 'כדי למלא את המכל של הנגרר', why: 'לא. את המכל ממלא הקו האדום (האספקה). הקו הצהוב הוא קו הפיקוד.' },
+        ],
+        prompt: () => 'הדוושה משוחררת. לחצו עליה <b>קצת</b> (10%) והסתכלו בשורת הנגרר בסורק. בשביל מה הדחיפה הקצרה של כ־2 bar בקו הצהוב?',
+      },
+      {
+        id: 'supply', title: 'הקו האדום נקרע',
+        setup: () => reset({ fault: 'supply' }),
+        options: [
+          { t: 'שסתום החירום בנגרר בולם אותו אוטומטית, מהאוויר שבמכל שלו', ok: true, why: 'נכון! כשהלחץ בקו האספקה יורד, הנגרר נבלם לבד, כדי שנגרר שהתנתק לא ימשיך להתגלגל. ראו את תאי הבלימה בנגרר מלאים בלי דוושה.' },
+          { t: 'הנגרר ממשיך בלי בלמים, והמשאית בולמת לבד', why: 'לא. זה בדיוק מה ששסתום החירום מונע.' },
+          { t: 'ה־EBS עובר לגיבוי פנאומטי במשאית', why: 'לא. זו לא תקלה חשמלית במשאית. המשאית ממשיכה במצב רגיל, והנגרר נבלם.' },
+          { t: 'הקו הצהוב מקבל את התפקיד של הקו האדום', why: 'לא. הצהוב הוא קו פיקוד ולא אספקה. הנגרר נבלם מהמכל שלו.' },
+        ],
+        prompt: () => 'הקו <b>האדום</b> (אספקה) לנגרר נקרע. הדוושה משוחררת. מה קורה בנגרר?',
+      },
+      {
+        id: 'diag', title: 'אבחון: רצוי מול בפועל',
+        options: diagOpts,
+        setup: () => {
+          qC = any(['f', 'r', 't'] as Circuit[]); qKind = any<'mod' | 'sens'>(['mod', 'sens']);
+          reset({ pedal: 0.5, fault: `${qKind}-${qC}` as Fault });
+          diagOpts.forEach((o) => {
+            o.ok = o.c === qC;
+            o.why = o.ok
+              ? `נכון! במעגל ${NAME[qC]} ${qKind === 'mod' ? 'הלחץ בסורק נמוך מהרצוי, ומד הלחץ בנקודת הבדיקה מראה אותו דבר' : 'מד הלחץ בנקודת הבדיקה מראה את הלחץ הרצוי, אבל הסורק מראה פחות'}. הפרש כזה = חיישן לחץ או מודולטור תקול במעגל הזה. ממשיכים בהפעלת רכיבים מהסורק.`
+              : o.c === 'p' ? 'לא. אם חיישני הדוושה היו תקולים, הלחץ הרצוי עצמו היה שגוי בכל המעגלים. כאן רק מעגל אחד לא מתאים.' : `לא. במעגל ${NAME[o.c as Circuit]} הרצוי, הסורק ומד הלחץ מסכימים.`;
+          });
+        },
+        prompt: () => 'נהג מתלונן על בלימה לא אחידה. הדוושה בחצי. השוו בסורק את <b>הלחץ הרצוי</b>, <b>הלחץ בסורק</b> ו<b>מד הלחץ</b> בנקודת הבדיקה. איפה התקלה? בכל כניסה מוגרלת תקלה אחרת.',
+      },
+      {
+        id: 'diag-num', title: 'כמה לחץ חסר', field: 'bar',
+        setup: () => {
+          qC = any(['f', 'r'] as Circuit[]); qP = pick(4, 9) / 10;
+          reset({ pedal: qP, fault: `mod-${qC}` as Fault });
+        },
+        prompt: () => `הדוושה ב־${Math.round(qP * 100)}%. במעגל ${NAME[qC]} יש בעיה. כמה <b>bar</b> חסרים: הלחץ הרצוי פחות מד הלחץ בנקודת הבדיקה?`,
+        check: (x) => {
+          const d = O.desired![qC] - O.actual[qC];
+          if (near(x, d, 0.15)) return [true, `נכון! <bdi dir="ltr">${O.desired![qC].toFixed(1)} − ${O.actual[qC].toFixed(1)} ≈ ${d.toFixed(1)} bar</bdi>. הסורק ומד הלחץ מסכימים, ושניהם נמוכים מהרצוי: המודולטור לא מגיע ללחץ. הלחצים להמחשה.`];
+          if (near(x, -d, 0.15)) return [false, 'הסימן הפוך: הרצוי פחות מד הלחץ.'];
+          return [false, `קראו בשורה של המעגל ${NAME[qC]}: "רצוי" ו"מד לחץ", והחסירו.`];
+        },
+      },
+      {
+        id: 'calib', title: 'אחרי החלפת דוושה',
+        setup: () => reset(),
+        options: [
+          { t: 'כיול בסורק: לימוד נקודת האפס של חיישני המהלך בדוושה', ok: true, why: 'נכון! בלי זה היחידה עלולה "לראות" לחיצה כשהרגל לא על הדוושה, או לא לראות לחיצה קלה. אותו כיול עושים גם אחרי החלפת מודולטור או יחידה.' },
+          { t: 'אין צורך בכלום: הדוושה נשלחת מכוילת', why: 'לא. השיעור מציין כיול אחרי החלפת דוושה: לימוד נקודת האפס של החיישנים.' },
+          { t: 'כיוון המרווח של חיישני מהירות הגלגלים', why: 'לא. חיישני המהירות לא קשורים להחלפת הדוושה.' },
+          { t: 'ניקוז המכלים ומילוי מחדש', why: 'לא. זו בדיקה של לחות במערכת, לא כיול של חיישן.' },
+        ],
+        prompt: () => 'החלפתם את הדוושה החשמלית. מה עושים לפני שמחזירים את המשאית לנהג?',
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => reset(),
+        prompt: () => 'שחקו בדוושה, בעומס ובתקלות. נסו גם את התקלות המוסתרות, ואבחנו אותן בעזרת הסורק ומד הלחץ.',
+        explore: (box) => {
+          box.innerHTML = `<label class="lab-num">תקלה מוסתרת <select class="eb-x-f"><option value="none">אין</option>${['mod-f', 'sens-r', 'mod-t', 'mod-r', 'sens-f', 'sens-t'].map((f, i) => `<option value="${f}">תקלה ${i + 1}</option>`).join('')}</select></label>`;
+          const sel = box.querySelector<HTMLSelectElement>('select')!;
+          sel.addEventListener('change', () => { st.fault = sel.value as Fault; update(); });
+        },
+      },
+    ];
+    runLab(root, 'ebs-flow', tasks);
+  }
+</script>

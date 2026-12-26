@@ -3,7 +3,7 @@ title: "בלמי אוויר: בדיקות, איתור תקלות ומערכת EB
 exam: "737911"
 course: systems
 order: 3.6
-labs: ["airbrake-3d"]
+labs: ["airbrake-3d", "ebs-flow"]
 draft: false
 quizFrom: ["737001/air-brakes"]
 mustKnow:
@@ -137,6 +137,10 @@ mustKnow:
 בכל מערכת EBS יש גיבוי פנאומטי. התגובה איטית יותר ובלי חלק מהפונקציות, אבל אפשר לבלום.
 
 </div>
+
+במודל הבא לוחצים על הדוושה, עוקבים אחרי הפקודה בחשמל ובאוויר, ומכניסים תקלות כדי לראות את מצב הגיבוי.
+
+<div data-lab-slot="ebs-flow"></div>
 
 ### אבחון EBS
 

@@ -3,6 +3,7 @@ title: "אנגלית טכנית: ADAS, רכב חשמלי ותקשורת"
 exam: "737921"
 course: english
 order: 13
+labs: ["tech-reading"]
 mustKnow:
   - "לקרוא הוראת כיול של מצלמה או מכ\"ם באנגלית ולזהות את התנאים המקדימים"
   - "לתרגם מונחי מתח גבוה: high voltage, service disconnect, contactor, insulation resistance, PPE"
@@ -146,6 +147,10 @@ lockout / tagout פירושו נעילה וסימון, שמונעים חיבור
 lost communication פירושו אין תקשורת, ואלה קודי U.
 
 </div>
+
+לפני המסמכים הארוכים, מתרגלים קטע קצר עם מילון צף: לוחצים על מונח ורואים תרגום, ועונים על שאלות הבנה.
+
+<div data-lab-slot="tech-reading"></div>
 
 ## קריאת מסמך טכני ושליפת מידע
 

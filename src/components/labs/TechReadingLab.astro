@@ -1,0 +1,245 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה: קריאת קטע באנגלית עם מילון צף. קטע מקורי בסגנון ספר שירות, מונחים לחיצים עם תרגום לעברית,
+// ושאלות הבנה בעברית. הקבוצה נבחרת לפי השיעור (location.pathname): 737001 תמסורת ומתלים, 737003 קירור וניהול מנוע,
+// 7379xx מתח גבוה ו־ADAS, 97007 אבחון. מחוץ לשיעורים: סט מעורב. הנתונים ב־src/lib/tech-reading.ts.
+// בלי JavaScript מוצג הקטע הראשון של הקבוצה כטקסט רגיל.
+import '../../styles/labs.css';
+import { PASSAGES, setFromPath, parseLine, SET_NAMES } from '../../lib/tech-reading';
+const set = setFromPath(Astro.url.pathname);
+const first = PASSAGES.find((p) => p.set === set) ?? PASSAGES[0];
+const pr = (t: string) => [
+  { id: `${t}/english/q01`, t: 'קריאת הוראת כיול: מצלמה קדמית' },
+  { id: `${t}/english/q02`, t: 'קריאת נוהל: ניתוק מתח גבוה' },
+  { id: `${t}/english/q03`, t: 'קריאת קטע: רשת CAN' },
+];
+---
+
+<section class="lab card" data-lab="tech-reading" data-step-title="התנסות: קריאת קטע באנגלית">
+  <h2>התנסות: קוראים קטע באנגלית עם מילון צף</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    קוראים קטע קצר בסגנון ספר שירות, לוחצים על מונח כדי לראות תרגום, ועונים בעברית על שאלות הבנה. בכל כניסה הקטעים בסדר אחר.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig tr-fig">
+      <svg viewBox="0 0 360 56" aria-hidden="true" class="tr-head">
+        <rect x="0" y="0" width="360" height="56" rx="10" class="tr-head-bg" />
+        <path d="M18 14 q16 -6 32 2 v30 q-16 -8 -32 -2 z M50 16 q16 -8 32 -2 v30 q-16 -6 -32 2 z" class="tr-book" />
+        <path d="M24 22 h18 M24 28 h18 M24 34 h14 M56 22 h18 M56 28 h18 M56 34 h14" class="tr-book-l" />
+        <text x="96" y="26" class="tr-head-en" direction="ltr">SERVICE MANUAL</text>
+        <text x="96" y="44" class="tr-head-he">לוחצים על מילה כחולה ורואים תרגום</text>
+      </svg>
+      <div class="tr-wrap">
+        <p class="tr-topic"><b>{first.he}</b> · {SET_NAMES[first.set]}</p>
+        <article class="tr-passage" dir="ltr" lang="en">
+          <h3 class="tr-title">{first.title}</h3>
+          <ol class="tr-lines">
+            {first.lines.map((l) => <li>{parseLine(l).map((s) => s.text).join('')}</li>)}
+          </ol>
+        </article>
+        <div class="tr-pop" id="tr-pop" role="tooltip" dir="rtl" lang="he" hidden></div>
+        <p class="tr-live" aria-live="polite"></p>
+      </div>
+      <figcaption class="lab-cap">
+        <span><b>עונים בעברית</b>, ורק לפי מה שכתוב בקטע. כשמבקשים, מציינים מספר שורה.</span>
+        <span>מילים שמשנות משמעות: <bdi dir="ltr">must</bdi> = חובה, <bdi dir="ltr">should</bdi> = מומלץ, <bdi dir="ltr">may</bdi> = ייתכן, <bdi dir="ltr">never / do not</bdi> = אסור, <bdi dir="ltr">prior to</bdi> = לפני, <bdi dir="ltr">reduce</bdi> = מקטין (לא מבטל).</span>
+        <span>מספרים ויחידות כמו <bdi dir="ltr">5 V</bdi> לא מתרגמים. הקטעים נכתבו לאתר, לתרגול.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737001/technical-english': [
+      { id: '737001/2022-spring/q15', t: 'טעינת מצבר: הוראות בטיחות' },
+      { id: '737001/2022-spring/q16', t: 'מתלה מקפרסון: מתלה תלוי ובלתי תלוי' },
+      { id: '737001/2021-spring/q21', t: 'DTC P1551: שם החיישן ותפקידו' },
+    ],
+    '737003/technical-english': [
+      { id: '737003/2025-spring/q15', t: 'מערכת קירור: תרגום והסבר של מונחים' },
+      { id: '737003/2024-spring/q15', t: 'יחידת בקרת המנוע: חמישה מונחים מודגשים' },
+      { id: '737003/2023-spring/q16', t: 'הזרקת דלק: נכון או לא נכון לפי הקטע' },
+    ],
+    '737911/technical-english': pr('737911'),
+    '737913/technical-english': pr('737913'),
+    '737921/technical-english': pr('737921'),
+    '737923/technical-english': pr('737923'),
+    '97007/technical-english': [
+      { id: '97007/english/q01', t: 'קריאת הוראת אבחון: P0171' },
+      { id: '97007/english/q03', t: 'מסך נתונים באנגלית: Freeze frame' },
+      { id: '97007/english/q05', t: 'מונחים: קצר להארקה בחוט אות' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .tr-head { margin-bottom: 8px; }
+  .tr-head .tr-head-bg { fill: #e8f0fb; }
+  .tr-head .tr-book { fill: #fff; stroke: #1f5fc4; stroke-width: 2; stroke-linejoin: round; }
+  .tr-head .tr-book-l { stroke: #98b8e6; stroke-width: 2; }
+  .tr-head .tr-head-en { font: 800 15px ui-monospace, Consolas, monospace; fill: #12284a; letter-spacing: 1px; }
+  .tr-head .tr-head-he { font: 600 13px "IBM Plex Sans Hebrew", sans-serif; fill: #18478f; }
+  .tr-wrap { position: relative; }
+  .tr-topic { margin: 0 0 6px; font-size: 0.92rem; color: var(--muted); }
+  .tr-passage { direction: ltr; text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-3); padding: 10px 14px; font-size: 1rem; line-height: 1.75; }
+  .tr-title { margin: 0 0 6px; font-size: 1.05rem; }
+  .tr-lines { margin: 0; padding-inline-start: 1.7em; }
+  .tr-lines li { margin: 0 0 2px; }
+  .tr-lines li::marker { color: var(--muted); font-size: 0.85em; }
+  .tr-term { font: inherit; line-height: inherit; color: var(--accent); background: none; border: 0; border-bottom: 2px dotted var(--accent); border-radius: 3px; padding: 0 1px; margin: 0; cursor: pointer; text-align: inherit; white-space: normal; touch-action: manipulation; }
+  .tr-term:hover, .tr-term[aria-expanded='true'] { background: var(--accent-soft); }
+  .tr-term.seen { border-bottom-style: solid; }
+  .tr-pop { position: absolute; z-index: 5; width: max-content; max-width: min(280px, calc(100% - 8px)); background: #12284a; color: #fff; padding: 8px 12px; border-radius: 10px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25); font-size: 0.95rem; line-height: 1.45; }
+  .tr-pop[hidden] { display: none; }
+  .tr-pop .tr-pop-en { display: block; font-weight: 700; color: #bfdbfe; text-align: left; }
+  .tr-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+  .tr-count { margin: 0 0 8px; }
+  .tr-gloss { margin-top: 8px; font-size: 0.92rem; }
+  .tr-gloss dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 6px 0 0; }
+  .tr-gloss dt { font-weight: 700; direction: ltr; text-align: left; }
+  .tr-gloss dd { margin: 0; }
+</style>
+
+<script>
+  import { runLab, type Task, type Option } from '../../lib/lab';
+  import { PASSAGES, SET_NAMES, setFromPath, pickPassages, parseLine, type Passage, type Q } from '../../lib/tech-reading';
+  const root = document.querySelector<HTMLElement>('[data-lab="tech-reading"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const art = q('.tr-passage'), pop = q('.tr-pop'), wrap = q('.tr-wrap'), topic = q('.tr-topic'), live = q('.tr-live');
+    const P = pickPassages(setFromPath(location.pathname));
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    // ציטוטים באנגלית בתוך ההסברים: כיוון משמאל לימין
+    const en = (s: string) => s.replace(/<i>/g, '<bdi dir="ltr" lang="en"><i>').replace(/<\/i>/g, '</i></bdi>');
+    const seen = new Map<string, Set<string>>();
+    let cur: Passage | null = null;
+    let openBtn: HTMLButtonElement | null = null;
+    let onSeen: (() => void) | null = null;
+
+    const closePop = (focus = false) => {
+      if (!openBtn) return;
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.removeAttribute('aria-describedby');
+      if (focus) openBtn.focus();
+      openBtn = null;
+      pop.hidden = true;
+    };
+    const openPop = (b: HTMLButtonElement) => {
+      if (!cur) return;
+      closePop();
+      const k = b.dataset.k!, he = cur.terms[k] ?? '';
+      pop.innerHTML = `<span class="tr-pop-en" dir="ltr" lang="en">${esc(b.textContent ?? '')}</span><span>${esc(he)}</span>`;
+      pop.hidden = false;
+      b.setAttribute('aria-expanded', 'true');
+      b.setAttribute('aria-describedby', 'tr-pop');
+      openBtn = b;
+      // מיקום: מתחת למילה, בתוך גבולות הקטע
+      const w = wrap.getBoundingClientRect(), r = b.getBoundingClientRect();
+      const pw = pop.offsetWidth;
+      const left = Math.max(4, Math.min(w.width - pw - 4, r.left - w.left));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${r.bottom - w.top + 6}px`;
+      live.textContent = `${b.textContent}: ${he}`;
+      b.classList.add('seen');
+      if (!seen.has(cur.id)) seen.set(cur.id, new Set());
+      seen.get(cur.id)!.add(k);
+      onSeen?.();
+    };
+    art.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('.tr-term');
+      if (!b) return;
+      if (openBtn === b) closePop(); else openPop(b);
+    });
+    document.addEventListener('click', (e) => {
+      if (!openBtn) return;
+      const t = e.target as Element;
+      if (pop.contains(t) || t.closest?.('.tr-term')) return;
+      closePop();
+    });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openBtn) { e.preventDefault(); closePop(true); } });
+    window.addEventListener('resize', () => closePop());
+
+    const render = (p: Passage) => {
+      if (cur === p) return;
+      closePop();
+      cur = p;
+      topic.innerHTML = `<b>${esc(p.he)}</b> · ${esc(SET_NAMES[p.set])}`;
+      const S = seen.get(p.id);
+      art.innerHTML = `<h3 class="tr-title">${esc(p.title)}</h3><ol class="tr-lines">${p.lines.map((l) => `<li>${parseLine(l).map((s) => (s.key
+        ? `<button type="button" class="tr-term${S?.has(s.key) ? ' seen' : ''}" data-k="${esc(s.key)}" aria-expanded="false" aria-controls="tr-pop">${esc(s.text)}</button>`
+        : esc(s.text))).join('')}</li>`).join('')}</ol>`;
+    };
+
+    const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const opts = (qq: Q, word = false): Option[] => qq.opts.map((o) => ({ t: word ? `<bdi dir="ltr" lang="en">${esc(o.t)}</bdi>` : o.t, ok: o.ok, why: en(o.why) }));
+
+    const readTask = (n: number, p: Passage): Task => ({
+      id: `read-${n}`, title: `קטע ${n}: קוראים`,
+      setup: () => render(p),
+      prompt: () => `קראו את הקטע <b>${esc(p.he)}</b>. לחצו על מילה כחולה כדי לראות תרגום (במקלדת: Tab ואז Enter). פתחו לפחות 3 מילים, ואז לחצו "סיימתי לקרוא".`,
+      explore: (box) => {
+        box.innerHTML = '<p class="tr-count" aria-live="polite"></p><button type="button" class="btn btn-main tr-done">סיימתי לקרוא</button>';
+        const count = () => seen.get(p.id)?.size ?? 0;
+        const upd = () => { box.querySelector('.tr-count')!.innerHTML = `פתחתם <b>${count()}</b> מתוך ${Object.keys(p.terms).length} מונחים בקטע.`; };
+        onSeen = upd; upd();
+        box.querySelector('.tr-done')!.addEventListener('click', () => {
+          if (count() < 3) return lab.feedback(false, 'פתחו קודם לפחות 3 מילים כחולות בקטע.');
+          lab.feedback(true, 'יפה! עכשיו ענו על השאלות. אפשר לחזור ולפתוח מילים גם בזמן השאלות.');
+          lab.report(true);
+        });
+      },
+    });
+    const qTask = (id: string, title: string, p: Passage, qq: Q, word = false): Task => {
+      const t: Task = {
+        id, title, options: opts(qq, word),
+        setup: () => { render(p); t.options = shuffle(opts(qq, word)); },
+        prompt: () => `<span class="muted">${esc(p.title)}:</span> ${qq.q}`,
+      };
+      return t;
+    };
+    const tasks: Task[] = [];
+    P.forEach((p, i) => {
+      const n = i + 1;
+      tasks.push(readTask(n, p));
+      p.qs.forEach((qq, k) => tasks.push(qTask(`q${n}-${k + 1}`, `קטע ${n}: שאלה ${k + 1}`, p, qq)));
+      tasks.push(qTask(`word-${n}`, `קטע ${n}: איזו מילה`, p, p.word, true));
+    });
+    tasks.push({
+      id: 'explore', title: 'קריאה חופשית',
+      setup: () => render(P[0]),
+      prompt: () => 'בחרו כל קטע, גם משיעורים אחרים, וקראו עם המילון הצף. אפשר לפתוח את רשימת כל המונחים של הקטע.',
+      explore: (box) => {
+        const groups = [...new Set(PASSAGES.map((p) => p.set))];
+        box.innerHTML = `<label class="lab-num">קטע <select class="tr-x">${groups.map((g) => `<optgroup label="${esc(SET_NAMES[g])}">${PASSAGES.filter((p) => p.set === g).map((p) => `<option value="${p.id}"${p === cur ? ' selected' : ''}>${esc(p.he)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+          <details class="tr-gloss"><summary>כל המונחים בקטע</summary><dl></dl></details>`;
+        const sel = box.querySelector<HTMLSelectElement>('.tr-x')!;
+        const gloss = () => {
+          if (!cur) return;
+          box.querySelector('dl')!.innerHTML = Object.entries(cur.terms).map(([k, v]) => {
+            const shown = cur!.lines.flatMap((l) => parseLine(l)).find((s) => s.key === k)?.text ?? k;
+            return `<dt lang="en">${esc(shown)}</dt><dd>${esc(v)}</dd>`;
+          }).join('');
+        };
+        sel.addEventListener('change', () => { const p = PASSAGES.find((x) => x.id === sel.value); if (p) { render(p); gloss(); } });
+        gloss();
+      },
+    });
+    const lab = runLab(root, 'tech-reading', tasks, { onShow: () => { onSeen = null; } });
+  }
+</script>

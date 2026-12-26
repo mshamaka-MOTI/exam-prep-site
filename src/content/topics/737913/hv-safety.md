@@ -4,7 +4,7 @@ exam: "737913"
 course: hybrid
 order: 7
 draft: false
-labs: ["hv-disconnect", "insulation", "smr-3d"]
+labs: ["hv-disconnect", "insulation", "smr-3d", "body-current"]
 mustKnow:
   - "לדעת מאיזה מתח נחשב מתח גבוה ברכב ומה מסמן אותו"
   - "לבצע ניתוק, המתנה ובדיקת היעדר מתח לפי נוהל"
@@ -67,6 +67,10 @@ $$I = \frac{U}{R}$$
 I = U / R. עור רטוב = התנגדות נמוכה = זרם גבוה פי כמה, באותו מתח.
 
 </div>
+
+במעבדה הבאה מחשבים את הזרם בגוף במתחים, במסלולים ובמצבי עור שונים, ובודקים מה חוסם אותו.
+
+<div data-lab-slot="body-current"></div>
 
 ## איך הרכב מגן על עצמו
 

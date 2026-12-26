@@ -1,0 +1,428 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: בוררות ב־CAN ביט אחרי ביט.
+// שלושה מחשבים מתחילים לשדר יחד. הקו הוא AND חוטי (0 דומיננטי מנצח), כל משדר משווה את מה ששלח למה שקרא,
+// ומי ששלח 1 וקרא 0 עוצר. המודל ב־src/lib/canArb.ts. המתחים (2.5 / 3.5 / 1.5 V) לפי השיעורים.
+// המזהים אקראיים להמחשה: הם לא מזהים של יצרן מסוים.
+import '../../styles/labs.css';
+const X0 = 110, W = 22;
+const cols = Array.from({ length: 11 }, (_, i) => i);
+const rows = [0, 1, 2];
+const top = (k: number) => 62 + k * 44;
+const BUS = 204;
+const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V → 380
+---
+
+<section class="lab card" data-lab="can-arb" data-step-title="התנסות: בוררות ב־CAN ביט אחרי ביט">
+  <h2>התנסות: בוררות ב־CAN ביט אחרי ביט</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־10 דקות</span>
+    שלושה מחשבים מתחילים לשדר <b>באותו רגע</b>. צועדים ביט אחרי ביט, ורואים איך <b>ביט 0 דורס ביט 1</b>, מי עוצר ובאיזה ביט, ולמה <b>המזהה הנמוך</b> עובר ראשון.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-ca-t" class="wd ca">
+        <title id="lab-ca-t">שלושה מחשבים, בלמים, מנוע ודלת, עם המזהה של כל אחד בבינארי. מתחתם הקו, ולמטה המתחים ב־CAN-H וב־CAN-L בכל ביט</title>
+        <text x="352" y="22" class="wd-t wd-b" text-anchor="end">שלושה מחשבים משדרים יחד</text>
+
+        {cols.map((i) => <text x={X0 + i * W + W / 2} y="54" class="wd-t wd-s ca-mid ca-num" direction="ltr">{i + 1}</text>)}
+        <text x="102" y="54" class="wd-t wd-s" text-anchor="end">ביט</text>
+
+        {rows.map((k) => (
+          <g class="ca-node lab-hot" data-part={`n${k}`} data-k={String(k)} role="button" aria-label={`שורת המחשב ${k + 1}`}>
+            <rect class="ca-row" x="4" y={top(k) - 2} width="352" height="38" rx="6" />
+            <text x="102" y={top(k) + 15} class="wd-t wd-b ca-name" text-anchor="end">-</text>
+            <text x="102" y={top(k) + 31} class="wd-c ca-hex" text-anchor="end" direction="ltr">0x000</text>
+            {cols.map((i) => (
+              <g class="ca-cell" data-i={String(i)}>
+                <rect x={X0 + i * W + 1} y={top(k) + 4} width={W - 2} height="26" rx="3" />
+                <text x={X0 + i * W + W / 2} y={top(k) + 22} class="ca-mid ca-bit" direction="ltr">1</text>
+              </g>
+            ))}
+          </g>
+        ))}
+
+        <g class="ca-bus">
+          <line x1="8" y1={BUS - 10} x2="352" y2={BUS - 10} class="wd-link" />
+          <text x="102" y={BUS + 15} class="wd-t wd-b" text-anchor="end">הקו</text>
+          <text x="102" y={BUS + 31} class="wd-t wd-s" text-anchor="end">מה שכולם קוראים</text>
+          {cols.map((i) => (
+            <g class="ca-cell ca-buscell" data-i={String(i)}>
+              <rect x={X0 + i * W + 1} y={BUS + 4} width={W - 2} height="26" rx="3" />
+              <text x={X0 + i * W + W / 2} y={BUS + 22} class="ca-mid ca-bit" direction="ltr"></text>
+            </g>
+          ))}
+        </g>
+
+        <rect class="ca-cur" x={X0} y="40" width={W} height={BUS + 38 - 40} rx="3" />
+        <text x="352" y="262" class="wd-t wd-b" text-anchor="end">המתחים בקו</text>
+        {[3.5, 2.5, 1.5].map((v) => (
+          <>
+            <line x1={X0} y1={vy(v)} x2={X0 + 11 * W} y2={vy(v)} class="ca-grid" />
+            <text x="102" y={vy(v) + 5} class="wd-t wd-s" text-anchor="end" direction="ltr">{v} V</text>
+          </>
+        ))}
+        <text x="8" y={vy(3.5) - 8} class="wd-t ca-h" direction="ltr">CAN-H</text>
+        <text x="8" y={vy(1.5) + 20} class="wd-t ca-l" direction="ltr">CAN-L</text>
+        <polyline class="ca-wave ca-wave-h" points="" />
+        <polyline class="ca-wave ca-wave-l" points="" />
+        <text x="102" y="420" class="wd-t wd-s" text-anchor="end">הפרש</text>
+        {cols.map((i) => <text x={X0 + i * W + W / 2} y="420" class="wd-t ca-mid ca-diff" data-i={String(i)} direction="ltr"></text>)}
+        <text x="352" y="450" class="wd-t wd-s" text-anchor="end">אפור: עוד לא שודר, או שהמחשב כבר רק מקשיב</text>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>הקו הוא "AND":</b> מספיק שמחשב אחד שולח <b>0 (דומיננטי)</b> כדי שבקו יהיה 0. בקו יש 1 <b>(רצסיבי)</b> רק כשכולם שולחים 1.</span>
+        <span><b>כל משדר גם מקשיב:</b> מי ששלח 1 וקרא 0 מבין שהפסיד, מפסיק לשדר וממשיך רק לקרוא. ההודעה המנצחת לא נפגעת.</span>
+        <span><b>מתחים:</b> רצסיבי (1): שני החוטים כ־<bdi dir="ltr">2.5 V</bdi>, הפרש 0. דומיננטי (0): CAN-H כ־<bdi dir="ltr">3.5 V</bdi>, CAN-L כ־<bdi dir="ltr">1.5 V</bdi>, הפרש <bdi dir="ltr">2 V</bdi>.</span>
+        <span><b>המחשבים:</b> בלמים = יחידת ABS (מערכת למניעת נעילת גלגלים), מנוע = מחשב המנוע, דלת = מודול הדלת. המזהים אקראיים, להמחשה.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter ca-ctl" aria-label="שליטה בבוררות">
+        <output class="meter-read ca-read" dir="rtl" aria-live="polite">לפני הביט הראשון</output>
+        <p class="meter-hint ca-status"></p>
+        <div class="meter-row">
+          <button type="button" class="btn ca-step">ביט הבא</button>
+          <button type="button" class="btn ca-play" aria-pressed="false">הפעלה</button>
+          <button type="button" class="btn ca-reset">מההתחלה</button>
+        </div>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737913/networks': [
+      { id: '737913/2022-spring/q16', t: 'מתח הפרשי בביט 0 ובביט 1' },
+      { id: '737913/2023-spring/q16', t: 'רמות המתח ב־CAN: ביט 0' },
+    ],
+    '737911/networks': [
+      { id: '737911/2026-spring/q14', t: 'מבנה הודעת CAN: שדה המיעון' },
+      { id: '737911/2023-spring/q14', t: 'CAN: שני חוטים ותחומי המתח' },
+    ],
+    '97007/networks': [
+      { id: '97007/practice/mol-04', t: 'עדיפות ברשת CAN' },
+      { id: '97007/2024-spring-a/q25', t: 'מתח דיפרנציאלי ב־HS-CAN' },
+    ],
+  }} />
+</section>
+
+<style>
+  .ca .ca-mid { text-anchor: middle; }
+  .ca .ca-num { font-size: 11px; }
+  .ca .ca-cur { fill: #facc15; opacity: 0.28; pointer-events: none; }
+  .ca .ca-cur[hidden] { display: none; }
+  .ca .ca-row { fill: #f8fafc; stroke: #cbd5e1; }
+  .ca .ca-node.won .ca-row { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
+  .ca .ca-node.out .ca-row { fill: #f1f5f9; stroke-dasharray: 4 3; }
+  .ca .ca-node.out .ca-name { fill: #64748b; }
+  .ca .ca-cell rect { fill: #fff; stroke: #94a3b8; }
+  .ca .ca-bit { font: 700 14px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .ca .ca-cell.pending rect { fill: #f8fafc; stroke: #e2e8f0; }
+  .ca .ca-cell.pending .ca-bit, .ca .ca-cell.idle .ca-bit { fill: #94a3b8; font-weight: 600; }
+  .ca .ca-cell.idle rect { fill: #f1f5f9; stroke: #e2e8f0; }
+  .ca .ca-cell.d0 rect { fill: #dbeafe; stroke: #1d4ed8; }
+  .ca .ca-cell.lost rect { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
+  .ca .ca-cell.lost .ca-bit { fill: #b91c1c; }
+  .ca .ca-buscell rect { stroke: #1f2937; stroke-width: 1.4; }
+  .ca .ca-buscell.d0 rect { fill: #1d4ed8; }
+  .ca .ca-buscell.d0 .ca-bit { fill: #fff; stroke: #1d4ed8; }
+  .ca .ca-grid { stroke: #cbd5e1; stroke-dasharray: 3 3; }
+  .ca .ca-wave { fill: none; stroke-width: 3; stroke-linejoin: round; }
+  .ca .ca-wave-h { stroke: #ea580c; }
+  .ca .ca-wave-l { stroke: #2563eb; }
+  .ca .ca-h { fill: #c2410c; font-weight: 700; }
+  .ca .ca-l { fill: #1d4ed8; font-weight: 700; }
+  .ca .ca-diff { font-size: 12px; }
+  .ca-ctl .ca-read { font-size: 1.15rem; font-family: inherit; }
+  .ca-ctl .ca-status { min-height: 3.2em; color: #f8fafc; font-size: 0.92rem; }
+  .ca-ctl .ca-status b { color: #fde68a; }
+  .ca-ctl .btn[hidden] { display: none; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import { arbitrate, toBin, hex, parseId, levels, sendOrder, runnerUp, randomIds, MAX_ID, type Arb } from '../../lib/canArb';
+  const root = document.querySelector<HTMLElement>('[data-lab="can-arb"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.ca')!;
+    const X0 = 110, W = 22;
+    const NAMES = ['בלמים', 'מנוע', 'דלת'];
+    const st = { ids: [0x0a8, 0x0a0, 0x3f0], s: 0, hide: false };
+    let A: Arb = arbitrate(st.ids);
+    let timer = 0;
+    const btnStep = root.querySelector<HTMLButtonElement>('.ca-step')!;
+    const btnPlay = root.querySelector<HTMLButtonElement>('.ca-play')!;
+    const read = root.querySelector('.ca-read')!, status = root.querySelector('.ca-status')!;
+    const b = (s: string) => `<bdi dir="ltr">${s}</bdi>`;
+
+    const stop = () => { if (timer) clearInterval(timer); timer = 0; btnPlay.setAttribute('aria-pressed', 'false'); btnPlay.textContent = 'הפעלה'; };
+    const paint = () => {
+      A = arbitrate(st.ids);
+      const s = st.s;
+      svg.querySelectorAll<SVGGElement>('.ca-node').forEach((g) => {
+        const k = Number(g.dataset.k);
+        const d = A.drop[k];
+        g.querySelector('.ca-name')!.textContent = NAMES[k];
+        g.querySelector('.ca-hex')!.textContent = hex(st.ids[k]);
+        g.classList.toggle('won', s >= 11 && k === A.winner);
+        g.classList.toggle('out', d !== null && d < s);
+        g.querySelectorAll<SVGGElement>('.ca-cell').forEach((c) => {
+          const i = Number(c.dataset.i), bit = A.bits[k][i];
+          c.querySelector('text')!.textContent = st.hide ? '?' : String(bit);
+          const cls = st.hide ? 'pending' : i >= s ? 'pending' : d !== null && i > d ? 'idle' : i === d ? 'lost' : bit === 0 ? 'd0' : '';
+          c.setAttribute('class', 'ca-cell ' + cls);
+        });
+      });
+      svg.querySelectorAll<SVGGElement>('.ca-buscell').forEach((c) => {
+        const i = Number(c.dataset.i);
+        c.querySelector('text')!.textContent = i < s ? String(A.bus[i]) : '';
+        c.setAttribute('class', 'ca-cell ca-buscell' + (i < s && A.bus[i] === 0 ? ' d0' : ''));
+      });
+      svg.querySelectorAll<SVGTextElement>('.ca-diff').forEach((t) => {
+        const i = Number(t.dataset.i);
+        t.textContent = i < s ? String(levels(A.bus[i]).diff) : '';
+      });
+      // צורת הגל: קו מדרגות של CAN-H ו־CAN-L
+      const wave = (key: 'h' | 'l') => {
+        const pts: string[] = [];
+        const y = (v: number) => 455 - 50 * v;
+        pts.push(`${X0 - 6},${y(2.5)}`);
+        for (let i = 0; i < s; i++) {
+          const v = levels(A.bus[i])[key];
+          pts.push(`${X0 + i * W},${y(i === 0 ? 2.5 : levels(A.bus[i - 1])[key])}`, `${X0 + i * W},${y(v)}`, `${X0 + (i + 1) * W},${y(v)}`);
+        }
+        return pts.join(' ');
+      };
+      svg.querySelector('.ca-wave-h')!.setAttribute('points', wave('h'));
+      svg.querySelector('.ca-wave-l')!.setAttribute('points', wave('l'));
+      const cur = svg.querySelector<SVGRectElement>('.ca-cur')!;
+      cur.toggleAttribute('hidden', s === 0 || s > 11);
+      cur.setAttribute('x', String(X0 + (Math.min(s, 11) - 1) * W));
+      // מצב במילים
+      read.textContent = s === 0 ? 'לפני הביט הראשון' : s >= 11 ? 'הבוררות הסתיימה' : `ביט ${s} מתוך 11`;
+      if (s === 0) status.innerHTML = 'שלושת המחשבים חיכו שהקו יתפנה, ומתחילים לשדר יחד. לחצו "ביט הבא".';
+      else {
+        const i = s - 1;
+        const lost = A.drop.flatMap((d, k) => (d === i ? [NAMES[k]] : []));
+        let html = `בקו: <b>${A.bus[i]}</b> (${A.bus[i] ? 'רצסיבי' : 'דומיננטי'}). `;
+        html += lost.length ? `<b>${lost.join(' ו־')}</b> שלח 1 וקרא 0: מפסיק לשדר וממשיך רק להקשיב.` : 'כל מי שעוד משדר קרא בדיוק את מה ששלח: ממשיכים.';
+        if (s >= 11 && A.winner >= 0) {
+          const ord = sendOrder(st.ids).map((k) => NAMES[k]);
+          html = `<b>${NAMES[A.winner]}</b> ניצח (המזהה הנמוך ${b(hex(st.ids[A.winner]))}) וממשיך לשלוח את שאר ההודעה. כשהקו מתפנה, המפסידים מנסים שוב. סדר ההודעות: ${ord.join(', ')}.`;
+        } else if (s >= 11) html = 'שני מחשבים עם אותו מזהה: אין מנצח. ברשת אמיתית לכל הודעה מזהה משלה.';
+        status.innerHTML = html;
+      }
+      btnStep.disabled = s >= 11;
+    };
+    const step = () => { if (st.s < 11) { st.s++; paint(); } if (st.s >= 11) stop(); };
+    btnStep.addEventListener('click', () => { stop(); step(); });
+    root.querySelector('.ca-reset')!.addEventListener('click', () => { stop(); st.s = 0; paint(); });
+    btnPlay.addEventListener('click', () => {
+      if (timer) return stop();
+      if (st.s >= 11) st.s = 0;
+      btnPlay.setAttribute('aria-pressed', 'true'); btnPlay.textContent = 'עצירה';
+      step();
+      timer = window.setInterval(step, 700);
+    });
+    const setIds = (ids: number[], s = 0) => { stop(); st.ids = ids; st.s = s; st.hide = false; paint(); };
+    const fresh = () => setIds(randomIds());
+
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const binHtml = (s: string) => `<bdi dir="ltr" class="ca-bin" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:1px">${s.slice(0, 3)} ${s.slice(3, 7)} ${s.slice(7)}</bdi>`;
+
+    // משימת "מה בקו": שלושה ביטים אקראיים
+    const busOpts: Option[] = [{ t: '0 (דומיננטי)', why: '' }, { t: '1 (רצסיבי)', why: '' }];
+    let qBits = [1, 0, 1];
+    // משימת הקס לבינארי
+    const hexOpts: Option[] = [];
+    let qId = 0x0a8;
+    // משימת ההפרש
+    let qBit = 0;
+
+    const tasks: Task[] = [
+      {
+        id: 'winner', title: 'מי מנצח',
+        setup: fresh,
+        find: {},
+        prompt: () => 'שלושה מחשבים מתחילים לשדר יחד. <b>לחצו על השורה של המחשב שינצח</b> בבוררות. אפשר קודם לצעוד ביט אחרי ביט. בכל כניסה מוגרלים מזהים חדשים.',
+      },
+      {
+        id: 'bus-and', title: 'מה יש בקו',
+        options: busOpts,
+        setup: () => {
+          setIds(st.ids);
+          do qBits = [0, 1, 2].map(() => (Math.random() < 0.5 ? 0 : 1)); while (qBits.every((x) => x === qBits[0]) && Math.random() < 0.7);
+          const bus = qBits.every((x) => x === 1) ? 1 : 0;
+          busOpts[0].ok = bus === 0; busOpts[1].ok = bus === 1;
+          busOpts[0].why = bus === 0 ? 'נכון! לפחות מחשב אחד שולח 0, וה־0 דומיננטי: הוא "דורס" את ה־1 של האחרים.' : 'לא. אף אחד לא שולח 0. כשכולם שולחים 1, הקו נשאר רצסיבי, 1.';
+          busOpts[1].why = bus === 1 ? 'נכון! כולם שולחים 1, ואין מי שימשוך את הקו ל־0. הקו רצסיבי.' : 'לא. מספיק מחשב אחד ששולח 0 כדי שבקו יהיה 0. ה־1 לא יכול "לנצח" 0.';
+        },
+        prompt: () => `בביט מסוים: <b>בלמים</b> שולח ${qBits[0]}, <b>מנוע</b> שולח ${qBits[1]}, ו<b>דלת</b> שולח ${qBits[2]}. מה יש בקו? בכל כניסה מוגרל מצב אחר.`,
+      },
+      {
+        id: 'mismatch', title: 'שלח 1 וקרא 0',
+        setup: () => setIds([0x0a8, 0x0a0, 0x3f0], 8),
+        options: [
+          { t: 'מפסיק לשדר, וממשיך רק לקרוא את ההודעה שבקו', ok: true, why: 'נכון! הוא מבין שמישהו אחר שולח הודעה חשובה יותר. בשורת "בלמים" באיור רואים את הריבוע האדום בביט 8, ואחריו הוא אפור: רק מקשיב.' },
+          { t: 'ממשיך לשדר עד הסוף, והמקלטים יבחרו איזו הודעה לקרוא', why: 'לא. אם שניים ימשיכו לשדר, הביטים יתערבבו ואף הודעה לא תעבור. לכן המפסיד עוצר מיד.' },
+          { t: 'שולח 0 בביט הבא, כדי לנצח בחזרה', why: 'לא. הוא לא "נלחם". הבוררות נגמרת בלי שגיאה ובלי לאבד זמן: מי שקרא 0 אחרי ששלח 1 פשוט עוצר.' },
+          { t: 'שולח קוד תקלה, כי הקו "שיקר" לו', why: 'לא. זה לא תקלה, אלא הבוררות הרגילה של CAN. ה־0 שקרא הגיע ממחשב אחר שמזהה ההודעה שלו נמוך יותר.' },
+        ],
+        prompt: () => 'באיור, בביט 8 מחשב הבלמים שלח <b>1</b>, אבל קרא בקו <b>0</b>. מה הוא עושה?',
+      },
+      {
+        id: 'drop-bit', title: 'באיזה ביט הוא עוצר', field: 'ביט',
+        setup: () => { fresh(); },
+        prompt: () => {
+          const k = runnerUp(A);
+          return `המזהים באיור (בבינארי). <b>באיזה ביט (1–11) מפסיק לשדר מחשב ה${NAMES[k]}</b>, שמגיע שני? ענו לפני שאתם צועדים, ואז בדקו.`;
+        },
+        check: (x) => {
+          const k = runnerUp(A), d = A.drop[k]!;
+          const w = A.winner;
+          const why = `${NAMES[k]} ${b(toBin(st.ids[k]))} ו${NAMES[w]} ${b(toBin(st.ids[w]))} שווים עד ביט ${d}. בביט ${d + 1} ${NAMES[k]} שולח 1, ${NAMES[w]} שולח 0, ובקו 0.`;
+          if (near(x, d + 1, 0)) return [true, 'נכון! ' + why];
+          if (near(x, d, 0)) return [false, 'סופרים מ־1, משמאל: הביט הראשון שמשודר הוא ביט 1. ' + why];
+          return [false, `משווים את ה${NAMES[k]} רק למנצח: מחפשים את הביט הראשון שבו הם שונים. שם המנצח שולח 0, וה${NAMES[k]} 1.`];
+        },
+      },
+      {
+        id: 'why-low', title: 'למה מזהה נמוך עדיף',
+        setup: () => setIds([0x0a8, 0x0a0, 0x3f0], 11),
+        options: [
+          { t: 'כי בביט הראשון שבו שני מזהים שונים, הנמוך שולח 0 והגבוה 1, וה־0 דומיננטי', ok: true, why: 'נכון! עד הביט הזה הם זהים. במספר בינארי, הראשון שיש לו 0 כשלשני יש 1 הוא הקטן יותר. ה־0 מנצח בקו, ולכן המזהה הנמוך מנצח.' },
+          { t: 'כי מחשב עם מזהה נמוך מתחיל לשדר מוקדם יותר', why: 'לא. כולם מתחילים יחד, ברגע שהקו פנוי. ההכרעה נעשית ביט אחרי ביט, בתוך שדה המזהה.' },
+          { t: 'כי הודעה עם מזהה נמוך קצרה יותר ונגמרת קודם', why: 'לא. למזהה תמיד אותו אורך: 11 ביטים. הקובע הוא הערך שלו, לא האורך.' },
+          { t: 'כי בביט 1 המתח ב־CAN-H גבוה יותר', why: 'לא. בביט 1 (רצסיבי) שני החוטים בכ־2.5 V. CAN-H עולה ל־3.5 V דווקא בביט 0, הדומיננטי.' },
+        ],
+        prompt: () => 'למה ב־CAN מזהה <b>נמוך</b> = עדיפות <b>גבוהה</b>?',
+      },
+      {
+        id: 'hex-bin', title: 'מהקס לבינארי',
+        options: hexOpts,
+        setup: () => {
+          let opts: string[];
+          do {
+            qId = pick(0x010, MAX_ID);
+            const right = toBin(qId);
+            const flip = right.split('');
+            const at = pick(3, 10);
+            flip[at] = flip[at] === '1' ? '0' : '1';
+            const rev = right.split('').reverse().join('');
+            const nib = right.slice(0, 3).split('').reverse().join('') + right.slice(3, 7).split('').reverse().join('') + right.slice(7).split('').reverse().join('');
+            opts = [right, flip.join(''), rev, nib];
+          } while (new Set(opts).size < 4);
+          const [right, flip, rev, nib] = opts;
+          const h = qId.toString(16).toUpperCase().padStart(3, '0');
+          const parts = `${b(h[0])} = ${b(right.slice(0, 3))} (3 ביטים, כי המזהה 11 ביטים), ${b(h[1])} = ${b(right.slice(3, 7))}, ${b(h[2])} = ${b(right.slice(7))}`;
+          const list: Option[] = [
+            { t: binHtml(right), ok: true, why: `נכון! כל ספרה הקסדצימלית היא 4 ביטים: ${parts}.` },
+            { t: binHtml(flip), why: `כמעט: ביט אחד שגוי. ${parts}.` },
+            { t: binHtml(rev), why: `זה אותו מספר בסדר הפוך. כותבים (ומשדרים) קודם את הביט המשמעותי, השמאלי. ${parts}.` },
+            { t: binHtml(nib), why: `בכל ספרה הביטים נכתבו הפוך. לדוגמה ${b('2 = 0010')} ולא ${b('0100')}. ${parts}.` },
+          ];
+          hexOpts.splice(0, hexOpts.length, ...shuffle(list));
+          setIds([qId, ...randomIds().filter((x) => x !== qId).slice(0, 2)]);
+          st.hide = true; paint();
+        },
+        prompt: () => `מחשב הבלמים משדר הודעה עם המזהה <b>${b(hex(qId))}</b>. איך הוא נראה ב־11 ביטים? (באיור הביטים מוסתרים.) בכל כניסה מזהה אחר.`,
+      },
+      {
+        id: 'design-id', title: 'איזה מזהה לבלמים',
+        setup: () => setIds([0x0a0, 0x5a0, 0x2a0]),
+        options: [
+          { t: b('0x0A0') + ' (נמוך מהדלת)', ok: true, why: 'נכון! מזהה נמוך = עדיפות גבוהה. כך הודעת הבלמים תעבור ראשונה גם כשהדלת משדרת באותו רגע. צעדו באיור ותראו.' },
+          { t: b('0x5A0') + ' (גבוה מהדלת)', why: 'לא. מזהה גבוה = עדיפות נמוכה. הודעת הבלמים תפסיד לדלת ותחכה.' },
+          { t: b('0x2A0') + ' (כמו הדלת)', why: 'לא. לשתי הודעות שונות לא נותנים אותו מזהה: הבוררות לא תוכל להכריע ביניהן. המזהה גם אומר למקלטים מה ההודעה.' },
+          { t: 'לא משנה: מנצח המחשב שמתחיל ראשון', why: 'לא. כשהקו מתפנה כולם מתחילים יחד, והמזהה הוא שמכריע. לכן בוחרים מזהה נמוך להודעות חשובות.' },
+        ],
+        prompt: () => `הודעת הדלת היא ${b('0x2A0')}. איזה מזהה כדאי לתת להודעת הבלמים, כדי שלא תתעכב?`,
+      },
+      {
+        id: 'loser', title: 'מה קורה להודעה שהפסידה',
+        setup: () => { fresh(); st.s = 11; paint(); },
+        options: [
+          { t: 'היא מחכה שהקו יתפנה, ואז נשלחת שוב ונכנסת לבוררות חדשה', ok: true, why: 'נכון! שום מידע לא הולך לאיבוד. אחרי שהמנצח מסיים, המפסידים מנסים שוב, ושוב מנצח הנמוך מביניהם. ראו את "סדר ההודעות" בחלון למעלה.' },
+          { t: 'היא נמחקת, והמחשב שומר קוד תקלה', why: 'לא. הפסד בבוררות הוא מצב רגיל, לא תקלה. ההודעה לא נמחקת: היא נשלחת שוב.' },
+          { t: 'המחשב משנה לה את המזהה לנמוך יותר, כדי שתנצח', why: 'לא. המזהה אומר מה ההודעה, ולכן הוא לא משתנה. היא פשוט מנסה שוב כשהקו פנוי.' },
+          { t: 'היא נשלחת יחד עם ההודעה המנצחת, בחוט השני', why: 'לא. שני החוטים, CAN-H ו־CAN-L, נושאים יחד את אותו אות (ההפרש ביניהם). אין "חוט שני" להודעה אחרת.' },
+        ],
+        prompt: () => 'הבוררות הסתיימה. מה קורה להודעות של המחשבים שהפסידו?',
+      },
+      {
+        id: 'dom-volt', title: 'מתחים בביט דומיננטי',
+        setup: () => setIds([0x0a8, 0x0a0, 0x3f0], 11),
+        options: [
+          { t: 'CAN-H כ־' + b('3.5 V') + ', CAN-L כ־' + b('1.5 V'), ok: true, why: 'נכון! ההפרש כ־2 V. באיור: בכל ביט 0 הקו הכתום עולה והכחול יורד.' },
+          { t: 'שני החוטים כ־' + b('2.5 V'), why: 'לא. זה המצב הרצסיבי (1): שני החוטים באותו מתח, והפרש 0.' },
+          { t: 'CAN-H כ־' + b('1.5 V') + ', CAN-L כ־' + b('3.5 V'), why: 'הפוך. בביט דומיננטי CAN-H עולה ו־CAN-L יורד.' },
+          { t: 'CAN-H כ־' + b('5 V') + ', CAN-L כ־' + b('0 V'), why: 'לא. ב־CAN מהיר החוטים זזים רק כוולט אחד מ־2.5 V: עד 3.5 V ועד 1.5 V.' },
+        ],
+        prompt: () => 'ביט <b>0 (דומיננטי)</b> בקו. מה המתח בכל חוט, ביחס לגוף הרכב?',
+      },
+      {
+        id: 'diff', title: 'הפרש המתחים', field: 'V',
+        setup: () => {
+          setIds(randomIds());
+          qBit = pick(0, 10);
+          st.s = qBit + 1; paint();
+        },
+        prompt: () => `באיור צעדנו עד ביט ${qBit + 1}. מה יראה מד מתח בין CAN-H ל־CAN-L <b>בביט הזה</b>? הסתכלו בקו ובגרף.`,
+        check: (x) => {
+          const bit = A.bus[qBit], L = levels(bit);
+          if (near(x, L.diff, 0.1)) return [true, `נכון! בקו ${bit} (${bit ? 'רצסיבי' : 'דומיננטי'}): ${b(`${L.h} − ${L.l} = ${L.diff} V`)}.`];
+          if (near(x, L.h, 0.1) || near(x, L.l, 0.1)) return [false, 'זה המתח של חוט אחד ביחס לגוף. בין שני החוטים מודדים את ההפרש.'];
+          return [false, `בביט ${qBit + 1} יש בקו ${bit}. רצסיבי: שני החוטים 2.5 V. דומיננטי: 3.5 V ו־1.5 V. ההפרש הוא המידע.`];
+        },
+      },
+      {
+        id: 'explore', title: 'בוררות חופשית',
+        setup: () => setIds(st.ids),
+        prompt: () => 'כתבו מזהים משלכם בהקס (עד ' + b('7FF') + '), ולחצו "הפעלה" או "ביט הבא". נסו שני מזהים שנבדלים רק בביט האחרון.',
+        explore: (box) => {
+          box.innerHTML = NAMES.map((n, k) => `<label class="lab-num">${n} <input type="text" dir="ltr" autocomplete="off" data-k="${k}" value="${hex(st.ids[k])}" maxlength="5"></label>`).join('') + '<p class="ca-x-msg" aria-live="polite"></p>';
+          const msg = box.querySelector<HTMLElement>('.ca-x-msg')!;
+          box.querySelectorAll<HTMLInputElement>('input').forEach((inp) => inp.addEventListener('change', () => {
+            const ids = [...box.querySelectorAll<HTMLInputElement>('input')].map((x) => parseId(x.value));
+            if (ids.some((x) => x === null)) { msg.textContent = 'מזהה לא תקין: כתבו עד שלוש ספרות הקס, לכל היותר 7FF.'; return; }
+            msg.textContent = new Set(ids).size < 3 ? 'שני מזהים זהים: ברשת אמיתית אסור, כי הבוררות לא מכריעה.' : '';
+            setIds(ids as number[]);
+          }));
+        },
+      },
+    ];
+
+    // משימת "מי מנצח": התשובה נקבעת לפי המזהים שהוגרלו
+    const winTask = tasks[0];
+    const origSetup = winTask.setup!;
+    winTask.setup = () => {
+      origSetup();
+      const f: Record<string, [boolean, string]> = {};
+      st.ids.forEach((id, k) => {
+        f[`n${k}`] = k === A.winner
+          ? [true, `נכון! ל${NAMES[k]} המזהה הנמוך ביותר, ${b(hex(id))}. בכל ביט שבו מישהו אחר שולח 1 והוא 0, ה־0 שלו גובר. צעדו עד הסוף ותראו.`]
+          : [false, `לא. ${NAMES[k]} ${b(hex(id))} שולח 1 בביט ${A.drop[k]! + 1}, כשמישהו אחר שולח 0. הוא קורא 0 ועוצר. השוו את המזהים משמאל לימין: הראשון שיש לו 0 כשלאחר 1 – נמוך יותר.`];
+      });
+      winTask.find = f;
+    };
+
+    btnPlay.hidden = still();
+    paint();
+    runLab(root, 'can-arb', tasks, { onShow: () => { stop(); btnPlay.hidden = still(); } });
+  }
+</script>
