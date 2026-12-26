@@ -215,6 +215,7 @@ const picks = [
 <script>
   import { stepper } from '../../lib/stepper';
   import { send } from '../../lib/track';
+  import { paginate, enhanceChecks } from '../../lib/lesson-pages';
   const topicId = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
 
   // ---- לימוד: כל כותרת ## בסיכום פותחת שלב חדש ----
@@ -254,6 +255,9 @@ const picks = [
   summary.replaceWith(...steps.slice(1));
   if (!intro.children.length) steps.shift(), intro.remove();
   steps.push(end);
+  // שאלות הבנה בתוך השיעור, ובמחשב עמודים בגובה המסך (כרגע רק בשיעור שיש בו שאלות הבנה)
+  enhanceChecks(learnRoot, topicId);
+  const pages = paginate(learnRoot, steps);
 
   const learn = stepper({
     root: learnRoot,
@@ -263,6 +267,7 @@ const picks = [
     plural: 'שלבים',
     next: 'הבנתי, ממשיכים ←',
     key: 'rp:step:' + topicId,
+    inToc: (el) => !el.classList.contains('step-cont'),
     onShow: (i, n) => {
       const MK = 'rp:maxstep:' + topicId;
       const max = Number(localStorage.getItem(MK) || 0);
@@ -271,6 +276,7 @@ const picks = [
       send('lesson', { topic: topicId, step: String(i + 1), of: String(n) });
     },
   });
+  pages?.watch(learn);
 
   // ---- תרגול: שאלה אחת בכל מסך ----
   const qRoot = document.querySelector<HTMLElement>('.q-steps')!;

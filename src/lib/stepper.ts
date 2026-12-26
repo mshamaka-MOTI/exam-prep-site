@@ -13,6 +13,7 @@ export type StepOpts = {
   key?: string; // מפתח לשמירת המיקום במכשיר
   status?: (el: HTMLElement) => string | undefined; // צבע בתוכן העניינים (good/partial/bad)
   onShow?: (i: number, n: number) => void; // נקרא בכל הצגה של פריט
+  inToc?: (el: HTMLElement) => boolean; // false = הפריט לא מופיע ברשימת כל השלבים (למשל עמוד המשך)
 };
 
 const FLOW = 'rp:flow'; // "all" = הכול ברצף, כל ערך אחר = בשלבים
@@ -72,6 +73,7 @@ export function stepper(o: StepOpts) {
     next.textContent = isLast ? o.last ?? '' : o.next;
     tocList.innerHTML = '';
     items.forEach((el, i) => {
+      if (o.inToc && !o.inToc(el)) return;
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
@@ -124,6 +126,12 @@ export function stepper(o: StepOpts) {
       if (i < 0) return;
       if (flowAll()) el.scrollIntoView({ block: 'start' });
       else go(i);
+    },
+    // אחרי שהפריטים השתנו (למשל חלוקה מחדש לעמודים): נשארים בפריט שמכיל את el, בלי לגלול
+    keep(el: Element | null) {
+      const i = el ? o.items().findIndex((x) => x === el || x.contains(el)) : -1;
+      if (i >= 0) cur = i;
+      paint();
     },
     get index() {
       return cur;
