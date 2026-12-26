@@ -25,6 +25,18 @@ mustKnow:
 4. **"נכון / לא נכון"**: כותבים קביעה **ונימוק קצר** מהקטע.
 5. כשמבקשים "**ציינו חמש**", סופרים בקטע. בדרך כלל הם מופיעים ברשימה, מופרדים בפסיקים.
 
+<div class="check" data-ok="2">
+
+**באיזו שפה עונים על שאלות הקטע באנגלית?**
+
+- באנגלית
+- בעברית בלבד, ורק לפי הקטע
+- בכל שפה
+
+תשובה באנגלית לא מתקבלת. עונים בעברית, רק לפי מה שכתוב, ומציינים מספר שורה כשמבקשים.
+
+</div>
+
 ## מילות מפתח בקטעים
 
 | אנגלית | עברית |
@@ -37,6 +49,18 @@ mustKnow:
 | may lead to / result in | עלול לגרום ל־ |
 | it is recommended | מומלץ |
 | never rely solely on | לעולם אל תסמכו רק על |
+
+<div class="check" data-ok="3">
+
+**בקטע כתוב: The EGR valve reduces NOx emissions. מה נכון?**
+
+- השסתום מבטל לחלוטין את ה־NOx
+- השסתום מונע NOx
+- השסתום מקטין את פליטת ה־NOx
+
+reduce = מקטין. eliminate = מבטל לחלוטין. זו מלכודת נפוצה בשאלות נכון / לא נכון.
+
+</div>
 
 <div class="yt" data-yt="an-quUaBqsg"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Parts of a Car in English – Names of Auto Parts"><img src="https://i.ytimg.com/vi/an-quUaBqsg/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">6:25</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 6:25 דק׳ · באנגלית</span><span class="yt-title">Parts of a Car in English – Names of Auto Parts</span><span class="yt-note"><b>על מה לשים לב:</b> אוצר מילים לפרק האנגלית: רשמו את המונחים שאתם לא מכירים.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=an-quUaBqsg" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
@@ -56,6 +80,18 @@ mustKnow:
 | drive shaft / universal joint | גל הינע / מפרק אוניברסלי (קרדן) |
 | engine braking / downshift | בלימת מנוע / הורדת הילוך |
 
+<div class="check" data-ok="1">
+
+**מה התפקיד של ה־differential?**
+
+- לאפשר לגלגלים להסתובב במהירויות שונות
+- לנתק את המנוע מהתיבה
+- להחליף הילוכים
+
+בפנייה הגלגל החיצוני עובר דרך ארוכה יותר. clutch מנתק את המנוע, ו־gearbox מחליף הילוכים.
+
+</div>
+
 **חשוב לזכור:** בהילוך **ראשון** יש **מומנט גבוה ומהירות נמוכה**. בירידה ארוכה **מורידים הילוך ומשתמשים בבלימת מנוע**, ולא נוסעים בניוטרל.
 
 ## מתלים
@@ -71,6 +107,18 @@ mustKnow:
 | independent suspension | מתלה בלתי תלוי: כל גלגל מגיב לבד |
 | solid axle | סרן קשיח |
 
+<div class="check" data-ok="2">
+
+**מה זה strut?**
+
+- מוט מייצב
+- בולם וקפיץ סליל ביחידה אחת (מקפרסון)
+- זרוע משולש
+
+strut = תומכן. sway bar = מוט מייצב נגד הטיה. control arm = זרוע שמחברת את הגלגל לשלדה.
+
+</div>
+
 ## סיכה ומסבים
 
 | אנגלית | עברית |
@@ -81,6 +129,18 @@ mustKnow:
 | plain (sleeve) bearing | מסב החלקה: **אין גופים מתגלגלים**, עובד על **שכבת שמן דקה** |
 | ball bearing | מסב כדורי |
 | crankshaft / camshaft / alternator | גל ארכובה / גל זיזים / אלטרנטור |
+
+<div class="check" data-ok="3">
+
+**במה שונה plain bearing מ־ball bearing?**
+
+- הוא עשוי מפלסטיק
+- יש בו יותר כדורים
+- אין בו גופים מתגלגלים. הוא עובד על שכבת שמן דקה
+
+מסב החלקה הוא תותב שהציר מסתובב בו על שכבת שמן. במסב כדורי יש כדורים בין שתי טבעות.
+
+</div>
 
 ## בטיחות במוסך
 
@@ -175,6 +235,30 @@ mustKnow:
 | **special tool** | כלי מיוחד |
 | **discard / do not reuse** | לזרוק / לא להשתמש שוב (למשל ברגים מתיחה, אטמים) |
 | **warranty** | אחריות |
+
+<div class="check" data-ok="2">
+
+**בהוראה כתוב: Bolts must be replaced. Do not reuse. מה עושים?**
+
+- מומלץ להחליף, אבל אפשר להשתמש שוב
+- חובה להחליף את הברגים, ואסור להשתמש בישנים
+- מנקים ומחזירים
+
+must = חובה, do not reuse = אסור להשתמש שוב. זה נפוץ בברגי מתיחה ובאטמים.
+
+</div>
+
+<div class="check" data-ok="1">
+
+**מה ההבדל בין WARNING ל־CAUTION בהוראות יצרן?**
+
+- WARNING = סכנה לאדם. CAUTION = סכנה לרכב או לציוד
+- אין הבדל
+- WARNING = הערה. CAUTION = חובה
+
+WARNING מזהיר מפציעה. CAUTION מזהיר מנזק לרכב או לציוד. NOTE הוא מידע נוסף.
+
+</div>
 
 **Industrial relations** (יחסי עבודה): הקשר בין **עובדים**, **מעסיקים** ו**ארגוני עובדים**.
 
