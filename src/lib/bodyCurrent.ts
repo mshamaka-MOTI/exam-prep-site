@@ -4,7 +4,7 @@
 // - 1,000 Ω יד ליד בעור יבש, 500 Ω רגל לרגל: 737919/hv-hazards (וגם 737913/hv-safety ודף הנוסחאות hybrid-hv).
 // - 1,000 Ω יבש ו־460 Ω רטוב במסלול יד–רגל, ומברג בטור (4,000 Ω נקי, 2,000 Ω רטוב): שאלת הבחינה 737913/2025-spring/q14.
 // - ספים: כ־1 mA מורגש (תרגול 737913 hv-safety-10), כ־20 mA בחצי שנייה כבר עלול להיות מסוכן (737919/hv-hazards),
-//   כ־30 mA הסף המסוכן (737913/hv-safety, hybrid-hv). גבול השחרור כאן 15 mA: להמחשה (בתרגול: "בערך 10 mA"),
+//   כ־20 mA למשך כחצי שנייה: הסף המסוכן (החלטת המורה, 27.12.2026: ערך אחד בכל האתר). גבול השחרור כאן 15 mA: להמחשה (בתרגול: "בערך 10 mA"),
 //   כדי שהדוגמה של 12 V מהשיעור (12 mA: "מורגש, בדרך כלל לא מסוכן") תיפול באזור השני.
 // - רגל לרגל ברטוב (230 Ω): להמחשה, באותו יחס כמו 1,000 → 460.
 
@@ -31,7 +31,7 @@ export const isHighVoltage = (u: number, ac: boolean) => (ac ? u > 30 : u > 60);
 export const bodyR = (path: PathId, wet: boolean) => (wet ? PATHS[path].wet : PATHS[path].dry);
 
 /** האזור בגרף הרגישות (1–4) לפי הזרם ב־mA. 0 = אין זרם */
-export const T_PERCEIVE = 1, T_LETGO = 15, T_WARN = 20, T_DANGER = 30;
+export const T_PERCEIVE = 1, T_LETGO = 15, T_WARN = 20, T_DANGER = 20;
 export function zone(mA: number): 0 | 1 | 2 | 3 | 4 {
   if (mA <= 0) return 0;
   if (mA < T_PERCEIVE) return 1;

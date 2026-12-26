@@ -41,7 +41,7 @@ test('הגנה: כפפות חוסמות מסלול דרך הידיים, נעלי
 });
 
 test('ספים והגדרת מתח גבוה', () => {
-  assert.equal(zone(0), 0); assert.equal(zone(0.5), 1); assert.equal(zone(5), 2); assert.equal(zone(20), 3); assert.equal(zone(30), 4);
+  assert.equal(zone(0), 0); assert.equal(zone(0.5), 1); assert.equal(zone(5), 2); assert.equal(zone(17), 3); assert.equal(zone(20), 4);
   assert.equal(isHighVoltage(48, false), false); assert.equal(isHighVoltage(72, false), true);
   assert.equal(isHighVoltage(24, true), false); assert.equal(isHighVoltage(230, true), true);
   assert.equal(FIRST_AID.length, 5);
