@@ -6,11 +6,13 @@ import Icon from '../Icon.astro';
 import '../../styles/labs.css';
 import { BASE, valves, liftAt, events, overlap } from '../../lib/vvt';
 const X0 = 36, X1 = 410, Y0 = 380, KY = 10; // ציר הזמן: 0–720° על 36–410, 1 mm = 10 px
+// הגרף מתחיל בנמ"ע של ההצתה (360° במודל), כך שהחפיפה סביב נמ"ע של היניקה נמצאת באמצע הגרף
+const SH = 360;
 const X = (t: number) => X0 + ((X1 - X0) * t) / 720;
-const curve = (v: Parameters<typeof liftAt>[0]) => 'M' + Array.from({ length: 181 }, (_, i) => `${X(i * 4).toFixed(1)} ${(Y0 - KY * liftAt(v, i * 4)).toFixed(1)}`).join(' L');
+const curve = (v: Parameters<typeof liftAt>[0]) => 'M' + Array.from({ length: 181 }, (_, i) => `${X(i * 4).toFixed(1)} ${(Y0 - KY * liftAt(v, i * 4 + SH)).toFixed(1)}`).join(' L');
 const p0 = valves('vvt', BASE), e0 = events(p0);
 const ticks: [number, string][] = [[0, 'נמ"ע'], [180, 'נמ"ת'], [360, 'נמ"ע'], [540, 'נמ"ת'], [720, 'נמ"ע']];
-const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
+const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
 ---
 
 <section class="lab card" data-lab="vvt" data-step-title="התנסות: תזמון משתנה בפעולה">
@@ -75,6 +77,8 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
         <text x={X0 - 4} y="262" text-anchor="end" class="vvt-tick">mm</text>
         {strokes.map((s, i) => <text x={X(i * 180 + 90)} y="279" text-anchor="middle" class="vvt-sname">{s}</text>)}
         {ticks.map(([t, s]) => (<><line x1={X(t)} x2={X(t)} y1="266" y2={Y0} class="vvt-dc" /><text x={Math.min(X(t), 399)} y="394" text-anchor="middle" class="vvt-tick">{s}</text></>))}
+        <rect class="vvt-ov-band" x="0" y="284" width="0" height={Y0 - 284} />
+        <text class="vvt-ov-lbl" x={X(360)} y="297" text-anchor="middle">חפיפה</text>
         <path class="vvt-ov-fill" d="" />
         <path class="vvt-base vvt-base-in" d={curve(p0.in)} />
         <path class="vvt-base vvt-base-ex" d={curve(p0.ex)} />
@@ -164,6 +168,8 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
   .vvt .vvt-c { fill: none; stroke-width: 2.6; }
   .vvt .vvt-c-in { stroke: #2563eb; } .vvt .vvt-c-ex { stroke: #ea580c; }
   .vvt .vvt-ov-fill { fill: #7c3aed; opacity: 0.35; }
+  .vvt .vvt-ov-band { fill: #7c3aed; opacity: 0.12; }
+  .vvt .vvt-ov-lbl { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #6d28d9; }
   .vvt .vvt-cursor { stroke: #0f172a; stroke-width: 1.5; }
   .vvt-info { margin: 6px 0; padding-inline-start: 1.1em; }
   @media (min-width: 900px) { .lab-on[data-lab="vvt"] .lab-grid { min-height: 600px; } }
@@ -197,6 +203,7 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
     const $ = <T extends Element = SVGElement>(s: string) => root.querySelector<T>(s)!;
     const X0 = 36, X1 = 410, Y0 = 380, KY = 10;
     const X = (t: number) => X0 + ((X1 - X0) * t) / 720;
+    const SH = 360; // הגרף מתחיל בנמ"ע של ההצתה: החפיפה באמצע
     const st = { mode: 'vvt' as Mode, cond: null as Cond | null, target: { ...BASE } as Setting, act: { ...BASE } as Setting, th: 0, play: false, slow: false };
     const SYS: Record<Mode, string> = { vvt: 'VVT: הזזת פאזה', vvl: 'VVL: הרמה משתנה', free: 'בלי גל זיזים' };
 
@@ -255,15 +262,13 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
       }
       return `M${pts.join(' L')} Z`;
     };
-    const curve = (v: ReturnType<typeof valves>['in']) => 'M' + Array.from({ length: 181 }, (_, i) => `${X(i * 4).toFixed(1)} ${(Y0 - KY * liftAt(v, i * 4)).toFixed(1)}`).join(' L');
+    const curve = (v: ReturnType<typeof valves>['in']) => 'M' + Array.from({ length: 181 }, (_, i) => `${X(i * 4).toFixed(1)} ${(Y0 - KY * liftAt(v, i * 4 + SH)).toFixed(1)}`).join(' L');
     const ovPath = (p: ReturnType<typeof valves>) => {
       const pts: string[] = [];
-      for (let t = -120; t <= 120; t += 2) { const m = Math.min(liftAt(p.in, t), liftAt(p.ex, t)); if (m > 0.05) pts.push(`${X((t + 720) % 720).toFixed(1)} ${(Y0 - KY * m).toFixed(1)}`); }
+      for (let t = -120; t <= 120; t += 2) { const m = Math.min(liftAt(p.in, t), liftAt(p.ex, t)); if (m > 0.05) pts.push(`${X(t + SH).toFixed(1)} ${(Y0 - KY * m).toFixed(1)}`); }
       if (!pts.length) return '';
-      // החפיפה סביב נמ"ע: חצי מימין לסוף הגרף (720) וחצי משמאל (0)
-      const left = pts.filter((s) => Number(s.split(' ')[0]) < 200), right = pts.filter((s) => Number(s.split(' ')[0]) >= 200);
-      const poly = (a: string[], x0: number, x1: number) => (a.length ? `M${x0} ${Y0} L${a.join(' L')} L${x1} ${Y0} Z` : '');
-      return poly(right, Number(right[0]?.split(' ')[0] ?? X1), X1) + poly(left, X0, Number(left[left.length - 1]?.split(' ')[0] ?? X0));
+      // החפיפה סביב נמ"ע של היניקה, באמצע הגרף
+      return `M${pts[0].split(' ')[0]} ${Y0} L${pts.join(' L')} L${pts[pts.length - 1].split(' ')[0]} ${Y0} Z`;
     };
     const fxBox = root.querySelector<HTMLElement>('.vvt-fx')!, ecu = root.querySelector<HTMLElement>('.vvt-ecu')!;
     const FX: [string, string][] = [['idle', 'יציבות בסרק'], ['torque', 'מומנט בסל"ד נמוך'], ['power', 'הספק בסל"ד גבוה'], ['egr', 'EGR פנימי (פחות NOx)'], ['fuel', 'חיסכון בדלק בעומס חלקי']];
@@ -279,7 +284,13 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
       $('.vvt-c-ex').setAttribute('d', curve(p.ex));
       const b = valves(m, BASE);
       $('.vvt-base-in').setAttribute('d', curve(b.in)); $('.vvt-base-ex').setAttribute('d', curve(b.ex));
-      $('.vvt-ov-fill').setAttribute('d', ovPath(p));
+      const od = ovPath(p);
+      $('.vvt-ov-fill').setAttribute('d', od);
+      // פס סגול ותווית "חפיפה" מעל האזור שבו שני השסתומים פתוחים
+      const ox = od ? od.match(/\d+(\.\d+)? (?=\d)/g)!.map(Number) : [];
+      const band = $('.vvt-ov-band'), lbl = $('.vvt-ov-lbl');
+      if (ox.length) { const a = Math.min(...ox), z = Math.max(...ox); band.setAttribute('x', a.toFixed(1)); band.setAttribute('width', Math.max(2, z - a).toFixed(1)); lbl.setAttribute('x', ((a + z) / 2).toFixed(1)); }
+      band.style.display = lbl.style.display = ox.length ? '' : 'none';
       $('.vvt-r-sys').textContent = SYS[m];
       $('.vvt-r-io').textContent = e.io >= 0 ? `IO ${e.io}° לפני נמ"ע` : `IO ${-e.io}° אחרי נמ"ע`;
       $('.vvt-r-ic').textContent = e.ic >= 0 ? `IC ${e.ic}° אחרי נמ"ת` : `IC ${-e.ic}° לפני נמ"ת`;
@@ -341,7 +352,7 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
       } else {
         $('.vvt-act-in').classList.toggle('on', li > 0.05); $('.vvt-act-ex').classList.toggle('on', le > 0.05);
       }
-      const x = X(ph); const cu = $('.vvt-cursor'); cu.setAttribute('x1', x.toFixed(1)); cu.setAttribute('x2', x.toFixed(1));
+      const x = X((ph + SH) % 720); const cu = $('.vvt-cursor'); cu.setAttribute('x1', x.toFixed(1)); cu.setAttribute('x2', x.toFixed(1));
       $('.vvt-r-th').textContent = `גל ארכובה ${Math.round(ph)}°`;
     };
 
@@ -380,7 +391,7 @@ const strokes = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
     svg.addEventListener('pointerdown', (ev) => {
       const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * 420, y = ((ev.clientY - r.top) / r.height) * 400;
       if (y < 262 || x < X0 || x > X1) return;
-      setPlay(false); st.th = ((x - X0) / (X1 - X0)) * 720; draw();
+      setPlay(false); st.th = (((x - X0) / (X1 - X0)) * 720 + SH) % 720; draw();
     });
 
     const phase = (m: Mode, c: Cond | null, play = !still()) => () => { setMode(m, c); st.act = { ...st.target }; setPlay(play); paint(); };
