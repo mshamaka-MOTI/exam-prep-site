@@ -26,6 +26,18 @@ mustKnow:
 4. שמים לב למילים שמשנות משמעות: **not**, **only**, **before / after**, **unless**, **must / should / may**.
 5. מספרים ויחידות לא מתרגמים: **5 V**, **10 Ω**, **20 N·m** נשארים כמו שהם.
 
+<div class="check" data-ok="2">
+
+**איך עונים על שאלה על קטע באנגלית?**
+
+- באנגלית, לפי מה שאתם יודעים
+- בעברית, ורק לפי מה שכתוב בקטע
+- בתרגום מילה במילה של כל הקטע
+
+עונים בעברית ורק לפי הקטע, גם אם אתם יודעים יותר. קוראים קודם את השאלות כדי לדעת מה מחפשים.
+
+</div>
+
 | מילה בהוראה | מה היא אומרת לכם |
 |:-|:-|
 | **must** / **shall** | חובה |
@@ -36,6 +48,18 @@ mustKnow:
 | **prior to** / **before** | לפני |
 | **then** / **after that** | אחר כך (שלב הבא) |
 | **if ... , go to step 5** | אם... עוברים לשלב 5 (עץ אבחון) |
+
+<div class="check" data-ok="3">
+
+**בהוראת יצרן כתוב: Do not disconnect the battery unless instructed. מה זה אומר?**
+
+- חובה לנתק את המצבר
+- מומלץ לנתק את המצבר
+- אסור לנתק את המצבר, אלא אם כן ההוראות אומרות
+
+do not = אסור, unless = אלא אם כן. ההוראה אוסרת לנתק את המצבר חוץ ממקרה שבו ההוראות מבקשות.
+
+</div>
 
 ## מבנה של הוראת אבחון
 
@@ -49,6 +73,18 @@ mustKnow:
 | **Diagnostic aids** | עצות ורמזים לפני שמתחילים |
 | **Diagnostic procedure / Test steps** | שלבים ממוספרים: *Step 1 ... If OK, go to step 3* |
 | **Repair verification** | איך מוודאים שהתיקון הצליח |
+
+<div class="check" data-ok="1">
+
+**באיזה חלק של הוראת אבחון מופיעה רשימת הסיבות האפשריות לקוד?**
+
+- Possible causes
+- Conditions for setting the DTC
+- Repair verification
+
+Possible causes = הסיבות האפשריות. Conditions for setting = מתי המחשב רושם את הקוד. Repair verification = אימות התיקון.
+
+</div>
 
 ## מונחי חשמל ומעגלים
 
@@ -67,6 +103,18 @@ mustKnow:
 | intermittent fault | **תקלה לסירוגין** |
 | wiggle test | בדיקת **הזזת חוטים** בזמן מדידה |
 
+<div class="check" data-ok="2">
+
+**מה פירוש short to ground?**
+
+- נתק במעגל
+- קצר להארקה
+- מפל מתח
+
+open circuit = נתק, short to ground = קצר להארקה, voltage drop = מפל מתח.
+
+</div>
+
 ## מונחי מחשב אבחון
 
 | אנגלית | עברית |
@@ -83,6 +131,18 @@ mustKnow:
 | relearn / adaptation / reset | **לימוד מחדש** / **התאמה** / **איפוס** |
 | actuator test / output test | **הפעלת מפעיל** מהמחשב |
 | road test / drive cycle | **נסיעת מבחן** / **מחזור נסיעה** |
+
+<div class="check" data-ok="3">
+
+**מה פירוש freeze frame?**
+
+- מחיקת קודים
+- קוד ממתין
+- תמונת מצב: הנתונים ברגע שהקוד נרשם
+
+freeze frame שומר את תנאי העבודה (סל"ד, טמפרטורה, עומס) ברגע שהתקלה נרשמה.
+
+</div>
 
 ## פעלים שחוזרים בהוראות
 

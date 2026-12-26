@@ -140,6 +140,32 @@ const contact = [
     <main class="wrap" id="main" tabindex="-1">
       <slot />
     </main>
+    <!-- הערה על הדף: בכל דף באתר. נשלחת ללשונית "הערות" בגיליון, עם כתובת הדף -->
+    <aside class="wrap page-fb no-print" aria-labelledby="page-fb-title">
+      <div class="page-fb-head">
+        <p id="page-fb-title"><b>האתר בהרצה.</b> מצאתם טעות, משהו לא ברור או רעיון לשיפור בדף הזה? נשמח לשמוע.</p>
+        <button type="button" class="btn" id="page-fb-open" aria-controls="page-fb-form" aria-expanded="false">הערה על הדף</button>
+      </div>
+      <form class="report" id="page-fb-form" aria-label="הערה על הדף" hidden>
+        <label>סוג ההערה
+          <select name="type">
+            <option>טעות בתוכן</option>
+            <option>טעות באנימציה</option>
+            <option>משהו לא ברור</option>
+            <option>בקשה או הצעה לשיפור</option>
+            <option>הערה אחרת</option>
+          </select>
+        </label>
+        <label>מה כדאי לתקן או להוסיף? (פרטו ככל האפשר)
+          <textarea name="text" rows="3" required maxlength="2000"></textarea>
+        </label>
+        <div class="report-row">
+          <button class="btn btn-main" type="submit">שליחה</button>
+          <button class="btn" type="button" data-action="page-fb-cancel">ביטול</button>
+        </div>
+        <p class="report-done" hidden aria-live="polite"></p>
+      </form>
+    </aside>
     <footer class="site-footer">
       <div class="wrap footer-grid">
         {owner.name && (
@@ -303,6 +329,38 @@ const contact = [
       </form>
     </dialog>
     <PlanWizard />
+
+    <script>
+      // הערה על הדף: נשלחת כמו הערה על שאלה (לשונית "הערות"), עם כתובת הדף. כמו שם, נשלחת רק אחרי הרשמה
+      import { needLogin, send, verified } from '../lib/track';
+      const fb = document.getElementById('page-fb-form') as HTMLFormElement | null;
+      const open = document.getElementById('page-fb-open') as HTMLButtonElement | null;
+      if (fb && open) {
+        const done = fb.querySelector<HTMLElement>('.report-done')!;
+        const show = (on: boolean) => { fb.hidden = !on; open.setAttribute('aria-expanded', String(on)); };
+        const start = () => {
+          show(true);
+          done.hidden = true;
+          fb.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          fb.querySelector('textarea')!.focus({ preventScroll: true });
+        };
+        open.addEventListener('click', () => (fb.hidden ? start() : show(false)));
+        // כל כפתור באתר עם data-page-feedback פותח את הטופס (למשל בהודעת "האתר בהרצה" בדף הבית)
+        document.addEventListener('click', (e) => { if ((e.target as Element).closest?.('[data-page-feedback]')) start(); });
+        fb.querySelector('[data-action="page-fb-cancel"]')!.addEventListener('click', () => { show(false); open.focus(); });
+        fb.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(fb);
+          const h1 = document.querySelector('main h1')?.textContent?.trim() ?? '';
+          const ev = { question: 'דף: ' + location.pathname.replace(/^\/exam-prep-site/, ''), heading: h1 || document.title.split(' | ')[0], type: String(fd.get('type')), text: String(fd.get('text')).trim() };
+          needLogin('כדי שנוכל לקרוא את ההערה ולחזור אליכם, הירשמו פעם אחת. ההערה תישלח מיד אחרי הכניסה.', () => send('comment', ev));
+          fb.reset();
+          done.textContent = verified() ? 'תודה! ההערה נשלחה.' : 'ההערה תישלח מיד אחרי ההרשמה.';
+          done.hidden = false;
+          setTimeout(() => show(false), 2500);
+        });
+      }
+    </script>
 
     <script>
       import { getStudent, setStudent, send, flush, auth, saveStudent, verified, isLecturer, needsProfile, applyClasses, classPreset, classesText, type Student, type AuthReply } from '../lib/track';
