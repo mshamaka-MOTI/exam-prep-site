@@ -59,7 +59,7 @@ function setup(svg: SVGSVGElement) {
     range.setAttribute('aria-valuetext', txt);
     stepOut.textContent = txt;
     play.innerHTML = f.playing ? `${ICON_PAUSE}<span>עצירה</span>` : `${ICON_PLAY}<span>הפעלה</span>`;
-    play.setAttribute('aria-label', f.playing ? 'עצירת האנימציה' : 'הפעלת האנימציה');
+    play.setAttribute('aria-label', f.playing ? 'עצירה של האנימציה' : 'הפעלה של האנימציה');
   };
   const setPlaying = (on: boolean) => {
     f.playing = on;
