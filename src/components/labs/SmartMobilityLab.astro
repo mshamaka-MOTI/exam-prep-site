@@ -1,0 +1,778 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: תחבורה חכמה וסביבה (שיעור 737003/smart-mobility). איורים מקוריים.
+// שבעה מבטים: מסלול עם הקילומטר הראשון והאחרון, גרף תעריפים ונקודת איזון, נסיעה משותפת (carpool),
+// טעינה ביתית (מפסק פחת, עמדה, שקע, סוללה), חזית מחברי טעינה, גרף תקני יורו עם start-stop, ורכב אוטונומי ואחריות.
+// החישובים ב־src/lib/smartMobility.ts (נבדקים ב־tests/smart-mobility.test.ts).
+// להמחשה בלבד: גודל המלבנים בגרף יורו (לא בקנה מידה), ועמודות הפליטה לק"מ ב־start-stop. השיעור לא נותן מספרים.
+import '../../styles/labs.css';
+const R1 = 142, R2 = 262, R3 = 382; // שורות המסלול
+const houses = [290, 210, 130, 50];
+---
+
+<section class="lab card" data-lab="smart-mobility" data-step-title="התנסות: תחבורה חכמה וסביבה">
+  <h2>התנסות: מחשבים זמן, עלות, אנרגיה וטווח, וקוראים גרף יורו</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    התרגילים שחוזרים במבחן: <b>הקילומטר הראשון והאחרון</b>, זמן ב־25 קמ"ש, <b>נקודת איזון</b> בין תעריפים, נסיעה משותפת, <b>קוט"ש וטווח</b>,
+    כללי הטעינה הביתית, מחבר <b>CCS2</b>, גרף <b>תקני יורו</b> ו־start-stop, ורכב אוטונומי ואחריות. בכל כניסה למשימת חישוב מוגרלים מספרים חדשים.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-sm-t" class="sm">
+        <title id="lab-sm-t">איור לפי המשימה: מסלול מהבית לעבודה, גרף תעריפים, נסיעה משותפת, מעגל טעינה ביתית, מחברי טעינה, גרף תקני יורו, או רכב אוטונומי בתאונה</title>
+
+        <!-- מסלול: הקילומטר הראשון והאחרון -->
+        <g class="sm-v" data-v="trip">
+          <text x="8" y="24" class="wd-t wd-b">מהבית לעבודה בלי רכב פרטי</text>
+          <circle cx="328" cy="40" r="17" class="sm-sign" /><text x="328" y="45" class="sm-num" text-anchor="middle">25</text>
+          <text x="328" y="74" class="wd-t wd-s" text-anchor="middle">קמ"ש</text>
+          <!-- הקילומטר הראשון -->
+          <g class="lab-hot" data-part="first">
+            <line x1="296" y1={R1} x2="66" y2={R1} class="sm-hit" />
+            <line x1="296" y1={R1} x2="66" y2={R1} class="sm-mile" />
+          </g>
+          <text x="180" y={R1 - 12} class="sm-num" text-anchor="middle" data-km="first">1 km</text>
+          <text x="180" y={R1 + 24} class="wd-t wd-s" text-anchor="middle">קורקינט</text>
+          <!-- תחבורה ציבורית -->
+          <g class="lab-hot" data-part="bus">
+            <polyline points={`50,${R1 + 14} 50,${R2} 310,${R2} 310,${R3 - 40}`} class="sm-hit" />
+            <polyline points={`50,${R1 + 14} 50,${R2} 310,${R2} 310,${R3 - 40}`} class="sm-busl" />
+            <rect x="160" y={R2 + 8} width="40" height="18" rx="3" class="sm-busbody" />
+          </g>
+          <text x="180" y={R2 - 12} class="wd-t" text-anchor="middle">אוטובוס או רכבת</text>
+          <!-- הקילומטר האחרון -->
+          <g class="lab-hot" data-part="last">
+            <line x1="296" y1={R3} x2="66" y2={R3} class="sm-hit" />
+            <line x1="296" y1={R3} x2="66" y2={R3} class="sm-mile" />
+          </g>
+          <text x="180" y={R3 - 12} class="sm-num" text-anchor="middle" data-km="last">0.8 km</text>
+          <text x="180" y={R3 + 24} class="wd-t wd-s" text-anchor="middle">אופניים</text>
+          <!-- בית -->
+          <g class="lab-hot" data-part="home">
+            <rect x="298" y={R1 - 40} width="44" height="60" class="sm-hitr" />
+            <polygon points={`300,${R1 - 10} 320,${R1 - 30} 340,${R1 - 10}`} class="sm-roof" />
+            <rect x="304" y={R1 - 10} width="32" height="22" class="sm-house" />
+          </g>
+          <text x="320" y={R1 + 32} class="wd-t" text-anchor="middle">בית</text>
+          <!-- תחנות -->
+          <g class="lab-hot" data-part="stopA">
+            <rect x="34" y={R1 - 38} width="32" height="52" class="sm-hitr" />
+            <line x1="50" y1={R1 - 22} x2="50" y2={R1 + 10} class="wd-w" /><rect x="38" y={R1 - 36} width="24" height="15" rx="2" class="sm-stop" />
+          </g>
+          <text x="50" y={R1 + 30} class="wd-t wd-s" text-anchor="middle">תחנה</text>
+          <g class="lab-hot" data-part="stopB">
+            <rect x="306" y={R3 - 38} width="34" height="52" class="sm-hitr" />
+            <line x1="322" y1={R3 - 22} x2="322" y2={R3 + 10} class="wd-w" /><rect x="310" y={R3 - 36} width="24" height="15" rx="2" class="sm-stop" />
+          </g>
+          <text x="322" y={R3 + 30} class="wd-t wd-s" text-anchor="middle">תחנה</text>
+          <!-- עבודה -->
+          <g class="lab-hot" data-part="office">
+            <rect x="24" y={R3 - 44} width="32" height="54" class="sm-house" />
+            {[0, 1, 2].map((r) => [0, 1].map((c) => <rect x={30 + c * 12} y={R3 - 38 + r * 14} width="8" height="8" class="sm-win" />))}
+          </g>
+          <text x="40" y={R3 + 30} class="wd-t" text-anchor="middle">עבודה</text>
+          <g class="sm-scoot" transform={`translate(296 ${R1})`}><circle r="8" class="sm-scoot-c" /><path d="M-4 0 h8 M2 -5 v5" class="sm-scoot-l" /></g>
+        </g>
+
+        <!-- גרף תעריפים -->
+        <g class="sm-v" data-v="tariff" hidden>
+          <text x="8" y="24" class="wd-t wd-b">עלות מול משך הנסיעה</text>
+          <line x1="326" y1="42" x2="348" y2="42" class="sm-la" /><text x="320" y="47" class="wd-t" text-anchor="end">חברה א׳</text>
+          <text x="248" y="47" class="sm-num" text-anchor="end" direction="ltr" data-leg="a"></text>
+          <line x1="326" y1="66" x2="348" y2="66" class="sm-lb" /><text x="320" y="71" class="wd-t" text-anchor="end">חברה ב׳</text>
+          <text x="248" y="71" class="sm-num" text-anchor="end" direction="ltr" data-leg="b"></text>
+          <g data-ticks></g>
+          <line x1="60" y1="390" x2="340" y2="390" class="sm-axis" /><line x1="60" y1="390" x2="60" y2="94" class="sm-axis" />
+          <text x="8" y="88" class="wd-t">עלות</text><text x="54" y="88" class="sm-num" text-anchor="end">₪</text>
+          <text x="340" y="432" class="wd-t" text-anchor="end">משך הנסיעה בדקות</text>
+          <line data-line="a" class="sm-la" /><line data-line="b" class="sm-lb" />
+          <g data-be>
+            <line data-be-v class="sm-dash" /><circle data-be-c r="6" class="sm-be" />
+            <text data-be-t class="sm-num" text-anchor="middle" direction="ltr"></text>
+            <text data-be-h x="200" y="456" class="wd-t wd-s" text-anchor="middle">נקודת האיזון: שתי העלויות שוות</text>
+          </g>
+          <g data-now>
+            <line data-now-v class="sm-dash sm-now" /><circle data-now-a r="5" class="sm-dot-a" /><circle data-now-b r="5" class="sm-dot-b" />
+            <text data-now-ta class="sm-num sm-ta" direction="ltr"></text><text data-now-tb class="sm-num sm-tb" direction="ltr"></text>
+          </g>
+        </g>
+
+        <!-- נסיעה משותפת -->
+        <g class="sm-v" data-v="carpool" hidden>
+          <text x="8" y="24" class="wd-t wd-b">נסיעה לעבודה: כל אחד לבד, או ביחד</text>
+          {houses.map((x, i) => (
+            <g data-house={String(i)}>
+              <polygon points={`${x - 18},70 ${x},52 ${x + 18},70`} class="sm-roof" />
+              <rect x={x - 14} y="70" width="28" height="22" class="sm-house" />
+              <text x={x} y="86" class="sm-num" text-anchor="middle">{i + 1}</text>
+              <g data-cpm="alone"><line x1={x} y1="96" x2="180" y2="278" class="sm-dash" /><rect x={(x + 180) / 2 - 9} y="181" width="18" height="11" rx="3" class="sm-carmini" /></g>
+            </g>
+          ))}
+          <g data-cpm="pool">
+            <polyline points="290,104 50,104 180,278" class="sm-pool" />
+            <rect x="106" y="185" width="30" height="16" rx="4" class="sm-carmini" />
+          </g>
+          <rect x="150" y="280" width="60" height="50" class="sm-house" />
+          {[0, 1, 2].map((c) => <rect x={158 + c * 16} y="290" width="10" height="10" class="sm-win" />)}
+          <text x="180" y="348" class="wd-t" text-anchor="middle">עבודה</text>
+          <text x="180" y="374" class="sm-num" text-anchor="middle" direction="ltr" data-cp="data"></text>
+          <text x="350" y="402" class="wd-t" text-anchor="end">לבד, לחודש</text><text x="10" y="402" class="sm-num" direction="ltr" data-cp="alone"></text>
+          <text x="350" y="428" class="wd-t" text-anchor="end">ביחד, לכל אחד</text><text x="10" y="428" class="sm-num" direction="ltr" data-cp="share"></text>
+          <text x="350" y="454" class="wd-t" text-anchor="end">חיסכון לכל אחד</text><text x="10" y="454" class="sm-num" direction="ltr" data-cp="saved"></text>
+        </g>
+
+        <!-- טעינה ביתית -->
+        <g class="sm-v" data-v="charge" hidden>
+          <text x="8" y="24" class="wd-t wd-b">טעינה ביתית: מהרשת אל הסוללה</text>
+          <rect x="14" y="44" width="64" height="40" class="wd-box" /><text x="46" y="69" class="wd-t" text-anchor="middle">רשת</text>
+          <line x1="78" y1="64" x2="126" y2="64" class="sm-cable" />
+          <rect x="126" y="36" width="106" height="88" class="wd-box wd-relay" /><text x="179" y="54" class="wd-t wd-s" text-anchor="middle">לוח חשמל</text>
+          <g class="lab-hot" data-part="rcd">
+            <rect x="146" y="62" width="66" height="48" rx="4" class="sm-dev" />
+            <text x="179" y="82" class="wd-t wd-s" text-anchor="middle">מפסק פחת</text>
+            <text x="179" y="101" class="sm-num" text-anchor="middle">0.03 A</text>
+          </g>
+          <line x1="232" y1="84" x2="262" y2="84" class="sm-cable" />
+          <g class="lab-hot" data-part="wallbox">
+            <rect x="262" y="44" width="84" height="84" rx="6" class="sm-dev" />
+            <text x="304" y="72" class="wd-t" text-anchor="middle">עמדת</text><text x="304" y="90" class="wd-t" text-anchor="middle">טעינה</text>
+            <text x="304" y="114" class="sm-num" text-anchor="middle">AC</text>
+          </g>
+          <line x1="179" y1="124" x2="179" y2="150" class="sm-cable" />
+          <g class="lab-hot" data-part="socket">
+            <rect x="148" y="150" width="62" height="40" rx="6" class="sm-dev" />
+            <circle cx="170" cy="170" r="3.5" class="sm-pin" /><circle cx="188" cy="170" r="3.5" class="sm-pin" />
+          </g>
+          <text x="216" y="166" class="wd-t wd-s">שקע ביתי</text><text x="216" y="184" class="wd-t wd-s">רק בחירום</text>
+          <path d="M304 128 V 256" class="sm-cable" /><path d="M304 128 V 256" class="sm-flow" />
+          <path d="M30 300 L30 276 Q34 262 56 258 L92 230 Q100 224 116 224 L236 224 Q252 224 264 234 L296 256 Q330 260 334 278 L334 300 Z" class="sm-car" />
+          <circle cx="92" cy="302" r="15" class="sm-wheel" /><circle cx="276" cy="302" r="15" class="sm-wheel" />
+          <rect x="110" y="248" width="140" height="22" rx="3" class="sm-batt" /><rect x="112" y="250" width="40" height="18" class="sm-battf" data-bat />
+          <text x="180" y="290" class="wd-t wd-s" text-anchor="middle">סוללה</text>
+          <rect x="14" y="328" width="332" height="134" rx="8" class="sm-scr" />
+          <text x="334" y="352" class="sm-scr-t" text-anchor="end">מתח</text><text x="28" y="352" class="sm-scr-v" direction="ltr" data-ch="u"></text>
+          <text x="334" y="377" class="sm-scr-t" text-anchor="end">זרם</text><text x="28" y="377" class="sm-scr-v" direction="ltr" data-ch="i"></text>
+          <text x="334" y="402" class="sm-scr-t" text-anchor="end">זמן טעינה</text><text x="28" y="402" class="sm-scr-v" direction="ltr" data-ch="t"></text>
+          <text x="334" y="427" class="sm-scr-t" text-anchor="end">אנרגיה שנטענה</text><text x="28" y="427" class="sm-scr-v" direction="ltr" data-ch="e"></text>
+          <text x="334" y="452" class="sm-scr-t" text-anchor="end">טווח נוסף</text><text x="28" y="452" class="sm-scr-v" direction="ltr" data-ch="s"></text>
+        </g>
+
+        <!-- מחברי טעינה -->
+        <g class="sm-v" data-v="plug" hidden>
+          <text x="8" y="24" class="wd-t wd-b">חזית שלושה מחברי טעינה</text>
+          <text x="8" y="50" class="wd-t wd-s">מסתכלים על הפינים: כמה יש, ואיפה הם.</text>
+          <g class="lab-hot sm-plugg" data-part="t1">
+            <circle r="44" class="sm-hitr" /><circle r="40" class="sm-plug" />
+            <circle cx="-14" cy="-12" r="7" class="sm-pinhole" /><circle cx="14" cy="-12" r="7" class="sm-pinhole" /><circle cx="0" cy="18" r="8" class="sm-pinhole" />
+            <circle cx="-24" cy="8" r="4" class="sm-pinhole" /><circle cx="24" cy="8" r="4" class="sm-pinhole" />
+          </g>
+          <g class="lab-hot sm-plugg" data-part="t2">
+            <circle r="44" class="sm-hitr" /><path d="M-29.5 -27 A40 40 0 1 0 29.5 -27 Z" class="sm-plug" />
+            <circle cx="-10" cy="-18" r="4" class="sm-pinhole" /><circle cx="10" cy="-18" r="4" class="sm-pinhole" />
+            <circle cx="-22" cy="-2" r="7" class="sm-pinhole" /><circle cx="0" cy="-2" r="7" class="sm-pinhole" /><circle cx="22" cy="-2" r="7" class="sm-pinhole" />
+            <circle cx="-12" cy="19" r="7" class="sm-pinhole" /><circle cx="12" cy="19" r="7" class="sm-pinhole" />
+          </g>
+          <g class="lab-hot sm-plugg" data-part="ccs">
+            <rect x="-44" y="-62" width="88" height="132" class="sm-hitr" />
+            <g transform="translate(0 -22) scale(0.8)">
+              <path d="M-29.5 -27 A40 40 0 1 0 29.5 -27 Z" class="sm-plug" />
+              <circle cx="-10" cy="-18" r="4" class="sm-pinhole" /><circle cx="10" cy="-18" r="4" class="sm-pinhole" />
+              <circle cx="-22" cy="-2" r="7" class="sm-pinhole" /><circle cx="0" cy="-2" r="7" class="sm-pinhole" /><circle cx="22" cy="-2" r="7" class="sm-pinhole" />
+              <circle cx="-12" cy="19" r="7" class="sm-pinhole" /><circle cx="12" cy="19" r="7" class="sm-pinhole" />
+            </g>
+            <rect x="-36" y="24" width="72" height="42" rx="14" class="sm-plug" />
+            <circle cx="-15" cy="45" r="11" class="sm-pinhole" /><circle cx="15" cy="45" r="11" class="sm-pinhole" />
+          </g>
+          {['א', 'ב', 'ג'].map((l, i) => <text x={290 - i * 110} y="276" class="wd-t wd-b" text-anchor="middle">{l}</text>)}
+          {[0, 1, 2].map((i) => <text x={290 - i * 110} y="300" class="sm-num" text-anchor="middle" data-pn={String(i)}></text>)}
+          {[0, 1, 2].map((i) => <text x={290 - i * 110} y="322" class="sm-num sm-acdc" text-anchor="middle" data-pc={String(i)}></text>)}
+        </g>
+
+        <!-- תקני יורו ו־start-stop -->
+        <g class="sm-v" data-v="euro" hidden>
+          <text x="8" y="24" class="wd-t wd-b">תקני יורו לרכב דיזל</text>
+          <rect x="60" y="70" width="262" height="180" class="sm-eu" /><text x="316" y="88" class="sm-num" text-anchor="end">Euro 3</text>
+          <rect x="60" y="138" width="166" height="112" class="sm-eu" /><text x="220" y="156" class="sm-num" text-anchor="end">Euro 4</text>
+          <rect x="60" y="206" width="106" height="44" class="sm-eu" /><text x="160" y="224" class="sm-num" text-anchor="end">Euro 5</text>
+          <line x1="60" y1="250" x2="340" y2="250" class="sm-axis" /><path d="M340 250 l-8 -4 v8 Z" class="sm-arrow" />
+          <line x1="60" y1="250" x2="60" y2="56" class="sm-axis" /><path d="M60 56 l-4 8 h8 Z" class="sm-arrow" />
+          <g data-axl>
+            <text x="64" y="272" class="sm-num">NOx [g/km]</text><text x="340" y="272" class="wd-t" text-anchor="end">תחמוצות חנקן, גרם לק"מ</text>
+            <text x="68" y="50" class="sm-num">PM [g/km]</text><text x="164" y="50" class="wd-t">חלקיקי פיח, גרם לק"מ</text>
+          </g>
+          <g data-axq><text x="200" y="274" class="sm-q" text-anchor="middle">?</text><text x="90" y="52" class="sm-q" text-anchor="middle">?</text></g>
+          <text x="340" y="292" class="wd-t wd-s" text-anchor="end">גודל המלבנים להמחשה, לא בקנה מידה</text>
+          <line x1="8" y1="304" x2="352" y2="304" class="sm-grid" />
+          <text x="8" y="328" class="wd-t">פליטה לק"מ, להמחשה</text>
+          <text x="8" y="348" class="sm-num">start-stop</text>
+          <rect x="24" y="370" width="36" height="70" class="sm-bar0" data-bar="0" /><rect x="84" y="370" width="36" height="70" class="sm-bar1" data-bar="1" />
+          <line x1="16" y1="440" x2="128" y2="440" class="sm-axis" />
+          <text x="42" y="460" class="wd-t wd-s" text-anchor="middle">בלי</text><text x="102" y="460" class="wd-t wd-s" text-anchor="middle">עם</text>
+          <line x1="150" y1="440" x2="352" y2="440" class="sm-road" />
+          <line x1="336" y1="440" x2="336" y2="398" class="wd-w" />
+          <rect x="326" y="340" width="20" height="58" rx="4" class="sm-light" />
+          <circle cx="336" cy="352" r="6" class="sm-red" /><circle cx="336" cy="369" r="6" class="sm-off" /><circle cx="336" cy="386" r="6" class="sm-off" />
+          <path d="M206 430 L206 414 Q210 404 226 402 L240 390 L282 390 L296 402 Q310 404 312 414 L312 430 Z" class="sm-car" />
+          <circle cx="226" cy="432" r="8" class="sm-wheel" /><circle cx="292" cy="432" r="8" class="sm-wheel" />
+          <g data-puffs><circle cx="200" cy="424" r="5" class="sm-puff" /><circle cx="200" cy="424" r="5" class="sm-puff sm-puff2" /></g>
+          <text x="258" y="372" class="wd-t wd-s" text-anchor="middle" data-eng>מנוע פועל בסרק</text>
+        </g>
+
+        <!-- רכב אוטונומי ואחריות -->
+        <g class="sm-v" data-v="auto" hidden>
+          <text x="8" y="24" class="wd-t wd-b">רכב אוטונומי: מי משלם על התאונה?</text>
+          <rect x="170" y="86" width="24" height="12" rx="3" class="sm-dev" />
+          <text x="204" y="80" class="wd-t wd-s">מערכת נהיגה אוטונומית</text>
+          <path d="M40 200 L40 176 Q44 162 66 158 L102 130 Q110 124 126 124 L236 124 Q252 124 264 134 L296 156 Q326 160 330 178 L330 200 Z" class="sm-car" />
+          <ellipse cx="100" cy="210" rx="19" ry="10" class="sm-flat" /><circle cx="280" cy="202" r="15" class="sm-wheel" />
+          <path d="M100 178 l5 12 l12 -6 l-5 12 l13 3 l-13 4 l6 11 l-12 -5 l-3 13 l-4 -13 l-12 6 l5 -12 l-13 -4 l13 -3 l-6 -12 l12 6 Z" class="sm-burst" transform="translate(0 6) scale(0.8) translate(25 40)" />
+          <text x="100" y="244" class="wd-t" text-anchor="middle">תקלה בצמיג</text>
+          <line x1="180" y1="256" x2="265" y2="318" class="wd-w" /><path d="M265 318 l-10 -2 l5 -7 Z" class="sm-arrow" />
+          <line x1="180" y1="256" x2="95" y2="318" class="wd-w" /><path d="M95 318 l10 -2 l-5 -7 Z" class="sm-arrow" />
+          <rect x="190" y="320" width="150" height="68" rx="8" class="sm-dev" />
+          <text x="265" y="348" class="wd-t wd-b" text-anchor="middle">חברת הביטוח</text><text x="265" y="372" class="wd-t wd-s" text-anchor="middle">הרכב המבוטח</text>
+          <rect x="20" y="320" width="150" height="68" rx="8" class="sm-dev" />
+          <text x="95" y="348" class="wd-t wd-b" text-anchor="middle">היצרן</text><text x="95" y="372" class="wd-t wd-s" text-anchor="middle">אחריות מוצר</text>
+          <text x="180" y="430" class="wd-t" text-anchor="middle">אין תשובה אחת נכונה:</text>
+          <text x="180" y="452" class="wd-t" text-anchor="middle">כותבים טיעון ומדגימים.</text>
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>מיקרומוביליות:</b> קורקינט ואופניים, עד 25 קמ"ש. סוגרת את <b>הקילומטר הראשון והאחרון</b>: מהבית לתחנה ומהתחנה ליעד. <bdi dir="ltr">t = S / v</bdi> בשעות, כפול 60 לדקות.</span>
+        <span><b>תעריף:</b> פתיחה + מחיר לדקה · דקות. בנקודת האיזון העלויות שוות. לפניה משתלמת הפתיחה הזולה, ואחריה הדקה הזולה.</span>
+        <span><b>carpool:</b> לבד = מרחק הלוך וחזור · מחיר לק"מ · ימי עבודה. ארבעה ביחד: כל אחד משלם רבע.</span>
+        <span><b>קוט"ש (kWh):</b> יחידת אנרגיה. <bdi dir="ltr">E = U · I · t</bdi> (ב־Wh, חלקי 1000 ל־kWh). טווח = אנרגיה · ק"מ לקוט"ש.</span>
+        <span><b>טעינה ביתית:</b> שקע רגיל רק בחירום (עד שעתיים ו־10 A), רכב אחד לכל נקודה, מפסק פחת שמנתק מעל <bdi dir="ltr">0.03 A</bdi>. <b>CCS2</b> = Type 2 ועוד שני פינים גדולים ל־DC.</span>
+        <span><b>יורו:</b> NOx ו־PM בגרם לק"מ. תקן חדש = מלבן קטן יותר. <b>start-stop</b> מכבה את המנוע בעמידה. גודל המלבנים ועמודות הפליטה להמחשה.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737003/smart-mobility': [
+      { id: '737003/2026-spring/q01', t: 'זמן לקילומטר ונקודת איזון' },
+      { id: '737003/2025-spring/q01', t: 'חיסכון חודשי ב־carpool' },
+      { id: '737003/2023-spring/q01', t: 'קוט"ש, טעינה וטווח' },
+      { id: '737003/2025-spring/q02', t: 'טעינה משקע ביתי' },
+      { id: '737003/2024-spring/q02', t: 'רכב אחד ומפסק פחת' },
+      { id: '737003/2022-spring/q01', t: 'טעינה מהירה ומחברים' },
+      { id: '737003/2024-spring/q01', t: 'גרף יורו ו־start-stop' },
+      { id: '737003/2026-spring/q02', t: 'רכב אוטונומי: מי משלם' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .sm .sm-v[hidden], .sm [hidden] { display: none; }
+  .sm .sm-num { font: 700 13px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .sm .sm-q { font: 700 22px ui-monospace, Consolas, monospace; fill: #ea580c; }
+  .sm .sm-sign { fill: #fff; stroke: #dc2626; stroke-width: 4; }
+  .sm .sm-mile { stroke: #16a34a; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 10 6; fill: none; }
+  .sm .sm-busl { stroke: #2563eb; stroke-width: 7; fill: none; stroke-linejoin: round; }
+  .sm .sm-busbody { fill: #2563eb; }
+  .sm .sm-hit { stroke: transparent; stroke-width: 26; fill: none; }
+  .sm .sm-hitr { fill: transparent; }
+  .sm .sm-house { fill: #fff; stroke: #1f2937; stroke-width: 1.4; }
+  .sm .sm-roof { fill: #fca5a5; stroke: #1f2937; stroke-width: 1.2; }
+  .sm .sm-win { fill: #bfdbfe; }
+  .sm .sm-stop { fill: #facc15; stroke: #1f2937; }
+  .sm .sm-scoot-c { fill: #16a34a; stroke: #fff; stroke-width: 2; }
+  .sm .sm-scoot-l { stroke: #fff; stroke-width: 1.6; fill: none; }
+  .sm .sm-axis { stroke: #1f2937; stroke-width: 1.4; }
+  .sm .sm-arrow { fill: #1f2937; }
+  .sm .sm-grid { stroke: #e2e8f0; stroke-width: 1; }
+  .sm .sm-la { stroke: #2563eb; stroke-width: 3; }
+  .sm .sm-lb { stroke: #ea580c; stroke-width: 3; }
+  .sm .sm-dash { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .sm .sm-now { stroke: #111827; }
+  .sm .sm-be { fill: #facc15; stroke: #1f2937; stroke-width: 1.4; }
+  .sm .sm-dot-a { fill: #2563eb; } .sm .sm-dot-b { fill: #ea580c; }
+  .sm .sm-ta { fill: #1d4ed8; } .sm .sm-tb { fill: #c2410c; }
+  .sm .sm-pool { fill: none; stroke: #16a34a; stroke-width: 4; stroke-linejoin: round; }
+  .sm .sm-carmini { fill: #dbeafe; stroke: #1e3a8a; stroke-width: 1.4; }
+  .sm .sm-dev { fill: #f1f5f9; stroke: #1f2937; stroke-width: 1.4; }
+  .sm .sm-hl .sm-dev { stroke: #ea580c; stroke-width: 3.5; fill: #ffedd5; }
+  .sm .sm-cable { stroke: #1f2937; stroke-width: 4; fill: none; }
+  .sm .sm-flow { stroke: #facc15; stroke-width: 2.5; fill: none; stroke-dasharray: 6 8; opacity: 0; }
+  .sm.sm-charging .sm-flow { opacity: 1; animation: sm-flow 0.8s linear infinite; }
+  @keyframes sm-flow { to { stroke-dashoffset: -14; } }
+  .sm .sm-car { fill: #dbeafe; stroke: #1e3a8a; stroke-width: 1.5; }
+  .sm .sm-wheel { fill: #334155; }
+  .sm .sm-flat { fill: #334155; stroke: #dc2626; stroke-width: 2; }
+  .sm .sm-burst { fill: #fde047; stroke: #dc2626; stroke-width: 1.2; }
+  .sm .sm-batt { fill: #fff; stroke: #1f2937; stroke-width: 1.4; }
+  .sm .sm-battf { fill: #16a34a; }
+  .sm .sm-pin { fill: #1f2937; }
+  .sm .sm-scr { fill: #111827; }
+  .sm .sm-scr-t { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #a7f3d0; }
+  .sm .sm-scr-v { font: 700 15px ui-monospace, Consolas, monospace; fill: #a7f3d0; }
+  .sm .sm-plug { fill: #e5e7eb; stroke: #1f2937; stroke-width: 1.6; }
+  .sm .sm-pinhole { fill: #fff; stroke: #1f2937; stroke-width: 1.4; }
+  .sm .sm-acdc { fill: #2563eb; }
+  .sm .sm-eu { fill: rgba(37, 99, 235, 0.08); stroke: #2563eb; stroke-width: 1.6; }
+  .sm .sm-bar0 { fill: #9ca3af; } .sm .sm-bar1 { fill: #16a34a; }
+  .sm .sm-road { stroke: #475569; stroke-width: 3; }
+  .sm .sm-light { fill: #1f2937; }
+  .sm .sm-red { fill: #ef4444; } .sm .sm-off { fill: #4b5563; }
+  .sm .sm-puff { fill: #9ca3af; opacity: 0.7; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sm .sm-puff { animation: sm-puff 1.4s ease-out infinite; }
+    .sm .sm-puff2 { animation-delay: 0.7s; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sm.sm-charging .sm-flow { animation: none; } }
+  html.a11y-motion .sm .sm-puff, html.a11y-motion .sm .sm-flow { animation: none; }
+  @keyframes sm-puff { from { transform: translate(0, 0); opacity: 0.8; } to { transform: translate(-26px, -14px); opacity: 0; } }
+</style>
+
+<script>
+  import { runLab, near, fmt, still, type Task, type Option } from '../../lib/lab';
+  import { MICRO_VMAX, tripMinutes, cost, breakEven, cheaper, randomTariffs, carpool, energyWh, energyKwh, rangeKm, rcdTrips, perKm, RULES, type Tariff, type RuleId } from '../../lib/smartMobility';
+  const root = document.querySelector<HTMLElement>('[data-lab="smart-mobility"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.sm')!;
+    const $ = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const $$ = <T extends Element = SVGElement>(s: string) => svg.querySelectorAll<T>(s);
+    type View = 'trip' | 'tariff' | 'carpool' | 'charge' | 'plug' | 'euro' | 'auto';
+    const any = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const st = {
+      v: 'trip' as View, p: 0, km1: 1, km2: 0.8, rode: false,
+      tar: randomTariffs(), showBE: true, min: null as number | null,
+      cp: { km: 40, price: 2, days: 22, n: 4 }, cpShow: true, pool: true,
+      ch: { u: 220, i: 10, h: 2, kpk: 6 }, chShow: 'all' as 'none' | 'e' | 'all', hl: '', leak: 0,
+      order: ['t1', 't2', 'ccs'], plugNames: false, axes: true, ss: false,
+    };
+    const B = (s: string) => `<bdi dir="ltr">${s}</bdi>`;
+    const NAMES: Record<string, [string, string]> = { t1: ['Type 1', 'AC'], t2: ['Type 2', 'AC'], ccs: ['CCS2', 'AC + DC'] };
+
+    // ---- ציור ----
+    const tariffScale = () => {
+      const X = breakEven(st.tar.a, st.tar.b) ?? 10;
+      const xmax = Math.max(10, Math.ceil((2 * X) / 5) * 5);
+      const cmax = Math.max(cost(st.tar.a, xmax), cost(st.tar.b, xmax));
+      const ystep = cmax <= 20 ? 4 : cmax <= 40 ? 8 : 10;
+      const ymax = Math.ceil(cmax / ystep) * ystep;
+      return { X, xmax, ymax, ystep, px: (m: number) => 60 + (270 * m) / xmax, py: (c: number) => 390 - (290 * c) / ymax };
+    };
+    const setLine = (el: SVGElement, x1: number, y1: number, x2: number, y2: number) => {
+      el.setAttribute('x1', String(x1)); el.setAttribute('y1', String(y1)); el.setAttribute('x2', String(x2)); el.setAttribute('y2', String(y2));
+    };
+    const setText = (el: SVGElement, x: number, y: number, s: string) => { el.setAttribute('x', String(x)); el.setAttribute('y', String(y)); el.textContent = s; };
+
+    const paint = () => {
+      $$<SVGElement>('.sm-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== st.v));
+      // מסלול
+      $('[data-km="first"]').textContent = `${st.km1} km`;
+      $('[data-km="last"]').textContent = `${st.km2} km`;
+      $('.sm-scoot').setAttribute('transform', `translate(${(296 - 230 * st.p).toFixed(1)} ${142})`);
+      // תעריפים
+      const sc = tariffScale(), { a, b } = st.tar;
+      $('[data-leg="a"]').textContent = `${a.open} + ${a.perMin} · x`;
+      $('[data-leg="b"]').textContent = `${b.open} + ${b.perMin} · x`;
+      let ticks = '';
+      for (let k = 1; k <= 5; k++) {
+        const m = (sc.xmax * k) / 5, x = sc.px(m);
+        ticks += `<line x1="${x}" y1="100" x2="${x}" y2="390" class="sm-grid"/><text x="${x}" y="408" class="sm-num" text-anchor="middle">${fmt(m)}</text>`;
+      }
+      for (let c = sc.ystep; c <= sc.ymax; c += sc.ystep) {
+        const y = sc.py(c);
+        ticks += `<line x1="60" y1="${y}" x2="330" y2="${y}" class="sm-grid"/><text x="54" y="${y + 4}" class="sm-num" text-anchor="end">${c}</text>`;
+      }
+      ticks += `<text x="60" y="408" class="sm-num" text-anchor="middle">0</text>`;
+      $('[data-ticks]').innerHTML = ticks;
+      setLine($('[data-line="a"]'), sc.px(0), sc.py(a.open), sc.px(sc.xmax), sc.py(cost(a, sc.xmax)));
+      setLine($('[data-line="b"]'), sc.px(0), sc.py(b.open), sc.px(sc.xmax), sc.py(cost(b, sc.xmax)));
+      $('[data-be]').toggleAttribute('hidden', !st.showBE);
+      const bx = sc.px(sc.X), by = sc.py(cost(a, sc.X));
+      setLine($('[data-be-v]'), bx, by, bx, 390);
+      $('[data-be-c]').setAttribute('cx', String(bx)); $('[data-be-c]').setAttribute('cy', String(by));
+      setText($('[data-be-t]'), bx, by - 12, `x = ${fmt(sc.X)}`);
+      $('[data-now]').toggleAttribute('hidden', st.min === null);
+      if (st.min !== null) {
+        const m = st.min, x = sc.px(m), ya = sc.py(cost(a, m)), yb = sc.py(cost(b, m));
+        setLine($('[data-now-v]'), x, 100, x, 390);
+        $('[data-now-a]').setAttribute('cx', String(x)); $('[data-now-a]').setAttribute('cy', String(ya));
+        $('[data-now-b]').setAttribute('cx', String(x)); $('[data-now-b]').setAttribute('cy', String(yb));
+        const left = x > 230; // התוויות בצד שיש בו מקום
+        const anchor = left ? 'end' : 'start', dx = left ? -8 : 8;
+        $('[data-now-ta]').setAttribute('text-anchor', anchor); $('[data-now-tb]').setAttribute('text-anchor', anchor);
+        const apart = Math.abs(ya - yb) < 16 ? (ya < yb ? [-8, 8] : [8, -8]) : [0, 0];
+        setText($('[data-now-ta]'), x + dx, ya + 4 + apart[0], `${fmt(cost(a, m))} ₪`);
+        setText($('[data-now-tb]'), x + dx, yb + 4 + apart[1], `${fmt(cost(b, m))} ₪`);
+      }
+      // נסיעה משותפת
+      const c = carpool(st.cp.km, st.cp.price, st.cp.days, st.cp.n);
+      $$<SVGElement>('[data-house]').forEach((g) => g.toggleAttribute('hidden', Number(g.dataset.house) >= st.cp.n));
+      $$<SVGElement>('[data-cpm="alone"]').forEach((g) => g.toggleAttribute('hidden', st.pool));
+      $('g[data-cpm="pool"]').toggleAttribute('hidden', !st.pool);
+      const poolPts = [290, 210, 130, 50].slice(0, st.cp.n).map((x) => `${x},104`).join(' ');
+      $('.sm-pool').setAttribute('points', `${poolPts} 180,278`);
+      $('[data-cp="data"]').textContent = `2 · ${st.cp.km} km · ${st.cp.price} ₪/km · ${st.cp.days}`;
+      $('[data-cp="alone"]').textContent = st.cpShow ? `${fmt(c.alone)} ₪` : '?';
+      $('[data-cp="share"]').textContent = st.cpShow ? `${fmt(c.share)} ₪` : '?';
+      $('[data-cp="saved"]').textContent = st.cpShow ? `${fmt(c.saved)} ₪` : '?';
+      // טעינה
+      const { u, i, h, kpk } = st.ch, E = energyKwh(u, i, h * st.p);
+      $('[data-ch="u"]').textContent = `${u} V`;
+      $('[data-ch="i"]').textContent = `${i} A`;
+      $('[data-ch="t"]').textContent = `${fmt(h * st.p)} / ${h} h`;
+      $('[data-ch="e"]').textContent = st.chShow === 'none' ? '? kWh' : `${fmt(E)} kWh`;
+      $('[data-ch="s"]').textContent = st.chShow === 'all' ? `${fmt(rangeKm(E, kpk))} km  (${kpk} km/kWh)` : `? km  (${kpk} km/kWh)`;
+      $('[data-bat]').setAttribute('width', String(Math.min(136, 30 + 106 * st.p)));
+      $$<SVGElement>('[data-part="rcd"],[data-part="wallbox"],[data-part="socket"]').forEach((g) => g.classList.toggle('sm-hl', g.dataset.part === st.hl));
+      // מחברים
+      st.order.forEach((k, idx) => {
+        $(`[data-part="${k}"]`).setAttribute('transform', `translate(${290 - idx * 110} 176)`);
+        $(`[data-pn="${idx}"]`).textContent = st.plugNames ? NAMES[k][0] : '';
+        $(`[data-pc="${idx}"]`).textContent = st.plugNames ? NAMES[k][1] : '';
+      });
+      // יורו ו־start-stop (מספרים להמחשה)
+      $('[data-axl]').toggleAttribute('hidden', !st.axes);
+      $('[data-axq]').toggleAttribute('hidden', st.axes);
+      const without = perKm(10, 0.1, 6, 0.05, false), withSS = perKm(10, 0.1, 6, 0.05, true);
+      [without, withSS].forEach((val, k) => {
+        const hgt = (70 * val) / without;
+        const r = $(`[data-bar="${k}"]`);
+        r.setAttribute('y', String(440 - hgt)); r.setAttribute('height', String(hgt));
+      });
+      $('[data-puffs]').toggleAttribute('hidden', st.ss);
+      $('[data-eng]').textContent = st.ss ? 'המנוע כבה בעמידה' : 'מנוע פועל בסרק';
+    };
+
+    // ---- תנועה: נסיעת הקורקינט וטעינה. בתנועה מופחתת קופצים לסוף ----
+    let raf = 0;
+    const animate = (kind: 'ride' | 'charge', dur = 2.5) => {
+      cancelAnimationFrame(raf);
+      svg.classList.toggle('sm-charging', kind === 'charge');
+      if (still()) { st.p = 1; paint(); svg.classList.remove('sm-charging'); return; }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        st.p = Math.min(1, (now - t0) / (dur * 1000));
+        paint();
+        if (st.p < 1 && root.isConnected) raf = requestAnimationFrame(step);
+        else svg.classList.remove('sm-charging');
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const view = (v: View, s: Partial<typeof st> = {}) => {
+      cancelAnimationFrame(raf); svg.classList.remove('sm-charging');
+      Object.assign(st, { v, p: 0, hl: '', min: null }, s);
+      paint();
+    };
+
+    // ---- משימות ----
+    let which: 'first' | 'last' = 'first';
+    const mileFind: Record<string, [boolean, string]> = {};
+    let ruleId: RuleId = 'rcd';
+    const ruleOpts: (Option & { k: string })[] = [
+      { k: 'fire', t: 'חימום של השקע והחיווט בזרם גבוה לאורך זמן, וסכנת שריפה', why: '' },
+      { k: 'overcurrent', t: 'זרם גבוה מהמותר, כי שני רכבים מושכים זרם מאותה נקודה', why: '' },
+      { k: 'shock', t: 'התחשמלות של אדם שנוגע ברכב או בכבל בזמן תקלה', why: '' },
+      { k: 'battery', t: 'נזק לסוללה של הרכב', why: '' },
+    ];
+    const ruleRight: Record<RuleId, string> = {
+      socket: 'נכון! שקע ביתי רגיל לא בנוי לזרם גבוה ורציף, והחימום עלול לגרום לשריפה. לכן רק בחירום, ובשגרה מתקינים עמדת טעינה.',
+      onecar: 'נכון! טעינה היא זרם גבוה. שני רכבים על אותה נקודה מכפילים את הזרם מעבר למותר.',
+      rcd: 'נכון! מפסק הפחת מזהה זרם דלף, זרם שבורח למשל דרך גוף של אדם, ומנתק מעל 0.03 A.',
+    };
+    const ruleWrong: Record<string, string> = {
+      fire: 'לא. חימום וסכנת שריפה הם הסיבה לכלל של השקע הביתי: רק בחירום, עד שעתיים ו־10 A.',
+      overcurrent: 'לא. זרם כפול הוא הסיבה לכלל "רכב אחד לכל נקודת חיבור".',
+      shock: 'לא. מפני התחשמלות מגן מפסק הפחת, שמנתק בזרם דלף מעל 0.03 A.',
+      battery: 'לא. כללי רשות החשמל מגינים על המתקן ועל האדם, לא על הסוללה.',
+    };
+    type EuroQ = 'x' | 'y' | 'new' | 'ss';
+    let eq: EuroQ = 'x';
+    const euroOpts: Option[] = [];
+    const EURO: Record<EuroQ, { p: string; o: Option[] }> = {
+      x: { p: 'שמות הצירים הוסתרו. מה מציין <b>הציר האופקי</b> בגרף תקני יורו לדיזל, ובאיזו יחידה?', o: [
+        { t: 'תחמוצות חנקן (NOx), בגרם לק"מ', ok: true, why: 'נכון! NOx נוצרות בטמפרטורת בעירה גבוהה. התקן מגביל כמה גרם מותר לפלוט בכל קילומטר נסיעה.' },
+        { t: 'חלקיקים, פיח (PM), בגרם לק"מ', why: 'לא. החלקיקים על הציר האנכי. על האופקי תחמוצות החנקן, NOx.' },
+        { t: 'שנת התקן', why: 'לא. שני הצירים הם כמות מזהם לכל קילומטר נסיעה.' },
+        { t: 'מהירות הרכב, בקמ"ש', why: 'לא. התקן לא מגביל מהירות, אלא כמה גרם מזהם מותר לפלוט לכל ק"מ.' },
+      ] },
+      y: { p: 'שמות הצירים הוסתרו. מה מציין <b>הציר האנכי</b> בגרף תקני יורו לדיזל, ובאיזו יחידה?', o: [
+        { t: 'תחמוצות חנקן (NOx), בגרם לק"מ', why: 'לא. NOx על הציר האופקי. על האנכי החלקיקים, PM.' },
+        { t: 'חלקיקים, פיח (PM), בגרם לק"מ', ok: true, why: 'נכון! PM הם חלקיקים מוצקים זעירים שחודרים לריאות. נמדדים בגרם לק"מ.' },
+        { t: 'שנת התקן', why: 'לא. שני הצירים הם כמות מזהם לכל קילומטר נסיעה.' },
+        { t: 'צריכת דלק, בליטר', why: 'לא. הגרף מראה גבולות פליטה של שני מזהמים, לא צריכת דלק.' },
+      ] },
+      new: { p: 'בכל תקן חדש המלבן <b>קטן יותר</b>. מה זה אומר?', o: [
+        { t: 'מותר לפלוט פחות NOx ופחות חלקיקים לכל ק"מ: הגבלה מחמירה', ok: true, why: 'נכון! המלבן קטן גם ברוחב (NOx) וגם בגובה (PM). רכב עומד בתקן רק אם הפליטה שלו בתוך המלבן.' },
+        { t: 'מותר לפלוט יותר, כי המנועים טובים יותר', why: 'לא. מלבן קטן = גבול נמוך יותר. מותר לפלוט פחות.' },
+        { t: 'רק NOx הוחמר', why: 'לא. המלבן קטן גם ברוחב וגם בגובה: ההגבלה הוחמרה בשני המזהמים.' },
+        { t: 'הרכב צורך פחות דלק', why: 'לא. הגרף מראה גבולות פליטה של NOx וחלקיקים, לא צריכת דלק.' },
+      ] },
+      ss: { p: 'הרכב עומד ברמזור, והמנוע פועל בסרק. איך מערכת <b dir="ltr">start-stop</b> עוזרת לעמוד בתקן יורו?', o: [
+        { t: 'מכבה את המנוע בעמידה, כשהוא פולט בלי לעבור קילומטרים', ok: true, why: 'נכון! מנוע בסרק פולט ולא נוסע, ולכן הפליטה לק"מ עולה. כיבוי בעמידה מקטין את הפליטה לק"מ ואת צריכת הדלק, במיוחד בעיר. ראו את העמודות.' },
+        { t: 'מסננת את גזי הפליטה', why: 'לא. start-stop לא מסננת. היא פשוט מכבה את המנוע כשהרכב עומד.' },
+        { t: 'מגבירה את הבעירה', why: 'לא. היא לא משנה את הבעירה. היא מכבה את המנוע בעמידה ומתניעה כשממשיכים.' },
+        { t: 'מגבילה את מהירות הרכב', why: 'לא. התקן מודד גרם לק"מ. start-stop חוסכת את הפליטה של העמידה.' },
+      ] },
+    };
+    type Claim = { t: string; side: 'for' | 'against' };
+    const CLAIMS: Claim[] = [
+      { t: 'מערכת הנהיגה האוטונומית היא חלק מהרכב המבוטח, כמו הבלמים והצמיגים', side: 'for' },
+      { t: 'הצמיג נכשל כמו כל תקלה ברכב, ותקלות ברכב מכוסות בפוליסה', side: 'for' },
+      { t: 'הצמיג יצא מהמפעל עם פגם בייצור', side: 'against' },
+      { t: 'התאונה נגרמה מפגם בייצור של מערכת הנהיגה האוטונומית', side: 'against' },
+    ];
+    let claim = CLAIMS[0];
+    const insOpts: Option[] = [
+      { t: 'בעד: חברת הביטוח צריכה לשלם', why: '' },
+      { t: 'נגד: האחריות של היצרן (אחריות מוצר), לא של המבטח', why: '' },
+    ];
+    let wh = 1, tq = { a: st.tar.a, b: st.tar.b, X: 10, m: 5 };
+    const whichOpts: Option[] = [{ t: 'חברה א׳', why: '' }, { t: 'חברה ב׳', why: '' }, { t: 'שתיהן עולות אותו דבר', why: '' }];
+    const tarText = (a: Tariff, b: Tariff) => `<b>א׳:</b> ${B(a.open + ' ₪')} פתיחה ו־${B(a.perMin + ' ₪')} לדקה. <b>ב׳:</b> ${B(b.open + ' ₪')} פתיחה ו־${B(b.perMin + ' ₪')} לדקה.`;
+
+    const tasks: Task[] = [
+      {
+        id: 'mile', title: 'הקילומטר הראשון והאחרון',
+        find: mileFind,
+        setup: () => {
+          which = any(['first', 'last'] as const);
+          view('trip', { km1: 1, km2: 0.8 });
+          const other = which === 'first' ? 'last' : 'first';
+          for (const k of Object.keys(mileFind)) delete mileFind[k];
+          Object.assign(mileFind, which === 'first' ? {
+            first: [true, 'נכון! הקילומטר הראשון הוא הקטע מהבית לתחנה. קורקינט או אופניים סוגרים אותו, ולכן קל יותר לוותר על הרכב הפרטי.'],
+            home: [false, 'זה הבית, נקודת ההתחלה. לחצו על הקטע שיוצא ממנו ומגיע לתחנה.'],
+            stopA: [false, 'זו התחנה, סוף הקטע. לחצו על הקטע עצמו, מהבית עד התחנה.'],
+            stopB: [false, 'זה בצד של היעד. הקילומטר הראשון נמצא בתחילת הדרך, ליד הבית.'],
+            office: [false, 'זה היעד. הקילומטר הראשון נמצא בתחילת הדרך, ליד הבית.'],
+          } : {
+            last: [true, 'נכון! הקילומטר האחרון הוא הקטע מהתחנה ליעד. מיקרומוביליות סוגרת אותו, ולכן אפשר להגיע עד הדלת בלי רכב פרטי.'],
+            office: [false, 'זו העבודה, סוף הדרך. לחצו על הקטע שמגיע אליה מהתחנה.'],
+            stopB: [false, 'זו התחנה, תחילת הקטע. לחצו על הקטע עצמו, מהתחנה עד העבודה.'],
+            stopA: [false, 'זה בצד של הבית. הקילומטר האחרון נמצא בסוף הדרך, ליד היעד.'],
+            home: [false, 'זה הבית. הקילומטר האחרון נמצא בסוף הדרך, ליד היעד.'],
+          });
+          mileFind[other] = [false, other === 'last' ? 'זה הקילומטר האחרון: מהתחנה ליעד. הראשון מתחיל בבית.' : 'זה הקילומטר הראשון: מהבית לתחנה. האחרון מגיע ליעד.'];
+          mileFind.bus = [false, 'זה הקטע הארוך, בתחבורה ציבורית. הקילומטר הראשון והאחרון הם הקטעים הקצרים לפניו ואחריו.'];
+        },
+        prompt: () => `לחצו על הקטע של <b>${which === 'first' ? 'הקילומטר הראשון' : 'הקילומטר האחרון'}</b> במסלול.`,
+      },
+      {
+        id: 'time', title: 'זמן במהירות המותרת', field: 'דקות',
+        setup: () => view('trip', { km1: any([0.5, 1, 1.5, 2, 2.5, 3, 4, 5]) }),
+        prompt: () => `הקילומטר הראשון כאן ארוך <b>${B(st.km1 + ' km')}</b>. הקורקינט נוסע במהירות המרבית שמותרת למיקרומוביליות. כמה <b>דקות</b> נמשכת הנסיעה?`,
+        check: (x) => {
+          const km = st.km1, t = tripMinutes(km);
+          if (near(x, t, 0.05)) { animate('ride', Math.min(4, 0.6 * t)); return [true, `נכון! המהירות המרבית ${MICRO_VMAX} קמ"ש. ${B(`t = ${km} / 25 = ${fmt(km / 25)} h`)}, כפול 60: ${B(fmt(t) + ' min')}.`]; }
+          if (near(x, km / 25, 0.002)) return [false, 'זו התשובה בשעות. כופלים ב־60 כדי לקבל דקות.'];
+          if ([15, 20, 30, 35, 50].some((v) => near(x, tripMinutes(km, v), 0.05))) return [false, 'בדקו את המהירות: המהירות המרבית המותרת במיקרומוביליות היא 25 קמ"ש.'];
+          return [false, `${B('t = S / v')}: הדרך בק"מ חלקי 25 קמ"ש נותנת שעות. כופלים ב־60.`];
+        },
+      },
+      {
+        id: 'breakeven', title: 'נקודת האיזון', field: 'דקות',
+        setup: () => view('tariff', { tar: randomTariffs(), showBE: false }),
+        prompt: () => `שתי חברות קורקינטים. ${tarText(st.tar.a, st.tar.b)} אחרי כמה דקות העלות שווה (נקודת האיזון)?`,
+        check: (x) => {
+          const { a, b, x: X } = st.tar;
+          if (near(x, X, 0.05)) {
+            st.showBE = true; paint();
+            return [true, `נכון! ${B(`${a.open} + ${a.perMin}x = ${b.open} + ${b.perMin}x`)}, ולכן ${B(`${fmt(a.open - b.open)} = ${fmt(b.perMin - a.perMin)}x`)}, ו־${B('x = ' + X)} דקות. בגרף זו נקודת החיתוך של שני הקווים.`];
+          }
+          return [false, 'כותבים עלות לכל חברה: פתיחה + מחיר לדקה · x. משווים, מעבירים את הפתיחות לצד אחד ואת ה־x לצד השני.'];
+        },
+      },
+      {
+        id: 'which', title: 'איזו חברה משתלמת',
+        options: whichOpts,
+        setup: () => {
+          const tr = randomTariffs(), X = tr.x;
+          const m = any([Math.max(1, Math.round(X / 2)), Math.max(1, X - 3), X, X + 5, 2 * X]);
+          tq = { a: tr.a, b: tr.b, X, m };
+          view('tariff', { tar: tr, showBE: true, min: m });
+          const ca = cost(tr.a, m), cb = cost(tr.b, m), win = cheaper(tr.a, tr.b, m);
+          const line = `א׳: ${B(`${tr.a.open} + ${tr.a.perMin} · ${m} = ${fmt(ca)} ₪`)}. ב׳: ${B(`${tr.b.open} + ${tr.b.perMin} · ${m} = ${fmt(cb)} ₪`)}.`;
+          const rule = win === 'a' ? `אחרי נקודת האיזון (${X} דקות) משתלם המחיר הנמוך לדקה.` : win === 'b' ? `לפני נקודת האיזון (${X} דקות) משתלמת הפתיחה הזולה.` : 'זו בדיוק נקודת האיזון.';
+          (['a', 'b', 'equal'] as const).forEach((k, i) => { whichOpts[i].ok = k === win; whichOpts[i].why = (k === win ? 'נכון! ' : 'לא. ') + line + ' ' + rule; });
+        },
+        prompt: () => `${tarText(tq.a, tq.b)} נסיעה של <b>${B(String(tq.m))} דקות</b> (הקו המקווקו). איזו חברה משתלמת?`,
+      },
+      {
+        id: 'carpool', title: 'חיסכון בנסיעה משותפת', field: '₪',
+        setup: () => view('carpool', { cp: { km: any([15, 20, 25, 30, 40, 50]), price: any([1, 1.5, 2, 2.5]), days: 22, n: 4 }, cpShow: false, pool: true }),
+        prompt: () => `ארבעה עובדים גרים קרוב זה לזה. המרחק לעבודה ${B(st.cp.km + ' km')} לכל כיוון, נסיעה עולה ${B(st.cp.price + ' ₪')} לק"מ, ויש 22 ימי עבודה בחודש. בנסיעה משותפת (carpool) כל אחד מסיע רבע מהימים. כמה משלם כל אחד <b>בחודש</b>?`,
+        check: (x) => {
+          const { km, price, days } = st.cp, c = carpool(km, price, days, 4);
+          if (near(x, c.share, 0.5)) { st.cpShow = true; paint(); return [true, `נכון! לבד: ${B(`2 · ${km} · ${price} · 22 = ${fmt(c.alone)} ₪`)}. ביחד כל אחד משלם רבע: ${B(fmt(c.share) + ' ₪')}, וחוסך ${B(fmt(c.saved) + ' ₪')} בחודש.`]; }
+          if (near(x, c.alone, 0.5)) return [false, 'זו העלות כשנוסעים לבד. כל אחד מסיע רק רבע מהימים, ולכן משלם רבע.'];
+          if (near(x, c.share / 2, 0.5)) return [false, 'שכחתם הלוך וחזור: בכל יום נוסעים את המרחק פעמיים.'];
+          return [false, 'לבד: מרחק הלוך וחזור · מחיר לק"מ · ימי עבודה. ואז חלקי 4.'];
+        },
+      },
+      {
+        id: 'energy', title: 'כמה קוט"ש נטענו', field: 'kWh',
+        setup: () => view('charge', { ch: { u: any([220, 230]), i: any([6, 8, 10, 16]), h: any([1, 2, 3, 4, 5, 6]), kpk: 6 }, chShow: 'none' }),
+        prompt: () => `טוענים רכב חשמלי <b>${B(st.ch.h + ' h')}</b> במתח ${B(st.ch.u + ' V')} ובזרם ${B(st.ch.i + ' A')}. כמה <b>קוט"ש</b> (kWh, קילוואט־שעה) נטענו?`,
+        check: (x) => {
+          const { u, i, h } = st.ch, Wh = energyWh(u, i, h), E = energyKwh(u, i, h);
+          if (near(x, E, 0.01)) { st.chShow = 'e'; animate('charge'); return [true, `נכון! ${B(`E = U · I · t = ${u} · ${i} · ${h} = ${Wh} Wh = ${fmt(E)} kWh`)}. קוט"ש הוא יחידת <b>אנרגיה</b>: הספק בקילוואט כפול זמן בשעות.`]; }
+          if (near(x, Wh, 1)) return [false, 'זה ב־Wh (וואט־שעה). מחלקים ב־1000 כדי לקבל kWh.'];
+          if (near(x, (u * i) / 1000, 0.01)) return [false, 'זה ההספק בקילוואט. אנרגיה = הספק · זמן: כופלים גם בשעות.'];
+          return [false, `${B('E = U · I · t')}, עם הזמן בשעות. התוצאה ב־Wh, ואז חלקי 1000.`];
+        },
+      },
+      {
+        id: 'range', title: 'טווח נסיעה מטעינה', field: 'km',
+        setup: () => view('charge', { ch: { u: any([220, 230]), i: any([8, 10, 16]), h: any([2, 3, 4, 6, 8]), kpk: any([4, 5, 6, 7]) }, chShow: 'none' }),
+        prompt: () => `טוענים ${B(st.ch.h + ' h')} ב־${B(st.ch.u + ' V')} ו־${B(st.ch.i + ' A')}. הרכב נוסע ${B(st.ch.kpk + ' km')} לכל קוט"ש. כמה <b>ק"מ</b> טווח נוסף נטען?`,
+        check: (x) => {
+          const { u, i, h, kpk } = st.ch, E = energyKwh(u, i, h), S = rangeKm(E, kpk);
+          if (near(x, S, Math.max(0.1, S * 0.005))) { st.chShow = 'all'; animate('charge'); return [true, `נכון! ${B(`E = ${u} · ${i} · ${h} / 1000 = ${fmt(E)} kWh`)}, ו־${B(`S = ${fmt(E)} · ${kpk} = ${fmt(S)} km`)}.`]; }
+          if (near(x, energyWh(u, i, h) * kpk, 5)) return [false, 'שכחתם לחלק ב־1000: האנרגיה צריכה להיות ב־kWh לפני שכופלים.'];
+          if (near(x, E, 0.01)) return [false, `זו האנרגיה (${B(fmt(E) + ' kWh')}). הטווח = אנרגיה · ק"מ לקוט"ש.`];
+          if (near(x, E / kpk, 0.01)) return [false, `כופלים בצריכה, לא מחלקים: כל קוט"ש נותן ${kpk} ק"מ.`];
+          return [false, `קודם ${B('E = U · I · t / 1000')} ב־kWh, ואז כופלים בק"מ לקוט"ש.`];
+        },
+      },
+      {
+        id: 'rule', title: 'כללי הטעינה הביתית',
+        options: ruleOpts,
+        setup: () => {
+          ruleId = any(['socket', 'onecar', 'rcd'] as const);
+          view('charge', { ch: { u: 230, i: 10, h: 2, kpk: 6 }, chShow: 'all', p: 0 });
+          st.hl = RULES[ruleId].part; paint();
+          ruleOpts.forEach((o) => { o.ok = o.k === RULES[ruleId].prevents; o.why = o.ok ? ruleRight[ruleId] : ruleWrong[o.k]; });
+        },
+        prompt: () => `הדרישה של רשות החשמל (מסומנת בכתום): <b>${RULES[ruleId].rule}</b>. מה היא נועדה למנוע?`,
+      },
+      {
+        id: 'ccs', title: 'המחבר לטעינה מהירה',
+        setup: () => view('plug', { order: shuffle(['t1', 't2', 'ccs']), plugNames: false }),
+        prompt: () => 'לחצו על המחבר שבו טוענים <b>טעינת DC מהירה</b> (זרם ישר) בישראל ובאירופה. בכל כניסה המחברים מתחלפים במקום.',
+        find: {
+          ccs: [true, 'נכון! זה CCS2 (Combo 2): ראש של Type 2 ועוד שני פינים גדולים מתחתיו לזרם ישר. כך אותו שקע ברכב מקבל AC וגם DC.'],
+          t2: [false, 'זה Type 2 (מנעקס): טעינת AC ביתית וציבורית, חד־פאזי או תלת־פאזי. חסרים לו שני הפינים הגדולים לזרם ישר.'],
+          t1: [false, 'זה Type 1: תקן של ארה"ב. בישראל ובאירופה משתמשים ב־Type 2 (AC) וב־CCS2 (DC).'],
+        },
+      },
+      {
+        id: 'euro', title: 'גרף תקני יורו ו־start-stop',
+        options: euroOpts,
+        setup: () => {
+          eq = any(['x', 'y', 'new', 'ss'] as const);
+          view('euro', { axes: eq !== 'x' && eq !== 'y', ss: false });
+          euroOpts.length = 0; euroOpts.push(...EURO[eq].o);
+        },
+        prompt: () => EURO[eq].p + ' (בכל כניסה שאלה אחרת)',
+      },
+      {
+        id: 'insure', title: 'רכב אוטונומי: בעד או נגד',
+        options: insOpts,
+        setup: () => {
+          claim = any(CLAIMS);
+          view('auto');
+          const forWhy = 'הטענה מדברת על תקלה ברכב המבוטח. הפוליסה מכסה תקלות ברכב, ולכן המבטח משלם.';
+          const agWhy = 'פגם בייצור הוא אחריות של היצרן (אחריות מוצר), ולכן זה טיעון נגד תשלום של המבטח.';
+          insOpts[0].ok = claim.side === 'for'; insOpts[1].ok = claim.side === 'against';
+          insOpts[0].why = claim.side === 'for' ? 'נכון! ' + forWhy : 'לא. ' + agWhy;
+          insOpts[1].why = claim.side === 'against' ? 'נכון! ' + agWhy : 'לא. ' + forWhy;
+          insOpts.forEach((o) => (o.why += ' במבחן כותבים טיעון ומדגימים אותו.'));
+        },
+        prompt: () => `רכב אוטונומי מבוטח עשה תאונה בגלל תקלה בצמיג. הטענה: <b>"${claim.t}"</b>. לאיזה צד היא שייכת?`,
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => view('trip', { km1: 1, km2: 0.8, cpShow: true, chShow: 'all', axes: true, plugNames: true }),
+        prompt: () => 'בוחרים מבט ומשנים את הנתונים. נסו: מתי חברה ב׳ משתלמת? כמה טווח נותנות שעתיים משקע ביתי? מה עושה מפסק הפחת בזרם דלף גדול?',
+        explore: (box) => {
+          const V: [View, string][] = [['trip', 'מסלול'], ['tariff', 'תעריפים'], ['carpool', 'נסיעה משותפת'], ['charge', 'טעינה'], ['plug', 'מחברים'], ['euro', 'יורו']];
+          box.innerHTML = `<div class="lab-controls">${V.map(([k, n]) => `<button type="button" class="btn" data-sx="${k}" aria-pressed="false">${n}</button>`).join('')}</div><div class="lab-explore sm-x"></div><p class="lab-result sm-xr"></p>`;
+          const ctl = box.querySelector<HTMLElement>('.sm-x')!, out = box.querySelector<HTMLElement>('.sm-xr')!;
+          const slider = (k: string, label: string, min: number, max: number, stp: number, val: number) =>
+            `<label><span>${label}</span><input type="range" class="lab-theta" data-k="${k}" min="${min}" max="${max}" step="${stp}" value="${val}"><output dir="ltr">${val}</output></label>`;
+          const result = () => {
+            if (st.v === 'trip') out.innerHTML = `${B(st.km1 + ' km')} ב־25 קמ"ש: ${B(fmt(tripMinutes(st.km1)) + ' min')}.`;
+            else if (st.v === 'tariff' && st.min !== null) {
+              const w = cheaper(st.tar.a, st.tar.b, st.min);
+              out.innerHTML = `${B(st.min + ' min')}: א׳ ${B(fmt(cost(st.tar.a, st.min)) + ' ₪')}, ב׳ ${B(fmt(cost(st.tar.b, st.min)) + ' ₪')}. ${w === 'equal' ? 'שוות: נקודת האיזון.' : w === 'a' ? 'משתלמת א׳ (הדקה הזולה).' : 'משתלמת ב׳ (הפתיחה הזולה).'}`;
+            } else if (st.v === 'carpool') {
+              const c = carpool(st.cp.km, st.cp.price, st.cp.days, st.cp.n);
+              out.innerHTML = `לבד ${B(fmt(c.alone) + ' ₪')}, ביחד (${st.cp.n} אנשים) ${B(fmt(c.share) + ' ₪')} לכל אחד.`;
+            } else if (st.v === 'charge') {
+              const E = energyKwh(st.ch.u, st.ch.i, st.ch.h);
+              const home = st.ch.i <= 10 && st.ch.h <= 2 ? 'מותר גם משקע ביתי בחירום.' : 'משקע ביתי רגיל זה מעבר למותר (עד שעתיים ו־10 A): צריך עמדת טעינה.';
+              out.innerHTML = `${B(fmt(E) + ' kWh')}, טווח ${B(fmt(rangeKm(E, st.ch.kpk)) + ' km')}. ${home} זרם דלף ${B(st.leak + ' A')}: מפסק הפחת ${rcdTrips(st.leak) ? '<b>מנתק</b>' : 'לא מנתק'}.`;
+            } else if (st.v === 'euro') out.innerHTML = st.ss ? 'עם start-stop: המנוע כבוי בעמידה, ואין פליטה בלי קילומטרים.' : 'בלי start-stop: המנוע פולט בעמידה, והפליטה לק"מ עולה.';
+            else out.innerHTML = 'Type 1 (ארה"ב, AC), Type 2 (AC), CCS2 (Type 2 ועוד שני פינים ל־DC מהיר).';
+          };
+          const build = () => {
+            box.querySelectorAll<HTMLElement>('[data-sx]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sx === st.v)));
+            let h = '';
+            if (st.v === 'trip') h = slider('km1', 'אורך הקטע (km)', 0.5, 5, 0.5, st.km1) + '<div class="lab-controls"><button type="button" class="btn" data-act="ride">▶ נסיעה</button></div>';
+            if (st.v === 'tariff') h = slider('min', 'משך הנסיעה (דקות)', 1, tariffScale().xmax, 1, st.min ?? 1) + '<div class="lab-controls"><button type="button" class="btn" data-act="newtar">תעריפים חדשים</button></div>';
+            if (st.v === 'carpool') h = slider('km', 'מרחק לכל כיוון (km)', 5, 60, 5, st.cp.km) + slider('price', 'מחיר לק"מ (₪)', 0.5, 3, 0.5, st.cp.price) + slider('n', 'מספר הנוסעים', 1, 4, 1, st.cp.n) + '<div class="lab-controls"><button type="button" class="btn" data-act="pool">לבד / ביחד</button></div>';
+            if (st.v === 'charge') h = slider('u', 'מתח (V)', 220, 230, 10, st.ch.u) + slider('i', 'זרם (A)', 6, 32, 2, st.ch.i) + slider('h', 'זמן (h)', 0.5, 10, 0.5, st.ch.h) + slider('kpk', 'ק"מ לקוט"ש', 4, 8, 1, st.ch.kpk) + slider('leak', 'זרם דלף (A)', 0, 0.1, 0.01, st.leak) +
+              '<div class="lab-controls"><button type="button" class="btn" data-act="charge">▶ טעינה</button><button type="button" class="btn" data-act="hour">שעה קדימה</button></div>';
+            if (st.v === 'euro') h = `<div class="lab-controls"><button type="button" class="btn" data-act="ss" aria-pressed="${st.ss}">start-stop: ${st.ss ? 'פועלת' : 'כבויה'}</button></div>`;
+            ctl.innerHTML = h;
+            ctl.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((inp) => inp.addEventListener('input', () => {
+              const k = inp.dataset.k!, val = Number(inp.value);
+              inp.nextElementSibling!.textContent = inp.value;
+              if (k === 'km1') st.km1 = val;
+              else if (k === 'min') st.min = val;
+              else if (k === 'km' || k === 'price' || k === 'n') (st.cp as Record<string, number>)[k] = val;
+              else if (k === 'leak') st.leak = val;
+              else { (st.ch as Record<string, number>)[k] = val; st.p = 1; }
+              if (k === 'km1') st.p = 0;
+              paint(); result();
+            }));
+            ctl.querySelectorAll<HTMLElement>('[data-act]').forEach((b) => b.addEventListener('click', () => {
+              const a = b.dataset.act;
+              if (a === 'ride') animate('ride', Math.min(4, 0.6 * tripMinutes(st.km1)));
+              if (a === 'newtar') { st.tar = randomTariffs(); st.min = 1; paint(); build(); }
+              if (a === 'pool') { st.pool = !st.pool; paint(); }
+              if (a === 'charge') animate('charge');
+              if (a === 'hour') { cancelAnimationFrame(raf); st.p = st.p >= 1 ? 0 : Math.min(1, st.p + 1 / st.ch.h); paint(); }
+              if (a === 'ss') { st.ss = !st.ss; paint(); build(); }
+              result();
+            }));
+            result();
+          };
+          box.querySelectorAll<HTMLElement>('[data-sx]').forEach((b) => b.addEventListener('click', () => {
+            const v = b.dataset.sx as View;
+            view(v, { min: v === 'tariff' ? Math.max(1, Math.round(st.tar.x / 2)) : null, p: v === 'charge' ? 1 : 0, showBE: true, cpShow: true, chShow: 'all', axes: true, plugNames: true });
+            build();
+          }));
+          build();
+        },
+      },
+    ];
+
+    const lab = runLab(root, 'smart-mobility', tasks, {
+      speakFix: (s) => s.replace(/kWh/g, 'קילוואט שעה').replace(/\bkm\b/g, 'קילומטר').replace(/₪/g, 'שקלים').replace(/NOx/g, 'נוקס').replace(/start-stop/g, 'סטארט סטופ'),
+    });
+    // אחרי בדיקה: מגלים את שמות הצירים, ומפעילים את start-stop
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (lab.current().id !== 'euro' || !root.querySelector('.lab-opts [data-state="right"]')) return;
+      st.axes = true; if (eq === 'ss') st.ss = true;
+      paint();
+    });
+    // אחרי לחיצה על מחבר: מראים את השמות
+    svg.querySelectorAll<SVGElement>('.sm-plugg').forEach((g) => g.addEventListener('click', () => {
+      if (lab.current().id === 'ccs') { st.plugNames = true; paint(); }
+    }));
+  }
+</script>

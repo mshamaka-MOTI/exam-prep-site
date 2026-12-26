@@ -1,0 +1,639 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: ניהול עסקי במוסך (737001/business). חמישה מבטים באיור אחד:
+// צורות התאגדות (לאן מגיע חוב), שני דוחות כספיים (מאזן ורווח והפסד), פחת (ערך הנכס לאורך השנים),
+// נקודת איזון (גרף הכנסות מול הוצאות) ומאזני תשומות ותפוקות.
+// החישובים והמאגרים: src/lib/businessFin.ts (נבדק ב־tests/business-fin.test.ts).
+// הסכומים בדוחות להמחשה בלבד. המספרים במשימות מוגרלים בכל כניסה.
+import '../../styles/labs.css';
+type Row = [string, string, string, number];
+// מזהה, שם, סכום (אלפי ₪), y עליון של השורה
+const bsRows: Row[] = [
+  ['bs-equip', 'ציוד (אחרי פחת)', '120', 136], ['bs-cash', 'מזומן ולקוחות', '180', 172],
+  ['bs-liab', 'הלוואה וספקים', '110', 236], ['bs-equity', 'הון הבעלים', '190', 272],
+];
+const plRows: Row[] = [
+  ['pl-rev', 'הכנסות', '900', 116], ['pl-parts', 'חלקים ושמנים', '−300', 152],
+  ['pl-fixed', 'שכר ושכירות', '−420', 188], ['pl-dep', 'פחת ציוד', '−30', 224],
+];
+---
+
+<section class="lab card" data-lab="business-fin" data-step-title="התנסות: המוסך כעסק">
+  <h2>התנסות: בוחרים צורת התאגדות, קוראים דוחות ומחשבים נקודת איזון</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    בסוף תדעו לבחור בין <b>עוסק מורשה</b> ל<b>חברה בע"מ</b> לפי תרחיש, להבדיל בין <b>מאזן</b> ל<b>דוח רווח והפסד</b>, לחשב <b>פחת</b> ו<b>נקודת איזון</b>, ולהשוות <b>תשומות</b> ל<b>תפוקות</b>.
+    המספרים מוגרלים בכל כניסה.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-bf-t" class="wd bf">
+        <title id="lab-bf-t">איור לפי המשימה: עוסק מורשה מול חברה בע"מ, מאזן ודוח רווח והפסד, פחת של נכס לאורך השנים, גרף נקודת איזון, או מאזני תשומות ותפוקות</title>
+
+        <!-- א. צורות התאגדות -->
+        <g class="bf-v" data-v="forms">
+          <text x="352" y="24" text-anchor="end" class="wd-t wd-b">צורות התאגדות: לאן מגיע חוב של העסק?</text>
+          <line x1="180" y1="40" x2="180" y2="462" class="bf-div" />
+          <text x="270" y="56" text-anchor="middle" class="wd-t wd-b">עוסק מורשה</text>
+          <text x="90" y="56" text-anchor="middle" class="wd-t wd-b">חברה בע&quot;מ</text>
+          <!-- חוב לספק -->
+          <text x="270" y="78" text-anchor="middle" class="wd-t bf-red">חוב לספק</text>
+          <text x="90" y="78" text-anchor="middle" class="wd-t bf-red">חוב לספק</text>
+          <line x1="270" y1="84" x2="270" y2="98" class="bf-debt" /><path d="M264 98 h12 l-6 8 z" class="bf-arrow" />
+          <line x1="90" y1="84" x2="90" y2="98" class="bf-debt" /><path d="M84 98 h12 l-6 8 z" class="bf-arrow" />
+          <!-- העסק -->
+          <g class="lab-hot" data-part="osek-biz" aria-label="נכסי העסק של עוסק מורשה">
+            <rect x="200" y="108" width="140" height="62" rx="6" class="bf-biz" />
+            <text x="270" y="134" text-anchor="middle" class="wd-t wd-b">המוסך</text>
+            <text x="270" y="155" text-anchor="middle" class="wd-t wd-s">נכסי העסק</text>
+          </g>
+          <g class="lab-hot" data-part="co-biz" aria-label="נכסי החברה בע&quot;מ">
+            <rect x="20" y="108" width="140" height="62" rx="6" class="bf-biz" />
+            <text x="90" y="134" text-anchor="middle" class="wd-t wd-b">המוסך</text>
+            <text x="90" y="155" text-anchor="middle" class="wd-t wd-s">נכסי החברה</text>
+          </g>
+          <!-- עוסק: החוב ממשיך לבית -->
+          <line x1="270" y1="172" x2="270" y2="244" class="bf-debt bf-flow" /><path d="M264 244 h12 l-6 8 z" class="bf-arrow" />
+          <text x="282" y="206" class="wd-t bf-red">אין הפרדה</text>
+          <!-- חברה: קיר ההפרדה -->
+          <line x1="90" y1="172" x2="90" y2="190" class="bf-debt" />
+          <g class="lab-hot" data-part="co-wall" aria-label="ההפרדה בין נכסי החברה לנכסים הפרטיים">
+            <rect x="16" y="192" width="148" height="18" class="bf-wall" />
+            <path d="M16 201 h148 M40 192 v9 M76 192 v9 M112 192 v9 M148 192 v9 M58 201 v9 M94 201 v9 M130 201 v9" class="bf-brick" />
+            <text x="90" y="230" text-anchor="middle" class="wd-t bf-green">הפרדה: אחריות מוגבלת</text>
+          </g>
+          <!-- הבתים -->
+          <g class="lab-hot" data-part="osek-home" aria-label="הבית הפרטי של העוסק המורשה">
+            <path d="M214 292 L270 256 L326 292 Z" class="bf-roof bf-risk" />
+            <rect x="228" y="292" width="84" height="56" class="bf-house bf-risk" />
+            <rect x="262" y="318" width="16" height="30" class="bf-door" />
+            <text x="270" y="370" text-anchor="middle" class="wd-t">הבית הפרטי</text>
+            <text x="270" y="390" text-anchor="middle" class="wd-t wd-b bf-red">בסיכון</text>
+          </g>
+          <g class="lab-hot" data-part="co-home" aria-label="הבית הפרטי של בעל המניות">
+            <path d="M34 292 L90 256 L146 292 Z" class="bf-roof bf-safe" />
+            <rect x="48" y="292" width="84" height="56" class="bf-house bf-safe" />
+            <rect x="82" y="318" width="16" height="30" class="bf-door" />
+            <text x="90" y="370" text-anchor="middle" class="wd-t">הבית הפרטי</text>
+            <text x="90" y="390" text-anchor="middle" class="wd-t wd-b bf-green">מוגן</text>
+          </g>
+          <text x="270" y="418" text-anchor="middle" class="wd-t wd-s">הקמה ודיווח פשוטים</text>
+          <text x="270" y="437" text-anchor="middle" class="wd-t wd-s">מס הכנסה כיחיד</text>
+          <text x="270" y="456" text-anchor="middle" class="wd-t wd-s">קשה לגייס הון</text>
+          <text x="90" y="418" text-anchor="middle" class="wd-t wd-s">עורך דין, רואה חשבון</text>
+          <text x="90" y="437" text-anchor="middle" class="wd-t wd-s">מס חברות ומס דיבידנד</text>
+          <text x="90" y="456" text-anchor="middle" class="wd-t wd-s">גיוס הון ומניות</text>
+        </g>
+
+        <!-- ב. שני דוחות כספיים -->
+        <g class="bf-v" data-v="stmt" hidden>
+          <text x="352" y="24" text-anchor="end" class="wd-t wd-b">שני דוחות כספיים של המוסך</text>
+          <!-- מאזן -->
+          <rect x="186" y="38" width="166" height="300" rx="6" class="bf-doc" />
+          <text x="342" y="62" text-anchor="end" class="wd-t wd-b">מאזן</text>
+          <text x="342" y="82" text-anchor="end" class="wd-t wd-s">צילום של רגע</text>
+          <text x="342" y="102" text-anchor="end" class="wd-t wd-s">ליום</text>
+          <text x="306" y="102" text-anchor="end" class="wd-t wd-s" direction="ltr">31.12</text>
+          <rect x="196" y="48" width="26" height="18" rx="3" class="bf-cam" /><circle cx="209" cy="57" r="5" class="bf-cam-l" />
+          <text x="342" y="128" text-anchor="end" class="wd-t bf-head">נכסים</text>
+          <text x="342" y="228" text-anchor="end" class="wd-t bf-head">התחייבויות והון</text>
+          {bsRows.map(([id, n, v, y]) => (
+            <g class="lab-hot" data-part={id} aria-label={`שורה במאזן: ${n}`}>
+              <rect x="192" y={y} width="154" height="32" rx="4" class="bf-row" />
+              <text x="340" y={y + 21} text-anchor="end" class="wd-t">{n}</text>
+              <text x="198" y={y + 21} class="wd-t bf-num" direction="ltr">{v}</text>
+            </g>
+          ))}
+          <text x="269" y="328" text-anchor="middle" class="wd-t wd-s bf-small">אלפי ₪, להמחשה</text>
+          <!-- רווח והפסד -->
+          <rect x="8" y="38" width="166" height="300" rx="6" class="bf-doc" />
+          <text x="164" y="62" text-anchor="end" class="wd-t wd-b">רווח והפסד</text>
+          <text x="164" y="82" text-anchor="end" class="wd-t wd-s">סרט של תקופה</text>
+          <text x="164" y="102" text-anchor="end" class="wd-t wd-s">לשנה שלמה</text>
+          {plRows.map(([id, n, v, y]) => (
+            <g class="lab-hot" data-part={id} aria-label={`שורה בדוח רווח והפסד: ${n}`}>
+              <rect x="14" y={y} width="154" height="32" rx="4" class="bf-row" />
+              <text x="162" y={y + 21} text-anchor="end" class="wd-t">{n}</text>
+              <text x="20" y={y + 21} class="wd-t bf-num" direction="ltr">{v}</text>
+            </g>
+          ))}
+          <line x1="16" y1="264" x2="166" y2="264" class="wd-w" />
+          <g class="lab-hot" data-part="pl-profit" aria-label="שורה בדוח רווח והפסד: רווח">
+            <rect x="14" y="270" width="154" height="32" rx="4" class="bf-row bf-row-b" />
+            <text x="162" y="291" text-anchor="end" class="wd-t wd-b">רווח</text>
+            <text x="20" y="291" class="wd-t wd-b bf-num" direction="ltr">150</text>
+          </g>
+          <text x="91" y="328" text-anchor="middle" class="wd-t wd-s bf-small">אלפי ₪, להמחשה</text>
+          <!-- ציר זמן: תקופה מול רגע -->
+          <text x="352" y="370" text-anchor="end" class="wd-t wd-b">על ציר הזמן של שנה</text>
+          <line x1="24" y1="420" x2="336" y2="420" class="wd-w" />
+          <path d="M24 414 v12 M336 414 v12" class="wd-w" />
+          <path d="M24 402 v-8 h312 v8" class="bf-period" />
+          <text x="180" y="388" text-anchor="middle" class="wd-t bf-blue">רווח והפסד: כל התקופה</text>
+          <circle cx="336" cy="420" r="7" class="bf-moment" />
+          <text x="336" y="446" text-anchor="end" class="wd-t bf-orange">מאזן: רגע אחד בסוף</text>
+          <text x="24" y="446" class="wd-t wd-s">תחילת השנה</text>
+        </g>
+
+        <!-- ג. פחת -->
+        <g class="bf-v" data-v="dep" hidden>
+          <text x="352" y="24" text-anchor="end" class="wd-t wd-b">פחת: ערך הנכס יורד כל שנה</text>
+          <text x="340" y="56" text-anchor="end" class="wd-t">פחת שנתי:</text>
+          <text x="270" y="56" text-anchor="end" class="wd-t wd-b bf-red" direction="ltr" data-dep-annual>?</text>
+          <text x="238" y="56" text-anchor="end" class="wd-t">אלפי ₪</text>
+          <text x="50" y="80" class="wd-t wd-s bf-small">אלפי ₪</text>
+          <line x1="48" y1="90" x2="48" y2="330" class="wd-w" />
+          <line x1="48" y1="330" x2="340" y2="330" class="wd-w" />
+          <g data-dep-bars></g>
+          <text x="194" y="366" text-anchor="middle" class="wd-t wd-s">שנים מהקנייה</text>
+          <rect x="186" y="382" width="166" height="80" rx="6" class="bf-doc" />
+          <text x="344" y="404" text-anchor="end" class="wd-t wd-b bf-blue">בדוח רווח והפסד:</text>
+          <text x="344" y="424" text-anchor="end" class="wd-t">הוצאה, הרווח קטן</text>
+          <text x="344" y="444" text-anchor="end" class="wd-t wd-s">אבל לא יוצא כסף</text>
+          <rect x="8" y="382" width="166" height="80" rx="6" class="bf-doc" />
+          <text x="166" y="404" text-anchor="end" class="wd-t wd-b bf-orange">במאזן:</text>
+          <text x="166" y="424" text-anchor="end" class="wd-t">ערך הנכס קטן</text>
+          <text x="166" y="444" text-anchor="end" class="wd-t wd-s">החלק האדום: הפחת שנצבר</text>
+        </g>
+
+        <!-- ד. נקודת איזון -->
+        <g class="bf-v" data-v="be" hidden>
+          <text x="352" y="24" text-anchor="end" class="wd-t wd-b">נקודת איזון: הכנסות מול הוצאות</text>
+          <text x="52" y="60" class="wd-t wd-s bf-small">אלפי ₪</text>
+          <g data-be-plot></g>
+          <text x="194" y="354" text-anchor="middle" class="wd-t wd-s">שעות עבודה בחודש</text>
+          <text x="340" y="378" text-anchor="end" class="wd-t">נקודת איזון:</text>
+          <text x="258" y="378" text-anchor="end" class="wd-t wd-b" direction="ltr" data-be-v>?</text>
+          <text x="218" y="378" text-anchor="end" class="wd-t">שעות</text>
+          <g data-be-sold>
+            <text x="340" y="398" text-anchor="end" class="wd-t">שעות שנמכרו:</text>
+            <text x="250" y="398" text-anchor="end" class="wd-t wd-b bf-purple" direction="ltr" data-be-h></text>
+          </g>
+          <g data-be-res>
+            <text x="340" y="418" text-anchor="end" class="wd-t wd-b" data-be-rl>רווח:</text>
+            <text x="290" y="418" text-anchor="end" class="wd-t wd-b" direction="ltr" data-be-rv></text>
+          </g>
+          <line x1="318" y1="440" x2="340" y2="440" class="bf-rev" /><text x="312" y="445" text-anchor="end" class="wd-t bf-small">הכנסות</text>
+          <line x1="218" y1="440" x2="240" y2="440" class="bf-cost" /><text x="212" y="445" text-anchor="end" class="wd-t bf-small">הוצאות כוללות</text>
+          <line x1="100" y1="440" x2="122" y2="440" class="bf-fix" /><text x="94" y="445" text-anchor="end" class="wd-t bf-small">קבועות</text>
+          <rect x="328" y="454" width="12" height="10" class="bf-loss" /><text x="322" y="464" text-anchor="end" class="wd-t bf-small">הפסד</text>
+          <rect x="258" y="454" width="12" height="10" class="bf-gain" /><text x="252" y="464" text-anchor="end" class="wd-t bf-small">רווח</text>
+          <line x1="176" y1="452" x2="176" y2="466" class="bf-now" /><text x="168" y="464" text-anchor="end" class="wd-t bf-small">השעות שנמכרו</text>
+        </g>
+
+        <!-- ה. תשומות ותפוקות -->
+        <g class="bf-v" data-v="io" hidden>
+          <text x="352" y="24" text-anchor="end" class="wd-t wd-b">תשומות מול תפוקות בחודש</text>
+          <rect x="174" y="170" width="12" height="180" class="bf-post" />
+          <rect x="120" y="350" width="120" height="14" rx="3" class="bf-post" />
+          <g data-beam>
+            <line x1="60" y1="170" x2="300" y2="170" class="bf-beam" />
+          </g>
+          <path d="M168 182 L180 160 L192 182 Z" class="bf-post" />
+          <g data-pan="in">
+            <path d="M300 170 L262 252 M300 170 L338 252" class="wd-w" />
+            <path d="M256 252 Q300 290 344 252 Z" class="bf-pan bf-pan-in" />
+            <text x="300" y="240" text-anchor="middle" class="wd-t wd-b">תשומות</text>
+            <text x="300" y="270" text-anchor="middle" class="wd-t wd-b" direction="ltr" data-io="in"></text>
+          </g>
+          <g data-pan="out">
+            <path d="M60 170 L22 252 M60 170 L98 252" class="wd-w" />
+            <path d="M16 252 Q60 290 104 252 Z" class="bf-pan bf-pan-out" />
+            <text x="60" y="240" text-anchor="middle" class="wd-t wd-b">תפוקות</text>
+            <text x="60" y="270" text-anchor="middle" class="wd-t wd-b" direction="ltr" data-io="out"></text>
+          </g>
+          <text x="352" y="392" text-anchor="end" class="wd-t wd-s">עבודה, חומרים, עלויות</text>
+          <text x="8" y="392" class="wd-t wd-s">עבודות שהסתיימו, הכנסות</text>
+          <text x="180" y="428" text-anchor="middle" class="wd-t wd-b" data-io-res>?</text>
+          <text x="180" y="456" text-anchor="middle" class="wd-t wd-s bf-small">סכומים באלפי ₪</text>
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>חברה בע"מ</b>: הפרדה בין נכסי החברה לנכסים הפרטיים (אחריות מוגבלת), גיוס הון. מחיר: עורך דין, רואה חשבון, אגרות, דוחות שנתיים ו"כפל מס". <b>עוסק מורשה</b>: פשוט וזול, אבל בלי הפרדה.</span>
+        <span><b>מאזן</b>: נכסים, התחייבויות והון ב<b>רגע</b> מסוים. <b>רווח והפסד</b>: הכנסות פחות הוצאות ב<b>תקופה</b>.</span>
+        <span><b>פחת</b>: ירידת ערך של נכס קבוע לאורך חיי השימוש. כאן בשיטת הקו הישר: <bdi dir="ltr">פחת שנתי = מחיר ÷ שנות שימוש</bdi>.</span>
+        <span><b>נקודת איזון</b>: <bdi dir="ltr">תרומה לשעה = מחיר − הוצאה משתנה</bdi>, ו־<bdi dir="ltr">נקודת איזון = הוצאות קבועות ÷ תרומה</bdi>.</span>
+        <span>הסכומים בדוחות להמחשה בלבד.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737001/business': [
+      { id: '737001/2026-spring/q03', t: 'חברה בע"מ מול עוסק מורשה, ופחת' },
+      { id: '737001/2025-spring/q03', t: 'חברה בע"מ מול עוסק מורשה: נכסים' },
+      { id: '737001/2023-spring/q04', t: 'מאזן מול רווח והפסד, תשומות ותפוקות' },
+      { id: '737001/2022-spring/q04', t: 'פחת וחיי הנכס' },
+      { id: '737001/practice/biz-04', t: 'נקודת איזון' },
+      { id: '737001/practice/biz-05', t: 'הוצאה קבועה' },
+      { id: '737001/practice/biz-02', t: 'השפעת הפחת על הרווח' },
+      { id: '737001/practice/biz-06', t: 'תשומות ותפוקות' },
+    ],
+  }} />
+</section>
+
+<style>
+  .bf .bf-v[hidden] { display: none; }
+  .bf .bf-div { stroke: #cbd5e1; stroke-dasharray: 4 4; }
+  .bf .bf-red { fill: #b91c1c; }
+  .bf .bf-green { fill: #15803d; }
+  .bf .bf-blue { fill: #1d4ed8; }
+  .bf .bf-orange { fill: #c2410c; }
+  .bf .bf-purple { fill: #6d28d9; }
+  .bf .bf-small { font-size: 12.5px; }
+  .bf .bf-debt { stroke: #dc2626; stroke-width: 3; }
+  .bf .bf-flow { stroke-dasharray: 7 5; animation: bf-dash 1.2s linear infinite; }
+  @keyframes bf-dash { to { stroke-dashoffset: -24; } }
+  .bf .bf-arrow { fill: #dc2626; }
+  .bf .bf-biz { fill: #dbeafe; stroke: #1e3a8a; stroke-width: 1.4; }
+  .bf .bf-wall { fill: #d97706; stroke: #78350f; stroke-width: 1.4; }
+  .bf .bf-brick { stroke: #fde68a; stroke-width: 1.2; fill: none; }
+  .bf .bf-house { stroke: #1f2937; stroke-width: 1.4; }
+  .bf .bf-roof { stroke: #1f2937; stroke-width: 1.4; }
+  .bf .bf-risk { fill: #fecaca; }
+  .bf .bf-safe { fill: #bbf7d0; }
+  .bf .bf-door { fill: #fff; stroke: #1f2937; }
+  .bf .bf-doc { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.2; }
+  .bf .bf-row { fill: #fff; stroke: #e2e8f0; }
+  .bf .bf-row-b { fill: #eff6ff; stroke: #93c5fd; }
+  .bf .bf-head { fill: #475569; font-size: 12.5px; }
+  .bf .bf-num { font-family: ui-monospace, Consolas, monospace; }
+  .bf .bf-cam { fill: #64748b; } .bf .bf-cam-l { fill: #e2e8f0; }
+  .bf .bf-period { fill: none; stroke: #2563eb; stroke-width: 2.5; }
+  .bf .bf-moment { fill: #ea580c; }
+  .bf .bf-bar { fill: #60a5fa; stroke: #1e40af; stroke-width: 1; transform-box: fill-box; transform-origin: bottom; }
+  .bf .bf-bar.grow { animation: bf-grow 0.45s ease-out backwards; }
+  @keyframes bf-grow { from { transform: scaleY(0); } }
+  .bf .bf-acc { fill: #fee2e2; stroke: #dc2626; stroke-dasharray: 3 2; }
+  .bf .bf-grid { stroke: #e2e8f0; }
+  .bf .bf-rev { stroke: #2563eb; stroke-width: 3; }
+  .bf .bf-cost { stroke: #ea580c; stroke-width: 3; }
+  .bf .bf-fix { stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 4; }
+  .bf .bf-loss { fill: #fecaca; fill-opacity: 0.8; }
+  .bf .bf-gain { fill: #bbf7d0; fill-opacity: 0.8; }
+  .bf .bf-now { stroke: #7c3aed; stroke-width: 2; stroke-dasharray: 4 3; }
+  .bf .bf-gap { stroke-width: 6; stroke-linecap: round; }
+  .bf .bf-gap.pos { stroke: #16a34a; } .bf .bf-gap.neg { stroke: #dc2626; }
+  .bf .bf-bep { fill: #fff; stroke: #111827; stroke-width: 2.5; }
+  .bf .bf-post { fill: #94a3b8; stroke: #334155; stroke-width: 1.2; }
+  .bf .bf-beam { stroke: #334155; stroke-width: 6; stroke-linecap: round; }
+  .bf .bf-pan { stroke: #1f2937; stroke-width: 1.4; }
+  .bf .bf-pan-in { fill: #fed7aa; } .bf .bf-pan-out { fill: #bfdbfe; }
+  .bf [hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .bf .bf-flow, .bf .bf-bar.grow { animation: none; } }
+  .bf-ex-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task } from '../../lib/lab';
+  import {
+    breakEven, profitAt, contribution, revenueAt, totalCostAt, annualDep, bookValue, ioState, genBe, genDep,
+    FORM_CASES, STMT_ITEMS, COST_ITEMS, type BeCase,
+  } from '../../lib/businessFin';
+
+  type View = 'forms' | 'stmt' | 'dep' | 'be' | 'io';
+  type BT = Task & { v: View; reveal?: () => void };
+
+  const root = document.querySelector<HTMLElement>('[data-lab="business-fin"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.bf')!;
+    const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const nf = (n: number) => (Math.round(n * 100) / 100).toLocaleString('en-US');
+    const N = (n: number) => `<bdi dir="ltr">${nf(n)}</bdi>`;
+    const setView = (v: View) => svg.querySelectorAll<SVGElement>('.bf-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== v));
+    const rnd = <T,>(a: readonly T[], not?: T) => { let x: T; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === not); return x; };
+
+    // ---- נקודת איזון: גרף ----
+    let beHMax = 600;
+    function drawBe(c: { fixed: number; price: number; varCost: number }, h: number | null, showBe: boolean, showRes: boolean, hMax?: number) {
+      const { fixed: F, price: p, varCost: v } = c;
+      const be = breakEven(F, p, v);
+      beHMax = hMax ?? Math.max(100, Math.ceil(Math.max(isFinite(be) ? be * 1.8 : 0, (h ?? 0) * 1.15) / 50) * 50);
+      const X0 = 50, Y0 = 320, W = 285, H = 250;
+      const yTop = Math.max(revenueAt(p, beHMax), totalCostAt(F, v, beHMax), F * 1.2) / 1000;
+      const step = [10, 20, 25, 50, 100, 200, 250, 500].find((s) => yTop / s <= 5) ?? 1000;
+      const yMax = Math.ceil(yTop / step) * step * 1000;
+      const sx = (x: number) => X0 + (x / beHMax) * W, sy = (m: number) => Y0 - (m / yMax) * H;
+      const P = (x: number, m: number) => `${sx(x).toFixed(1)},${sy(m).toFixed(1)}`;
+      let s = '';
+      for (let m = step * 1000; m <= yMax; m += step * 1000) s += `<line x1="${X0}" y1="${sy(m)}" x2="${X0 + W}" y2="${sy(m)}" class="bf-grid"/><text x="${X0 - 4}" y="${sy(m) + 4}" text-anchor="end" class="wd-t wd-s bf-small" direction="ltr">${m / 1000}</text>`;
+      for (const x of [0, beHMax / 2, beHMax]) s += `<text x="${sx(x)}" y="336" text-anchor="middle" class="wd-t wd-s bf-small" direction="ltr">${x}</text>`;
+      const cost = (x: number) => totalCostAt(F, v, x), rev = (x: number) => revenueAt(p, x);
+      if (isFinite(be) && be < beHMax) {
+        s += `<polygon points="${P(0, F)} ${P(be, rev(be))} ${P(0, 0)}" class="bf-loss"/>`;
+        s += `<polygon points="${P(be, rev(be))} ${P(beHMax, rev(beHMax))} ${P(beHMax, cost(beHMax))}" class="bf-gain"/>`;
+      } else s += `<polygon points="${P(0, F)} ${P(beHMax, cost(beHMax))} ${P(beHMax, rev(beHMax))} ${P(0, 0)}" class="bf-loss"/>`;
+      s += `<line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y0 - H}" class="wd-w"/><line x1="${X0}" y1="${Y0}" x2="${X0 + W}" y2="${Y0}" class="wd-w"/>`;
+      s += `<line x1="${sx(0)}" y1="${sy(F)}" x2="${sx(beHMax)}" y2="${sy(F)}" class="bf-fix"/>`;
+      s += `<line x1="${sx(0)}" y1="${sy(F)}" x2="${sx(beHMax)}" y2="${sy(cost(beHMax))}" class="bf-cost"/>`;
+      s += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(beHMax)}" y2="${sy(rev(beHMax))}" class="bf-rev"/>`;
+      if (h !== null) {
+        const hx = sx(Math.min(h, beHMax));
+        s += `<line x1="${hx}" y1="${Y0}" x2="${hx}" y2="${Y0 - H}" class="bf-now"/>`;
+        if (showRes && h <= beHMax && h > 0) s += `<line x1="${hx}" y1="${sy(rev(h))}" x2="${hx}" y2="${sy(cost(h))}" class="bf-gap ${rev(h) >= cost(h) ? 'pos' : 'neg'}"/>`;
+      }
+      if (showBe && isFinite(be) && be <= beHMax) s += `<line x1="${sx(be)}" y1="${Y0}" x2="${sx(be)}" y2="${sy(rev(be))}" class="bf-fix"/><circle cx="${sx(be)}" cy="${sy(rev(be))}" r="6" class="bf-bep"/>`;
+      q('[data-be-plot]').innerHTML = s;
+      q('[data-be-v]').textContent = showBe ? (isFinite(be) ? nf(be) : '—') : '?';
+      q('[data-be-sold]').toggleAttribute('hidden', h === null);
+      q('[data-be-h]').textContent = h === null ? '' : String(h);
+      q('[data-be-res]').toggleAttribute('hidden', h === null || !showRes);
+      if (h !== null) {
+        const pr = profitAt(F, p, v, h);
+        const rl = q('[data-be-rl]'), rv = q('[data-be-rv]');
+        rl.textContent = pr >= 0 ? 'רווח:' : 'הפסד:';
+        rv.textContent = `${nf(Math.abs(pr))} ₪`;
+        rl.setAttribute('class', `wd-t wd-b ${pr >= 0 ? 'bf-green' : 'bf-red'}`);
+        rv.setAttribute('class', `wd-t wd-b ${pr >= 0 ? 'bf-green' : 'bf-red'}`);
+      }
+    }
+
+    // ---- פחת: עמודות ערך הנכס ----
+    function drawDep(cost: number, life: number, showAll: boolean) {
+      const X0 = 48, Y0 = 330, W = 290, H = 220;
+      const n = life + 1, slot = W / n, bw = slot * 0.62;
+      const anim = !still();
+      let s = '';
+      for (let k = 0; k <= life; k++) {
+        const bv = bookValue(cost, life, k);
+        const x = X0 + slot * k + (slot - bw) / 2, hFull = H, hb = (bv / cost) * H;
+        if (k > 0) s += `<rect x="${x}" y="${Y0 - hFull}" width="${bw}" height="${hFull - hb}" class="bf-acc"/>`;
+        if (hb > 0) s += `<rect x="${x}" y="${Y0 - hb}" width="${bw}" height="${hb}" class="bf-bar${anim ? ' grow' : ''}" style="animation-delay:${k * 0.12}s"/>`;
+        s += `<text x="${x + bw / 2}" y="346" text-anchor="middle" class="wd-t wd-s bf-small" direction="ltr">${k}</text>`;
+        if ((k === 0 || showAll) && (n <= 7 || k % 2 === 0 || k === life)) s += `<text x="${x + bw / 2}" y="${Y0 - Math.max(hb, 0) - 6}" text-anchor="middle" class="wd-t bf-small" direction="ltr">${nf(bv)}</text>`;
+      }
+      q('[data-dep-bars]').innerHTML = s;
+      q('[data-dep-annual]').textContent = showAll ? nf(annualDep(cost, life)) : '?';
+    }
+
+    // ---- מאזניים: תשומות ותפוקות ----
+    let ang = 0, raf = 0;
+    function setScale(a: number) {
+      ang = a;
+      const r = (a * Math.PI) / 180, L = 120;
+      q('[data-beam]').setAttribute('transform', `rotate(${a.toFixed(2)} 180 170)`);
+      const dy = L * Math.sin(r), dx = L * (Math.cos(r) - 1);
+      q('[data-pan="in"]').setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+      q('[data-pan="out"]').setAttribute('transform', `translate(${(-dx).toFixed(2)} ${(-dy).toFixed(2)})`);
+    }
+    function tiltTo(target: number) {
+      cancelAnimationFrame(raf);
+      if (still()) return setScale(target);
+      const from = ang, t0 = performance.now();
+      const stepF = (t: number) => {
+        const u = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - u, 3);
+        setScale(from + (target - from) * e);
+        if (u < 1) raf = requestAnimationFrame(stepF);
+      };
+      raf = requestAnimationFrame(stepF);
+    }
+
+    // ---- משימות ----
+    let form = FORM_CASES[0], stmt = STMT_ITEMS[0], costItem = COST_ITEMS[0];
+    let be: BeCase = genBe(), dep = genDep(), sold = 0, io = { inp: 100, out: 120 };
+
+    const formOpts = () => {
+      const T = form;
+      return [
+        { t: 'עוסק מורשה', ok: T.ans === 'osek', why: T.osek },
+        { t: 'חברה בע"מ', ok: T.ans === 'co', why: T.co },
+      ];
+    };
+    const COST_WHY = {
+      fixed: 'הוצאה קבועה לא תלויה במספר העבודות: משלמים אותה גם בחודש בלי אף רכב. בגרף זה הקו האופקי המקווקו.',
+      var: 'הוצאה משתנה גדלה עם מספר העבודות: כל עבודה צורכת עוד. בגרף היא מה שמטה את קו ההוצאות הכוללות למעלה.',
+    };
+
+    const tasks: BT[] = [
+      {
+        id: 'form-case', v: 'forms', title: 'בוחרים צורת התאגדות',
+        setup: () => { form = rnd(FORM_CASES, form); tasks[0].options = formOpts(); },
+        prompt: () => `<b>תרחיש:</b> ${form.t} איזו צורת התאגדות מתאימה לו יותר?`,
+        options: [],
+      },
+      {
+        id: 'form-risk', v: 'forms', title: 'מי בסיכון כשיש חוב?',
+        prompt: () => 'העסק נכנס לחוב גדול לספק ולא מצליח לשלם. <b>לחצו באיור על הנכס הפרטי שנמצא בסיכון.</b>',
+        find: {
+          'osek-home': [true, 'נכון. בעוסק מורשה <b>אין הפרדה</b> בין נכסי העסק לנכסים הפרטיים. חובות העסק יכולים להגיע גם לבית.'],
+          'co-home': [false, 'לא. בחברה בע"מ יש <b>הפרדה</b>, ואחריות בעלי המניות מוגבלת להון שהשקיעו. הבית שלהם מוגן.'],
+          'osek-biz': [false, 'נכסי העסק בסיכון בשתי הצורות. השאלה היא על נכס <b>פרטי</b>: חפשו בית.'],
+          'co-biz': [false, 'נכסי החברה אכן בסיכון. אבל השאלה היא על נכס <b>פרטי</b> של הבעלים.'],
+          'co-wall': [false, 'זו ההפרדה עצמה. היא מגינה על הבית בחברה בע"מ. איפה אין הפרדה כזו?'],
+        },
+      },
+      {
+        id: 'co-tax', v: 'forms', title: 'מס בחברה בע"מ',
+        prompt: () => 'חבר אומר: "בחברה בע"מ לא משלמים מס." מה נכון?',
+        options: [
+          { t: 'הוא צודק: חברה בע"מ פטורה ממס', why: 'לא. זו טעות נפוצה בבחינה. החברה משלמת <b>מס חברות</b>.' },
+          { t: 'בעלי המניות משלמים מס הכנסה כיחיד, כמו עוסק מורשה', why: 'לא. מס הכנסה כיחיד הוא של <b>עוסק מורשה</b>. בחברה בע"מ יש מס חברות, ואחריו מס על הדיבידנד.' },
+          { t: 'החברה משלמת מס חברות, ובעלי המניות משלמים מס נוסף על הדיבידנד', ok: true, why: 'נכון. זה נקרא <b>"כפל מס"</b>: פעם מס חברות על הרווח, ופעם מס על הדיבידנד שמחולק לבעלי המניות.' },
+        ],
+      },
+      {
+        id: 'stmt-which', v: 'stmt', title: 'מאזן או רווח והפסד?',
+        setup: () => {
+          stmt = rnd(STMT_ITEMS, stmt);
+          tasks[3].options = [
+            { t: 'במאזן', ok: stmt.ans === 'bs', why: (stmt.ans === 'bs' ? 'נכון. ' : 'לא. ') + stmt.why },
+            { t: 'בדוח רווח והפסד', ok: stmt.ans === 'pl', why: (stmt.ans === 'pl' ? 'נכון. ' : 'לא. ') + stmt.why },
+          ];
+        },
+        prompt: () => `באיזה דוח נמצא את הנתון: <b>${stmt.t}</b>?`,
+        options: [],
+      },
+      {
+        id: 'stmt-dep', v: 'stmt', title: 'איפה נרשם הפחת?',
+        prompt: () => 'פחת נרשם כ<b>הוצאה</b>. <b>לחצו על השורה שבה הפחת מקטין את הרווח.</b>',
+        find: {
+          'pl-dep': [true, 'נכון. בדוח רווח והפסד הפחת הוא <b>הוצאה</b>, ולכן הרווח החייב במס קטן. כאן 30 אלף ₪ פחות רווח, בלי שיצא שקל מהקופה.'],
+          'bs-equip': [false, 'קרוב: במאזן הפחת <b>מקטין את ערך הציוד</b>. אבל כהוצאה שמקטינה את הרווח הוא נרשם בדוח רווח והפסד.'],
+          'pl-profit': [false, 'זו התוצאה: הרווח. הפחת הוא אחת משורות ההוצאה שמעליה.'],
+          'pl-rev': [false, 'אלה הכנסות. פחת הוא הוצאה.'],
+          'pl-parts': [false, 'זו הוצאה על חלקים ושמנים. חפשו את שורת הפחת.'],
+          'pl-fixed': [false, 'אלה הוצאות שכר ושכירות. חפשו את שורת הפחת.'],
+          'bs-cash': [false, 'לא. פחת הוא <b>לא</b> יציאה של כסף, ולכן המזומן לא קטן בגללו.'],
+          'bs-liab': [false, 'אלה התחייבויות במאזן. הפחת לא משנה אותן.'],
+          'bs-equity': [false, 'זה ההון במאזן. חפשו את השורה שבה הפחת נרשם כהוצאה.'],
+        },
+      },
+      {
+        id: 'dep-calc', v: 'dep', title: 'מחשבים פחת שנתי',
+        setup: () => { dep = genDep(); drawDep(dep.cost, dep.life, false); },
+        prompt: () => `מעמד הרמה עלה ${N(dep.cost)} אלף ₪, ושנות השימוש שלו ${N(dep.life)}. בשיטת הקו הישר המחיר מתחלק שווה על השנים. <b>מה הפחת השנתי?</b> כתבו באלפי ₪.`,
+        field: 'אלפי ₪',
+        check: (x) => {
+          const { cost, life, annual } = dep;
+          if (near(x, annual, 0.01)) {
+            drawDep(cost, life, true);
+            return [true, `נכון. ${N(cost)} ÷ ${N(life)} = ${N(annual)} אלף ₪ בשנה. בדוח רווח והפסד זו הוצאה שמקטינה את הרווח. במאזן ערך המעמד יורד: אחרי שנתיים ${N(bookValue(cost, life, 2))} אלף ₪.`];
+          }
+          if (near(x, cost, 0.01)) return [false, 'זה כל המחיר. את המחיר מחלקים במספר שנות השימוש.'];
+          if (near(x, cost * life, 0.01)) return [false, 'הכפלתם. צריך לחלק: מחיר ÷ שנות שימוש.'];
+          return [false, `מחלקים את המחיר במספר שנות השימוש: ${N(cost)} ÷ ${N(life)}.`];
+        },
+      },
+      {
+        id: 'dep-life', v: 'dep', title: 'חיים ארוכים, פחת...?',
+        setup: () => drawDep(100, 5, true),
+        reveal: () => drawDep(100, 10, true),
+        prompt: () => 'באיור: נכס של 100 אלף ₪ ל־5 שנים. אם שנות השימוש שלו <b>ארוכות יותר</b> (10 שנים), מה קורה לפחת <b>בכל שנה</b>?',
+        options: [
+          { t: 'הפחת השנתי גדל', why: 'לא. המחיר מתחלק על <b>יותר</b> שנים, ולכן כל שנה מקבלת חלק קטן יותר. ראו באיור: 10 אלף ₪ בשנה במקום 20.' },
+          { t: 'הפחת השנתי קטן', ok: true, why: 'נכון. 100 אלף ₪ על 5 שנים: 20 אלף בשנה. על 10 שנים: 10 אלף בשנה. ראו באיור.' },
+          { t: 'הפחת השנתי לא משתנה', why: 'לא. הפחת השנתי תלוי בשנות השימוש: המחיר מתחלק עליהן. ראו באיור: 10 אלף ₪ בשנה במקום 20.' },
+        ],
+      },
+      {
+        id: 'cost-kind', v: 'be', title: 'קבועה או משתנה?',
+        setup: () => {
+          costItem = rnd(COST_ITEMS, costItem);
+          drawBe({ fixed: 60000, price: 300, varCost: 100 }, null, true, false);
+          const a = costItem.ans;
+          tasks[7].options = [
+            { t: 'הוצאה קבועה', ok: a === 'fixed', why: (a === 'fixed' ? 'נכון. ' : 'לא. ') + COST_WHY[a] },
+            { t: 'הוצאה משתנה', ok: a === 'var', why: (a === 'var' ? 'נכון. ' : 'לא. ') + COST_WHY[a] },
+          ];
+        },
+        prompt: () => `<b>${costItem.t}</b> במוסך: איזו הוצאה זו?`,
+        options: [],
+      },
+      {
+        id: 'be-calc', v: 'be', title: 'מחשבים נקודת איזון',
+        setup: () => { be = genBe(); drawBe(be, null, false, false); },
+        prompt: () => `ההוצאות הקבועות של מוסך הן ${N(be.fixed)} ₪ בחודש. שעת עבודה נמכרת ב־${N(be.price)} ₪, וההוצאה המשתנה לשעה ${N(be.varCost)} ₪. <b>כמה שעות בחודש צריך למכור כדי להגיע לנקודת האיזון?</b>`,
+        field: 'שעות',
+        check: (x) => {
+          const c = contribution(be.price, be.varCost);
+          if (near(x, be.be, 0.5)) {
+            drawBe(be, null, true, false);
+            return [true, `נכון. תרומה לשעה: ${N(be.price)} − ${N(be.varCost)} = ${N(c)} ₪. נקודת איזון: ${N(be.fixed)} ÷ ${N(c)} = ${N(be.be)} שעות. שם קו ההכנסות פוגש את קו ההוצאות.`];
+          }
+          if (near(x, be.fixed / be.price, 0.6)) return [false, `חילקתם במחיר המלא. קודם מחסירים את ההוצאה המשתנה: ${N(be.price)} − ${N(be.varCost)}.`];
+          return [false, `שני צעדים: תרומה לשעה = מחיר − הוצאה משתנה. אחר כך הוצאות קבועות ÷ תרומה.`];
+        },
+      },
+      {
+        id: 'be-profit', v: 'be', title: 'רווח או הפסד?',
+        setup: () => {
+          be = genBe();
+          const d = pick(2, 10) * 10 * (Math.random() < 0.5 ? -1 : 1);
+          sold = Math.max(40, be.be + d);
+          drawBe(be, sold, true, false);
+        },
+        prompt: () => `קבועות ${N(be.fixed)} ₪ בחודש, מחיר שעה ${N(be.price)} ₪, הוצאה משתנה לשעה ${N(be.varCost)} ₪ (נקודת האיזון: ${N(be.be)} שעות). החודש נמכרו ${N(sold)} שעות. <b>מה הרווח?</b> כתבו באלפי ₪. הפסד כותבים כמספר שלילי, למשל <bdi dir="ltr">-10</bdi>.`,
+        field: 'אלפי ₪',
+        check: (x) => {
+          const pr = profitAt(be.fixed, be.price, be.varCost, sold) / 1000;
+          const c = contribution(be.price, be.varCost);
+          if (near(x, pr, 0.051)) {
+            drawBe(be, sold, true, true);
+            return [true, `נכון. (${N(sold)} − ${N(be.be)}) × ${N(c)} = ${N(pr * 1000)} ₪. ${pr < 0 ? 'מתחת לנקודת האיזון המוסך <b>מפסיד</b>.' : 'מעל נקודת האיזון המוסך <b>מרוויח</b>.'}`];
+          }
+          if (near(x, -pr, 0.051)) return [false, 'המספר נכון, אבל הסימן הפוך. מתחת לנקודת האיזון יש הפסד (מספר שלילי), ומעליה רווח.'];
+          if (near(x, pr * 1000, 1)) return [false, 'החשבון נכון, אבל כתבו באלפי ₪ (חלקו ב־1,000).'];
+          return [false, `כל שעה מעל נקודת האיזון מוסיפה תרומה של ${N(c)} ₪, וכל שעה מתחתיה חסרה. חשבו: (שעות שנמכרו − נקודת איזון) × תרומה.`];
+        },
+      },
+      {
+        id: 'io', v: 'io', title: 'תשומות מול תפוקות',
+        setup: () => {
+          const inp = pick(80, 200, 10);
+          io = { inp, out: inp + pick(2, 4) * 10 * (Math.random() < 0.5 ? -1 : 1) };
+          q('[data-io="in"]').textContent = String(io.inp);
+          q('[data-io="out"]').textContent = String(io.out);
+          q('[data-io-res]').textContent = '?';
+          q('[data-io-res]').setAttribute('class', 'wd-t wd-b');
+          cancelAnimationFrame(raf); setScale(0);
+          const st = ioState(io.inp, io.out);
+          const w3 = 'לא. אין צורך במאזן. משווים תשומות ותפוקות של אותה תקופה. המאזן הוא צילום של רגע, לא חשבון של תקופה.';
+          tasks[10].options = [
+            { t: 'רווחי: התפוקות גדולות מהתשומות', ok: st === 'profit', why: st === 'profit' ? `נכון. נכנסו ${N(io.inp)} אלף ₪ ויצאו ${N(io.out)} אלף ₪. התפוקות גדולות יותר, לכן רווחי.` : `לא. התשומות (${N(io.inp)}) גדולות מהתפוקות (${N(io.out)}). כשנכנס יותר ממה שיוצא, המרכז לא רווחי.` },
+            { t: 'לא רווחי: התשומות גדולות מהתפוקות', ok: st === 'loss', why: st === 'loss' ? `נכון. נכנסו ${N(io.inp)} אלף ₪ ויצאו רק ${N(io.out)} אלף ₪. כשהתשומות גדולות מהתפוקות, המרכז לא רווחי.` : `לא. התפוקות (${N(io.out)}) גדולות מהתשומות (${N(io.inp)}), לכן המרכז רווחי.` },
+            { t: 'אי אפשר לדעת בלי מאזן', why: w3 },
+          ];
+        },
+        reveal: () => {
+          const st = ioState(io.inp, io.out);
+          tiltTo(Math.max(-14, Math.min(14, (io.inp - io.out) / 3)));
+          const r = q('[data-io-res]');
+          r.textContent = st === 'loss' ? 'לא רווחי: התשומות כבדות יותר' : st === 'profit' ? 'רווחי: התפוקות כבדות יותר' : 'מאוזן';
+          r.setAttribute('class', `wd-t wd-b ${st === 'loss' ? 'bf-red' : 'bf-green'}`);
+        },
+        prompt: () => `בחודש מסוים התשומות של מרכז השירות (עבודה, חומרים, עלויות) היו ${N(io.inp)} אלף ₪. התפוקות (עבודות שהסתיימו, הכנסות) היו ${N(io.out)} אלף ₪. <b>האם המרכז רווחי?</b>`,
+        options: [],
+      },
+      {
+        id: 'explore', v: 'be', title: 'משחקים עם נקודת האיזון',
+        prompt: () => 'הזיזו את המחוונים וראו איך הקווים זזים. <b>אתגר:</b> הביאו את נקודת האיזון <b>מתחת ל־200 שעות</b>, והשעות שנמכרו לאזור הרווח.',
+        explore: (box) => {
+          const st = { fixed: 60000, price: 300, varCost: 100, h: 250 };
+          const rows: [keyof typeof st, string, number, number, number][] = [
+            ['fixed', 'הוצאות קבועות (₪)', 20000, 120000, 5000], ['price', 'מחיר שעה (₪)', 100, 400, 10],
+            ['varCost', 'הוצאה משתנה לשעה (₪)', 0, 200, 10], ['h', 'שעות שנמכרו', 0, 600, 10],
+          ];
+          box.innerHTML = `<div class="lab-explore">${rows.map(([k, n, a, b, s]) => `<label><span>${n}</span><input type="range" class="lab-theta" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${st[k]}"><b dir="ltr" data-o="${k}"></b></label>`).join('')}
+            <p class="lab-result"></p>
+            <div class="bf-ex-btns"><button type="button" class="btn" data-run>${still() ? 'צעד: עוד 50 שעות' : 'הדמיית חודש: השעות מצטברות'}</button></div></div>`;
+          const res = box.querySelector<HTMLElement>('.lab-result')!;
+          let done = false, anim = 0;
+          const paint = () => {
+            drawBe(st, st.h, true, true, 600);
+            rows.forEach(([k]) => (box.querySelector(`[data-o="${k}"]`)!.textContent = st[k].toLocaleString('en-US')));
+            const c = contribution(st.price, st.varCost), b = breakEven(st.fixed, st.price, st.varCost), pr = profitAt(st.fixed, st.price, st.varCost, st.h);
+            res.innerHTML = `תרומה לשעה: ${N(c)} ₪. נקודת איזון: ${isFinite(b) ? N(Math.ceil(b)) + ' שעות' : 'אין (התרומה לא חיובית)'}. ${pr >= 0 ? 'רווח' : 'הפסד'}: ${N(Math.abs(pr))} ₪.`;
+            if (!done && isFinite(b) && b < 200 && pr > 0) {
+              done = true;
+              api.feedback(true, 'יפה! הורדתם את נקודת האיזון. שלוש דרכים: להקטין הוצאות קבועות, להעלות מחיר, או להקטין הוצאה משתנה. שתי האחרונות מגדילות את התרומה לשעה.');
+              api.report(true);
+            }
+          };
+          box.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((inp) => inp.addEventListener('input', () => {
+            cancelAnimationFrame(anim);
+            st[inp.dataset.k as keyof typeof st] = Number(inp.value); paint();
+          }));
+          const hIn = box.querySelector<HTMLInputElement>('[data-k="h"]')!;
+          box.querySelector('[data-run]')!.addEventListener('click', () => {
+            if (still()) { st.h = st.h >= 600 ? 0 : st.h + 50; hIn.value = String(st.h); return paint(); }
+            cancelAnimationFrame(anim);
+            const target = st.h > 0 ? st.h : 400, t0 = performance.now();
+            const f = (t: number) => {
+              const u = Math.min(1, (t - t0) / 3000);
+              st.h = Math.round((target * u) / 10) * 10; hIn.value = String(st.h); paint();
+              if (u < 1) anim = requestAnimationFrame(f);
+            };
+            anim = requestAnimationFrame(f);
+          });
+          paint();
+        },
+      },
+    ];
+
+    const api = runLab(root, 'business-fin', tasks, {
+      onShow: (t) => setView((t as BT).v),
+      speakFix: (s) => s.replace(/בע"מ/g, 'בערבון מוגבל').replace(/₪/g, ' שקלים'),
+    });
+    // במשימות בחירה עם איור שמתעדכן: מראים את התוצאה באיור אחרי שנבחרה תשובה ונבדקה
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      const t = api.current() as BT;
+      if (t.reveal && root.querySelector('.lab-input [data-state="right"]')) t.reveal();
+    });
+  }
+</script>

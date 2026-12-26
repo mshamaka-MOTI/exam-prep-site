@@ -1,0 +1,585 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: ניהול מרכז שירות (שיעור 737001/people-management).
+// חמש תצוגות באותו SVG: מטריצת דחוף־חשוב, תכנון יום עם מרווח, פרקי התוכנית העסקית, מאזן בוחן, גיוס/הדרכה והרצברג.
+// המודל ב־src/lib/serviceMgmt.ts. מספרי הטכנאים, השעות ויתרות החשבונות האקראיות להמחשה בלבד.
+import '../../styles/labs.css';
+import { QUADS, BP_CHAPTERS, TIME_WASTERS, HYGIENE, MOTIVATORS, type QuadId } from '../../lib/serviceMgmt';
+const QBOX: Record<QuadId, [number, number]> = { do: [176, 70], deleg: [176, 240], plan: [20, 70], drop: [20, 240] };
+const QIDS = Object.keys(QBOX) as QuadId[];
+const TB_ROWS = Array.from({ length: 10 }, (_, i) => i);
+const STEP_ROWS = Array.from({ length: 5 }, (_, i) => i);
+const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
+---
+
+<section class="lab card" data-lab="service-mgmt" data-step-title="התנסות: ניהול מרכז שירות">
+  <h2>התנסות: מנהלים את המוסך</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    ממיינים משימות ב<b>מטריצת דחוף־חשוב</b>, מתכננים יום עם <b>מרווח</b>, מסדרים <b>תוכנית עסקית</b>,
+    בודקים <b>מאזן בוחן</b>, ומכירים את שלבי <b>הגיוס</b>, <b>ההדרכה</b> ואת <b>הרצברג</b>.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-sm-t" class="sm">
+        <title id="lab-sm-t">כלי ניהול במוסך: מטריצת דחוף־חשוב, תכנון יום עבודה, פרקי תוכנית עסקית, מאזן בוחן, שלבי גיוס והדרכה וגורמי הרצברג</title>
+
+        <!-- א. מטריצת דחוף־חשוב -->
+        <g class="sm-v" data-v="matrix">
+          <text x="350" y="24" class="wd-t wd-b sm-end">מטריצת דחוף־חשוב</text>
+          <text x="251" y="60" class="wd-t wd-b sm-mid">דחוף</text>
+          <text x="95" y="60" class="wd-t wd-b sm-mid">לא דחוף</text>
+          <text x="344" y="150" class="wd-t wd-b sm-mid" transform="rotate(-90 344 150)">חשוב</text>
+          <text x="344" y="320" class="wd-t wd-b sm-mid" transform="rotate(-90 344 320)">לא חשוב</text>
+          {QIDS.map((id) => {
+            const [x, y] = QBOX[id];
+            return (
+              <g class="lab-hot sm-quad" data-part={id} data-sq={id}>
+                <rect x={x} y={y} width="150" height="160" rx="8" class={`sm-q sm-q-${id}`} />
+                <text x={x + 75} y={y + 34} class="wd-t wd-b sm-mid sm-act">{QUADS[id].action}</text>
+                <text x={x + 75} y={y + 70} class="wd-t sm-mid sm-ex">{QUADS[id].ex[0]}</text>
+                <text x={x + 75} y={y + 92} class="wd-t sm-mid sm-ex">{QUADS[id].ex[1]}</text>
+                {id === 'plan' && <text x={x + 75} y={y + 136} class="wd-t sm-mid sm-ex sm-val">כאן רוב הערך</text>}
+              </g>
+            );
+          })}
+          <g class="sm-card" data-card="mx">
+            <rect x="20" y="414" width="306" height="44" rx="8" class="sm-cardbox" />
+            <text x="173" y="442" class="wd-t wd-b sm-mid" data-t="mx">משימה</text>
+          </g>
+        </g>
+
+        <!-- ב. תכנון יום עבודה -->
+        <g class="sm-v" data-v="plan" hidden>
+          <text x="350" y="24" class="wd-t wd-b sm-end">תכנון יום עבודה במוסך</text>
+          {[['techs', 'טכנאים במשמרת'], ['hours', 'שעות לכל טכנאי'], ['avail', 'זמן זמין'], ['margin', 'מרווח לתקלות'], ['plan', 'שעות תקן לשבץ'], ['waste', 'גוזלי זמן היום']].map(([k, n], i) => (
+            <g>
+              <text x="340" y={56 + i * 24} class="wd-t sm-end">{n}</text>
+              <text x="30" y={56 + i * 24} class="sm-num" direction="ltr" data-p={k}>0</text>
+            </g>
+          ))}
+          <rect x="20" y="200" width="320" height="40" class="sm-bar-bg" />
+          <rect x="20" y="200" width="0" height="40" class="sm-bar-plan" data-b="plan" />
+          <rect x="20" y="200" width="0" height="40" class="sm-bar-margin" data-b="margin" />
+          <rect x="20" y="206" width="0" height="28" class="sm-bar-waste" data-b="waste" />
+          <rect x="20" y="206" width="0" height="28" class="sm-bar-over" data-b="over" />
+          <text x="336" y="258" class="wd-t wd-s sm-end sm-sm">כחול: עבודה מתוכננת</text>
+          <text x="24" y="258" class="wd-t wd-s sm-sm">ירוק: מרווח</text>
+          <text x="180" y="284" class="wd-t wd-b sm-mid" data-p="status">המרווח מספיק</text>
+          <g data-wl="1">
+            <text x="340" y="318" class="wd-t wd-b sm-end">גוזלי זמן במוסך</text>
+            {TIME_WASTERS.map((w, i) => (
+              <g>
+                <circle cx="334" cy={337 + i * 22} r="4" class="sm-dot-bad" />
+                <text x="324" y={342 + i * 22} class="wd-t sm-end">{w}</text>
+              </g>
+            ))}
+            <text x="340" y="456" class="wd-t wd-s sm-end sm-sm">כל אחד מהם מוריד את הניצולת</text>
+          </g>
+        </g>
+
+        <!-- ג. תוכנית עסקית -->
+        <g class="sm-v" data-v="bp" hidden>
+          <text x="350" y="24" class="wd-t wd-b sm-end">פרקי התוכנית העסקית</text>
+          {BP_CHAPTERS.map((c, i) => (
+            <g class="lab-hot sm-bp" data-part={c.id}>
+              <rect x="14" y={38 + i * 46} width="332" height="42" rx="6" class="sm-row" />
+              <circle cx="34" cy={59 + i * 46} r="11" class="sm-badge" />
+              <text x="34" y={64 + i * 46} class="sm-bn sm-mid" direction="ltr">{String(i + 1)}</text>
+              <text x="334" y={56 + i * 46} class="wd-t wd-b sm-end">{c.name}</text>
+              <text x="334" y={74 + i * 46} class="wd-t wd-s sm-end sm-sm sm-what">{c.what}</text>
+            </g>
+          ))}
+        </g>
+
+        <!-- ד. מאזן בוחן -->
+        <g class="sm-v" data-v="tb" hidden>
+          <text x="350" y="24" class="wd-t wd-b sm-end">מאזן בוחן של מוסך קטן</text>
+          <text x="340" y="50" class="wd-t wd-b sm-end">חשבון</text>
+          <text x="175" y="50" class="wd-t wd-b sm-mid">חובה</text>
+          <text x="70" y="50" class="wd-t wd-b sm-mid">זכות</text>
+          {TB_ROWS.map((i) => (
+            <g class="sm-tr" data-r={String(i)}>
+              <rect x="14" y={58 + i * 28} width="332" height="26" class={`sm-trbg${i % 2 ? ' sm-odd' : ''}`} />
+              <text x="340" y={76 + i * 28} class="wd-t sm-end" data-f="name">חשבון</text>
+              <text x="175" y={76 + i * 28} class="sm-num sm-mid" direction="ltr" data-f="d"></text>
+              <text x="70" y={76 + i * 28} class="sm-num sm-mid" direction="ltr" data-f="c"></text>
+            </g>
+          ))}
+          <line x1="14" y1="341" x2="346" y2="341" class="wd-w" />
+          <text x="340" y="362" class="wd-t wd-b sm-end">סך הכול</text>
+          <text x="175" y="362" class="sm-num sm-mid" direction="ltr" data-tt="d">0</text>
+          <text x="70" y="362" class="sm-num sm-mid" direction="ltr" data-tt="c">0</text>
+          <rect x="14" y="374" width="332" height="44" rx="8" class="sm-status" data-st="box" />
+          <text x="334" y="401" class="wd-t wd-b sm-end" data-st="t">מאוזן</text>
+          <text x="26" y="401" class="sm-num" direction="ltr" data-st="n"></text>
+          <text x="340" y="444" class="wd-t wd-s sm-end sm-sm">ממנו מכינים:</text>
+          <rect x="132" y="428" width="118" height="28" rx="6" class="wd-box" />
+          <text x="191" y="447" class="wd-t sm-mid sm-sm">דוח רווח והפסד</text>
+          <rect x="14" y="428" width="110" height="28" rx="6" class="wd-box" />
+          <text x="69" y="447" class="wd-t sm-mid sm-sm">מאזן</text>
+        </g>
+
+        <!-- ה. גיוס, הדרכה והרצברג -->
+        <g class="sm-v" data-v="people" hidden>
+          <text x="350" y="24" class="wd-t wd-b sm-end" data-pt="title">תהליך גיוס עובד</text>
+          {STEP_ROWS.map((i) => (
+            <g class="sm-step" data-s={String(i)}>
+              <rect x="56" y={36 + i * 42} width="290" height="36" rx="6" class="sm-row" />
+              <circle cx="34" cy={54 + i * 42} r="12" class="sm-badge" />
+              <text x="34" y={59 + i * 42} class="sm-bn sm-mid" direction="ltr">{String(i + 1)}</text>
+              <text x="334" y={51 + i * 42} class="wd-t wd-b sm-end" data-f="name">שלב</text>
+              <text x="334" y={67 + i * 42} class="wd-t wd-s sm-end sm-sm" data-f="sub">פירוט</text>
+            </g>
+          ))}
+          <text x="350" y="268" class="wd-t wd-b sm-end">הרצברג: מה מניע עובדים</text>
+          <g class="lab-hot sm-hz" data-part="hyg">
+            <rect x="186" y="278" width="160" height="132" rx="8" class="sm-q sm-q-hyg" />
+            <text x="266" y="300" class="wd-t wd-b sm-mid">גורמי היגיינה</text>
+            <text x="266" y="318" class="wd-t wd-s sm-mid sm-sm">מונעים תסכול</text>
+            {LIST_ROWS.map((i) => <text x="266" y={342 + i * 20} class="wd-t sm-mid sm-li">{HYGIENE[i] ?? ''}</text>)}
+          </g>
+          <g class="lab-hot sm-hz" data-part="mot">
+            <rect x="14" y="278" width="160" height="132" rx="8" class="sm-q sm-q-mot" />
+            <text x="94" y="300" class="wd-t wd-b sm-mid">גורמי הנעה</text>
+            <text x="94" y="318" class="wd-t wd-s sm-mid sm-sm">באמת מניעים</text>
+            {LIST_ROWS.map((i) => <text x="94" y={342 + i * 20} class="wd-t sm-mid sm-li">{MOTIVATORS[i] ?? ''}</text>)}
+          </g>
+          <g class="sm-card" data-card="hz">
+            <rect x="14" y="418" width="332" height="40" rx="8" class="sm-cardbox" />
+            <text x="180" y="444" class="wd-t wd-b sm-mid" data-t="hz">גורם</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>מטריצת דחוף־חשוב:</b> חשוב ודחוף → עושים עכשיו. חשוב ולא דחוף → מתכננים. דחוף ולא חשוב → מאצילים. לא זה ולא זה → מבטלים.</span>
+        <span><b>תכנון יום:</b> משבצים לפי זמני תקן, ומשאירים כ־15–20% מרווח לתקלות לא צפויות. <b>שעות לשבץ</b> = זמן זמין × (1 − מרווח).</span>
+        <span><b>מאזן בוחן:</b> רשימת כל החשבונות עם היתרה בחובה או בזכות. הכלל: סכום החובה = סכום הזכות.</span>
+        <span>מספר הטכנאים, השעות, וגם היתרות במאזנים האקראיים: להמחשה בלבד. המאזן הראשון הוא הדוגמה מהשיעור.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737001/people-management': [
+      { id: '737001/practice/mgmt-02', t: 'מטריצת דחוף־חשוב' },
+      { id: '737001/practice/mgmt-01', t: 'מאזן בוחן' },
+      { id: '737001/practice/mgmt-03', t: 'ראיון עבודה' },
+      { id: '737001/practice/mgmt-04', t: 'גורמי הנעה לפי הרצברג' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .sm [hidden] { display: none; }
+  .sm .sm-end { text-anchor: end; }
+  .sm .sm-mid { text-anchor: middle; }
+  .sm .sm-sm { font-size: 12px; }
+  .sm .sm-num { font: 700 13px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .sm .sm-q { stroke: #1f2937; stroke-width: 1.4; }
+  .sm .sm-q-do { fill: #fee2e2; }
+  .sm .sm-q-plan { fill: #dbeafe; }
+  .sm .sm-q-deleg { fill: #fef3c7; }
+  .sm .sm-q-drop { fill: #f1f5f9; }
+  .sm .sm-q-hyg { fill: #f1f5f9; }
+  .sm .sm-q-mot { fill: #dcfce7; }
+  .sm .sm-ex { font-size: 12.5px; font-weight: 500; }
+  .sm .sm-val { fill: #1d4ed8; font-weight: 700; }
+  .sm.sm-noex .sm-ex, .sm.sm-noli .sm-li, .sm.sm-nowhat .sm-what, .sm.sm-nowl [data-wl] { display: none; }
+  .sm .sm-quad.sm-hl .sm-q { stroke: #2563eb; stroke-width: 4; }
+  .sm .sm-cardbox { fill: #fff; stroke: #2563eb; stroke-width: 2; stroke-dasharray: 6 3; }
+  .sm .sm-bar-bg { fill: #e2e8f0; }
+  .sm .sm-bar-plan { fill: #2563eb; }
+  .sm .sm-bar-margin { fill: #86efac; }
+  .sm .sm-bar-waste { fill: #dc2626; fill-opacity: 0.75; }
+  .sm .sm-bar-over { fill: #7f1d1d; }
+  .sm .sm-dot-bad { fill: #dc2626; }
+  .sm .sm-row { fill: #f8fafc; stroke: #94a3b8; }
+  .sm .sm-badge { fill: #1e3a8a; }
+  .sm .sm-bn { font: 700 12px ui-monospace, Consolas, monospace; fill: #fff; }
+  .sm .sm-trbg { fill: transparent; }
+  .sm .sm-odd { fill: #f1f5f9; }
+  .sm .sm-tr.sm-hl .sm-trbg { fill: #fef3c7; }
+  .sm .sm-ask { fill: #b91c1c; }
+  .sm .sm-status { fill: #dcfce7; stroke: #16a34a; }
+  .sm .sm-status.sm-bad { fill: #fee2e2; stroke: #dc2626; }
+  .sm .sm-step.sm-hl .sm-row { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+  .sm-x .lab-controls .btn[aria-pressed='true'] { outline: 3px solid var(--accent); }
+  .sm-x [hidden] { display: none; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import {
+    QUADS, quadOf, MX_ITEMS, dayPlan, TIME_WASTERS, NOT_WASTERS, BP_CHAPTERS, BP_ITEMS,
+    LESSON_TB, totals, missingAmount, randomTB, applyError, ERRORS, RECRUIT_STEPS, TRAIN_STEPS,
+    HYGIENE, MOTIVATORS, herzbergOf, type QuadId, type Acct, type ErrKind,
+  } from '../../lib/serviceMgmt';
+  const root = document.querySelector<HTMLElement>('[data-lab="service-mgmt"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.sm')!;
+    const $s = (s: string) => svg.querySelector<SVGElement>(s)!;
+    const num = (n: number) => Math.round(n).toLocaleString('en-US');
+    const hh = (n: number) => `${Math.round(n * 100) / 100} h`;
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const shuffle = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+    type View = 'matrix' | 'plan' | 'bp' | 'tb' | 'people';
+    const st = {
+      view: 'matrix' as View,
+      noex: false, nowhat: false, noli: false, nowl: false,
+      hlQuad: '' as QuadId | '',
+      card: '', hzCard: '',
+      day: { techs: 3, hours: 8, margin: 20, waste: 0, askPlan: false },
+      tb: LESSON_TB.map((a) => ({ ...a })) as Acct[],
+      tbAsk: -1, tbHideTot: '' as '' | 'd' | 'c', tbHideAll: false, tbHl: -1,
+      proc: 'recruit' as 'recruit' | 'train', stepAsk: -1,
+    };
+    const BASE = { view: 'matrix' as View, noex: false, nowhat: false, noli: false, nowl: false, hlQuad: '' as QuadId | '', card: '', hzCard: '', tbAsk: -1, tbHideTot: '' as const, tbHideAll: false, tbHl: -1, stepAsk: -1 };
+
+    // פס היום: אנימציה קצרה בין מצבים (בלי תנועה כשמבקשים להפחית אנימציה)
+    let barNow = { plan: 0, margin: 0, waste: 0 }, raf = 0;
+    const drawBar = (b: typeof barNow, avail: number) => {
+      const W = 320, k = avail > 0 ? W / avail : 0;
+      const wp = Math.min(W, b.plan * k), wm = Math.max(0, W - wp);
+      const set = (id: string, x: number, w: number) => { const r = $s(`[data-b="${id}"]`); r.setAttribute('x', String(x)); r.setAttribute('width', String(Math.max(0, w))); };
+      set('plan', 340 - wp, wp); // עבודה מתוכננת מימין
+      set('margin', 20, wm);
+      const ww = Math.min(wm, b.waste * k), wo = Math.min(wp, Math.max(0, b.waste - b.margin) * k);
+      set('waste', 340 - wp - ww, ww); // גוזלי הזמן אוכלים קודם את המרווח
+      set('over', 340 - wp, wo); // ואחר כך דוחים עבודה מתוכננת
+    };
+    const animBar = (to: typeof barNow, avail: number) => {
+      cancelAnimationFrame(raf);
+      if (still()) { barNow = to; return drawBar(to, avail); }
+      const from = { ...barNow }, t0 = performance.now();
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / 450), e = 1 - (1 - k) ** 3;
+        barNow = { plan: from.plan + (to.plan - from.plan) * e, margin: from.margin + (to.margin - from.margin) * e, waste: from.waste + (to.waste - from.waste) * e };
+        drawBar(barNow, avail);
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+
+    const paint = () => {
+      svg.querySelectorAll<SVGGElement>('.sm-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== st.view));
+      svg.classList.toggle('sm-noex', st.noex);
+      svg.classList.toggle('sm-nowhat', st.nowhat);
+      svg.classList.toggle('sm-noli', st.noli);
+      svg.classList.toggle('sm-nowl', st.nowl);
+      // מטריצה
+      svg.querySelectorAll<SVGGElement>('.sm-quad').forEach((g) => g.classList.toggle('sm-hl', g.dataset.sq === st.hlQuad));
+      $s('[data-card="mx"]').toggleAttribute('hidden', !st.card);
+      $s('[data-t="mx"]').textContent = st.card;
+      // תכנון יום
+      const D = dayPlan(st.day.techs, st.day.hours, st.day.margin, st.day.waste);
+      const P = (k: string, v: string) => ($s(`[data-p="${k}"]`).textContent = v);
+      P('techs', String(st.day.techs)); P('hours', hh(st.day.hours)); P('avail', `${st.day.techs} × ${st.day.hours} = ${hh(D.available)}`);
+      P('margin', st.day.askPlan ? `${st.day.margin}%` : `${st.day.margin}% = ${hh(D.margin)}`); P('plan', st.day.askPlan ? '?' : hh(D.plan)); P('waste', hh(D.waste));
+      P('status', D.overflow > 0 ? 'גוזלי הזמן גדולים מהמרווח: עבודה תידחה' : D.waste > 0 ? 'גוזלי הזמן נבלעים במרווח' : 'המרווח פנוי לתקלות לא צפויות');
+      animBar({ plan: D.plan, margin: D.margin, waste: D.waste }, D.available);
+      // מאזן בוחן
+      const T = totals(st.tb);
+      svg.querySelectorAll<SVGGElement>('.sm-tr').forEach((g) => {
+        const i = Number(g.dataset.r), a = st.tb[i];
+        g.toggleAttribute('hidden', !a);
+        if (!a) return;
+        g.classList.toggle('sm-hl', i === st.tbHl || i === st.tbAsk);
+        g.querySelector('[data-f="name"]')!.textContent = a.name;
+        const ask = i === st.tbAsk;
+        const d = g.querySelector('[data-f="d"]')!, c = g.querySelector('[data-f="c"]')!;
+        d.textContent = a.side === 'd' ? (ask ? '?' : num(a.amount)) : '';
+        c.textContent = a.side === 'c' ? (ask ? '?' : num(a.amount)) : '';
+        d.classList.toggle('sm-ask', ask); c.classList.toggle('sm-ask', ask);
+      });
+      $s('[data-tt="d"]').textContent = st.tbHideAll || st.tbHideTot === 'd' ? '?' : num(T.debit);
+      $s('[data-tt="c"]').textContent = st.tbHideAll || st.tbHideTot === 'c' ? '?' : num(T.credit);
+      const hide = st.tbAsk >= 0 || st.tbHideTot !== '' || st.tbHideAll;
+      $s('[data-st="box"]').classList.toggle('sm-bad', !hide && !T.balanced);
+      $s('[data-st="t"]').textContent = st.tbHideAll ? 'האם המאזן יישאר מאוזן?' : hide ? 'מה היתרה החסרה?' : T.balanced ? 'מאוזן: חובה = זכות' : 'לא מאוזן: טעות ברישום. הפרש:';
+      $s('[data-st="n"]').textContent = hide || T.balanced ? '' : num(Math.abs(T.diff));
+      // גיוס והדרכה
+      const steps = st.proc === 'recruit' ? RECRUIT_STEPS : TRAIN_STEPS;
+      $s('[data-pt="title"]').textContent = st.proc === 'recruit' ? 'תהליך גיוס עובד' : 'תכנון הדרכה בארבעה שלבים';
+      svg.querySelectorAll<SVGGElement>('.sm-step').forEach((g) => {
+        const i = Number(g.dataset.s), s = steps[i];
+        g.toggleAttribute('hidden', !s);
+        if (!s) return;
+        const ask = i === st.stepAsk;
+        g.classList.toggle('sm-hl', ask);
+        g.querySelector('[data-f="name"]')!.textContent = ask ? '?' : s.name;
+        g.querySelector('[data-f="sub"]')!.textContent = ask ? '' : s.sub;
+      });
+      $s('[data-card="hz"]').toggleAttribute('hidden', !st.hzCard);
+      $s('[data-t="hz"]').textContent = st.hzCard ? `לאן שייך: ${st.hzCard}` : '';
+    };
+    const reset = (s: Partial<typeof st> = {}) => { Object.assign(st, BASE, s); paint(); };
+
+    const qName = (q: QuadId) => `"${QUADS[q].action}"`;
+    const qDesc = (q: QuadId) => `${QUADS[q].urgent ? 'דחופה' : 'לא דחופה'} ו${QUADS[q].important ? 'חשובה' : 'לא חשובה'}`;
+    let mxLast = -1, bpLast = -1, hzLast = '';
+    const NOT_WHY: Record<string, string> = {
+      [NOT_WASTERS[0]]: 'זו עבודת צוות: חלוקת תפקידים ברורה חוסכת זמן במשך היום',
+      [NOT_WASTERS[1]]: 'היא מקטינה טעויות אנוש ועבודה חוזרת',
+      [NOT_WASTERS[2]]: 'רשימת בדיקה מקטינה טעויות אנוש',
+      [NOT_WASTERS[3]]: 'זו עבודת צוות שמקצרת אבחון',
+    };
+    const PROC_NAME = { recruit: 'גיוס עובד', train: 'תכנון הדרכה' };
+    let dayQ = { techs: 3, hours: 8, margin: 20 };
+    let errKind: ErrKind = 'one-side', errAmt = 5000, errBase: Acct[] = [], errAnswered = false;
+    const ERR_EVENT: Record<ErrKind, (x: string) => string> = {
+      'one-side': (x) => `קנו ציוד ב־<bdi dir="ltr">${x}</bdi> ש"ח. רשמו את הסכום בחובה של "ציוד", ושכחו לרשום את הצד של הזכות.`,
+      amount: (x) => `חשבונית ללקוח: בחובה נרשם הסכום הנכון, אבל בזכות של "הכנסות" נרשם סכום גדול ב־<bdi dir="ltr">${x}</bdi> ש"ח.`,
+      'not-recorded': (x) => `תשלום של <bdi dir="ltr">${x}</bdi> ש"ח לספק לא נרשם בכלל בהנהלת החשבונות.`,
+      'wrong-account': (x) => `תשלום שכר של <bdi dir="ltr">${x}</bdi> ש"ח נרשם בשני הצדדים, אבל בחשבון "שכירות וחשמל" במקום "הוצאות שכר".`,
+    };
+
+    const errOpts: Option[] = [{ t: 'כן: סכום החובה לא יהיה שווה לסכום הזכות', why: '' }, { t: 'לא: המאזן יישאר מאוזן, והטעות לא תתגלה', why: '' }];
+    const wasteOpts: Option[] = [{ t: '', why: '' }, { t: '', why: '' }, { t: '', why: '' }];
+    const stepOpts: Option[] = [{ t: '', why: '' }, { t: '', why: '' }, { t: '', why: '' }];
+
+    const tasks: Task[] = [
+      {
+        id: 'mx-sort', title: 'מיון משימה במטריצה',
+        setup: () => {
+          let k = pick(0, MX_ITEMS.length - 1);
+          if (k === mxLast) k = (k + 1) % MX_ITEMS.length;
+          mxLast = k;
+          const m = MX_ITEMS[k], right = quadOf(m.urgent, m.important);
+          reset({ noex: true, card: m.t });
+          const t = tasks.find((x) => x.id === 'mx-sort')!;
+          t.find = {};
+          (Object.keys(QUADS) as QuadId[]).forEach((q) => {
+            t.find![q] = q === right
+              ? [true, `נכון! ${m.why} המשימה ${qDesc(q)}, ולכן ${qName(q)}.`]
+              : [false, `לא. ${qName(q)} מתאים למשימה ${qDesc(q)}. ${m.why}`];
+          });
+        },
+        prompt: () => `משימה חדשה הגיעה למנהל: <b>${st.card}</b>. שאלו: האם היא <b>דחופה</b>? האם היא <b>חשובה</b>? <b>לחצו</b> על הרבע המתאים. (בכל כניסה משימה אחרת)`,
+        find: {},
+      },
+      {
+        id: 'mx-value', title: 'איפה רוב הערך',
+        setup: () => reset(),
+        options: [
+          { t: 'עושים עכשיו: דחוף וחשוב', why: 'לא. כאן "מכבים שריפות", כמו רכב לקוח שמחכה. זה חשוב, אבל לפי השיעור רוב הערך במשימות שמתכננים.' },
+          { t: 'מתכננים: חשוב ולא דחוף', ok: true, why: 'נכון! הדרכה, תחזוקת ציוד ותוכנית שיווק. אין להן "שעון", ולכן הדחופות דוחות אותן שוב ושוב. קובעים להן זמן בלוח.' },
+          { t: 'מאצילים: דחוף ולא חשוב', why: 'לא. משימות כמו הזמנת חלקים שגרתית וטלפונים מעבירים לעובד אחר. הן לא הערך המרכזי של המנהל.' },
+          { t: 'מבטלים או דוחים: לא דחוף ולא חשוב', why: 'לא. שיחות ארוכות ודואר לא נחוץ הם גוזלי זמן, לא ערך.' },
+        ],
+        prompt: () => 'לפי השיעור, באיזה רבע של המטריצה נמצא <b>רוב הערך</b>, ומה עושים עם המשימות שבו?',
+      },
+      {
+        id: 'delegate', title: 'מה נשאר אצל המנהל',
+        setup: () => reset({ hlQuad: 'deleg' }),
+        options: [
+          { t: 'הביצוע של המשימה', why: 'לא, הביצוע כן עובר. זו מטרת ההאצלה: לפנות את המנהל למשימות חשובות.' },
+          { t: 'הסמכות להזמין מהספק', why: 'לא, הסמכות כן עוברת. בלי סמכות העובד לא יכול לבצע את המשימה.' },
+          { t: 'האחריות הסופית לתוצאה', ok: true, why: 'נכון! האצלה טובה: עובד מתאים, הגדרה ברורה, סמכות ומעקב. אבל האחריות הסופית נשארת אצל המנהל, ולכן צריך מעקב.' },
+        ],
+        prompt: () => 'מנהל העבודה מאציל לטכנאי בכיר את הזמנת החלקים השגרתית. מה <b>לא</b> עובר לטכנאי?',
+      },
+      {
+        id: 'margin', title: 'חישוב: שעות לשבץ', field: 'h',
+        setup: () => {
+          dayQ = { techs: pick(2, 6), hours: pick(8, 9), margin: any([15, 20]) };
+          reset({ view: 'plan', day: { ...dayQ, waste: 0, askPlan: true } });
+        },
+        prompt: () => `במוסך <bdi dir="ltr">${dayQ.techs}</bdi> טכנאים, כל אחד <bdi dir="ltr">${dayQ.hours}</bdi> שעות ביום. משאירים <bdi dir="ltr">${dayQ.margin}%</bdi> מהזמן כמרווח לתקלות לא צפויות. כמה <b>שעות תקן</b> משבצים בלוח העבודה?`,
+        check: (x) => {
+          const D = dayPlan(dayQ.techs, dayQ.hours, dayQ.margin, 0);
+          if (near(x, D.plan, 0.05)) { st.day.askPlan = false; paint(); return [true, `נכון! זמן זמין <bdi dir="ltr">${dayQ.techs} × ${dayQ.hours} = ${D.available} h</bdi>. מורידים <bdi dir="ltr">${dayQ.margin}%</bdi>: <bdi dir="ltr">${D.available} × ${(100 - dayQ.margin) / 100} = ${hh(D.plan)}</bdi>. השאר נשאר לתקלות.`]; }
+          if (near(x, D.available, 0.05)) return [false, 'זה כל הזמן הזמין. בלי מרווח, כל תקלה לא צפויה תדחה רכבים של לקוחות.'];
+          if (near(x, D.margin, 0.05)) return [false, 'זה המרווח עצמו. השאלה כמה שעות <b>משבצים</b> לעבודה.'];
+          if (near(x, D.available * (1 + dayQ.margin / 100), 0.05)) return [false, 'הוספתם את המרווח במקום להוריד אותו. המרווח נשאר <b>פנוי</b>.'];
+          return [false, 'זמן זמין = טכנאים × שעות. שעות לשבץ = זמן זמין × (1 − מרווח).'];
+        },
+      },
+      {
+        id: 'waste', title: 'מהו גוזל זמן',
+        options: wasteOpts,
+        setup: () => {
+          const w = any(TIME_WASTERS), n = shuffle(NOT_WASTERS).slice(0, 2);
+          const opts = shuffle([{ t: w, ok: true, why: `נכון! "${w}" הוא גוזל זמן לפי השיעור. הוא אוכל קודם את המרווח, ואחר כך דוחה עבודה מתוכננת. כך יורדת הניצולת.` },
+            ...n.map((x) => ({ t: x, ok: false, why: `לא. "${x}" מופיע בשיעור כפעולה טובה: ${NOT_WHY[x]}.` }))]);
+          opts.forEach((o, k) => Object.assign(wasteOpts[k], { ok: false }, o));
+          reset({ view: 'plan', nowl: true, day: { techs: 3, hours: 8, margin: 20, waste: pick(3, 7), askPlan: false } });
+        },
+        prompt: () => 'בפס: גוזלי זמן (אדום) אוכלים את המרווח. איזה מהבאים הוא <b>גוזל זמן</b>? (בכל כניסה אפשרויות אחרות)',
+      },
+      {
+        id: 'bp-find', title: 'באיזה פרק בתוכנית העסקית',
+        setup: () => {
+          let k = pick(0, BP_ITEMS.length - 1);
+          if (k === bpLast) k = (k + 1) % BP_ITEMS.length;
+          bpLast = k;
+          reset({ view: 'bp', nowhat: true });
+          const it = BP_ITEMS[k], t = tasks.find((x) => x.id === 'bp-find')!;
+          t.find = {};
+          BP_CHAPTERS.forEach((c) => {
+            t.find![c.id] = c.id === it.ch
+              ? [true, `נכון! בפרק "${c.name}" כותבים: ${c.what}.`]
+              : [false, `לא. בפרק "${c.name}" כותבים: ${c.what}. נסו פרק אחר.`];
+          });
+          bpItem = it.t;
+        },
+        prompt: () => `בונים תוכנית עסקית למוסך חדש. באיזה פרק כותבים על <b>${bpItem}</b>? <b>לחצו</b> על הפרק. (בכל כניסה נושא אחר)`,
+        find: {},
+      },
+      {
+        id: 'bp-why', title: 'למה תוכנית עסקית',
+        setup: () => reset({ view: 'bp' }),
+        options: [
+          { t: 'רק כדי לקבל רישיון עסק', why: 'לא. הרישוי שייך להקמת המוסך. התוכנית העסקית היא כלי להחלטה, למימון ולבקרה.' },
+          { t: 'כדי להחליט אם להקים, לקבל הלוואה או משקיע, ולבקר את העסק אחר כך', ok: true, why: 'נכון! היא מתארת מה העסק יעשה, למי, איך, וכמה זה יעלה ויכניס. אחרי ההקמה משווים אליה את הביצוע.' },
+          { t: 'כדי לרשום כל פעולה בחובה ובזכות', why: 'לא. זה רישום כפול בהנהלת החשבונות, וממנו מכינים מאזן בוחן.' },
+          { t: 'כדי לקבוע את השכר של כל עובד', why: 'לא. בפרק כוח אדם יש תקן ושכר, אבל זו רק חלק קטן מהתוכנית.' },
+        ],
+        prompt: () => 'למה משתמשים ב<b>תוכנית עסקית</b>?',
+      },
+      {
+        id: 'tb-missing', title: 'חישוב: יתרה חסרה במאזן בוחן', field: '₪',
+        setup: () => {
+          const tb = first ? LESSON_TB.map((a) => ({ ...a })) : randomTB();
+          first = false;
+          const i = pick(0, tb.length - 1);
+          reset({ view: 'tb', tb, tbAsk: i, tbHideTot: tb[i].side });
+        },
+        prompt: () => { const a = st.tb[st.tbAsk]; return `במאזן הבוחן חסרה היתרה של <b>${a.name}</b> (בצד ה${a.side === 'd' ? 'חובה' : 'זכות'}). סכום הצד השני ידוע. כמה צריכה להיות היתרה כדי שהמאזן יתאזן?`; },
+        check: (x) => {
+          const i = st.tbAsk, a = st.tb[i], m = missingAmount(st.tb, i), T = totals(st.tb);
+          const other = a.side === 'd' ? T.credit : T.debit;
+          if (near(x, m, 0.5)) { reset({ view: 'tb', tb: st.tb, tbHl: i }); return [true, `נכון! סכום ה${a.side === 'd' ? 'זכות' : 'חובה'} <bdi dir="ltr">${num(other)}</bdi>, פחות שאר השורות בצד של החשבון: <bdi dir="ltr">${num(m)}</bdi>. עכשיו חובה = זכות.`]; }
+          if (near(x, other, 0.5)) return [false, 'זה סכום הצד השני כולו. מורידים ממנו את שאר השורות שבאותו צד של החשבון החסר.'];
+          return [false, 'הכלל: סכום החובה = סכום הזכות. מחשבים את סכום הצד השני, ומורידים ממנו את שאר השורות בצד של החשבון.'];
+        },
+      },
+      {
+        id: 'tb-error', title: 'האם מאזן הבוחן יגלה',
+        options: errOpts,
+        setup: () => {
+          errKind = any(Object.keys(ERRORS) as ErrKind[]);
+          errAmt = pick(2, 20) * 1000;
+          errBase = randomTB();
+          errAnswered = false;
+          const E = ERRORS[errKind];
+          errOpts[0].ok = E.shows; errOpts[1].ok = !E.shows;
+          errOpts[0].why = (E.shows ? 'נכון! ' : 'לא. ') + E.why;
+          errOpts[1].why = (!E.shows ? 'נכון! ' : 'לא. ') + E.why + (E.shows ? '' : ' מאזן מאוזן לא מוכיח שאין טעות.');
+          // מסתירים את שני הסכומים עד הבדיקה
+          reset({ view: 'tb', tb: errBase.map((a) => ({ ...a })), tbHideAll: true });
+        },
+        prompt: () => `${ERR_EVENT[errKind](num(errAmt))} האם מאזן הבוחן <b>יגלה</b> את הטעות? (בכל כניסה טעות אחרת)`,
+      },
+      {
+        id: 'steps', title: 'השלב החסר',
+        options: stepOpts,
+        setup: () => {
+          const proc = any(['recruit', 'train'] as const), steps = proc === 'recruit' ? RECRUIT_STEPS : TRAIN_STEPS;
+          const otherP = proc === 'recruit' ? 'train' : 'recruit', other = proc === 'recruit' ? TRAIN_STEPS : RECRUIT_STEPS;
+          const i = pick(0, steps.length - 1), s = steps[i];
+          const opts = shuffle([{ t: s.name, ok: true, why: `נכון! שלב <bdi dir="ltr">${i + 1}</bdi> ב${PROC_NAME[proc]}: ${s.name}. ${s.sub}.` },
+            ...shuffle(other.filter((o) => o.name !== s.name)).slice(0, 2).map((o) => ({ t: o.name, ok: false, why: `לא. "${o.name}" הוא שלב ב${PROC_NAME[otherP]}, לא ב${PROC_NAME[proc]}. החסר: ${s.name} (${s.sub}).` }))]);
+          opts.forEach((o, k) => Object.assign(stepOpts[k], o));
+          reset({ view: 'people', proc, stepAsk: i });
+        },
+        prompt: () => `לפניכם שלבי <b>${PROC_NAME[st.proc]}</b> לפי הסדר. שלב אחד מוסתר (?). מהו? (בכל כניסה תהליך או שלב אחר)`,
+      },
+      {
+        id: 'herzberg', title: 'הרצברג: היגיינה או הנעה',
+        setup: () => {
+          let f = any([...HYGIENE, ...MOTIVATORS]);
+          if (f === hzLast) f = any([...HYGIENE, ...MOTIVATORS]);
+          hzLast = f;
+          const right = herzbergOf(f)!;
+          reset({ view: 'people', noli: true, hzCard: f });
+          const t = tasks.find((x) => x.id === 'herzberg')!;
+          const hygWhy = 'גורמי היגיינה (שכר, תנאים, יחס הוגן): מחסורם יוצר חוסר שביעות רצון, אבל שיפור שלהם לבד לא מניע.';
+          const motWhy = 'גורמי הנעה (הכרה, אחריות, התפתחות, עבודה מעניינת): הם שבאמת מניעים לעבודה טובה יותר.';
+          t.find = {
+            hyg: right === 'hyg' ? [true, `נכון! "${f}" הוא גורם היגיינה. ${hygWhy}`] : [false, `לא. "${f}" הוא גורם הנעה. ${motWhy}`],
+            mot: right === 'mot' ? [true, `נכון! "${f}" הוא גורם הנעה. ${motWhy}`] : [false, `לא. "${f}" הוא גורם היגיינה. ${hygWhy}`],
+          };
+        },
+        prompt: () => `לפי <b>הרצברג</b>: "<b>${st.hzCard}</b>" הוא גורם היגיינה או גורם הנעה? <b>לחצו</b> על התיבה המתאימה. (בכל כניסה גורם אחר)`,
+        find: {},
+      },
+      {
+        id: 'explore', title: 'חופשי: כל הכלים',
+        setup: () => reset({ day: { techs: 3, hours: 8, margin: 20, waste: 2, askPlan: false }, tb: LESSON_TB.map((a) => ({ ...a })) }),
+        prompt: () => 'בחרו כלי ושחקו בו. בתכנון היום: הגדילו את גוזלי הזמן עד שהם עוברים את המרווח. במאזן: הוסיפו טעות וראו אם היא מתגלה.',
+        explore: (box) => {
+          const views: [View, string][] = [['matrix', 'מטריצה'], ['plan', 'תכנון יום'], ['bp', 'תוכנית עסקית'], ['tb', 'מאזן בוחן'], ['people', 'עובדים']];
+          const sl = (k: string, n: string, min: number, max: number, step: number) =>
+            `<label>${n} <input type="range" class="lab-theta" min="${min}" max="${max}" step="${step}" data-d="${k}" value="${(st.day as Record<string, number | boolean>)[k]}"> <output dir="ltr" data-o="${k}"></output></label>`;
+          box.innerHTML = `<div class="sm-x">
+            <div class="lab-controls">${views.map(([v, n]) => `<button type="button" class="btn" data-x-v="${v}" aria-pressed="${v === st.view}">${n}</button>`).join('')}</div>
+            <div data-x-p="matrix"><div class="lab-controls"><button type="button" class="btn" data-x="mx">משימה אקראית</button></div><p class="lab-result" data-x-out="mx">לחצו כדי לקבל משימה ולראות לאיזה רבע היא שייכת.</p></div>
+            <div data-x-p="plan" hidden><div class="lab-explore">${sl('techs', 'טכנאים', 1, 8, 1)}${sl('hours', 'שעות לטכנאי', 6, 10, 0.5)}${sl('margin', 'מרווח (%)', 0, 30, 1)}${sl('waste', 'גוזלי זמן (h)', 0, 12, 0.5)}</div></div>
+            <div data-x-p="bp" hidden><p class="lab-result">תשעה פרקים: מתקציר המנהלים ועד הסיכונים. הפרק הכספי כולל נקודת איזון ותזרים מזומנים.</p></div>
+            <div data-x-p="tb" hidden><div class="lab-controls">
+              <button type="button" class="btn" data-e="ok">בלי טעות</button>
+              ${(Object.keys(ERRORS) as ErrKind[]).map((k) => `<button type="button" class="btn" data-e="${k}">${ERRORS[k].t}</button>`).join('')}
+              <button type="button" class="btn" data-e="new">מאזן אחר</button></div><p class="lab-result" data-x-out="tb">המאזן מהשיעור: <bdi dir="ltr">385,000</bdi> בכל צד.</p></div>
+            <div data-x-p="people" hidden><div class="lab-controls"><button type="button" class="btn" data-pr="recruit">גיוס עובד</button><button type="button" class="btn" data-pr="train">תכנון הדרכה</button></div></div>
+          </div>`;
+          const outs = () => box.querySelectorAll<HTMLOutputElement>('[data-o]').forEach((o) => {
+            const k = o.dataset.o as 'techs'; const v = st.day[k];
+            o.textContent = k === 'margin' ? `${v}%` : k === 'techs' ? String(v) : `${v} h`;
+          });
+          box.querySelectorAll<HTMLInputElement>('[data-d]').forEach((el) => el.addEventListener('input', () => {
+            (st.day as Record<string, number | boolean>)[el.dataset.d!] = Number(el.value); outs(); paint();
+          }));
+          outs();
+          box.querySelectorAll<HTMLElement>('[data-x-v]').forEach((b) => b.addEventListener('click', () => {
+            st.view = b.dataset.xV as View;
+            box.querySelectorAll<HTMLElement>('[data-x-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            box.querySelectorAll<HTMLElement>('[data-x-p]').forEach((p) => (p.hidden = p.dataset.xP !== st.view));
+            paint();
+          }));
+          box.querySelector('[data-x="mx"]')!.addEventListener('click', () => {
+            const m = any(MX_ITEMS), q = quadOf(m.urgent, m.important);
+            st.card = m.t; st.hlQuad = q; paint();
+            box.querySelector('[data-x-out="mx"]')!.innerHTML = `<b>${m.t}</b>: ${qDesc(q)} → ${qName(q)}. ${m.why}`;
+          });
+          let base = st.tb.map((a) => ({ ...a }));
+          box.querySelectorAll<HTMLElement>('[data-e]').forEach((b) => b.addEventListener('click', () => {
+            const e = b.dataset.e!, out = box.querySelector('[data-x-out="tb"]')!;
+            if (e === 'new') { base = randomTB(); st.tb = base.map((a) => ({ ...a })); st.tbHl = -1; paint(); out.textContent = 'מאזן חדש, מאוזן.'; return; }
+            if (e === 'ok') { st.tb = base.map((a) => ({ ...a })); st.tbHl = -1; paint(); out.textContent = 'בלי טעות: חובה = זכות.'; return; }
+            const k = e as ErrKind, r = applyError(base, k, 5000);
+            st.tb = r.tb; st.tbHl = r.row; paint();
+            out.innerHTML = `<b>${ERRORS[k].t}</b> (<bdi dir="ltr">5,000</bdi>): ${ERRORS[k].shows ? 'המאזן לא מאוזן. ' : 'המאזן נשאר מאוזן! '}${ERRORS[k].why}`;
+          }));
+          box.querySelectorAll<HTMLElement>('[data-pr]').forEach((b) => b.addEventListener('click', () => { st.proc = b.dataset.pr as 'recruit'; paint(); }));
+          box.querySelectorAll<HTMLElement>('[data-x-p]').forEach((p) => (p.hidden = p.dataset.xP !== st.view));
+        },
+      },
+    ];
+    let bpItem = '', first = true;
+    const lab = runLab(root, 'service-mgmt', tasks);
+    // אחרי בדיקה במשימת הטעות במאזן: מחילים את הטעות ומראים את הסכומים
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (errAnswered || lab.current().id !== 'tb-error' || !root.querySelector('.lab-opts [data-state="right"]')) return;
+      errAnswered = true;
+      const r = applyError(errBase, errKind, errAmt);
+      st.tb = r.tb; st.tbHl = r.row; st.tbHideAll = false; paint();
+    });
+  }
+</script>

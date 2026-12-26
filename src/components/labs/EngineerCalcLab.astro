@@ -1,0 +1,698 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית לשיעור 97006/engineer-topics (פרקי ההנדסאים): ממיר מומנט (μ, ν, η), בדיקת חנק,
+// גל הינע (מומנט, סל"ד, מאמץ פיתול, מהירות קריטית), כושר בלימה במתקן גלילים, והחלטה לפי תקנות 308–309.
+// הנוסחאות והסימנים כמו בשיעור. החישובים: src/lib/engineerCalc.ts (נבדק ב־tests/engineer-calc.test.ts).
+// להמחשה: צורת האופיין (קו ישר מ־μ = 2.2 ל־1 בנקודת הצימוד ν = 0.87, בתוך הטווחים שבשיעור),
+// נתוני היצרן לבדיקת החנק, יחסי ההילוכים, הקטרים והכוחות שמוגרלים.
+import '../../styles/labs.css';
+import { muAt, etaAt, NU_C } from '../../lib/engineerCalc';
+const X = (nu: number) => 44 + nu * 280;
+const Y = (v: number) => 440 - v * 60;
+const pts = (f: (nu: number) => number, to: number) => {
+  const a: string[] = [];
+  for (let k = 0; k <= Math.round(to * 100); k++) a.push(`${X(k / 100).toFixed(1)},${Y(f(k / 100)).toFixed(1)}`);
+  return a.join(' ');
+};
+const muLine = pts(muAt, 1);
+const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
+---
+
+<section class="lab card" data-lab="engineer-calc" data-step-title="התנסות: חישובי תמסורת ובדיקות רכב">
+  <h2>התנסות: ממיר מומנט, גל הינע, כושר בלימה ותקנות</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־20 דקות</span>
+    מחשבים <b>יחס מומנט, יחס סיבובים ונצילות</b> של ממיר מומנט, מפרשים <b>בדיקת חנק</b>, מחשבים <b>מומנט, סל"ד ומאמץ</b> בגל ההינע, <b>כושר בלימה</b> במתקן גלילים, ומחליטים מה מותר לעשות ברכב שניזוק לפי <b>תקנות 308–309</b>.
+    במשימות החישוב לוחצים "מספרים חדשים" כדי לתרגל שוב.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-ec-t" class="wd ec">
+        <title id="lab-ec-t">לפי המשימה: מנוע, ממיר מומנט (משאבה, טורבינה וסטטור), תיבה וגל הינע עם אופיין הממיר; מתקן גלילים עם כוחות הבלימה בכל גלגל; או רכב אחרי תאונה עם אזור הנזק</title>
+
+        <!-- א. ממיר מומנט, תיבה וגל הינע -->
+        <g class="ec-v" data-v="A">
+          <text x="8" y="22" class="wd-t wd-b">א. ממיר מומנט, תיבה וגל הינע</text>
+          <g class="lab-hot" data-part="engine" role="button" aria-label="מנוע">
+            <rect x="6" y="56" width="58" height="70" rx="6" class="wd-box" />
+            <text x="35" y="96" class="wd-t ec-mid">מנוע</text>
+          </g>
+          <line x1="64" y1="91" x2="84" y2="91" class="wd-w wd-thick" />
+          <rect x="76" y="44" width="114" height="96" rx="16" class="ec-house" />
+          <g class="lab-hot" data-part="pump" role="button" aria-label="משאבה">
+            <path d="M84 52 C124 62 124 120 84 130 Z" class="ec-pump" />
+            <text x="94" y="96" class="wd-t" direction="ltr">P</text>
+          </g>
+          <g class="lab-hot" data-part="turbine" role="button" aria-label="טורבינה">
+            <path d="M182 52 C142 62 142 120 182 130 Z" class="ec-turb" />
+            <text x="164" y="96" class="wd-t" direction="ltr">T</text>
+          </g>
+          <g class="lab-hot" data-part="stator" role="button" aria-label="סטטור">
+            <path d="M125 104 L141 100 L141 128 L125 132 Z" class="ec-stat" />
+          </g>
+          <text x="100" y="156" class="wd-t wd-s ec-mid">משאבה</text>
+          <text x="166" y="156" class="wd-t wd-s ec-mid">טורבינה</text>
+          <text x="133" y="174" class="wd-t wd-s ec-mid">סטטור</text>
+          <line x1="182" y1="91" x2="202" y2="91" class="wd-w wd-thick" />
+          <g class="lab-hot" data-part="gearbox" role="button" aria-label="תיבת הילוכים">
+            <rect x="200" y="58" width="58" height="66" rx="4" class="wd-box" />
+            <text x="229" y="86" class="wd-t ec-mid">תיבה</text>
+            <text x="229" y="108" class="wd-t ec-mid" direction="ltr" data-r="ig">i = 3.5</text>
+          </g>
+          <g class="lab-hot" data-part="shaft" role="button" aria-label="גל הינע">
+            <rect x="258" y="85" width="44" height="12" rx="3" class="ec-tube" />
+            <rect x="310" y="85" width="44" height="12" rx="3" class="ec-tube" />
+            <line x1="302" y1="91" x2="310" y2="91" class="wd-w wd-thick" />
+          </g>
+          <text x="306" y="74" class="wd-t ec-mid">גל הינע</text>
+          <g class="lab-hot" data-part="bearing" role="button" aria-label="מסב תמיכה">
+            <rect x="299" y="97" width="14" height="12" class="ec-brg" />
+            <path d="M296 118 h20 l-10 -9 z" class="ec-brg" />
+          </g>
+          <text x="306" y="136" class="wd-t wd-s ec-mid">מסב תמיכה</text>
+
+          <!-- חוגות סיבוב וקריאות -->
+          <g data-dial="P"><circle cx="60" cy="200" r="14" class="wd-coil" /><rect x="57.5" y="186" width="5" height="12" class="rot-mark" /></g>
+          <g data-dial="T"><circle cx="180" cy="200" r="14" class="wd-coil" /><rect x="177.5" y="186" width="5" height="12" class="rot-mark" /></g>
+          <g data-dial="S"><circle cx="300" cy="200" r="14" class="wd-coil" /><rect x="297.5" y="186" width="5" height="12" class="rot-mark" /></g>
+          <text x="60" y="230" class="wd-t ec-mid">משאבה</text>
+          <text x="180" y="230" class="wd-t ec-mid">טורבינה</text>
+          <text x="300" y="230" class="wd-t ec-mid">גל הינע</text>
+          <text x="60" y="248" class="wd-t ec-mid" direction="ltr" data-r="nP"></text>
+          <text x="60" y="264" class="wd-t ec-mid" direction="ltr" data-r="MP"></text>
+          <text x="180" y="248" class="wd-t ec-mid" direction="ltr" data-r="nT"></text>
+          <text x="180" y="264" class="wd-t ec-mid" direction="ltr" data-r="MT"></text>
+          <text x="300" y="248" class="wd-t ec-mid" direction="ltr" data-r="ns"></text>
+          <text x="300" y="264" class="wd-t ec-mid" direction="ltr" data-r="Ms"></text>
+
+          <!-- אופיין הממיר -->
+          <g class="ec-chart">
+            <text x="8" y="284" class="wd-t wd-b">אופיין הממיר (להמחשה)</text>
+            <text x="338" y="304" class="wd-t ec-end" direction="ltr" data-r="tc"></text>
+            <line x1="44" y1="290" x2="44" y2="440" class="ec-ax" /><line x1="44" y1="440" x2="330" y2="440" class="ec-ax" />
+            {[1, 2].map((v) => <line x1="44" y1={Y(v)} x2="324" y2={Y(v)} class="ec-grid" />)}
+            {[0, 1, 2].map((v) => <text x="36" y={Y(v) + 5} class="wd-t ec-end" direction="ltr">{v}</text>)}
+            {[0, 0.5, 1].map((v) => <text x={X(v)} y="458" class="wd-t ec-mid" direction="ltr">{v}</text>)}
+            <text x="340" y="444" class="wd-t wd-b" direction="ltr">ν</text>
+            <line x1={X(NU_C)} y1="296" x2={X(NU_C)} y2="440" class="ec-cp" />
+            <text x={X(NU_C) - 4} y="432" class="wd-t wd-s ec-end">נקודת הצימוד</text>
+            <polyline points={muLine} class="ec-mu" />
+            <polyline points={etaLine} class="ec-eta" />
+            <circle cx={X(1)} cy={Y(1)} r="4" class="ec-lock" />
+            <text x="52" y="304" class="wd-t wd-b ec-mu-t" direction="ltr">μ</text>
+            <text x="196" y="414" class="wd-t wd-b ec-eta-t" direction="ltr">η</text>
+            <circle r="6" cx="-20" cy="-20" class="ec-dot ec-dot-mu" />
+            <circle r="6" cx="-20" cy="-20" class="ec-dot ec-dot-eta" />
+          </g>
+
+          <!-- פרטי הגל: חתך ואורך -->
+          <g class="ec-detail" hidden>
+            <g class="ec-xsec">
+              <text x="8" y="290" class="wd-t wd-b">חתך הגל</text>
+              <circle cx="90" cy="360" r="50" class="ec-tube" />
+              <circle cx="90" cy="360" r="40" class="ec-hole" data-hole />
+              <line x1="40" y1="360" x2="140" y2="360" class="ec-dim" />
+              <text x="90" y="430" class="wd-t ec-mid" direction="ltr" data-r="D"></text>
+              <text x="90" y="448" class="wd-t ec-mid" direction="ltr" data-r="d"></text>
+            </g>
+            <g class="ec-side">
+              <text x="8" y="290" class="wd-t wd-b">אורך הגל: לפני ואחרי</text>
+              <text x="40" y="336" class="wd-t">לפני</text>
+              <rect x="80" y="324" width="260" height="12" rx="3" class="ec-tube" data-l1 />
+              <text x="210" y="360" class="wd-t ec-mid" direction="ltr" data-r="L1"></text>
+              <text x="40" y="406" class="wd-t">אחרי</text>
+              <rect x="80" y="394" width="130" height="12" rx="3" class="ec-tube" data-l2 />
+              <g data-l2b><rect x="214" y="394" width="126" height="12" rx="3" class="ec-tube" /><path d="M204 420 h16 l-8 -14 z" class="ec-brg" /></g>
+              <text x="210" y="440" class="wd-t ec-mid" direction="ltr" data-r="L2"></text>
+            </g>
+          </g>
+        </g>
+
+        <!-- ב. מתקן גלילים -->
+        <g class="ec-v" data-v="B" hidden>
+          <text x="8" y="22" class="wd-t wd-b">ב. מתקן גלילים במכון הרישוי</text>
+          <text x="180" y="50" class="wd-t wd-s ec-mid">חזית הרכב</text>
+          <rect x="130" y="60" width="100" height="300" rx="30" class="ec-car" />
+          <path d="M142 150 Q180 136 218 150" class="wd-w" />
+          <text x="180" y="112" class="wd-t ec-mid">סרן קדמי</text>
+          <text x="180" y="292" class="wd-t ec-mid">סרן אחורי</text>
+          <text x="180" y="138" class="wd-t ec-mid ec-rev" direction="ltr" data-r="dF"></text>
+          <text x="180" y="318" class="wd-t ec-mid ec-rev" direction="ltr" data-r="dR"></text>
+          {[[118, 120, 'FL'], [242, 120, 'FR'], [118, 300, 'RL'], [242, 300, 'RR']].map(([cx, cy, k]) => (
+            <g data-w={k}>
+              <rect x={Number(cx) - 22} y={Number(cy) - 32} width="44" height="12" rx="6" class="ec-roll" />
+              <line x1={Number(cx) - 20} y1={Number(cy) - 26} x2={Number(cx) + 20} y2={Number(cy) - 26} class="ec-roll-s" />
+              <rect x={Number(cx) - 22} y={Number(cy) + 20} width="44" height="12" rx="6" class="ec-roll" />
+              <line x1={Number(cx) - 20} y1={Number(cy) + 26} x2={Number(cx) + 20} y2={Number(cy) + 26} class="ec-roll-s" />
+              <rect x={Number(cx) - 10} y={Number(cy) - 25} width="20" height="50" rx="5" class="ec-tyre" />
+              <rect y={Number(cy) - 7} height="14" width="0" x={cx} class="ec-bar" data-bar />
+              <text y={Number(cy) + 52} x={Number(cx) < 180 ? 8 : 352} class={`wd-t wd-b ${Number(cx) < 180 ? '' : 'ec-end'}`} direction="ltr" data-f></text>
+            </g>
+          ))}
+          <text x="180" y="396" class="wd-t ec-mid">מסת הרכב בבדיקה</text>
+          <text x="180" y="416" class="wd-t wd-b ec-mid" direction="ltr" data-r="m"></text>
+          <text x="180" y="448" class="wd-t wd-b ec-mid ec-rev" direction="ltr" data-r="Z"></text>
+        </g>
+
+        <!-- ג. רכב אחרי תאונה -->
+        <g class="ec-v" data-v="C" hidden>
+          <text x="8" y="22" class="wd-t wd-b">ג. רכב אחרי תאונה</text>
+          <path d="M20 232 L20 192 Q24 174 60 172 L102 168 L142 112 L232 112 L282 166 L326 172 Q340 178 340 200 L340 232 Z" class="ec-car" />
+          <path d="M150 120 L226 120 L264 164 L118 164 Z" class="ec-glass" />
+          <line x1="190" y1="120" x2="190" y2="164" class="wd-w" />
+          <circle cx="85" cy="236" r="28" class="ec-tyre" /><circle cx="85" cy="236" r="12" class="wd-coil" />
+          <circle cx="275" cy="236" r="28" class="ec-tyre" /><circle cx="275" cy="236" r="12" class="wd-coil" />
+          <g class="ec-z" data-z="roof"><line x1="142" y1="112" x2="232" y2="112" class="ec-dmg-l" /><text x="187" y="100" class="wd-t ec-mid ec-dmg-t">מסגרת הגג</text></g>
+          <g class="ec-z" data-z="airbag"><circle cx="160" cy="150" r="14" class="ec-dmg" /><text x="160" y="96" class="wd-t ec-mid ec-dmg-t">כריות אוויר נפתחו</text></g>
+          <g class="ec-z" data-z="steer"><ellipse cx="146" cy="150" rx="6" ry="14" class="ec-dmg" /><text x="146" y="96" class="wd-t ec-mid ec-dmg-t">מערכת ההיגוי</text></g>
+          <g class="ec-z" data-z="brake"><circle cx="85" cy="236" r="16" class="ec-dmg" /><text x="85" y="290" class="wd-t ec-mid ec-dmg-t">בלמים</text></g>
+          <g class="ec-z" data-z="susp"><path d="M268 182 l14 6 l-14 6 l14 6 l-14 6 l14 6" class="ec-dmg-l" /><text x="275" y="290" class="wd-t ec-mid ec-dmg-t">מתלה אחורי</text></g>
+          <g class="ec-z" data-z="frame"><line x1="40" y1="226" x2="320" y2="226" class="ec-dmg-l" /><text x="180" y="290" class="wd-t ec-mid ec-dmg-t">קורת השלדה</text></g>
+          <g class="ec-z" data-z="floor"><line x1="116" y1="216" x2="256" y2="216" class="ec-dmg-l" /><text x="186" y="290" class="wd-t ec-mid ec-dmg-t">רצפת תא הנוסעים</text></g>
+          <g class="ec-z" data-z="fender"><ellipse cx="318" cy="196" rx="14" ry="10" class="ec-dmg" /><text x="300" y="150" class="wd-t ec-mid ec-dmg-t">שקע בכנף</text></g>
+          <rect x="14" y="312" width="332" height="140" rx="8" class="wd-box" />
+          <text x="334" y="338" class="wd-t wd-b ec-end">כרטיס האירוע</text>
+          <text x="334" y="366" class="wd-t ec-end" data-r="rep"></text>
+          <text x="334" y="394" class="wd-t ec-end" data-r="ins"></text>
+          <g data-r="pctG"><text x="334" y="422" class="wd-t ec-end">נזק גולמי לפי השמאי:</text><text x="176" y="422" class="wd-t wd-b ec-end" direction="ltr" data-r="pct"></text></g>
+        </g>
+      </svg>
+      <div class="ec-ctl" data-js-only hidden>
+        <button type="button" class="btn ec-play" aria-pressed="true"></button>
+      </div>
+      <figcaption class="lab-cap">
+        <span><b>ממיר מומנט:</b> <bdi dir="ltr">μ = M<sub>T</sub> / M<sub>P</sub></bdi> (יחס המומנט), <bdi dir="ltr">ν = n<sub>T</sub> / n<sub>P</sub></bdi> (יחס הסיבובים), <bdi dir="ltr">η = μ · ν</bdi> (נצילות). P = משאבה (מחוברת למנוע), T = טורבינה (מחוברת לתיבה).</span>
+        <span><b>גל ההינע:</b> <bdi dir="ltr">M<sub>s</sub> = M<sub>e</sub> · i<sub>g</sub> · η<sub>g</sub></bdi>, <bdi dir="ltr">n<sub>s</sub> = n<sub>e</sub> / i<sub>g</sub></bdi>. עם ממיר, מה שנכנס לתיבה הוא המומנט והסל"ד של הטורבינה.</span>
+        <span><b>פיתול:</b> <bdi dir="ltr">τ = M / W<sub>p</sub></bdi>. גל מלא <bdi dir="ltr">W<sub>p</sub> = π d³ / 16</bdi>, צינור <bdi dir="ltr">W<sub>p</sub> = π (D⁴ − d⁴) / (16 D)</bdi>. מציבים במטרים. מהירות קריטית: <bdi dir="ltr">n<sub>cr</sub> ∝ √(D² + d²) / L²</bdi>.</span>
+        <span><b>כושר בלימה:</b> <bdi dir="ltr">Z = ΣF<sub>b</sub> / (m · g) · 100%</bdi>, <bdi dir="ltr">g = 9.81 m/s²</bdi>. הפרש בין צדדים: ההפרש חלקי הכוח הגדול.</span>
+        <span>להמחשה: צורת האופיין (קו ישר מ־<bdi dir="ltr">μ = 2.2</bdi> בזינוק עד <bdi dir="ltr">μ = 1</bdi> בנקודת הצימוד, <bdi dir="ltr">ν = 0.87</bdi>; העיגול הריק = מצמד גישור סגור), נתוני היצרן בבדיקת החנק, יחסי ההילוכים, הקטרים והכוחות. החוגות מסתובבות לאט מהמציאות.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '97006/engineer-topics': [
+      { id: '97006/practice/eng-02', t: 'ממיר מומנט: נצילות' },
+      { id: '97006/practice/eng-01', t: 'בדיקת חנק: סל"ד גבוה מהנתון' },
+      { id: '97006/practice/eng-05', t: 'כושר בלימה במכון רישוי' },
+    ],
+  }} />
+</section>
+
+<style>
+  .ec .ec-v[hidden], .ec [hidden] { display: none; }
+  .ec-ctl[hidden] { display: none; }
+  .ec-ctl { display: flex; justify-content: center; margin-top: 6px; }
+  /* האייקון בכפתור נוצר בסקריפט, ובלי זה הכלל ".lab-fig svg" מותח אותו לרוחב האיור */
+  :global(.ec-ctl .ico-i) { width: 1.1em; height: 1.1em; display: inline-block; vertical-align: -0.15em; background: none; border-radius: 0; margin: 0; max-width: none; }
+  .ec .ec-mid { text-anchor: middle; }
+  .ec .ec-end { text-anchor: end; }
+  .ec .ec-house { fill: none; stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 5 3; }
+  .ec .ec-pump { fill: #bfdbfe; stroke: #1e3a8a; stroke-width: 1.4; }
+  .ec .ec-turb { fill: #fed7aa; stroke: #9a3412; stroke-width: 1.4; }
+  .ec .ec-stat { fill: #d1d5db; stroke: #1f2937; stroke-width: 1.4; }
+  .ec .ec-tube { fill: #cbd5e1; stroke: #334155; stroke-width: 1.4; }
+  .ec .ec-hole { fill: #fff; stroke: #334155; stroke-width: 1.2; }
+  .ec .ec-dim { stroke: #b91c1c; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .ec .ec-brg { fill: #64748b; stroke: #1f2937; stroke-width: 1; }
+  .ec .ec-ax { stroke: #0f172a; stroke-width: 1.6; }
+  .ec .ec-grid { stroke: #e2e8f0; stroke-width: 1; }
+  .ec .ec-cp { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .ec .ec-mu { fill: none; stroke: #2563eb; stroke-width: 2.6; }
+  .ec .ec-eta { fill: none; stroke: #c2410c; stroke-width: 2.6; }
+  .ec .ec-mu-t { fill: #1d4ed8; }
+  .ec .ec-eta-t { fill: #c2410c; }
+  .ec .ec-lock { fill: #fff; stroke: #c2410c; stroke-width: 2; }
+  .ec .ec-dot { stroke: #fff; stroke-width: 2; }
+  .ec .ec-dot-mu { fill: #1d4ed8; }
+  .ec .ec-dot-eta { fill: #c2410c; }
+  .ec .ec-car { fill: #f1f5f9; stroke: #1f2937; stroke-width: 1.6; }
+  .ec .ec-glass { fill: #dbeafe; stroke: #1f2937; stroke-width: 1.2; }
+  .ec .ec-tyre { fill: #374151; stroke: #111827; }
+  .ec .ec-roll { fill: #e5e7eb; stroke: #475569; stroke-width: 1.2; }
+  .ec .ec-roll-s { stroke: #475569; stroke-width: 2; stroke-dasharray: 3 5; animation: ec-roll 0.5s linear infinite; }
+  .ec .ec-bar { fill: #2563eb; fill-opacity: 0.75; }
+  .ec .ec-dmg { fill: #dc2626; fill-opacity: 0.55; stroke: #991b1b; stroke-width: 1.5; }
+  .ec .ec-dmg-l { fill: none; stroke: #dc2626; stroke-width: 6; stroke-linecap: round; }
+  .ec .ec-dmg-t { fill: #991b1b; font-weight: 700; }
+  .ec .ec-z:not(.on) { display: none; }
+  @keyframes ec-roll { to { stroke-dashoffset: -8; } }
+  @media (prefers-reduced-motion: reduce) { .ec .ec-roll-s { animation: none; } }
+  :global(html.a11y-motion) .ec .ec-roll-s { animation: none; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import { icon } from '../../lib/icons';
+  import {
+    muAt, etaAt, NU_C, MU0, tc, shaftTorque, shaftSpeed, wpSolid, wpTube, tauMPa, brakeZ, sideDiff,
+    stallVerdict, regDecision, type RegKey, type RegCase,
+  } from '../../lib/engineerCalc';
+  const root = document.querySelector<HTMLElement>('[data-lab="engineer-calc"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.ec')!;
+    const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const R = (k: string) => q<SVGTextElement>(`[data-r="${k}"]`);
+    const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const f0 = (n: number) => Math.round(n).toString();
+    const f2 = (n: number) => (Math.round(n * 100) / 100).toString();
+    const r1 = (n: number) => Math.round(n * 10) / 10;
+
+    type V = 'A' | 'B' | 'C';
+    type Hide = 'MT' | 'mu' | 'nu' | 'eta' | 'ns' | 'Ms';
+    const st = {
+      v: 'A' as V, nP: 2000, nT: 1000, MP: 150, mu: 1.5, lock: false, ig: 3.5, etag: 0.95,
+      hide: new Set<Hide>(), chart: true, detail: '' as '' | 'xsec' | 'side',
+      D: 30, d: 0, L1: 1.6, L2: 0.8, split: true,
+      F: [2800, 2700, 1600, 1300], m: 1500, reveal: false,
+      reg: {} as RegCase,
+    };
+    const X = (nu: number) => 44 + nu * 280, Y = (v: number) => 440 - v * 60;
+
+    // ---- ציור ----
+    const nuNow = () => (st.lock ? 1 : st.nT / st.nP);
+    const MTnow = () => st.mu * st.MP;
+    const nTnow = () => (st.lock ? st.nP : st.nT);
+    const paintA = () => {
+      const nu = nuNow(), eta = st.lock ? 1 : st.mu * nu;
+      const h = (k: Hide, s: string) => (st.hide.has(k) ? '?' : s);
+      R('ig').textContent = `i = ${f2(st.ig)}`;
+      R('nP').textContent = `n = ${f0(st.nP)} rpm`;
+      R('MP').textContent = `M = ${f0(st.MP)} N·m`;
+      R('nT').textContent = `n = ${f0(nTnow())} rpm`;
+      R('MT').textContent = `M = ${h('MT', f0(MTnow()))} N·m`;
+      R('ns').textContent = `n = ${h('ns', f0(shaftSpeed(nTnow(), st.ig)))} rpm`;
+      R('Ms').textContent = `M = ${h('Ms', f0(shaftTorque(MTnow(), st.ig, st.etag)))} N·m`;
+      R('tc').textContent = `ν = ${h('nu', f2(nu))} · μ = ${h('mu', f2(st.mu))} · η = ${h('eta', f2(eta))}`;
+      const dm = q('.ec-dot-mu'), de = q('.ec-dot-eta');
+      dm.setAttribute('cx', String(X(nu))); dm.setAttribute('cy', String(Y(st.mu)));
+      de.setAttribute('cx', String(X(nu))); de.setAttribute('cy', String(Y(eta)));
+      dm.toggleAttribute('hidden', st.hide.has('mu'));
+      de.toggleAttribute('hidden', st.hide.has('eta'));
+      q('.ec-chart').toggleAttribute('hidden', !st.chart);
+      q('.ec-detail').toggleAttribute('hidden', !st.detail);
+      q('.ec-xsec').toggleAttribute('hidden', st.detail !== 'xsec');
+      q('.ec-side').toggleAttribute('hidden', st.detail !== 'side');
+      // חתך הגל
+      const tube = st.d > 0;
+      q('[data-hole]').toggleAttribute('hidden', !tube);
+      if (tube) q('[data-hole]').setAttribute('r', String((50 * st.d) / st.D));
+      R('D').textContent = `${tube ? 'D' : 'd'} = ${st.D} mm`;
+      R('d').textContent = tube ? `d = ${st.d} mm` : '';
+      // אורך הגל
+      const w1 = 260, w2 = (260 * st.L2) / st.L1;
+      q('[data-l1]').setAttribute('width', String(w1));
+      q('[data-l2]').setAttribute('width', String(st.split ? w1 / 2 - 6 : w2));
+      q('[data-l2b]').toggleAttribute('hidden', !st.split);
+      R('L1').textContent = `L = ${f2(st.L1)} m`;
+      R('L2').textContent = st.split ? `L = ${f2(st.L2)} m + ${f2(st.L2)} m` : `L = ${f2(st.L2)} m`;
+    };
+    const paintB = () => {
+      const keys = ['FL', 'FR', 'RL', 'RR'];
+      keys.forEach((k, i) => {
+        const g = q(`[data-w="${k}"]`), F = st.F[i], len = (F / 3500) * 80, left = i % 2 === 0;
+        const bar = g.querySelector('[data-bar]')!;
+        bar.setAttribute('width', String(len));
+        bar.setAttribute('x', String(left ? 96 - len : 264));
+        g.querySelector('[data-f]')!.textContent = `${F} N`;
+      });
+      R('m').textContent = `m = ${st.m} kg`;
+      svg.querySelectorAll<SVGElement>('.ec-rev').forEach((el) => el.toggleAttribute('hidden', !st.reveal));
+      R('Z').textContent = `Z = ${f2(brakeZ(st.F, st.m))} %`;
+      R('dF').textContent = `Δ = ${r1(sideDiff(st.F[0], st.F[1]))} %`;
+      R('dR').textContent = `Δ = ${r1(sideDiff(st.F[2], st.F[3]))} %`;
+    };
+    const paintC = () => {
+      const c = st.reg;
+      svg.querySelectorAll<SVGElement>('.ec-z').forEach((el) => el.classList.toggle('on', el.dataset.z === c.zone));
+      R('rep').textContent = c.repaired ? 'מצב: תוקן במוסך' : 'מצב: לא תוקן';
+      R('ins').textContent = c.inspector ? 'בוחן בדק את הרכב בדרך' : '';
+      q('[data-r="pctG"]').toggleAttribute('hidden', c.assessorPct === undefined);
+      R('pct').textContent = c.assessorPct === undefined ? '' : `${c.assessorPct} %`;
+    };
+    const paint = () => {
+      svg.querySelectorAll<SVGElement>('.ec-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== st.v));
+      if (st.v === 'A') paintA(); else if (st.v === 'B') paintB(); else paintC();
+      ctl.toggleAttribute('hidden', st.v !== 'A');
+      kick();
+    };
+
+    // ---- סיבוב החוגות (רק במבט א; בתנועה מופחתת: כפתור "צעד") ----
+    const ctl = root.querySelector<HTMLElement>('.ec-ctl')!, play = root.querySelector<HTMLButtonElement>('.ec-play')!;
+    const ang = { P: 0, T: 0, S: 0 };
+    let raf = 0, last = 0, playing = true, seen = false;
+    const rpm = () => ({ P: st.nP, T: nTnow(), S: shaftSpeed(nTnow(), st.ig) });
+    const drawDials = () => (['P', 'T', 'S'] as const).forEach((k, i) => {
+      q(`[data-dial="${k}"] .rot-mark`).setAttribute('transform', `rotate(${ang[k].toFixed(1)} ${60 + i * 120} 200)`);
+    });
+    const advance = (dt: number) => { const r = rpm(); (['P', 'T', 'S'] as const).forEach((k) => (ang[k] = (ang[k] + r[k] * 0.18 * dt) % 360)); drawDials(); };
+    const loop = (t: number) => {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t; advance(dt);
+      raf = requestAnimationFrame(loop);
+    };
+    function kick() {
+      const on = playing && seen && !still() && !document.hidden && st.v === 'A';
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(loop); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+      play.innerHTML = still() ? icon('skip-forward') + ' צעד' : playing ? icon('pause') + ' עצירה' : icon('play') + ' הפעלה';
+      play.setAttribute('aria-pressed', String(playing && !still()));
+      drawDials();
+    }
+    play.addEventListener('click', () => { if (still()) advance(0.12); else { playing = !playing; kick(); } });
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; kick(); }, { threshold: 0.1 }).observe(svg);
+    document.addEventListener('visibilitychange', kick);
+
+    const reset = (s: Partial<typeof st> = {}) => {
+      Object.assign(st, {
+        v: 'A', nP: 2000, nT: 1000, MP: 150, mu: 1.5, lock: false, ig: 3.5, etag: 0.95,
+        hide: new Set<Hide>(), chart: true, detail: '', reveal: false,
+      }, s);
+      paint();
+    };
+    // נקודת עבודה אקראית של הממיר: μ מעוגל לעשירית, כמו שקוראים מהאופיין
+    const randTc = () => {
+      const nP = pick(1800, 3000, 100), nu = pick(3, 8) / 10;
+      return { nP, nT: Math.round(nP * nu), MP: pick(120, 250, 10), mu: r1(muAt(nu)) };
+    };
+
+    // ---- מציאת חלק ----
+    const PART: Record<string, [string, string]> = {
+      engine: ['המנוע', 'מסובב את המשאבה של הממיר. המומנט והסל"ד שלו הם <bdi dir="ltr">M<sub>P</sub></bdi> ו־<bdi dir="ltr">n<sub>P</sub></bdi>.'],
+      pump: ['המשאבה (P)', 'מחוברת למנוע, ולכן מסתובבת תמיד בסל"ד המנוע. היא מזרימה את השמן אל הטורבינה.'],
+      turbine: ['הטורבינה (T)', 'מחוברת לתיבה. השמן מהמשאבה מסובב אותה. בזינוק היא עומדת.'],
+      stator: ['הסטטור', 'יושב על מצמד חד־כיווני ומגביר את המומנט (μ גדול מ־1). בנקודת הצימוד הוא משתחרר.'],
+      gearbox: ['תיבת ההילוכים', 'מכפילה את המומנט ביחס ההילוך <bdi dir="ltr">i<sub>g</sub></bdi> (פחות ההפסדים, <bdi dir="ltr">η<sub>g</sub></bdi>), ומחלקת את הסל"ד באותו יחס.'],
+      shaft: ['גל ההינע', 'צינור שמעביר את המומנט מהתיבה לסרן. צינור חוסך משקל כמעט באותו חוזק.'],
+      bearing: ['מסב התמיכה', 'מחלק גל ארוך לשניים, וכך מעלה את המהירות הקריטית.'],
+    };
+    let target = 'turbine';
+
+    // ---- בדיקת חנק ----
+    let spec = 2400, meas = 2400, stallCase: 'high' | 'low' | 'stuck' = 'high';
+    const stallOpts: (Option & { f: string })[] = [
+      { f: 'high', t: 'החלקה של מצמד או רצועה בתיבה בהילוך שנבדק, או שמן חסר', why: '' },
+      { f: 'low', t: 'מנוע חלש, או שהמצמד החד־כיווני של הסטטור מחליק', why: '' },
+      { f: 'stuck', t: 'הסטטור תקוע ולא משתחרר בנקודת הצימוד', why: '' },
+      { f: 'ok', t: 'הממיר והתיבה תקינים, אין מה לבדוק', why: '' },
+    ];
+    const stallWhy: Record<string, string> = {
+      high: 'סל"ד <b>גבוה</b> מהנתון: מצמד או רצועה מחליקים ולא מחזיקים את הטורבינה, והמנוע "בורח". משווים בין D ל־R כדי לדעת איזה מצמד, ובודקים את גובה השמן.',
+      low: 'סל"ד <b>נמוך</b> מהנתון בכמה מאות: המנוע חלש, או שהמצמד החד־כיווני של הסטטור מחליק, ואז אין הגברת מומנט.',
+      stuck: 'בבדיקה הסל"ד תקין, אבל בכביש המהירות המרבית נמוכה והשמן מתחמם: הסטטור <b>תקוע</b>. בבדיקת חנק הטורבינה עומדת, ולכן סטטור תקוע לא נראה בה. בנסיעה הוא לא משתחרר בנקודת הצימוד, מפריע לזרימת השמן, ויש הפסדים וחום.',
+    };
+
+    // ---- מצב הממיר ----
+    let tcState: 'launch' | 'cp' | 'lock' = 'launch';
+    const stateOpts: (Option & { f: string })[] = [
+      { f: 'launch', t: 'זינוק', why: '' },
+      { f: 'cp', t: 'נקודת הצימוד', why: '' },
+      { f: 'lock', t: 'מצמד הגישור סגור', why: '' },
+    ];
+    const stateWhy: Record<string, string> = {
+      launch: 'הטורבינה עומדת (<bdi dir="ltr">ν = 0</bdi>), ולכן <bdi dir="ltr">μ</bdi> מרבי (כאן 2.2), אבל <bdi dir="ltr">η = 0</bdi>: אין תנועה, וכל ההספק הופך לחום.',
+      cp: '<bdi dir="ltr">ν</bdi> בערך 0.87 ו־<bdi dir="ltr">μ = 1</bdi>: הסטטור משתחרר, והממיר עובד כמו מצמד הידראולי. מכאן ואילך אין הגברת מומנט.',
+      lock: 'הטורבינה מסתובבת בדיוק כמו המשאבה (<bdi dir="ltr">ν = 1</bdi>): מצמד הגישור סגר את ההחלקה, והנצילות כמעט 100%.',
+    };
+
+    // ---- תקנות ----
+    type Scn = RegCase & { text: string };
+    const SCN: Scn[] = [
+      { zone: 'airbag', text: 'כריות האוויר <b>נפתחו</b> בתאונה. הרכב עוד <b>לא תוקן</b>, והבעלים רוצה לנסוע בו לעבודה.' },
+      { zone: 'steer', text: 'אחרי פגיעה בגלגל הקדמי, מערכת <b>ההיגוי</b> ניזוקה. הרכב <b>לא תוקן</b>.' },
+      { zone: 'frame', repaired: true, text: 'קורת <b>השלדה</b> יושרה ו<b>תוקנה במוסך</b> אתמול. הבעלים שואל מה מותר לו לעשות עכשיו.' },
+      { zone: 'roof', repaired: true, text: '<b>מסגרת הגג</b> תוקנה במוסך לפני יומיים, ועוד לא נבדקה.' },
+      { zone: 'fender', text: 'בחניון נשאר <b>שקע קטן בכנף האחורית</b>. שום מכלול אחר לא נפגע.' },
+      { zone: 'brake', inspector: true, text: 'בבדיקה בדרך, <b>בוחן</b> מצא שהבלמים לא תקינים ושהרכב <b>עלול לסכן את התנועה</b>.' },
+      { zone: 'floor', assessorPct: 65, text: 'הרצפה והמרכב נפגעו קשה. <b>השמאי</b> קבע נזק גולמי של <b>65%</b>.' },
+      { zone: 'susp', assessorPct: 40, text: '<b>השמאי</b> קבע נזק גולמי של <b>40%</b>. <b>המתלה</b> האחורי ניזוק, והרכב לא תוקן.' },
+    ];
+    const regOpts: (Option & { f: RegKey })[] = [
+      { f: 'none', t: 'תקנה 309 לא חלה: הנזק לא באחד המכלולים שהיא מונה', why: '' },
+      { f: 'ban309', t: 'אסור להשתמש ברכב עד שיתוקן במוסך ויקבל תעודת בדיקה ממפעל בודק', why: '' },
+      { f: 'toTest', t: 'מותר לנסוע בו רק לבדיקה במפעל הבודק, עד 3 ימים מגמר התיקון', why: '' },
+      { f: 'notice308', t: 'הודעת אי־שימוש: נוסעים רק לתיקון או לבדיקה נוספת, ורק אם ההודעה מתירה', why: '' },
+      { f: 'total', t: 'אבדן גמור: רישיון הרכב עובר לרשות הרישוי ולא מוחזר', why: '' },
+    ];
+    const regWhen: Record<RegKey, string> = {
+      none: 'תקנה 309 מונה היגוי, בלמים, שלדה וקורות, מסגרת הגג, רצפת תא הנוסעים, מתלים וכריות אוויר שנפתחו. נזק אחר לא נכנס לרשימה הזאת.',
+      ban309: 'לפי תקנה 309, רכב עם נזק לאחד המכלולים שברשימה (או שנפתחו בו כריות אוויר) אסור בשימוש עד שתוקן במוסך וקיבל תעודת בדיקה מהמנהל המקצועי של מפעל בודק.',
+      toTest: 'לפי תקנה 309, אחרי התיקון מותר לנסוע רק כדי להגיע לבדיקה במפעל הבודק, עד 3 ימים מגמר התיקון.',
+      notice308: 'לפי תקנה 308, בוחן או שוטר שסבור שהרכב עלול לסכן את התנועה מוסר הודעת אי־שימוש, ונרשמת הערה ברישיון.',
+      total: 'שמאי שקובע נזק גולמי של יותר מ־60% מוסר הודעה על אבדן גמור, והרישיון לא מוחזר.',
+    };
+
+    // ---- משימות חישוב: מספרים שמוגרלים ----
+    let shaftAsk: 'Ms' | 'ns' = 'Ms', Me = 200, ne = 3000;
+    let tM = 600, tube = false, axle: 'F' | 'R' = 'R';
+
+    const tasks: Task[] = [
+      {
+        id: 'find-part', title: 'חלקי הממיר והתמסורת',
+        find: {},
+        setup: () => {
+          reset();
+          target = any(['pump', 'turbine', 'stator', 'gearbox', 'bearing']);
+          const t = tasks.find((x) => x.id === 'find-part')!;
+          t.find = Object.fromEntries(Object.entries(PART).map(([k, [n, role]]) => [k,
+            k === target ? [true, `נכון! זה ${n}. ${role}`] : [false, `זה ${n}: ${role} חפשו את ${PART[target][0]}.`]]));
+        },
+        prompt: () => `לחצו באיור על <b>${PART[target][0]}</b>. בכל כניסה מתבקש חלק אחר.`,
+      },
+      {
+        id: 'tc-torque', title: 'ממיר: מומנט הטורבינה', field: 'N·m',
+        setup: () => { const r = randTc(); reset({ ...r, hide: new Set<Hide>(['MT', 'eta']) }); },
+        prompt: () => `המנוע נותן <b>${st.MP} N·m</b> ב־${st.nP} סל"ד. הטורבינה ב־${st.nT} סל"ד, ויחס המומנט באופיין בנקודה הזאת <b><bdi dir="ltr">μ = ${st.mu}</bdi></b>. מה המומנט בטורבינה <bdi dir="ltr">M<sub>T</sub></bdi>?`,
+        check: (x) => {
+          const MT = st.mu * st.MP;
+          if (near(x, MT, Math.max(1, MT * 0.01))) return [true, `נכון! <bdi dir="ltr">M<sub>T</sub> = μ · M<sub>P</sub> = ${st.mu} · ${st.MP} = ${f0(MT)} N·m</bdi>. הממיר מגביר מומנט, אבל הטורבינה מסתובבת לאט יותר.`];
+          if (near(x, st.MP / st.mu, 2)) return [false, 'חילקתם. <bdi dir="ltr">μ = M<sub>T</sub> / M<sub>P</sub></bdi>, ולכן <bdi dir="ltr">M<sub>T</sub> = μ · M<sub>P</sub></bdi>: מומנט הטורבינה <b>גדול</b> ממומנט המשאבה.'];
+          if (near(x, st.MP * (st.nT / st.nP), 2)) return [false, 'השתמשתם ביחס הסיבובים. המומנט מוכפל ביחס <b>המומנט</b> μ, לא ב־ν.'];
+          return [false, 'רמז: <bdi dir="ltr">μ = M<sub>T</sub> / M<sub>P</sub></bdi>. העבירו אגף.'];
+        },
+      },
+      {
+        id: 'tc-eta', title: 'ממיר: נצילות', field: '%',
+        setup: () => { const r = randTc(); reset({ ...r, hide: new Set<Hide>(['nu', 'eta']) }); },
+        prompt: () => `המשאבה ב־<b>${st.nP}</b> סל"ד, הטורבינה ב־<b>${st.nT}</b> סל"ד, ו־<bdi dir="ltr">μ = ${st.mu}</bdi>. מה הנצילות של הממיר באחוזים?`,
+        check: (x) => {
+          const nu = st.nT / st.nP, eta = st.mu * nu;
+          const ok = `<bdi dir="ltr">ν = ${st.nT} / ${st.nP} = ${f2(nu)}</bdi>, <bdi dir="ltr">η = μ · ν = ${st.mu} · ${f2(nu)} ≈ ${f2(eta)}</bdi>, כלומר ${f0(eta * 100)}%. שאר ההספק הופך לחום בשמן.`;
+          if (near(x, eta * 100, 1)) return [true, 'נכון! ' + ok];
+          if (near(x, eta, 0.01)) return [true, 'נכון, רק כתבו באחוזים בפעם הבאה. ' + ok];
+          if (near(x, nu * 100, 1) || near(x, nu, 0.01)) return [false, 'זה יחס הסיבובים ν. הנצילות היא <bdi dir="ltr">η = μ · ν</bdi>.'];
+          return [false, 'רמז: קודם <bdi dir="ltr">ν = n<sub>T</sub> / n<sub>P</sub></bdi>, ואז <bdi dir="ltr">η = μ · ν</bdi>.'];
+        },
+      },
+      {
+        id: 'tc-state', title: 'ממיר: באיזה מצב?',
+        options: stateOpts,
+        setup: () => {
+          tcState = any(['launch', 'cp', 'lock'] as const);
+          const nP = pick(1600, 2600, 100);
+          if (tcState === 'launch') reset({ nP, nT: 0, MP: 160, mu: MU0 });
+          else if (tcState === 'cp') reset({ nP, nT: Math.round(nP * NU_C), MP: 160, mu: 1 });
+          else reset({ nP, nT: nP, MP: 160, mu: 1, lock: true });
+          stateOpts.forEach((o) => (o.ok = o.f === tcState));
+          stateOpts.forEach((o) => (o.why = (o.ok ? 'נכון! ' : `לא. זה מצב של ${stateOpts.find((x) => x.f === tcState)!.t}: `) + stateWhy[tcState] + (o.ok ? '' : ` במצב "${o.t}": ${stateWhy[o.f]}`)));
+        },
+        prompt: () => 'הסתכלו בסל"ד של המשאבה והטורבינה ובנקודות על האופיין. באיזה מצב הממיר עכשיו? בכל כניסה מוגרל מצב אחר.',
+      },
+      {
+        id: 'stall', title: 'בדיקת חנק: מה התקלה?',
+        options: stallOpts,
+        setup: () => {
+          spec = any([2200, 2300, 2400, 2500]);
+          stallCase = any(['high', 'low', 'stuck'] as const);
+          meas = stallCase === 'high' ? spec + pick(300, 600, 50) : stallCase === 'low' ? spec - pick(300, 500, 50) : spec + pick(-50, 50, 25);
+          reset({ nP: meas, nT: 0, MP: 160, mu: MU0, hide: new Set<Hide>(['MT', 'ns', 'Ms']) });
+          stallOpts.forEach((o) => {
+            o.ok = o.f === stallCase;
+            o.why = o.ok ? 'נכון! ' + stallWhy[stallCase]
+              : o.f === 'ok' ? (stallCase === 'stuck' ? 'לא. הסל"ד תקין, אבל התסמינים בכביש (מהירות מרבית נמוכה והתחממות) מראים תקלה שבדיקת חנק לא חושפת.' : 'לא. הסל"ד רחוק מנתון היצרן במאות סל"ד: זה לא תקין.')
+              : `לא. ${stallWhy[o.f]} כאן: ${stallVerdict(meas, spec) === 'high' ? 'הסל"ד גבוה מהנתון' : stallVerdict(meas, spec) === 'low' ? 'הסל"ד נמוך מהנתון' : 'הסל"ד תקין'}.`;
+          });
+        },
+        prompt: () => `בדיקת חנק בהילוך D: מנוע חם, בלמים לחוצים, דוושה עד הסוף לכמה שניות. נתון היצרן (להמחשה): <b>${spec} סל"ד</b>. נמדד: <b>${meas} סל"ד</b> (בחוגת המשאבה; הטורבינה עומדת).${stallCase === 'stuck' ? ' הנהג מתלונן ש<b>המהירות המרבית נמוכה</b> והתיבה מתחממת בכביש מהיר.' : ''} מה סביר?`,
+      },
+      {
+        id: 'shaft', title: 'גל הינע: מומנט או סל"ד', field: '',
+        setup: () => {
+          shaftAsk = any(['Ms', 'ns'] as const);
+          Me = pick(150, 300, 10); ne = pick(2000, 4500, 100);
+          const ig = any([3.6, 3.5, 2.1, 1.4]), etag = any([0.95, 0.96, 0.97]);
+          reset({ nP: ne, nT: ne, MP: Me, mu: 1, lock: true, ig, etag, hide: new Set<Hide>([shaftAsk]) });
+          tasks.find((x) => x.id === 'shaft')!.field = shaftAsk === 'Ms' ? 'N·m' : 'סל"ד';
+        },
+        prompt: () => `מצמד הגישור סגור, ולכן לתיבה נכנס בדיוק מה שהמנוע נותן: <b>${Me} N·m</b> ב־<b>${ne}</b> סל"ד. ההילוך <bdi dir="ltr">i<sub>g</sub> = ${st.ig}</bdi>, נצילות התיבה <bdi dir="ltr">η<sub>g</sub> = ${st.etag}</bdi>. מה ${shaftAsk === 'Ms' ? '<b>המומנט</b> בגל ההינע <bdi dir="ltr">M<sub>s</sub></bdi>' : '<b>הסל"ד</b> של גל ההינע <bdi dir="ltr">n<sub>s</sub></bdi>'}?`,
+        check: (x) => {
+          if (shaftAsk === 'Ms') {
+            const M = shaftTorque(Me, st.ig, st.etag);
+            if (near(x, M, Math.max(1, M * 0.01))) return [true, `נכון! <bdi dir="ltr">M<sub>s</sub> = ${Me} · ${st.ig} · ${st.etag} ≈ ${f0(M)} N·m</bdi>. התיבה מגבירה את המומנט, והסל"ד יורד באותו יחס.`];
+            if (near(x, Me * st.ig, 2)) return [false, 'שכחתם את נצילות התיבה. חלק מההספק הולך לאיבוד, ולכן כופלים גם ב־<bdi dir="ltr">η<sub>g</sub></bdi>.'];
+            if (near(x, (Me / st.ig) * st.etag, 2)) return [false, 'חילקתם. במומנט <b>כופלים</b> ביחס ההילוך: <bdi dir="ltr">M<sub>s</sub> = M<sub>e</sub> · i<sub>g</sub> · η<sub>g</sub></bdi>.'];
+            return [false, 'רמז: <bdi dir="ltr">M<sub>s</sub> = M<sub>e</sub> · i<sub>g</sub> · η<sub>g</sub></bdi>.'];
+          }
+          const n = shaftSpeed(ne, st.ig);
+          if (near(x, n, Math.max(2, n * 0.01))) return [true, `נכון! <bdi dir="ltr">n<sub>s</sub> = ${ne} / ${st.ig} ≈ ${f0(n)}</bdi> סל"ד. בסל"ד אין נצילות: גלגלי השיניים לא מחליקים.`];
+          if (near(x, ne * st.ig, 5)) return [false, 'כפלתם. ביחס הילוך גדול מ־1 הגל מסתובב <b>לאט</b> יותר מהמנוע: <bdi dir="ltr">n<sub>s</sub> = n<sub>e</sub> / i<sub>g</sub></bdi>.'];
+          if (near(x, (ne / st.ig) * st.etag, 2)) return [false, 'בסל"ד לא כופלים בנצילות. ההפסדים מקטינים את המומנט, לא את הסל"ד.'];
+          return [false, 'רמז: <bdi dir="ltr">n<sub>s</sub> = n<sub>e</sub> / i<sub>g</sub></bdi>.'];
+        },
+      },
+      {
+        id: 'torsion', title: 'גל הינע: מאמץ פיתול', field: 'MPa',
+        setup: () => {
+          tube = Math.random() < 0.5;
+          if (tube) { const D = any([50, 60, 70]); reset({ chart: false, detail: 'xsec', D, d: D - any([4, 6, 8]) }); tM = pick(800, 1600, 50); }
+          else { reset({ chart: false, detail: 'xsec', D: any([25, 30, 35, 40]), d: 0 }); tM = pick(400, 900, 10); }
+        },
+        prompt: () => tube
+          ? `גל הינע <b>צינור</b>: קוטר חיצוני <bdi dir="ltr">D = ${st.D} mm</bdi>, פנימי <bdi dir="ltr">d = ${st.d} mm</bdi>. המומנט <b>${tM} N·m</b>. מה מאמץ הפיתול τ ב־MPa?`
+          : `גל <b>מלא</b> בקוטר <bdi dir="ltr">d = ${st.D} mm</bdi> מעביר <b>${tM} N·m</b>. מה מאמץ הפיתול τ ב־MPa?`,
+        check: (x) => {
+          const Wp = tube ? wpTube(st.D / 1000, st.d / 1000) : wpSolid(st.D / 1000), t = tauMPa(tM, Wp);
+          const show = tube ? `<bdi dir="ltr">W<sub>p</sub> = π (${st.D / 1000}⁴ − ${st.d / 1000}⁴) / (16 · ${st.D / 1000}) ≈ ${(Wp * 1e6).toFixed(2)} · 10⁻⁶ m³</bdi>` : `<bdi dir="ltr">W<sub>p</sub> = π · ${st.D / 1000}³ / 16 ≈ ${(Wp * 1e6).toFixed(2)} · 10⁻⁶ m³</bdi>`;
+          if (near(x, t, t * 0.03)) return [true, `נכון! ${show}, ו־<bdi dir="ltr">τ = ${tM} / W<sub>p</sub> ≈ ${f0(t)} MPa</bdi>.${tube ? ' צינור דק מחזיק כמעט כמו גל מלא, כי החומר שליד הציר כמעט לא נושא מאמץ.' : ''}`];
+          if (near(x, t * 1e6, t * 1e6 * 0.03)) return [false, 'זו התוצאה בפסקל. חלקו ב־1,000,000 כדי לקבל MPa.'];
+          if (tube && near(x, tauMPa(tM, wpSolid(st.D / 1000)), t * 0.03)) return [false, 'חישבתם כמו גל מלא. בצינור <bdi dir="ltr">W<sub>p</sub> = π (D⁴ − d⁴) / (16 D)</bdi>.'];
+          if (near(x, t * 1e-9, t * 1e-9 * 0.05) || near(x, t * 1e9, t * 1e9 * 0.05)) return [false, 'בדקו יחידות: הציבו את הקטרים <b>במטרים</b> (30 mm = 0.03 m).'];
+          return [false, `רמז: ${tube ? '<bdi dir="ltr">W<sub>p</sub> = π (D⁴ − d⁴) / (16 D)</bdi>' : '<bdi dir="ltr">W<sub>p</sub> = π d³ / 16</bdi>'} במטרים, ואז <bdi dir="ltr">τ = M / W<sub>p</sub></bdi>.`];
+        },
+      },
+      {
+        id: 'critical', title: 'גל הינע: מהירות קריטית', field: 'פי',
+        setup: () => {
+          const L1 = any([1.4, 1.6, 1.8, 2.0]), split = Math.random() < 0.5;
+          reset({ chart: false, detail: 'side', L1, split, L2: split ? L1 / 2 : r1(L1 - any([0.2, 0.3, 0.4])) });
+        },
+        prompt: () => st.split
+          ? `גל הינע באורך <b>${st.L1} m</b> מחלקים לשני חלקים שווים עם <b>מסב תמיכה</b> באמצע. הקטרים לא משתנים. <b>פי כמה</b> עולה המהירות הקריטית של כל חלק?`
+          : `מקצרים גל הינע מ־<b>${st.L1} m</b> ל־<b>${st.L2} m</b>, באותם קטרים. <b>פי כמה</b> עולה המהירות הקריטית?`,
+        check: (x) => {
+          const k = (st.L1 / st.L2) ** 2;
+          if (near(x, k, k * 0.02)) return [true, `נכון! <bdi dir="ltr">n<sub>cr</sub> ∝ 1 / L²</bdi>, ולכן <bdi dir="ltr">(${st.L1} / ${f2(st.L2)})² ≈ ${f2(k)}</bdi>. ${st.split ? 'לכן גל ארוך מחלקים לשניים: סל"ד העבודה נשאר רחוק מתחת לתהודה.' : 'גם קיצור קטן מעלה את המהירות הקריטית הרבה.'}`];
+          if (near(x, st.L1 / st.L2, 0.03)) return [false, 'המהירות הקריטית יורדת עם <b>ריבוע</b> האורך. העלו את היחס בריבוע.'];
+          if (near(x, (st.L2 / st.L1) ** 2, 0.03)) return [false, 'הפכתם: גל <b>קצר</b> יותר מגיע לתהודה בסל"ד <b>גבוה</b> יותר, ולכן התשובה גדולה מ־1.'];
+          return [false, 'רמז: <bdi dir="ltr">n<sub>cr</sub> ∝ √(D² + d²) / L²</bdi>. הקטרים זהים, ולכן נשאר רק היחס בין ריבועי האורכים.'];
+        },
+      },
+      {
+        id: 'brake-z', title: 'מתקן גלילים: כושר בלימה', field: '%',
+        setup: () => reset({ v: 'B', F: [pick(2200, 3200, 50), pick(2200, 3200, 50), pick(1000, 1900, 50), pick(1000, 1900, 50)], m: pick(1200, 1900, 50) }),
+        prompt: () => `קראו באיור את כוח הבלימה בכל גלגל ואת מסת הרכב. מה <b>כושר הבלימה</b> Z באחוזים? (<bdi dir="ltr">g = 9.81 m/s²</bdi>)`,
+        check: (x) => {
+          const sum = st.F.reduce((s, f) => s + f, 0), Z = brakeZ(st.F, st.m);
+          if (near(x, Z, 0.7)) return [true, `נכון! <bdi dir="ltr">ΣF = ${sum} N</bdi>, <bdi dir="ltr">Z = ${sum} / (${st.m} · 9.81) · 100% ≈ ${f0(Z)}%</bdi>. הערך הנדרש תלוי בסוג הרכב.`];
+          if (near(x, (sum / st.m) * 100, 5)) return [false, 'חילקתם במסה בלבד. כוח מחלקים בכוח: במשקל <bdi dir="ltr">m · g</bdi>.'];
+          if (near(x, Z / 100, 0.01)) return [false, 'קרוב! כפלו ב־100 כדי לקבל אחוזים.'];
+          if (near(x, brakeZ(st.F.slice(0, 2), st.m), 0.7)) return [false, 'סכמתם רק את הסרן הקדמי. <bdi dir="ltr">ΣF<sub>b</sub></bdi> = כל ארבעת הגלגלים.'];
+          return [false, 'רמז: סכמו את ארבעת הכוחות, וחלקו ב־<bdi dir="ltr">m · g</bdi>.'];
+        },
+      },
+      {
+        id: 'brake-diff', title: 'מתקן גלילים: הפרש בין צדדים', field: '%',
+        setup: () => {
+          axle = any(['F', 'R'] as const);
+          const F = [pick(2200, 3200, 50), 0, pick(1200, 1900, 50), 0];
+          F[1] = F[0] - pick(100, 700, 50); F[3] = F[2] - pick(100, 500, 50);
+          if (Math.random() < 0.5) [F[0], F[1]] = [F[1], F[0]];
+          if (Math.random() < 0.5) [F[2], F[3]] = [F[3], F[2]];
+          reset({ v: 'B', F, m: pick(1200, 1900, 50) });
+        },
+        prompt: () => `מה <b>ההפרש בין שני הצדדים</b> בסרן ה${axle === 'F' ? 'קדמי' : 'אחורי'}, באחוזים מהכוח הגדול?`,
+        check: (x) => {
+          const [a, b] = axle === 'F' ? [st.F[0], st.F[1]] : [st.F[2], st.F[3]], d = sideDiff(a, b);
+          const hi = Math.max(a, b), lo = Math.min(a, b);
+          if (near(x, d, 0.6)) return [true, `נכון! <bdi dir="ltr">(${hi} − ${lo}) / ${hi} ≈ ${r1(d)}%</bdi>. הפרש גדול מהסף בתקן נפסל, כי בבלימה הרכב יימשך לצד של הגלגל החזק.`];
+          if (near(x, ((hi - lo) / lo) * 100, 0.6)) return [false, 'חילקתם בכוח הקטן. בשיעור מחלקים ב<b>גדול</b> מבין השניים.'];
+          return [false, 'רמז: ההפרש בין הגלגל השמאלי לימני באותו סרן, חלקי הכוח הגדול, כפול 100.'];
+        },
+      },
+      {
+        id: 'regulation', title: 'תקנות 308–309: מה מותר?',
+        options: regOpts,
+        setup: () => {
+          st.reg = any(SCN);
+          reset({ v: 'C' });
+          const key = regDecision(st.reg);
+          regOpts.forEach((o) => {
+            o.ok = o.f === key;
+            o.why = o.ok ? 'נכון! ' + regWhen[key] + (['frame', 'roof', 'floor'].includes(st.reg.zone ?? '') && key !== 'total' ? ' כשהנזק בטיחותי (שלדה, עמודים, גג או רצפה) נרשם ברישיון "נזק בטיחותי תוקן ונבדק".' : '')
+              : 'לא. ' + regWhen[o.f] + ' כאן: ' + regWhen[key];
+          });
+        },
+        prompt: () => `${(st.reg as Scn).text} מה נכון לפי התקנות? בכל כניסה מוגרל מקרה אחר.`,
+      },
+      {
+        id: 'explore', title: 'משחק חופשי',
+        setup: () => reset({ nP: 2000, nT: 1000, MP: 150, mu: r1(muAt(0.5)) }),
+        prompt: () => 'שנו את סל"ד הטורבינה וראו איך μ ו־η זזים על האופיין, ואיך המומנט והסל"ד בגל משתנים. אפשר לעבור גם למתקן הגלילים.',
+        explore: (box) => {
+          box.innerHTML = `<p><label class="lab-num">מבט <select class="ec-x-v"><option value="A">ממיר, תיבה וגל</option><option value="B">מתקן גלילים</option></select></label></p>
+            <div class="lab-explore ec-x-a">
+              <label><span>סל"ד המשאבה</span><input type="range" data-x="nP" min="800" max="3000" step="100"><b dir="ltr"></b></label>
+              <label><span>יחס סיבובים ν</span><input type="range" data-x="nu" min="0" max="1" step="0.01"><b dir="ltr"></b></label>
+              <label><span>מומנט המנוע</span><input type="range" data-x="MP" min="100" max="300" step="10"><b dir="ltr"></b></label>
+              <label><span>יחס ההילוך</span><input type="range" data-x="ig" min="0.8" max="3.6" step="0.1"><b dir="ltr"></b></label>
+              <label><span>מצמד גישור</span><input type="checkbox" data-x="lock"><b></b></label>
+            </div>
+            <p class="ec-x-b" hidden><button type="button" class="btn ec-x-new">רכב אחר</button></p>
+            <p class="lab-result" aria-live="polite"></p>`;
+          const sel = box.querySelector<HTMLSelectElement>('.ec-x-v')!, res = box.querySelector<HTMLElement>('.lab-result')!;
+          const inp = (k: string) => box.querySelector<HTMLInputElement>(`[data-x="${k}"]`)!;
+          let nu = 0.5;
+          const out = () => {
+            if (st.v === 'B') {
+              const Z = brakeZ(st.F, st.m);
+              res.innerHTML = `<bdi dir="ltr">ΣF = ${st.F.reduce((s, f) => s + f, 0)} N</bdi>, <bdi dir="ltr">Z ≈ ${f0(Z)}%</bdi>. הפרש בסרן הקדמי <bdi dir="ltr">${r1(sideDiff(st.F[0], st.F[1]))}%</bdi>, באחורי <bdi dir="ltr">${r1(sideDiff(st.F[2], st.F[3]))}%</bdi>.`;
+              return;
+            }
+            const lock = inp('lock').checked;
+            st.lock = lock; st.nP = Number(inp('nP').value); st.MP = Number(inp('MP').value); st.ig = Number(inp('ig').value);
+            nu = Number(inp('nu').value); st.nT = Math.round(st.nP * nu); st.mu = lock ? 1 : muAt(nu);
+            inp('nu').disabled = lock;
+            inp('nP').nextElementSibling!.textContent = String(st.nP);
+            inp('nu').nextElementSibling!.textContent = lock ? '1' : f2(nu);
+            inp('MP').nextElementSibling!.textContent = `${st.MP} N·m`;
+            inp('ig').nextElementSibling!.textContent = f2(st.ig);
+            inp('lock').nextElementSibling!.textContent = lock ? 'סגור' : 'פתוח';
+            paint();
+            const eta = lock ? 1 : etaAt(nu), MT = MTnow();
+            const where = lock ? 'מצמד הגישור סגור: אין החלקה והנצילות כמעט 100%.' : nu === 0 ? 'זינוק: μ מרבי ו־η = 0.' : nu >= NU_C ? 'אחרי נקודת הצימוד: μ = 1, הממיר עובד כמצמד הידראולי.' : 'לפני נקודת הצימוד: הממיר מגביר מומנט.';
+            res.innerHTML = `${where} <bdi dir="ltr">μ = ${f2(st.mu)}</bdi>, <bdi dir="ltr">η = ${f2(eta)}</bdi>, <bdi dir="ltr">M<sub>T</sub> = ${f0(MT)} N·m</bdi>. בגל: <bdi dir="ltr">M<sub>s</sub> = ${f0(shaftTorque(MT, st.ig, st.etag))} N·m</bdi> (עם <bdi dir="ltr">η<sub>g</sub> = ${st.etag}</bdi>), <bdi dir="ltr">n<sub>s</sub> = ${f0(shaftSpeed(nTnow(), st.ig))}</bdi> סל"ד.`;
+          };
+          inp('nP').value = String(st.nP); inp('nu').value = '0.5'; inp('MP').value = String(st.MP); inp('ig').value = String(st.ig);
+          box.querySelectorAll('[data-x]').forEach((el) => el.addEventListener('input', out));
+          const newCar = () => { st.F = [pick(2200, 3200, 50), pick(2200, 3200, 50), pick(1000, 1900, 50), pick(1000, 1900, 50)]; st.m = pick(1200, 1900, 50); paint(); out(); };
+          box.querySelector('.ec-x-new')!.addEventListener('click', newCar);
+          sel.addEventListener('change', () => {
+            const b = sel.value === 'B';
+            box.querySelector<HTMLElement>('.ec-x-a')!.hidden = b;
+            box.querySelector<HTMLElement>('.ec-x-b')!.hidden = !b;
+            st.v = b ? 'B' : 'A'; st.reveal = b;
+            if (b) newCar(); else out();
+          });
+          out();
+        },
+      },
+    ];
+    runLab(root, 'engineer-calc', tasks);
+  }
+</script>

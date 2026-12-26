@@ -1,0 +1,561 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה: הקמת מוסך (737001/garage-setup). תוכנית מוסך מלמעלה, הצעת מחיר ושלבי רישיון עסק.
+// הלוגיקה והנתונים ב־src/lib/garageSetup.ts (נבדק ב־tests/garage-setup.test.ts). המחירים והשעות: להמחשה.
+import '../../styles/labs.css';
+const qy = (i: number) => 88 + i * 66;
+---
+
+<section class="lab card" data-lab="garage-setup" data-step-title="התנסות: מקימים מוסך">
+  <h2>התנסות: מקימים מוסך</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    מתכננים מוסך מההתחלה: רישיון עסק, מי אחראי על מה, מגרש וכיוון, בור מפריד שומנים, והצעת מחיר לפי החוק.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-gs-t" class="wd gs">
+        <title id="lab-gs-t">תוכנית של מוסך במגרש פינתי, מבט מלמעלה: אזורי המוסך, ניקוז הרצפה, בור מפריד שומנים והביוב העירוני. בחלק מהמשימות מוצגת במקומה הצעת מחיר או שלבי רישיון עסק</title>
+        <defs>
+          <marker id="gs-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#16a34a" />
+          </marker>
+        </defs>
+
+        <!-- ===== תוכנית המוסך ===== -->
+        <g class="gs-plan">
+          <rect x="0" y="420" width="360" height="50" class="gs-road" />
+          <rect x="308" y="0" width="52" height="470" class="gs-road" />
+          <text x="250" y="436" text-anchor="middle" class="wd-t wd-s">רחוב</text>
+          <text x="334" y="160" text-anchor="middle" class="wd-t wd-s" transform="rotate(-90 334 160)">רחוב</text>
+          <rect x="8" y="48" width="296" height="368" class="gs-lot" />
+
+          <!-- מצפן: החץ מצביע לצפון -->
+          <g class="gs-needle" transform="rotate(0 36 30)">
+            <circle cx="36" cy="30" r="12" class="gs-comp" />
+            <path d="M36 19 L41 33 L36 30 L31 33 Z" class="gs-arrow" />
+            <text x="36" y="14" text-anchor="middle" class="wd-t gs-n">צ</text>
+          </g>
+          <text x="62" y="34" class="wd-t wd-s gs-sm">החץ מצביע לצפון</text>
+
+          <!-- אזורים -->
+          <rect x="20" y="60" width="90" height="100" class="lab-hot gs-zone" data-part="welfare" />
+          <rect x="110" y="60" width="80" height="100" class="lab-hot gs-zone gs-zone-hz" data-part="hazmat" />
+          <rect x="190" y="60" width="105" height="100" class="lab-hot gs-zone" data-part="store" />
+          <rect x="20" y="160" width="90" height="85" class="lab-hot gs-zone gs-zone-cu" data-part="office" />
+          <rect x="20" y="245" width="90" height="85" class="lab-hot gs-zone gs-zone-cu" data-part="reception" />
+          <rect x="110" y="160" width="185" height="170" class="lab-hot gs-zone" data-part="bays" />
+
+          <g class="gs-deco">
+            <!-- רווחה: כיור ותא -->
+            <rect x="30" y="72" width="22" height="26" class="gs-fix" />
+            <circle cx="88" cy="84" r="9" class="gs-fix" />
+            <!-- מאצרה ומכלים -->
+            <rect x="118" y="100" width="64" height="52" rx="4" class="gs-bund" />
+            <circle cx="134" cy="115" r="7" class="gs-drum" /><circle cx="150" cy="115" r="7" class="gs-drum" /><circle cx="166" cy="115" r="7" class="gs-drum" />
+            <circle cx="142" cy="133" r="7" class="gs-drum" /><circle cx="158" cy="133" r="7" class="gs-drum" />
+            <!-- מדפים -->
+            <rect x="202" y="112" width="82" height="7" class="gs-shelf" /><rect x="202" y="128" width="82" height="7" class="gs-shelf" /><rect x="202" y="144" width="82" height="7" class="gs-shelf" />
+            <!-- משרד: שולחן וכיסאות -->
+            <rect x="40" y="218" width="50" height="16" class="gs-fix" />
+            <!-- קבלה: דלפק -->
+            <rect x="30" y="306" width="40" height="12" class="gs-fix" />
+            <!-- מעמדי הרמה ורכבים -->
+            <rect x="122" y="188" width="76" height="112" rx="4" class="gs-lift" />
+            <rect x="136" y="196" width="48" height="96" rx="16" class="gs-car" />
+            <rect x="212" y="188" width="76" height="112" rx="4" class="gs-lift" />
+            <rect x="226" y="196" width="48" height="96" rx="16" class="gs-car" />
+            <!-- יניקת גזי פליטה -->
+            <path d="M160 300 q0 10 10 12" class="gs-hose" /><path d="M250 300 q0 10 10 12" class="gs-hose" />
+            <!-- צנרת: ניקוז ← בור מפריד ← ביוב -->
+            <line x1="200" y1="326" x2="200" y2="356" class="gs-pipe" />
+            <line x1="200" y1="384" x2="200" y2="450" class="gs-pipe" />
+          </g>
+
+          <g class="gs-lbls">
+            <text x="65" y="112" text-anchor="middle" class="wd-t wd-b gs-lbl">רווחה</text>
+            <text x="65" y="130" text-anchor="middle" class="wd-t wd-s gs-sm gs-lbl">שירותים</text>
+            <text x="65" y="145" text-anchor="middle" class="wd-t wd-s gs-sm gs-lbl">מקלחות</text>
+            <text x="150" y="77" text-anchor="middle" class="wd-t gs-lbl">חומרים</text>
+            <text x="150" y="93" text-anchor="middle" class="wd-t gs-lbl">מסוכנים</text>
+            <text x="150" y="149" text-anchor="middle" class="wd-t wd-s gs-sm gs-lbl">מאצרה</text>
+            <text x="242" y="96" text-anchor="middle" class="wd-t wd-b gs-lbl">מחסן חלקים</text>
+            <text x="65" y="190" text-anchor="middle" class="wd-t gs-lbl">משרד</text>
+            <text x="65" y="206" text-anchor="middle" class="wd-t gs-lbl">ולקוחות</text>
+            <text x="65" y="272" text-anchor="middle" class="wd-t gs-lbl">קבלת</text>
+            <text x="65" y="288" text-anchor="middle" class="wd-t gs-lbl">רכבים</text>
+            <text x="202" y="179" text-anchor="middle" class="wd-t wd-b gs-lbl">עמדות עבודה</text>
+            <text x="236" y="368" class="wd-t gs-lbl">בור מפריד</text>
+            <text x="236" y="383" class="wd-t gs-lbl">שומנים</text>
+          </g>
+
+          <!-- כניסה ויציאה (מגרש פינתי) -->
+          <path d="M65 416 L65 338" class="gs-go" marker-end="url(#gs-ah)" />
+          <text x="74" y="400" class="wd-t wd-s gs-sm">כניסה</text>
+          <path d="M290 312 L328 312" class="gs-go" marker-end="url(#gs-ah)" />
+          <text x="334" y="330" text-anchor="middle" class="wd-t wd-s gs-sm">יציאה</text>
+
+          <!-- ניקוז, בור מפריד, ביוב -->
+          <g class="lab-hot" data-part="drain">
+            <rect x="180" y="308" width="40" height="22" class="gs-hit" />
+            <rect x="188" y="318" width="24" height="8" class="gs-grate" />
+          </g>
+          <rect x="172" y="356" width="56" height="28" rx="4" class="lab-hot gs-sep" data-part="separator" />
+          <g class="lab-hot" data-part="sewer">
+            <line x1="0" y1="452" x2="308" y2="452" class="gs-hit-line" />
+            <line x1="0" y1="452" x2="308" y2="452" class="gs-sewer" />
+          </g>
+          <text x="80" y="440" text-anchor="middle" class="wd-t wd-s gs-sm">ביוב עירוני</text>
+
+          <g class="gs-dots"></g>
+
+          <!-- פתחים אפשריים (משימת הכיוון) -->
+          <g class="gs-doors" hidden>
+            <g class="lab-hot" data-part="door0"><rect x="140" y="55" width="36" height="10" class="gs-door" /><circle cx="158" cy="80" r="10" class="gs-dl" /><text x="158" y="85" text-anchor="middle" class="wd-t wd-b">א</text></g>
+            <g class="lab-hot" data-part="door1"><rect x="290" y="227" width="10" height="36" class="gs-door" /><circle cx="276" cy="245" r="10" class="gs-dl" /><text x="276" y="250" text-anchor="middle" class="wd-t wd-b">ב</text></g>
+            <g class="lab-hot" data-part="door2"><rect x="130" y="325" width="36" height="10" class="gs-door" /><circle cx="148" cy="348" r="10" class="gs-dl" /><text x="148" y="353" text-anchor="middle" class="wd-t wd-b">ג</text></g>
+            <g class="lab-hot" data-part="door3"><rect x="15" y="185" width="10" height="36" class="gs-door" /><circle cx="40" cy="203" r="10" class="gs-dl" /><text x="40" y="208" text-anchor="middle" class="wd-t wd-b">ד</text></g>
+          </g>
+        </g>
+
+        <!-- ===== הצעת מחיר ===== -->
+        <g class="gs-quote" hidden>
+          <rect x="24" y="14" width="312" height="442" rx="8" class="gs-paper" />
+          <text x="180" y="46" text-anchor="middle" class="wd-t gs-h">הצעת מחיר</text>
+          <text x="180" y="68" text-anchor="middle" class="wd-t wd-s gs-sm">במסמך מודפס או בדואר אלקטרוני</text>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g class="gs-row" data-i={i}>
+              <rect x="36" y={qy(i)} width="288" height="58" rx="6" class="gs-rowbox" />
+              <text x="312" y={qy(i) + 23} text-anchor="end" class="wd-t wd-b gs-rl"></text>
+              <text x="312" y={qy(i) + 45} text-anchor="end" class="wd-t wd-s gs-rh"></text>
+              <text x="48" y={qy(i) + 35} direction="ltr" class="wd-t wd-b gs-rn"></text>
+            </g>
+          ))}
+          <line x1="36" y1="414" x2="324" y2="414" class="gs-sum-line" />
+          <text x="312" y="440" text-anchor="end" class="wd-t wd-b">סך הכול לתשלום</text>
+          <text x="48" y="440" direction="ltr" class="wd-t wd-b gs-tot"></text>
+          <g class="gs-alert" hidden>
+            <rect x="90" y="380" width="180" height="26" rx="13" class="gs-alert-box" />
+            <text x="180" y="398" text-anchor="middle" class="wd-t wd-b gs-alert-t">התיקון מתייקר</text>
+          </g>
+        </g>
+
+        <!-- ===== שלבי רישיון עסק ===== -->
+        <g class="gs-steps" hidden>
+          <text x="180" y="30" text-anchor="middle" class="wd-t gs-h">רישיון עסק</text>
+          <text x="180" y="50" text-anchor="middle" class="wd-t wd-s gs-sm">מגישים לרשות המקומית</text>
+          {[0, 1, 2, 3].map((i) => (
+            <g class="gs-step" data-i={i}>
+              <rect x="50" y={70 + i * 98} width="260" height="64" rx="10" class="gs-stepbox" />
+              <circle cx="284" cy={102 + i * 98} r="14" class="gs-stepn" />
+              <text x="284" y={107 + i * 98} text-anchor="middle" direction="ltr" class="wd-t wd-b gs-stepn-t">{i + 1}</text>
+              <text x="170" y={108 + i * 98} text-anchor="middle" class="wd-t wd-b gs-step-t"></text>
+              {i < 3 && <line x1="180" y1={134 + i * 98} x2="180" y2={166 + i * 98} class="gs-go" marker-end="url(#gs-ah)" />}
+            </g>
+          ))}
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>בתוכנית:</b> מגרש פינתי, נכנסים מרחוב אחד ויוצאים לשני. ניקוז הרצפה עובר דרך בור מפריד שומנים ורק אחר כך לביוב העירוני.</span>
+        <span><b>מאצרה</b> (אגן סביב מכלים) תופסת דליפה ממכלי שמן ודלק. <b>בור מפריד</b> עוצר שמן בצנרת הביוב. אל תבלבלו ביניהם.</span>
+        <span>המחירים ושעות העבודה בחישובים <b>להמחשה</b> בלבד.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737001/garage-setup': [
+      { id: '737001/2024-spring/q03', t: 'הצעת מחיר לפי החוק, ותיקון שמתייקר' },
+      { id: '737001/2024-spring/q04', t: 'בור מפריד שומנים ומתקני רווחה' },
+      { id: '737001/2026-spring/q04', t: 'רישיון עסק ובחירת מיקום' },
+      { id: '737001/2025-spring/q04', t: 'מיקום מוסך ומי מסדיר את תנאי העובדים' },
+      { id: '737001/practice/garage-05', t: 'התיקון יקר מההצעה' },
+      { id: '737001/practice/garage-10', t: 'מגרש פינתי' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .gs [hidden] { display: none; }
+  .gs .gs-road { fill: #e5e7eb; }
+  .gs .gs-lot { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.4; stroke-dasharray: 6 4; }
+  .gs .gs-comp { fill: #fff; stroke: #64748b; stroke-width: 1.4; }
+  .gs .gs-arrow { fill: #dc2626; }
+  .gs .gs-n { font-size: 12px; fill: #b91c1c; }
+  .gs .gs-sm { font-size: 11px; }
+  .gs .gs-h { font-size: 18px; font-weight: 700; fill: #1d4ed8; }
+  .gs .gs-zone { fill: #fff; stroke: #1f2937; stroke-width: 1.4; }
+  .gs .gs-zone-hz { fill: #fffbeb; }
+  .gs .gs-zone-cu { fill: #eff6ff; }
+  .gs .gs-deco, .gs .gs-lbls, .gs .gs-dots { pointer-events: none; }
+  .gs .gs-fix { fill: #e2e8f0; stroke: #64748b; stroke-width: 1; }
+  .gs .gs-bund { fill: #fde68a; fill-opacity: .45; stroke: #b45309; stroke-width: 1.6; stroke-dasharray: 4 3; }
+  .gs .gs-drum { fill: #f59e0b; stroke: #92400e; stroke-width: 1.2; }
+  .gs .gs-shelf { fill: #cbd5e1; stroke: #64748b; stroke-width: .8; }
+  .gs .gs-lift { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.4; }
+  .gs .gs-car { fill: #fff; stroke: #475569; stroke-width: 1.4; }
+  .gs .gs-hose { fill: none; stroke: #475569; stroke-width: 3; stroke-linecap: round; }
+  .gs .gs-pipe { stroke: #475569; stroke-width: 4; }
+  .gs .gs-sewer { stroke: #64748b; stroke-width: 7; stroke-linecap: round; }
+  .gs .gs-hit { fill: transparent; }
+  .gs .gs-hit-line { stroke: transparent; stroke-width: 22; }
+  .gs .gs-grate { fill: #334155; }
+  .gs .gs-sep { fill: #e0f2fe; stroke: #0369a1; stroke-width: 2; }
+  .gs .gs-go { fill: none; stroke: #16a34a; stroke-width: 2.4; }
+  .gs .gs-door { fill: #2563eb; }
+  .gs .gs-dl { fill: #fff; stroke: #2563eb; stroke-width: 2; }
+  .gs.gs-quiz .gs-lbl { display: none; }
+  .gs .gs-paper { fill: #fff; stroke: #94a3b8; stroke-width: 1.4; }
+  .gs .gs-rowbox { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; }
+  .gs .gs-row.miss .gs-rowbox { fill: #fef2f2; stroke: #dc2626; stroke-dasharray: 5 4; stroke-width: 1.6; }
+  .gs .gs-row.miss .gs-rl { fill: #b91c1c; }
+  .gs .gs-sum-line { stroke: #1f2937; stroke-width: 1.4; }
+  .gs .gs-tot, .gs .gs-rn { fill: #1d4ed8; }
+  .gs .gs-alert-box { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.6; }
+  .gs .gs-alert-t { fill: #b91c1c; }
+  .gs .gs-stepbox { fill: #fff; stroke: #2563eb; stroke-width: 1.6; }
+  .gs .gs-step.ask .gs-stepbox { fill: #eff6ff; stroke-dasharray: 6 4; stroke-width: 2.2; }
+  .gs .gs-stepn { fill: #2563eb; }
+  .gs .gs-stepn-t { fill: #fff; }
+  .gs .gs-water { fill: #3b82f6; }
+  .gs .gs-oil { fill: #78350f; }
+  .gs-lots { margin: 6px 0 0; padding-inline-start: 1.2em; }
+  .gs-lots li { margin-bottom: 4px; }
+  .gs-info { margin: 0 0 8px; min-height: 3em; }
+  .gs-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+
+<script>
+  import { runLab, near, still, type Task, type Option } from '../../lib/lab';
+  import {
+    LICENSE_STEPS, LICENSE_DELAYS, AUTHS, AUTH_RULE, AUTH_ITEMS, makeLots, QUOTE_REQUIRED, QUOTE_EXTRA,
+    billHours, quoteTotal, makeQuote, PARTS, PART_KIND, PART_RULE, LAW_NUMS, northDoor, doorFacing, ZONES,
+    shuffle, anyOf, type Auth, type PartKind, type Lot, type QuoteCase,
+  } from '../../lib/garageSetup';
+
+  const root = document.querySelector<HTMLElement>('[data-lab="garage-setup"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.gs')!;
+    const g = (s: string) => svg.querySelector<SVGGElement>(s)!;
+    const plan = g('.gs-plan'), quote = g('.gs-quote'), steps = g('.gs-steps'), doors = g('.gs-doors');
+    const needle = g('.gs-needle'), dots = g('.gs-dots'), alert = g('.gs-alert');
+    const n = (x: number) => x.toLocaleString('en-US');
+    const STEP_SHORT = ['הגשת בקשה', 'צירוף מסמכים', 'תשלום אגרה', 'ביקורת מפקחים'];
+    const ROW_SHORT = ['הפעולות שיבוצעו', 'שעות עבודה צפויות', 'חלקים שיורכבו', 'היקף האחריות', 'פירוט התשלומים'];
+    let api: ReturnType<typeof runLab> | null = null;
+
+    // ---- מצב התצוגה ----
+    const base = (view: 'plan' | 'quote' | 'steps', o: { quiz?: boolean; doors?: boolean } = {}) => {
+      stopFlow();
+      plan.toggleAttribute('hidden', view !== 'plan');
+      quote.toggleAttribute('hidden', view !== 'quote');
+      steps.toggleAttribute('hidden', view !== 'steps');
+      svg.classList.toggle('gs-quiz', !!o.quiz);
+      doors.toggleAttribute('hidden', !o.doors);
+      if (!o.doors) needle.setAttribute('transform', 'rotate(0 36 30)');
+      alert.toggleAttribute('hidden', true);
+    };
+    const rows = [...quote.querySelectorAll<SVGGElement>('.gs-row')];
+    const setRow = (i: number, label: string, he = '', num = '', miss = false) => {
+      const r = rows[i];
+      r.classList.toggle('miss', miss);
+      r.querySelector('.gs-rl')!.textContent = label;
+      r.querySelector('.gs-rh')!.textContent = he;
+      r.querySelector('.gs-rn')!.textContent = num;
+    };
+    const setTotal = (s: string) => (quote.querySelector('.gs-tot')!.textContent = s);
+
+    // ---- תשובה שגויה כללית בלחיצה על אזור ----
+    const wrongZone = (k: string) => `לא. זה <b>${ZONES[k].name}</b>: ${ZONES[k].what}.`;
+    const findMap = (special: Record<string, [boolean, string]>) => {
+      const m: Record<string, [boolean, string]> = {};
+      for (const k of Object.keys(ZONES)) m[k] = special[k] ?? [false, wrongZone(k)];
+      return m;
+    };
+
+    // ---- הדגמת זרימה בניקוז (מצב חופשי) ----
+    type P = { oil: boolean; delay: number; el: SVGCircleElement };
+    let parts: P[] = [], raf = 0, flowT = 0;
+    const WATER = [[200, 322], [200, 370], [200, 452], [0, 452]], OIL = [[200, 322], [200, 362]];
+    const at = (pts: number[][], d: number) => {
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0);
+        if (d <= L) return [x0 + ((x1 - x0) * d) / L, y0 + ((y1 - y0) * d) / L];
+        d -= L;
+      }
+      return null;
+    };
+    const SPEED = 90, END = 5.2;
+    const drawFlow = (t: number) => {
+      parts.forEach((p, k) => {
+        const d = Math.max(0, t - p.delay) * SPEED;
+        if (p.oil) {
+          const pos = at(OIL, d);
+          const [x, y] = pos ?? [180 + ((k * 9) % 40), 362];
+          p.el.setAttribute('cx', String(x)); p.el.setAttribute('cy', String(y));
+          p.el.toggleAttribute('hidden', t < p.delay);
+        } else {
+          const pos = at(WATER, d);
+          p.el.toggleAttribute('hidden', !pos || t < p.delay);
+          if (pos) { p.el.setAttribute('cx', String(pos[0])); p.el.setAttribute('cy', String(pos[1])); }
+        }
+      });
+    };
+    const startFlow = () => {
+      dots.innerHTML = '';
+      parts = Array.from({ length: 10 }, (_, k) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        const oil = k % 3 === 1;
+        el.setAttribute('r', oil ? '3.6' : '3');
+        el.setAttribute('class', oil ? 'gs-oil' : 'gs-water');
+        dots.append(el);
+        return { oil, delay: k * 0.3, el };
+      });
+      flowT = 0;
+      drawFlow(0);
+    };
+    const flowDone = () => api?.feedback(true, 'השמן (חום) נעצר בבור המפריד, והמים (כחול) ממשיכים לביוב העירוני. בלי הבור, השמן היה מגיע לביוב.');
+    const stopFlow = () => { cancelAnimationFrame(raf); raf = 0; dots.innerHTML = ''; parts = []; };
+    const playFlow = () => {
+      startFlow();
+      let t0 = 0;
+      const tick = (ts: number) => {
+        if (!t0) t0 = ts;
+        flowT = (ts - t0) / 1000;
+        drawFlow(flowT);
+        if (flowT < END) raf = requestAnimationFrame(tick); else { raf = 0; flowDone(); }
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const stepFlow = () => {
+      if (!parts.length || flowT >= END) startFlow();
+      flowT = Math.min(END, flowT + 0.5);
+      drawFlow(flowT);
+      if (flowT >= END) flowDone();
+    };
+
+    // ---- משימות ----
+    let rot = 0;
+    let stepI = 0;
+    let item = AUTH_ITEMS[0];
+    let lots: Lot[] = [], best = 0;
+    let miss = 0;
+    let qc: QuoteCase = makeQuote();
+    let story = '', insurer = false;
+    let part = PARTS[0];
+    let law = LAW_NUMS[0];
+    const fresh = <T,>(a: readonly T[], prev: T) => { let x = anyOf(a); if (x === prev) x = anyOf(a); return x; };
+
+    const tasks: Task[] = [
+      {
+        id: 'separator', title: 'איפה בור מפריד השומנים',
+        setup: () => base('plan', { quiz: true }),
+        prompt: () => 'מים עם שמן זורמים מרצפת המוסך. השמן לא צריך להגיע לביוב העירוני. <b>לחצו על בור מפריד השומנים</b> בתוכנית.',
+        find: findMap({
+          separator: [true, 'נכון! בור מפריד השומנים יושב על צנרת הביוב, בין המוסך לביוב העירוני, ומונע מעבר שמנים. את האישור נותן המשרד להגנת הסביבה.'],
+          hazmat: [false, 'לא. זו המאצרה: אגן סביב מכלי השמן והדלק שתופס דליפה. היא לא מחוברת לביוב. חפשו מתקן על הצנרת.'],
+          drain: [false, 'לא. זה ניקוז הרצפה. הוא מוביל את המים לבור המפריד, אבל לא מפריד שמן בעצמו. המשיכו לאורך הצינור.'],
+          sewer: [false, 'לא. זה הביוב העירוני. השמן צריך להיעצר לפני שהוא מגיע לכאן.'],
+        }),
+      },
+      {
+        id: 'hazmat', title: 'איפה מאחסנים שמן ודלק',
+        setup: () => base('plan', { quiz: true }),
+        prompt: () => 'הגיעו חביות שמן חדש ומכל דלק. <b>לחצו על המקום שבו מאחסנים אותם.</b>',
+        find: findMap({
+          hazmat: [true, 'נכון! שמנים, דלק ונוזלים עומדים בתוך <b>מאצרה</b>, אגן שתופס דליפה ממכלים, עם אוורור ומטף.'],
+          separator: [false, 'לא. זה בור מפריד השומנים שעל צנרת הביוב. הוא לא מחסן: הוא עוצר שמן שזורם מהרצפה.'],
+          store: [false, 'לא. זה מחסן החלקים: חלקים ובקרת מלאי. לחומרים מסוכנים צריך מאצרה, אוורור ומטף.'],
+        }),
+      },
+      {
+        id: 'north', title: 'לאיזה כיוון יפנה הפתח',
+        setup() {
+          rot = anyOf([0, 90, 180, 270]);
+          base('plan', { quiz: true, doors: true });
+          needle.setAttribute('transform', `rotate(${rot} 36 30)`);
+          const nd = northDoor(rot), L = ['א', 'ב', 'ג', 'ד'];
+          const m: Record<string, [boolean, string]> = {};
+          for (let d = 0; d < 4; d++) {
+            const face = doorFacing(d, nd);
+            m['door' + d] = d === nd
+              ? [true, `נכון! פתח ${L[d]} פונה לצפון: פחות שמש ישירה וחום, ותאורה טבעית נוחה לעבודה.`]
+              : [false, `לא. פתח ${L[d]} פונה ל${face}.${face === 'דרום' ? ' פתח לדרום מקבל הכי הרבה שמש ישירה וחום.' : ''} עקבו אחרי החץ האדום: הוא מצביע לצפון.`];
+          }
+          this.find = m;
+        },
+        prompt: () => 'מתכננים את הפתח הראשי של המבנה. החץ האדום בפינה מצביע לצפון. <b>לחצו על הפתח שעדיף לבחור.</b> (בכל כניסה החץ מסתובב)',
+        find: {},
+      },
+      {
+        id: 'license-step', title: 'שלבי רישיון עסק',
+        options: [],
+        setup() {
+          stepI = Math.floor(Math.random() * 3);
+          base('steps');
+          steps.querySelectorAll<SVGGElement>('.gs-step').forEach((el, k) => {
+            el.toggleAttribute('hidden', k > stepI + 1);
+            el.classList.toggle('ask', k === stepI + 1);
+            el.querySelector('.gs-step-t')!.textContent = k <= stepI ? STEP_SHORT[k] : '?';
+          });
+          const right = stepI + 1;
+          const opts: Option[] = LICENSE_STEPS.map((s, k) => k === right
+            ? { t: s, ok: true, why: `נכון. הסדר: בקשה לרשות המקומית, מסמכים, אגרה, ביקורת. מה מעכב רישיון: ${LICENSE_DELAYS.join(', ')}.` }
+            : { t: s, why: k <= stepI ? `לא. זה שלב <bdi dir="ltr">${k + 1}</bdi>, והוא כבר נעשה.` : `לא. זה שלב <bdi dir="ltr">${k + 1}</bdi>. הוא בא מאוחר יותר.` })
+            .filter((_, k) => k !== stepI);
+          opts.push({ t: 'קבלת רישיון להפעלת מוסך ממשרד התחבורה', why: 'לא. זה רישיון אחר, לפי חוק רישוי שירותים ומקצועות בענף הרכב. גם אותו צריך, אבל הוא לא שלב ברישיון העסק.' });
+          this.options = shuffle(opts);
+        },
+        prompt: () => `מבקשים <b>רישיון עסק</b> למוסך. סיימתם את השלב "${STEP_SHORT[stepI]}". <b>מה השלב הבא?</b>`,
+      },
+      {
+        id: 'authority', title: 'מי אחראי על מה',
+        options: [],
+        setup() {
+          item = fresh(AUTH_ITEMS, item);
+          base('plan');
+          this.options = (Object.keys(AUTHS) as Auth[]).map((a): Option => a === item.auth
+            ? { t: AUTHS[a], ok: true, why: 'נכון. ' + AUTH_RULE[a] }
+            : { t: AUTHS[a], why: `לא. ${AUTH_RULE[a]} את זה נותן או מסדיר: <b>${AUTHS[item.auth]}</b>.` });
+        },
+        prompt: () => `מי נותן או מסדיר את זה: <b>${item.t}</b>? (בכל כניסה פריט אחר)`,
+      },
+      {
+        id: 'lot', title: 'בוחרים מגרש',
+        options: [],
+        setup() {
+          ({ lots, best } = makeLots());
+          base('plan');
+          const flaws = lots.filter((l) => l.flaw).map((l) => `${l.name}: ${l.flaw!.why}`).join(' ');
+          this.options = lots.map((l, k): Option => k === best
+            ? { t: l.name, ok: true, why: `נכון. ${l.name} עומד בכל השיקולים. ${flaws}` }
+            : { t: l.name, why: `לא. ב${l.name}: ${l.flaw!.bad}. ${l.flaw!.why}` });
+        },
+        prompt: () => `בוחרים מקום למוסך. כל שאר הנתונים זהים. <b>איזה מגרש הכי מתאים?</b> (בכל כניסה מגרשים אחרים)<ul class="gs-lots">${lots.map((l) => `<li><b>${l.name}:</b> ${l.lines.join('. ')}.</li>`).join('')}</ul>`,
+      },
+      {
+        id: 'quote-missing', title: 'מה חסר בהצעת המחיר',
+        options: [],
+        setup() {
+          let m = Math.floor(Math.random() * 5);
+          if (m === miss) m = (m + 1 + Math.floor(Math.random() * 4)) % 5;
+          miss = m;
+          base('quote');
+          ROW_SHORT.forEach((r, i) => setRow(i, i === miss ? '?' : r, '', '', i === miss));
+          setTotal('');
+          this.options = shuffle([
+            { t: QUOTE_REQUIRED[miss], ok: true, why: `נכון. בהצעה חייבים: ${QUOTE_REQUIRED.join(', ')}. ההצעה הראשונה ניתנת במסמך מודפס או בדואר אלקטרוני.` },
+            ...shuffle(QUOTE_EXTRA).slice(0, 3).map((x) => ({ t: x, why: `לא. "${x}" לא ברשימת הפרטים שהחוק דורש בהצעה. חסר: <b>${QUOTE_REQUIRED[miss]}</b>.` })),
+          ]);
+        },
+        prompt: () => 'המוסך הכין הצעת מחיר ראשונה ללקוח. <b>איזה פרט חובה חסר בה?</b> (בכל כניסה חסר פרט אחר)',
+      },
+      {
+        id: 'quote-total', title: 'מחשבים הצעת מחיר', field: '₪',
+        setup() {
+          qc = makeQuote();
+          base('quote');
+          setRow(0, ROW_SHORT[0], qc.job);
+          setRow(1, ROW_SHORT[1], 'לפי היצרן ולפי ההערכה', '? h');
+          setRow(2, ROW_SHORT[2], 'מקורי או חליפי, לפי בחירת הלקוח', `${n(qc.parts)} ₪`);
+          setRow(3, ROW_SHORT[3], 'על החלקים ועל העבודה');
+          setRow(4, ROW_SHORT[4], 'מחיר שעת עבודה לפי השלט', `${n(qc.rate)} ₪`);
+          setTotal('? ₪');
+        },
+        prompt: () => `הצעת מחיר ל<b>${qc.job}</b>. יצרן הרכב קבע <bdi dir="ltr">${qc.maker}</bdi> שעות עבודה לפעולה. המכונאי מעריך <bdi dir="ltr">${qc.estimate}</bdi> שעות. שעת עבודה: <bdi dir="ltr">${n(qc.rate)}</bdi> ₪. חלקים: <bdi dir="ltr">${n(qc.parts)}</bdi> ₪. <b>מה הסכום הכולל בהצעה?</b> (המספרים להמחשה)`,
+        check: (v) => {
+          const h = billHours(qc.estimate, qc.maker), tot = quoteTotal(qc.estimate, qc.maker, qc.rate, qc.parts);
+          const calc = `<bdi dir="ltr">${h} × ${n(qc.rate)} + ${n(qc.parts)} = ${n(tot)}</bdi> ₪`;
+          const rule = qc.estimate > qc.maker
+            ? `שעות היצרן הן <b>הזמן המרבי</b> לפעולה (סעיף 139), ולכן רושמים <bdi dir="ltr">${qc.maker}</bdi> ולא <bdi dir="ltr">${qc.estimate}</bdi>.`
+            : `ההערכה קטנה משעות היצרן. שעות היצרן הן מרב, לא מינימום, ולכן רושמים <bdi dir="ltr">${qc.estimate}</bdi>.`;
+          if (near(v, tot, 1)) {
+            setRow(1, ROW_SHORT[1], 'לפי היצרן ולפי ההערכה', `${h} h`);
+            setTotal(`${n(tot)} ₪`);
+            return [true, `נכון: ${calc}. ${rule}`];
+          }
+          const other = (qc.estimate > qc.maker ? qc.estimate : qc.maker) * qc.rate + qc.parts;
+          if (near(v, other, 1)) return [false, `לא. ${rule} נסו שוב.`];
+          if (near(v, h * qc.rate, 1)) return [false, 'שכחתם את החלקים. הסכום הכולל = עבודה ועוד חלקים.'];
+          return [false, `לא. סכום = שעות × מחיר שעה + חלקים. ${rule}`];
+        },
+      },
+      {
+        id: 'quote-update', title: 'התיקון מתייקר',
+        options: [],
+        setup() {
+          story = anyOf(['בזמן החלפת הרפידות התגלו דסקיות בלם שחוקות', 'בפירוק המצמד התגלה גלגל תנופה פגום', 'בהחלפת משאבת המים התגלה צינור קירור סדוק']);
+          insurer = Math.random() < 0.5;
+          base('quote');
+          ROW_SHORT.forEach((r, i) => setRow(i, r));
+          setTotal('');
+          alert.toggleAttribute('hidden', false);
+          this.options = shuffle([
+            { t: 'עוצרים, מבקשים את הסכמת הלקוח (אפשר גם באמצעי אלקטרוני), מעדכנים בהקדם את ההצעה הכתובה, וממשיכים רק אחרי האישור', ok: true, why: 'נכון. מעדכנים הצעת מחיר רק בהסכמת הלקוח (סעיף 132(ב)), וממשיכים רק אחרי שאישר. אחר כך מספקים בדיוק את החלקים שהוסכמו.' },
+            { t: 'ממשיכים בתיקון, ומסבירים ללקוח כשהוא בא לאסוף את הרכב', why: 'לא. צריך הסכמה מראש, לפני שממשיכים. הודעה בסוף היא טעות נפוצה בבחינה.' },
+            { t: 'ממשיכים, כי מי שמשלם הוא לא הלקוח אלא חברת הביטוח', why: 'לא. ההוראות על הצעת מחיר חלות גם כשגורם אחר משלם, למשל חברת ביטוח.' },
+            { t: 'הלקוח אישר בהודעה, ולכן לא צריך לעדכן את ההצעה הכתובה', why: 'לא. אפשר לקבל הסכמה באמצעי אלקטרוני, אבל אז מעדכנים בהקדם את ההצעה הכתובה.' },
+          ]);
+        },
+        prompt: () => `${story}. התיקון יעלה יותר מההצעה.${insurer ? ' את התיקון משלמת חברת הביטוח.' : ''} <b>מה עושה המוסך?</b>`,
+      },
+      {
+        id: 'parts', title: 'סוגי חלקים',
+        options: [],
+        setup() {
+          part = fresh(PARTS, part);
+          base('plan');
+          this.options = (Object.keys(PART_KIND) as PartKind[]).map((k): Option => k === part.kind
+            ? { t: PART_KIND[k], ok: true, why: 'נכון. ' + PART_RULE[k] + (k === 'no' ? '' : ' לפני הצעת המחיר מציעים ללקוח יותר מסוג אחד ומסבירים את ההבדלים.') }
+            : { t: PART_KIND[k], why: `לא. ${PART_RULE[k]} כאן: <b>${PART_KIND[part.kind]}</b>. ${PART_RULE[part.kind]}` });
+        },
+        prompt: () => `איזה סוג חלק זה: <b>${part.t}</b>? (בכל כניסה חלק אחר)`,
+      },
+      {
+        id: 'law-numbers', title: 'מספרים מהחוק', field: 'שנים',
+        setup() {
+          law = fresh(LAW_NUMS, law);
+          this.field = law.unit;
+          base('plan');
+        },
+        prompt: () => `${law.q} (לשאלה אחרת: "מספרים חדשים")`,
+        check: (v) => (v === law.a ? [true, 'נכון. ' + law.why] : [false, 'לא. ' + law.why]),
+      },
+      {
+        id: 'explore', title: 'סיור חופשי במוסך',
+        setup: () => base('plan'),
+        prompt: () => 'לחצו על כל אזור בתוכנית כדי לקרוא מה חשוב בו. אחר כך הזרימו מים מהרצפה ובדקו מה קורה לשמן. (כאן לא נרשם ציון)',
+        explore: (box) => {
+          box.innerHTML = `<p class="gs-info">לחצו על אזור בתוכנית.</p><div class="gs-ctl"><button type="button" class="btn btn-main gs-flow">${still() ? 'צעד בזרימה' : 'הזרמת מים מהרצפה'}</button></div>`;
+          box.querySelector('.gs-flow')!.addEventListener('click', () => (still() ? stepFlow() : playFlow()));
+        },
+      },
+    ];
+
+    // לחיצה על אזור במצב החופשי
+    svg.querySelectorAll<SVGElement>('.lab-hot').forEach((el) => el.addEventListener('click', () => {
+      if (api?.current().id !== 'explore') return;
+      const z = ZONES[el.dataset.part ?? ''];
+      const info = root.querySelector('.gs-info');
+      if (z && info) info.innerHTML = `<b>${z.name}:</b> ${z.what}.`;
+    }));
+
+    api = runLab(root, 'garage-setup', tasks, { speakFix: (s) => s.replace(/־/g, ' ').replace(/₪/g, ' שקלים') });
+  }
+</script>
