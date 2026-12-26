@@ -1,0 +1,25 @@
+---
+// רשימת שאלות תרגול מתחת למעבדה, לפי השיעור שבו היא מוצגת (כמו ב־Lab3d).
+// practice: מזהה שיעור → שאלות מאותו שיעור. בשיעור שאין לו רשימה לא מוצג כלום.
+interface Props {
+  practice: Record<string, { id: string; t: string }[]>;
+}
+const { practice } = Astro.props;
+const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
+const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
+const list = practice[topicId] || [];
+---
+{list.length > 0 && (
+  <div class="lab-practice">
+    <h3>שאלות לתרגול על מה שראיתם</h3>
+    <ul>
+      {list.map((q) => <li><a href={qHash(q.id)}>{q.t}</a> <span class="muted">(<bdi dir="ltr">{q.id}</bdi>)</span></li>)}
+    </ul>
+  </div>
+)}
+
+<style>
+  .lab-practice { margin-top: 14px; }
+  .lab-practice h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .lab-practice ul { margin: 0; padding-inline-start: 1.2em; }
+</style>
