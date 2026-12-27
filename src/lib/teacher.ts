@@ -2,11 +2,11 @@
 // כל בקשה נושאת את המייל והאסימון של המרצה; השרת בודק שהמייל מאושר בלשונית "מרצים".
 import { MOCK, callServer } from './endpoint';
 import { getStudent } from './track';
-import { lClasses, lNewClass, lSetClass, lClassOps, lCount, lMembersOf } from './localdb';
+import { lClasses, lNewClass, lSetClass, lClassOps, lCount, lMembersOf, lSetJoin } from './localdb';
 
 // staff: כל מרצי הכיתה (האחראי ראשון). main: המרצה המחובר הוא האחראי (רק הוא משנה הגדרות, מבטל ומוסיף מרצים)
 export type Staff = { email: string; name: string; subject: string; main: boolean };
-export type ClassCode = { code: string; name: string; created: string; fw?: string; year?: string; exams?: string[]; hv?: boolean; members?: number; main?: boolean; staff?: Staff[] };
+export type ClassCode = { code: string; name: string; created: string; fw?: string; year?: string; exams?: string[]; hv?: boolean; members?: number; main?: boolean; staff?: Staff[]; join?: string };
 export type StudentRow = {
   name: string; email: string; group: string; exams: string; joined: string; last: string; days: number;
   week: number; practice: number; success: number | null; quizN: number; quiz: Record<string, number>;
@@ -32,6 +32,7 @@ async function local(req: Parameters<typeof teacherCall>[0]): Promise<TeacherRep
   if (req.a === 'newcode') lNewClass(String(req.name), me.email, me.name, req as never);
   if (req.a === 'delcode') lSetClass(String(req.code), { active: false });
   if (req.a === 'setcode') lSetClass(String(req.code), req);
+  if (req.a === 'joinlink') lSetJoin(String(req.code), String(req.op ?? 'new'));
   if (['members', 'addmembers', 'delmember'].includes(req.a)) return lClassOps(req, me.name);
   const codes = mine();
   if (req.a !== 'report') return { ok: true, codes };

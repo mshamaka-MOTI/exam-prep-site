@@ -2,7 +2,7 @@
 // כל אירוע נכנס קודם לתור מקומי ונשלח כשיש כתובת יעד; כך דבר לא הולך לאיבוד.
 import { ENDPOINT, MOCK, callServer } from './endpoint';
 import { pathOf } from '../data/paths';
-import { lClassesOf, lRegister } from './localdb';
+import { lClassesOf, lRegister, lJoinClass, lAddMembers } from './localdb';
 
 // token: אישור חתום מהשרת (סטודנט: אחרי כניסה במייל; מרצה: אחרי סיסמה). skipUntil, cls: מגרסאות קודמות (כניסה בלי אימות, קוד כיתה), לא בשימוש.
 // role: סטודנט (ברירת מחדל) או מרצה מאושר. fw/year/exams: התשובות לשאלות ההרשמה.
@@ -96,7 +96,7 @@ export async function flush() {
 // plan: התוכנית האחרונה של הסטודנט מהגיליון (לשונית "תוכניות"), כדי שתעבור למכשיר חדש
 export type TopicStat = { n: number; f: number; fs: number; q: number | null; qn: number; ls: number; lo: number; last: string };
 export type Activity = { login: string; joined: string; days: string[]; weeks: { week: string; practice: number; lessons: number; quizzes: number; days: number }[]; topics: Record<string, TopicStat>; minutes?: number };
-export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown; classes?: SClass[]; prev?: string } & Partial<Activity>;
+export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown; classes?: SClass[]; prev?: string; cls?: { name: string; teacher: string }; added?: number } & Partial<Activity>;
 type Profile = Omit<Student, 'token' | 'skipUntil' | 'classes' | 'seen' | 'cls'>;
 export type AuthReq =
   | { a: 'login'; email: string; back: string }
@@ -105,6 +105,8 @@ export type AuthReq =
   | { a: 'poll'; p: string }
   | { a: 'me'; email: string; token: string }
   | { a: 'activity'; email: string; token: string }
+  | { a: 'joininfo'; code: string; k: string }
+  | { a: 'join'; email: string; token: string; code: string; k: string }
   | { a: 'lreq'; email: string; name: string; inst: string; pass: string }
   | { a: 'llogin'; email: string; pass: string }
   | { a: 'lreset'; email: string; back: string }
@@ -184,6 +186,14 @@ export async function auth(req: AuthReq): Promise<AuthReply> {
     await new Promise((r) => setTimeout(r, 300));
     if (req.a === 'me') return { ok: true, classes: lClassesOf(req.email), prev: new Date(Date.now() - 2 * 864e5).toISOString() };
     if (req.a === 'activity') return localActivity();
+    if (req.a === 'joininfo' || req.a === 'join') {
+      const c = lJoinClass(req.code, req.k);
+      if (!c) return { ok: false, err: 'join-bad' };
+      const cls = { name: c.name, teacher: c.teacher };
+      if (req.a === 'joininfo') return { ok: true, cls };
+      const added = lAddMembers(c.code, [{ email: req.email, name: localStuds()[req.email]?.name ?? '' }], 'קישור הצטרפות');
+      return { ok: true, added, cls, classes: lClassesOf(req.email) };
+    }
     if (req.a === 'profile') {
       const { a, token, ...student } = req;
       localSave(student as Student);

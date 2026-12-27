@@ -1,6 +1,6 @@
 // בהרצה מקומית בלבד (localhost): כיתות, רשימות כיתה וסטודנטים רשומים נשמרים בדפדפן,
 // כדי שמסך המנהל, מסך המרצה וחלון ההרשמה יראו את אותם נתונים כמו בשרת.
-export type LClass = { code: string; name: string; email: string; teacher: string; created: string; active: boolean; fw: string; year: string; exams: string[]; hv: boolean };
+export type LClass = { code: string; name: string; email: string; teacher: string; created: string; active: boolean; fw: string; year: string; exams: string[]; hv: boolean; join?: string };
 type LMember = { code: string; email: string; name: string; added: string; by: string };
 
 const read = <T>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
@@ -11,9 +11,17 @@ const lMembers = () => read<LMember[]>('rp:local-members', []);
 const registered = () => new Set(read<string[]>('rp:local-registered', []));
 export const lRegister = (email: string) => write('rp:local-registered', [...registered().add(email)]);
 
+const rnd = (n: number) => Array.from({ length: n }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
+// קישור הצטרפות: op 'new' מחליף את המפתח, 'off' מכבה (כמו setJoin_ בשרת)
+export function lSetJoin(code: string, op: string) {
+  saveClasses(lClasses().map((c) => (c.code !== code ? c : { ...c, join: op === 'off' ? '' : rnd(10) })));
+}
+export function lJoinClass(code: string, key: string) {
+  return lClasses().find((c) => c.active && c.code === code.toUpperCase() && !!c.join && c.join === key.toUpperCase()) ?? null;
+}
 export function lNewClass(name: string, email: string, teacher: string, st: Partial<LClass>) {
-  const code = Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
-  saveClasses([...lClasses(), { code, name, email, teacher, created: new Date().toISOString(), active: true, fw: st.fw ?? '', year: st.year ?? '', exams: st.exams ?? [], hv: !!st.hv }]);
+  const code = rnd(6);
+  saveClasses([...lClasses(), { code, name, email, teacher, created: new Date().toISOString(), active: true, fw: st.fw ?? '', year: st.year ?? '', exams: st.exams ?? [], hv: !!st.hv, join: rnd(10) }]);
   return code;
 }
 export function lSetClass(code: string, req: Record<string, unknown>, lec?: { email: string; name: string }) {

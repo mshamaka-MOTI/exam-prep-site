@@ -1,0 +1,102 @@
+---
+// הצטרפות לכיתה בקישור שהמרצה שלח (במייל או בוואטסאפ): /join/?c=<קוד הכיתה>&k=<מפתח הקישור>.
+// מי שעוד לא נכנס לאתר נכנס קודם (המייל מאומת כרגיל), ורק אחר כך מצטרף. כך הקישור לא מכניס לכיתה מיילים של אחרים.
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="הצטרפות לכיתה" noindex>
+  <div class="jn" id="jn" data-my={url('/my/')} data-home={url('/')}>
+    <section class="card jn-card">
+      <p class="jn-eyebrow">הצטרפות לכיתה</p>
+      <h1 id="jn-title">רגע, בודקים את הקישור...</h1>
+      <p class="jn-teacher" id="jn-teacher" hidden></p>
+      <p class="jn-text" id="jn-text" role="status"></p>
+      <div class="jn-acts">
+        <button type="button" class="btn btn-main" id="jn-go" hidden>כניסה והצטרפות</button>
+        <a class="btn btn-main" id="jn-my" hidden>למסלול שלי</a>
+        <a class="btn" id="jn-home" hidden>לדף הבית</a>
+      </div>
+      <ul class="jn-steps" id="jn-steps" hidden>
+        <li>כותבים את כתובת המייל שלכם.</li>
+        <li>בפעם הראשונה בלבד: לוחצים על הכפתור במייל שנשלח אליכם.</li>
+        <li>זהו. אתם בכיתה, והבחינות של הכיתה מסומנות לכם.</li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .jn { max-width: 560px; margin: 32px auto; }
+  .jn-card { text-align: center; padding: 28px 24px; }
+  .jn-eyebrow { margin: 0; color: var(--accent, #1d4ed8); font-weight: 700; }
+  .jn h1 { margin: 6px 0 8px; font-size: 1.6rem; }
+  .jn-teacher { margin: 0 0 10px; color: var(--muted, #475569); }
+  .jn-text { margin: 10px 0 16px; line-height: 1.6; }
+  .jn-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .jn-steps { text-align: start; margin: 20px auto 0; max-width: 400px; line-height: 1.7; color: var(--muted, #475569); }
+  [hidden] { display: none !important; }
+</style>
+
+<script>
+  import { auth, getStudent, setStudent, saveStudent, verified, isLecturer, needLogin, applyClasses } from '../lib/track';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const root = $('jn');
+  const KEY = 'rp:join';
+  const q = new URLSearchParams(location.search);
+  let code = (q.get('c') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let k = (q.get('k') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  // הקישור במייל הכניסה נפתח לפעמים בלי הפרמטרים: לוקחים את מה ששמרנו
+  if (!code || !k) { try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); if (p) { code = p.c; k = p.k; } } catch { /* */ } }
+  if (code && k) localStorage.setItem(KEY, JSON.stringify({ c: code, k }));
+
+  const show = (id: string, on = true) => ($(id).hidden = !on);
+  const say = (title: string, text = '') => { $('jn-title').textContent = title; $('jn-text').textContent = text; };
+  $<HTMLAnchorElement>('jn-my').href = root.dataset.my!;
+  $<HTMLAnchorElement>('jn-home').href = root.dataset.home!;
+  let clsName = '';
+
+  async function join() {
+    const s = getStudent();
+    if (!s || !verified(s)) return;
+    show('jn-go', false); show('jn-steps', false);
+    say(clsName ? `מצרפים אתכם ל"${clsName}"...` : 'מצרפים אתכם לכיתה...');
+    const r = await auth({ a: 'join', email: s.email, token: s.token!, code, k });
+    if (!r.ok) {
+      say('לא הצלחנו לצרף אתכם', r.err === 'join-bad' ? 'הקישור כבר לא פעיל. בקשו מהמרצה קישור חדש.' : r.err === 'auth' ? 'הכניסה שלכם פגה. התנתקו, היכנסו שוב, ופתחו את הקישור מחדש.' : 'אין חיבור לשרת. נסו שוב בעוד רגע.');
+      show('jn-home');
+      return;
+    }
+    localStorage.removeItem(KEY);
+    const { s: st, changed } = applyClasses(getStudent()!, r.classes);
+    setStudent(st);
+    if (changed) { saveStudent(st); document.dispatchEvent(new CustomEvent('rp:path')); }
+    const name = r.cls?.name ?? clsName;
+    if (r.added) say(`✓ הצטרפתם לכיתה "${name}"`, 'המרצה רואה עכשיו את ההתקדמות שלכם, והבחינות של הכיתה נוספו למסלול שלכם. בהצלחה!');
+    else say(`✓ אתם כבר בכיתה "${name}"`, 'אין צורך לעשות שום דבר נוסף.');
+    show('jn-my'); show('jn-home');
+  }
+
+  async function start() {
+    if (!code || !k) { say('הקישור לא שלם', 'העתיקו שוב את כל הקישור מההודעה של המרצה, או בקשו ממנו קישור חדש.'); show('jn-home'); return; }
+    const info = await auth({ a: 'joininfo', code, k });
+    if (!info.ok) {
+      say('הקישור לא פעיל', info.err === 'join-bad' ? 'ייתכן שהמרצה יצר קישור חדש או סגר את ההצטרפות. בקשו ממנו את הקישור העדכני.' : 'אין חיבור לשרת. נסו לרענן את הדף.');
+      show('jn-home');
+      return;
+    }
+    clsName = info.cls?.name ?? '';
+    $('jn-title').textContent = `הצטרפות לכיתה "${clsName}"`;
+    if (info.cls?.teacher) { $('jn-teacher').textContent = 'מרצה: ' + info.cls.teacher; show('jn-teacher'); }
+    const s = getStudent();
+    if (isLecturer(s)) { $('jn-text').textContent = 'זה קישור לסטודנטים. אתם מחוברים כמרצה, ולכן לא מצטרפים לכיתה. שלחו את הקישור לסטודנטים.'; show('jn-home'); return; }
+    if (verified(s)) return join();
+    $('jn-text').textContent = 'כדי להצטרף צריך להיכנס לאתר עם המייל שלכם.';
+    show('jn-go'); show('jn-steps');
+    const ask = () => needLogin(`כדי להצטרף לכיתה "${clsName}", היכנסו עם המייל שלכם.`, join);
+    $('jn-go').addEventListener('click', ask);
+    setTimeout(ask, 0);
+  }
+  start();
+</script>

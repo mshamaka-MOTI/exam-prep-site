@@ -230,7 +230,11 @@ function rand_() {
 // מחזירים רק לדפים של האתר עצמו
 function safeBack_(u) {
   u = String(u || '');
-  return u.indexOf(SITE_HOME) === 0 && /^[^\s"'<>#?\\]+$/.test(u) && u.length < 400 ? u : SITE_HOME;
+  // "?" מותר רק בדף ההצטרפות לכיתה (קוד הכיתה ומפתח הקישור)
+  const q = u.indexOf('?');
+  const path = q < 0 ? u : u.slice(0, q), query = q < 0 ? '' : u.slice(q);
+  if (query && !(/\/join\/$/.test(path) && /^\?c=[A-Za-z0-9]{1,10}&k=[A-Za-z0-9]{1,12}$/.test(query))) return SITE_HOME;
+  return path.indexOf(SITE_HOME) === 0 && /^[^\s"'<>#?\\]+$/.test(path) && u.length < 400 ? u : SITE_HOME;
 }
 // מייל עם כפתור אחד. lines: פסקאות טקסט (לא HTML)
 function buttonMail_(to, subject, hi, lines, label, link, foot) {
@@ -359,6 +363,12 @@ function lectAuth_(req, email) {
 function auth_(req) {
   if (req.a === 'link' || req.a === 'poll') return linkAuth_(req);
   if (req.a === 'lsetpw') return lectAuth_(req, '');
+  // דף ההצטרפות: שם הכיתה והמרצים, לפני הכניסה (רק עם מפתח נכון)
+  if (req.a === 'joininfo') {
+    const c = joinClass_(req.code, req.k);
+    if (!c) return json_({ ok: false, err: 'join-bad' });
+    return json_({ ok: true, cls: { name: c.name, teacher: teacherText_(c, lectNames_()) } });
+  }
   const email = norm_(req.email);
   if (!EMAIL_RE.test(email) || email.length > 100) return json_({ ok: false, err: 'email' });
   if (['lreq', 'llogin', 'lreset'].indexOf(req.a) >= 0) return lectAuth_(req, email);
@@ -375,6 +385,15 @@ function auth_(req) {
   if (req.a === 'me') {
     if (!tokenOk_(email, req.token)) return json_({ ok: false, err: 'auth' });
     return json_({ ok: true, classes: classesOf_(email), prev: touchLogin_(email) });
+  }
+  // הצטרפות לכיתה בקישור: רק סטודנט שכבר נכנס (המייל אומת), כדי שהקישור לא יכניס לרשימה מיילים של אחרים
+  if (req.a === 'join') {
+    if (!tokenOk_(email, req.token)) return json_({ ok: false, err: 'auth' });
+    const c = joinClass_(req.code, req.k);
+    if (!c) return json_({ ok: false, err: 'join-bad' });
+    const st = studentRow_(email);
+    const r = addMembers_(c.code, [{ email: email, name: st ? st.name : '' }], BY_LINK);
+    return json_({ ok: true, added: r.added, cls: { name: c.name, teacher: teacherText_(c, lectNames_()) }, classes: classesOf_(email) });
   }
   // הלוח האישי: כל הפעילות של הסטודנט מהגיליון
   if (req.a === 'activity') {
@@ -412,7 +431,8 @@ const LECT_OK = 'מאושר', LECT_WAIT = 'ממתין', LECT_NO = 'נדחה';
 // כיתה: מזהה (קוד), המרצה האחראי, מרצים נוספים, ובנוסף המסגרת, השנה והבחינות שממלאים מראש לסטודנטים שלה.
 // מרצים נוספים: "מייל:מקצוע" מופרדים ב־; (למשל מרצה לחשמל ומרצה ל־ADAS באותה כיתה). כל מרצי הכיתה רואים את כל הכיתה
 const CODES = 'קודי כיתה';
-const CODES_HEAD = ['קוד', 'שם הכיתה', 'מרצה (דוא"ל)', 'שם המרצה', 'נוצר', 'פעיל', 'מסגרת', 'שנה', 'בחינות', 'מתח גבוה', 'מרצים נוספים'];
+// קישור הצטרפות: מפתח סודי לקישור /join/?c=קוד&k=מפתח. ריק = הקישור כבוי. מרצה יכול לחדש אותו (הקישור הישן מפסיק לעבוד)
+const CODES_HEAD = ['קוד', 'שם הכיתה', 'מרצה (דוא"ל)', 'שם המרצה', 'נוצר', 'פעיל', 'מסגרת', 'שנה', 'בחינות', 'מתח גבוה', 'מרצים נוספים', 'קישור הצטרפות'];
 // רשימת הכיתה: מיילים שהמנהל או המרצים הדביקו (וגם מי שהצטרף פעם עם קוד, לפני שהקודים בוטלו). סטודנט יכול להיות בכמה כיתות
 const MEMBERS = 'חברי כיתה';
 const MEMBERS_HEAD = ['קוד כיתה', 'דוא"ל', 'שם', 'נוסף', 'נוסף על ידי', 'הזמנה נשלחה'];
@@ -537,7 +557,7 @@ function joinLects_(list) {
 function classRow_(r) {
   return { code: String(r[0]), name: String(r[1]), email: norm_(r[2]), teacher: String(r[3]), created: iso_(r[4]), active: r[5] === true,
     fw: fwId_(r[6]), year: String(r[7] || ''), exams: String(r[8] || '').split(/[,\s]+/).filter(String), hv: r[9] === true,
-    extra: parseLects_(r[10]) };
+    extra: parseLects_(r[10]), join: String(r[11] || '') };
 }
 function allClasses_() {
   return tabRows_(CODES, CODES_HEAD).map(classRow_);
@@ -578,7 +598,7 @@ function newClass_(name, lecEmail, lecName, st) {
   const all = allClasses_().map(function (c) { return c.code; });
   let code = '';
   do { code = ''; for (let i = 0; i < 6; i++) code += CODE_ABC.charAt(Math.floor(Math.random() * CODE_ABC.length)); } while (all.indexOf(code) >= 0);
-  tab_(CODES, CODES_HEAD).appendRow([code, name, lecEmail, lecName, new Date(), true, FW_LABEL[st.fw] || '', st.year, st.exams.join(', '), st.hv, '']);
+  tab_(CODES, CODES_HEAD).appendRow([code, name, lecEmail, lecName, new Date(), true, FW_LABEL[st.fw] || '', st.year, st.exams.join(', '), st.hv, '', joinKey_()]);
   return code;
 }
 // עדכון כיתה: שם, הגדרות, פעילה/מבוטלת, ומרצה אחראי (רק המנהל מעביר)
@@ -609,6 +629,24 @@ function setCoLect_(c, req) {
   });
   return '';
 }
+
+// ---- קישור הצטרפות ----
+function joinKey_() {
+  let k = '';
+  for (let i = 0; i < 10; i++) k += CODE_ABC.charAt(Math.floor(Math.random() * CODE_ABC.length));
+  return k;
+}
+// op: 'new' (קישור חדש, הישן מפסיק לעבוד) או 'off' (כיבוי)
+function setJoin_(code, op) {
+  upsertRow_(CODES, CODES_HEAD, code, function (r) { r[11] = op === 'off' ? '' : joinKey_(); return r; });
+}
+// הכיתה של קישור הצטרפות, אם הקישור פעיל ונכון
+function joinClass_(code, key) {
+  const c = classCode_(code);
+  key = String(key || '').toUpperCase();
+  return c && c.join && c.join === key ? c : null;
+}
+const BY_LINK = 'קישור הצטרפות';
 
 // ---- רשימות כיתה ----
 // שורה שנוספה "קוד": הסטודנט הצטרף לבד עם קוד, לפני שהקודים בוטלו. שורות אחרות: מרצה או המנהל הכניסו אותו
@@ -765,7 +803,7 @@ function codesOf_(email) {
   return allClasses_().filter(function (c) { return c.active && teaches_(c, email); })
     .map(function (c) {
       return { code: c.code, name: c.name, created: c.created, fw: c.fw, year: c.year, exams: c.exams, hv: c.hv, members: count[c.code] || 0,
-        main: c.email === email, staff: staffOf_(c, names) };
+        main: c.email === email, staff: staffOf_(c, names), join: c.join };
     });
 }
 function teacher_(req) {
@@ -805,6 +843,8 @@ function teacher_(req) {
     else { const e = setCoLect_(c, req); if (e) return json_({ ok: false, err: e }); }
     return json_({ ok: true, codes: codesOf_(email) });
   }
+  // קישור ההצטרפות: כל מרצי הכיתה יכולים ליצור קישור חדש או לכבות אותו
+  if (req.a === 'joinlink') { setJoin_(c.code, req.op === 'off' ? 'off' : 'new'); return json_({ ok: true, codes: codesOf_(email) }); }
   // מרצה נוסף שעוזב כיתה
   if (req.a === 'leave') { if (!main) setCoLect_(c, { a: 'dellect', lect: email }); return json_({ ok: true, codes: codesOf_(email) }); }
   const r = classOps_(req, c, name || email);

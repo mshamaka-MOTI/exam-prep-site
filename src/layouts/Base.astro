@@ -492,7 +492,9 @@ const contact = [
         if (!F('email').reportValidity()) return;
         mailTo = email;
         busy = true; msg('נכנסים...');
-        const r = await auth({ a: 'login', email, back: location.origin + location.pathname });
+        // בדף ההצטרפות לכיתה הקישור במייל חוזר עם הקוד והמפתח (?c=&k=)
+        const back = location.origin + location.pathname + (location.pathname.endsWith('/join/') ? location.search : '');
+        const r = await auth({ a: 'login', email, back });
         busy = false;
         if (r.ok && r.token) return done(r);
         if (r.ok && r.poll) { stage('link'); startPoll(r.poll); return; }

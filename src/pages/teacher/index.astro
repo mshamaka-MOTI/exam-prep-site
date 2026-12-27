@@ -9,7 +9,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
 ---
 
 <Base title="מסך המרצה" noindex>
-  <div id="t-root" data-titles={JSON.stringify(titles)} data-home={url('/')}>
+  <div id="t-root" data-titles={JSON.stringify(titles)} data-home={url('/')} data-join={url('/join/')}>
     <h1>מסך המרצה</h1>
 
     <section class="card" id="t-guard" hidden>
@@ -19,7 +19,12 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     <div id="t-main" hidden>
       <section class="card">
         <h2>הכיתות שלי</h2>
-        <p>פותחים כיתה ו<b>מדביקים את רשימת המיילים של הסטודנטים</b> (מאקסל). סטודנט שהמייל שלו ברשימה נכנס לאתר עם המייל בלבד, בלי קוד ובלי מייל אימות, ומשויך לכיתה לבד. הבחינות של הכיתה מסומנות לו מראש. אחר כך שולחים לכיתה את קישור האתר.</p>
+        <p>פותחים כיתה, ומצרפים אליה סטודנטים באחת משתי דרכים:</p>
+        <ol class="t-ways">
+          <li><b>קישור הצטרפות:</b> שולחים לסטודנטים קישור בוואטסאפ או במייל. מי שלוחץ נכנס עם המייל שלו ומצטרף לכיתה בעצמו.</li>
+          <li><b>רשימת מיילים:</b> מדביקים את המיילים של הסטודנטים (מאקסל). סטודנט שהמייל שלו ברשימה נכנס לאתר עם המייל בלבד, בלי מייל אימות.</li>
+        </ol>
+        <p class="muted">בשתי הדרכים הבחינות של הכיתה מסומנות לסטודנט מראש, והוא מופיע בדוח הכיתה.</p>
         <p class="muted">כיתה עם כמה מרצים (למשל חשמל, רכב ו־ADAS): המרצה האחראי פותח את הכיתה פעם אחת ומוסיף את שאר המרצים ב"מרצי הכיתה". כולם רואים את אותה רשימה ואת אותו דוח, בלי כיתות כפולות.</p>
         <form id="t-new" onsubmit="return false">
           <div class="t-row">
@@ -44,6 +49,30 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
           <h2 id="t-mtitle">ניהול כיתה</h2>
           <button type="button" class="btn" id="t-mclose">סגירה</button>
         </div>
+        <section class="t-invite" id="t-invite" aria-labelledby="t-inv-h">
+          <h3 id="t-inv-h">הזמנת סטודנטים בקישור</h3>
+          <p class="muted">שולחים את הקישור לקבוצת הוואטסאפ של הכיתה או במייל. מי שלוחץ עליו נכנס עם המייל שלו (בפעם הראשונה מאשר במייל) ומצטרף לכיתה לבד.</p>
+          <div id="t-inv-on">
+            <label class="t-inv-link">הקישור של הכיתה <input id="t-inv-url" readonly dir="ltr" /></label>
+            <div class="t-inv-btns">
+              <button type="button" class="btn btn-main" id="t-inv-wa">שליחה בוואטסאפ</button>
+              <button type="button" class="btn" id="t-inv-mail">שליחה במייל</button>
+              <button type="button" class="btn" id="t-inv-copy">העתקת הודעה</button>
+              <button type="button" class="btn" id="t-inv-share" hidden>שיתוף...</button>
+            </div>
+            <details class="t-inv-more">
+              <summary>אפשרויות הקישור</summary>
+              <p class="muted">קישור חדש: הקישור הקודם מפסיק לעבוד (למשל אם הגיע למי שלא בכיתה). סגירה: אי אפשר להצטרף בקישור עד שיוצרים קישור חדש. סטודנטים שכבר הצטרפו נשארים בכיתה.</p>
+              <button type="button" class="btn" id="t-inv-new">יצירת קישור חדש</button>
+              <button type="button" class="btn" id="t-inv-off">סגירת ההצטרפות בקישור</button>
+            </details>
+          </div>
+          <div id="t-inv-off-box" hidden>
+            <p>ההצטרפות בקישור סגורה בכיתה הזו.</p>
+            <button type="button" class="btn btn-main" id="t-inv-make">יצירת קישור הצטרפות</button>
+          </div>
+          <p class="t-msg" id="t-inv-msg" role="status"></p>
+        </section>
         <details class="t-set" id="t-mset-box">
           <summary>המסגרת והבחינות של הכיתה</summary>
           <div id="t-mset"></div>
@@ -167,6 +196,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     $('t-staff-note').hidden = !c.main;
     if (c.main) mSet = classSettingsForm($('t-mset'), c);
     paintStaff(c);
+    paintInvite(c);
     mountRoster($('t-roster'), c.code, async (req) => { const r = await teacherCall(req as { a: string }); if (r.err === 'auth') err(r.err); return r; });
     $('t-manage').scrollIntoView({ behavior: 'smooth' });
   }
@@ -218,6 +248,46 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     renderCodes();
   });
 
+  // ---- קישור הצטרפות ----
+  const joinUrl = (c: ClassCode) => (c.join ? new URL(root.dataset.join!, location.href).href + `?c=${c.code}&k=${c.join}` : '');
+  const inviteText = (c: ClassCode) => `שלום לכולם,\nמצטרפים לכיתה "${c.name}" באתר מוטיטק, לתרגול לקראת הבחינות.\nלוחצים על הקישור ונכנסים עם כתובת המייל שלכם:\n${joinUrl(c)}`;
+  function paintInvite(c: ClassCode) {
+    $('t-inv-msg').textContent = '';
+    $('t-inv-on').hidden = !c.join;
+    $('t-inv-off-box').hidden = !!c.join;
+    $<HTMLInputElement>('t-inv-url').value = joinUrl(c);
+    $('t-inv-share').hidden = !('share' in navigator);
+  }
+  async function setJoin(op: 'new' | 'off') {
+    if (!managing) return;
+    if (op === 'new' && managing.join && !confirm('ליצור קישור חדש? הקישור הקודם יפסיק לעבוד, וצריך יהיה לשלוח לסטודנטים את החדש.')) return;
+    if (op === 'off' && !confirm('לסגור את ההצטרפות בקישור? סטודנטים שכבר הצטרפו נשארים בכיתה.')) return;
+    $('t-inv-msg').textContent = 'מעדכן...';
+    const r = await teacherCall({ a: 'joinlink', code: managing.code, op });
+    if (!r.ok) { $('t-inv-msg').textContent = err(r.err); return; }
+    codes = r.codes ?? codes;
+    managing = codes.find((x) => x.code === managing!.code) ?? managing;
+    paintInvite(managing);
+    $('t-inv-msg').textContent = op === 'off' ? '✓ ההצטרפות בקישור נסגרה.' : '✓ נוצר קישור חדש. שלחו אותו לסטודנטים.';
+    renderCodes();
+  }
+  $('t-inv-new').addEventListener('click', () => setJoin('new'));
+  $('t-inv-make').addEventListener('click', () => setJoin('new'));
+  $('t-inv-off').addEventListener('click', () => setJoin('off'));
+  $('t-inv-wa').addEventListener('click', () => { if (managing?.join) window.open('https://wa.me/?text=' + encodeURIComponent(inviteText(managing)), '_blank', 'noopener'); });
+  $('t-inv-mail').addEventListener('click', () => {
+    if (!managing?.join) return;
+    location.href = 'mailto:?subject=' + encodeURIComponent(`הצטרפות לכיתה "${managing.name}" במוטיטק`) + '&body=' + encodeURIComponent(inviteText(managing));
+  });
+  $('t-inv-copy').addEventListener('click', async () => {
+    if (!managing?.join) return;
+    const b = $('t-inv-copy'), text = inviteText(managing);
+    try { await navigator.clipboard.writeText(text); b.textContent = '✓ הועתק'; } catch { prompt('העתיקו את ההודעה:', text); }
+    setTimeout(() => (b.textContent = 'העתקת הודעה'), 2000);
+  });
+  $('t-inv-share').addEventListener('click', () => { if (managing?.join) navigator.share({ title: 'הצטרפות לכיתה', text: inviteText(managing) }).catch(() => {}); });
+  $<HTMLInputElement>('t-inv-url').addEventListener('focus', (e) => (e.target as HTMLInputElement).select());
+
   function renderCodes() {
     const body = $('t-codes'); body.innerHTML = '';
     $('t-codes-t').hidden = !codes.length;
@@ -227,12 +297,8 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
       man.addEventListener('click', () => manage(c));
       const rep = el('button', 'דוח הכיתה', 'btn'); rep.type = 'button';
       rep.addEventListener('click', () => report(c));
-      const copy = el('button', 'העתקת הודעה לסטודנטים', 'btn'); copy.type = 'button';
-      copy.addEventListener('click', async () => {
-        const text = `שלום לכולם, אנחנו מתרגלים לבחינה באתר מוטיטק: ${new URL(root.dataset.home!, location.href).href}\nנכנסים עם כתובת המייל שמסרתם לי. האתר יזהה אתכם וישייך אתכם לכיתה "${c.name}".`;
-        try { await navigator.clipboard.writeText(text); copy.textContent = '✓ הועתק'; } catch { prompt('העתיקו את ההודעה:', text); }
-        setTimeout(() => (copy.textContent = 'העתקת הודעה לסטודנטים'), 2000);
-      });
+      const copy = el('button', 'קישור הצטרפות', 'btn'); copy.type = 'button';
+      copy.addEventListener('click', () => { manage(c); setTimeout(() => $('t-invite').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); });
       const acts = el('span', '', 't-acts'); acts.append(man, rep, copy);
       if (c.main) {
         const del = el('button', 'ביטול הכיתה', 'btn'); del.type = 'button';
@@ -402,6 +468,15 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   .t-chead { font-size: 0.9rem; color: var(--muted); }
 </style>
 <style is:global>
+  .t-ways { margin: 4px 0 8px; padding-inline-start: 1.4em; line-height: 1.6; }
+  .t-invite { border: 2px solid var(--accent, #1d4ed8); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; background: color-mix(in srgb, var(--accent, #1d4ed8) 5%, transparent); }
+  .t-invite h3 { margin: 0 0 4px; }
+  .t-invite [hidden] { display: none !important; }
+  .t-inv-link { display: grid; gap: 4px; margin: 8px 0; }
+  .t-inv-link input { font: inherit; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); width: 100%; box-sizing: border-box; }
+  .t-inv-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .t-inv-more { margin-top: 10px; }
+  .t-inv-more .btn { margin: 4px 0 0 6px; }
   .t-staff { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
   .t-staff li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .t-staff .btn { padding: 2px 10px; font-size: 0.85rem; }
