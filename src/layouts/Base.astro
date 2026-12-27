@@ -368,6 +368,7 @@ const contact = [
       import { url } from '../lib/url';
       import { app } from '../data/site';
       import { adoptPlan } from '../lib/planstore';
+      import { readHist } from '../lib/progress';
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
@@ -703,6 +704,12 @@ const contact = [
         const mine = myExams(path, hv, s.exams);
         send('visit', { note: (before?.token ? 'עדכון פרטים' : 'כניסה') + ' · ' + (p?.label ?? 'בלי מסגרת') + (mine.length ? ' · ' + mine.join(', ') : '') });
         flush();
+        // סטודנט חדש שעוד לא ענה על אף שאלה, ונכנס מדף הבית או מדף הנחיתה: מתחילים בחימום של 5 שאלות
+        const entry = [url('/'), url('/welcome/')].some((u) => location.pathname === u || location.pathname === u.replace(/\/$/, ''));
+        if (entry && mine.length && !needsProfile(s) && !localStorage.getItem('rp:warmup') && !Object.keys(readHist()).length) {
+          location.href = url('/start/' + mine[0] + '/');
+          return;
+        }
         if (before?.path === path && !!before?.hv === hv && String(before?.exams) === String(s.exams) && verified(before)) return;
         document.dispatchEvent(new CustomEvent('rp:path'));
         const home = location.pathname === url('/') || location.pathname === url('/').replace(/\/$/, '');

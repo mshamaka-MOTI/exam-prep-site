@@ -95,7 +95,7 @@ export async function flush() {
 // me: פעם בביקור, הכיתות העדכניות וגם הכניסה הקודמת (prev). activity: כל הפעילות של הסטודנט, ללוח האישי.
 // plan: התוכנית האחרונה של הסטודנט מהגיליון (לשונית "תוכניות"), כדי שתעבור למכשיר חדש
 export type TopicStat = { n: number; f: number; fs: number; q: number | null; qn: number; ls: number; lo: number; last: string };
-export type Activity = { login: string; joined: string; days: string[]; weeks: { week: string; practice: number; lessons: number; quizzes: number; days: number }[]; topics: Record<string, TopicStat> };
+export type Activity = { login: string; joined: string; days: string[]; weeks: { week: string; practice: number; lessons: number; quizzes: number; days: number }[]; topics: Record<string, TopicStat>; minutes?: number };
 export type AuthReply = { ok: boolean; err?: string; token?: string; poll?: string; student?: Student; plan?: unknown; classes?: SClass[]; prev?: string } & Partial<Activity>;
 type Profile = Omit<Student, 'token' | 'skipUntil' | 'classes' | 'seen' | 'cls'>;
 export type AuthReq =
@@ -171,7 +171,7 @@ function localActivity(): AuthReply {
   });
   return {
     ok: true, login: day(2).toISOString(), joined: day(40).toISOString(),
-    days: [0, 1, 2, 4, 5, 9, 12, 13, 20].map(iso), weeks,
+    days: [0, 1, 2, 4, 5, 9, 12, 13, 20].map(iso), weeks, minutes: 95,
     topics: {
       '737923/networks': { n: 24, f: 18, fs: 15, q: 85, qn: 2, ls: 8, lo: 8, last: day(1).toISOString() },
       '737923/engine-calc': { n: 9, f: 9, fs: 3.5, q: 52, qn: 1, ls: 4, lo: 10, last: day(4).toISOString() },

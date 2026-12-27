@@ -72,6 +72,19 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     </div>
   </section>
 
+  <section class="card today-card" id="today" aria-labelledby="today-title" hidden>
+    <div class="today-main">
+      <p class="today-eyebrow">המשימה של היום</p>
+      <h2 id="today-title"></h2>
+      <p class="today-why muted"></p>
+      <p class="today-go"><a class="btn btn-main" href="#"></a></p>
+      <ul class="today-review" hidden></ul>
+    </div>
+    <p class="today-stats muted"></p>
+  </section>
+
+  <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
+
   <section class="pick" aria-labelledby="pick-title">
     <p class="pick-eyebrow">מוטיטק · הכנה לבחינות הנדסת רכב ותחבורה</p>
     <h1 id="pick-title">לאיזו בחינה אתם מתכוננים?</h1>
@@ -138,8 +151,6 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   </section>
 
   <AnimShortcut />
-
-  <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
 
   <section class="exams-section" id="tracks" aria-labelledby="tracks-title">
     <div class="section-head">
@@ -213,7 +224,10 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   import { getStudent } from '../lib/track';
   import { paths, myExams } from '../data/paths';
   import { mountPlanCard } from '../lib/plancard';
-  import { getPlan } from '../lib/planstore';
+  import { getPlan, loadExams, today as todayKey } from '../lib/planstore';
+  import { readHist, readDays, dayKey, topicState, recommend } from '../lib/progress';
+  import { streak, dueDay, qUrl } from '../lib/plan';
+  import { url } from '../lib/url';
   // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבחור מועד וקצב מופיעה ב"המסלול שלי"
   const pcBox = document.querySelector<HTMLElement>('[data-plan-card]')!;
   let pcOn = false;
@@ -236,6 +250,75 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   };
   document.addEventListener('rp:path', paint);
   paint();
+
+  // "המשימה של היום": למי שבחר שאלונים ועוד אין לו תוכנית (לבעלי תוכנית הכרטיס שלה מציג את המשימות).
+  // סדר: חימום (למי שעוד לא ענה על כלום) → חזרה על טעויות שהגיע זמנן → הנושא המומלץ בשאלון הראשון.
+  const today = document.getElementById('today')!;
+  const drawToday = async () => {
+    const s = getStudent();
+    const mine = myExams(s?.path, s?.hv, s?.exams);
+    if (!s || !mine.length || getPlan()) { today.hidden = true; return; }
+    const $t = <E extends HTMLElement>(sel: string) => today.querySelector(sel) as E;
+    const go = $t<HTMLAnchorElement>('.today-go a');
+    const review = $t<HTMLUListElement>('.today-review');
+    review.hidden = true; review.innerHTML = '';
+    const set = (title: string, why: string, href: string, btn: string) => {
+      $t('#today-title').textContent = title; $t('.today-why').textContent = why; go.href = href; go.textContent = btn + ' ←';
+    };
+    const hist = readHist();
+    const days = readDays();
+    const tk = dayKey(Date.now());
+    const doneToday = days[tk] ?? 0;
+    const st = streak(days, tk);
+    $t('.today-stats').textContent = (doneToday ? `היום ענית על ${doneToday} שאלות` : 'היום עוד לא ענית על שאלות') + (st > 1 ? ` · ${st} ימים ברצף` : '');
+    today.hidden = false;
+    if (!localStorage.getItem('rp:warmup') && !Object.keys(hist).length) {
+      set('חימום: 5 שאלות ראשונות', 'חמש שאלות קצרות מ־' + mine[0] + ', כל אחת מנושא אחר, עם תשובה והסבר מיד. בערך 3 דקות.', url('/start/' + mine[0] + '/'), 'מתחילים');
+      return;
+    }
+    const data = await loadExams(mine);
+    if (!data.length) { today.hidden = true; return; }
+    const tday = todayKey();
+    const titleOf = new Map<string, { topic: string; title: string; base: string }>();
+    for (const d of data) for (const t of d.topics) for (const id of t.qids) if (!titleOf.has(id)) titleOf.set(id, { topic: t.id, title: d.titles[id] ?? id, base: d.base });
+    // טעויות שהגיע זמנן לחזרה (חזרה מרווחת)
+    const due = Object.entries(hist)
+      .filter(([id, [time, m]]) => m !== 'good' && titleOf.has(id) && dueDay(time, m) <= tday && dayKey(time) !== tk)
+      .sort((a, b) => a[1][0] - b[1][0]).map(([id]) => id);
+    const primary = data[0];
+    const states = primary.topics.map((x) => topicState(x, hist));
+    const rec = recommend(states, 1)[0];
+    if (due.length >= 3) {
+      const n = Math.min(due.length, 8);
+      set(`חזרה על ${n} שאלות שטעית בהן`, 'עבר מספיק זמן מאז שטעית בהן. עכשיו הזמן לבדוק שהן נקלטו: ככה הזיכרון מתחזק.', qUrl(primary.base, titleOf.get(due[0])!.topic, due[0]), 'לשאלה הראשונה');
+      for (const id of due.slice(0, n)) {
+        const x = titleOf.get(id)!;
+        const li = document.createElement('li'); const a = document.createElement('a');
+        a.href = qUrl(x.base, x.topic, id); a.textContent = x.title; li.append(a); review.append(li);
+      }
+      review.hidden = false;
+      return;
+    }
+    if (!rec) {
+      set('שולטים בכל הנושאים!', 'הזמן למבחן מלא, עם שעון, כמו בבחינה האמיתית.', url('/exam/' + primary.code + '/#sittings'), 'למבחנים המלאים');
+      return;
+    }
+    const t = rec.topic;
+    const left = t.qids.filter((id) => !hist[id]).length;
+    const n = Math.min(10, Math.max(5, left || 5));
+    const TXT: Record<string, [string, string]> = {
+      none: [`להתחיל את "${t.title}"`, `קוראים את הסיכום הקצר, ואז ${n} שאלות תרגול. בערך ${n + 5} דקות.`],
+      weak: [`לחזק את "${t.title}"`, `היו כאן טעויות. קראו שוב את החלק הרלוונטי בסיכום, ותרגלו ${n} שאלות.`],
+      progress: [`להשלים את "${t.title}"`, `עוד ${n} שאלות, ואז בחינת התמצאות קצרה לבדוק את עצמך.`],
+      review: [`חזרה קצרה: "${t.title}"`, 'שלטת בנושא, אבל עבר זמן. כמה שאלות ישמרו אותו בזיכרון.'],
+    };
+    const [title, why] = TXT[rec.status] ?? TXT.progress;
+    set(title, why, url('/topic/' + t.id + '/') + (rec.status === 'none' ? '' : '#practice'), rec.status === 'none' ? 'לשיעור' : 'לתרגול');
+  };
+  drawToday();
+  document.addEventListener('rp:path', drawToday);
+  document.addEventListener('rp:plan-changed', drawToday);
+  addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) drawToday(); });
 
   // חיפוש נושא: מסנן את רשימת הנושאים בזמן ההקלדה. חצים למעלה/למטה עוברים בין התוצאות, Esc מנקה.
   const form = document.querySelector<HTMLFormElement>('[data-topic-search]')!;
@@ -278,6 +361,14 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
 </script>
 
 <style>
+  .today-card { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; justify-content: space-between; border: 2px solid var(--accent); }
+  .today-main { flex: 1 1 340px; }
+  .today-eyebrow { margin: 0; color: var(--accent); font-weight: 700; }
+  .today-card h2 { margin: 2px 0 4px; }
+  .today-why { margin: 0 0 10px; max-width: 62ch; }
+  .today-go { margin: 0; }
+  .today-review { margin: 10px 0 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
+  .today-stats { margin: 0; font-weight: 600; }
   .focus-card { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; border: 2px solid var(--accent); }
   .focus-card h2 { margin: 0 0 4px; }
   .focus-card p { margin: 0; }

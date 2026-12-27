@@ -28,18 +28,27 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
         <div class="ac-ready" id="ac-ready"></div>
       </section>
 
-      <div class="ac-two">
-        <section class="card">
-          <h2><Icon name="trending-up" /> החזקים שלי</h2>
-          <ul class="ac-list" id="ac-strong"></ul>
-          <p class="muted" id="ac-strong-none" hidden>עוד אין מספיק נתונים. תרגלו כמה שאלות בנושא, או עשו בחינת התמצאות.</p>
-        </section>
-        <section class="card">
-          <h2><Icon name="target" /> כדאי לחזור על</h2>
-          <ul class="ac-list" id="ac-weak"></ul>
-          <p class="muted" id="ac-weak-none" hidden>אין נושאים חלשים כרגע. כל הכבוד!</p>
-        </section>
-      </div>
+      <section class="card">
+        <h2>תמונת מצב לבחינה</h2>
+        <p class="muted">כל נושא בשאלונים שלך נמצא באחת משלוש הרשימות. נושא עובר ל"לתרגל שוב" כשההצלחה בו מתחת ל־70%.</p>
+        <div class="ac-three">
+          <div class="ac-col3" data-k="good">
+            <h3><Icon name="trending-up" /> נושאים שלמדתי <span class="ac-n" id="ac-learned-n"></span></h3>
+            <ul class="ac-list" id="ac-learned"></ul>
+            <p class="muted" id="ac-learned-none" hidden>עוד לא התחלת אף נושא. בחרו נושא מהרשימה "חסרים לי לבחינה".</p>
+          </div>
+          <div class="ac-col3" data-k="low">
+            <h3><Icon name="target" /> לתרגל שוב <span class="ac-n" id="ac-weak-n"></span></h3>
+            <ul class="ac-list" id="ac-weak"></ul>
+            <p class="muted" id="ac-weak-none" hidden>אין נושאים חלשים כרגע. כל הכבוד!</p>
+          </div>
+          <div class="ac-col3" data-k="none">
+            <h3>חסרים לי לבחינה <span class="ac-n" id="ac-missing-n"></span></h3>
+            <ul class="ac-list" id="ac-missing"></ul>
+            <p class="muted" id="ac-missing-none" hidden>נגעת בכל הנושאים בשאלונים שלך.</p>
+          </div>
+        </div>
+      </section>
 
       <section class="card">
         <h2>פעילות לאורך זמן</h2>
@@ -126,7 +135,10 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
     const quizzes = all.reduce((x, [, t]) => x + t.qn, 0);
     const tiles = $('ac-tiles'); tiles.innerHTML = '';
     const last30 = a.days.filter((d) => d >= ilDay(new Date(Date.now() - 29 * 864e5))).length;
+    const mins = a.minutes;
+    const hoursTile = mins == null ? [] : [[mins < 60 ? mins + ' דק׳' : (Math.round(mins / 6) / 10).toLocaleString('he-IL') + ' שעות', 'זמן למידה באתר', 'הערכה לפי הפעולות שלך, מכל המכשירים']];
     for (const [big, small, sub] of [
+      ...hoursTile,
       [prev ? ago(prev) : '—', 'הכניסה הקודמת שלך', prev ? fmt(prev) : 'זו הכניסה הראשונה'],
       [String(streak(a.days)), 'ימים ברצף', `${last30} ימי פעילות ב־30 הימים האחרונים`],
       [String(practice), 'שאלות שתרגלת', `ב־${all.filter(([, t]) => t.n).length} נושאים`],
@@ -158,21 +170,40 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
       ready.append(box);
     }
 
-    // ---- חוזקות וחולשות ----
-    const rated = all.map(([id, t]) => ({ id, s: score(t), t })).filter((x) => x.s != null && (x.t.f >= 3 || x.t.qn >= 1)) as { id: string; s: number; t: TopicStat }[];
-    const strong = rated.filter((x) => x.s >= 80).sort((a, b) => b.s - a.s).slice(0, 6);
-    const weak = rated.filter((x) => x.s < 60).sort((a, b) => a.s - b.s).slice(0, 6);
-    for (const [ul, none, list] of [[$('ac-strong'), $('ac-strong-none'), strong], [$('ac-weak'), $('ac-weak-none'), weak]] as const) {
-      ul.innerHTML = '';
-      none.hidden = list.length > 0;
-      for (const x of list) {
-        const L = level(x.s);
-        const li = el('li');
-        const badge = el('span', `${L.i} ${x.s}%`, 'ac-badge'); badge.dataset.lvl = L.k;
-        li.append(badge, ' ', topicLink(x.id), el('small', ` · ${x.t.n} שאלות${x.t.qn ? ` · בוחן ${x.t.q}` : ''}`, 'muted'));
-        ul.append(li);
+    // ---- תמונת מצב: למדתי / לתרגל שוב / חסרים לבחינה ----
+    // נושא שנגעו בו: "לתרגל שוב" אם יש לו ציון אמין מתחת ל־70, אחרת "למדתי". נושא בשאלונים שלי שלא נגעו בו: "חסר".
+    const RETRY = 70;
+    const scope = new Set(show);
+    const rel = all.filter(([id, t]) => touched(t) && (!scope.size || scope.has(byId.get(id)?.exam ?? '')));
+    const rows = rel.map(([id, t]) => ({ id, t, s: score(t), sure: t.f >= 3 || t.qn >= 1 }));
+    const weak = rows.filter((x) => x.s != null && x.sure && x.s < RETRY).sort((a, b) => a.s! - b.s!);
+    const learned = rows.filter((x) => !weak.includes(x)).sort((a, b) => (b.s ?? -1) - (a.s ?? -1));
+    const missing = TOPICS.filter((t) => scope.has(t.exam) && !touched(ts[t.id]));
+    const SHOW = 12;
+    const fill = (k: string, list: { li: HTMLLIElement }[]) => {
+      const ul = $('ac-' + k); ul.innerHTML = '';
+      $('ac-' + k + '-none').hidden = list.length > 0;
+      $('ac-' + k + '-n').textContent = list.length ? `(${list.length})` : '';
+      list.slice(0, SHOW).forEach((x) => ul.append(x.li));
+      if (list.length > SHOW) {
+        const more = el('li'); const d = el('details'); d.append(el('summary', `ועוד ${list.length - SHOW}`));
+        const inner = el('ul', '', 'ac-list'); list.slice(SHOW).forEach((x) => inner.append(x.li)); d.append(inner); more.append(d); ul.append(more);
       }
-    }
+    };
+    const rowLi = (x: { id: string; t: TopicStat; s: number | null }) => {
+      const li = el('li');
+      const lessonDone = x.t.lo > 0 && x.t.ls >= x.t.lo;
+      const L = x.s == null ? null : level(x.s);
+      const badge = el('span', L ? `${L.i} ${x.s}%` : lessonDone ? '✓ שיעור' : '◔ בתהליך', 'ac-badge'); badge.dataset.lvl = L ? L.k : lessonDone ? 'good' : '';
+      const bits = [x.t.n ? `${x.t.n} שאלות` : '', x.t.qn ? `בוחן ${x.t.q}` : '', x.t.lo ? (lessonDone ? 'שיעור הושלם' : `שיעור: ${Math.min(x.t.ls, x.t.lo)}/${x.t.lo}`) : ''].filter(Boolean).join(' · ');
+      li.append(badge, ' ', topicLink(x.id), el('small', bits ? ' · ' + bits : '', 'muted'));
+      return { li };
+    };
+    fill('learned', learned.map(rowLi));
+    fill('weak', weak.map(rowLi));
+    fill('missing', missing.map((t) => {
+      const li = el('li'); li.append(topicLink(t.id), el('small', show.length > 1 ? ' · ' + t.exam : '', 'muted')); return { li };
+    }));
 
     // ---- פעילות לאורך זמן: עמודה לכל שבוע (סדרה אחת, צבע אחד) ----
     const chart = $('ac-chart'); chart.innerHTML = '';
@@ -247,8 +278,14 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
   .ac-pct { font-size: 1.2rem; color: var(--navy); }
   .ac-meter { height: 10px; border-radius: var(--r-pill); background: var(--accent-soft); overflow: hidden; min-width: 80px; }
   .ac-meter span { display: block; height: 100%; background: var(--accent); border-radius: var(--r-pill); }
-  .ac-two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
-  .ac-two .card { margin: 0; }
+  .ac-three { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; }
+  .ac-col3 { border-top: 4px solid var(--line); padding-top: 8px; }
+  .ac-col3[data-k='good'] { border-top-color: var(--good, #2e7d32); }
+  .ac-col3[data-k='low'] { border-top-color: var(--bad, #c62828); }
+  .ac-col3 h3 { margin: 0 0 10px; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
+  .ac-n { color: var(--muted); font-weight: 500; }
+  .ac-list details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .ac-list details .ac-list { margin-top: 8px; }
   .ac-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
   .ac-badge { display: inline-block; min-width: 4.2em; text-align: center; border-radius: var(--r-2); padding: 1px 6px; font-size: 0.88rem; font-weight: 600; background: var(--surface-2); }
   .ac-badge[data-lvl='good'] { background: var(--good-bg); }

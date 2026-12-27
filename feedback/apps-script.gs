@@ -885,8 +885,9 @@ function activity_(email) {
   const T = function (id) { return topics[id] || (topics[id] = { n: 0, f: 0, fs: 0, q: null, qn: 0, ls: 0, lo: 0, last: '' }); };
   const W = function (t) { const k = weekStartKey_(t); return weeks[k] || (weeks[k] = { practice: 0, lessons: 0, quizzes: 0, days: {} }); };
   let first = null, lastVisit = null;
+  const times = [];
   const mine = function (r) { return norm_(r[2]) === email && r[0] instanceof Date; };
-  const touch = function (t) { days[day(t)] = 1; W(t).days[day(t)] = 1; if (!first || t < first) first = t; };
+  const touch = function (t) { times.push(t.getTime()); days[day(t)] = 1; W(t).days[day(t)] = 1; if (!first || t < first) first = t; };
   rows_('visit').forEach(function (r) { if (!mine(r)) return; touch(r[0]); if (!lastVisit || r[0] > lastVisit) lastVisit = r[0]; });
   rows_('practice').forEach(function (r) {
     if (!mine(r)) return;
@@ -928,6 +929,7 @@ function activity_(email) {
     login: st && st[10] instanceof Date ? iso_(st[10]) : iso_(lastVisit),
     joined: st && st[8] instanceof Date ? iso_(st[8]) : iso_(first),
     days: Object.keys(days).sort(), weeks: wk, topics: topics,
+    minutes: usage_(times).minutes,
   };
 }
 
@@ -1402,6 +1404,19 @@ function planReport_(titleOf) {
 
 // ---------------- דוחות למרצה ----------------
 
+// זמן למידה משוער מתוך זמני הפעולות: פער של עד USAGE_IDLE דקות בין שתי פעולות נספר כזמן למידה,
+// פער גדול יותר פותח ביקור חדש. לכל ביקור נוספת דקה (הקריאה אחרי הפעולה האחרונה).
+const USAGE_IDLE = 15;
+function usage_(times) {
+  const a = times.filter(function (x) { return x > 0; }).sort(function (x, y) { return x - y; });
+  let ms = 0, visits = 0;
+  for (let i = 0; i < a.length; i++) {
+    const gap = i ? a[i] - a[i - 1] : Infinity;
+    if (gap <= USAGE_IDLE * 6e4) ms += gap; else { visits++; ms += 6e4; }
+  }
+  return { minutes: Math.round(ms / 6e4), visits: visits };
+}
+
 function rows_(kind) {
   const sh = ss_().getSheetByName(SHEETS[kind].name);
   if (!sh || sh.getLastRow() < 2) return [];
@@ -1456,6 +1471,11 @@ function pct_(x) {
 }
 
 function buildReports() {
+  // עמודת הזמן בגיליונות הפעילות: תאריך ושעה (ולא תאריך בלבד)
+  ['visit', 'quiz', 'comment', 'practice', 'lesson', 'plan'].forEach(function (k) {
+    const sh = ss_().getSheetByName(SHEETS[k].name);
+    if (sh && sh.getRange(2, 1).getNumberFormat() !== 'dd/MM/yyyy HH:mm') sh.getRange('A2:A').setNumberFormat('dd/MM/yyyy HH:mm');
+  });
   const visits = rows_('visit');
   const quizzes = rows_('quiz');
   const practice = rows_('practice');
@@ -1467,12 +1487,13 @@ function buildReports() {
   const S = function (r) {
     const k = key_(r);
     if (!k) return null;
-    if (!students[k]) students[k] = { name: r[1], email: r[2], group: r[3], last: null, days: {}, views: 0, lessons: {}, first: [], quiz: {}, quizN: 0, lastQuiz: null };
+    if (!students[k]) students[k] = { name: r[1], email: r[2], group: r[3], last: null, days: {}, times: [], views: 0, lessons: {}, first: [], quiz: {}, quizN: 0, lastQuiz: null };
     const s = students[k];
     s.name = r[1] || s.name;
     s.group = r[3] || s.group;
     if (!s.last || r[0] > s.last) s.last = r[0];
     s.days[day(r[0])] = 1;
+    if (r[0] instanceof Date) s.times.push(r[0].getTime());
     return s;
   };
   const titles = {}; // נושא → כותרת
@@ -1535,6 +1556,7 @@ function buildReports() {
   const keys = Object.keys(students).sort(function (a, b) { return students[b].last - students[a].last; });
 
   // ---- דוח סטודנטים ----
+  const tot = { users: 0, visits: 0, minutes: 0 };
   const stuRows = keys.map(function (k) {
     const s = students[k];
     const ls = vals(s.lessons);
@@ -1542,16 +1564,18 @@ function buildReports() {
     const best = vals(s.quiz);
     let weak = '';
     Object.keys(s.quiz).forEach(function (id) { if (!weak || s.quiz[id] < s.quiz[weak]) weak = id; });
+    const u = usage_(s.times);
+    tot.users++; tot.visits += u.visits; tot.minutes += u.minutes;
     return [
-      s.name, s.email, s.group, s.last, Object.keys(s.days).length, s.views,
+      s.name, s.email, s.group, s.last, Object.keys(s.days).length, u.visits, Math.round(u.minutes / 6) / 10, s.views,
       ls.length, done, s.first.length, pct100_(avg(s.first)),
       s.quizN, pct_(avg(best)), s.lastQuiz ? s.lastQuiz.score : '', weak && s.quiz[weak] < 70 ? titleOf(weak) + ' (' + s.quiz[weak] + ')' : '',
     ];
   });
   writeTable_('דוח סטודנטים',
-    ['שם', 'דוא"ל', 'כיתה', 'פעילות אחרונה', 'ימי פעילות', 'צפיות בדפים', 'נושאים שהתחילו ללמוד', 'נושאים שסיימו ללמוד', 'שאלות תרגול', 'הצלחה בתרגול %', 'בחינות שנעשו', 'ממוצע בחינות (הגבוה בכל נושא)', 'ציון אחרון', 'נושא לחיזוק (מתחת ל־70)'],
+    ['שם', 'דוא"ל', 'כיתה', 'פעילות אחרונה', 'ימי פעילות', 'ביקורים', 'שעות למידה (משוער)', 'צפיות בדפים', 'נושאים שהתחילו ללמוד', 'נושאים שסיימו ללמוד', 'שאלות תרגול', 'הצלחה בתרגול %', 'בחינות שנעשו', 'ממוצע בחינות (הגבוה בכל נושא)', 'ציון אחרון', 'נושא לחיזוק (מתחת ל־70)'],
     stuRows,
-    { index: 0, note: 'מתעדכן אוטומטית כל 30 דקות. עודכן: ' + Utilities.formatDate(new Date(), tz, 'dd/MM HH:mm') + '. הצלחה בתרגול = ניסיון ראשון בכל שאלה (חלקית = חצי).', frozenCols: 1, scoreCols: [10, 12, 13] });
+    { index: 0, note: 'מתעדכן אוטומטית כל 30 דקות. עודכן: ' + Utilities.formatDate(new Date(), tz, 'dd/MM HH:mm') + '. הצלחה בתרגול = ניסיון ראשון בכל שאלה (חלקית = חצי). סה"כ: ' + tot.users + ' משתמשים, ' + tot.visits + ' ביקורים, כ־' + Math.round(tot.minutes / 60) + ' שעות למידה (משוער: ביקור נגמר אחרי ' + USAGE_IDLE + ' דקות בלי פעולה).', frozenCols: 1, scoreCols: [12, 14, 15] });
 
   // ---- דוח נושאים ----
   const topRows = Object.keys(topics).sort().map(function (id) {
