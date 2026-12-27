@@ -29,6 +29,9 @@ interface Props {
   practice: Record<string, { id: string; t: string }[]>;
   // live: מנגנון שמפעילים בעצמכם (למשל תיבת ההילוכים). המודל רץ מיד, וגם בשלבי השיעור הראשונים הוא לא נעצר
   live?: boolean;
+  // fit: אחרי הטעינה המעבדה נכנסת כולה במסך אחד. במחשב המודל בצד אחד וההסבר בצד השני,
+  // ובטלפון המודל למעלה וההסבר בחלונית נמוכה מתחתיו. הגבהים מחושבים לפי המסך, מתחת לסרגלים הדביקים.
+  fit?: boolean;
 }
 const p = Astro.props;
 const base = url(`/labs/${p.dir}/`);
@@ -38,7 +41,7 @@ const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] |
 const practice = p.practice[topicId] || [];
 ---
 
-<section class="lab card l3d" data-lab={p.id} data-l3d data-src={url(`/labs/${p.dir}/index.html?layout=figure${p.live ? '' : '&still=1'}`)} data-live={p.live ? '' : undefined} data-frame-title={p.frameTitle}
+<section class:list={['lab card l3d', { 'l3d-fit': p.fit }]} data-lab={p.id} data-l3d data-src={url(`/labs/${p.dir}/index.html?layout=figure${p.live ? '' : '&still=1'}`)} data-live={p.live ? '' : undefined} data-frame-title={p.frameTitle}
   data-right={p.question.right} data-wrong={p.question.wrong} data-step-title={p.stepTitle}>
   <h2>{p.stepTitle}</h2>
   <p class="lab-meta"><span class="chip">כ־{p.minutes} דקות</span> <span set:html={p.goal} /></p>
@@ -56,6 +59,7 @@ const practice = p.practice[topicId] || [];
     <p class="l3d-nogl lab-fb" data-ok="false" hidden>הדפדפן או המחשב הזה לא תומכים בגרפיקה תלת־ממדית (WebGL), ולכן מוצגת תמונה.</p>
   </div>
 
+  <div class="l3d-side">
   <div class="l3d-lesson no-print" hidden>
     <ol class="l3d-steps" aria-label="שלבי ההתנסות">
       <li><button type="button" data-go="0">1. הכירו את החלקים</button></li>
@@ -103,6 +107,7 @@ const practice = p.practice[topicId] || [];
       </ul>
     </div>
   )}
+  </div>
 </section>
 
 <style>
@@ -144,6 +149,28 @@ const practice = p.practice[topicId] || [];
   @media (max-width: 640px) {
     .l3d-keys { grid-template-columns: repeat(2, 1fr); }
     .l3d-frame :global(iframe) { height: clamp(600px, 88vh, 700px); }
+  }
+  /* fit: אחרי הטעינה הכול במסך אחד. --l3d-fh גובה המודל, --l3d-sh גובה חלונית ההסבר (מחושבים בסקריפט) */
+  .l3d-fit.loaded > h2, .l3d-fit.loaded > .lab-meta, .l3d-fit.loaded .l3d-reads { display: none; }
+  .l3d-fit.loaded .l3d-frame :global(iframe) { height: var(--l3d-fh, 480px); }
+  .l3d-fit.loaded .l3d-side { max-height: var(--l3d-sh, 240px); overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; padding-inline-end: 2px; }
+  .l3d-fit.loaded .l3d-lesson { margin-top: 0; }
+  .l3d-fit.loaded .l3d-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; }
+  .l3d-fit.loaded .l3d-steps button { white-space: nowrap; min-height: 38px; padding: 4px 10px; font-size: 0.85rem; }
+  .l3d-fit.loaded .l3d-step p { margin-bottom: 6px; }
+  .l3d-fit.loaded .l3d-lesson .lab-btns .btn { min-height: 40px; }
+  .l3d-fit.loaded .l3d-live { margin-top: 8px; padding: 8px 10px; }
+  .l3d-fit.loaded .l3d-phase { font-size: 1rem; }
+  .l3d-fit.loaded .l3d-ptext { margin-bottom: 6px; font-size: 0.92rem; }
+  .l3d-fit.loaded .l3d-formula { font-size: 0.8rem; overflow-x: auto; }
+  .l3d-fit.loaded .l3d-keys { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .l3d-fit.loaded .l3d-key { padding: 5px 4px; }
+  .l3d-fit.loaded .l3d-practice { margin-top: 10px; }
+  @media (min-width: 900px) {
+    /* במחשב: ההסבר מימין והמודל משמאל, באותו גובה */
+    .l3d-fit.loaded { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 2.1fr); gap: 14px; align-items: start; }
+    .l3d-fit.loaded .l3d-box { grid-column: 2; grid-row: 1; }
+    .l3d-fit.loaded .l3d-side { grid-column: 1; grid-row: 1; margin-top: 0; max-height: var(--l3d-fh, 640px); }
   }
   @media print {
     .l3d-frame, .l3d-start, .l3d-live, .l3d-lesson, .l3d-tools, .l3d-nogl { display: none !important; }
@@ -237,7 +264,41 @@ const practice = p.practice[topicId] || [];
       root.classList.add('loaded');
       $('.l3d-lesson').hidden = false;
       show(0);
-      frame.focus();
+      if (root.classList.contains('l3d-fit')) {
+        // lab-on: מצב המעבדה של סרגל השלבים (stepper.ts, labs.css). במחשב הוא גולל את המעבדה לראש המסך ומסתיר את הסרגלים
+        root.classList.add('lab-on');
+        fit();
+        addEventListener('resize', fit, { passive: true });
+        new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        if (matchMedia('(min-width: 900px)').matches) root.scrollIntoView({ block: 'start' });
+        else scrollTo({ top: Math.max(0, box.getBoundingClientRect().top + scrollY - barsBottom() - 8), behavior: 'auto' });
+      }
+      frame.focus({ preventScroll: true });
     });
+
+    // fit: הגובה הפנוי הוא גובה החלון פחות הסרגלים הדביקים של האתר (בתצוגת מעבדה במחשב הם מוסתרים)
+    function barsBottom() {
+      const focus = document.documentElement.classList.contains('lab-focus');
+      return Math.max(0, ...[...document.querySelectorAll<HTMLElement>('.site-header, .stepbar')].map((e) => {
+        const cs = getComputedStyle(e);
+        if (cs.position === 'sticky') return (parseFloat(cs.top) || 0) + e.offsetHeight;
+        if (cs.position === 'fixed') return focus ? 0 : Math.max(0, e.getBoundingClientRect().bottom);
+        return 0;
+      }));
+    }
+    function fit() {
+      const desk = matchMedia('(min-width: 900px)').matches;
+      // במחשב המעבדה נגללת לראש המסך עם הריפוד שלה (scroll-margin + padding), ובטלפון התיבה עצמה נגללת מתחת לסרגלים
+      const sm = desk ? Math.max(parseFloat(getComputedStyle(root).scrollMarginTop) || 0, barsBottom()) + (parseFloat(getComputedStyle(root).paddingTop) || 0) : barsBottom() + 8;
+      const avail = innerHeight - sm - 12;
+      let fh: number, sh: number;
+      if (desk) { fh = Math.max(420, avail); sh = fh; }
+      else {
+        fh = Math.round(Math.min(600, Math.max(420, avail - 220)));
+        sh = Math.max(160, avail - fh - 8);
+      }
+      root.style.setProperty('--l3d-fh', fh + 'px');
+      root.style.setProperty('--l3d-sh', sh + 'px');
+    }
   }
 </script>

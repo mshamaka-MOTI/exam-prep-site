@@ -26,7 +26,11 @@ body[data-layout="figure"] header { display: none; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
 main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr; } }
+@media (min-width: 640px) and (min-aspect-ratio: 1/1), (min-width: 900px) { main { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr; } }
+/* מסך צר ונמוך (למשל המסגרת בשיעור בטלפון): כרטיס אחד בכל פעם, עם מתג בין החתך לבין המסכים, כדי שהאנימציה כולה תיכנס בלי גלילה */
+.views { display: none; gap: 4px; }
+.views button { flex: 1; min-height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; color: var(--ink); }
+.views button[aria-pressed="true"] { background: var(--acc); color: #fff; border-color: var(--acc); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
@@ -55,6 +59,12 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   .card h2 { font-size: .88rem; }
   .reads dd { font-size: .9rem; }
 }
+@media (max-aspect-ratio: 1/1) and (max-height: 780px) {
+  .views { display: flex; }
+  main { grid-template-rows: 1fr; }
+  main[data-v="0"] > .card:nth-child(2), main[data-v="1"] > .card:nth-child(1) { display: none; }
+  #bst { max-height: none; }
+}
 </style>
 </head>
 <body>
@@ -63,7 +73,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <h1>מגבר בלם ואקום: הרגל לוחצת, והאוויר עוזר</h1>
     <p>מגבר לדוגמה: סרעפת בקוטר 25 ס"מ, תת־לחץ 0.65 bar מהמנוע, יחס דוושה 4:1 והגברה פי 5. בחרו מסך: כולם מראים את אותו רגע.</p>
   </header>
-  <main>
+  <nav class="views" aria-label="תצוגה">
+    <button type="button" data-v="0" aria-pressed="true">המגבר בחתך</button>
+    <button type="button" data-v="1" aria-pressed="false">שסתום וגרפים</button>
+  </nav>
+  <main data-v="0">
     <section class="card" aria-label="המגבר בחתך">
       <h2><span id="phaseName">מנוחה</span><small id="engNote">מנוע פועל</small></h2>
       <svg id="bst" viewBox="0 0 400 240" role="img" aria-label="חתך של מגבר בלם ואקום: משמאל המשאבה הראשית ומיכל הנוזל, באמצע המגבר עם תא קדמי ותא אחורי שמופרדים בסרעפת, מעליו צינור הוואקום עם שסתום חד־כיווני, ומימין מחיצת המנוע והדוושה. נקודות כחולות מעטות הן תת־לחץ, נקודות אדומות רבות הן אוויר בלחץ אטמוספרי"></svg>
@@ -576,13 +590,20 @@ playBtn.onclick = () => setPlaying(!playing);
 document.getElementById('time').oninput = (e) => { time = +e.target.value; render(0); };
 document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 0.5 : speed === 0.5 ? 0.25 : 1; e.target.textContent = speed === 1 ? '½×' : speed === 0.5 ? '¼×' : '1×'; };
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
-addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '3') show(+e.key - 1); });
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '3') { show(+e.key - 1); setView(1); } });
+// מתג התצוגה במסך צר ונמוך: החתך או המסכים (ב־CSS הוא מוצג רק שם)
+const mainEl = document.querySelector('main');
+function setView(v) {
+  mainEl.dataset.v = String(v);
+  document.querySelectorAll('.views button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));
+}
+document.querySelectorAll('.views button').forEach((b) => (b.onclick = () => setView(+b.dataset.v)));
 
 // ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת מסך
 window.__sheet = {
   setPlaying, setLayer() {},
-  jumpTo(t) { time = clamp(+t, 0, T - 0.01); render(0); },
-  model: { command(c) { const m = /^s([1-3])$/.exec(c); if (m) show(+m[1] - 1); } },
+  jumpTo(t) { time = clamp(+t, 0, T - 0.01); setView(0); render(0); },
+  model: { command(c) { const m = /^s([1-3])$/.exec(c); if (m) { show(+m[1] - 1); setView(1); } } },
 };
 const start = q.get('s'); show(start ? clamp(+start - 1, 0, 2) : 0);
 time = q.has('t') ? +q.get('t') : playing ? 0 : 6.5;
