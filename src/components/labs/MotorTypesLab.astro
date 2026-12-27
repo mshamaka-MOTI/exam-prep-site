@@ -2,7 +2,8 @@
 import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: שלושה מנועים חשמליים (737919/motor-basics).
 // חתך מונפש של כל מנוע + גרף מהירות–מומנט עם נקודת העבודה.
-// DC עם מברשות: מגנטים בסטטור, עוגן מסתובב, קומוטטור שהופך את הזרם.
+// DC עם מברשות: מגנטים בסטטור, עוגן שהוא אלקטרומגנט (ברזל + סליל), וקומוטטור מוגדל
+// עם מברשות פחם ומצבר, שמראה איך הזרם בסליל מתהפך בכל חצי סיבוב. בצד: מבט צד של הציר.
 // סינכרוני מגנט קבוע (PMSM): הרוטור מסתובב יחד עם השדה, מפגר בזווית עומס δ.
 // אסינכרוני כלוב סנאי: הרוטור מסתובב לאט מהשדה (החלקה), והזרם מושרה במוטות.
 // המודל: src/lib/motors.ts. הערכים להמחשה.
@@ -17,22 +18,22 @@ import '../../styles/labs.css';
   </p>
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 460" role="img" aria-labelledby="lab-mt-t" class="wd mt">
-        <title id="lab-mt-t">חתך של המנוע הנבחר: סטטור, רוטור והשדה המגנטי, ומתחתיו גרף המהירות לפי המומנט עם נקודת העבודה</title>
+      <svg viewBox="0 0 360 500" role="img" aria-labelledby="lab-mt-t" class="wd mt">
+        <title id="lab-mt-t">חתך של המנוע הנבחר: סטטור, רוטור והשדה המגנטי, ומתחתיו גרף המהירות לפי המומנט עם נקודת העבודה. במנוע DC: עוגן שהוא אלקטרומגנט, וקומוטטור מוגדל עם מברשות פחם ומצבר</title>
         <text x="340" y="22" text-anchor="start" direction="rtl" class="wd-t wd-b mt-name">מנוע DC עם מברשות</text>
-        <g class="mt-motor" transform="translate(180 140)"></g>
+        <g class="mt-motor" transform="translate(180 150)"></g>
         <text x="20" y="22" class="wd-t mt-read" direction="ltr"></text>
-        <text x="180" y="266" text-anchor="middle" class="wd-t mt-status"></text>
+        <text x="180" y="290" text-anchor="middle" class="wd-t mt-status"></text>
         <!-- גרף -->
-        <text x="340" y="292" text-anchor="start" direction="rtl" class="wd-t wd-s">מהירות לפי מומנט העומס</text>
-        <line x1="56" y1="300" x2="56" y2="420" class="mt-ax" />
-        <line x1="56" y1="420" x2="336" y2="420" class="mt-ax" />
-        <text x="50" y="306" text-anchor="end" class="wd-t wd-s mt-ymax" direction="ltr"></text>
-        <text x="50" y="424" text-anchor="end" class="wd-t wd-s" direction="ltr">0</text>
-        <text x="16" y="360" class="wd-t wd-s" direction="ltr" transform="rotate(-90 16 360)">rpm</text>
-        <text x="56" y="436" text-anchor="middle" class="wd-t wd-s" direction="ltr">0</text>
-        <text x="336" y="436" text-anchor="end" class="wd-t wd-s mt-xmax" direction="ltr"></text>
-        <text x="196" y="452" text-anchor="middle" class="wd-t wd-s">מומנט העומס (N·m)</text>
+        <text x="340" y="334" text-anchor="start" direction="rtl" class="wd-t wd-s">מהירות לפי מומנט העומס</text>
+        <line x1="56" y1="340" x2="56" y2="460" class="mt-ax" />
+        <line x1="56" y1="460" x2="336" y2="460" class="mt-ax" />
+        <text x="50" y="346" text-anchor="end" class="wd-t wd-s mt-ymax" direction="ltr"></text>
+        <text x="50" y="464" text-anchor="end" class="wd-t wd-s" direction="ltr">0</text>
+        <text x="16" y="400" class="wd-t wd-s" direction="ltr" transform="rotate(-90 16 400)">rpm</text>
+        <text x="56" y="476" text-anchor="middle" class="wd-t wd-s" direction="ltr">0</text>
+        <text x="336" y="476" text-anchor="end" class="wd-t wd-s mt-xmax" direction="ltr"></text>
+        <text x="196" y="492" text-anchor="middle" class="wd-t wd-s">מומנט העומס (N·m)</text>
         <line class="mt-ns" x1="56" x2="336" y1="-10" y2="-10" />
         <text class="wd-t wd-s mt-ns-t" x="334" y="-10" text-anchor="end" direction="ltr">nₛ</text>
         <polyline class="mt-curve" points="" />
@@ -62,6 +63,8 @@ import '../../styles/labs.css';
 </section>
 
 <style is:global>
+  /* כל האנימציה בגובה מסך אחד גם במחשב: התוכן מוקטן בתוך התיבה */
+  .lab-fig svg.mt { max-height: calc(100svh - 150px); }
   .mt .mt-ax { stroke: #334155; stroke-width: 1.4; }
   .mt .mt-curve { fill: none; stroke: #2563eb; stroke-width: 2.6; }
   .mt .mt-dot { fill: #dc2626; stroke: #fff; stroke-width: 1.5; }
@@ -76,8 +79,32 @@ import '../../styles/labs.css';
   .mt .cond { fill: #fbbf24; stroke: #92400e; stroke-width: 1.3; }
   .mt .csym { font: 700 13px system-ui, sans-serif; fill: #78350f; }
   .mt .farrow { stroke: #16a34a; stroke-width: 2.4; fill: none; }
-  .mt .comm { fill: #b45309; stroke: #78350f; stroke-width: 1; }
+  .mt .dcH { font: 700 11.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; }
+  .mt .dcL { font: 600 10px "IBM Plex Sans Hebrew", sans-serif; fill: #3f4b5e; }
+  .mt .dcB { font: 700 11px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; }
+  .mt .dcSw { font: 700 11px "IBM Plex Sans Hebrew", sans-serif; fill: #c2410c; }
+  .mt .shoe { stroke: #475569; stroke-width: 1.4; transition: fill .15s; }
+  .mt .cu { fill: #d97706; stroke: #78350f; stroke-width: .8; }
+  .mt .shaft { fill: #64748b; stroke: #334155; stroke-width: 1; }
+  .mt .poleT { font: 800 13px system-ui, sans-serif; fill: #111827; }
+  .mt .slotC { fill: #fff; stroke: #78350f; stroke-width: 1.4; }
+  .mt .mica { fill: #334155; }
+  .mt .seg { stroke: #78350f; stroke-width: 1; fill: #d97706; }
+  .mt .seg[data-p='+'] { fill: #f87171; stroke: #b91c1c; stroke-width: 2.2; }
+  .mt .seg[data-p='-'] { fill: #60a5fa; stroke: #1d4ed8; stroke-width: 2.2; }
+  .mt .seg[data-p='sw'] { fill: #fdba74; stroke: #c2410c; stroke-width: 2.2; }
+  .mt .segT { font: 800 12px system-ui, sans-serif; fill: #fff; }
+  .mt .hub { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1; }
   .mt .brush { fill: #1f2937; }
+  .mt .brushT { font: 800 13px system-ui, sans-serif; fill: #fff; }
+  .mt .spring { fill: none; stroke: #64748b; stroke-width: 1.4; }
+  .mt .wP { fill: none; stroke: #dc2626; stroke-width: 2.2; }
+  .mt .wM { fill: none; stroke: #1d4ed8; stroke-width: 2.2; }
+  .mt .aP { fill: #dc2626; } .mt .aM { fill: #1d4ed8; }
+  .mt .plate { stroke: #111827; stroke-width: 3; }
+  .mt .rotArr { fill: none; stroke: #16a34a; stroke-width: 2.6; }
+  .mt .sideShaft { stroke: #64748b; stroke-width: 5; stroke-linecap: round; }
+  .mt .sep { stroke: #e2e8f0; stroke-width: 1; }
   .mt .field { stroke: #7c3aed; stroke-width: 4; fill: none; }
   .mt .fieldT { font: 700 12px system-ui, sans-serif; fill: #6d28d9; }
   .mt .tooth { stroke: #475569; stroke-width: 1; }
@@ -119,14 +146,14 @@ import '../../styles/labs.css';
     const loadT = () => s.load * xMax();
 
     // ---- מצב עבודה ----
-    type Op = { rpm: number; ns: number; ok: boolean; txt: string; read: string; delta?: number; slip?: number };
+    type Op = { rpm: number; ns: number; ok: boolean; txt: string; read: string; delta?: number; slip?: number; I?: number };
     function op(): Op {
       const TL = loadT();
       if (s.kind === 'dc') {
         const m = { ...DC, U: s.U };
         const o = dcPoint(TL, m);
         const stall = o.rpm <= 0;
-        return { rpm: o.rpm, ns: 0, ok: !stall, txt: stall ? 'נתקע: הזרם הוא זרם ההתנעה המלא' : 'עובד', read: `n=${Math.round(o.rpm)} rpm  I=${o.I.toFixed(1)} A` };
+        return { rpm: o.rpm, ns: 0, ok: !stall, I: o.I, txt: stall ? 'נתקע: הזרם הוא זרם ההתנעה המלא' : 'עובד', read: `n=${Math.round(o.rpm)} rpm  I=${o.I.toFixed(1)} A` };
       }
       const ns = syncRpm(s.f, s.p);
       if (s.kind === 'pm') {
@@ -142,30 +169,101 @@ import '../../styles/labs.css';
     // ---- ציור החתך ----
     const motor = q('.mt-motor');
     let parts: Record<string, Element> = {};
+    const RC = { x: 248, y: 138 }, CC = { x: 72, y: 112 }; // מרכז החתך, מרכז הקומוטטור המוגדל
+    const P = (r: number, a: number) => `${(r * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(r * Math.sin((a * Math.PI) / 180)).toFixed(1)}`;
+    /** טבעת חלקית (גזרה) בין הרדיוסים ri ו־ro, מזווית a0 עד a1 */
+    const ann = (a0: number, a1: number, ro: number, ri: number) => `M${P(ro, a0)}A${ro} ${ro} 0 0 1 ${P(ro, a1)}L${P(ri, a1)}A${ri} ${ri} 0 0 0 ${P(ri, a0)}Z`;
+    /** פרסת קוטב של העוגן סביב הזווית c */
+    const shoe = (c: number) => ann(c - 38, c + 38, 60, 46);
     function build() {
       motor.innerHTML = '';
       parts = {};
       if (s.kind === 'dc') {
-        el('rect', { x: -150, y: -70, width: 42, height: 140, rx: 4, class: 'magN' }, motor);
-        el('text', { x: -129, y: 6, 'text-anchor': 'middle', class: 'magT' }, motor, 'N');
-        el('rect', { x: 108, y: -70, width: 42, height: 140, rx: 4, class: 'magS' }, motor);
-        el('text', { x: 129, y: 6, 'text-anchor': 'middle', class: 'magT' }, motor, 'S');
+        // במנוע DC מציירים בקואורדינטות מוחלטות: חתך מימין, קומוטטור מוגדל משמאל
+        motor.setAttribute('transform', '');
+        ang = 300; // מתחילים רחוק מנקודת ההחלפה
+        const T = (x: number, y: number, txt: string, cls = 'dcL', extra: Record<string, string | number> = {}) =>
+          el('text', { x, y, 'text-anchor': 'middle', direction: 'rtl', class: cls, ...extra }, motor, txt);
+        el('line', { x1: 146, y1: 34, x2: 146, y2: 304, class: 'sep' }, motor);
+        el('line', { x1: 8, y1: 228, x2: 140, y2: 228, class: 'sep' }, motor);
+
+        // ---- חתך: מבט מקצה הציר ----
+        T(RC.x, 46, 'חתך: מבט מקצה הציר', 'dcH');
+        el('rect', { x: 152, y: 80, width: 24, height: 116, rx: 3, class: 'magN' }, motor);
+        el('text', { x: 164, y: 144, 'text-anchor': 'middle', class: 'magT on-dark' }, motor, 'N');
+        el('rect', { x: 320, y: 80, width: 24, height: 116, rx: 3, class: 'magS' }, motor);
+        el('text', { x: 332, y: 144, 'text-anchor': 'middle', class: 'magT on-dark' }, motor, 'S');
+        T(164, 212, 'מגנט קבוע'); T(332, 212, 'מגנט קבוע');
+        parts.arr = el('path', { class: 'rotArr', 'marker-end': 'url(#mt-ah)' }, motor);
+        // העוגן: מוט ברזל עם שתי פרסות קוטב, וסליל נחושת מלופף סביב המוט
         parts.rot = el('g', {}, motor);
-        el('circle', { r: 92, class: 'iron' }, parts.rot);
-        el('circle', { r: 28, class: 'air' }, parts.rot);
-        for (const side of [0, 1]) {
-          const g = el('g', {}, motor); parts['c' + side] = g;
-          el('circle', { r: 11, class: 'cond' }, g);
-          parts['cs' + side] = el('text', { y: 5, 'text-anchor': 'middle', class: 'csym' }, g, '');
-          parts['f' + side] = el('path', { class: 'farrow', 'marker-end': 'url(#mt-ah)' }, motor);
+        parts.shoeA = el('path', { d: shoe(0), class: 'shoe', fill: '#cbd5e1' }, parts.rot);
+        parts.shoeB = el('path', { d: shoe(180), class: 'shoe', fill: '#cbd5e1' }, parts.rot);
+        el('rect', { x: -48, y: -11, width: 96, height: 22, class: 'iron' }, parts.rot);
+        el('rect', { x: -30, y: -31, width: 60, height: 19, rx: 3, class: 'cu' }, parts.rot);
+        el('rect', { x: -30, y: 12, width: 60, height: 19, rx: 3, class: 'cu' }, parts.rot);
+        for (const x of [-27, -18, -9, 9, 18]) el('rect', { x, y: -31, width: 5, height: 62, class: 'cu' }, parts.rot);
+        el('circle', { r: 8, class: 'shaft' }, parts.rot);
+        for (const k of ['top', 'bot']) {
+          const g = el('g', {}, motor); parts['sl' + k] = g;
+          el('circle', { r: 8, class: 'slotC' }, g);
+          parts['st' + k] = el('text', { y: 5, 'text-anchor': 'middle', class: 'csym' }, g, '');
         }
+        parts.pA = el('text', { 'text-anchor': 'middle', class: 'poleT' }, motor, '');
+        parts.pB = el('text', { 'text-anchor': 'middle', class: 'poleT' }, motor, '');
+        T(RC.x, 230, 'עוגן (Armature, הרוטור) = אלקטרומגנט:', 'dcB');
+        T(RC.x, 244, 'ליבת ברזל + סליל נחושת מלופף עליה');
+        T(RC.x, 260, '× זרם נכנס לדף   • זרם יוצא מהדף');
+        T(RC.x, 274, 'קוטבי העוגן (N/S) מתחלפים כל חצי סיבוב');
+
+        // ---- קומוטטור מוגדל: מבט מקדימה ----
+        T(CC.x, 46, 'קומוטטור = מחליף זרם', 'dcH');
+        T(CC.x, 60, '(מוגדל, מבט מקדימה)');
         parts.comm = el('g', {}, motor);
-        el('path', { d: 'M0 -18 A18 18 0 0 1 0 18 L0 12 A12 12 0 0 0 0 -12z', class: 'comm' }, parts.comm);
-        el('path', { d: 'M0 18 A18 18 0 0 1 0 -18 L0 -12 A12 12 0 0 0 0 12z', class: 'comm', opacity: 0.7 }, parts.comm);
-        el('rect', { x: -30, y: -5, width: 11, height: 10, class: 'brush' }, motor);
-        el('rect', { x: 19, y: -5, width: 11, height: 10, class: 'brush' }, motor);
-        el('text', { x: 0, y: 112, 'text-anchor': 'middle', class: 'wd-t wd-s' }, motor, 'במרכז: קומוטטור ושתי מברשות (פחמים)');
+        el('circle', { r: 36, class: 'mica' }, parts.comm);
+        parts.seg1 = el('path', { d: ann(186, 354, 36, 22), class: 'seg' }, parts.comm);
+        parts.seg2 = el('path', { d: ann(6, 174, 36, 22), class: 'seg' }, parts.comm);
+        el('circle', { r: 21, class: 'hub' }, parts.comm);
+        el('circle', { r: 8, class: 'shaft' }, parts.comm);
+        parts.s1 = el('text', { 'text-anchor': 'middle', class: 'segT on-dark' }, motor, '1');
+        parts.s2 = el('text', { 'text-anchor': 'middle', class: 'segT on-dark' }, motor, '2');
+        // מברשות פחם עם קפיצים
+        el('path', { d: 'M6 112l2-5 3 10 3-10 3 10 3-5', class: 'spring' }, motor);
+        el('path', { d: 'M124 112l2-5 3 10 3-10 3 10 3-5', class: 'spring' }, motor);
+        el('rect', { x: 20, y: 104, width: 16, height: 16, rx: 2, class: 'brush' }, motor);
+        el('rect', { x: 108, y: 104, width: 16, height: 16, rx: 2, class: 'brush' }, motor);
+        parts.bL = el('text', { x: 28, y: 117, 'text-anchor': 'middle', class: 'brushT on-dark' }, motor, '');
+        parts.bR = el('text', { x: 116, y: 117, 'text-anchor': 'middle', class: 'brushT on-dark' }, motor, '');
+        T(16, 88, 'מברשת'); T(16, 99, 'פחם'); T(128, 88, 'מברשת'); T(128, 99, 'פחם');
+        T(CC.x, 162, 'מקטעי נחושת, בידוד כהה');
+        parts.sw = T(CC.x, 174, '', 'dcSw');
+        // חיווט למצבר
+        parts.wL = el('path', { d: 'M28 120V196H66' }, motor);
+        parts.wR = el('path', { d: 'M116 120V196H78' }, motor);
+        parts.aL = el('path', {}, motor);
+        parts.aR = el('path', {}, motor);
+        parts.plL = el('line', { x1: 66, x2: 66, class: 'plate' }, motor);
+        parts.plR = el('line', { x1: 78, x2: 78, class: 'plate' }, motor);
+        parts.sgL = el('text', { x: 58, y: 189, 'text-anchor': 'middle', class: 'dcB' }, motor, '');
+        parts.sgR = el('text', { x: 86, y: 189, 'text-anchor': 'middle', class: 'dcB' }, motor, '');
+        parts.bat = T(CC.x, 220, '', 'dcB');
+
+        // ---- מבט צד: הקומוטטור והעוגן על אותו ציר ----
+        T(CC.x, 242, 'מבט צד: הכל על ציר אחד');
+        el('line', { x1: 8, y1: 270, x2: 136, y2: 270, class: 'sideShaft' }, motor);
+        el('rect', { x: 34, y: 248, width: 12, height: 8, class: 'brush' }, motor);
+        el('rect', { x: 34, y: 284, width: 12, height: 8, class: 'brush' }, motor);
+        el('rect', { x: 26, y: 257, width: 28, height: 26, class: 'cu' }, motor);
+        el('ellipse', { cx: 54, cy: 270, rx: 4, ry: 13, class: 'cu', fill: '#f59e0b' }, motor);
+        el('line', { x1: 26, y1: 264, x2: 58, y2: 264, stroke: '#1f2937', 'stroke-width': 1.6 }, motor);
+        el('line', { x1: 56, y1: 262, x2: 82, y2: 256, stroke: '#b45309', 'stroke-width': 1.4 }, motor);
+        el('line', { x1: 56, y1: 278, x2: 82, y2: 284, stroke: '#b45309', 'stroke-width': 1.4 }, motor);
+        el('rect', { x: 82, y: 250, width: 46, height: 40, class: 'iron' }, motor);
+        for (let x = 86; x <= 120; x += 7) el('rect', { x, y: 250, width: 4, height: 40, class: 'cu' }, motor);
+        T(40, 304, 'קומוטטור'); T(105, 304, 'עוגן + סליל');
+        parts.now = T(180, 318, '', 'dcB');
       } else {
+        motor.setAttribute('transform', 'translate(180 150)');
         el('circle', { r: 112, class: 'iron' }, motor);
         el('circle', { r: 84, class: 'air' }, motor);
         const ph = ['U', 'W′', 'V', 'U′', 'W', 'V′'];
@@ -203,7 +301,7 @@ import '../../styles/labs.css';
     // ---- גרף ----
     const X = (t: number) => 56 + (280 * t) / xMax();
     let yTop = 3000;
-    const Y = (n: number) => 420 - (120 * n) / yTop;
+    const Y = (n: number) => 460 - (120 * n) / yTop;
     function graph() {
       const pts: string[] = [];
       if (s.kind === 'dc') {
@@ -231,25 +329,50 @@ import '../../styles/labs.css';
     // ---- הנפשה ----
     let ang = 0, fAng = 0, last = 0, cur: Op = op();
     const VIS = 0.35 / 1500; // סיבובים בשנייה לכל סל"ד, להמחשה
+    const VIS_DC = 0.25 / 1500; // ב־DC לאט יותר, כדי לראות את ההחלפה בקומוטטור
     function frame(dt: number) {
       const dir = s.kind === 'dc' && s.rev ? -1 : 1;
       if (s.kind === 'dc') {
-        ang += dir * cur.rpm * VIS * 360 * dt;
-        const r = ang * Math.PI / 180;
-        parts.rot.setAttribute('transform', `rotate(${ang})`);
-        parts.comm.setAttribute('transform', `rotate(${ang})`);
-        for (const side of [0, 1]) {
-          const a = r + side * Math.PI;
-          const x = 72 * Math.cos(a), y = 72 * Math.sin(a);
-          parts['c' + side].setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-          // הקומוטטור דואג שהמוליך שמול הקוטב N תמיד נושא זרם באותו כיוון
-          const leftSide = x < 0;
-          const into = leftSide === (dir < 0);
-          parts['cs' + side].textContent = cur.rpm > 0 || cur.ok === false ? (into ? '×' : '•') : '';
-          const tx = -Math.sin(a) * dir, ty = Math.cos(a) * dir; // כיוון משיקי
-          const L = cur.ok ? 26 : 0;
-          parts['f' + side].setAttribute('d', L ? `M${(x + tx * 14).toFixed(1)} ${(y + ty * 14).toFixed(1)}L${(x + tx * (14 + L)).toFixed(1)} ${(y + ty * (14 + L)).toFixed(1)}` : 'M0 0');
+        ang = (ang + dir * cur.rpm * VIS_DC * 360 * dt + 360) % 360;
+        const r = (ang * Math.PI) / 180, sn = Math.sin(r), cs = Math.cos(r);
+        const live = (cur.I ?? 0) > 0.05; // בלי עומס כמעט אין זרם
+        // רגע ההחלפה: העוגן שוכב בקו המגנטים, והמברשות עוברות על הבידוד שבין המקטעים
+        const sw = live && Math.abs(sn) < 0.17;
+        // המברשת השמאלית מחוברת לפלוס (או למינוס כשהופכים קוטביות).
+        // מקטע 1 נוגע בה כשהעוגן בחצי העליון של הסיבוב (sin<0).
+        // הזרם שנכנס בקצה 1 של הסליל הופך את פרסה A לקוטב N, ולכן הקוטב העליון תמיד N
+        // ותמיד נמשך אל S של הסטטור: המומנט דוחף לאותו כיוון.
+        const p1 = (sn < 0 ? 1 : -1) * dir; // +1: מקטע 1 על הפלוס, וקוטב A צפוני
+        parts.rot.setAttribute('transform', `translate(${RC.x} ${RC.y}) rotate(${ang.toFixed(2)})`);
+        parts.comm.setAttribute('transform', `translate(${CC.x} ${CC.y}) rotate(${ang.toFixed(2)})`);
+        const poles: [Element, Element, number][] = [[parts.pA, parts.shoeA, 1], [parts.pB, parts.shoeB, -1]];
+        for (const [t, sh, k] of poles) {
+          t.setAttribute('x', (RC.x + 53 * cs * k).toFixed(1));
+          t.setAttribute('y', (RC.y + 53 * sn * k + 5).toFixed(1));
+          const isN = p1 * k > 0;
+          t.textContent = live ? (isN ? 'N' : 'S') : '';
+          sh.setAttribute('fill', !live ? '#cbd5e1' : isN ? '#fca5a5' : '#93c5fd');
         }
+        // מוליכי הסליל בחריצים: עליון ותחתון (נעים עם העוגן)
+        const slots: [string, number][] = [['top', 1], ['bot', -1]];
+        for (const [k, side] of slots) {
+          parts['sl' + k].setAttribute('transform', `translate(${(RC.x + 21 * sn * side).toFixed(1)} ${(RC.y - 21 * cs * side).toFixed(1)})`);
+          parts['st' + k].textContent = live ? (p1 * side > 0 ? '•' : '×') : '';
+        }
+        // מקטעי הקומוטטור
+        const segs: [Element, Element, number][] = [[parts.seg1, parts.s1, 1], [parts.seg2, parts.s2, -1]];
+        for (const [sg, t, k] of segs) {
+          t.setAttribute('x', (CC.x + 29 * sn * k).toFixed(1));
+          t.setAttribute('y', (CC.y - 29 * cs * k + 4.5).toFixed(1));
+          sg.setAttribute('data-p', !live ? '' : sw ? 'sw' : p1 * k > 0 ? '+' : '-');
+        }
+        parts.sw.textContent = sw ? '⚡ רגע ההחלפה!' : '';
+        parts.now.textContent = !live ? 'בלי עומס כמעט אין זרם, ולכן אין קטבים בעוגן'
+          : sw ? 'רגע ההחלפה: הזרם בסליל מתהפך, וקוטבי העוגן מתחלפים'
+          : `עכשיו: מקטע ${p1 > 0 ? 1 : 2} על מברשת +, ומקטע ${p1 > 0 ? 2 : 1} על מברשת −`;
+        // חץ כיוון הסיבוב
+        const a0 = dir > 0 ? -125 : -55, a1 = dir > 0 ? -55 : -125;
+        parts.arr.setAttribute('d', cur.rpm > 1 ? `M${RC.x + 70 * Math.cos((a0 * Math.PI) / 180)} ${RC.y + 70 * Math.sin((a0 * Math.PI) / 180)}A70 70 0 0 ${dir > 0 ? 1 : 0} ${RC.x + 70 * Math.cos((a1 * Math.PI) / 180)} ${RC.y + 70 * Math.sin((a1 * Math.PI) / 180)}` : 'M0 0');
       } else {
         const ns = cur.ns;
         if (s.kind === 'pm' && !cur.ok) {
@@ -299,7 +422,10 @@ import '../../styles/labs.css';
       q('.mt-name').textContent = NAMES[s.kind];
       q('.mt-read').textContent = cur.read;
       const st = q('.mt-status');
+      st.setAttribute('x', s.kind === 'dc' ? String(RC.x) : '180');
+      st.setAttribute('y', s.kind === 'dc' ? '292' : '290');
       st.textContent = cur.txt;
+      if (s.kind === 'dc') circuit();
       if (cur.ok) st.removeAttribute('data-bad'); else st.setAttribute('data-bad', '');
       const TL = loadT();
       const dot = q('.mt-dot');
@@ -308,6 +434,27 @@ import '../../styles/labs.css';
       frame(0);
     }
     const set = (p: Partial<S>) => { s = { ...s, ...p }; paint(); };
+    /** המצבר והחוטים: איזו מברשת על הפלוס, וכיוון הזרם בחוטים */
+    function circuit() {
+      const lp = !s.rev; // המברשת השמאלית על הפלוס?
+      const live = (cur.I ?? 0) > 0.05;
+      parts.bL.textContent = lp ? '+' : '−';
+      parts.bR.textContent = lp ? '−' : '+';
+      parts.wL.setAttribute('class', lp ? 'wP' : 'wM');
+      parts.wR.setAttribute('class', lp ? 'wM' : 'wP');
+      // הלוח הארוך הוא הפלוס
+      const plate = (e: Element, long: boolean) => { e.setAttribute('y1', String(long ? 182 : 189)); e.setAttribute('y2', String(long ? 210 : 203)); };
+      plate(parts.plL, lp); plate(parts.plR, !lp);
+      parts.sgL.textContent = lp ? '+' : '−';
+      parts.sgR.textContent = lp ? '−' : '+';
+      parts.bat.textContent = `מצבר ${s.U} V`;
+      // זרם קונבנציונלי: יוצא מהפלוס אל המברשת, וחוזר מהמברשת השנייה אל המינוס
+      const arrow = (x: number, up: boolean) => (up ? `M${x} 127l-5 9h10z` : `M${x} 136l-5-9h10z`);
+      parts.aL.setAttribute('d', live ? arrow(28, lp) : '');
+      parts.aR.setAttribute('d', live ? arrow(116, !lp) : '');
+      parts.aL.setAttribute('class', lp ? 'aP' : 'aM');
+      parts.aR.setAttribute('class', lp ? 'aM' : 'aP');
+    }
 
     // ---- משימות ----
     let qf = 50, qp = 2, qn = 1440, qs = 4;
@@ -315,12 +462,12 @@ import '../../styles/labs.css';
       {
         id: 'comm', title: 'מה עושה הקומוטטור',
         setup: () => set({ kind: 'dc', U: 12, rev: false, load: 0.3 }),
-        prompt: () => 'בחתך: מנוע DC עם מברשות. הסימן × הוא זרם שנכנס לדף, והנקודה • היא זרם שיוצא. שימו לב: המוליך שמול הקוטב N תמיד נושא זרם באותו כיוון. מי דואג לזה?',
+        prompt: () => 'בחתך מימין: העוגן (Armature, הרוטור) הוא אלקטרומגנט, ליבת ברזל שעליה סליל נחושת. כשעובר זרם בסליל, לעוגן יש קוטב N וקוטב S. שימו לב: הקוטב של העוגן שבחצי העליון תמיד N, ולכן הוא תמיד נמשך אל S של המגנט. מי דואג לזה?',
         options: [
-          { t: 'הקומוטטור והמברשות: בכל חצי סיבוב הם הופכים את כיוון הזרם בסליל', ok: true, why: 'נכון! הקומוטטור הוא טבעת מחולקת לגזרות נחושת, והמברשות (פחמים) לוחצות עליה. בכל חצי סיבוב כל צד של הסליל עובר לגזרה השנייה, והזרם בו מתהפך. כך הכוח על הסליל דוחף תמיד לאותו כיוון סיבוב.' },
-          { t: 'המגנטים בסטטור מתהפכים בכל חצי סיבוב', why: 'המגנטים בסטטור קבועים. מה שמתהפך הוא הזרם בסליל של הרוטור.' },
-          { t: 'הסוללה מחליפה קוטביות', why: 'המנוע מוזן במתח ישר, והסוללה לא מתהפכת. ההיפוך קורה בתוך המנוע, בקומוטטור.' },
-          { t: 'אף אחד: הזרם בסליל לא משנה כיוון', why: 'אילו הזרם לא היה מתהפך, הרוטור היה נעצר אחרי חצי סיבוב, במצב שבו הכוחות מאוזנים.' },
+          { t: 'הקומוטטור (מחליף הזרם) והמברשות: בכל חצי סיבוב הם הופכים את כיוון הזרם בסליל', ok: true, why: 'נכון! הקומוטטור הוא טבעת נחושת מפוצלת לשני מקטעים עם בידוד ביניהם, והוא מסתובב עם העוגן. מברשות הפחם קבועות ולוחצות עליו. בכל חצי סיבוב כל מקטע עובר ממברשת + למברשת −, הזרם בסליל מתהפך, וגם N ו־S של העוגן מתחלפים. כך העוגן נמשך תמיד לאותו כיוון סיבוב. בתמונה משמאל: המקטע האדום נוגע במברשת +, והכחול במברשת −.' },
+          { t: 'המגנטים בסטטור מתהפכים בכל חצי סיבוב', why: 'המגנטים בסטטור קבועים: N נשאר משמאל ו־S מימין. מה שמתהפך הוא הזרם בסליל של העוגן, ואיתו הקטבים של העוגן.' },
+          { t: 'המצבר מחליף קוטביות', why: 'המנוע מוזן במתח ישר, והמצבר לא מתהפך: מברשת + נשארת על הפלוס. ההיפוך קורה בתוך המנוע, בקומוטטור.' },
+          { t: 'אף אחד: הזרם בסליל לא משנה כיוון', why: 'אילו הזרם לא היה מתהפך, העוגן היה נעצר כשהקוטב N שלו מגיע מול S של המגנט: שם המשיכה כבר לא מסובבת אותו.' },
         ],
       },
       {
@@ -328,8 +475,8 @@ import '../../styles/labs.css';
         setup: () => set({ kind: 'dc', U: 12, rev: true, load: 0.3 }),
         prompt: () => 'הפכנו את חיבורי המתח (פלוס ומינוס). מה קרה, ולמה? (כך עובד מנוע של חלון חשמלי)',
         options: [
-          { t: 'המנוע מסתובב לכיוון ההפוך, כי הזרם בסליל התהפך והשדה של המגנטים נשאר', ok: true, why: 'נכון! הכוח על מוליך תלוי בכיוון הזרם ובכיוון השדה. הפכנו רק את הזרם, ולכן הכוח והסיבוב התהפכו. במנוע DC עם מגנטים קבועים זו הדרך לשנות כיוון.' },
-          { t: 'המנוע נעצר', why: 'הוא לא נעצר. הוא מסתובב לצד השני: הסתכלו על החיצים הירוקים.' },
+          { t: 'המנוע מסתובב לכיוון ההפוך, כי הזרם בסליל התהפך והשדה של המגנטים נשאר', ok: true, why: 'נכון! הפכנו את הזרם בסליל, ולכן גם N ו־S של העוגן התהפכו, והמגנטים בסטטור נשארו. עכשיו הקוטב N של העוגן נמצא בחצי התחתון, והוא נמשך אל S מהצד השני. במנוע DC עם מגנטים קבועים זו הדרך לשנות כיוון.' },
+          { t: 'המנוע נעצר', why: 'הוא לא נעצר. הוא מסתובב לצד השני: הסתכלו על החץ הירוק מעל העוגן.' },
           { t: 'אין שינוי, כי הקומוטטור מתקן את הכיוון', why: 'הקומוטטור הופך את הזרם בתוך הסליל לפי המיקום, אבל הכיוון הכללי נקבע לפי קוטביות המתח.' },
           { t: 'המנוע מסתובב מהר יותר', why: 'גודל המתח לא השתנה, ולכן גם המהירות לא השתנתה. השתנה רק הכיוון.' },
         ],
