@@ -18,7 +18,28 @@ export type StepOpts = {
 
 const FLOW = 'rp:flow'; // "all" = הכול ברצף, כל ערך אחר = בשלבים
 
+// מצב מעבדה: הסרגל העליון ושורת השלבים נשלפים כשמצביעים על ראש המסך, ונסתרים כשמתרחקים מהם
+let peekOn = false;
+function initPeek() {
+  if (peekOn) return;
+  peekOn = true;
+  const h = document.documentElement;
+  const bottom = () => Math.max(0, ...[...document.querySelectorAll('.site-header, .stepbar')].map((e) => e.getBoundingClientRect().bottom));
+  addEventListener('mousemove', (e) => {
+    if (!h.classList.contains('lab-focus')) return;
+    if (e.clientY < 14) {
+      const hd = document.querySelector<HTMLElement>('.site-header');
+      if (hd) h.style.setProperty('--hdr-h', hd.offsetHeight + 'px');
+      h.classList.add('lab-peek');
+    } else if (h.classList.contains('lab-peek') && e.clientY > bottom() + 24 && !document.querySelector('.stepbar details[open], .site-header details[open]')) h.classList.remove('lab-peek');
+  }, { passive: true });
+  document.addEventListener('focusin', (e) => {
+    if (h.classList.contains('lab-focus') && (e.target as Element)?.closest?.('.site-header, .stepbar')) h.classList.add('lab-peek');
+  });
+}
+
 export function stepper(o: StepOpts) {
+  initPeek();
   let cur = 0;
   const top = document.createElement('div');
   top.className = 'stepbar no-print';
@@ -60,6 +81,10 @@ export function stepper(o: StepOpts) {
     cur = Math.max(0, Math.min(cur, items.length - 1));
     o.root.querySelectorAll('.step-off').forEach((e) => e.classList.remove('step-off'));
     if (!all) items.forEach((el, i) => el.classList.toggle('step-off', i !== cur));
+    // מצב מעבדה: כשהשלב הנוכחי הוא מעבדה, הסרגל העליון של האתר נסתר ונשלף רק במעבר עכבר בראש המסך (CSS: html.lab-focus)
+    const el0 = items[cur];
+    document.documentElement.classList.remove('lab-peek');
+    document.documentElement.classList.toggle('lab-focus', !all && !!(el0?.matches('.lab[data-lab]') || el0?.querySelector('.lab[data-lab]')));
     count.hidden = toc.hidden = all;
     // "שאלה 26 · חלק ב׳" בדף מבחן: לא חוזרים פעמיים על "שאלה 26"
     const t = o.title(items[cur], cur).replace(new RegExp(`^${o.noun} \\d+( · )?`), '');

@@ -1,0 +1,467 @@
+---
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: שלושה מנועים חשמליים (737919/motor-basics).
+// חתך מונפש של כל מנוע + גרף מהירות–מומנט עם נקודת העבודה.
+// DC עם מברשות: מגנטים בסטטור, עוגן מסתובב, קומוטטור שהופך את הזרם.
+// סינכרוני מגנט קבוע (PMSM): הרוטור מסתובב יחד עם השדה, מפגר בזווית עומס δ.
+// אסינכרוני כלוב סנאי: הרוטור מסתובב לאט מהשדה (החלקה), והזרם מושרה במוטות.
+// המודל: src/lib/motors.ts. הערכים להמחשה.
+import '../../styles/labs.css';
+---
+
+<section class="lab card" data-lab="motor-types" data-step-title="התנסות: שלושה מנועים, שלוש דרכים לסובב רוטור">
+  <h2>התנסות: שלושה מנועים, שלוש דרכים לסובב רוטור</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־15 דקות</span>
+    בוחרים מנוע, משנים מתח או תדר ומעמיסים אותו. רואים בחתך מה קורה ברוטור, ובגרף איך המהירות משתנה עם העומס.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 460" role="img" aria-labelledby="lab-mt-t" class="wd mt">
+        <title id="lab-mt-t">חתך של המנוע הנבחר: סטטור, רוטור והשדה המגנטי, ומתחתיו גרף המהירות לפי המומנט עם נקודת העבודה</title>
+        <text x="340" y="22" text-anchor="start" direction="rtl" class="wd-t wd-b mt-name">מנוע DC עם מברשות</text>
+        <g class="mt-motor" transform="translate(180 140)"></g>
+        <text x="20" y="22" class="wd-t mt-read" direction="ltr"></text>
+        <text x="180" y="266" text-anchor="middle" class="wd-t mt-status"></text>
+        <!-- גרף -->
+        <text x="340" y="292" text-anchor="start" direction="rtl" class="wd-t wd-s">מהירות לפי מומנט העומס</text>
+        <line x1="56" y1="300" x2="56" y2="420" class="mt-ax" />
+        <line x1="56" y1="420" x2="336" y2="420" class="mt-ax" />
+        <text x="50" y="306" text-anchor="end" class="wd-t wd-s mt-ymax" direction="ltr"></text>
+        <text x="50" y="424" text-anchor="end" class="wd-t wd-s" direction="ltr">0</text>
+        <text x="16" y="360" class="wd-t wd-s" direction="ltr" transform="rotate(-90 16 360)">rpm</text>
+        <text x="56" y="436" text-anchor="middle" class="wd-t wd-s" direction="ltr">0</text>
+        <text x="336" y="436" text-anchor="end" class="wd-t wd-s mt-xmax" direction="ltr"></text>
+        <text x="196" y="452" text-anchor="middle" class="wd-t wd-s">מומנט העומס (N·m)</text>
+        <line class="mt-ns" x1="56" x2="336" y1="-10" y2="-10" />
+        <text class="wd-t wd-s mt-ns-t" x="334" y="-10" text-anchor="end" direction="ltr">nₛ</text>
+        <polyline class="mt-curve" points="" />
+        <circle class="mt-dot" r="5.5" cx="-20" cy="-20" />
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>DC:</b> <bdi dir="ltr">n = (U − I·R) / (k)</bdi>, <bdi dir="ltr">M = k·I</bdi>. עומס מוריד את המהירות ומעלה את הזרם.</span>
+        <span><b>סינכרוני וא־סינכרוני:</b> מהירות השדה <bdi dir="ltr">nₛ = 60·f / p</bdi> (p = זוגות קטבים). החלקה <bdi dir="ltr">s = (nₛ − n) / nₛ</bdi>.</span>
+        <span>הערכים במעבדה להמחשה, לא של מנוע מסוים.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .mt .mt-ax { stroke: #334155; stroke-width: 1.4; }
+  .mt .mt-curve { fill: none; stroke: #2563eb; stroke-width: 2.6; }
+  .mt .mt-dot { fill: #dc2626; stroke: #fff; stroke-width: 1.5; }
+  .mt .mt-ns { stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .mt .mt-read { font: 600 12.5px ui-monospace, Consolas, monospace; }
+  .mt .mt-status { font-weight: 700; fill: #0f766e; }
+  .mt .mt-status[data-bad] { fill: #b91c1c; }
+  .mt .iron { fill: #cbd5e1; stroke: #475569; stroke-width: 1.4; }
+  .mt .air { fill: #fff; }
+  .mt .magN { fill: #ef4444; } .mt .magS { fill: #3b82f6; }
+  .mt .magT { font: 700 15px system-ui, sans-serif; fill: #fff; }
+  .mt .cond { fill: #fbbf24; stroke: #92400e; stroke-width: 1.3; }
+  .mt .csym { font: 700 13px system-ui, sans-serif; fill: #78350f; }
+  .mt .farrow { stroke: #16a34a; stroke-width: 2.4; fill: none; }
+  .mt .comm { fill: #b45309; stroke: #78350f; stroke-width: 1; }
+  .mt .brush { fill: #1f2937; }
+  .mt .field { stroke: #7c3aed; stroke-width: 4; fill: none; }
+  .mt .fieldT { font: 700 12px system-ui, sans-serif; fill: #6d28d9; }
+  .mt .tooth { stroke: #475569; stroke-width: 1; }
+  .mt .phT { font: 700 11px system-ui, sans-serif; fill: #1f2937; }
+  .mt .bar { stroke: #475569; stroke-width: 1; }
+  .mt .ring { fill: none; stroke: #94a3b8; stroke-width: 3; }
+  .mt .delta { fill: none; stroke: #dc2626; stroke-width: 2; }
+  .mt .deltaT { font: 700 12px system-ui, sans-serif; fill: #b91c1c; }
+  .mt-ctl { display: grid; gap: 8px; }
+  .mt-ctl label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mt-ctl select { font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); }
+  .mt-ctl input[type='range'] { flex: 1 1 140px; }
+  .mt-ctl [hidden] { display: none; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task } from '../../lib/lab';
+  import { syncRpm, dcPoint, dcNoLoadRpm, dcStallTorque, pmsmAngle, klossT, inductionSlip, DC } from '../../lib/motors';
+  const root = document.querySelector<HTMLElement>('[data-lab="motor-types"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.mt')!;
+    const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag: string, a: Record<string, string | number>, parent: Element, txt?: string) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in a) e.setAttribute(k, String(a[k]));
+      if (txt) e.textContent = txt;
+      parent.appendChild(e);
+      return e;
+    };
+    type Kind = 'dc' | 'pm' | 'im';
+    type S = { kind: Kind; U: number; rev: boolean; f: number; p: number; load: number };
+    let s: S = { kind: 'dc', U: 12, rev: false, f: 50, p: 2, load: 0.3 };
+    const TMAX_PM = 10, TK = 20, SK = 0.2; // ערכים להמחשה
+    const NAMES: Record<Kind, string> = { dc: 'מנוע DC עם מברשות', pm: 'סינכרוני עם מגנטים קבועים (PMSM)', im: 'א־סינכרוני, כלוב סנאי (השראה)' };
+    const xMax = () => (s.kind === 'dc' ? 1.4 : s.kind === 'pm' ? 12 : 24);
+    const loadT = () => s.load * xMax();
+
+    // ---- מצב עבודה ----
+    type Op = { rpm: number; ns: number; ok: boolean; txt: string; read: string; delta?: number; slip?: number };
+    function op(): Op {
+      const TL = loadT();
+      if (s.kind === 'dc') {
+        const m = { ...DC, U: s.U };
+        const o = dcPoint(TL, m);
+        const stall = o.rpm <= 0;
+        return { rpm: o.rpm, ns: 0, ok: !stall, txt: stall ? 'נתקע: הזרם הוא זרם ההתנעה המלא' : 'עובד', read: `n=${Math.round(o.rpm)} rpm  I=${o.I.toFixed(1)} A` };
+      }
+      const ns = syncRpm(s.f, s.p);
+      if (s.kind === 'pm') {
+        const d = pmsmAngle(TL, TMAX_PM);
+        if (d === null) return { rpm: 0, ns, ok: false, txt: 'יצא מסינכרון: העומס גדול ממומנט הפריצה', read: `nₛ=${Math.round(ns)}  n=0` };
+        return { rpm: ns, ns, ok: true, delta: d, txt: 'מסתובב בדיוק במהירות השדה', read: `n=${Math.round(ns)} rpm  δ=${Math.round(d)}°` };
+      }
+      const sl = inductionSlip(TL, TK, SK);
+      if (sl === null) return { rpm: 0, ns, ok: false, slip: 1, txt: 'נתקע: העומס גדול ממומנט הפריצה', read: `nₛ=${Math.round(ns)}  n=0  s=100%` };
+      return { rpm: ns * (1 - sl), ns, ok: true, slip: sl, txt: 'מסתובב מעט לאט מהשדה', read: `n=${Math.round(ns * (1 - sl))} rpm  s=${(sl * 100).toFixed(1)}%` };
+    }
+
+    // ---- ציור החתך ----
+    const motor = q('.mt-motor');
+    let parts: Record<string, Element> = {};
+    function build() {
+      motor.innerHTML = '';
+      parts = {};
+      if (s.kind === 'dc') {
+        el('rect', { x: -150, y: -70, width: 42, height: 140, rx: 4, class: 'magN' }, motor);
+        el('text', { x: -129, y: 6, 'text-anchor': 'middle', class: 'magT' }, motor, 'N');
+        el('rect', { x: 108, y: -70, width: 42, height: 140, rx: 4, class: 'magS' }, motor);
+        el('text', { x: 129, y: 6, 'text-anchor': 'middle', class: 'magT' }, motor, 'S');
+        parts.rot = el('g', {}, motor);
+        el('circle', { r: 92, class: 'iron' }, parts.rot);
+        el('circle', { r: 28, class: 'air' }, parts.rot);
+        for (const side of [0, 1]) {
+          const g = el('g', {}, motor); parts['c' + side] = g;
+          el('circle', { r: 11, class: 'cond' }, g);
+          parts['cs' + side] = el('text', { y: 5, 'text-anchor': 'middle', class: 'csym' }, g, '');
+          parts['f' + side] = el('path', { class: 'farrow', 'marker-end': 'url(#mt-ah)' }, motor);
+        }
+        parts.comm = el('g', {}, motor);
+        el('path', { d: 'M0 -18 A18 18 0 0 1 0 18 L0 12 A12 12 0 0 0 0 -12z', class: 'comm' }, parts.comm);
+        el('path', { d: 'M0 18 A18 18 0 0 1 0 -18 L0 -12 A12 12 0 0 0 0 12z', class: 'comm', opacity: 0.7 }, parts.comm);
+        el('rect', { x: -30, y: -5, width: 11, height: 10, class: 'brush' }, motor);
+        el('rect', { x: 19, y: -5, width: 11, height: 10, class: 'brush' }, motor);
+        el('text', { x: 0, y: 112, 'text-anchor': 'middle', class: 'wd-t wd-s' }, motor, 'במרכז: קומוטטור ושתי מברשות (פחמים)');
+      } else {
+        el('circle', { r: 112, class: 'iron' }, motor);
+        el('circle', { r: 84, class: 'air' }, motor);
+        const ph = ['U', 'W′', 'V', 'U′', 'W', 'V′'];
+        const col = ['#f59e0b', '#a3e635', '#38bdf8', '#f59e0b', '#a3e635', '#38bdf8'];
+        parts.teeth = el('g', {}, motor);
+        ph.forEach((t, i) => {
+          const a = (i * 60 - 90) * Math.PI / 180;
+          const g = el('g', { transform: `rotate(${i * 60})` }, parts.teeth);
+          el('rect', { x: -13, y: -104, width: 26, height: 20, rx: 3, fill: col[i], class: 'tooth', 'data-i': i }, g);
+          el('text', { x: 98 * Math.cos(a), y: 98 * Math.sin(a) + 4, 'text-anchor': 'middle', class: 'phT' }, motor, t);
+        });
+        parts.rot = el('g', {}, motor);
+        if (s.kind === 'pm') {
+          el('path', { d: 'M-74 0 A74 74 0 0 1 74 0z', class: 'magN' }, parts.rot);
+          el('path', { d: 'M74 0 A74 74 0 0 1 -74 0z', class: 'magS' }, parts.rot);
+          el('text', { x: 0, y: -34, 'text-anchor': 'middle', class: 'magT' }, parts.rot, 'N');
+          el('text', { x: 0, y: 46, 'text-anchor': 'middle', class: 'magT' }, parts.rot, 'S');
+          parts.delta = el('path', { class: 'delta' }, motor);
+          parts.deltaT = el('text', { class: 'deltaT', 'text-anchor': 'middle' }, motor, '');
+        } else {
+          el('circle', { r: 74, class: 'iron' }, parts.rot);
+          el('circle', { r: 64, class: 'ring' }, parts.rot);
+          parts.bars = el('g', {}, parts.rot);
+          for (let i = 0; i < 16; i++) { const a = i * 22.5 * Math.PI / 180; el('circle', { cx: 64 * Math.sin(a), cy: -64 * Math.cos(a), r: 6.5, class: 'bar', fill: '#e5e7eb', 'data-a': i * 22.5 }, parts.bars); }
+          el('circle', { r: 10, fill: '#475569' }, parts.rot);
+        }
+        parts.field = el('g', {}, motor);
+        el('line', { x1: 0, y1: 30, x2: 0, y2: -70, class: 'field', 'marker-end': 'url(#mt-fh)' }, parts.field);
+        el('text', { x: 10, y: -52, class: 'fieldT' }, parts.field, 'שדה');
+      }
+    }
+    const defs = el('defs', {}, svg);
+    defs.innerHTML = '<marker id="mt-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker><marker id="mt-fh" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker>';
+
+    // ---- גרף ----
+    const X = (t: number) => 56 + (280 * t) / xMax();
+    let yTop = 3000;
+    const Y = (n: number) => 420 - (120 * n) / yTop;
+    function graph() {
+      const pts: string[] = [];
+      if (s.kind === 'dc') {
+        const m = { ...DC, U: s.U };
+        yTop = Math.ceil((dcNoLoadRpm({ ...DC, U: 12 }) * 1.1) / 500) * 500;
+        const Ts = dcStallTorque(m);
+        pts.push(`${X(0)},${Y(dcNoLoadRpm(m))}`, `${X(Math.min(Ts, xMax()))},${Y(dcPoint(Math.min(Ts, xMax()), m).rpm)}`);
+        q('.mt-ns').setAttribute('y1', '-10'); q('.mt-ns').setAttribute('y2', '-10'); q('.mt-ns-t').setAttribute('y', '-10');
+      } else {
+        const ns = syncRpm(s.f, s.p);
+        yTop = Math.max(1000, Math.ceil((ns * 1.15) / 500) * 500);
+        if (s.kind === 'pm') {
+          pts.push(`${X(0)},${Y(ns)}`, `${X(TMAX_PM)},${Y(ns)}`, `${X(TMAX_PM)},${Y(0)}`);
+        } else {
+          for (let i = 0; i <= 60; i++) { const sl = Math.max(1e-4, (i / 60) ** 1.6); pts.push(`${X(klossT(sl, TK, SK)).toFixed(1)},${Y(ns * (1 - sl)).toFixed(1)}`); }
+        }
+        for (const k of ['.mt-ns']) { q(k).setAttribute('y1', String(Y(ns))); q(k).setAttribute('y2', String(Y(ns))); }
+        q('.mt-ns-t').setAttribute('y', String(Y(ns) - 4));
+      }
+      q('.mt-curve').setAttribute('points', pts.join(' '));
+      q('.mt-ymax').textContent = String(yTop);
+      q('.mt-xmax').textContent = String(xMax());
+    }
+
+    // ---- הנפשה ----
+    let ang = 0, fAng = 0, last = 0, cur: Op = op();
+    const VIS = 0.35 / 1500; // סיבובים בשנייה לכל סל"ד, להמחשה
+    function frame(dt: number) {
+      const dir = s.kind === 'dc' && s.rev ? -1 : 1;
+      if (s.kind === 'dc') {
+        ang += dir * cur.rpm * VIS * 360 * dt;
+        const r = ang * Math.PI / 180;
+        parts.rot.setAttribute('transform', `rotate(${ang})`);
+        parts.comm.setAttribute('transform', `rotate(${ang})`);
+        for (const side of [0, 1]) {
+          const a = r + side * Math.PI;
+          const x = 72 * Math.cos(a), y = 72 * Math.sin(a);
+          parts['c' + side].setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+          // הקומוטטור דואג שהמוליך שמול הקוטב N תמיד נושא זרם באותו כיוון
+          const leftSide = x < 0;
+          const into = leftSide === (dir < 0);
+          parts['cs' + side].textContent = cur.rpm > 0 || cur.ok === false ? (into ? '×' : '•') : '';
+          const tx = -Math.sin(a) * dir, ty = Math.cos(a) * dir; // כיוון משיקי
+          const L = cur.ok ? 26 : 0;
+          parts['f' + side].setAttribute('d', L ? `M${(x + tx * 14).toFixed(1)} ${(y + ty * 14).toFixed(1)}L${(x + tx * (14 + L)).toFixed(1)} ${(y + ty * (14 + L)).toFixed(1)}` : 'M0 0');
+        }
+      } else {
+        const ns = cur.ns;
+        if (s.kind === 'pm' && !cur.ok) {
+          fAng += ns * VIS * 360 * dt;
+          ang = ang + Math.sin(performance.now() / 90) * 1.2; // רועד במקום
+        } else {
+          fAng += ns * VIS * 360 * dt;
+          if (s.kind === 'pm') ang = fAng - (cur.delta ?? 0);
+          else ang += cur.rpm * VIS * 360 * dt;
+        }
+        parts.field.setAttribute('transform', `rotate(${fAng % 360})`);
+        parts.rot.setAttribute('transform', `rotate(${ang % 360})`);
+        // השיניים: עוצמת הזרם בכל פאזה לפי כיוון השדה
+        parts.teeth.querySelectorAll<SVGRectElement>('rect').forEach((t) => {
+          const i = Number(t.dataset.i);
+          t.setAttribute('opacity', String(0.35 + 0.65 * Math.max(0, Math.cos(((fAng - i * 60) * Math.PI) / 180))));
+        });
+        if (s.kind === 'pm' && cur.ok) {
+          const d = cur.delta ?? 0, a0 = (fAng - 90) * Math.PI / 180, a1 = (fAng - d - 90) * Math.PI / 180, R = 52;
+          parts.delta.setAttribute('d', d > 1 ? `M${R * Math.cos(a1)} ${R * Math.sin(a1)}A${R} ${R} 0 0 1 ${R * Math.cos(a0)} ${R * Math.sin(a0)}` : 'M0 0');
+          const am = (a0 + a1) / 2;
+          parts.deltaT.setAttribute('x', String(64 * Math.cos(am))); parts.deltaT.setAttribute('y', String(64 * Math.sin(am) + 4));
+          parts.deltaT.textContent = d > 4 ? 'δ' : '';
+        } else if (s.kind === 'pm') { parts.delta.setAttribute('d', 'M0 0'); parts.deltaT.textContent = ''; }
+        if (s.kind === 'im') {
+          // זרם מושרה במוטות: תלוי בהחלקה ובמיקום המוט ביחס לשדה
+          const k = Math.min(1, (cur.slip ?? 0) / 0.08);
+          parts.bars.querySelectorAll<SVGCircleElement>('circle').forEach((b) => {
+            const rel = ((Number(b.dataset.a) + ang - fAng) * Math.PI) / 180;
+            const v = Math.sin(rel + Math.PI / 2) * k;
+            b.setAttribute('fill', v > 0.08 ? `rgba(239,68,68,${0.25 + 0.75 * v})` : v < -0.08 ? `rgba(59,130,246,${0.25 - 0.75 * v})` : '#e5e7eb');
+          });
+        }
+      }
+    }
+    function tick(t: number) {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      if (!still() && root.isConnected) frame(dt);
+      requestAnimationFrame(tick);
+    }
+    let lastKind: Kind | '' = '';
+    function paint() {
+      if (s.kind !== lastKind) { lastKind = s.kind; build(); }
+      cur = op();
+      graph();
+      q('.mt-name').textContent = NAMES[s.kind];
+      q('.mt-read').textContent = cur.read;
+      const st = q('.mt-status');
+      st.textContent = cur.txt;
+      if (cur.ok) st.removeAttribute('data-bad'); else st.setAttribute('data-bad', '');
+      const TL = loadT();
+      const dot = q('.mt-dot');
+      dot.setAttribute('cx', String(X(Math.min(TL, xMax()))));
+      dot.setAttribute('cy', String(Y(cur.rpm)));
+      frame(0);
+    }
+    const set = (p: Partial<S>) => { s = { ...s, ...p }; paint(); };
+
+    // ---- משימות ----
+    let qf = 50, qp = 2, qn = 1440, qs = 4;
+    const tasks: Task[] = [
+      {
+        id: 'comm', title: 'מה עושה הקומוטטור',
+        setup: () => set({ kind: 'dc', U: 12, rev: false, load: 0.3 }),
+        prompt: () => 'בחתך: מנוע DC עם מברשות. הסימן × הוא זרם שנכנס לדף, והנקודה • היא זרם שיוצא. שימו לב: המוליך שמול הקוטב N תמיד נושא זרם באותו כיוון. מי דואג לזה?',
+        options: [
+          { t: 'הקומוטטור והמברשות: בכל חצי סיבוב הם הופכים את כיוון הזרם בסליל', ok: true, why: 'נכון! הקומוטטור הוא טבעת מחולקת לגזרות נחושת, והמברשות (פחמים) לוחצות עליה. בכל חצי סיבוב כל צד של הסליל עובר לגזרה השנייה, והזרם בו מתהפך. כך הכוח על הסליל דוחף תמיד לאותו כיוון סיבוב.' },
+          { t: 'המגנטים בסטטור מתהפכים בכל חצי סיבוב', why: 'המגנטים בסטטור קבועים. מה שמתהפך הוא הזרם בסליל של הרוטור.' },
+          { t: 'הסוללה מחליפה קוטביות', why: 'המנוע מוזן במתח ישר, והסוללה לא מתהפכת. ההיפוך קורה בתוך המנוע, בקומוטטור.' },
+          { t: 'אף אחד: הזרם בסליל לא משנה כיוון', why: 'אילו הזרם לא היה מתהפך, הרוטור היה נעצר אחרי חצי סיבוב, במצב שבו הכוחות מאוזנים.' },
+        ],
+      },
+      {
+        id: 'rev', title: 'היפוך כיוון ב־DC',
+        setup: () => set({ kind: 'dc', U: 12, rev: true, load: 0.3 }),
+        prompt: () => 'הפכנו את חיבורי המתח (פלוס ומינוס). מה קרה, ולמה? (כך עובד מנוע של חלון חשמלי)',
+        options: [
+          { t: 'המנוע מסתובב לכיוון ההפוך, כי הזרם בסליל התהפך והשדה של המגנטים נשאר', ok: true, why: 'נכון! הכוח על מוליך תלוי בכיוון הזרם ובכיוון השדה. הפכנו רק את הזרם, ולכן הכוח והסיבוב התהפכו. במנוע DC עם מגנטים קבועים זו הדרך לשנות כיוון.' },
+          { t: 'המנוע נעצר', why: 'הוא לא נעצר. הוא מסתובב לצד השני: הסתכלו על החיצים הירוקים.' },
+          { t: 'אין שינוי, כי הקומוטטור מתקן את הכיוון', why: 'הקומוטטור הופך את הזרם בתוך הסליל לפי המיקום, אבל הכיוון הכללי נקבע לפי קוטביות המתח.' },
+          { t: 'המנוע מסתובב מהר יותר', why: 'גודל המתח לא השתנה, ולכן גם המהירות לא השתנתה. השתנה רק הכיוון.' },
+        ],
+      },
+      {
+        id: 'dcload', title: 'עומס על מנוע DC',
+        setup: () => set({ kind: 'dc', U: 12, rev: false, load: 0.65 }),
+        prompt: () => 'העמסנו את מנוע ה־DC (הנקודה האדומה זזה ימינה על הקו). מה קורה למהירות ולזרם?',
+        options: [
+          { t: 'המהירות יורדת והזרם עולה', ok: true, why: 'נכון! כשהמנוע מואט, המתח שהוא משרה בעצמו (כא"מ נגדי) קטן, ולכן נכנס יותר זרם, ומתקבל יותר מומנט. הקשר בין מהירות למומנט הוא קו ישר.' },
+          { t: 'המהירות לא משתנה, רק הזרם עולה', why: 'זה מאפיין של מנוע סינכרוני. במנוע DC המהירות תלויה בעומס.' },
+          { t: 'המהירות יורדת וגם הזרם יורד', why: 'הזרם עולה: מומנט במנוע DC הוא <bdi dir="ltr">M = k·I</bdi>. כדי לתת יותר מומנט צריך יותר זרם.' },
+          { t: 'המהירות עולה', why: 'עומס תמיד מאט את מנוע ה־DC. הסתכלו על הגרף.' },
+        ],
+      },
+      {
+        id: 'stall', title: 'מנוע DC תקוע', field: 'A',
+        setup: () => set({ kind: 'dc', U: 12, rev: false, load: 1 }),
+        prompt: () => `המנוע תקוע (מהירות 0). המתח <bdi dir="ltr">${DC.U} V</bdi>, ההתנגדות של סליל העוגן והמברשות <bdi dir="ltr">${DC.R} Ω</bdi>. כמה זרם עובר? (רמז: כשהמנוע לא מסתובב אין כא"מ נגדי)`,
+        check: (x) => {
+          const I = DC.U / DC.R;
+          if (near(x, I, 0.5)) return [true, `נכון! <bdi dir="ltr">I = U / R = ${DC.U} / ${DC.R} = ${I} A</bdi>. זה זרם ההתנעה, הגבוה ביותר. לכן מנוע תקוע (מגב קפוא, חלון תקוע) שורף נתיך או את הסליל.`];
+          return [false, 'כשהמנוע לא מסתובב, כל המתח נופל על ההתנגדות: <bdi dir="ltr">I = U / R</bdi>.'];
+        },
+      },
+      {
+        id: 'ns', title: 'מהירות השדה', field: 'rpm',
+        setup: () => { qf = [25, 50, 60, 100][pick(0, 3)]; qp = pick(1, 4); set({ kind: 'pm', f: qf, p: qp, load: 0.3 }); },
+        prompt: () => `מנוע סינכרוני עם <b>${qp}</b> זוגות קטבים מוזן בתדר <bdi dir="ltr">${qf} Hz</bdi>. מה מהירות השדה המסתובב, בסל"ד?`,
+        check: (x) => {
+          const n = syncRpm(qf, qp);
+          if (near(x, n, 1)) return [true, `נכון! <bdi dir="ltr">nₛ = 60·f / p = 60 × ${qf} / ${qp} = ${n} rpm</bdi>. במנוע של רכב חשמלי המהפך משנה את התדר, וכך את המהירות.`];
+          if (near(x, (60 * qf) / (2 * qp), 1)) return [false, 'חילקתם במספר הקטבים. בנוסחה p הוא מספר <b>זוגות</b> הקטבים.'];
+          if (near(x, 60 * qf * qp, 1)) return [false, 'צריך לחלק ב־p, לא לכפול: יותר קטבים = שדה איטי יותר.'];
+          return [false, 'הציבו: <bdi dir="ltr">nₛ = 60 × f / p</bdi>.'];
+        },
+      },
+      {
+        id: 'pmload', title: 'עומס על PMSM',
+        setup: () => set({ kind: 'pm', f: 50, p: 2, load: 0.6 }),
+        prompt: () => 'העמסנו את המנוע הסינכרוני. מה השתנה בחתך ובגרף?',
+        options: [
+          { t: 'המהירות נשארה בדיוק nₛ. הרוטור מפגר אחרי השדה בזווית העומס δ, שגדלה עם העומס', ok: true, why: 'נכון! ברוטור יש מגנטים קבועים, והם "ננעלים" על השדה המסתובב. עומס גדול יותר מגדיל את הזווית δ ואת המומנט, אבל המהירות נשארת סינכרונית.' },
+          { t: 'הרוטור האט, כמו במנוע DC', why: 'במנוע סינכרוני הרוטור מסתובב בדיוק במהירות השדה, כל עוד העומס קטן ממומנט הפריצה.' },
+          { t: 'השדה האט', why: 'מהירות השדה נקבעת רק בתדר ובמספר הקטבים: <bdi dir="ltr">60·f/p</bdi>.' },
+          { t: 'לא השתנה כלום', why: 'הסתכלו על הקשת האדומה δ בין חץ השדה לקוטב N של הרוטור.' },
+        ],
+      },
+      {
+        id: 'pullout', title: 'מעבר למומנט הפריצה',
+        setup: () => set({ kind: 'pm', f: 50, p: 2, load: 0.95 }),
+        prompt: () => 'עכשיו העומס גדול ממומנט הפריצה של המנוע הסינכרוני. מה קורה?',
+        options: [
+          { t: 'הרוטור יוצא מסינכרון: השדה "בורח" לו, המומנט הממוצע אפס, והמנוע רועד ומתחמם', ok: true, why: 'נכון! כשהשדה עוקף את הרוטור, הקטבים נמשכים ונדחים לסירוגין. אין מומנט ממוצע, והזרם גבוה ומחמם את הסלילים. לכן הבקר במנוע של רכב חשמלי לא מגיע לשם: הוא מגביל את המומנט.' },
+          { t: 'הרוטור מאט קצת וממשיך, כמו במנוע השראה', why: 'מנוע סינכרוני לא יכול לעבוד במהירות שונה ממהירות השדה. הוא יוצא מסינכרון ונעצר.' },
+          { t: 'המנוע מסתובב מהר יותר', why: 'עומס גדול לא מאיץ אף מנוע.' },
+          { t: 'השדה נעצר יחד עם הרוטור', why: 'השדה ממשיך להסתובב לפי התדר. זו בדיוק הבעיה: הרוטור כבר לא עומד בקצב.' },
+        ],
+      },
+      {
+        id: 'whyslip', title: 'למה אין סינכרון באינדוקציה',
+        setup: () => set({ kind: 'im', f: 50, p: 2, load: 0.3 }),
+        prompt: () => 'במנוע השראה (כלוב סנאי) הרוטור תמיד מסתובב מעט לאט מהשדה. למה הוא לא יכול להגיע בדיוק ל־nₛ?',
+        options: [
+          { t: 'כי במהירות nₛ אין תנועה יחסית בין השדה למוטות, ולכן לא מושרה בהם זרם ואין מומנט', ok: true, why: 'נכון! הזרם ברוטור נוצר מהשראה: השדה צריך "לחתוך" את המוטות. ברוטור אין מגנטים ואין חיבור חשמלי. ההפרש בין המהירויות, ההחלקה, הוא מה שיוצר את הזרם ואת המומנט. בחתך: צבע המוטות מראה את הזרם המושרה.' },
+          { t: 'כי החיכוך במסבים גדול מדי', why: 'גם בלי חיכוך בכלל הרוטור לא יגיע ל־nₛ: בלי החלקה אין זרם מושרה.' },
+          { t: 'כי המגנטים ברוטור חלשים', why: 'ברוטור כלוב סנאי אין מגנטים בכלל. יש מוטות אלומיניום או נחושת, שמקוצרים בטבעות בשני הקצוות.' },
+          { t: 'כי התדר משתנה כל הזמן', why: 'בניסוי התדר קבוע. ההחלקה קיימת גם בתדר קבוע.' },
+        ],
+      },
+      {
+        id: 'slip', title: 'חישוב החלקה', field: '%',
+        setup: () => { qp = pick(1, 3); const ns = syncRpm(50, qp); qs = pick(2, 6); qn = Math.round(ns * (1 - qs / 100)); set({ kind: 'im', f: 50, p: qp, load: 0.3 }); },
+        prompt: () => `מנוע השראה עם ${qp} זוגות קטבים מוזן מרשת <bdi dir="ltr">50 Hz</bdi>. מהירות הרוטור הנמדדת <bdi dir="ltr">${qn} rpm</bdi>. מה ההחלקה באחוזים?`,
+        check: (x) => {
+          const ns = syncRpm(50, qp), sl = ((ns - qn) / ns) * 100;
+          if (near(x, sl, 0.15)) return [true, `נכון! <bdi dir="ltr">nₛ = 3000 / ${qp} = ${ns}</bdi>, ו־<bdi dir="ltr">s = (${ns} − ${qn}) / ${ns} = ${sl.toFixed(1)}%</bdi>.`];
+          if (near(x, sl / 100, 0.002)) return [false, 'זה נכון כשבר. התבקשתם באחוזים: כפלו ב־100.'];
+          return [false, `קודם מהירות השדה: <bdi dir="ltr">nₛ = 60·50/${qp}</bdi>. אחר כך <bdi dir="ltr">s = (nₛ − n)/nₛ × 100</bdi>.`];
+        },
+      },
+      {
+        id: 'imload', title: 'עומס על מנוע השראה',
+        setup: () => set({ kind: 'im', f: 50, p: 2, load: 0.7 }),
+        prompt: () => 'העמסנו את מנוע ההשראה. מה קרה להחלקה, ולמה?',
+        options: [
+          { t: 'ההחלקה גדלה: הרוטור האט, השדה חותך את המוטות מהר יותר, ומושרה יותר זרם ויותר מומנט', ok: true, why: 'נכון! זה ויסות עצמי. עומס גדול מאט מעט את הרוטור, ההחלקה גדלה, והמומנט גדל עד שהוא שווה לעומס. מעבר למומנט הפריצה המנוע נתקע.' },
+          { t: 'ההחלקה קטנה', why: 'הרוטור מאט כשמעמיסים, ולכן ההפרש ממהירות השדה גדל.' },
+          { t: 'המהירות נשארה nₛ', why: 'זה מאפיין של מנוע סינכרוני. במנוע השראה המהירות יורדת מעט עם העומס.' },
+          { t: 'השדה האט', why: 'מהירות השדה תלויה רק בתדר ובמספר הקטבים.' },
+        ],
+      },
+      {
+        id: 'choose', title: 'איזה מנוע מתאים',
+        setup: () => set({ kind: 'im', f: 50, p: 2, load: 0.3 }),
+        prompt: () => 'מהנדס מחפש מנוע הנעה <b>בלי מגנטים מחומרים נדירים</b> (ניאודימיום) <b>ובלי מברשות</b> שנשחקות. מה מתאים?',
+        options: [
+          { t: 'מנוע השראה עם כלוב סנאי', ok: true, why: 'נכון! הרוטור עשוי פחי פלדה ומוטות מקוצרים: פשוט, חזק וזול, בלי מגנטים ובלי מגע חשמלי. החסרונות: הפסדי חום ברוטור (צריך לקרר אותו), ונצילות נמוכה מעט משל PMSM.' },
+          { t: 'PMSM', why: 'ל־PMSM יש מגנטים קבועים ברוטור, לרוב ניאודימיום־ברזל־בורון (NdFeB). הוא קטן ויעיל, אבל המגנטים יקרים.' },
+          { t: 'מנוע DC עם מברשות', why: 'יש בו מברשות שנשחקות ומייצרות ניצוצות. הוא מתאים למנועי עזר קטנים ברכב, לא למנוע ההנעה.' },
+          { t: 'אין מנוע כזה', why: 'יש: מנוע השראה (כלוב סנאי). גם מנוע סינכרוני עם עירור חשמלי ברוטור (ESM) עובד בלי מגנטים.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => set({ kind: 'dc', U: 12, rev: false, load: 0.3 }),
+        prompt: () => 'נסו לבד: הורידו את המתח במנוע ה־DC והעמיסו עד שייתקע. במנוע הסינכרוני שנו תדר ומספר קטבים, והעמיסו עד שייצא מסינכרון. במנוע ההשראה העמיסו וראו איך ההחלקה וצבע המוטות משתנים.',
+        explore: (box) => {
+          box.innerHTML = `<div class="mt-ctl">
+            <label>מנוע <select data-k="kind"><option value="dc">DC עם מברשות</option><option value="pm">סינכרוני מגנט קבוע (PMSM)</option><option value="im">השראה, כלוב סנאי</option></select></label>
+            <label data-v="dc">מתח <input type="range" data-k="U" min="3" max="12" step="0.5"> <bdi dir="ltr" data-o="U"></bdi></label>
+            <label data-v="dc"><input type="checkbox" data-k="rev"> היפוך קוטביות</label>
+            <label data-v="ac">תדר <input type="range" data-k="f" min="10" max="100" step="5"> <bdi dir="ltr" data-o="f"></bdi></label>
+            <label data-v="ac">זוגות קטבים <select data-k="p"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+            <label>עומס <input type="range" data-k="load" min="0" max="1" step="0.01"> <bdi dir="ltr" data-o="load"></bdi></label>
+          </div>`;
+          const g = <E extends HTMLElement>(k: string) => box.querySelector<E>(`[data-k="${k}"]`)!;
+          const o = (k: string) => box.querySelector<HTMLElement>(`[data-o="${k}"]`)!;
+          const kd = g<HTMLSelectElement>('kind'), U = g<HTMLInputElement>('U'), rv = g<HTMLInputElement>('rev'), f = g<HTMLInputElement>('f'), p = g<HTMLSelectElement>('p'), ld = g<HTMLInputElement>('load');
+          kd.value = s.kind; U.value = String(s.U); rv.checked = s.rev; f.value = String(s.f); p.value = String(s.p); ld.value = String(s.load);
+          const upd = () => {
+            box.querySelectorAll<HTMLElement>('[data-v]').forEach((l) => (l.hidden = (l.dataset.v === 'dc') !== (kd.value === 'dc')));
+            set({ kind: kd.value as Kind, U: Number(U.value), rev: rv.checked, f: Number(f.value), p: Number(p.value), load: Number(ld.value) });
+            o('U').textContent = U.value + ' V'; o('f').textContent = f.value + ' Hz'; o('load').textContent = loadT().toFixed(kd.value === 'dc' ? 2 : 1) + ' N·m';
+          };
+          box.querySelectorAll('select, input').forEach((e) => e.addEventListener('input', upd));
+          upd();
+        },
+      },
+    ];
+    paint();
+    requestAnimationFrame(tick);
+    runLab(root, 'motor-types', tasks);
+  }
+</script>
