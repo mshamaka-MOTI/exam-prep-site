@@ -1,12 +1,16 @@
 ---
 // מחולל בחינות: בחינה חדשה בכל פעם, במבנה של הבחינה האחרונה שבאתר.
 // כל שאלה בבחינה האחרונה ("תבנית") מוחלפת בשאלה אקראית מאותו נושא ומאותו סוג (סגורה/פתוחה) מתוך המאגר.
+// "לפי המיקוד" (כשיש לשאלון מיקוד ב־src/data/focus.ts): שאלה n נבחרת מתוך סעיף n במיקוד בלבד.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams } from '../../data/exams';
 import { dedupe } from '../../lib/dedupe';
 import { sections, minutes } from '../../lib/sim';
+import { focusFor, focusItems, FOCUS_SEASON } from '../../data/focus';
+
+const simExams = new Set(exams.filter((e) => e.active && e.sittings?.length).map((e) => e.code));
 
 export async function getStaticPaths() {
   const out = [];
@@ -25,7 +29,29 @@ const template = qs
   .filter((q) => q.data.sitting === sitting.id)
   .sort((a, b) => (a.data.number ?? 0) - (b.data.number ?? 0))
   .map((q) => ({ kind: q.data.kind, topic: q.data.topic, part: q.data.part ?? '', sec: secOf(q.data.kind) }));
-const topics = await getCollection('topics', (t) => t.data.exam === exam.code);
+// בחינה לפי המיקוד (src/data/focus.ts): שאלה n בבחינה נבחרת מתוך סעיף n במיקוד.
+// המועמדים: שאלות התרגול של הסעיף (גם משאלונים אחרים), ואחריהן שאלות השאלון מהשיעורים של הסעיף.
+const fx = focusFor(exam.code);
+const fItems = fx ? focusItems(fx) : [];
+const avail = new Map(
+  (await getCollection('questions', (q) => simExams.has(q.data.exam))).map((q) => [q.id, q] as const),
+);
+const ownIds = new Set(dedupe(qs).list.map((q) => q.id));
+const cand = (q: (typeof qs)[number]): [string, string, number] => [q.id, q.data.topic, q.data.kind === 'closed' ? 1 : 0];
+const focusSlots = fItems.length
+  ? template.map((_, i) => {
+      const it = fItems.find((x) => x.n === i + 1);
+      if (!it) return null;
+      const practice = (it.practice ?? []).map((id) => avail.get(id)).filter((q) => !!q);
+      const extra = qs.filter((q) => ownIds.has(q.id) && it.topics.includes(q.data.topic) && !it.practice?.includes(q.id));
+      return { n: it.n, title: it.title, cands: [...practice, ...extra].map(cand) };
+    })
+  : [];
+// סעיף בלי מקבילה בתבנית (או בלי מועמדים): בוחרים מכל שאלות המיקוד יחד
+const focusAll = [...new Map(focusSlots.flatMap((s) => s?.cands ?? []).map((c) => [c[0], c])).values()];
+const hasFocus = focusAll.length > 0;
+const topicIds = new Set([...dedupe(qs).list.map((q) => q.data.topic), ...focusAll.map((c) => c[1])]);
+const topics = await getCollection('topics', (t) => topicIds.has(t.id));
 const data = {
   code: exam.code,
   name: exam.name,
@@ -36,6 +62,8 @@ const data = {
   minutes: minutes(exam.duration),
   index: dedupe(qs).list.map((q) => [q.id, q.data.topic, q.data.kind === 'closed' ? 1 : 0]),
   topicTitles: Object.fromEntries(topics.map((t) => [t.id, t.data.title])),
+  focus: hasFocus ? focusSlots : null,
+  focusAll: hasFocus ? focusAll : [],
 };
 ---
 
@@ -49,6 +77,16 @@ const data = {
       שאלות שעוד לא פתרתם מקבלות עדיפות.
     </p>
     {data.rule && <p class="muted">{data.rule}</p>}
+    {hasFocus ? (
+      <fieldset>
+        <legend>מאיזה חומר?</legend>
+        <label><input type="radio" name="scope" value="focus" checked /> <b>לפי המיקוד</b> לבחינות {FOCUS_SEASON}: כל שאלה בבחינה מתוך הסעיף המתאים במיקוד</label>
+        <label><input type="radio" name="scope" value="all" /> <b>כל החומר</b>: שאלות מכל נושאי השאלון</label>
+        <p class="muted sim-scope-note"><a href={url(`/focus/${exam.code}/`)}>מה במיקוד של {exam.code}</a></p>
+      </fieldset>
+    ) : (
+      <p class="muted sim-nofocus">לשאלון הזה אין מיקוד לבחינות {FOCUS_SEASON}, ולכן הבחינה נבנית מכל החומר.</p>
+    )}
     <fieldset>
       <legend>איזו בחינה?</legend>
       <label><input type="radio" name="mode" value="full" checked /> בחינה רגילה, כל הנושאים כמו בבחינה האמיתית</label>
@@ -91,9 +129,9 @@ const data = {
   import { mark, readHist, topicState, type Mark } from '../../lib/progress';
   import { send } from '../../lib/track';
   type Sec = { part: string; kind: string; take: number | null; pts: number; cap: number | null };
-  type D = { code: string; name: string; base: string; template: { kind: string; topic: string; part: string; sec: number }[]; secs: Sec[]; rule: string; minutes: number | null; index: [string, string, number][]; topicTitles: Record<string, string> };
+  type D = { code: string; name: string; base: string; template: { kind: string; topic: string; part: string; sec: number }[]; secs: Sec[]; rule: string; minutes: number | null; index: [string, string, number][]; topicTitles: Record<string, string>; focus: ({ n: number; title: string; cands: [string, string, number][] } | null)[] | null; focusAll: [string, string, number][] };
   type QJ = { title: string; source: string; kind: string; body: string; sol: string; model: string; figure: string | null; options: string[] | null; answer: number | null; fixed: boolean };
-  type Item = { id: string; topic: string; sec: number; part: string; q: QJ; perm: number[]; picked?: number; self?: number };
+  type Item = { id: string; topic: string; sec: number; part: string; fn?: string; q: QJ; perm: number[]; picked?: number; self?: number };
 
   const d: D = JSON.parse(document.getElementById('sim-data')!.textContent!);
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -116,17 +154,40 @@ const data = {
     el.textContent = `בחינות קודמות במחולל: ${h.length}. הציון האחרון: ${h[h.length - 1].score}, הגבוה: ${Math.max(...h.map((x) => x.score))}.`;
   };
   showLast();
+  // קישור עם ?scope=all או ?scope=focus בוחר מראש את היקף החומר
+  const pre = new URLSearchParams(location.search).get('scope');
+  const preEl = pre && document.querySelector<HTMLInputElement>(`input[name="scope"][value="${pre === 'all' ? 'all' : 'focus'}"]`);
+  if (preEl) preEl.checked = true;
 
   // ---- בחירת השאלות ----
-  function choose(personal: boolean): { id: string; topic: string; sec: number; part: string }[] {
+  function choose(personal: boolean, byFocus: boolean): { id: string; topic: string; sec: number; part: string; fn?: string }[] {
     const hist = readHist();
     const seen = (id: string) => !!hist[id] || !!localStorage.getItem('rp:' + id);
     const used = new Set<string>();
     let weak: string[] = [];
     if (personal) {
       const byTopic = new Map<string, string[]>();
-      d.index.forEach(([id, t]) => byTopic.set(t, [...(byTopic.get(t) ?? []), id]));
+      [...d.index, ...d.focusAll].forEach(([id, t]) => { const l = byTopic.get(t) ?? []; if (!l.includes(id)) l.push(id); byTopic.set(t, l); });
       weak = [...byTopic].map(([t, qids]) => topicState({ id: t, title: '', qids, weight: 0 }, hist)).filter((s) => s.status === 'weak' || s.status === 'review').map((s) => s.topic.id);
+    }
+    if (byFocus && d.focus) {
+      // לפי המיקוד: לכל מקום בבחינה, שאלה מהסעיף המקביל במיקוד. קודם מאותו סוג (סגורה/פתוחה), ואם אין, מכל סוג.
+      return d.template.map((slot, i) => {
+        const kind = slot.kind === 'closed' ? 1 : 0;
+        const fs = d.focus![i];
+        const base = (fs?.cands.length ? fs.cands : d.focusAll).filter(([id]) => !used.has(id));
+        let pool = base.filter(([, , k]) => k === kind);
+        if (!pool.length) pool = base;
+        if (!pool.length) pool = d.focusAll.filter(([id]) => !used.has(id));
+        if (personal && weak.length && Math.random() < 0.5) {
+          const w = pool.filter(([, t]) => weak.includes(t));
+          if (w.length) pool = w;
+        }
+        const fresh = pool.filter(([id]) => !seen(id));
+        const [id, t] = rand(fresh.length ? fresh : pool);
+        used.add(id);
+        return { id, topic: t, sec: slot.sec, part: slot.part, fn: fs ? `מיקוד, שאלה ${fs.n}: ${fs.title}` : 'מתוך המיקוד' };
+      });
     }
     return d.template.map((slot) => {
       const kind = slot.kind === 'closed' ? 1 : 0;
@@ -167,7 +228,7 @@ const data = {
       li.className = 'question sim-q';
       li.id = 'q' + (i + 1);
       li.dataset.i = String(i);
-      li.innerHTML = `<header class="q-head"><h3>שאלה ${i + 1}: ${q.title.replace(/</g, '&lt;')}</h3><p class="source">${d.topicTitles[it.topic] ?? ''}</p></header><div class="q-body">${q.body}</div>`;
+      li.innerHTML = `<header class="q-head"><h3>שאלה ${i + 1}: ${q.title.replace(/</g, '&lt;')}</h3><p class="source">${it.fn ? it.fn.replace(/</g, '&lt;') + ' · ' : ''}${d.topicTitles[it.topic] ?? ''}</p></header><div class="q-body">${q.body}</div>`;
       if (q.figure) {
         const f = document.createElement('figure'); f.className = 'q-figure';
         const img = document.createElement('img'); img.src = d.base + 'figures/' + q.figure; img.alt = 'איור לשאלה ' + (i + 1); img.loading = 'lazy';
@@ -327,7 +388,8 @@ const data = {
     const useTimer = document.querySelector<HTMLInputElement>('input[name="timer"]')?.checked;
     $('.sim-setup').hidden = true;
     $('.sim-loading').hidden = false;
-    const picks = choose(personal);
+    const byFocus = !!document.querySelector<HTMLInputElement>('input[name="scope"][value="focus"]')?.checked;
+    const picks = choose(personal, byFocus);
     try {
       const qs = await Promise.all(picks.map((p) => fetch(d.base + 'qdata/' + p.id + '.json').then((r) => { if (!r.ok) throw new Error(p.id); return r.json() as Promise<QJ>; })));
       items = picks.map((p, i) => ({ ...p, q: qs[i], perm: [] }));
@@ -351,6 +413,7 @@ const data = {
 <style is:global>
   .sim-setup fieldset { border: 1px solid var(--line); border-radius: var(--r-2); padding: 8px 12px; margin: 10px 0; }
   .sim-setup label { display: block; margin: 6px 0; }
+  .sim-scope-note { margin: 4px 0 0; }
   .sim-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 0; margin-bottom: 12px; flex-wrap: wrap; }
   .sim-clock { font-variant-numeric: tabular-nums; font-weight: 700; }
   .sim-clock[data-low='true'] { color: var(--bad); }
