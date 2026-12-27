@@ -37,8 +37,12 @@ function sheet_(kind) {
   return sh;
 }
 
+// כל טקסט שמגיע מהדפדפן עובר כאן לפני שהוא נכתב לגיליון.
+// טקסט שמתחיל ב־= + - @ היה נכתב כנוסחה (למשל ‎=IMPORTXML(...)‎ ששולחת נתונים מהגיליון החוצה),
+// ולכן מוסיפים לפניו גרש, וכך הגיליון שומר אותו כטקסט רגיל.
 function clip_(v, n) {
-  return String(v == null ? '' : v).slice(0, n);
+  const s = String(v == null ? '' : v).slice(0, n);
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
 }
 
 function doPost(e) {
