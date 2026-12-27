@@ -60,6 +60,17 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
               <button type="button" class="btn" id="t-inv-copy">העתקת הודעה</button>
               <button type="button" class="btn" id="t-inv-share" hidden>שיתוף...</button>
             </div>
+            <div class="t-inv-qrbox">
+              <div class="t-inv-qr" id="t-inv-qr"></div>
+              <div>
+                <p><b>קוד QR להצטרפות</b></p>
+                <p class="muted">בכיתה: מקרינים על המסך או תולים על הלוח, והסטודנטים סורקים במצלמה של הטלפון.</p>
+                <div class="t-inv-btns">
+                  <button type="button" class="btn" id="t-inv-big">תצוגה גדולה להקרנה ולהדפסה</button>
+                  <button type="button" class="btn" id="t-inv-png">הורדת תמונה</button>
+                </div>
+              </div>
+            </div>
             <details class="t-inv-more">
               <summary>אפשרויות הקישור</summary>
               <p class="muted">קישור חדש: הקישור הקודם מפסיק לעבוד (למשל אם הגיע למי שלא בכיתה). סגירה: אי אפשר להצטרף בקישור עד שיוצרים קישור חדש. סטודנטים שכבר הצטרפו נשארים בכיתה.</p>
@@ -139,6 +150,7 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   import { isLecturer } from '../../lib/track';
   import { classSettingsForm, settingsText } from '../../lib/classform';
   import { mountRoster } from '../../lib/roster';
+  import { renderSVG } from 'uqr';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const root = $('t-root');
@@ -257,7 +269,31 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
     $('t-inv-off-box').hidden = !!c.join;
     $<HTMLInputElement>('t-inv-url').value = joinUrl(c);
     $('t-inv-share').hidden = !('share' in navigator);
+    $('t-inv-qr').innerHTML = c.join ? qrSvg(joinUrl(c)) : '';
   }
+  // ---- QR להצטרפות: מוצג בתיבה, בתצוגה גדולה להקרנה ולהדפסה, ולהורדה כתמונה ----
+  const qrSvg = (text: string) => renderSVG(text, { border: 2, ecc: 'M' }).replace('<svg ', '<svg role="img" aria-label="קוד QR להצטרפות לכיתה" ');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
+  $('t-inv-big').addEventListener('click', () => {
+    if (!managing?.join) return;
+    const w = window.open('', '_blank');
+    if (!w) return alert('הדפדפן חסם חלון חדש. אפשרו חלונות קופצים לאתר ונסו שוב.');
+    const u = joinUrl(managing);
+    w.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הצטרפות לכיתה ${esc(managing.name)}</title>
+<style>body{font-family:Arial,sans-serif;text-align:center;margin:0;padding:24px;color:#0f172a}h1{font-size:2.2rem;margin:8px 0}p{font-size:1.3rem;margin:8px 0}.qr{width:min(70vh,80vw);margin:16px auto}.qr svg{width:100%;height:auto;display:block}.u{direction:ltr;font-family:monospace;font-size:1rem;color:#475569;word-break:break-all}button{font:inherit;font-size:1.1rem;padding:10px 24px;margin-top:12px;border-radius:8px;border:0;background:#1d4ed8;color:#fff;cursor:pointer}@media print{button{display:none}.qr{width:60vw}}</style></head>
+<body><p>מוטיטק · הכנה לבחינות</p><h1>הצטרפות לכיתה "${esc(managing.name)}"</h1><p>סורקים את הקוד במצלמה של הטלפון ונכנסים עם כתובת המייל</p><div class="qr">${qrSvg(u)}</div><p class="u">${esc(u)}</p><button onclick="print()">הדפסה</button></body></html>`);
+    w.document.close();
+  });
+  $('t-inv-png').addEventListener('click', () => {
+    if (!managing?.join) return;
+    const img = new Image(), name = managing.name;
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 800;
+      const g = cv.getContext('2d')!; g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 800, 800);
+      const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `QR הצטרפות - ${name.replace(/[\\/:*?"<>|]/g, ' ')}.png`; a.click();
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(renderSVG(joinUrl(managing), { border: 2, ecc: 'M' }));
+  });
   async function setJoin(op: 'new' | 'off') {
     if (!managing) return;
     if (op === 'new' && managing.join && !confirm('ליצור קישור חדש? הקישור הקודם יפסיק לעבוד, וצריך יהיה לשלוח לסטודנטים את החדש.')) return;
@@ -475,6 +511,11 @@ const titles = Object.fromEntries((await getCollection('topics')).map((t) => [t.
   .t-inv-link { display: grid; gap: 4px; margin: 8px 0; }
   .t-inv-link input { font: inherit; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); width: 100%; box-sizing: border-box; }
   .t-inv-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .t-inv-qrbox { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 12px; }
+  .t-inv-qrbox p { margin: 0 0 6px; }
+  .t-inv-qrbox > div:last-child { flex: 1 1 220px; }
+  .t-inv-qr { width: 150px; flex: none; background: #fff; border-radius: 8px; }
+  .t-inv-qr svg { width: 100%; height: auto; display: block; }
   .t-inv-more { margin-top: 10px; }
   .t-inv-more .btn { margin: 4px 0 0 6px; }
   .t-staff { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
