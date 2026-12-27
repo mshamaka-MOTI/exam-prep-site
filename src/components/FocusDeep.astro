@@ -1,0 +1,57 @@
+---
+// הרחבה עיונית לסעיף מיקוד: מה זה, איך זה עובד, מספרים מבוש, תקלות, טעויות נפוצות ומונחים.
+// הנתונים: src/data/focus-deep.ts. בדף המיקוד היא נפתחת בלחיצה. בחוברת להדפסה (print) היא פתוחה תמיד.
+import type { FocusDeep } from '../data/focus-deep';
+interface Props { d: FocusDeep; print?: boolean }
+const { d, print = false } = Astro.props;
+const Tag = print ? 'section' : 'details';
+---
+
+<Tag class:list={['fdeep', { 'fdeep-print': print }]}>
+  {print ? <h4 class="fdeep-h">הרחבה עיונית</h4> : <summary>הרחבה עיונית: הסבר מלא לסעיף</summary>}
+  <div class="fdeep-body">
+    <h5>מה זה ולמה זה קיים</h5>
+    {d.what.map((p) => <p set:html={p} />)}
+    <h5>מבנה ואופן פעולה, צעד אחרי צעד</h5>
+    <ol>{d.how.map((s) => <li set:html={s} />)}</ol>
+    {d.numbers && d.numbers.length > 0 && (
+      <>
+        <h5>מספרים שכדאי להכיר (מתוך בוש)</h5>
+        <ul>{d.numbers.map((s) => <li set:html={s} />)}</ul>
+      </>
+    )}
+    <h5>תקלות נפוצות ואיך מאבחנים</h5>
+    <ul>{d.faults.map((s) => <li set:html={s} />)}</ul>
+    <h5>טעויות נפוצות של תלמידים</h5>
+    <ul class="fdeep-mistakes">{d.mistakes.map((s) => <li set:html={s} />)}</ul>
+    {d.terms.length > 0 && (
+      <>
+        <h5>מונחים וקיצורים</h5>
+        <dl class="fdeep-terms">
+          {d.terms.map(([en, he, ex]) => (
+            <div><dt><span dir="ltr" lang="en" set:html={en} /> · {he}</dt><dd>{ex}</dd></div>
+          ))}
+        </dl>
+      </>
+    )}
+    <p class="fdeep-src">מקור: {d.source}. ההסבר נכתב לאתר במילים שלנו.</p>
+  </div>
+</Tag>
+
+<style>
+  .fdeep { margin: 6px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2, #f7f7f7); }
+  .fdeep > summary { cursor: pointer; font-weight: 700; color: var(--accent); padding: 8px 12px; }
+  .fdeep-body { padding: 0 12px 10px; line-height: 1.7; }
+  .fdeep-print .fdeep-body { padding: 0; }
+  .fdeep-print { border: 0; background: none; margin-top: 8px; }
+  .fdeep-h { margin: 8px 0 2px; }
+  .fdeep h5 { font-size: 0.98rem; margin: 12px 0 4px; color: var(--ink-strong); }
+  .fdeep p { margin: 4px 0; }
+  .fdeep ol, .fdeep ul { margin: 4px 0; padding-inline-start: 1.3rem; display: grid; gap: 4px; }
+  .fdeep-mistakes li::marker { content: '✗  '; color: #b3261e; }
+  .fdeep-terms { margin: 4px 0; display: grid; gap: 6px; }
+  .fdeep-terms dt { font-weight: 700; }
+  .fdeep-terms dd { margin: 0 0 0 0; margin-inline-start: 0.8rem; }
+  .fdeep-src { font-size: 0.85rem; color: var(--muted, #555); margin-top: 10px; }
+  .fdeep :global(b) { color: var(--ink-strong); }
+</style>

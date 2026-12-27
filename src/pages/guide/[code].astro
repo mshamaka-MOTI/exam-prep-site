@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams, GUIDE_EXAMS } from '../../data/exams';
 import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../data/focus';
+import { deepFor } from '../../data/focus-deep';
 
 export function getStaticPaths() {
   return exams.filter((e) => GUIDE_EXAMS.includes(e.code)).map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -93,6 +94,7 @@ const sheetIdx = (id: string) => {
                       <b>{it.title}</b>
                       <ul>{it.points.map((pt) => <li>{pt}</li>)}</ul>
                       {it.note && <p class="muted g-fnote">{it.note}</p>}
+                      {deepFor(exam.code, it.n) && <a class="g-flink no-print" href={url(`/focus/${exam.code}/#q${it.n}`)}>הרחבה עיונית לסעיף ←</a>}
                     </td>
                     <td class="g-fref">{it.ref}</td>
                     <td>{it.topics.map((t) => <a class="g-flink" href={url(`/topic/${t}/`)}>{topicTitle(t)}</a>)}</td>

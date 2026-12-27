@@ -10,6 +10,8 @@ import RebaseLinks from '../../../components/RebaseLinks.astro';
 import { url } from '../../../lib/url';
 import { topicIdPrefix } from '../../../lib/print';
 import { exams } from '../../../data/exams';
+import { deepFor } from '../../../data/focus-deep';
+import FocusDeep from '../../../components/FocusDeep.astro';
 import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../../data/focus';
 
 export function getStaticPaths() {
@@ -104,6 +106,7 @@ const sheetBodies = await Promise.all(sheets.map(async (s) => ({ s, Content: (aw
                 <p class="fb-q-h"><span class="fb-badge">{it.n}</span> <b>{it.title}</b> <span class="fb-ref">({it.ref})</span></p>
                 <ul>{it.points.map((pt) => <li>{pt}</li>)}</ul>
                 {it.note && <p class="fb-note">שימו לב: {it.note}</p>}
+                {deepFor(f.code, it.n) && <div class="fb-full"><FocusDeep d={deepFor(f.code, it.n)!} print /></div>}
               </div>
             ))}
           </section>
@@ -166,5 +169,6 @@ const sheetBodies = await Promise.all(sheets.map(async (s) => ({ s, Content: (aw
     .fb-key { font-size: 9pt; }
     .fb-focus { break-inside: auto; }
     .fb-q { break-inside: avoid; }
+    .fb-q:has(.fdeep) { break-inside: auto; }
   }
 </style>

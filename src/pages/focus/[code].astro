@@ -6,6 +6,8 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams } from '../../data/exams';
 import { focus, focusItems, FOCUS_SEASON, FOCUS_SOURCE } from '../../data/focus';
+import { deepFor } from '../../data/focus-deep';
+import FocusDeep from '../../components/FocusDeep.astro';
 
 export function getStaticPaths() {
   return focus.map((f) => ({ params: { code: f.code }, props: { f } }));
@@ -105,6 +107,7 @@ const closedOpen = f.code === '773701';
                     <ul class="fx-points">{it.points.map((pt) => <li>{pt}</li>)}</ul>
                     {it.note && <p class="fx-note">{it.note}</p>}
                   </details>
+                  {deepFor(f.code, it.n) && <FocusDeep d={deepFor(f.code, it.n)!} />}
                   <p class="fx-links"><span class="muted">בשיעור:</span>
                     {it.topics.map((t) => <a href={url(`/topic/${t}/`)}>{title(t)}</a>)}
                   </p>
