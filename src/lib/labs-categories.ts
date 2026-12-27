@@ -24,7 +24,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית וניהול חום.',
     labs: ['ev-3d', 'ev-drive', 'motor-3d', 'inverter', 'battery-sp-3d', 'smr-3d', 'hv-disconnect', 'insulation', 'charging',
-      'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam', 'body-current', 'hv-roles'],
+      'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam', 'body-current', 'hv-roles', 'radiation'],
   },
   {
     id: 'adas', title: 'ADAS ומערכות עזר לנהג', blurb: 'בקרת שיוט ושמירה על נתיב, חיישני תנועה, בקרה בחוג סגור, היגוי ומתלים חכמים.',

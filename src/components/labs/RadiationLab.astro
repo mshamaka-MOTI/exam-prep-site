@@ -1,0 +1,476 @@
+---
+import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
+// מעבדה אינטראקטיבית: קרינה ברכב חשמלי (737919/radiation).
+// שני מסכים: (1) מקור קרינה, מחסום בחומר ובעובי לבחירה, וגלאי שמראה כמה עובר + גרף ההנחתה;
+// (2) כבל מתח גבוה (מוליך בודד או זוג צמוד) ונקודת מדידה במרחק r + גרף השדה מול ערך הייחוס של ICNIRP.
+// המודל: src/lib/radiation.ts. ערכי המחסומים להמחשה.
+import '../../styles/labs.css';
+---
+
+<section class="lab card" data-lab="radiation" data-step-title="התנסות: מה עוצר קרינה, ומה יש ברכב">
+  <h2>התנסות: מה עוצר קרינה, ומה יש ברכב חשמלי</h2>
+  <p class="lab-meta">
+    <span class="chip">כ־12 דקות</span>
+    בוחרים סוג קרינה וחומר מחסום ורואים כמה עובר. אחר כך מודדים את השדה המגנטי ליד כבל מתח גבוה, ומשווים לערך הייחוס.
+  </p>
+  <div class="lab-grid lab-grid-wide">
+    <figure class="lab-fig">
+      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-rd-t" class="wd rd">
+        <title id="lab-rd-t">מסך ראשון: מקור קרינה מימין, מחסום באמצע וגלאי משמאל, ומתחתיו גרף העוצמה שעוברת לפי עובי המחסום. מסך שני: כבל מתח גבוה, נקודת מדידה וגרף השדה המגנטי לפי המרחק</title>
+
+        <!-- ===== מסך 1: מחסום ===== -->
+        <g class="rd-shield">
+          <text x="320" y="98" text-anchor="middle" class="wd-t wd-b">מקור</text>
+          <rect x="296" y="110" width="48" height="80" rx="6" class="rd-src" />
+          <text x="320" y="160" text-anchor="middle" class="rd-sym" direction="ltr">γ</text>
+          <text x="34" y="98" text-anchor="middle" class="wd-t wd-b">גלאי</text>
+          <rect x="14" y="110" width="40" height="80" rx="6" class="rd-det" />
+          <text x="34" y="214" text-anchor="middle" class="rd-pct" direction="ltr">100%</text>
+          <line x1="54" y1="150" x2="296" y2="150" class="rd-beam" />
+          <rect class="rd-slab" x="160" y="80" width="20" height="140" rx="3" />
+          <text x="170" y="240" text-anchor="middle" class="wd-t wd-b rd-mat">עופרת</text>
+          <text x="170" y="258" text-anchor="middle" class="wd-t rd-thick" direction="ltr">1 cm</text>
+          <g class="rd-parts"></g>
+
+          <!-- גרף ההנחתה -->
+          <text x="20" y="286" class="wd-t wd-s">העוצמה שעוברת, לפי עובי המחסום</text>
+          <line x1="50" y1="300" x2="50" y2="430" class="rd-ax" />
+          <line x1="50" y1="430" x2="336" y2="430" class="rd-ax" />
+          <text x="44" y="304" text-anchor="end" class="wd-t wd-s" direction="ltr">100%</text>
+          <text x="44" y="370" text-anchor="end" class="wd-t wd-s" direction="ltr">50%</text>
+          <line x1="50" y1="365" x2="336" y2="365" class="rd-grid" />
+          <text x="44" y="434" text-anchor="end" class="wd-t wd-s" direction="ltr">0</text>
+          <text x="50" y="448" text-anchor="middle" class="wd-t wd-s" direction="ltr">0</text>
+          <text x="336" y="448" text-anchor="end" class="wd-t wd-s rd-xmax" direction="ltr">5 cm</text>
+          <text x="193" y="464" text-anchor="middle" class="wd-t wd-s">עובי</text>
+          <polyline class="rd-curve" points="" />
+          <circle class="rd-dot" r="5" cx="-20" cy="-20" />
+        </g>
+
+        <!-- ===== מסך 2: שדה מגנטי של כבל ===== -->
+        <g class="rd-field" hidden>
+          <text x="20" y="26" class="wd-t wd-b">חתך: כבל מתח גבוה ונקודת מדידה</text>
+          <g class="rd-rings"></g>
+          <g class="rd-one">
+            <circle cx="60" cy="120" r="9" class="rd-cond" />
+            <text x="60" y="124" text-anchor="middle" class="rd-cond-t" direction="ltr">I</text>
+          </g>
+          <g class="rd-two" hidden>
+            <circle cx="60" cy="108" r="8" class="rd-cond rd-pos" />
+            <text x="60" y="112" text-anchor="middle" class="rd-cond-t" direction="ltr">+</text>
+            <circle cx="60" cy="132" r="8" class="rd-cond rd-neg" />
+            <text x="60" y="136" text-anchor="middle" class="rd-cond-t" direction="ltr">−</text>
+          </g>
+          <line class="rd-rline" x1="60" y1="120" x2="210" y2="120" />
+          <circle class="rd-probe" cx="210" cy="120" r="7" />
+          <text class="wd-t wd-s rd-probe-t" x="210" y="104" text-anchor="middle">נקודת מדידה</text>
+          <text class="wd-t rd-rtxt" x="135" y="146" text-anchor="middle" direction="ltr">r = 30 cm</text>
+          <text class="wd-t wd-b rd-itxt" x="20" y="186" direction="ltr">I = 200 A</text>
+          <text class="wd-t wd-s rd-mode" x="340" y="186" text-anchor="end">מוליך בודד</text>
+
+          <!-- גרף השדה -->
+          <text x="20" y="228" class="wd-t wd-s">השדה המגנטי לפי המרחק מהכבל</text>
+          <line x1="50" y1="240" x2="50" y2="430" class="rd-ax" />
+          <line x1="50" y1="430" x2="336" y2="430" class="rd-ax" />
+          <text x="44" y="244" text-anchor="end" class="wd-t wd-s" direction="ltr">500</text>
+          <text x="44" y="434" text-anchor="end" class="wd-t wd-s" direction="ltr">0</text>
+          <line x1="50" y1="354" x2="336" y2="354" class="rd-ref" />
+          <text x="334" y="348" text-anchor="end" class="wd-t wd-s rd-ref-t" direction="ltr">ICNIRP 200 µT</text>
+          <text x="14" y="340" class="wd-t wd-s" direction="ltr" transform="rotate(-90 14 340)">µT</text>
+          <text x="50" y="448" text-anchor="middle" class="wd-t wd-s" direction="ltr">0</text>
+          <text x="193" y="448" text-anchor="middle" class="wd-t wd-s" direction="ltr">25 cm</text>
+          <text x="336" y="448" text-anchor="end" class="wd-t wd-s" direction="ltr">50 cm</text>
+          <text x="193" y="464" text-anchor="middle" class="wd-t wd-s">המרחק מהכבל</text>
+          <polyline class="rd-c1" points="" />
+          <polyline class="rd-c2" points="" />
+          <circle class="rd-dot2" r="5" cx="-20" cy="-20" />
+        </g>
+      </svg>
+      <figcaption class="lab-cap">
+        <span><b>מחסום:</b> אלפא ובטא נעצרות בעובי מסוים. גמא, רנטגן ונייטרונים נחלשים לפי חוק ההנחתה <bdi dir="ltr">I = I₀·e<sup>−μx</sup></bdi>: בכל עובי מחצית העוצמה יורדת בחצי. עוביי המחצית במעבדה להמחשה בלבד (לדוגמה: גמא בעופרת 1 ס"מ).</span>
+        <span><b>שדה מגנטי:</b> מוליך בודד <bdi dir="ltr">B = μ₀·I / (2π·r)</bdi>, כלומר <bdi dir="ltr">B[µT] = 0.2 · I[A] / r[m]</bdi>. בזוג צמוד (2 ס"מ בין הכבלים) השדות כמעט מבטלים זה את זה. הקו המקווקו: ערך הייחוס של ICNIRP לציבור ב־<bdi dir="ltr">50 Hz</bdi>. חישוב להמחשה, לא מדידה של רכב מסוים.</span>
+      </figcaption>
+    </figure>
+
+    <div class="lab-side" data-js-only hidden>
+      <div class="meter rd-meter" aria-label="נתוני הניסוי">
+        <p class="rd-sum" aria-live="polite"></p>
+      </div>
+      <ol class="lab-dots" aria-label="משימות"></ol>
+      <p class="lab-prompt" aria-live="polite"></p>
+      <div class="lab-input"></div>
+      <div class="lab-btns">
+        <button type="button" class="btn btn-main lab-check">בדיקה</button>
+        <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
+        <button type="button" class="btn lab-prev">→ הקודם</button>
+        <button type="button" class="btn lab-next">המשך ←</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
+      </div>
+      <p class="lab-fb" hidden></p>
+    </div>
+  </div>
+  <LabPractice practice={{
+    '737919/radiation': [
+      { id: '737919/practice/rad-01', t: 'קרינה מייננת או בלתי מייננת' },
+      { id: '737919/practice/rad-02', t: 'מה עוצר קרינת בטא' },
+      { id: '737919/practice/rad-03', t: 'עובי מחצית' },
+      { id: '737919/practice/rad-04', t: 'איפה השדה הכי חזק ברכב' },
+      { id: '737919/practice/rad-05', t: 'זוג כבלים צמוד' },
+      { id: '737919/practice/rad-06', t: 'מגנט קבוע וקוצב לב' },
+    ],
+  }} />
+</section>
+
+<style is:global>
+  .rd [hidden] { display: none; }
+  .rd .rd-src { fill: #fef3c7; stroke: #92400e; stroke-width: 1.4; }
+  .rd .rd-sym { font: 700 26px system-ui, sans-serif; fill: #92400e; }
+  .rd .rd-det { fill: #e0f2fe; stroke: #0369a1; stroke-width: 1.4; }
+  .rd .rd-pct { font: 700 15px ui-monospace, Consolas, monospace; fill: #0c4a6e; }
+  .rd .rd-beam { stroke: #fcd34d; stroke-width: 40; opacity: 0.18; }
+  .rd .rd-slab { stroke: #334155; stroke-width: 1.2; }
+  .rd .rd-slab[data-m='paper'] { fill: #fef9c3; }
+  .rd .rd-slab[data-m='al'] { fill: #cbd5e1; }
+  .rd .rd-slab[data-m='lead'] { fill: #64748b; }
+  .rd .rd-slab[data-m='water'] { fill: #93c5fd; }
+  .rd .rd-slab[data-m='none'] { fill: none; stroke-dasharray: 4 4; stroke: #94a3b8; }
+  .rd .rd-p { fill: #d97706; }
+  .rd .rd-p[data-r='alpha'] { fill: #dc2626; }
+  .rd .rd-p[data-r='beta'] { fill: #ea580c; }
+  .rd .rd-p[data-r='gamma'] { fill: #16a34a; }
+  .rd .rd-p[data-r='xray'] { fill: #2563eb; }
+  .rd .rd-p[data-r='neutron'] { fill: #7c3aed; }
+  .rd .rd-p[data-dead] { opacity: 0.35; }
+  .rd .rd-ax { stroke: #334155; stroke-width: 1.4; }
+  .rd .rd-grid { stroke: #cbd5e1; stroke-dasharray: 3 3; }
+  .rd .rd-curve { fill: none; stroke: #16a34a; stroke-width: 2.5; }
+  .rd .rd-dot, .rd .rd-dot2 { fill: #111827; }
+  .rd .rd-rings circle { fill: none; stroke: #2563eb; stroke-width: 1.2; }
+  .rd .rd-cond { fill: #f97316; stroke: #7c2d12; stroke-width: 1.4; }
+  .rd .rd-neg { fill: #1f2937; }
+  .rd .rd-cond-t { font: 700 12px system-ui, sans-serif; fill: #fff; }
+  .rd .rd-rline { stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .rd .rd-probe { fill: #facc15; stroke: #92400e; stroke-width: 1.5; }
+  .rd .rd-ref { stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .rd .rd-ref-t { fill: #b91c1c; }
+  .rd .rd-c1 { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 5 4; }
+  .rd .rd-c2 { fill: none; stroke: #2563eb; stroke-width: 2.5; }
+  .rd .rd-c1[data-on], .rd .rd-c2[data-on] { stroke-width: 3.2; }
+  .rd-meter .rd-sum { margin: 0; font-size: 0.92rem; line-height: 1.5; }
+  .rd-ctl { display: grid; gap: 8px; }
+  .rd-ctl label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rd-ctl select { font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); }
+  .rd-ctl input[type='range'] { flex: 1 1 140px; }
+  .rd-ctl [hidden] { display: none; }
+</style>
+
+<script>
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import { RAYS, MATS, transmit, hvl, bSingle, bPair, ICNIRP_50HZ_UT, STOPPER, type Ray, type Mat } from '../../lib/radiation';
+  const root = document.querySelector<HTMLElement>('[data-lab="radiation"]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.rd')!;
+    const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
+    const sum = root.querySelector<HTMLElement>('.rd-sum')!;
+    const NS = 'http://www.w3.org/2000/svg';
+    const D = 0.02; // המרחק בין הכבלים בזוג, במטרים
+    type S = { view: 'shield' | 'field'; ray: Ray; mat: Mat | 'none'; x: number; I: number; r: number; pair: boolean; hide: boolean };
+    let s: S = { view: 'shield', ray: 'gamma', mat: 'lead', x: 1, I: 200, r: 0.3, pair: false, hide: false };
+    const pctTxt = (t: number) => (t >= 0.1 ? Math.round(t * 100) + '%' : t > 0 ? (Math.round(t * 1000) / 10).toString() + '%' : '0%');
+    const uT = (b: number) => (b >= 100 ? Math.round(b).toString() : (Math.round(b * 10) / 10).toString());
+    const T = () => (s.mat === 'none' ? 1 : transmit(s.ray, s.mat, s.x));
+
+    // ---- חלקיקים ----
+    type P = { el: SVGCircleElement; x: number; y: number; fate: number; stop: number; v: number };
+    let parts: P[] = [];
+    const slabBox = () => {
+      const max = s.mat === 'none' ? 1 : MATS[s.mat].maxCm;
+      const w = s.mat === 'none' ? 20 : 6 + (64 * Math.min(1, s.x / max));
+      return { x: 170 - w / 2, w };
+    };
+    const spawn = (p: P, x: number) => {
+      p.x = x; p.y = 134 + Math.random() * 32; p.fate = Math.random();
+      const b = slabBox();
+      p.stop = s.ray === 'alpha' || s.ray === 'beta' ? b.x + b.w - Math.random() * Math.min(b.w, 4) : b.x + Math.random() * b.w;
+      p.v = s.ray === 'alpha' ? 1.4 : s.ray === 'beta' ? 2.4 : 3.2;
+      p.el.removeAttribute('data-dead');
+    };
+    const buildParts = () => {
+      const g = q('.rd-parts'); g.innerHTML = '';
+      parts = Array.from({ length: 36 }, (_, i) => {
+        const el = document.createElementNS(NS, 'circle') as SVGCircleElement;
+        el.setAttribute('r', s.ray === 'alpha' ? '3.4' : s.ray === 'neutron' ? '3' : '2.4');
+        el.setAttribute('class', 'rd-p'); el.dataset.r = s.ray; g.append(el);
+        const p: P = { el, x: 0, y: 0, fate: 0, stop: 0, v: 1 };
+        spawn(p, 296 - (i * 242) / 36);
+        return p;
+      });
+    };
+    const drawStatic = () => {
+      const t = T(), b = slabBox();
+      parts.forEach((p, i) => {
+        const pass = i / parts.length < t;
+        const x = 290 - (i * 236) / parts.length;
+        const beyond = x < b.x;
+        p.el.setAttribute('cx', String(beyond && !pass ? b.x + b.w * 0.5 : x));
+        p.el.setAttribute('cy', String(134 + ((i * 37) % 32)));
+        p.el.toggleAttribute('data-dead', beyond && !pass);
+      });
+    };
+    const tick = () => {
+      requestAnimationFrame(tick);
+      if (s.view !== 'shield' || !root.offsetParent || still()) return;
+      const t = T(), b = slabBox();
+      for (const p of parts) {
+        if (p.el.hasAttribute('data-dead')) { p.fate -= 0.02; if (p.fate < -0.6) spawn(p, 296); continue; }
+        const nx = p.x - p.v;
+        if (p.x > b.x + b.w && nx <= b.x + b.w + 0.01 && s.mat !== 'none' && p.fate >= t) { p.x = p.stop; p.el.setAttribute('data-dead', ''); p.fate = 0; }
+        else p.x = nx;
+        if (p.x < 56) spawn(p, 296);
+        p.el.setAttribute('cx', p.x.toFixed(1)); p.el.setAttribute('cy', p.y.toFixed(1));
+      }
+    };
+
+    // ---- ציור ----
+    const gxS = (x: number, max: number) => 50 + (286 * x) / max;
+    const gyS = (t: number) => 430 - 130 * t;
+    const gxF = (r: number) => 50 + (286 * r) / 0.5;
+    const gyF = (b: number) => 430 - (190 * Math.min(b, 500)) / 500;
+    const paint = () => {
+      q('.rd-shield').toggleAttribute('hidden', s.view !== 'shield');
+      q('.rd-field').toggleAttribute('hidden', s.view !== 'field');
+      if (s.view === 'shield') {
+        const R = RAYS[s.ray];
+        q('.rd-sym').textContent = R.sym;
+        const b = slabBox();
+        const slab = q('.rd-slab');
+        slab.setAttribute('x', b.x.toFixed(1)); slab.setAttribute('width', b.w.toFixed(1)); slab.setAttribute('data-m', s.mat);
+        q('.rd-mat').textContent = s.mat === 'none' ? 'בלי מחסום' : MATS[s.mat].name;
+        q('.rd-thick').textContent = s.mat === 'none' ? '' : (s.x < 1 && s.mat !== 'water' ? Math.round(s.x * 100) / 10 + ' mm' : Math.round(s.x * 10) / 10 + ' cm');
+        const t = T();
+        q('.rd-pct').textContent = s.hide ? '?' : pctTxt(t);
+        // גרף
+        const m: Mat = s.mat === 'none' ? 'lead' : s.mat;
+        const max = MATS[m].maxCm;
+        q('.rd-xmax').textContent = max < 1 ? max * 10 + ' mm' : max + ' cm';
+        const pts: string[] = [];
+        for (let i = 0; i <= 60; i++) { const x = (max * i) / 60; pts.push(`${gxS(x, max).toFixed(1)},${gyS(s.mat === 'none' ? 1 : transmit(s.ray, m, x)).toFixed(1)}`); }
+        q('.rd-curve').setAttribute('points', pts.join(' '));
+        const dot = q('.rd-dot');
+        dot.toggleAttribute('hidden', s.hide || s.mat === 'none');
+        dot.setAttribute('cx', gxS(Math.min(s.x, max), max).toFixed(1)); dot.setAttribute('cy', gyS(t).toFixed(1));
+        parts.forEach((p) => (p.el.dataset.r = s.ray));
+        if (still()) drawStatic();
+        const h = s.mat === 'none' ? null : hvl(s.ray, s.mat);
+        sum.innerHTML = `קרינה: <b>${R.name}</b> (<bdi dir="ltr">${R.sym}</bdi>, ${R.kind}) · מחסום: <b>${s.mat === 'none' ? 'אין' : MATS[s.mat].name}</b>${s.mat === 'none' ? '' : `, עובי <bdi dir="ltr">${q('.rd-thick').textContent}</bdi>`} · עובר: <b><bdi dir="ltr">${s.hide ? '?' : pctTxt(t)}</bdi></b>${h && h !== Infinity && !s.hide ? ` · עובי מחצית (להמחשה): <bdi dir="ltr">${h} cm</bdi>` : ''}`;
+      } else {
+        const b1 = bSingle(s.I, s.r), b2 = bPair(s.I, s.r, D), b = s.pair ? b2 : b1;
+        q('.rd-one').toggleAttribute('hidden', s.pair);
+        q('.rd-two').toggleAttribute('hidden', !s.pair);
+        const px = 60 + Math.max(24, Math.min(280, s.r * 560));
+        q('.rd-rline').setAttribute('x2', String(px)); q('.rd-probe').setAttribute('cx', String(px)); q('.rd-probe-t').setAttribute('x', String(Math.min(310, px)));
+        q('.rd-rtxt').setAttribute('x', String((60 + px) / 2));
+        q('.rd-rtxt').textContent = `r = ${Math.round(s.r * 100)} cm`;
+        q('.rd-itxt').textContent = `I = ${s.I} A`;
+        q('.rd-mode').textContent = s.pair ? 'זוג כבלים צמוד, זרמים מנוגדים' : 'מוליך בודד';
+        // טבעות שדה: עוצמה לפי השדה
+        const rings = q('.rd-rings'); rings.innerHTML = '';
+        [16, 30, 46, 62].forEach((rad, i) => {
+          const c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', '60'); c.setAttribute('cy', '120'); c.setAttribute('r', String(rad));
+          c.setAttribute('opacity', String((s.pair ? 0.5 : 0.9) * (1 - i * 0.22) * (s.pair && i > 1 ? 0.3 : 1)));
+          rings.append(c);
+        });
+        const p1: string[] = [], p2: string[] = [];
+        for (let i = 0; i <= 80; i++) { const r = 0.03 + (0.47 * i) / 80; p1.push(`${gxF(r).toFixed(1)},${gyF(bSingle(s.I, r)).toFixed(1)}`); p2.push(`${gxF(r).toFixed(1)},${gyF(bPair(s.I, r, D)).toFixed(1)}`); }
+        q('.rd-c1').setAttribute('points', p1.join(' ')); q('.rd-c2').setAttribute('points', p2.join(' '));
+        q('.rd-c1').toggleAttribute('data-on', !s.pair); q('.rd-c2').toggleAttribute('data-on', s.pair);
+        const dot = q('.rd-dot2');
+        dot.toggleAttribute('hidden', s.hide);
+        dot.setAttribute('cx', gxF(s.r).toFixed(1)); dot.setAttribute('cy', gyF(b).toFixed(1));
+        sum.innerHTML = `${s.pair ? 'זוג כבלים צמוד' : 'מוליך בודד'} · זרם <bdi dir="ltr">${s.I} A</bdi> · מרחק <bdi dir="ltr">${Math.round(s.r * 100)} cm</bdi> · שדה: <b><bdi dir="ltr">${s.hide ? '? µT' : uT(b) + ' µT'}</bdi></b>${s.hide ? '' : ` · <bdi dir="ltr">${Math.round((b / ICNIRP_50HZ_UT) * 1000) / 10}%</bdi> מערך הייחוס`} <small>(קו אפור מקווקו: מוליך בודד, קו כחול: זוג)</small>`;
+      }
+    };
+    let lastRay: Ray | null = null;
+    const set = (p: Partial<S>) => {
+      s = { ...s, hide: false, ...p };
+      if (s.ray !== lastRay) { lastRay = s.ray; buildParts(); }
+      paint();
+    };
+    const any = <X,>(a: X[]) => a[Math.floor(Math.random() * a.length)];
+
+    // ---- משימות עם תרחיש אקראי ----
+    const MAT_TXT: Record<Mat, string> = { paper: 'דף נייר', al: 'כמה מילימטרים של אלומיניום', lead: 'כמה סנטימטרים של עופרת', water: 'שכבה עבה של מים' };
+    const WHY: Record<Ray, Record<Mat, string>> = {
+      alpha: { paper: 'נכון! חלקיק אלפא כבד וטעון, ומאבד את האנרגיה שלו מהר. דף נייר או העור החיצוני עוצרים אותו.', al: 'גם אלומיניום עוצר, אבל הוא מיותר: כבר דף נייר עוצר אלפא.', lead: 'עופרת עוצרת, אבל זה מוגזם: דף נייר מספיק לאלפא.', water: 'מים עוצרים, אבל מספיק הרבה פחות: דף נייר.' },
+      beta: { paper: 'בטא עוברת דף נייר. צריך כמה מילימטרים של אלומיניום או פלסטיק.', al: 'נכון! כמה מילימטרים של אלומיניום עוצרים את האלקטרונים המהירים.', lead: 'עופרת תעצור, אבל לא צריך אותה: כמה מ"מ אלומיניום מספיקים לבטא.', water: 'שכבת מים תעצור, אבל הפתרון המקובל והדק הוא כמה מ"מ אלומיניום.' },
+      gamma: { paper: 'נייר כמעט לא מחליש גמא. צריך חומר צפוף: עופרת או בטון עבה.', al: 'אלומיניום מחליש מעט. לגמא משתמשים בעופרת (או בטון עבה), וגם היא רק מחלישה.', lead: 'נכון! עופרת מחלישה את הגמא לפי חוק ההנחתה. היא לא עוצרת לגמרי, אבל מורידה פי 2 בכל עובי מחצית.', water: 'מים מחלישים גמא, אבל צריך עובי גדול מאוד. המחסום המקובל הוא עופרת או בטון.' },
+      xray: { paper: 'נייר לא עוצר רנטגן. לכן לובשים סינר עופרת בצילום.', al: 'אלומיניום מחליש מעט. בצילומי רנטגן מגינים בעופרת.', lead: 'נכון! עופרת, כמו בסינר העופרת בצילום רנטגן.', water: 'מים מחלישים, אבל במכוני רנטגן משתמשים בעופרת.' },
+      neutron: { paper: 'נייר לא עוצר נייטרונים.', al: 'נייטרונים בלי מטען עוברים מתכות בקלות יחסית.', lead: 'דווקא עופרת לא טובה לנייטרונים. הם נבלמים בהתנגשות בגרעינים קלים, כמו מימן.', water: 'נכון! מים (וגם בטון ופלסטיק) עשירים במימן, והנייטרונים נבלמים בהתנגשויות בגרעיני המימן.' },
+    };
+    let qRay: Ray = 'beta';
+    const stopOpts: Option[] = (['paper', 'al', 'lead', 'water'] as Mat[]).map((m) => ({ t: MAT_TXT[m], why: '' }));
+    const fillStop = () => (['paper', 'al', 'lead', 'water'] as Mat[]).forEach((m, i) => { stopOpts[i].ok = STOPPER[qRay] === m; stopOpts[i].why = WHY[qRay][m]; });
+
+    let qN = 3, qTarget = 8, qI = 200, qR = 0.2, qB10 = 0;
+    const tasks: Task[] = [
+      {
+        id: 'ion', title: 'איזו קרינה מייננת',
+        setup: () => set({ view: 'shield', ray: 'xray', mat: 'none', x: 0 }),
+        prompt: () => 'איזו מהקרינות הבאות היא <b>קרינה מייננת</b>, שיכולה לתלוש אלקטרונים מאטומים?',
+        options: [
+          { t: 'צילום רנטגן של תא סוללה במפעל', ok: true, why: 'נכון! קרני רנטגן הן גל אלקטרומגנטי עתיר אנרגיה. כל "מנה" שלו חזקה מספיק כדי ליינן אטום.' },
+          { t: 'השדה המגנטי ליד כבלי המתח הגבוה', why: 'שדה מגנטי בתדר נמוך הוא קרינה <b>בלתי</b> מייננת. אין לו מספיק אנרגיה ליינן.' },
+          { t: 'המכ"ם של מערכת הבלימה האוטונומית', why: 'גלי מכ"ם (בדרך כלל <bdi dir="ltr">77 GHz</bdi>) הם גלי רדיו: קרינה בלתי מייננת.' },
+          { t: 'האור של הפנסים', why: 'אור נראה לא מספיק חזק כדי ליינן. מה שקובע הוא האנרגיה של כל פוטון, לא הבהירות.' },
+        ],
+      },
+      {
+        id: 'stop', title: 'מה עוצר אותה?',
+        options: stopOpts,
+        setup: () => { qRay = any<Ray>(['alpha', 'beta', 'gamma', 'xray', 'neutron'].filter((r) => r !== qRay) as Ray[]); set({ view: 'shield', ray: qRay, mat: 'none', x: 0 }); fillStop(); },
+        prompt: () => `המקור פולט קרינת <b>${RAYS[qRay].name}</b> (<bdi dir="ltr">${RAYS[qRay].sym}</bdi>, ${RAYS[qRay].kind}). איזה מחסום מתאים לה? (סוג קרינה חדש בכל כניסה)`,
+      },
+      {
+        id: 'alpha', title: 'אלפא מול נייר',
+        setup: () => set({ view: 'shield', ray: 'alpha', mat: 'paper', x: 0.01 }),
+        prompt: () => 'באיור: אלפא מול דף נייר של <bdi dir="ltr">0.1 mm</bdi>. למה דווקא אלפא, הכבדה מכולן, נעצרת הכי מהר?',
+        options: [
+          { t: 'כי היא כבדה וטעונה, ולכן מתנגשת ומאבדת אנרגיה מהר מאוד', ok: true, why: 'נכון! חלקיק כבד עם מטען כפול "נתקע" באטומים כבר בשכבה הראשונה. לכן אלפא מסוכנת בעיקר אם נכנסת לגוף, בנשימה או בבליעה.' },
+          { t: 'כי היא איטית מכדי לעבור', why: 'היא אכן איטית יחסית, אבל הסיבה היא המסה והמטען: הם גורמים לה לאבד אנרגיה בכל התנגשות.' },
+          { t: 'כי היא גל ולא חלקיק', why: 'אלפא היא חלקיק: 2 פרוטונים ו־2 נייטרונים.' },
+          { t: 'כי לנייר יש מטען חשמלי', why: 'לנייר אין מטען. אלפא מאבדת אנרגיה בהתנגשויות עם האלקטרונים של האטומים בנייר.' },
+        ],
+      },
+      {
+        id: 'halves', title: 'כמה עובר?', field: '%',
+        setup: () => { qN = pick(2, 5); set({ view: 'shield', ray: 'gamma', mat: 'lead', x: qN, hide: true }); s.hide = true; paint(); },
+        prompt: () => `גמא דרך עופרת בעובי <bdi dir="ltr">${qN} cm</bdi>. עובי המחצית במעבדה: <bdi dir="ltr">1 cm</bdi>. כמה אחוזים מהקרינה עוברים?`,
+        check: (x) => {
+          const ans = 100 / 2 ** qN;
+          if (near(x, ans, Math.max(0.1, ans * 0.03))) { s.hide = false; paint(); return [true, `נכון! ${qN} עוביי מחצית: <bdi dir="ltr">(½)<sup>${qN}</sup> = 1/${2 ** qN} ≈ ${Math.round(ans * 100) / 100}%</bdi>. העוצמה יורדת מהר, אבל לא מגיעה לאפס.`]; }
+          if (near(x, 100 - 50 * qN, 1)) return [false, 'זו הפחתה של 50% בכל ס"מ <b>מהעוצמה המקורית</b>. בחוק ההנחתה כל שכבה מורידה חצי <b>ממה שנשאר</b>.'];
+          return [false, 'כל עובי מחצית מוריד בחצי את מה שנשאר: <bdi dir="ltr">100% × (½)<sup>n</sup></bdi>.'];
+        },
+      },
+      {
+        id: 'howmany', title: 'כמה עופרת צריך?', field: 'cm',
+        setup: () => { qTarget = any([4, 8, 16, 32].filter((v) => v !== qTarget)); set({ view: 'shield', ray: 'gamma', mat: 'lead', x: 0.5 }); },
+        prompt: () => `רוצים להוריד את קרינת הגמא ל־<bdi dir="ltr">1/${qTarget}</bdi> מהעוצמה. עובי המחצית של העופרת: <bdi dir="ltr">1 cm</bdi>. כמה ס"מ עופרת צריך?`,
+        check: (x) => {
+          const n = Math.log2(qTarget);
+          if (near(x, n, 0.05)) { set({ x: n }); return [true, `נכון! <bdi dir="ltr">1/${qTarget} = (½)<sup>${n}</sup></bdi>, כלומר ${n} עוביי מחצית = <bdi dir="ltr">${n} cm</bdi>. רואים בגלאי ובגרף.`]; }
+          if (near(x, qTarget / 2, 0.05)) return [false, 'העוצמה לא יורדת ליניארית. שאלו: כמה פעמים צריך לחלק ב־2 כדי להגיע ל־1/' + qTarget + '?'];
+          return [false, `כמה פעמים חצי? <bdi dir="ltr">½ → ¼ → ⅛ …</bdi> כל פעם זה עוד <bdi dir="ltr">1 cm</bdi>.`];
+        },
+      },
+      {
+        id: 'neutron', title: 'נייטרונים: עופרת או מים?',
+        setup: () => set({ view: 'shield', ray: 'neutron', mat: 'lead', x: 5 }),
+        prompt: () => 'באיור: נייטרונים מול <bdi dir="ltr">5 cm</bdi> עופרת. רוב הנייטרונים עוברים. מה יעצור אותם טוב יותר?',
+        options: [
+          { t: 'מים, בטון או פלסטיק: חומרים עשירים במימן', ok: true, why: 'נכון! נייטרון בלי מטען נבלם בהתנגשות בגרעין קל, כמו מימן (כמו כדור ביליארד שפוגע בכדור באותו גודל). נסו בניסוי החופשי: מים מול עופרת.' },
+          { t: 'עוד עופרת: פי 10 יותר', why: 'עופרת היא מחסום חלש לנייטרונים: גרעיני העופרת כבדים, והנייטרון "קופץ" מהם כמעט בלי לאבד מהירות.' },
+          { t: 'דף נייר', why: 'נייר לא עוצר נייטרונים.' },
+          { t: 'שום דבר: נייטרונים לא נעצרים', why: 'הם נעצרים, בחומר מתאים: מים, בטון, פלסטיק.' },
+        ],
+      },
+      {
+        id: 'single', title: 'שדה של מוליך בודד', field: 'µT',
+        setup: () => { qI = any([100, 150, 200, 250, 300]); qR = any([0.1, 0.2, 0.25, 0.5]); set({ view: 'field', pair: false, I: qI, r: qR }); s.hide = true; paint(); },
+        prompt: () => `מוליך בודד מוביל <bdi dir="ltr">${qI} A</bdi>. מה השדה המגנטי במרחק <bdi dir="ltr">${Math.round(qR * 100)} cm</bdi>, ב־µT? (רמז: <bdi dir="ltr">B = 0.2 · I / r</bdi>, r במטרים)`,
+        check: (x) => {
+          const b = bSingle(qI, qR);
+          if (near(x, b, b * 0.03)) { s.hide = false; paint(); return [true, `נכון! <bdi dir="ltr">B = 0.2 × ${qI} / ${qR} = ${uT(b)} µT</bdi>. ${b > ICNIRP_50HZ_UT ? 'זה מעל ערך הייחוס, ולכן אף יצרן לא מעביר כבל בודד כזה ליד הנוסעים.' : ''}`]; }
+          if (near(x, 0.2 * qI / (qR * 100), 0.5)) return [false, 'הכנסתם את r בסנטימטרים. בנוסחה r במטרים: <bdi dir="ltr">' + Math.round(qR * 100) + ' cm = ' + qR + ' m</bdi>.'];
+          return [false, 'הציבו: <bdi dir="ltr">B = 0.2 × I / r</bdi>, עם I באמפר ו־r במטרים.'];
+        },
+      },
+      {
+        id: 'pair', title: 'למה זוג כבלים?',
+        setup: () => set({ view: 'field', pair: true, I: 200, r: 0.3 }),
+        prompt: () => 'באיור: אותו זרם, אותו מרחק, אבל עכשיו <b>זוג</b> כבלים צמוד (+ ו־−). השדה ירד מ־<bdi dir="ltr">133 µT</bdi> לפחות מ־<bdi dir="ltr">9 µT</bdi>. למה?',
+        options: [
+          { t: 'הזרמים בכבלים מנוגדים, והשדות שלהם כמעט מבטלים זה את זה', ok: true, why: 'נכון! שני זרמים שווים בכיוונים מנוגדים יוצרים שדות מנוגדים. כשהכבלים צמודים, הביטול כמעט מלא. לכן היצרן מעביר את + ו־− יחד.' },
+          { t: 'בזוג עובר חצי מהזרם בכל כבל', why: 'בכל כבל עובר אותו זרם: הוא יוצא מהסוללה בכבל אחד וחוזר בשני.' },
+          { t: 'הבידוד של הכבל השני חוסם את השדה', why: 'בידוד חשמלי לא חוסם שדה מגנטי. הביטול נוצר מהזרמים המנוגדים.' },
+          { t: 'המינוס לא יוצר שדה מגנטי', why: 'כל זרם יוצר שדה, גם בכבל השלילי. השדה שלו הפוך, ולכן הוא מבטל את השדה של הכבל החיובי.' },
+        ],
+      },
+      {
+        id: 'double', title: 'פי 2 מרחק', field: 'µT',
+        setup: () => { qI = any([150, 200, 250, 300]); qB10 = bPair(qI, 0.1, D); set({ view: 'field', pair: true, I: qI, r: 0.1 }); },
+        prompt: () => `זוג כבלים צמוד, <bdi dir="ltr">${qI} A</bdi>. במרחק <bdi dir="ltr">10 cm</bdi> השדה הוא <bdi dir="ltr">${uT(qB10)} µT</bdi>. מה הוא בערך במרחק <bdi dir="ltr">20 cm</bdi>?`,
+        check: (x) => {
+          const b = bPair(qI, 0.2, D);
+          if (near(x, b, b * 0.1)) { set({ r: 0.2 }); return [true, `נכון! בזוג צמוד השדה יורד עם <b>ריבוע</b> המרחק: פי 2 מרחק → כפי 4 פחות, כ־<bdi dir="ltr">${uT(b)} µT</bdi>.`]; }
+          if (near(x, qB10 / 2, qB10 * 0.05)) return [false, 'חצי זה נכון למוליך <b>בודד</b>. בזוג צמוד השדה יורד עם ריבוע המרחק.'];
+          return [false, 'בזוג צמוד: <bdi dir="ltr">B ∝ 1/r²</bdi>. פי 2 מרחק → חלקי <bdi dir="ltr">2² = 4</bdi>.'];
+        },
+      },
+      {
+        id: 'units', title: 'יחידות',
+        setup: () => set({ view: 'field', pair: true, I: 200, r: 0.3 }),
+        prompt: () => 'לקוח הביא דוח מדידה: "<bdi dir="ltr">8 µT</bdi> ליד הרצפה בהאצה". מה נכון?',
+        options: [
+          { t: 'זה שדה מגנטי (מיקרו־טסלה), כ־4% מערך הייחוס של ICNIRP', ok: true, why: 'נכון! <bdi dir="ltr">8 / 200 = 4%</bdi>. ‏<bdi dir="ltr">8 µT = 80 mG</bdi> (מיליגאוס). זו קרינה בלתי מייננת.' },
+          { t: 'זו מנת קרינה רדיואקטיבית', why: 'קרינה רדיואקטיבית (מייננת) מודדים בסיוורט (Sv). טסלה היא יחידה של שדה מגנטי.' },
+          { t: 'זה פי 8 מהמותר', why: 'ערך הייחוס של ICNIRP לציבור ב־<bdi dir="ltr">50 Hz</bdi> הוא <bdi dir="ltr">200 µT</bdi>. ‏8 נמוך בהרבה.' },
+          { t: 'זה מתח חשמלי', why: 'מתח מודדים בוולט. µT היא יחידה של צפיפות שטף מגנטי.' },
+        ],
+      },
+      {
+        id: 'magnet', title: 'מגנט קבוע וקוצב לב',
+        setup: () => set({ view: 'field', pair: false, I: 0, r: 0.3 }),
+        prompt: () => 'באיור הזרם <bdi dir="ltr">0 A</bdi>: אין שדה מהכבל. טכנאי עם <b>קוצב לב</b> אומר: "המנוע מנותק, אז אין שדה, אפשר לפרק את הרוטור". מה נכון?',
+        options: [
+          { t: 'לא נכון: ברוטור של מנוע PMSM יש מגנטים קבועים, והם יוצרים שדה חזק כל הזמן', ok: true, why: 'נכון! מגנט קבוע לא צריך זרם. השדה שלו חזק במיוחד מקרוב. עובד עם מכשיר מושתל לא עובד צמוד לרוטור כזה, ופועלים לפי הוראות הרופא והיצרן.' },
+          { t: 'נכון: בלי זרם אין שדה', why: 'זה נכון לכבל (אלקטרומגנט), לא למגנט קבוע.' },
+          { t: 'נכון, אם מחכים 5 דקות לפריקת הקבלים', why: 'פריקת הקבלים מגינה מהתחשמלות. היא לא משנה את השדה של המגנטים ברוטור.' },
+          { t: 'נכון, אם עובדים עם כפפות בידוד', why: 'כפפות מגינות מזרם חשמלי, לא משדה מגנטי.' },
+        ],
+      },
+      {
+        id: 'explore', title: 'ניסוי חופשי',
+        setup: () => set({ view: 'shield', ray: 'gamma', mat: 'lead', x: 1 }),
+        prompt: () => 'נסו לבד: אלפא מול נייר, נייטרונים במים מול עופרת, גמא ב־5 ס"מ עופרת (לא אפס!). במסך השני: מוליך בודד מול זוג, ומרחק כפול.',
+        explore: (box) => {
+          box.innerHTML = `<div class="rd-ctl">
+            <label>מסך <select data-k="view"><option value="shield">מחסום לקרינה מייננת</option><option value="field">שדה מגנטי של כבל</option></select></label>
+            <label data-v="shield">קרינה <select data-k="ray">${(Object.keys(RAYS) as Ray[]).map((r) => `<option value="${r}">${RAYS[r].name} (${RAYS[r].sym})</option>`).join('')}</select></label>
+            <label data-v="shield">מחסום <select data-k="mat"><option value="none">בלי</option>${(Object.keys(MATS) as Mat[]).map((m) => `<option value="${m}">${MATS[m].name}</option>`).join('')}</select></label>
+            <label data-v="shield">עובי <input type="range" data-k="x" min="0" max="1" step="0.01"> <bdi dir="ltr" data-o="x"></bdi></label>
+            <label data-v="field">כבל <select data-k="pair"><option value="0">מוליך בודד</option><option value="1">זוג צמוד</option></select></label>
+            <label data-v="field">זרם <input type="range" data-k="I" min="0" max="400" step="10"> <bdi dir="ltr" data-o="I"></bdi></label>
+            <label data-v="field">מרחק <input type="range" data-k="r" min="0.05" max="0.5" step="0.01"> <bdi dir="ltr" data-o="r"></bdi></label>
+          </div>`;
+          const g = <E extends HTMLElement>(k: string) => box.querySelector<E>(`[data-k="${k}"]`)!;
+          const o = (k: string) => box.querySelector<HTMLElement>(`[data-o="${k}"]`)!;
+          const vw = g<HTMLSelectElement>('view'), ry = g<HTMLSelectElement>('ray'), mt = g<HTMLSelectElement>('mat'), xx = g<HTMLInputElement>('x');
+          const pr = g<HTMLSelectElement>('pair'), ii = g<HTMLInputElement>('I'), rr = g<HTMLInputElement>('r');
+          vw.value = s.view; ry.value = s.ray; mt.value = s.mat; pr.value = s.pair ? '1' : '0'; ii.value = String(s.I || 200); rr.value = String(s.r);
+          const syncX = () => { const m = mt.value as Mat | 'none'; const M = m === 'none' ? null : MATS[m]; xx.disabled = !M; if (M) { xx.max = String(M.maxCm); xx.step = String(M.step); } };
+          syncX(); xx.value = String(s.x);
+          const upd = () => {
+            syncX();
+            box.querySelectorAll<HTMLElement>('[data-v]').forEach((l) => (l.hidden = l.dataset.v !== vw.value));
+            set({ view: vw.value as S['view'], ray: ry.value as Ray, mat: mt.value as Mat | 'none', x: Number(xx.value), pair: pr.value === '1', I: Number(ii.value), r: Number(rr.value) });
+            o('x').textContent = mt.value === 'none' ? '' : (q('.rd-thick').textContent || '');
+            o('I').textContent = ii.value + ' A'; o('r').textContent = Math.round(Number(rr.value) * 100) + ' cm';
+          };
+          box.querySelectorAll('select, input').forEach((el) => el.addEventListener('input', upd));
+          mt.addEventListener('change', () => { const m = mt.value as Mat | 'none'; if (m !== 'none') xx.value = String(MATS[m].maxCm / 5); upd(); });
+          upd();
+        },
+      },
+    ];
+    buildParts();
+    lastRay = s.ray;
+    paint();
+    requestAnimationFrame(tick);
+    runLab(root, 'radiation', tasks);
+  }
+</script>
