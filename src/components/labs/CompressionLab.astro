@@ -119,6 +119,7 @@ import '../../styles/labs.css';
 <script>
   import { icon } from '../../lib/icons';
   import { send } from '../../lib/track';
+  import { mountHelp, noteProbe } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="compression-ratio"]');
   if (root) init(root);
 
@@ -194,7 +195,7 @@ import '../../styles/labs.css';
     const pick = (a: number, b: number, st: number) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
     const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
     const num = () => Number((input.querySelector('input')?.value ?? '').replace(',', '.').trim());
-    const near = (x: number, y: number, tol: number) => Math.abs(x - y) <= tol;
+    const near = (x: number, y: number, tol: number) => (noteProbe(x, y), Math.abs(x - y) <= tol);
 
     type Task = {
       id: string; title: string; prompt: () => string;
@@ -361,6 +362,7 @@ import '../../styles/labs.css';
     };
 
     // ---- הצגת משימה ----
+    const helpUi = mountHelp(fb, input, () => tasks[cur]);
     const show = (i: number) => {
       stop();
       cur = Math.max(0, Math.min(tasks.length - 1, i));
@@ -369,6 +371,7 @@ import '../../styles/labs.css';
       fb.hidden = true;
       setChamber(28);
       t.setup?.();
+      helpUi.reset(t);
       showStroke = !!t.explore || cur > 0; // במשימה הראשונה שם המהלך מוסתר
       draw(Number(theta.value));
       root.classList.toggle('lab-finding', !!t.find);
@@ -407,6 +410,7 @@ import '../../styles/labs.css';
       if (t.field !== undefined && !(input.querySelector('input')?.value ?? '').trim()) return feedback(false, 'כתבו קודם מספר.');
       const [ok, why] = t.check!();
       feedback(ok, why);
+      helpUi.after(ok);
       report(t, ok);
     });
     btnNew.addEventListener('click', () => show(cur));

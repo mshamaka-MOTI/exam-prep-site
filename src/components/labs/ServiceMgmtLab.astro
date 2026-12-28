@@ -463,7 +463,7 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
         },
         prompt: () => { const a = st.tb[st.tbAsk]; return `במאזן הבוחן חסרה היתרה של <b>${a.name}</b> (בצד ה${a.side === 'd' ? 'חובה' : 'זכות'}). סכום הצד השני ידוע. כמה צריכה להיות היתרה כדי שהמאזן יתאזן?`; },
         check: (x) => {
-          const i = st.tbAsk, a = st.tb[i], m = missingAmount(st.tb, i), T = totals(st.tb);
+          const i = st.tbAsk >= 0 ? st.tbAsk : st.tbHl, a = st.tb[i], m = missingAmount(st.tb, i), T = totals(st.tb);
           const other = a.side === 'd' ? T.credit : T.debit;
           if (near(x, m, 0.5)) { reset({ view: 'tb', tb: st.tb, tbHl: i }); return [true, `נכון! סכום ה${a.side === 'd' ? 'זכות' : 'חובה'} <bdi dir="ltr">${num(other)}</bdi>, פחות שאר השורות בצד של החשבון: <bdi dir="ltr">${num(m)}</bdi>. עכשיו חובה = זכות.`]; }
           if (near(x, other, 0.5)) return [false, 'זה סכום הצד השני כולו. מורידים ממנו את שאר השורות שבאותו צד של החשבון החסר.'];

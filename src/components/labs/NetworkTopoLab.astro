@@ -82,6 +82,7 @@ import '../../styles/labs.css';
 
 <script>
   import { send } from '../../lib/track';
+  import { mountHelp } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="network-topo"]');
   if (root) init(root);
 
@@ -189,7 +190,7 @@ import '../../styles/labs.css';
     $('.nt-reset').addEventListener('click', reset);
 
     // ---- משימות ----
-    type Task = { id: string; title: string; prompt: string; setup?: () => void; field?: string; options?: { t: string; ok?: boolean; why: string }[]; check?: () => [boolean, string]; explore?: boolean };
+    type Task = { id: string; title: string; prompt: string; setup?: () => void; field?: string; answer?: () => number; options?: { t: string; ok?: boolean; why: string }[]; check?: () => [boolean, string]; explore?: boolean };
     const tasks: Task[] = [
       {
         id: 'star-one', title: 'כוכב: חוט אחד', setup: () => setTopo('star'),
@@ -219,7 +220,7 @@ import '../../styles/labs.css';
         ],
       },
       {
-        id: 'bus-normal', title: 'מדידה תקינה', field: 'Ω', setup: () => { setTopo('bus'); reset(); },
+        id: 'bus-normal', title: 'מדידה תקינה', field: 'Ω', answer: () => 60, setup: () => { setTopo('bus'); reset(); },
         prompt: 'מנתקים את המצבר (מודדים התנגדות רק כשאין מתח ברשת), ומחברים אוהמטר בין <b>CAN-H</b> ל־<b>CAN-L</b>. שני נגדי הסיום של 120 Ω מחוברים ותקינים. <b>כמה אוהם יראה המכשיר?</b> חשבו וכתבו את התשובה. את המכשיר הסתרנו בשלב הזה, כדי שתחשבו בעצמכם.',
         check: () => {
           const v = Number((input.querySelector('input')?.value ?? '').trim());
@@ -269,11 +270,13 @@ import '../../styles/labs.css';
       paintDots();
     };
     const feedback = (ok: boolean, html: string) => { fb.hidden = false; fb.dataset.ok = String(ok); fb.innerHTML = html; };
+    const helpUi = mountHelp(fb, input, () => tasks[cur]);
     const showTask = (i: number) => {
       cur = Math.max(0, Math.min(tasks.length - 1, i));
       const t = tasks[cur];
       chosen = null; fb.hidden = true;
       t.setup?.();
+      helpUi.reset(t);
       svg.querySelector<SVGGElement>('.nt-meter')!.style.visibility = t.id === 'bus-normal' ? 'hidden' : '';
       prompt.innerHTML = `<span class="lab-n">משימה ${cur + 1} מתוך ${tasks.length}:</span> ${t.prompt}`;
       input.innerHTML = '';
@@ -300,7 +303,7 @@ import '../../styles/labs.css';
       if (t.field !== undefined && !(input.querySelector('input')?.value ?? '').trim()) return feedback(false, 'כתבו קודם מספר.');
       const [ok, why] = t.check!();
       if (t.id === 'bus-normal') svg.querySelector<SVGGElement>('.nt-meter')!.style.visibility = '';
-      feedback(ok, why); report(t, ok);
+      feedback(ok, why); report(t, ok); helpUi.after(ok);
     });
     btnNext.addEventListener('click', () => showTask(cur + 1));
     btnPrev.addEventListener('click', () => showTask(cur - 1));

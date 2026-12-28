@@ -96,6 +96,7 @@ const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
 <script>
   import { icon } from '../../lib/icons';
   import { send } from '../../lib/track';
+  import { mountHelp, noteProbe } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="crank-forces"]');
   if (root) init(root);
 
@@ -188,11 +189,11 @@ const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
     const pick = (a: number, b: number, st: number) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
     const fmt = (n: number, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString('en-US');
     const num = () => Number((input.querySelector('input')?.value ?? '').replace(/,/g, '').trim());
-    const near = (x: number, y: number, rel: number) => Math.abs(x - y) <= Math.abs(y) * rel + 0.05;
+    const near = (x: number, y: number, rel: number) => (noteProbe(x, y), Math.abs(x - y) <= Math.abs(y) * rel + 0.05);
 
     type Task = {
       id: string; title: string; prompt: () => string;
-      setup?: () => void; field?: string;
+      setup?: () => void; field?: string; answer?: () => number;
       options?: { t: string; ok?: boolean; why: string }[];
       check?: () => [boolean, string];
       find?: Record<string, [boolean, string]>;
@@ -258,6 +259,7 @@ const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
       },
       {
         id: 'calc-beta', title: 'זווית הטלטל', field: '°',
+        answer: () => deg(Math.asin((nums.r / nums.l) * Math.sin(rad(nums.phi)))),
         setup: () => { nums = { r: pick(40, 50, 2), l: pick(140, 170, 5), phi: pick(20, 80, 5) }; setTheta(nums.phi); },
         prompt: () => `רדיוס הארכובה <b>r = ${nums.r} מ"מ</b>, אורך הטלטל <b>ℓ = ${nums.l} מ"מ</b>, וזווית הארכובה <b>φ = ${nums.phi}°</b>. חשבו את זווית הטלטל β.`,
         check: () => {
@@ -372,6 +374,7 @@ const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
     };
 
     // ---- הצגת משימה ----
+    const helpUi = mountHelp(fb, input, () => tasks[cur]);
     const show = (i: number) => {
       stop();
       cur = Math.max(0, Math.min(tasks.length - 1, i));
@@ -379,7 +382,7 @@ const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
       chosen = null;
       fb.hidden = true;
       onExploreAngle = () => {};
-      t.setup?.();
+      t.setup?.(); helpUi.reset(t);
       showRead = t.id !== 'max';
       draw(Number(theta.value));
       root.classList.toggle('lab-finding', !!t.find);
@@ -418,6 +421,7 @@ const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
       if (t.field !== undefined && !(input.querySelector('input')?.value ?? '').trim()) return feedback(false, 'כתבו קודם מספר.');
       const [ok, why] = t.check!();
       feedback(ok, why);
+      helpUi.after(ok);
       report(t, ok);
     });
     btnNew.addEventListener('click', () => show(cur));

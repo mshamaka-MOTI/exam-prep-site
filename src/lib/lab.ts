@@ -13,13 +13,106 @@ export type Task = {
   check?: (value: number) => [boolean, string];
   find?: Record<string, [boolean, string]>; // לחיצה על חלק באיור (.lab-hot[data-part])
   explore?: (box: HTMLElement) => void; // מצב חופשי: בונה את הפקדים בתוך box
+  answer?: () => number; // התשובה, למשימות שלא משוות בעזרת near
+  hint?: () => string; // רמז למשימת חישוב. בלי זה: הרמז מתוך check
+  solve?: () => string; // פתרון מודרך (HTML). בלי זה: נבנה מהרמז ומהסבר התשובה הנכונה
 };
 
 export const pick = (a: number, b: number, st = 1) => a + st * Math.floor(Math.random() * ((b - a) / st + 1));
 export const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
-export const near = (x: number, y: number, tol: number) => Math.abs(x - y) <= tol;
+// בפתרון המודרך קוראים ל־check עם NaN, ו־near רושם את הערכים שהתשובה הושוותה אליהם.
+// הראשון שמתקבל כנכון הוא התשובה, וההסבר שלו הוא הצבת המספרים.
+let probe: number[] | null = null;
+/** למעבדות עם near משלהן: קוראים לזה בתחילת near כדי שהפתרון המודרך ימצא את התשובה */
+export const noteProbe = (x: number, y: number) => { if (probe && Number.isNaN(x) && Number.isFinite(y)) probe.push(y); };
+export const near = (x: number, y: number, tol: number) => {
+  noteProbe(x, y);
+  return Math.abs(x - y) <= tol;
+};
+/** הרמז והפתרון של משימת חישוב, מתוך check (או מ־hint ו־solve של המשימה) */
+export function helpFor(t: Task): { hint: string; answer: number | null; why: string } {
+  let hint = t.hint?.() ?? '', answer: number | null = null, why = '';
+  if (!t.check) return { hint, answer, why };
+  const seen: number[] = [];
+  let last: [boolean, string] = [false, ''];
+  if (t.answer) seen.push(t.answer());
+  probe = seen;
+  try { last = t.check(NaN); } catch { /* משימה שלא מקבלת NaN */ } finally { probe = null; }
+  for (const c of seen) {
+    let r: [boolean, string];
+    try { r = t.check(c); } catch { continue; }
+    if (r[0]) { answer = c; why = r[1].replace(/^\s*(נכון|מצוין|יפה|בדיוק)[!.]?\s*/, ''); break; }
+  }
+  // הרמז: ההודעה של תשובה שגויה כללית (NaN לא מתאים לאף טעות מוכרת). לא משתמשים בה אם היא כבר מגלה את התשובה.
+  if (!hint && last[1] && !/כתבו|צריך למדוד/.test(last[1])) {
+    const h = last[1].replace(/^\s*(רמז|לא בדיוק|לא)[:.]?\s*/, '');
+    const plain = h.replace(/<[^>]+>/g, '').replace(/,/g, '');
+    const leak = answer !== null && (plain.includes(fmt(answer)) || plain.includes(String(Math.round(answer))));
+    if (!leak) hint = h;
+  }
+  return { hint, answer, why };
+}
 export const still = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+
+type HelpTask = Pick<Task, 'field' | 'answer' | 'hint' | 'solve'> & { check?: (value: number) => [boolean, string] };
+/**
+ * עזרה במשימות חישוב: כפתור רמז, ואחרי תשובה שגויה "פתרון מודרך" עם המספרים של השאלה,
+ * ואז "נסו שוב את אותה שאלה" (אותם מספרים, השדה מתרוקן). משותף ל־runLab ולמעבדות עם מנוע משלהן.
+ * check שלא מקבל ערך וקורא את השדה בעצמו נעטף: כותבים את הערך לשדה, בודקים, ומחזירים את מה שהיה.
+ */
+export function mountHelp(fb: HTMLElement, input: HTMLElement, current: () => HelpTask) {
+  const help = document.createElement('div');
+  help.className = 'lab-help';
+  help.innerHTML = '<div class="lab-help-btns"><button type="button" class="btn lab-hint-btn">💡 רמז</button> <button type="button" class="btn lab-solve-btn" hidden>פתרון מודרך</button></div><div class="lab-hint" hidden></div><div class="lab-solve" hidden></div>';
+  fb.before(help);
+  const q = <T extends HTMLElement>(sel: string) => help.querySelector<T>(sel)!;
+  const hintBtn = q<HTMLButtonElement>('.lab-hint-btn'), solveBtn = q<HTMLButtonElement>('.lab-solve-btn');
+  const hintBox = q('.lab-hint'), solveBox = q('.lab-solve');
+  const field = () => input.querySelector<HTMLInputElement>('input');
+  const asTask = (t: HelpTask): Task => {
+    const chk = t.check;
+    if (!chk || chk.length > 0) return t as Task;
+    return { ...(t as Task), check: (v: number) => { const el = field(), old = el?.value ?? ''; if (el) el.value = String(v); try { return chk(v); } finally { if (el) el.value = old; } } };
+  };
+  let info: ReturnType<typeof helpFor> | null = null;
+  const getInfo = () => (info ??= helpFor(asTask(current())));
+  const hasCalc = (t: HelpTask) => t.field !== undefined && !!t.check;
+  hintBtn.addEventListener('click', () => {
+    const h = getInfo().hint;
+    hintBox.innerHTML = '<b>רמז:</b> ' + (h || 'פתחו את ההסבר והנוסחאות של המעבדה. מצאו את הנוסחה שמקשרת בין מה שנתון בשאלה למה שמבקשים, כתבו אותה, ורק אחר כך הציבו מספרים.');
+    hintBox.hidden = false; hintBtn.hidden = true;
+  });
+  solveBtn.addEventListener('click', () => {
+    const t = current(), h = getInfo();
+    let html = t.solve?.() ?? '';
+    if (!html && h.answer !== null) html = '<ol>' + (h.hint ? '<li><b>מה עושים:</b> ' + h.hint + '</li>' : '') + '<li><b>מציבים את המספרים מהשאלה:</b> ' + h.why + '</li><li><b>התשובה:</b> <bdi dir="ltr">' + fmt(h.answer) + ' ' + (t.field ?? '') + '</bdi></li></ol>';
+    if (!html) html = h.hint ? '<b>הדרך:</b> ' + h.hint : '';
+    solveBox.innerHTML = '<p class="lab-solve-h">פתרון מודרך</p>' + html + '<p>עכשיו סגרו את הפתרון ופתרו בעצמכם את <b>אותה שאלה</b>, עם אותם מספרים.</p><button type="button" class="btn btn-main lab-retry">נסו שוב את אותה שאלה</button>';
+    solveBox.hidden = false; solveBtn.hidden = true; hintBox.hidden = true; hintBtn.hidden = true; fb.hidden = true;
+    solveBox.querySelector('.lab-retry')!.addEventListener('click', () => {
+      solveBox.hidden = true; fb.hidden = true;
+      const el = field(); if (el) { el.value = ''; el.focus(); }
+    });
+    solveBox.scrollIntoView({ block: 'nearest' });
+  });
+  return {
+    /** בכל כניסה למשימה ובכל "מספרים חדשים" */
+    reset(t: HelpTask) {
+      info = null;
+      help.hidden = !hasCalc(t);
+      hintBox.hidden = solveBox.hidden = solveBtn.hidden = true;
+      hintBtn.hidden = false;
+    },
+    /** אחרי בדיקה: בטעות מציעים פתרון מודרך, בהצלחה מסתירים אותו */
+    after(ok: boolean) {
+      const t = current();
+      if (!hasCalc(t)) return;
+      if (ok) { solveBtn.hidden = true; solveBox.hidden = true; return; }
+      if (getInfo().answer !== null || t.solve) solveBtn.hidden = false;
+    },
+  };
+}
 
 export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { onShow?: (t: Task) => void; speakFix?: (s: string) => string } = {}) {
   const topic = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
@@ -65,6 +158,7 @@ export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { on
   });
   let cur = 0;
   let chosen: number | null = null;
+  const helpUi = mountHelp(fb, input, () => tasks[cur]);
   const paintDots = () => dots.querySelectorAll('button').forEach((b, i) => {
     b.dataset.state = localStorage.getItem(KEY(tasks[i].id)) ?? '';
     b.setAttribute('aria-current', String(i === cur));
@@ -104,6 +198,7 @@ export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { on
     chosen = null;
     fb.hidden = true;
     t.setup?.();
+    helpUi.reset(t);
     opts.onShow?.(t);
     root.classList.toggle('lab-finding', !!t.find);
     svg.querySelectorAll<SVGElement>('.lab-hot').forEach((x) => { x.classList.remove('picked'); x.setAttribute('tabindex', t.find ? '0' : '-1'); });
@@ -143,6 +238,7 @@ export function runLab(root: HTMLElement, lab: string, tasks: Task[], opts: { on
     if (t.field !== undefined && !raw) return feedback(false, 'כתבו קודם מספר.');
     const [ok, why] = t.check!(Number(raw));
     feedback(ok, why);
+    helpUi.after(ok);
     report(t, ok);
   });
   btnNew.addEventListener('click', () => show(cur));
