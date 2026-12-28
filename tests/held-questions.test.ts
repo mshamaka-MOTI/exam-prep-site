@@ -19,6 +19,13 @@ test('שאלה שהנספח שלה חסר מוחזקת, ושאלה מוחזקת 
   assert.deepEqual(missing.sort(), [...HELD_QUESTIONS].sort());
 });
 
+test('אין בשיעורים קישור לשאלה מוחזקת', () => {
+  for (const f of walk('src/content/topics')) {
+    const s = readFileSync(f, 'utf8');
+    for (const id of HELD_QUESTIONS) assert.ok(!s.includes('#q-' + id.replace(/\//g, '-')), `${f}: ${id}`);
+  }
+});
+
 test('מספרי השאלות לפי מועד', () => {
   for (const s of ['2023-spring-a', '2023-spring-b'])
     assert.deepEqual(heldNumbers('97007', s), HELD_QUESTIONS.filter((id) => id.includes(`/${s}/`)).map((id) => Number(id.slice(-2))));

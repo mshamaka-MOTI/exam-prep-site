@@ -4,7 +4,7 @@
 export const HELD_QUESTIONS: readonly string[] = [
   // 97007 אביב 2023 מועד א׳
   '97007/2023-spring-a/q03',
-  '97007/2023-spring-a/q05',
+  '97007/2023-spring-a/q05', // בהחזרה: להוסיף שוב קישור ב"תרגול אחרי המעבדה" ב־topics/97007/fuel-injection.md
   '97007/2023-spring-a/q07',
   '97007/2023-spring-a/q23',
   '97007/2023-spring-a/q29',
