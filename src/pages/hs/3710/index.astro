@@ -6,7 +6,7 @@ import { url } from '../../../lib/url';
 import { labCatalog, labHref } from '../../../lib/labs-catalog';
 import { NEW_TASKS } from '../../../lib/snap-tasks';
 import { HS3710, unitAnchor, SOURCE_3710, type Cover } from '../../../data/hs3710';
-import { DECKS } from '../../../data/decks';
+import { DECKS as ALL_DECKS } from '../../../data/decks';
 
 const topics = new Map((await getCollection('topics')).map((t) => [t.id, t.data.title]));
 const labs = new Map((await labCatalog()).map((l) => [l.id, l]));
@@ -23,6 +23,7 @@ for (const s of HS3710) for (const u of s.units) {
 const all = HS3710.flatMap((s) => s.units);
 const count = (c: Cover) => all.filter((u) => u.cover === c).length;
 const coverText: Record<Cover, string> = { full: 'יש באתר', part: 'יש חלקית', none: 'חסר' };
+const DECKS = ALL_DECKS.filter((d) => d.track === '3710');
 const decksOf = (subject: string, unit: string) => DECKS.filter((d) => d.track === '3710' && d.subject === subject && d.unit === unit);
 const grades = ['י', 'יא', 'יב'] as const;
 const short = (title: string) => title.split(':')[0];

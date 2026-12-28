@@ -27,6 +27,8 @@ for (const s of subjects) for (const u of s.units) {
 }
 const deckOf = new Map(DECKS.map((d) => [d.id, d]));
 for (const u of subjects.flatMap((s) => s.units)) for (const id of u.decks ?? []) if (!deckOf.has(id)) throw new Error(`hs${code}/${u.n}: מצגת לא קיימת ${id}`);
+// מצגות שנכתבו ליחידה הזו, ואחריהן מצגות שמושאלות מהתמחות אחרת (u.decks)
+const decksOf = (s: string, u: { n: string; decks?: string[] }) => [...DECKS.filter((d) => d.track === code && d.subject === s && d.unit === u.n), ...(u.decks ?? []).map((id) => deckOf.get(id)!)];
 const all = subjects.flatMap((s) => s.units);
 const count = (c: Cover) => all.filter((u) => u.cover === c).length;
 const coverText: Record<Cover, string> = { full: 'יש באתר', part: 'יש חלקית', none: 'חסר' };
@@ -62,13 +64,13 @@ const hoursText = ([theory, lab]: [number, number]) => `${theory} ש' עיוני
             <summary>
               <span class="hs-num">{u.n}</span>
               <span class="hs-title">{u.title}</span>
-              {u.decks && <span class="hs-badge hs-deck">שקפים למורה</span>}
+              {decksOf(s.id, u).length > 0 && <span class="hs-badge hs-deck">שקפים למורה</span>}
               <span class={`hs-badge hs-${u.cover}`}>{coverText[u.cover]}</span>
             </summary>
             <div class="hs-body">
               <p class="muted hs-h">בתוכנית: {hoursText(u.hours)}</p>
               <ul class="hs-items">{u.items.map((i) => <li>{i}</li>)}</ul>
-              {u.decks?.map((id) => { const d = deckOf.get(id)!; return <p class="hs-row"><b>שקפים למורה:</b> <a href={url(`/hs/${d.track}/${id}/`)}>{d.title}</a> <span class="muted">({d.slides.length} שקפים, כ־{d.minutes} דקות. נכתבו ליחידה מקבילה ב־{d.track})</span></p>; })}
+              {decksOf(s.id, u).map((d) => <p class="hs-row"><b>שקפים למורה:</b> <a href={url(`/hs/${d.track}/${d.id}/`)}>{d.title}</a> <span class="muted">({d.slides.length} שקפים, כ־{d.minutes} דקות{d.track !== code && `. נכתבו ליחידה מקבילה ב־${d.track}`})</span></p>)}
               {u.lessons.length > 0 && (
                 <p class="hs-row"><b>שיעורים:</b> {u.lessons.map((id, i) => <>{i > 0 && ' · '}<a href={url(`/topic/${id}/`)}>{short(topics.get(id)!)}</a> <bdi class="muted">({id.split('/')[0]})</bdi></>)}</p>
               )}

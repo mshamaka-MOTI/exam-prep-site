@@ -1,0 +1,218 @@
+---
+// נגן שקפים ליחידת הוראה למורה (src/data/decks.ts): הקרנה במסך מלא, חיצים או רווח למעבר, N להערות המורה.
+// הדפים hs/3710/[deck] ו־hs/3720/[deck] רק בוחרים מצגת ומעבירים אותה לכאן.
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import type { Deck } from '../../data/decks';
+import { HS3710 } from '../../data/hs3710';
+import { HS3720 } from '../../data/hs3720';
+import Engine3dLab from '../labs/Engine3dLab.astro';
+import EngineCurves from './EngineCurves.astro';
+import MeterSim from './MeterSim.astro';
+import FlexRaySim from './FlexRaySim.astro';
+import MostRingSim from './MostRingSim.astro';
+
+// מעבדות שאפשר לשבץ בשקף. מעבדה חדשה ביחידה: מייבאים ומוסיפים כאן.
+const LABS = { 'engine-3d': Engine3dLab, 'engine-curves': EngineCurves, 'meter-sim': MeterSim, 'flexray-sim': FlexRaySim, 'most-ring': MostRingSim } as const;
+
+const { deck } = Astro.props as { deck: Deck };
+for (const s of deck.slides) if (s.lab && !(s.lab in LABS)) throw new Error(`deck ${deck.id}: מעבדה ${s.lab} לא מיובאת בנגן`);
+const subj = { '3710': HS3710, '3720': HS3720 }[deck.track].find((s) => s.id === deck.subject)!;
+const unit = subj.units.find((u) => u.n === deck.unit)!;
+if (!unit) throw new Error(`deck ${deck.id}: יחידה ${deck.subject}/${deck.unit} לא במפה`);
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// מספר עם יחידה ("12 V 5 W") ונוסחה ("P = U·I") נקראים משמאל לימין גם בתוך משפט בעברית
+const UNIT = '\\d[\\d.,–]*\\s?(?:mA|kΩ|Ω|kW|W|A|V|Nm|bar|g/kWh|rpm|°C)(?![A-Za-z])';
+const F = '[\\w·×/+−()²³.\\sΩη°%]';
+const LTR = new RegExp(`[\\w(]${F}*(?:=|\\S[·×]\\S)(?:${F}|=)*[\\w)²³%°Ω]|${UNIT}(?:\\s${UNIT})*`, 'g');
+const md = (s: string) => esc(s).replace(LTR, (m) => `<bdi dir="ltr">${m}</bdi>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const total = deck.slides.length;
+const letters = ['א', 'ב', 'ג', 'ד'];
+---
+
+<Base title={`${deck.title} – שקפים למורה`} description={`יחידת הוראה להקרנה בכיתה: ${deck.title}. כיתה ${subj.grade}', ${subj.title}, התמחות ${deck.track}.`}>
+  <p class="muted"><a href={url('/hs/')}>נתיב התיכון</a> › <a href={url(`/hs/${deck.track}/`)}>{deck.track}</a> › כיתה {subj.grade}' · {subj.title} · יחידה {unit.n}</p>
+  <h1>{deck.title}</h1>
+  <p class="muted">שקפים למורה, להקרנה בכיתה · {total} שקפים · כ־{deck.minutes} דקות</p>
+
+  <div class="dk-bar">
+    <button type="button" class="btn btn-main" id="dk-full">הקרנה במסך מלא</button>
+    <button type="button" class="btn btn-quiet" id="dk-notes-btn" aria-pressed="false">הערות למורה (N)</button>
+    <span class="muted dk-keys">מעבר: חיצים או רווח · מסך מלא: F · יציאה: Esc</span>
+  </div>
+
+  <div class="dk" id="dk" tabindex="0" aria-roledescription="מצגת" aria-label={deck.title}>
+    <div class="dk-stage">
+      {deck.slides.map((s, i) => (
+        <section class={`dk-s${s.kind ? ' dk-' + s.kind : ''}`} data-i={i} hidden={i > 0} aria-label={`שקף ${i + 1} מתוך ${total}`}>
+          <h2>{s.t}</h2>
+          {s.kind === 'title' && <ul class="dk-goals">{deck.goals.map((g) => <li set:html={md(g)} />)}</ul>}
+          <div class={`dk-body${s.fig && s.b ? ' dk-split' : ''}`}>
+            {s.fig && <figure class="dk-fig"><img src={url(s.fig.src)} alt={s.fig.alt} width={s.fig.w} height={s.fig.h} loading="lazy" /></figure>}
+            {s.b && <ul class={s.kind === 'title' ? 'dk-sub' : 'dk-pts'}>{s.b.map((x) => <li set:html={md(x)} />)}</ul>}
+          </div>
+          {s.table && (
+            <table class="dk-table">
+              <thead><tr>{s.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+              <tbody>{s.table.rows.map((r) => <tr>{r.map((c, j) => j === 0 ? <th scope="row" set:html={md(c)} /> : <td set:html={md(c)} />)}</tr>)}</tbody>
+            </table>
+          )}
+          {s.check && (
+            <div class="dk-check">
+              <p class="dk-q" set:html={md(s.check.q)} />
+              <ol class="dk-opts">{s.check.opts.map((o, j) => <li data-ok={j + 1 === s.check!.ok ? '1' : undefined}><span class="dk-l">{letters[j]}</span> <Fragment set:html={md(o)} /></li>)}</ol>
+              <button type="button" class="btn btn-quiet dk-reveal">הצגת התשובה</button>
+              <p class="dk-why" hidden set:html={md(s.check.why)} />
+            </div>
+          )}
+          {s.lab && (() => { const Lab = LABS[s.lab as keyof typeof LABS]; return <div class="dk-lab"><Lab /></div>; })()}
+          {s.note && <aside class="dk-note" hidden><b>למורה:</b> <Fragment set:html={md(s.note)} /></aside>}
+        </section>
+      ))}
+    </div>
+    <div class="dk-nav">
+      <button type="button" class="btn btn-sm" id="dk-prev" aria-label="השקף הקודם">→ הקודם</button>
+      <span class="dk-count" aria-live="polite"><span id="dk-n">1</span> / {total}</span>
+      <button type="button" class="btn btn-sm btn-main" id="dk-next" aria-label="השקף הבא">הבא ←</button>
+    </div>
+    <div class="dk-prog"><span id="dk-prog"></span></div>
+  </div>
+
+  {deck.sheet && (
+    <section class="card dk-sheet">
+      <div class="dk-sheet-head">
+        <h2>{deck.sheet.title}</h2>
+        <button type="button" class="btn btn-quiet" id="dk-print">הדפסת דף העבודה</button>
+      </div>
+      <p class="dk-names">שמות: ____________________ כיתה: ________ תאריך: ________</p>
+      <h3>{deck.sheet.heads?.[0] ?? 'ציוד'}</h3>
+      <ul>{deck.sheet.tools.map((x) => <li set:html={md(x)} />)}</ul>
+      <h3>{deck.sheet.heads?.[1] ?? 'מהלך העבודה'}</h3>
+      <ol>{deck.sheet.steps.map((x) => <li set:html={md(x)} />)}</ol>
+      <h3>{deck.sheet.heads?.[2] ?? 'תוצאות'}</h3>
+      <div class="dk-scroll" tabindex="0" role="region" aria-label="טבלת תוצאות">
+        <table class="dk-table">
+          <thead><tr>{deck.sheet.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+          <tbody>{deck.sheet.table.rows.map((r) => <tr>{r.map((c, j) => j === 0 ? <th scope="row">{c}</th> : <td>{c}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <h3>שאלות</h3>
+      <ol class="dk-ask">{deck.sheet.questions.map((x) => <li set:html={md(x)} />)}</ol>
+    </section>
+  )}
+
+  <section class="card">
+    <h2>להעמקה ולתלמידים</h2>
+    <ul>{deck.more.map(([t, p]) => <li><a href={p.startsWith('http') ? p : url(p)}>{t}</a></li>)}</ul>
+    <p class="muted">היחידה נכתבה לפי תוכנית הלימודים של {deck.track}. היא עוד בשלב ניסיון: הערות ותיקונים יתקבלו בברכה.</p>
+  </section>
+</Base>
+
+<style>
+  .dk-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0; }
+  .dk-keys { font-size: 0.85rem; }
+  .dk { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; aspect-ratio: 16 / 9; min-height: 420px; overflow: hidden; outline: none; }
+  .dk:focus-visible { box-shadow: 0 0 0 3px var(--accent-line); }
+  .dk-stage { flex: 1; overflow: auto; padding: 3% 5% 1%; font-size: clamp(15px, 1.6vw, 22px); }
+  .dk:fullscreen { border-radius: 0; border: 0; aspect-ratio: auto; height: 100vh; }
+  .dk:fullscreen .dk-stage { font-size: clamp(18px, min(2.2vw, 3.4vh), 40px); padding: 2.5% 6% 1%; }
+  .dk-s h2 { font-size: 1.7em; margin: 0 0 0.6em; color: var(--navy); }
+  .dk-title, .dk-section { display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+  .dk-s[hidden] { display: none; } /* גובר על display: flex של שקפי פתיחה וכותרת */
+  .dk-title h2 { font-size: 2.2em; }
+  .dk-section h2 { font-size: 2.4em; text-align: center; color: var(--accent); }
+  .dk-sub { list-style: none; padding: 0; color: var(--muted); font-size: 1.1em; }
+  .dk-goals { font-size: 0.95em; margin-top: 1em; }
+  .dk-pts { font-size: 1.15em; line-height: 1.6; }
+  .dk-pts li { margin: 0.35em 0; }
+  .dk-split { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; align-items: center; }
+  .dk-fig { margin: 0; text-align: center; }
+  .dk-fig img { max-width: 100%; height: auto; max-height: 58vh; }
+  .dk:fullscreen .dk-fig img { max-height: 70vh; }
+  .dk:fullscreen .dk-fig img[src$=".svg"] { width: 100%; object-fit: contain; } /* איור וקטורי ממלא את המסך בהקרנה */
+  .dk-table { width: 100%; border-collapse: collapse; font-size: 1em; margin-top: 0.4em; }
+  .dk-table th, .dk-table td { border: 1px solid var(--line); padding: 0.45em 0.6em; text-align: start; vertical-align: top; }
+  .dk-stage .dk-table th, .dk-stage .dk-table td { font-size: 0.9em; line-height: 1.4; }
+  .dk-table thead th { background: var(--accent-soft); }
+  .dk-table tbody th { background: var(--teal-soft); white-space: nowrap; }
+  .dk-q { font-size: 1.35em; font-weight: 600; }
+  .dk-opts { list-style: none; padding: 0; display: grid; gap: 0.5em; font-size: 1.2em; }
+  .dk-opts li { border: 2px solid var(--line); border-radius: var(--r-1); padding: 0.4em 0.8em; }
+  .dk-l { display: inline-block; min-width: 1.6em; font-weight: 700; color: var(--accent); }
+  .dk-check.on li[data-ok] { border-color: var(--good); background: var(--good-bg); }
+  .dk-why { font-size: 1.05em; padding: 0.6em 0.9em; background: var(--good-bg); border-inline-start: 4px solid var(--good); }
+  .dk-lab { font-size: 16px; }
+  .dk-note { margin-top: 1em; padding: 0.6em 0.9em; font-size: 0.85em; background: var(--warn-bg); border: 1px dashed var(--warn-line); color: var(--warn-ink); border-radius: var(--r-1); }
+  .dk-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--line); }
+  .dk-count { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .dk-prog { height: 4px; background: var(--line); }
+  .dk-prog span { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.2s; }
+  .dk-sheet-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  .dk-scroll { overflow-x: auto; }
+  .dk-sheet td { min-width: 5em; height: 2.4em; }
+  .dk-names { display: none; }
+  @media print {
+    :global(main:has(.dk-sheet) > *:not(.dk-sheet)) { display: none !important; }
+    .dk-sheet { border: 0; box-shadow: none; padding: 0; }
+    .dk-names { display: block; }
+    #dk-print { display: none; }
+    .dk-ask li { margin-bottom: 3em; }
+    .dk-ask li:last-child { margin-bottom: 0; }
+    :global(html), :global(body), :global(main) { min-height: 0 !important; height: auto !important; padding-block: 0 !important; margin-block: 0 !important; }
+  }
+  @media (max-width: 700px) { .dk { aspect-ratio: auto; } .dk-split { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const dk = document.getElementById('dk')!;
+  const slides = [...dk.querySelectorAll<HTMLElement>('.dk-s')];
+  const nEl = document.getElementById('dk-n')!;
+  const prog = document.getElementById('dk-prog')!;
+  const notesBtn = document.getElementById('dk-notes-btn')!;
+  let cur = 0;
+  let notes = false;
+  const show = (i: number) => {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, j) => { s.hidden = j !== cur; });
+    nEl.textContent = String(cur + 1);
+    prog.style.width = `${((cur + 1) / slides.length) * 100}%`;
+    dk.querySelector('.dk-stage')!.scrollTop = 0;
+    history.replaceState(null, '', `#${cur + 1}`);
+  };
+  const setNotes = (on: boolean) => {
+    notes = on;
+    dk.querySelectorAll<HTMLElement>('.dk-note').forEach((n) => { n.hidden = !on; });
+    notesBtn.setAttribute('aria-pressed', String(on));
+  };
+  // אחרי לחיצת עכבר המיקוד חוזר למצגת, כדי שרווח ימשיך לשקף הבא. בהפעלה מהמקלדת הוא נשאר על הכפתור
+  const refocus = (e: MouseEvent) => { if (e.detail > 0) dk.focus({ preventScroll: true }); };
+  document.getElementById('dk-next')!.addEventListener('click', (e) => { show(cur + 1); refocus(e); });
+  document.getElementById('dk-prev')!.addEventListener('click', (e) => { show(cur - 1); refocus(e); });
+  notesBtn.addEventListener('click', (e) => { setNotes(!notes); refocus(e); });
+  const full = () => (document.fullscreenElement ? document.exitFullscreen() : dk.requestFullscreen?.());
+  document.getElementById('dk-full')!.addEventListener('click', () => { full(); dk.focus(); });
+  dk.querySelectorAll<HTMLButtonElement>('.dk-reveal').forEach((b) => b.addEventListener('click', () => {
+    const c = b.closest('.dk-check')!;
+    c.classList.add('on');
+    (c.querySelector('.dk-why') as HTMLElement).hidden = false;
+    b.hidden = true;
+    dk.focus({ preventScroll: true }); // הכפתור נעלם, והמיקוד לא הולך לאיבוד
+  }));
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable]')) return;
+    if (t.closest('.dk-lab') && e.key !== 'PageDown' && e.key !== 'PageUp') return; // מקשים בתוך מעבדה שייכים למעבדה
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === ' ' && t.closest('button, a, summary, [role="button"]')) return; // רווח על כפתור מפעיל את הכפתור
+    // בעברית "קדימה" הוא שמאלה
+    if (['ArrowLeft', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+    else if (['ArrowRight', 'PageUp'].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'n' || e.key === 'N' || e.key === 'מ') setNotes(!notes);
+    else if (e.key === 'f' || e.key === 'F' || e.key === 'כ') full();
+  });
+  document.getElementById('dk-print')?.addEventListener('click', () => window.print());
+  const h = Number(location.hash.slice(1));
+  show(h >= 1 ? h - 1 : 0);
+</script>
