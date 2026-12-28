@@ -137,8 +137,10 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     theta.addEventListener('input', draw);
     let raf = 0;
     const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; };
+    let fresh = true;
     play.addEventListener('click', () => {
       if (raf) return stop();
+      if (fresh) { fresh = false; setTheta(0); } // ההפעלה הראשונה מתחילה מאפס
       if (still()) { setTheta((cyc() + 30) % 720); return; }
       play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
       const step = () => { setTheta((cyc() + 2) % 720); raf = requestAnimationFrame(step); };

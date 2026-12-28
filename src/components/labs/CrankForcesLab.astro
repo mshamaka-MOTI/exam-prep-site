@@ -174,8 +174,10 @@ const wy0 = py0 - Math.sqrt(L * L - (px0 - CX) ** 2);
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
     let raf = 0;
     const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; };
+    let fresh = true;
     play.addEventListener('click', () => {
       if (raf) return stop();
+      if (fresh) { fresh = false; setTheta(0); } // ההפעלה הראשונה מתחילה מאפס
       if (still()) { setTheta((Number(theta.value) + 30) % 181); return; }
       play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
       const step = () => { setTheta((Number(theta.value) + 1) % 181); onExploreAngle(); raf = requestAnimationFrame(step); };

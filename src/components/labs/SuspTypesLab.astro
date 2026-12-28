@@ -249,7 +249,7 @@ const practice = {
       root.querySelectorAll<HTMLElement>('[data-row]').forEach((r) => r.classList.toggle('on', r.dataset.row === st.type));
     };
     // ---- הפעלה: מחזור של 3.6 שניות ----
-    let raf = 0, last = 0, playing = false, seen = false;
+    let raf = 0, last = 0, playing = false, seen = false, fresh = true;
     const loop = (now: number) => {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now; st.t = (st.t + dt / 3.6) % 1;
@@ -265,7 +265,7 @@ const practice = {
     };
     const stop = () => { playing = false; sync(); };
     const stepBy = (d: number) => { stop(); st.t = ((st.t + d) % 1 + 1) % 1; draw(); };
-    play.addEventListener('click', () => { if (still()) { stepBy(0.05); return; } playing = !playing; sync(); });
+    play.addEventListener('click', () => { if (fresh) { fresh = false; st.t = 0; draw(); } if (still()) { stepBy(0.05); return; } playing = !playing; sync(); }); // ההפעלה הראשונה מתחילה מאפס
     $('.su2-next').addEventListener('click', () => stepBy(0.05));
     $('.su2-prev').addEventListener('click', () => stepBy(-0.05));
     range.addEventListener('input', () => { stop(); st.t = Number(range.value) / 100; draw(); });

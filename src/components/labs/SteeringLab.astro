@@ -252,7 +252,7 @@ const practice = {
     };
 
     // ---- הפעלה: ההגה מסתובב לשני הצדדים ----
-    let raf = 0, last = 0, ph = Math.asin(Math.max(-1, Math.min(1, st.sw / 360))), playing = false, seen = false;
+    let raf = 0, last = 0, ph = Math.asin(Math.max(-1, Math.min(1, st.sw / 360))), playing = false, seen = false, fresh = true;
     const loop = (now: number) => {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now; ph += dt * 0.7;
@@ -271,7 +271,7 @@ const practice = {
     const nudge = (d: number) => { stop(); st.sw = Math.max(-SW_MAX, Math.min(SW_MAX, st.sw + d)); draw(); };
     play.addEventListener('click', () => {
       if (still()) { nudge(st.sw >= SW_MAX ? -2 * SW_MAX : 60); return; } // בלי תנועה: צעדים של 60° בהגה
-      playing = !playing; if (playing) ph = Math.asin(Math.max(-1, Math.min(1, st.sw / 400))); sync();
+      playing = !playing; if (playing && fresh) { st.sw = 0; draw(); } fresh = false; if (playing) ph = Math.asin(Math.max(-1, Math.min(1, st.sw / 400))); sync();
     });
     $('.st-plus').addEventListener('click', () => nudge(30));
     $('.st-minus').addEventListener('click', () => nudge(-30));

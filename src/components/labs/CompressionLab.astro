@@ -180,8 +180,10 @@ import '../../styles/labs.css';
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
     let raf = 0;
     const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; };
+    let fresh = true;
     play.addEventListener('click', () => {
       if (raf) return stop();
+      if (fresh) { fresh = false; setTheta(0); } // ההפעלה הראשונה מתחילה מאפס
       if (still()) { setTheta((Number(theta.value) + 90) % 720); return; } // בלי תנועה: קפיצה של רבע מהלך בכל לחיצה
       play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
       const step = () => { setTheta((Number(theta.value) + 3) % 720); raf = requestAnimationFrame(step); };

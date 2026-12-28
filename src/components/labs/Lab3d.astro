@@ -197,6 +197,7 @@ const practice = p.practice[topicId] || [];
     let sheet: any = null;
     let frame: HTMLIFrameElement | null = null;
     let step = 0;
+    let started = false; // בפעם הראשונה שהתנועה מתחילה, היא מתחילה מאפס ולא מתמונת המצב
     const steps = [...root.querySelectorAll<HTMLElement>('.l3d-step')];
     const stepBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
     const call = (fn: (s: any) => void) => { if (sheet) try { fn(sheet); } catch { /* המודל עוד לא מוכן */ } };
@@ -209,7 +210,7 @@ const practice = p.practice[topicId] || [];
       const live = root.hasAttribute('data-live');
       if (step === 0) call((s) => { if (!live) s.setPlaying(false); s.setLayer('callouts', true); });
       if (step === 1 && !live) call((s) => s.setPlaying(false));
-      if (step === 2) call((s) => s.setPlaying(!reduced()));
+      if (step === 2) call((s) => { if (!started && !live) { s.jumpTo(0, 0); started = true; } s.setPlaying(!reduced()); });
     };
     stepBtns.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.go))));
     $('.l3d-prev').addEventListener('click', () => show(step - 1));

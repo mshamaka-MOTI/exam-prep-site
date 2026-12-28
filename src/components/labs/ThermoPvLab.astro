@@ -194,10 +194,11 @@ import '../../styles/labs.css';
 
     // ---- הפעלה: הלוך ושוב ----
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
-    let raf = 0, dir = -1;
+    let raf = 0, dir = 1, fresh = true;
     const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + ' הפעלה'; };
     play.addEventListener('click', () => {
       if (raf) return stop();
+      if (fresh) { fresh = false; x.value = '0'; dir = 1; draw(); } // ההפעלה הראשונה מתחילה מהערך הנמוך ועולה
       if (still()) { x.value = String((Number(x.value) + 25) % 101); draw(); return; }
       play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
       const step = () => {

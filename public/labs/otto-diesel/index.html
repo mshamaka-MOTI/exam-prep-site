@@ -334,7 +334,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
 function show(i) {
   if (i === cur) return;
-  cur = i; time = i === 3 ? 0 : 1.6;
+  cur = i; time = 0;
   buildCyl(SC[i]); buildGraph(SC[i], i);
   document.getElementById('time').max = SC[i].T;
   document.getElementById('scTitle').textContent = SC[i].title;
@@ -419,6 +419,7 @@ window.__sheet = {
   model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
 };
 const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+if (!playing && cur !== 3) time = 1.6; // תמונת מצב בלבד. כשמפעילים, מתחילים מאפס
 if (q.has('t')) time = clamp(+q.get('t'), 0, SC[cur].T);
 setPlaying(playing);
 render();

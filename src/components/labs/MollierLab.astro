@@ -207,7 +207,7 @@ const r0 = (n: number) => Math.round(n);
     });
 
     // ---- הפעלה: הקרר זורם במחזור ----
-    let raf = 0, last = 0, playing = false, seen = false;
+    let raf = 0, last = 0, playing = false, seen = false, fresh = true;
     const loop = (now: number) => {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now; st.t = (st.t + dt / 12) % 1;
@@ -224,7 +224,7 @@ const r0 = (n: number) => Math.round(n);
     const stop = () => { playing = false; sync(); };
     play.addEventListener('click', () => {
       if (still()) { st.t = (st.t + 0.0625) % 1; drawAll(false); return; }
-      playing = !playing; sync();
+      playing = !playing; if (playing && fresh) { st.t = 0; drawAll(false); } fresh = false; sync(); // ההפעלה הראשונה מתחילה מתחילת המחזור
     });
     tIn.addEventListener('input', () => { stop(); st.t = Number(tIn.value) / 1000; drawAll(false); });
     (Object.keys(ins) as (keyof typeof ins)[]).forEach((k) => ins[k].addEventListener('input', () => { st[k] = Number(ins[k].value); drawAll(false); }));
