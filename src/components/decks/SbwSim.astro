@@ -1,0 +1,82 @@
+---
+// סימולטור לשקפים: היגוי ללא מוט. יחס משתנה לפי מהירות, ומה קורה כשרכיבים נכשלים (שני ערוצים, הצבעה בין שלושה חיישנים).
+// היחסים (5.7:1 בעמידה עד 16:1 ב־120) הם דוגמה ללימוד, לא נתוני יצרן. 200° לכל צד: Lexus RZ.
+const faults = [['s1', 'חיישן 1'], ['s2', 'חיישן 2'], ['ma', 'מנוע א'], ['mb', 'מנוע ב'], ['pa', 'מצבר ראשי'], ['pb', 'הזנת גיבוי']];
+---
+<div class="sw" id="sw">
+  <div class="sw-main">
+    <svg viewBox="0 0 420 300" role="img" aria-label="הגה למעלה וגלגלים קדמיים למטה, מחוברים בחוטים דרך שני ערוצים">
+      <g id="sw-wh" transform="translate(210 62)"><circle r="44" fill="none" stroke="var(--ink)" stroke-width="9" /><path d="M-40 0 H40 M0 0 V40" stroke="var(--ink)" stroke-width="7" /><circle cy="-44" r="6" fill="#facc15" /></g>
+      <path id="sw-la" d="M180 112 V206" class="sw-l" /><path id="sw-lb" d="M240 112 V206" class="sw-l" />
+      <text x="164" y="164" class="sw-t">א</text><text x="256" y="164" class="sw-t">ב</text>
+      <path d="M70 236 H350" stroke="#94a3b8" stroke-width="9" />
+      <rect id="sw-ma" x="146" y="208" width="60" height="42" rx="7" class="sw-m" /><rect id="sw-mb" x="214" y="208" width="60" height="42" rx="7" class="sw-m" />
+      <text x="176" y="235" class="sw-t sw-in">מנוע א</text><text x="244" y="235" class="sw-t sw-in">מנוע ב</text>
+      <g id="sw-w1" transform="translate(56 236)"><rect x="-13" y="-42" width="26" height="84" rx="8" fill="#334155" /></g><g id="sw-w2" transform="translate(364 236)"><rect x="-13" y="-42" width="26" height="84" rx="8" fill="#334155" /></g>
+    </svg>
+    <div class="sw-side">
+      <label>זווית ההגה: <output id="sw-ho" dir="ltr"></output><input type="range" id="sw-h" min="-200" max="200" step="10" value="60" /></label>
+      <label>מהירות: <output id="sw-vo" dir="ltr"></output><input type="range" id="sw-v" min="0" max="120" step="10" value="0" /></label>
+      <dl class="sw-r"><dt>זווית הגלגלים</dt><dd id="sw-a"></dd><dt>ברכב רגיל (16:1) היה צריך לסובב</dt><dd id="sw-c"></dd><dt>שלושת החיישנים מודדים</dt><dd id="sw-s"></dd></dl>
+    </div>
+  </div>
+  <fieldset class="sw-f"><legend>מקלקלים רכיב:</legend>
+    {faults.map(([v, t]) => <label><input type="checkbox" value={v} /><span>{t}</span></label>)}
+  </fieldset>
+  <p class="sw-msg" id="sw-msg" role="status"></p>
+</div>
+
+<style>
+  .sw { display: grid; gap: 10px; }
+  .sw-main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+  .sw svg { width: 100%; max-height: 42vh; }
+  .sw-l { stroke: #16a34a; stroke-width: 5; stroke-dasharray: 8 6; } .sw-l.off { stroke: #dc2626; stroke-dasharray: 2 12; }
+  .sw-m { fill: #dcfce7; stroke: #15803d; stroke-width: 2; } .sw-m.off { fill: #fee2e2; stroke: #b91c1c; stroke-dasharray: 5 4; }
+  .sw-t { text-anchor: middle; font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: var(--ink); } .sw-t.sw-in { fill: #0f172a; font-size: 14px; }
+  .sw-side { display: grid; gap: 8px; } .sw-side label { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; font-weight: 600; }
+  .sw-side input { grid-column: 1 / -1; width: 100%; min-height: 30px; direction: ltr; accent-color: var(--accent); }
+  .sw-r { margin: 0; } .sw-r dt { font-size: 0.92rem; color: var(--muted); } .sw-r dd { margin: 0 0 4px; font-weight: 700; font-size: 1.1rem; direction: ltr; text-align: right; }
+  .sw-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .sw-f legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .sw-f label { position: relative; } .sw-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+  .sw-f span { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .sw-f input:checked + span { background: var(--bad); border-color: var(--bad); color: #fff; } .sw-f input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .sw-msg { margin: 0; padding: 8px 12px; min-height: 3.4em; border-inline-start: 4px solid var(--good); background: var(--good-bg); }
+  .sw-msg.warn { border-color: var(--warn-line); background: var(--warn-bg); } .sw-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 700px) { .sw-main { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.getElementById('sw')!;
+  const $ = (s: string) => document.getElementById('sw-' + s)!;
+  const h = $('h') as HTMLInputElement, v = $('v') as HTMLInputElement;
+  const boxes = [...root.querySelectorAll<HTMLInputElement>('.sw-f input')];
+  let last = 0; // הזווית האחרונה של הגלגלים, כשאין מי שיזיז אותם
+  const draw = () => {
+    const bad = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
+    const hand = +h.value, speed = +v.value;
+    const a = !bad.has('ma') && !bad.has('pa'), b = !bad.has('mb') && !bad.has('pb');
+    const sensors = !(bad.has('s1') && bad.has('s2')), power = !bad.has('pa') || !bad.has('pb');
+    const works = (a || b) && sensors;
+    if (works) last = hand / (5.7 + (16 - 5.7) * (speed / 120));
+    const read = [bad.has('s1') ? hand + 90 : hand, bad.has('s2') ? hand - 70 : hand, hand];
+    $('ho').textContent = `${hand}°`; $('vo').textContent = `${speed} km/h`;
+    $('a').textContent = works ? `${last.toFixed(1)}°` : '—'; $('c').textContent = works ? `${Math.round(last * 16)}°` : '—';
+    $('s').textContent = power ? read.map((x, i) => `${i + 1}: ${x}°`).join('   ') : '—';
+    $('wh').setAttribute('transform', `translate(210 62) rotate(${hand})`);
+    $('w1').setAttribute('transform', `translate(56 236) rotate(${last})`); $('w2').setAttribute('transform', `translate(364 236) rotate(${last})`);
+    for (const [k, on] of [['a', a], ['b', b]] as const) { $('l' + k).classList.toggle('off', !on); $('m' + k).classList.toggle('off', !on); }
+    let t = 'הכול תקין. הזיזו את המהירות וראו איך אותה זווית הגה מפנה את הגלגלים פחות.', c = '';
+    if (!(a || b)) { t = 'שני הערוצים נפלו: ההגה מסתובב, והגלגלים לא מגיבים. בלי מוט אין גיבוי מכני, ולכן התכנון חייב למנוע מצב כזה.'; c = 'bad'; }
+    else if (!sensors) { t = 'שני חיישנים טועים. אין רוב, והמחשב לא יודע למי להאמין. אסור להמשיך לנסוע.'; c = 'bad'; }
+    else if (bad.size) {
+      const p: string[] = [];
+      if (!a || !b) p.push(`ערוץ ${a ? 'ב' : 'א'} נפל, וערוץ ${a ? 'א' : 'ב'} ממשיך לבד.`);
+      if (bad.has('s1') || bad.has('s2')) p.push('חיישן אחד טועה, ושני האחרים מסכימים: המחשב מתעלם ממנו.');
+      t = `${p.join(' ')} יש היגוי, נדלקת אזהרה, ועוצרים במקום בטוח.`; c = 'warn';
+    }
+    if ($('msg').textContent !== t) $('msg').textContent = t;
+    $('msg').className = `sw-msg ${c}`;
+  };
+  root.addEventListener('input', draw);
+  draw();
+</script>

@@ -164,7 +164,7 @@ const sys12: Unit[] = [
     lessons: ['737911/adas', '737913/adas', '737921/adas', '737913/body-systems', '737911/lighting'],
     labs: ['adas-3d', 'sae-levels'],
     snap: ['auto-lights'],
-    cover: 'part', gap: 'מערכות עתידיות בתא הנהג, למשל תצוגה עילית ומציאות רבודה. התראת עייפות עם מצלמה כבר מוסברת' },
+    cover: 'full' },
   { n: '18', title: 'בקרת אקלים', hours: [20, 10],
     items: ['תפקיד המערכת', 'מדחס, מייבש, שסתום התפשטות, מעבה ומאייד', 'חיישנים, יחידת בקרה ומפעילים'],
     lessons: ['737003/air-conditioning', '97007/air-conditioning', '737919/thermal-management'],
@@ -201,7 +201,7 @@ const veh12: Unit[] = [
     items: ['היגוי הידראולי', 'היגוי חשמלי', 'היגוי ללא מוט היגוי (By Wire)'],
     lessons: ['737913/steering-systems', '737913/chassis', '97006/steering-tires-suspension', '97007/steering-alignment'],
     labs: ['eps-3d'],
-    cover: 'part', gap: 'היגוי ללא מוט (Steer-by-wire): יש פסקה אחת, בלי מבנה, תרשים ומצבי תקלה' },
+    cover: 'full' },
 ];
 
 const comm11: Unit[] = [
