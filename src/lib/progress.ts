@@ -49,6 +49,18 @@ export function stampOld(ids: string[]) {
   if (changed) localStorage.setItem(HIST, JSON.stringify(h));
 }
 
+// ---- השיעור האחרון שנפתח, לכפתור "המשך מהמקום שעצרת" בדף הבית ----
+const LAST = 'rp:last';
+export function setLast(id: string, t = Date.now()) {
+  try { localStorage.setItem(LAST, JSON.stringify({ id, t })); } catch { /* מצב פרטי */ }
+}
+export function readLast(): { id: string; t: number } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST) || 'null');
+    return v && typeof v.id === 'string' && typeof v.t === 'number' ? v : null;
+  } catch { return null; }
+}
+
 export type Attempt = { t: number; score: number };
 export function quizHist(topic: string): Attempt[] {
   try { return JSON.parse(localStorage.getItem('rp:quiz:' + topic) || '[]'); } catch { return []; }

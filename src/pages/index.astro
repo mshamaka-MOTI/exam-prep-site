@@ -51,13 +51,23 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
 ---
 
 <Base title="דף הבית">
-  <aside class="beta-note beta-thin" aria-label="האתר בהרצה">
-    <p><b>האתר בהרצה.</b> התכנים משתפרים כל הזמן. ראיתם טעות? <button type="button" class="linklike" data-page-feedback>ספרו לנו</button></p>
-  </aside>
+  <!-- הכפתור הראשי של הדף: תמיד הדבר הראשון, ורק אחד. למי שיש תוכנית לימוד, כרטיס התוכנית מחליף אותו -->
+  <section class="card today-card" id="today" aria-labelledby="today-title" hidden>
+    <div class="today-main">
+      <p class="today-eyebrow">המשימה של היום</p>
+      <h2 id="today-title"></h2>
+      <p class="today-why muted"></p>
+      <p class="today-go"><a class="btn btn-main" href="#"></a></p>
+      <ul class="today-review" hidden></ul>
+    </div>
+    <p class="today-stats muted"></p>
+  </section>
+
+  <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
 
   <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
     <div class="my-exams-head">
-      <h2 id="my-exams-title">ממשיכים מאיפה שעצרתם</h2>
+      <h2 id="my-exams-title">השאלונים שלי</h2>
       <a class="step-mode" href={url('/my/#settings')}>שינוי שאלונים</a>
     </div>
     <p class="muted my-exams-path"></p>
@@ -72,18 +82,9 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     </div>
   </section>
 
-  <section class="card today-card" id="today" aria-labelledby="today-title" hidden>
-    <div class="today-main">
-      <p class="today-eyebrow">המשימה של היום</p>
-      <h2 id="today-title"></h2>
-      <p class="today-why muted"></p>
-      <p class="today-go"><a class="btn btn-main" href="#"></a></p>
-      <ul class="today-review" hidden></ul>
-    </div>
-    <p class="today-stats muted"></p>
-  </section>
-
-  <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
+  <aside class="beta-note beta-thin" aria-label="האתר בהרצה">
+    <p><b>האתר בהרצה.</b> התכנים משתפרים כל הזמן. ראיתם טעות? <button type="button" class="linklike" data-page-feedback>ספרו לנו</button></p>
+  </aside>
 
   <section class="pick" aria-labelledby="pick-title">
     <p class="pick-eyebrow">מוטיטק · הכנה לבחינות הנדסת רכב ותחבורה</p>
@@ -237,7 +238,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   import { paths, myExams } from '../data/paths';
   import { mountPlanCard } from '../lib/plancard';
   import { getPlan, loadExams, today as todayKey } from '../lib/planstore';
-  import { readHist, readDays, dayKey, topicState, recommend } from '../lib/progress';
+  import { readHist, readDays, dayKey, topicState, recommend, readLast } from '../lib/progress';
   import { streak, dueDay, qUrl } from '../lib/plan';
   import { url } from '../lib/url';
   // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבחור מועד וקצב מופיעה ב"המסלול שלי"
@@ -264,7 +265,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   paint();
 
   // "המשימה של היום": למי שבחר שאלונים ועוד אין לו תוכנית (לבעלי תוכנית הכרטיס שלה מציג את המשימות).
-  // סדר: חימום (למי שעוד לא ענה על כלום) → חזרה על טעויות שהגיע זמנן → הנושא המומלץ בשאלון הראשון.
+  // סדר: חימום (למי שעוד לא ענה על כלום ולא פתח שיעור) → חזרה על טעויות שהגיע זמנן → המשך השיעור האחרון → הנושא המומלץ בשאלון הראשון.
   const today = document.getElementById('today')!;
   const drawToday = async () => {
     const s = getStudent();
@@ -284,7 +285,8 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     const st = streak(days, tk);
     $t('.today-stats').textContent = (doneToday ? `היום ענית על ${doneToday} שאלות` : 'היום עוד לא ענית על שאלות') + (st > 1 ? ` · ${st} ימים ברצף` : '');
     today.hidden = false;
-    if (!localStorage.getItem('rp:warmup') && !Object.keys(hist).length) {
+    const last = readLast();
+    if (!last && !localStorage.getItem('rp:warmup') && !Object.keys(hist).length) {
       set('חימום: 5 שאלות ראשונות', 'חמש שאלות קצרות מ־' + mine[0] + ', כל אחת מנושא אחר, עם תשובה והסבר מיד. בערך 3 דקות.', url('/start/' + mine[0] + '/'), 'מתחילים');
       return;
     }
@@ -309,6 +311,14 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
         a.href = qUrl(x.base, x.topic, id); a.textContent = x.title; li.append(a); review.append(li);
       }
       review.hidden = false;
+      return;
+    }
+    // השיעור האחרון שנפתח בשבועיים האחרונים, אם עוד לא שולטים בו: ממשיכים מאותו שלב (השלב נשמר בדף הנושא)
+    const lastT = last && Date.now() - last.t < 14 * 864e5 ? data.flatMap((d) => d.topics).find((x) => x.id === last.id) : undefined;
+    const lastS = lastT && topicState(lastT, hist).status;
+    if (lastT && lastS !== 'strong' && lastS !== 'review') {
+      const n = lastT.qids.filter((id) => !hist[id]).length;
+      set(`ממשיכים: "${lastT.title}"`, 'השיעור נפתח בשלב שבו עצרת.' + (n ? ` נשארו בו ${n} שאלות תרגול.` : ''), url('/topic/' + lastT.id + '/'), 'המשך מהמקום שעצרת');
       return;
     }
     if (!rec) {
@@ -379,6 +389,8 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   .today-card h2 { margin: 2px 0 4px; }
   .today-why { margin: 0 0 10px; max-width: 62ch; }
   .today-go { margin: 0; }
+  .today-go .btn { font-size: 1.15rem; padding: 12px 26px; min-height: 52px; }
+  @media (max-width: 680px) { .today-go .btn { display: flex; justify-content: center; text-align: center; } }
   .today-review { margin: 10px 0 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
   .today-stats { margin: 0; font-weight: 600; }
   .focus-card { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; border: 2px solid var(--accent); }
