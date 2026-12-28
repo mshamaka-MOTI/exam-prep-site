@@ -1,0 +1,108 @@
+---
+// סימולטור רב־מודד לשקפים: בוחרים משימה, מכוונים בורר, שקע וחיבור, ומודדים. טעות מחזירה הסבר, כולל קצר.
+// המעגל לדוגמה: מצבר 12.6 V, נורה 12 V 5 W (זרם כ־0.42 A), נגד 1 kΩ, נתיך תקין ונתיך שרוף מחוץ למעגל.
+const tasks = [
+  ['battery', 'מתח המצבר'], ['lampV', 'מתח על נורה דולקת'], ['lampA', 'זרם של הנורה'],
+  ['res', 'התנגדות של נגד מנותק'], ['fuseA', 'רציפות: נתיך א'], ['fuseB', 'רציפות: נתיך ב'],
+];
+const dials = [['off', 'OFF', -80], ['vdc', 'V⎓', -48], ['vac', 'V~', -16], ['ohm', 'Ω', 16], ['cont', '•)))', 48], ['amp', 'A⎓', 80]] as const;
+---
+<div class="ms" id="ms">
+  <fieldset class="ms-f"><legend>מה מודדים?</legend>
+    {tasks.map(([v, t], i) => <label><input type="radio" name="ms-task" value={v} checked={i === 0} /><span>{t}</span></label>)}
+  </fieldset>
+  <div class="ms-main">
+    <svg viewBox="0 0 260 330" role="img" aria-label="רב־מודד: צג, בורר ושלושה שקעים">
+      <rect x="10" y="6" width="240" height="318" rx="22" fill="#f5b700" /><rect x="20" y="16" width="220" height="298" rx="16" fill="#26313f" />
+      <rect x="36" y="30" width="188" height="66" rx="8" fill="#cfe3cd" />
+      <text x="214" y="78" class="ms-lcd" id="ms-lcd">OFF</text>
+      {dials.map(([v, t, a]) => <text x={130 + 78 * Math.sin((a * Math.PI) / 180)} y={194 - 78 * Math.cos((a * Math.PI) / 180) + 6} class="ms-d" data-d={v}>{t}</text>)}
+      <circle cx="130" cy="194" r="46" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+      <g id="ms-knob" style="transform: rotate(-80deg)"><path d="M130 152 L139 194 L121 194 Z" fill="#fff" /><circle cx="130" cy="194" r="11" fill="#fff" /></g>
+      {[[60, '10A'], [130, 'COM'], [200, 'VΩ']].map(([x, t]) => <><circle cx={x} cy="272" r="13" fill="#0b1220" stroke="#94a3b8" stroke-width="3" /><text x={x} y="304" class="ms-j">{t}</text></>)}
+      <circle cx="130" cy="272" r="8" fill="#475569" /><circle id="ms-red" cx="200" cy="272" r="8" fill="#ef4444" />
+    </svg>
+    <div class="ms-ctl">
+      <fieldset class="ms-f"><legend>בורר</legend>
+        {[['off', 'כבוי'], ['vdc', 'מתח ישר'], ['vac', 'מתח חילופין'], ['ohm', 'התנגדות'], ['cont', 'רציפות'], ['amp', 'זרם ישר']].map(([v, t]) => <label><input type="radio" name="ms-dial" value={v} checked={v === 'off'} /><span>{t}</span></label>)}
+      </fieldset>
+      <fieldset class="ms-f"><legend>החוט האדום בשקע</legend>
+        <label><input type="radio" name="ms-jack" value="v" checked /><span dir="ltr">VΩ</span></label><label><input type="radio" name="ms-jack" value="a" /><span dir="ltr">10A</span></label>
+      </fieldset>
+      <fieldset class="ms-f" id="ms-place"><legend>חיבור למעגל</legend>
+        <label><input type="radio" name="ms-place" value="par" checked /><span>במקביל</span></label><label><input type="radio" name="ms-place" value="ser" /><span>בטור</span></label>
+      </fieldset>
+      <button type="button" class="btn btn-main" id="ms-go">מדידה</button>
+      <p class="ms-msg" id="ms-msg" role="status">בחרו משימה, כוונו את המכשיר ולחצו "מדידה".</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ms { display: grid; gap: 10px; }
+  .ms-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ms-f[hidden] { display: none; }
+  .ms-f legend { font-weight: 600; font-size: 0.9rem; padding: 0; margin-bottom: 4px; }
+  .ms-f label { position: relative; }
+  .ms-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+  .ms-f span { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .ms-f input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ms-f input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .ms-main { display: grid; grid-template-columns: minmax(180px, 250px) 1fr; gap: 20px; align-items: center; }
+  .ms svg { width: 100%; max-height: 46vh; }
+  .ms text { direction: ltr; }
+  .ms-lcd { font: 700 36px "IBM Plex Mono", monospace; text-anchor: end; fill: #0f172a; }
+  .ms-d, .ms-j { font: 600 14px "IBM Plex Mono", monospace; text-anchor: middle; fill: #cbd5e1; }
+  .ms-d.on { fill: #fde047; }
+  #ms-knob { transform-origin: 130px 194px; transition: transform 0.2s; }
+  #ms-red { transition: cx 0.2s; }
+  .ms-ctl { display: grid; gap: 10px; justify-items: start; }
+  .ms-msg { margin: 0; padding: 8px 12px; width: 100%; min-height: 4.6em; border-inline-start: 4px solid var(--line); background: var(--accent-soft); }
+  .ms-msg.good { border-color: var(--good); background: var(--good-bg); }
+  .ms-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 560px) { .ms-main { grid-template-columns: 1fr; } .ms svg { max-width: 220px; margin-inline: auto; } }
+  @media (prefers-reduced-motion: reduce) { #ms-knob, #ms-red { transition: none; } }
+</style>
+
+<script>
+  const root = document.getElementById('ms')!;
+  const val = (n: string) => root.querySelector<HTMLInputElement>(`input[name="ms-${n}"]:checked`)!.value;
+  const lcd = document.getElementById('ms-lcd')!, msg = document.getElementById('ms-msg')!;
+  const knob = document.getElementById('ms-knob')!, red = document.getElementById('ms-red')!, place = document.getElementById('ms-place')!;
+  const ANG: Record<string, number> = { off: -80, vdc: -48, vac: -16, ohm: 16, cont: 48, amp: 80 };
+  type R = [lcd: string, text: string, state?: 'good' | 'bad'];
+  const measure = (task: string, d: string, j: string, p: string): R => {
+    if (d === 'off') return ['OFF', 'המכשיר כבוי. בוחרים קודם מצב בבורר.'];
+    const lamp = task === 'lampV' || task === 'lampA';
+    if (task === 'battery' || (lamp && p === 'par')) { // במקביל לרכיב שיש עליו מתח
+      if (j === 'a') return ['----', 'קצר! בשקע 10A ההתנגדות כמעט 0, והזרם עוקף את הרכיב. נתיך המכשיר נשרף. מתח מודדים בשקע VΩ.', 'bad'];
+      if (d === 'ohm' || d === 'cont') return ['Err', 'יש מתח בנקודות המדידה. התנגדות ורציפות מודדים רק כשהרכיב מנותק, אחרת הקריאה שגויה והמכשיר עלול להינזק.', 'bad'];
+      if (d === 'amp') return ['0.00', 'הבורר על זרם, אבל החוט האדום בשקע VΩ. המכשיר לא מודד זרם.'];
+      if (d === 'vac') return ['0.0', 'זה מתח ישר. במצב מתח חילופין הקריאה קרובה ל־0. מה צריך לשנות?'];
+      if (task === 'lampA') return ['12.4', 'זו מדידת מתח, והמשימה היא זרם. צריך לפתוח את המעגל ולחבר את המכשיר בטור.'];
+      return task === 'battery' ? ['12.6', 'נכון: 12.6 וולט, מצבר טעון. מתח ישר, שקע VΩ, במקביל להדקים.', 'good'] : ['12.4', 'נכון: 12.4 וולט על הנורה. 0.2 וולט "אבדו" בחוטים ובחיבורים: זה מפל המתח.', 'good'];
+    }
+    if (lamp) { // בטור במעגל
+      if (j === 'v') return d === 'vdc' ? ['12.6', 'הנורה כבתה! מד מתח בטור הוא התנגדות ענקית, וכמעט אין זרם. מתח מודדים במקביל, וזרם מודדים בשקע 10A.', 'bad'] : ['0.00', 'הנורה כבתה: דרך השקע VΩ כמעט לא עובר זרם. לזרם צריך את השקע 10A.'];
+      if (d !== 'amp') return ['0.00', 'הנורה דולקת והזרם עובר דרך המכשיר, אבל הבורר לא על זרם ישר.'];
+      return task === 'lampA' ? ['0.42', 'נכון: 0.42 אמפר. זרם ישר, שקע 10A, בטור. בדיקה: 5 חלקי 12 הם בערך 0.42.', 'good'] : ['0.42', 'זו מדידת זרם, והמשימה היא מתח. מחברים במקביל, בשקע VΩ.'];
+    }
+    if (j === 'a') return [d === 'ohm' || d === 'cont' ? 'OL' : '0.00', 'החוט האדום בשקע הזרם. להתנגדות ולרציפות מעבירים אותו לשקע VΩ.'];
+    if (d === 'vdc' || d === 'vac' || d === 'amp') return ['0.00', 'הרכיב מנותק, אין עליו מתח ולא עובר בו זרם. איזה מצב מתאים כאן?'];
+    if (task === 'res') return d === 'ohm' ? ['1.00k', 'נכון: 1.00 קילו־אוהם. הנגד מנותק מהמעגל, ולכן הקריאה שלו בלבד.', 'good'] : ['OL', 'במצב רציפות המכשיר מצפצף רק בהתנגדות נמוכה מאוד. לערך של נגד בוחרים התנגדות.'];
+    if (task === 'fuseA') return ['0.2', d === 'cont' ? 'צפצוף! נכון: יש רציפות, והנתיך תקין.' : 'נכון: כמעט 0 אוהם, הנתיך תקין. במצב רציפות גם שומעים צפצוף.', 'good'];
+    return ['OL', 'נכון: OL, אין מסלול לזרם. הנתיך שרוף. לפני שמחליפים, מחפשים למה הוא נשרף.', 'good'];
+  };
+  const say = ([v, t, s]: R) => { lcd.textContent = v; msg.textContent = t; msg.className = `ms-msg ${s ?? ''}`; };
+  const sync = () => {
+    const d = val('dial');
+    knob.style.transform = `rotate(${ANG[d]}deg)`;
+    root.querySelectorAll<SVGElement>('[data-d]').forEach((t) => t.classList.toggle('on', t.dataset.d === d));
+    red.setAttribute('cx', val('jack') === 'a' ? '60' : '200');
+    place.hidden = !val('task').startsWith('lamp');
+    say([d === 'off' ? 'OFF' : '----', 'כשהכול מכוון, לחצו "מדידה".']);
+  };
+  root.addEventListener('change', sync);
+  document.getElementById('ms-go')!.addEventListener('click', () => say(measure(val('task'), val('dial'), val('jack'), val('place'))));
+  sync();
+</script>

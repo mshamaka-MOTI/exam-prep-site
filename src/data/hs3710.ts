@@ -16,10 +16,14 @@ export type Unit = {
   labs?: string[];
   snap?: string[];
   sim?: 'fuel' | 'lights';
+  decks?: string[];     // מצגות שנכתבו ליחידה מקבילה בהתמחות אחרת (מזהים מ־decks.ts)
   cover: Cover;
   gap?: string;         // מה חסר באתר
 };
 export type Subject = { id: string; title: string; grade: 'י' | 'יא' | 'יב'; hours: [number, number]; units: Unit[] };
+
+// עוגן של יחידה בדף המפה, למשל eng-10-1
+export const unitAnchor = (subject: string, n: string) => `${subject}-${n.replace('–', '-')}`;
 
 export const SOURCE_3710 = 'https://meyda.education.gov.il/files/Pop/0files/advanced-transportation/hitma3710.pdf';
 
@@ -30,7 +34,7 @@ export const HS3710: Subject[] = [
         items: ['תהליך השריפה בבנזין ובדיזל', 'מנוע 4 פעימות ומנוע 2 פעימות', 'מנגנון הארכובה ומנגנון השסתומים', 'מידות המנוע: קדח, מהלך, נפח ויחס דחיסה'],
         lessons: ['773701/engine-principles', '97006/engine-structure', '97006/intake-exhaust-valves', '97006/engine-calculations'],
         labs: ['engine-3d', 'otto-diesel', 'piston-kin', 'bore-stroke', 'valve-timing', 'combustion'],
-        cover: 'part', gap: 'מנוע 2 פעימות: מופיע רק בחישובים, אין הסבר מבנה ופעולה' },
+        cover: 'full' },
       { n: '2', title: 'מערכות עזר למנוע: קירור וסיכה', hours: [16, 15],
         items: ['שיטות קירור, מבנה המערכת, תרמוסטט ומשאבה', 'קירור ברכב היברידי וחשמלי, נוזל קירור', 'סוגי חיכוך וסיכה, שמנים ותקנים', 'מערכת הסיכה, משאבות שמן ו־PCV'],
         lessons: ['773701/cooling-lubrication', '97006/cooling-lubrication', '97007/cooling-lubrication', '737919/thermal-management'],
@@ -60,7 +64,7 @@ export const HS3710: Subject[] = [
         lessons: ['773701/electric-circuits', '97006/electricity-basics', '737001/electricity'],
         labs: ['ohm-power', 'resistor-net', 'voltage-drop'],
         snap: ['headlight-relay', 'fuel-gauge'],
-        cover: 'part', gap: 'בטיחות במעבדת חשמל ועבודה מעשית עם רב־מודד: אין שיעור מסודר' },
+        cover: 'full' },
       { n: '2', title: 'רכיבים אלקטרוניים', hours: [2, 3],
         items: ['נגדים: NTC, PTC ו־LDR', 'טרנזיסטורים', 'דיודות, זנר, LED ו־SCR'],
         lessons: ['773701/components-sensors', '737001/electronics'],
@@ -94,7 +98,7 @@ export const HS3710: Subject[] = [
         lessons: ['97006/starting', '97006/electric-motors', '97007/charging-starting', '737919/motor-basics'],
         labs: ['starter', 'starter-solenoid', 'motor-types'],
         snap: ['starter'],
-        cover: 'part', gap: 'דף עבודה מעשי לפירוק מתנע ובדיקות במעבדה (כולל בדיקת עוגן במכשיר רטן)' },
+        cover: 'full' },
       { n: '11–13', title: 'מערכת תאורה', hours: [8, 0],
         items: ['סוגי מערכות וחלקיהן', 'קריאת שרטוט חשמלי: DIN, אמריקאי ויפני', 'הלוגן, קסנון ו־LED', 'מצבי תאורה, אור סימטרי ואסימטרי'],
         lessons: ['97006/lighting', '737911/lighting', '97007/wiring-diagrams'],
@@ -105,7 +109,7 @@ export const HS3710: Subject[] = [
       { n: '14', title: 'סוגי נתיכים', hours: [2, 0],
         items: ['סוגי נתיכים וזיהוי ערכים לפי צבע'],
         lessons: ['97007/fault-cases', '97007/wiring-diagrams'],
-        cover: 'none', gap: 'אין טבלת צבעי נתיכים ושיעור על סוגי נתיכים' },
+        cover: 'full' },
     ],
   },
   {
@@ -125,7 +129,7 @@ export const HS3710: Subject[] = [
       { n: '8', title: 'אופייני מנוע', hours: [10, 0],
         items: ['גרפי מומנט, הספק ותצרוכת דלק סגולית', 'גורמים שמשפרים ביצועים וגמישות'],
         lessons: ['97006/engine-extras', '97006/engine-management', '737001/engine-calc'],
-        cover: 'part', gap: 'אין אנימציה של עקומות האופיין (מומנט, הספק ותצרוכת) לפי סל"ד' },
+        cover: 'full' },
       { n: '9', title: 'מערכת בלמים', hours: [14, 15],
         items: ['מהות הבלימה וחוק פסקל', 'מערכת הידראולית, דיסק ותוף', 'מגבר בלם', 'תקלות ובדיקות', 'ABS, ASR, TCS, ESP, EBD ו־BAS'],
         lessons: ['97006/brakes', '773701/brakes-safety', '97007/brakes-abs', '737921/brakes-abs'],
@@ -194,7 +198,7 @@ export const HS3710: Subject[] = [
         items: ['לחץ דחיסה ודחיסה יחסית ממוחשבת', 'בדיקת לחץ הפוך (דליפה) ותת־לחץ', 'בדיקת 4 ו־5 גזים', 'בדיקות מערכת הקירור ו־CO בנוזל הקירור'],
         lessons: ['97007/engine-mechanical', '97007/emissions', '97007/cooling-lubrication'],
         labs: ['crank-current'],
-        cover: 'part', gap: 'דפי עבודה למעבדה: בדיקת דליפה (לחץ הפוך) ובדיקת CO בנוזל הקירור' },
+        cover: 'full' },
       { n: '17', title: 'מעבדה: מחשב רכב ומשקף תנודות', hours: [0, 18],
         items: ['התחברות למחשב הרכב ונתונים חיים', 'ניתוח אותות חיישנים במשקף'],
         lessons: ['97007/diagnostic-process', '97007/scan-tool', '97007/oscilloscope'],
@@ -204,11 +208,11 @@ export const HS3710: Subject[] = [
         items: ['מדידת זוויות במכשיר כיוון'],
         lessons: ['97007/steering-alignment'],
         labs: ['alignment'],
-        cover: 'part', gap: 'דף עבודה לתרגיל המעשי במכשיר הכיוון' },
+        cover: 'full' },
       { n: '19', title: 'מעבדה: טסט שנתי', hours: [0, 6],
         items: ['בדיקת רישוי לרכב והכנה לטסט'],
         lessons: [],
-        cover: 'none', gap: 'אין באתר חומר על מבחן הרישוי השנתי ורשימת הבדיקות' },
+        cover: 'full' },
     ],
   },
   {
@@ -216,7 +220,7 @@ export const HS3710: Subject[] = [
       { n: '1–2', title: 'לפני עידן הדיגיטל, והתפתחות התקשורת ברכב', hours: [8, 0],
         items: ['שיטות להעברת נתונים לפני התקשורת הדיגיטלית', 'רקע היסטורי'],
         lessons: ['97007/networks'],
-        cover: 'part', gap: 'רקע היסטורי: מחיווט נקודה לנקודה לרשתות' },
+        cover: 'full' },
       { n: '3', title: 'מושגים בתקשורת', hours: [8, 0],
         items: ['ביט ובית, קצב העברה', 'תקשורת טורית ומקבילית'],
         lessons: ['97007/networks', '737911/networks'],
@@ -235,7 +239,7 @@ export const HS3710: Subject[] = [
       { n: '6', title: 'ליווי פרויקט גמר', hours: [30, 0],
         items: ['הכוונה לפרויקט, שימוש מושכל ב־AI ובטיחות'],
         lessons: [],
-        cover: 'part', gap: 'דף הפרויקט באתר נכתב להנדסאים (מה"ט). צריך גרסה לפרויקט תיכון' },
+        cover: 'full' },
     ],
   },
 ];

@@ -1,0 +1,58 @@
+---
+// כניסה למורי התיכון: כיתה, ואז מקצוע, ואז נושא. כל נושא מוביל ליחידה שלו במפת התוכנית, והיא נפתחת שם.
+// מופיע בדף הנחיתה (welcome) ובדף נתיב התיכון (hs). התמחות חדשה: מוסיפים שורה ל־TRACKS.
+import { url } from '../lib/url';
+import { HS3710, unitAnchor, type Subject } from '../data/hs3710';
+import { HS3720 } from '../data/hs3720';
+import { DECKS } from '../data/decks';
+
+const TRACKS: { code: string; name: string; subjects: Subject[] }[] = [
+  { code: '3710', name: 'יישומי אוטו־טק', subjects: HS3710 },
+  { code: '3720', name: 'הנדסת אוטו־טק', subjects: HS3720 },
+];
+const grades = ['י', 'יא', 'יב'] as const;
+const decks = (code: string, s: Subject, n?: string) => new Set([
+  ...DECKS.filter((d) => d.track === code && d.subject === s.id && (!n || d.unit === n)).map((d) => d.id),
+  ...s.units.filter((u) => !n || u.n === n).flatMap((u) => u.decks ?? []),
+]).size;
+---
+
+<div class="ht">
+  {grades.map((g) => (
+    <section class="ht-g" aria-labelledby={`ht-${g}`}>
+      <h3 id={`ht-${g}`}>כיתה {g}'</h3>
+      {TRACKS.map((t) => (
+        <>
+          <p class="ht-track"><a href={url(`/hs/${t.code}/#g-${g}`)}>התמחות {t.code}: {t.name}</a></p>
+          {t.subjects.filter((s) => s.grade === g).map((s) => (
+            <details class="ht-s">
+              <summary><b>{s.title}</b> <span class="ht-n">{s.units.length} נושאים{decks(t.code, s) > 0 && `, ${decks(t.code, s) === 1 ? 'מצגת אחת' : `${decks(t.code, s)} מצגות`}`}</span></summary>
+              <ul>
+                {s.units.map((u) => (
+                  <li><a href={url(`/hs/${t.code}/#${unitAnchor(s.id, u.n)}`)}>{u.title}</a>{decks(t.code, s, u.n) > 0 && <span class="ht-deck">{decks(t.code, s, u.n) === 1 ? 'מצגת' : `${decks(t.code, s, u.n)} מצגות`}</span>}</li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </>
+      ))}
+    </section>
+  ))}
+</div>
+
+<style>
+  .ht { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start; }
+  .ht-g { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .ht-g h3 { margin: 0; font-size: 1.35rem; color: var(--ink-strong); }
+  .ht-track { margin: 4px 0 10px; font-size: 0.92rem; }
+  .ht-s + .ht-track { margin-top: 18px; }
+  .ht-g h3 { scroll-margin-top: 80px; }
+  .ht-s { border-top: 1px solid var(--line); }
+  .ht-s summary { cursor: pointer; padding: 10px 0; min-height: 44px; line-height: 1.5; }
+  .ht-n { color: var(--muted); font-size: 0.88rem; }
+  .ht-s ul { list-style: none; margin: 0 0 10px; padding: 0; }
+  .ht-s li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ht-s li a { padding: 7px 0; flex: 1; }
+  .ht-deck { font-size: 0.78rem; padding: 1px 9px; border-radius: 999px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+  @media (max-width: 900px) { .ht { grid-template-columns: 1fr; } }
+</style>

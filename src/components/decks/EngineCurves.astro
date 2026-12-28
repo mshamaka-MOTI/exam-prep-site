@@ -1,0 +1,88 @@
+---
+// גרף אופייני מנוע לשקפים: מחוון סל"ד, וקריאה חיה של מומנט, הספק ותצרוכת סגולית.
+// מנוע לדוגמה: M = 180 − c·(n−3500)², וה־c נבחר כך ששיא ההספק ב־5,000 סל"ד. P = M·n/9550.
+const M = (n: number) => 180 - 1.0435e-5 * (n - 3500) ** 2;
+const P = (n: number) => (M(n) * n) / 9550;
+const BE = (n: number) => 250 + 10 * ((n - 3000) / 1000) ** 2;
+const X = (n: number) => 60 + ((n - 1000) / 5500) * 640;
+const yM = (v: number) => 300 - v * 1.3;
+const yP = (v: number) => 300 - v * 2.6;
+const yB = (v: number) => 300 - (v - 230) * 1.0;
+const ns = Array.from({ length: 111 }, (_, i) => 1000 + i * 50);
+const path = (f: (n: number) => number, y: (v: number) => number) => ns.map((n, i) => `${i ? 'L' : 'M'}${X(n).toFixed(1)} ${y(f(n)).toFixed(1)}`).join('');
+---
+<div class="ec">
+  <svg viewBox="0 0 760 345" role="img" aria-label={'גרף מומנט, הספק ותצרוכת סגולית לפי סל"ד. שיא המומנט ב־3,500 סל"ד, שיא ההספק ב־5,000 סל"ד'}>
+    <rect width="760" height="345" fill="#fff" rx="8" />
+    <rect x={X(3500)} y="40" width={X(5000) - X(3500)} height="260" fill="#fef3c7" />
+    <text x={(X(3500) + X(5000)) / 2} y="30" class="ec-t">תחום הגמישות</text>
+    <path d="M60 40V300H715" fill="none" stroke="#334155" stroke-width="2" />
+    {[1000, 2000, 3000, 4000, 5000, 6000].map((n) => <text x={X(n)} y="322" class="ec-s">{n}</text>)}
+    <text x="735" y="322" class="ec-s">סל"ד</text>
+    <path d={path(M, yM)} fill="none" stroke="#b91c1c" stroke-width="4" />
+    <path d={path(P, yP)} fill="none" stroke="#1d4ed8" stroke-width="4" />
+    <path d={path(BE, yB)} fill="none" stroke="#15803d" stroke-width="3" stroke-dasharray="8 5" />
+    <g id="ec-cur">
+      <line y1="40" y2="300" stroke="#b45309" stroke-width="2" />
+      <circle data-c="m" r="7" fill="#b91c1c" /><circle data-c="p" r="7" fill="#1d4ed8" /><circle data-c="b" r="6" fill="#15803d" />
+    </g>
+  </svg>
+  <div class="ec-row">
+    <button type="button" class="btn btn-sm" id="ec-play">הפעלה</button>
+    <label>סל"ד <input type="range" id="ec-n" min="1000" max="6500" step="50" value="2000" /></label>
+    <output id="ec-out-n" for="ec-n"></output>
+  </div>
+  <dl class="ec-vals">
+    <div style="--c:#b91c1c"><dt>מומנט</dt><dd id="ec-m"></dd></div>
+    <div style="--c:#1d4ed8"><dt>הספק</dt><dd id="ec-p"></dd></div>
+    <div style="--c:#15803d"><dt>תצרוכת סגולית</dt><dd id="ec-b"></dd></div>
+  </dl>
+  <p class="muted ec-cap">מנוע לדוגמה, הנתונים להמחשה. לכל גרף קנה מידה משלו.</p>
+</div>
+
+<style>
+  .ec svg { display: block; width: 100%; max-width: 760px; max-height: 48vh; margin-inline: auto; }
+  .ec-t, .ec-s { text-anchor: middle; direction: rtl; font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #92400e; }
+  .ec-s { font-weight: 400; font-size: 14px; fill: #334155; }
+  .ec-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: center; margin: 8px 0; }
+  .ec-row label { display: flex; gap: 8px; align-items: center; flex: 0 1 380px; }
+  .ec-row input { flex: 1; min-height: 32px; accent-color: var(--accent); direction: ltr; }
+  .ec-row output { min-width: 4em; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ec-vals { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; margin: 0; }
+  .ec-vals div { border-inline-start: 5px solid var(--c); padding-inline-start: 8px; }
+  .ec-vals dt { font-size: 0.85rem; }
+  .ec-vals dd { margin: 0; font-weight: 700; font-size: 1.25rem; direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+  .ec-cap { text-align: center; font-size: 0.85rem; margin: 6px 0 0; }
+</style>
+
+<script>
+  // אותן נוסחאות וסולמות כמו בחלק העליון של הקובץ
+  const M = (n: number) => 180 - 1.0435e-5 * (n - 3500) ** 2;
+  const P = (n: number) => (M(n) * n) / 9550;
+  const BE = (n: number) => 250 + 10 * ((n - 3000) / 1000) ** 2;
+  const $ = (id: string) => document.getElementById(id)!;
+  const r = $('ec-n') as HTMLInputElement;
+  const btn = $('ec-play');
+  const g = $('ec-cur');
+  let timer = 0;
+  const draw = () => {
+    const n = Number(r.value);
+    const m = M(n), p = P(n), b = BE(n);
+    g.setAttribute('transform', `translate(${60 + ((n - 1000) / 5500) * 640} 0)`);
+    const cy = (k: string, y: number) => g.querySelector(`[data-c="${k}"]`)!.setAttribute('cy', String(y));
+    cy('m', 300 - m * 1.3); cy('p', 300 - p * 2.6); cy('b', 300 - (b - 230));
+    $('ec-out-n').textContent = n.toLocaleString('en');
+    $('ec-m').textContent = `${Math.round(m)} N·m`;
+    $('ec-p').textContent = `${Math.round(p)} kW`;
+    $('ec-b').textContent = `${Math.round(b)} g/kWh`;
+  };
+  const stop = () => { clearInterval(timer); timer = 0; btn.textContent = 'הפעלה'; };
+  btn.addEventListener('click', () => {
+    if (timer) return stop();
+    if (Number(r.value) >= 6500) r.value = '1000';
+    btn.textContent = 'עצירה';
+    timer = window.setInterval(() => { r.value = String(Number(r.value) + 50); draw(); if (Number(r.value) >= 6500) stop(); }, 80);
+  });
+  r.addEventListener('input', () => { stop(); draw(); });
+  draw();
+</script>

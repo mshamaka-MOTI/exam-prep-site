@@ -1,0 +1,127 @@
+---
+// מפת תוכנית לימודים של התמחות בתיכון: כל יחידה, ומה כבר יש באתר שמתאים לה.
+// הדף נותן את הנתונים (src/data/hs*.ts), ואת פסקאות הפתיחה והמקור ב־slots בשם intro ו־source.
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+import { labCatalog, labHref } from '../lib/labs-catalog';
+import { NEW_TASKS } from '../lib/snap-tasks';
+import { unitAnchor, type Cover, type Subject } from '../data/hs3710';
+import { DECKS } from '../data/decks';
+
+type Props = { code: string; subjects: (Subject & { note?: string })[] };
+const { code, subjects } = Astro.props;
+
+const topics = new Map((await getCollection('topics')).map((t) => [t.id, t.data.title]));
+const labs = new Map((await labCatalog()).map((l) => [l.id, l]));
+const snapTitles: Record<string, string> = {
+  'headlight-relay': 'פנס ראשי עם ממסר', 'headlight-dimmer': 'מחליף אורות', 'turn-signals': 'איתות ואורות חירום', 'power-window': 'חלון חשמלי',
+  ...Object.fromEntries(NEW_TASKS.map((t) => [t.id, t.title])),
+};
+// בדיקה בזמן הבנייה: כל קישור במפה חייב להוביל לדף שקיים
+for (const s of subjects) for (const u of s.units) {
+  const at = `hs${code} ${s.id}/${u.n}`;
+  for (const id of u.lessons) if (!topics.has(id)) throw new Error(`${at}: שיעור לא קיים ${id}`);
+  for (const id of u.labs ?? []) if (!labs.get(id)?.topics.length) throw new Error(`${at}: מעבדה לא קיימת ${id}`);
+  for (const id of u.snap ?? []) if (!snapTitles[id]) throw new Error(`${at}: משימת Snap לא קיימת ${id}`);
+  if (u.cover !== 'full' && !u.gap) throw new Error(`${at}: כיסוי חלקי בלי הסבר מה חסר`);
+}
+const deckOf = new Map(DECKS.map((d) => [d.id, d]));
+for (const u of subjects.flatMap((s) => s.units)) for (const id of u.decks ?? []) if (!deckOf.has(id)) throw new Error(`hs${code}/${u.n}: מצגת לא קיימת ${id}`);
+const all = subjects.flatMap((s) => s.units);
+const count = (c: Cover) => all.filter((u) => u.cover === c).length;
+const coverText: Record<Cover, string> = { full: 'יש באתר', part: 'יש חלקית', none: 'חסר' };
+const grades = ['י', 'יא', 'יב'] as const;
+const short = (title: string) => title.split(':')[0];
+const hoursText = ([theory, lab]: [number, number]) => `${theory} ש' עיוני${lab ? `, ${lab} ש' התנסותי` : ''}`;
+---
+
+<p class="muted"><a href={url('/hs/')}>נתיב התיכון</a> › {code}</p>
+<slot name="intro" />
+
+<div class="card hs-sum">
+  <div><b class="hs-n hs-full">{count('full')}</b> יחידות שיש להן חומר באתר</div>
+  <div><b class="hs-n hs-part">{count('part')}</b> עם חומר חלקי</div>
+  <div><b class="hs-n hs-none">{count('none')}</b> בלי חומר עדיין</div>
+</div>
+
+<slot name="status" />
+
+<nav class="hs-tabs" aria-label="כיתה">
+  {grades.map((g) => <a href={`#g-${g}`}>כיתה {g}'</a>)}
+</nav>
+
+{grades.map((g) => (
+  <section id={`g-${g}`}>
+    <h2>כיתה {g}'</h2>
+    {subjects.filter((s) => s.grade === g).map((s) => (
+      <div class="card hs-subj">
+        <h3>{s.title} <span class="muted hs-h">{hoursText(s.hours)}</span></h3>
+        {s.note && <p class="muted hs-h">{s.note}</p>}
+        {s.units.map((u) => (
+          <details class={`hs-unit hs-c-${u.cover}`} id={unitAnchor(s.id, u.n)}>
+            <summary>
+              <span class="hs-num">{u.n}</span>
+              <span class="hs-title">{u.title}</span>
+              {u.decks && <span class="hs-badge hs-deck">שקפים למורה</span>}
+              <span class={`hs-badge hs-${u.cover}`}>{coverText[u.cover]}</span>
+            </summary>
+            <div class="hs-body">
+              <p class="muted hs-h">בתוכנית: {hoursText(u.hours)}</p>
+              <ul class="hs-items">{u.items.map((i) => <li>{i}</li>)}</ul>
+              {u.decks?.map((id) => { const d = deckOf.get(id)!; return <p class="hs-row"><b>שקפים למורה:</b> <a href={url(`/hs/${d.track}/${id}/`)}>{d.title}</a> <span class="muted">({d.slides.length} שקפים, כ־{d.minutes} דקות. נכתבו ליחידה מקבילה ב־{d.track})</span></p>; })}
+              {u.lessons.length > 0 && (
+                <p class="hs-row"><b>שיעורים:</b> {u.lessons.map((id, i) => <>{i > 0 && ' · '}<a href={url(`/topic/${id}/`)}>{short(topics.get(id)!)}</a> <bdi class="muted">({id.split('/')[0]})</bdi></>)}</p>
+              )}
+              {u.labs?.length ? (
+                <p class="hs-row"><b>אנימציות ומעבדות:</b> {u.labs.map((id, i) => { const l = labs.get(id)!; return <>{i > 0 && ' · '}<a href={url(labHref(l.topics[0].id, id))}>{l.title.replace(/^התנסות:\s*/, '')}</a></>; })}</p>
+              ) : null}
+              {u.snap?.length ? (
+                <p class="hs-row"><b>בנייה בערכת Snap:</b> {u.snap.map((id, i) => <>{i > 0 && ' · '}<a href={url(`/snap/#${id}`)}>{snapTitles[id]}</a></>)}</p>
+              ) : null}
+              {u.sim && <p class="hs-row"><b>סימולטור תקלות:</b> <a href={url(`/fault-sim/?c=${u.sim}`)}>{u.sim === 'fuel' ? 'מעגל משאבת הדלק' : 'מעגל האורות'}</a></p>}
+              {u.gap && <p class="hs-gap"><b>חסר:</b> {u.gap}</p>}
+            </div>
+          </details>
+        ))}
+      </div>
+    ))}
+  </section>
+))}
+
+<slot name="source" />
+
+<script>
+  // קישור ישיר ליחידה (מדף הנחיתה) פותח אותה
+  const openUnit = () => {
+    const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView(); }
+  };
+  openUnit();
+  addEventListener('hashchange', openUnit);
+</script>
+
+<style>
+  .hs-sum { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; }
+  .hs-n { font-size: 1.6rem; margin-inline-end: 4px; }
+  .hs-full { color: var(--good); }
+  .hs-part { color: var(--partial); }
+  .hs-none { color: var(--bad); }
+  .hs-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .hs-tabs a { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--r-1); text-decoration: none; background: var(--surface); min-height: 40px; display: inline-flex; align-items: center; }
+  .hs-tabs a:hover { border-color: var(--accent); }
+  .hs-h { font-size: 0.85rem; font-weight: normal; }
+  .hs-unit { border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  .hs-unit:target { background: var(--accent-soft); }
+  .hs-unit summary { display: flex; align-items: center; gap: 10px; padding: 10px 2px; cursor: pointer; min-height: 44px; }
+  .hs-num { min-width: 2.6em; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hs-title { flex: 1; }
+  .hs-badge { font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .hs-full.hs-badge { color: var(--good-ink); background: var(--good-bg); border-color: var(--good-line); }
+  .hs-part.hs-badge { color: var(--warn-ink); background: var(--warn-bg); border-color: var(--warn-line); }
+  .hs-none.hs-badge { color: var(--bad-ink); background: var(--bad-bg); border-color: var(--bad-line); }
+  .hs-deck.hs-badge { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
+  .hs-body { padding: 0 2px 14px; }
+  .hs-items { margin: 4px 0 10px; }
+  .hs-row { margin: 6px 0; line-height: 1.9; }
+  .hs-gap { margin: 8px 0 0; padding: 6px 10px; border-inline-start: 3px solid var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); }
+</style>

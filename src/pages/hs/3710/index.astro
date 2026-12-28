@@ -1,11 +1,12 @@
 ---
 // מפת התמחות 3710 לתיכון: כל יחידה בתוכנית הלימודים, ומה כבר יש באתר שמתאים לה.
 import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import { url } from '../../lib/url';
-import { labCatalog, labHref } from '../../lib/labs-catalog';
-import { NEW_TASKS } from '../../lib/snap-tasks';
-import { HS3710, SOURCE_3710, type Cover } from '../../data/hs3710';
+import Base from '../../../layouts/Base.astro';
+import { url } from '../../../lib/url';
+import { labCatalog, labHref } from '../../../lib/labs-catalog';
+import { NEW_TASKS } from '../../../lib/snap-tasks';
+import { HS3710, unitAnchor, SOURCE_3710, type Cover } from '../../../data/hs3710';
+import { DECKS } from '../../../data/decks';
 
 const topics = new Map((await getCollection('topics')).map((t) => [t.id, t.data.title]));
 const labs = new Map((await labCatalog()).map((l) => [l.id, l]));
@@ -22,6 +23,7 @@ for (const s of HS3710) for (const u of s.units) {
 const all = HS3710.flatMap((s) => s.units);
 const count = (c: Cover) => all.filter((u) => u.cover === c).length;
 const coverText: Record<Cover, string> = { full: 'יש באתר', part: 'יש חלקית', none: 'חסר' };
+const decksOf = (subject: string, unit: string) => DECKS.filter((d) => d.track === '3710' && d.subject === subject && d.unit === unit);
 const grades = ['י', 'יא', 'יב'] as const;
 const short = (title: string) => title.split(':')[0];
 ---
@@ -41,7 +43,8 @@ const short = (title: string) => title.split(':')[0];
   </div>
 
   <p class="card hs-note">
-    <b>שלב הבנייה הנוכחי:</b> מיפוי. השלב הבא: יחידות הוראה למורה, להקרנה בכיתה במקום מצגת, ואחריהן חומר לתלמידים.
+    <b>שלב הבנייה הנוכחי:</b> יחידות הוראה למורה, להקרנה בכיתה במקום מצגת. אחריהן ייבנה חומר לתלמידים.{' '}
+    {DECKS.length === 1 ? 'היחידה הראשונה מוכנה' : `${DECKS.length} יחידות מוכנות`}: {DECKS.map((d, i) => <>{i > 0 && ' · '}<a href={url(`/hs/3710/${d.id}/`)}>{d.title}</a></>)}.
     רוב השיעורים שבקישורים נכתבו לבחינות יג–יד ומה"ט. הקרובים ביותר לרמת התיכון הם שיעורי <b>773701</b> (מבחן המעבר, שמחליף את מגמת התיכון) ו־<b>97006</b>.
   </p>
 
@@ -56,15 +59,19 @@ const short = (title: string) => title.split(':')[0];
         <div class="card hs-subj">
           <h3>{s.title} <span class="muted hs-h">{s.hours[0]} ש' עיוני{s.hours[1] ? `, ${s.hours[1]} ש' התנסותי` : ''}</span></h3>
           {s.units.map((u) => (
-            <details class={`hs-unit hs-c-${u.cover}`}>
+            <details class={`hs-unit hs-c-${u.cover}`} id={unitAnchor(s.id, u.n)}>
               <summary>
                 <span class="hs-num">{u.n}</span>
                 <span class="hs-title">{u.title}</span>
+                {decksOf(s.id, u.n).length > 0 && <span class="hs-badge hs-deck">שקפים למורה</span>}
                 <span class={`hs-badge hs-${u.cover}`}>{coverText[u.cover]}</span>
               </summary>
               <div class="hs-body">
                 <p class="muted hs-h">בתוכנית: {u.hours[0]} ש' עיוני{u.hours[1] ? `, ${u.hours[1]} ש' התנסותי` : ''}</p>
                 <ul class="hs-items">{u.items.map((i) => <li>{i}</li>)}</ul>
+                {decksOf(s.id, u.n).map((d) => (
+                  <p class="hs-row"><b>שקפים למורה:</b> <a href={url(`/hs/3710/${d.id}/`)}>{d.title}</a> <span class="muted">({d.slides.length} שקפים, כ־{d.minutes} דקות)</span></p>
+                ))}
                 {u.lessons.length > 0 && (
                   <p class="hs-row"><b>שיעורים:</b> {u.lessons.map((id, i) => <>{i > 0 && ' · '}<a href={url(`/topic/${id}/`)}>{short(topics.get(id)!)}</a> <bdi class="muted">({id.split('/')[0]})</bdi></>)}</p>
                 )}
@@ -91,6 +98,16 @@ const short = (title: string) => title.split(':')[0];
   </p>
 </Base>
 
+<script>
+  // קישור ישיר ליחידה (מדף הנחיתה) פותח אותה
+  const openUnit = () => {
+    const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d instanceof HTMLDetailsElement) { d.open = true; d.scrollIntoView(); }
+  };
+  openUnit();
+  addEventListener('hashchange', openUnit);
+</script>
+
 <style>
   .hs-sum { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; }
   .hs-n { font-size: 1.6rem; margin-inline-end: 4px; }
@@ -102,7 +119,8 @@ const short = (title: string) => title.split(':')[0];
   .hs-tabs a { padding: 6px 16px; border: 1px solid var(--line); border-radius: var(--r-1); text-decoration: none; background: var(--surface); min-height: 40px; display: inline-flex; align-items: center; }
   .hs-tabs a:hover { border-color: var(--accent); }
   .hs-h { font-size: 0.85rem; font-weight: normal; }
-  .hs-unit { border-top: 1px solid var(--line); }
+  .hs-unit { border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  .hs-unit:target { background: var(--accent-soft); }
   .hs-unit summary { display: flex; align-items: center; gap: 10px; padding: 10px 2px; cursor: pointer; min-height: 44px; }
   .hs-num { min-width: 2.6em; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
   .hs-title { flex: 1; }
@@ -110,6 +128,7 @@ const short = (title: string) => title.split(':')[0];
   .hs-full.hs-badge { color: var(--good-ink); background: var(--good-bg); border-color: var(--good-line); }
   .hs-part.hs-badge { color: var(--warn-ink); background: var(--warn-bg); border-color: var(--warn-line); }
   .hs-none.hs-badge { color: var(--bad-ink); background: var(--bad-bg); border-color: var(--bad-line); }
+  .hs-deck.hs-badge { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
   .hs-body { padding: 0 2px 14px; }
   .hs-items { margin: 4px 0 10px; }
   .hs-row { margin: 6px 0; line-height: 1.9; }
