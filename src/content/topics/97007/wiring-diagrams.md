@@ -153,3 +153,5 @@ labs: ["wiring"]
 > **להעמקה** (בהולנדית, עם תרשימי VAG ו־Hella מוסברים): [Elektroschema's lezen – MVWautotechniek](https://www.mvwautotechniek.nl/elektroschemas-lezen/)
 
 > **מקורות**: Bosch Automotive Handbook, פרק Circuit diagrams; רעיונות לסדר ההסבר מתוך MVWautotechniek.nl (הטקסט נכתב מחדש).
+
+> **לבנות בערכת Snap:** [1. פנס עם ממסר](../../../snap/#headlight-relay) · [2. מחליף אורות](../../../snap/#headlight-dimmer)

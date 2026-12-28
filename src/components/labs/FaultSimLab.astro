@@ -4,6 +4,7 @@
 // החישוב החשמלי ב־src/lib/faultsim.ts. כל הערכים להמחשה.
 import '../../styles/labs.css';
 import Wire from './Wire.astro';
+import { url } from '../../lib/url';
 // נקודות מדידה: [מזהה, צומת, x, y, שם, כיוון התווית]
 const tpsFuel: [string, string, number, number, string, string][] = [
   ['bp', 'BP', 45, 138, 'פלוס מצבר', 'end'],
@@ -259,6 +260,7 @@ const clampsLights: [string, string, number, number, string][] = [
         <button type="button" class="btn btn-sm fs-circ" data-circ="fuel">משאבת דלק</button>
         <button type="button" class="btn btn-sm fs-circ" data-circ="lights">אורות נמוכים</button>
       </div>
+      <p class="fs-snap" data-fuel={url('/snap/#fuel-pump')} data-lights={url('/snap/#headlight-relay')}>🔧 <a href={url('/snap/#fuel-pump')}>לבנות מעגל דומה בערכת Snap</a></p>
       <div class="fs-order">
         <p class="fs-order-h">הזמנת עבודה <span class="fs-no"></span></p>
         <p class="fs-complaint"></p>
@@ -322,6 +324,7 @@ const clampsLights: [string, string, number, number, string][] = [
   .fs .fs-relay { fill: none; stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 5 4; }
   .fs .fs-mech { stroke-dasharray: 3 3; stroke: #64748b; }
   .fs .fs-lamp { transition: fill 0.3s; }
+  .fs .fs-snap { margin: 4px 0 8px; font-size: 0.92em; }
   .fs .fs-pin { font-size: 11px; fill: #475569; }
   .fs .fs-click { fill: #15803d; font-weight: 700; }
   .fs .fs-blade { stroke: #64748b; stroke-width: 2; }
@@ -447,7 +450,9 @@ const clampsLights: [string, string, number, number, string][] = [
 
     // תקלה: מהקישור של המורה, או אקראית מהמעגל שנבחר (לא אותה תקלה פעמיים ברצף)
     const fromUrl = decodeFault(new URLSearchParams(location.search).get('fsim') ?? '');
+    const cParam = new URLSearchParams(location.search).get('c');
     if (fromUrl) st.circuit = FAULTS[fromUrl].circuit;
+    else if (cParam === 'fuel' || cParam === 'lights') st.circuit = cParam;
     const newFault = (): FaultId => {
       if (fromUrl && round === 0) return fromUrl;
       const last = localStorage.getItem('rp:fsim:last');
@@ -463,6 +468,7 @@ const clampsLights: [string, string, number, number, string][] = [
       red = null; black = 'bn'; clamp = null; lastKey = ''; seen.clear();
       $$<SVGGElement>('.fs-c').forEach((g) => g.setAttribute('display', g.dataset.circuit === cid() ? 'inline' : 'none'));
       $('.fs-cname').textContent = CNAME[cid()];
+      { const sn = $('.fs-snap'); sn.querySelector('a')!.setAttribute('href', sn.dataset[cid()]!); }
       $('.fs-no').textContent = '#' + (1000 + Math.floor(Math.random() * 9000));
       $('.fs-complaint').textContent = FAULTS[st.fault].complaint;
       $('.fs-log').innerHTML = '';

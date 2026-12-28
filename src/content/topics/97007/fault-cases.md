@@ -180,7 +180,7 @@ $$I = \frac{0.0018}{0.006} = 0.3\ A$$
 
 <div data-lab-slot="fault-sim"></div>
 
-אפשר לפתוח את הסימולטור גם [בדף נפרד](../../../fault-sim/). מורה יכול לבחור בו תקלה ולשלוח לכיתה קישור.
+אפשר לפתוח את הסימולטור גם [בדף נפרד](../../../fault-sim/). מורה יכול לבחור בו תקלה ולשלוח לכיתה קישור. את אותם מעגלים אפשר גם לבנות בערכת Snap: [ממסר משאבת הדלק וה־ECU](../../../snap/#fuel-pump) ו[פנס עם ממסר](../../../snap/#headlight-relay).
 
 > **להעמקה** (בהולנדית): [Casus: storing brandstofdruksensor](https://www.mvwautotechniek.nl/casus-storing-brandstofdruksensor-kortsluiting-met-plus/) · [Clandestiene verbruiker](https://www.mvwautotechniek.nl/clandestiene-verbruiker/) · [Spanningsval over zekeringen](https://www.mvwautotechniek.nl/spanningsval-over-zekeringen/)
 

@@ -3,6 +3,8 @@
 // התרשימים (לוח ה־Snap ותרשים חשמל רכב לפי סימוני ההדקים) נפתחים רק כרמז, כדי שהסטודנטים ישרטטו קודם בעצמם.
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
+import SnapCar from '../../components/SnapCar.astro';
+import { NEW_TASKS, CATALOG, type SnapLink } from '../../lib/snap-tasks';
 
 const f = (n: string) => url('/snap/' + n);
 
@@ -10,6 +12,7 @@ type Row = [string, string];
 type Task = {
   id: string; n: number; title: string; learn: string; story: string; parts: string;
   car: string; checks: Row[]; measure: string[]; faults?: Row[]; questions: string[]; diff: string;
+  links?: SnapLink[]; png?: boolean; diagram?: import('../../components/SnapCar.astro').Diagram; challenge?: string;
 };
 
 const tasks: Task[] = [
@@ -23,6 +26,8 @@ const tasks: Task[] = [
     faults: [['נתק בין 85 למינוס', 'אין נקישה. בהדק 85 נמדד מתח מלא'], ['"נתיך" מנותק', 'יש נקישה, אין אור, 0V בהדק 30'], ['נורה משוחררת', 'יש נקישה, אין אור, מתח מלא בהדק 87'], ['הפנס מחובר ל־87a', 'הפנס דולק כשהמתג כבוי, ונכבה כשמדליקים']],
     questions: ['למה המתג כבר לא מתחמם? איזה זרם עובר דרכו עכשיו?', 'מה ההבדל בין הדק 87 להדק 87a?', 'הממסר נוקש אבל הפנס לא נדלק. באילו הדקים תמדדו קודם, ולמה?'],
     diff: 'הנתיך בערכה הוא מוליך רגיל, ולכן הוא לא מגן על המעגל.',
+    png: true,
+    links: [['סימולטור התקלות: אורות נמוכים', '/fault-sim/?c=lights'], ['תאורה, מחוונים ואביזרים (97006)', '/topic/97006/lighting/'], ['חשמל ברכב: מעגלים וממסרים (737001)', '/topic/737001/electricity/'], ['קריאת תרשים חשמל של יצרן (97007)', '/topic/97007/wiring-diagrams/']],
   },
   {
     id: 'headlight-dimmer', n: 2, title: 'מחליף אורות: נמוך וגבוה', learn: 'מגע מחליף: 87a במנוחה, 87 בהפעלה',
@@ -33,6 +38,8 @@ const tasks: Task[] = [
     measure: ['מדדו מתח בהדקים 87a ו־87 מול המינוס, בלי לחיצה ועם לחיצה על S2.', 'בכל מצב רק אחד מהם במתח. זה מגע מחליף.'],
     questions: ['למה האור הנמוך מחובר ל־87a ולא ל־87?', 'מה יקרה אם סליל הממסר יישרף? איזה אור יישאר דולק?', 'למה ברכב יש נתיך נפרד לאור הנמוך ולאור הגבוה?'],
     diff: 'נורות LED עם נגד במקום פנסים, ואין נתיכים. S2 פועל רק בזמן לחיצה, כמו הבהוב באור גבוה.',
+    png: true,
+    links: [['סימולטור התקלות: אורות נמוכים', '/fault-sim/?c=lights'], ['תאורה, מחוונים ואביזרים (97006)', '/topic/97006/lighting/'], ['תאורה, נוחות ובטיחות (97007)', '/topic/97007/body-electronics/']],
   },
   {
     id: 'turn-signals', n: 3, title: 'איתות ימין ושמאל ואורות חירום', learn: 'מהבהב, הדקים 49 ו־49a',
@@ -43,6 +50,8 @@ const tasks: Task[] = [
     measure: ['סובבו את הנגד המשתנה RV וספרו כמה הבהובים יש בדקה.', 'ברכב הקצב צריך להיות בין 60 ל־120 הבהובים בדקה. האם הקצב שלכם בטווח? כוונו אותו.', 'ברכב, כשנורת איתות נשרפת, המהבהב מהבהב מהר יותר. חשבו למה זה שימושי לנהג.'],
     questions: ['מה ההבדל בין הדק 49 להדק 49a במהבהב?', 'למה אורות החירום עובדים גם כשההצתה כבויה?', 'איזה רכיב בערכה קובע את קצב ההבהוב?'],
     diff: 'המהבהב בערכה הוא מעגל אלקטרוני (U4, Q1, C3) בצד המינוס, אחרי הנורות. ברכב הוא בצד הפלוס, לפני הידית. מחברים את מוליך C8–D8 אחרון, כי המגבר צורך זרם גם בלי איתות.',
+    png: true,
+    links: [['תאורה, מחוונים ואביזרים (97006)', '/topic/97006/lighting/'], ['אלקטרוניקה: טרנזיסטורים (737001)', '/topic/737001/electronics/']],
   },
   {
     id: 'power-window', n: 4, title: 'חלון חשמלי: פתיחה וסגירה', learn: 'היפוך כיוון של מנוע',
@@ -53,11 +62,14 @@ const tasks: Task[] = [
     measure: ['מדדו את המתח על הדקי המנוע בשלושת המצבים, ושימו לב לסימן (פלוס או מינוס).', 'הסבירו למה הסימן מתהפך.'],
     questions: ['ברכב, במנוחה, שני צדי המנוע מחוברים למינוס דרך 87a. למה זה טוב?', 'מה יקרה ברכב אם ילחצו על פתיחה ועל סגירה יחד?', 'למה ברכב צריך שני ממסרים, ובערכה הסתפקנו באחד?'],
     diff: 'ברכב יש שני ממסרים ובערכה אחד. לכן המנוע מחובר לנקודת האמצע בין הסוללות, והממסר קובע את הכיוון. משחררים את S2 לפני שמשנים כיוון ב־S1.',
+    png: true,
+    links: [['מנועים חשמליים AC ו־DC (97006)', '/topic/97006/electric-motors/'], ['תאורה, נוחות ובטיחות (97007)', '/topic/97007/body-electronics/']],
   },
 ];
+const all: Task[] = [...tasks, ...NEW_TASKS];
 ---
 
-<Base title="משימות Snap: חשמל רכב" description="משימות בנייה בערכות Snap Circuits שמדמות מעגלי חשמל ברכב: ממסר פנסים, מחליף אורות, איתות וחלון חשמלי">
+<Base title="משימות Snap: חשמל רכב" description="13 משימות בנייה בערכת Snap Circuits SC-750 שמדמות מעגלי חשמל ברכב: ממסרים, משאבת דלק, התנעה, צופר, אורות אוטומטיים, אזעקה, מד דלק ועוד">
   <h1>משימות Snap: מעגלי חשמל ברכב</h1>
   <p>בכל משימה בונים בערכת Snap Circuits מעגל אחר שקיים ברכב, מהפשוט למורכב. לכל מעגל יש שני תרשימים: <b>תרשים הרכבה על לוח ה־Snap</b>, ו<b>תרשים חשמל רכב</b> עם מספרי ההדקים ומשמעותם.</p>
 
@@ -71,14 +83,24 @@ const tasks: Task[] = [
       <li><b>סיכום:</b> עונים על השאלות, ומשווים בין הערכה לרכב.</li>
     </ol>
     <p>התרשימים נפתחים בלחיצה. כדאי לפתוח אותם רק אחרי ששרטטתם בעצמכם, או כשנתקעתם.</p>
+    <p><b>משימות 1–4</b> כוללות תרשים הרכבה מוכן על הלוח. <b>במשימות 5–13</b> יש תרשים עקרוני, ואת המיקום על הלוח מתכננים לבד. המעגלים האלה תוכננו לפי עקרונות החשמל, ומומלץ שהמורה יבנה כל אחד פעם אחת לפני השיעור.</p>
     <p class="snap-safe"><b>בטיחות:</b> מרכיבים כשהמתגים כבויים. אין לחבר פלוס ישירות למינוס. לא משתמשים בנורה L1 (2.5V), כי היא עלולה להישרף ב־6V.</p>
   </section>
 
   <nav class="snap-toc" aria-label="המשימות">
-    {tasks.map((t) => <a href={`#${t.id}`} class="btn">{t.n}. {t.title}</a>)}
+    {all.map((t) => <a href={`#${t.id}`} class="btn">{t.n}. {t.title}</a>)}
   </nav>
 
-  {tasks.map((t) => (
+  <details class="card snap-cat" id="catalog">
+    <summary><h2>כל רכיבי הערכה SC-750 ומה הם מדמים ברכב</h2></summary>
+    <p>הטבלה עוברת על כל הרכיבים שבערכה, לפי רשימת החלקים של היצרן, ומראה מה כל אחד מדמה בחשמל רכב ובאיזו משימה הוא מופיע.</p>
+    <table class="snap-table">
+      <thead><tr><th>רכיבים בערכה</th><th>מה זה ברכב</th><th>איפה</th></tr></thead>
+      <tbody>{CATALOG.map(([a, b, c]) => <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+    </table>
+  </details>
+
+  {all.map((t) => (
     <section class="card snap-task" id={t.id}>
       <p class="snap-eyebrow">משימה {t.n} · {t.learn}</p>
       <h2>{t.title}</h2>
@@ -113,8 +135,19 @@ const tasks: Task[] = [
       <h3>שאלות לסיכום</h3>
       <ol>{t.questions.map((q) => <li>{q}</li>)}</ol>
 
+      {t.challenge && <p class="snap-chal">{t.challenge}</p>}
+
       <p class="snap-diff"><b>מה שונה בערכה לעומת הרכב:</b> {t.diff}</p>
 
+      {t.diagram && (
+        <details class="snap-more">
+          <summary>רמז: תרשים עקרוני עם שמות הרכב</summary>
+          <SnapCar d={t.diagram} />
+          <p class="muted">שם הרכיב בערכה מודגש, ומתחתיו התפקיד שלו ברכב. מספרי ההדקים של הממסר כמו בממסר רכב.</p>
+        </details>
+      )}
+
+      {t.png && <>
       <details class="snap-more">
         <summary>רמז: תרשים הרכבה על לוח ה־Snap</summary>
         <a href={f(`${t.id}-1.png`)} target="_blank" rel="noopener" title="פתיחה בגודל מלא"><img src={f(`${t.id}-1.png`)} alt={`תרשים הרכבה על לוח Snap: ${t.title}. מיקום כל רכיב, סדר ההרכבה וטבלת בדיקה`} width="1190" height="1684" loading="lazy" /></a>
@@ -125,10 +158,15 @@ const tasks: Task[] = [
       </details>
       <p class="muted">לחיצה על תרשים פותחת אותו בגודל מלא.</p>
       <p><a href={f(`${t.id}.pdf`)} target="_blank" rel="noopener">שני התרשימים להדפסה (PDF, שני עמודי A4)</a></p>
+      </>}
+
+      {t.links && (
+        <p class="snap-links"><b>קשור לזה באתר:</b> {t.links.map(([txt, href], i) => <>{i > 0 && ' · '}<a href={url(href)}>{txt}</a></>)}</p>
+      )}
     </section>
   ))}
 
-  <p class="muted">המעגלים מבוססים על הרכיבים בערכות Snap Circuits של Elenco ועל ניסויים מחוברות הערכה. התרשימים מקוריים.</p>
+  <p class="muted">המעגלים מבוססים על הרכיבים בערכות Snap Circuits של Elenco ועל ניסויים מחוברות הערכה. רשימת הרכיבים לפי רשימת החלקים של Elenco לערכה SC-750. התרשימים והמשימות מקוריים.</p>
 </Base>
 
 <style>
@@ -143,6 +181,10 @@ const tasks: Task[] = [
   .snap-table th { background: var(--soft, #f1f5f9); }
   .snap-diff { background: #fef9c3; border: 1px solid #fde047; border-radius: 8px; padding: 10px 12px; color: #422006; }
   .snap-more { margin: 10px 0; }
+  .snap-chal { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 12px; }
+  .snap-links { border-top: 1px solid var(--line, #cbd5e1); padding-top: 10px; margin-top: 14px; }
+  .snap-cat summary { cursor: pointer; }
+  .snap-cat summary h2 { display: inline; font-size: 1.2em; }
   .snap-more summary { cursor: pointer; font-weight: 700; color: var(--accent, #1d4ed8); }
   .snap-more img { display: block; width: 100%; max-width: 720px; height: auto; margin: 10px auto; border: 1px solid var(--line, #cbd5e1); border-radius: 8px; background: #fff; }
 </style>
