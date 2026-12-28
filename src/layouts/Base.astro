@@ -92,6 +92,7 @@ const contact = [
         </a>
         <nav aria-label="ניווט ראשי">
           <a href={url('/#tracks')}>כל השאלונים</a>
+          <a href={url('/hs/')} aria-current={Astro.url.pathname.includes('/hs/') ? 'page' : undefined}>מורים בתיכון</a>
           <a href={url('/animations/')} aria-current={Astro.url.pathname.endsWith('/animations/') ? 'page' : undefined}>אנימציות</a>
           <a href={url('/my/')} class="nav-my" aria-current={Astro.url.pathname.includes('/my/') ? 'page' : undefined}>המסלול שלי</a>
           <a href={url('/resources/')} aria-current={Astro.url.pathname.endsWith('/resources/') ? 'page' : undefined}>חומרי עזר</a>
@@ -99,7 +100,6 @@ const contact = [
           <details class="nav-more" id="nav-more">
             <summary>עוד</summary>
             <div class="nav-more-menu">
-              <a href={url('/hs/')} aria-current={Astro.url.pathname.includes('/hs/') ? 'page' : undefined}>נתיב התיכון (מורים)</a>
               <a href={url('/circular/')} aria-current={Astro.url.pathname.endsWith('/circular/') ? 'page' : undefined}>חוזר מפמ"ר</a>
               <a href={url('/strategy/')} aria-current={Astro.url.pathname.endsWith('/strategy/') ? 'page' : undefined}>איך מתכוננים</a>
               <a href={url('/project/')} aria-current={Astro.url.pathname.includes('/project/') ? 'page' : undefined}>פרויקט גמר מה&quot;ט</a>
@@ -216,6 +216,7 @@ const contact = [
           <button type="button" class="gate-tab" data-role="student" aria-pressed="true">אני סטודנט/ית</button>
           <button type="button" class="gate-tab" data-role="lecturer" aria-pressed="false">אני מרצה</button>
         </div>
+        <p class="gate-hs">מורים בתיכון? <a href={url('/hs/')}>למפות הלימוד לפי כיתה ונושא</a>, בלי כניסה</p>
         <p class="gate-why" hidden></p>
 
         <!-- סטודנט: כניסה עם המייל בלבד -->
@@ -428,7 +429,7 @@ const contact = [
         cur = s;
         gate.querySelectorAll<HTMLElement>('[data-stage]').forEach((el) => (el.hidden = el.dataset.stage !== s));
         // סטודנט או מרצה: רק לפני הכניסה
-        $g('.gate-tabs').hidden = !(s === 'login' || s === 'lect');
+        $g('.gate-tabs').hidden = $g('.gate-hs').hidden = !(s === 'login' || s === 'lect');
         gate.querySelectorAll<HTMLElement>('.gate-tab').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.role === 'lecturer') === (s === 'lect'))));
         goBtn.hidden = !GO[s];
         goBtn.textContent = GO[s] ?? '';
