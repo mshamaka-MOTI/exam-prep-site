@@ -1,15 +1,17 @@
 ---
-// חימום: 5 שאלות סגורות קלות מהשאלון, כל אחת מנושא אחר, עם משוב מיידי והסבר.
-// לכאן מגיע סטודנט חדש מיד אחרי ההרשמה (Base.astro), כדי שהדקה הראשונה באתר תהיה תרגול ולא חיפוש.
+// "10 שאלות להיום": שאלות סגורות קלות מהשאלון (DAILY.defaultGoal), כל אחת מנושא אחר, עם משוב מיידי והסבר.
+// לכאן מגיע סטודנט חדש מיד אחרי ההרשמה (Base.astro), וגם מהכפתור הראשי בדף הבית למי שעוד לא התחיל (src/lib/home-next.ts).
+// שאלון עם פחות שאלות קלות מקבל כמה שיש, ולפחות 5.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { termsHtml } from '../../lib/terms';
 import { exams } from '../../data/exams';
 import { dedupe } from '../../lib/dedupe';
+import { DAILY } from '../../data/learning';
 
 export async function getStaticPaths() {
-  const WARMUP = 5, POOL_MAX = 40;
+  const WARMUP = DAILY.defaultGoal, MIN = 5, POOL_MAX = 40;
   const topics = await getCollection('topics', (t) => !t.data.draft);
   const live = new Set(topics.map((t) => t.id));
   const qs = dedupe(await getCollection('questions', (q) => q.data.kind === 'closed' && live.has(q.data.topic))).list
@@ -23,7 +25,7 @@ export async function getStaticPaths() {
     const lists = [...byTopic.values()];
     const pool: typeof mine = [];
     for (let i = 0; pool.length < POOL_MAX && lists.some((l) => l[i]); i++) for (const l of lists) if (l[i] && pool.length < POOL_MAX) pool.push(l[i]);
-    if (pool.length >= WARMUP) out.push({ params: { code: e.code }, props: { exam: e, pool, size: WARMUP, topicTitle: Object.fromEntries(topics.map((t) => [t.id, t.data.title])) } });
+    if (pool.length >= MIN) out.push({ params: { code: e.code }, props: { exam: e, pool, size: Math.min(WARMUP, pool.length), topicTitle: Object.fromEntries(topics.map((t) => [t.id, t.data.title])) } });
   }
   return out;
 }
@@ -37,13 +39,13 @@ const split = (html: string) => {
 };
 ---
 
-<Base title={`חימום: ${WARMUP} שאלות ב־${exam.code}`}>
-  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › חימום</p>
+<Base title={`${WARMUP} שאלות להיום ב־${exam.code}`}>
+  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › {WARMUP} שאלות להיום</p>
 
   <section class="wu-intro">
     <p class="wu-eyebrow">ברוכים הבאים למוטיטק</p>
-    <h1>מתחילים בחימום: {WARMUP} שאלות</h1>
-    <p class="wu-lead">{WARMUP} שאלות קצרות מ־{exam.code} {exam.name}, כל אחת מנושא אחר. אחרי כל תשובה רואים מיד אם צדקתם, ולמה. זה לוקח בערך 3 דקות.</p>
+    <h1>{WARMUP} שאלות להיום</h1>
+    <p class="wu-lead">{WARMUP} שאלות קצרות מ־{exam.code} {exam.name}, כל אחת מנושא אחר. אחרי כל תשובה רואים מיד אם צדקתם, ולמה. זה לוקח בערך {Math.round(WARMUP * 0.6)} דקות.</p>
   </section>
 
   <div class="wu-bar" aria-hidden="true"><span class="wu-fill"></span></div>
@@ -57,9 +59,9 @@ const split = (html: string) => {
     <p class="wu-text"></p>
     <p class="wu-wrong muted"></p>
     <div class="wu-next">
-      <a class="btn btn-main" href={url('/#today')}>להמשיך: המשימה של היום <span aria-hidden="true">←</span></a>
+      <a class="btn btn-main" href={url('/#today')}>להמשיך מהמקום שעצרתם <span aria-hidden="true">←</span></a>
       <a class="btn" href={url(`/exam/${exam.code}/`)}>לכל הנושאים של {exam.code}</a>
-      <button type="button" class="btn" data-again>עוד 5 שאלות</button>
+      <button type="button" class="btn" data-again>עוד {WARMUP} שאלות</button>
     </div>
   </section>
 
@@ -167,12 +169,12 @@ const split = (html: string) => {
   function finish() {
     chosen.forEach((c) => (c.hidden = true));
     fillBar.style.width = '100%';
-    count.textContent = 'סיימתם את החימום';
+    count.textContent = 'סיימתם את השאלות של היום';
     localStorage.setItem('rp:warmup', JSON.stringify({ code, t: Date.now(), right }));
     done.hidden = false;
     done.querySelector('.wu-num')!.textContent = String(right);
     const [title, text] = right === size ? ['מושלם!', 'פתחתם חזק. המשימה של היום תבחר לכם את הנושא הבא.']
-      : right >= 3 ? ['התחלה טובה', 'יש בסיס. השאלות שטעיתם בהן יחזרו אליכם לחזרה בימים הקרובים, עד שהן יישבו.']
+      : right >= Math.ceil(size * 0.6) ? ['התחלה טובה', 'יש בסיס. השאלות שטעיתם בהן יחזרו אליכם לחזרה בימים הקרובים, עד שהן יישבו.']
       : ['טוב שבדקתם', 'עכשיו ברור מאיפה להתחיל. קראו את הסיכום של הנושאים שמופיעים כאן, ואחר כך המשימה של היום תחזיר אתכם לשאלות.'];
     done.querySelector('.wu-title')!.textContent = title;
     done.querySelector('.wu-text')!.textContent = text;

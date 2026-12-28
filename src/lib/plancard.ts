@@ -96,8 +96,9 @@ function toast(s: Summary) {
   return b;
 }
 
-/** מצייר את הכרטיס. full = "המסלול שלי" של שאלון; short = דף הבית ו-/my/ */
-export async function renderPlanCard(box: HTMLElement, mode: 'full' | 'short') {
+/** מצייר את הכרטיס. full = "המסלול שלי" של שאלון; short = דף הבית ו-/my/.
+ *  quiet: בדף הבית הכפתור הראשי הוא "המשך מהמקום שעצרת" (src/lib/home-next.ts), ולכן הכפתור כאן משני */
+export async function renderPlanCard(box: HTMLElement, mode: 'full' | 'short', quiet = false) {
   box.innerHTML = '';
   if (!planReady()) { box.hidden = true; return; }
   const plan = getPlan();
@@ -123,7 +124,7 @@ export async function renderPlanCard(box: HTMLElement, mode: 'full' | 'short') {
   if (mode === 'short') {
     const doneN = s.tasks.filter((x) => x.done).length;
     const p = el('p', 'pc-go');
-    p.append(link(url(`/my/${s.main?.code ?? plan.main}/#today`), s.tasks.length ? `למשימה של היום (${doneN}/${s.tasks.length}) ←` : 'ל"המסלול שלי" ←', 'btn btn-main'));
+    p.append(link(url(`/my/${s.main?.code ?? plan.main}/#today`), s.tasks.length ? `${quiet ? 'כל המשימות של היום' : 'למשימה של היום'} (${doneN}/${s.tasks.length}) ←` : 'ל"המסלול שלי" ←', quiet ? 'btn' : 'btn btn-main'));
     box.append(p);
     return;
   }
@@ -131,8 +132,8 @@ export async function renderPlanCard(box: HTMLElement, mode: 'full' | 'short') {
 }
 
 /** מחבר את הכרטיס לדף: מצייר, ומצייר מחדש כשהתוכנית או ההרשמה משתנות */
-export function mountPlanCard(box: HTMLElement, mode: 'full' | 'short') {
-  const draw = () => renderPlanCard(box, mode);
+export function mountPlanCard(box: HTMLElement, mode: 'full' | 'short', quiet = false) {
+  const draw = () => renderPlanCard(box, mode, quiet);
   document.addEventListener('rp:plan-changed', draw);
   document.addEventListener('rp:path', draw);
   addEventListener('storage', (e) => { if (e.key === 'rp:plan' || e.key === 'rp:student') draw(); });

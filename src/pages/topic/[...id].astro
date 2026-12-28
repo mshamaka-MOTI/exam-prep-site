@@ -248,6 +248,7 @@ const picks = [
   import { stepper } from '../../lib/stepper';
   import { send } from '../../lib/track';
   import { paginate, enhanceChecks } from '../../lib/lesson-pages';
+  import { LAST_LESSON } from '../../lib/home-next';
   const topicId = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
 
   // ---- לימוד: כל כותרת ## בסיכום פותחת שלב חדש ----
@@ -301,6 +302,8 @@ const picks = [
     key: 'rp:step:' + topicId,
     inToc: (el) => !el.classList.contains('step-cont'),
     onShow: (i, n) => {
+      // השיעור האחרון שנפתח: דף הבית מחזיר אליו ב"המשך מהמקום שעצרת" (src/lib/home-next.ts)
+      if (!/^#(q-|practice|exam)/.test(location.hash)) localStorage.setItem(LAST_LESSON, JSON.stringify({ topic: topicId, t: Date.now() }));
       const MK = 'rp:maxstep:' + topicId;
       const max = Number(localStorage.getItem(MK) || 0);
       if (i + 1 <= max) return;

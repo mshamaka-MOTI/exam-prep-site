@@ -55,9 +55,24 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     <p><b>האתר בהרצה.</b> התכנים משתפרים כל הזמן. ראיתם טעות? <button type="button" class="linklike" data-page-feedback>ספרו לנו</button></p>
   </aside>
 
+  <!-- הכפתור הראשי היחיד בדף: "10 שאלות להיום" למי שעוד לא התחיל, "המשך מהמקום שעצרת" למי שהתחיל (src/lib/home-next.ts) -->
+  <section class="card today-card" id="today" aria-labelledby="today-title" hidden>
+    <div class="today-main">
+      <p class="today-eyebrow">המשימה של היום</p>
+      <h2 id="today-title"></h2>
+      <p class="today-why muted"></p>
+      <p class="today-go"><a class="btn btn-main" href="#"></a></p>
+      <div class="today-review" hidden>
+        <p class="today-review-title"></p>
+        <ul></ul>
+      </div>
+    </div>
+    <p class="today-stats muted"></p>
+  </section>
+
   <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
     <div class="my-exams-head">
-      <h2 id="my-exams-title">ממשיכים מאיפה שעצרתם</h2>
+      <h2 id="my-exams-title">השאלונים שלי</h2>
       <a class="step-mode" href={url('/my/#settings')}>שינוי שאלונים</a>
     </div>
     <p class="muted my-exams-path"></p>
@@ -66,21 +81,10 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
         <a class="my-exam" href={url(`/exam/${e.code}/`)} data-code={e.code} hidden>
           <CarArt kind={trackArt[e.track as keyof typeof trackArt] ?? 'top'} class="my-exam-art" />
           <span><b>{e.code}</b> {e.name}</span>
-          <span class="go">להמשיך <span aria-hidden="true">←</span></span>
+          <span class="go">לנושאים <span aria-hidden="true">←</span></span>
         </a>
       ))}
     </div>
-  </section>
-
-  <section class="card today-card" id="today" aria-labelledby="today-title" hidden>
-    <div class="today-main">
-      <p class="today-eyebrow">המשימה של היום</p>
-      <h2 id="today-title"></h2>
-      <p class="today-why muted"></p>
-      <p class="today-go"><a class="btn btn-main" href="#"></a></p>
-      <ul class="today-review" hidden></ul>
-    </div>
-    <p class="today-stats muted"></p>
   </section>
 
   <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
@@ -147,7 +151,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     </div>
     <p class="focus-links">
       {focus.map((f) => <a class="btn" href={url(`/focus/${f.code}/`)}>{f.code}</a>)}
-      <a class="btn btn-main" href={url('/focus/')}>לכל המיקודים</a>
+      <a class="btn" href={url('/focus/')}>לכל המיקודים</a>
     </p>
   </section>
 
@@ -158,7 +162,7 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
     </div>
     <p class="focus-links">
       {['י', 'יא', 'יב'].map((g) => <a class="btn" href={url(`/hs/#ht-${g}`)}>כיתה {g}'</a>)}
-      <a class="btn btn-main" href={url('/hs/')}>לנתיב התיכון</a>
+      <a class="btn" href={url('/hs/')}>לנתיב התיכון</a>
     </p>
   </section>
 
@@ -236,14 +240,17 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   import { getStudent } from '../lib/track';
   import { paths, myExams } from '../data/paths';
   import { mountPlanCard } from '../lib/plancard';
-  import { getPlan, loadExams, today as todayKey } from '../lib/planstore';
+  import { getPlan, loadExams, summary, today as todayKey } from '../lib/planstore';
   import { readHist, readDays, dayKey, topicState, recommend } from '../lib/progress';
   import { streak, dueDay, qUrl } from '../lib/plan';
+  import { homeNext, readLastLesson, type TopicRef, type PlanTask } from '../lib/home-next';
+  import { DAILY } from '../data/learning';
   import { url } from '../lib/url';
-  // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבחור מועד וקצב מופיעה ב"המסלול שלי"
+  // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבחור מועד וקצב מופיעה ב"המסלול שלי".
+  // הכפתור שלו משני: הכפתור הראשי של הדף הוא "המשך מהמקום שעצרת"
   const pcBox = document.querySelector<HTMLElement>('[data-plan-card]')!;
   let pcOn = false;
-  const drawPc = () => { if (pcOn) return; if (getPlan()) { pcOn = true; mountPlanCard(pcBox, 'short'); } else pcBox.hidden = true; };
+  const drawPc = () => { if (pcOn) return; if (getPlan()) { pcOn = true; mountPlanCard(pcBox, 'short', true); } else pcBox.hidden = true; };
   drawPc();
   document.addEventListener('rp:plan-changed', drawPc);
   const box = document.getElementById('my-exams')!;
@@ -263,69 +270,64 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   document.addEventListener('rp:path', paint);
   paint();
 
-  // "המשימה של היום": למי שבחר שאלונים ועוד אין לו תוכנית (לבעלי תוכנית הכרטיס שלה מציג את המשימות).
-  // סדר: חימום (למי שעוד לא ענה על כלום) → חזרה על טעויות שהגיע זמנן → הנושא המומלץ בשאלון הראשון.
+  // הכפתור הראשי היחיד בדף (src/lib/home-next.ts): "10 שאלות להיום" למי שעוד לא התחיל,
+  // "המשך מהמקום שעצרת" למי שהתחיל: המשימה הבאה בתוכנית, או השיעור והשאלה האחרונים.
+  // בלי תוכנית, טעויות שהגיע זמנן לחזרה (חזרה מרווחת) מופיעות מתחת לכפתור כקישורים.
   const today = document.getElementById('today')!;
   const drawToday = async () => {
     const s = getStudent();
     const mine = myExams(s?.path, s?.hv, s?.exams);
-    if (!s || !mine.length || getPlan()) { today.hidden = true; return; }
+    if (!s || !mine.length) { today.hidden = true; return; }
     const $t = <E extends HTMLElement>(sel: string) => today.querySelector(sel) as E;
     const go = $t<HTMLAnchorElement>('.today-go a');
-    const review = $t<HTMLUListElement>('.today-review');
-    review.hidden = true; review.innerHTML = '';
-    const set = (title: string, why: string, href: string, btn: string) => {
-      $t('#today-title').textContent = title; $t('.today-why').textContent = why; go.href = href; go.textContent = btn + ' ←';
-    };
+    const review = $t<HTMLElement>('.today-review');
+    const reviewList = review.querySelector('ul')!;
+    review.hidden = true; reviewList.innerHTML = '';
     const hist = readHist();
     const days = readDays();
     const tk = dayKey(Date.now());
     const doneToday = days[tk] ?? 0;
     const st = streak(days, tk);
     $t('.today-stats').textContent = (doneToday ? `היום ענית על ${doneToday} שאלות` : 'היום עוד לא ענית על שאלות') + (st > 1 ? ` · ${st} ימים ברצף` : '');
-    today.hidden = false;
-    if (!localStorage.getItem('rp:warmup') && !Object.keys(hist).length) {
-      set('חימום: 5 שאלות ראשונות', 'חמש שאלות קצרות מ־' + mine[0] + ', כל אחת מנושא אחר, עם תשובה והסבר מיד. בערך 3 דקות.', url('/start/' + mine[0] + '/'), 'מתחילים');
-      return;
-    }
-    const data = await loadExams(mine);
-    if (!data.length) { today.hidden = true; return; }
-    const tday = todayKey();
+    const started = !!localStorage.getItem('rp:warmup') || Object.keys(hist).length > 0;
+    const plan = getPlan();
+    let topics: TopicRef[] = [];
+    let rec: TopicRef | null = null;
+    let planTasks: PlanTask[] | null = null;
+    let due: string[] = [];
     const titleOf = new Map<string, { topic: string; title: string; base: string }>();
-    for (const d of data) for (const t of d.topics) for (const id of t.qids) if (!titleOf.has(id)) titleOf.set(id, { topic: t.id, title: d.titles[id] ?? id, base: d.base });
-    // טעויות שהגיע זמנן לחזרה (חזרה מרווחת)
-    const due = Object.entries(hist)
-      .filter(([id, [time, m]]) => m !== 'good' && titleOf.has(id) && dueDay(time, m) <= tday && dayKey(time) !== tk)
-      .sort((a, b) => a[1][0] - b[1][0]).map(([id]) => id);
-    const primary = data[0];
-    const states = primary.topics.map((x) => topicState(x, hist));
-    const rec = recommend(states, 1)[0];
-    if (due.length >= 3) {
+    if (started) {
+      const data = await loadExams(mine);
+      topics = data.flatMap((d) => d.topics.map((t) => ({ id: t.id, title: t.title, qids: t.qids, base: d.base })));
+      if (plan) planTasks = (await summary(plan)).tasks.map((t) => (t.kind === 'exam' ? { url: t.url, label: t.label, kind: 'exam', done: t.done } : { url: t.url, title: t.title, topic: t.topic, done: t.done }));
+      if (data[0]) {
+        const r = recommend(data[0].topics.map((x) => topicState(x, hist)), 1)[0];
+        rec = r ? topics.find((t) => t.id === r.topic.id) ?? null : null;
+      }
+      for (const d of data) for (const t of d.topics) for (const id of t.qids) if (!titleOf.has(id)) titleOf.set(id, { topic: t.id, title: d.titles[id] ?? id, base: d.base });
+      const tday = todayKey();
+      due = Object.entries(hist)
+        .filter(([id, [time, m]]) => m !== 'good' && titleOf.has(id) && dueDay(time, m) <= tday && dayKey(time) !== tk)
+        .sort((a, b) => a[1][0] - b[1][0]).map(([id]) => id);
+    }
+    const next = homeNext({ code: mine[0], base: url('/'), started, todaySize: DAILY.defaultGoal, hist, topics, lesson: readLastLesson((k) => localStorage.getItem(k)), planTasks, rec });
+    $t('.today-eyebrow').textContent = next.kind === 'today' ? 'מתחילים' : 'ממשיכים';
+    $t('#today-title').textContent = next.title;
+    $t('.today-why').textContent = next.why;
+    go.href = next.href;
+    go.textContent = next.btn + ' ←';
+    // תוכנית אישית כבר מכניסה את החזרות למשימה של היום; בלי תוכנית הן מופיעות כאן
+    if (!plan && due.length >= 3) {
       const n = Math.min(due.length, 8);
-      set(`חזרה על ${n} שאלות שטעית בהן`, 'עבר מספיק זמן מאז שטעית בהן. עכשיו הזמן לבדוק שהן נקלטו: ככה הזיכרון מתחזק.', qUrl(primary.base, titleOf.get(due[0])!.topic, due[0]), 'לשאלה הראשונה');
+      review.querySelector('.today-review-title')!.textContent = `וגם: ${due.length} שאלות שטעית בהן מחכות לחזרה`;
       for (const id of due.slice(0, n)) {
         const x = titleOf.get(id)!;
         const li = document.createElement('li'); const a = document.createElement('a');
-        a.href = qUrl(x.base, x.topic, id); a.textContent = x.title; li.append(a); review.append(li);
+        a.href = qUrl(x.base, x.topic, id); a.textContent = x.title; li.append(a); reviewList.append(li);
       }
       review.hidden = false;
-      return;
     }
-    if (!rec) {
-      set('שולטים בכל הנושאים!', 'הזמן למבחן מלא, עם שעון, כמו בבחינה האמיתית.', url('/exam/' + primary.code + '/#sittings'), 'למבחנים המלאים');
-      return;
-    }
-    const t = rec.topic;
-    const left = t.qids.filter((id) => !hist[id]).length;
-    const n = Math.min(10, Math.max(5, left || 5));
-    const TXT: Record<string, [string, string]> = {
-      none: [`להתחיל את "${t.title}"`, `קוראים את הסיכום הקצר, ואז ${n} שאלות תרגול. בערך ${n + 5} דקות.`],
-      weak: [`לחזק את "${t.title}"`, `היו כאן טעויות. קראו שוב את החלק הרלוונטי בסיכום, ותרגלו ${n} שאלות.`],
-      progress: [`להשלים את "${t.title}"`, `עוד ${n} שאלות, ואז בחינת התמצאות קצרה לבדוק את עצמך.`],
-      review: [`חזרה קצרה: "${t.title}"`, 'שלטת בנושא, אבל עבר זמן. כמה שאלות ישמרו אותו בזיכרון.'],
-    };
-    const [title, why] = TXT[rec.status] ?? TXT.progress;
-    set(title, why, url('/topic/' + t.id + '/') + (rec.status === 'none' ? '' : '#practice'), rec.status === 'none' ? 'לשיעור' : 'לתרגול');
+    today.hidden = false;
   };
   drawToday();
   document.addEventListener('rp:path', drawToday);
@@ -379,7 +381,10 @@ const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0
   .today-card h2 { margin: 2px 0 4px; }
   .today-why { margin: 0 0 10px; max-width: 62ch; }
   .today-go { margin: 0; }
-  .today-review { margin: 10px 0 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
+  .today-review { margin: 12px 0 0; }
+  .today-review[hidden] { display: none; }
+  .today-review-title { margin: 0 0 4px; font-weight: 600; }
+  .today-review ul { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
   .today-stats { margin: 0; font-weight: 600; }
   .focus-card { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; border: 2px solid var(--accent); }
   .hs-card { border: 1px solid var(--line); }
