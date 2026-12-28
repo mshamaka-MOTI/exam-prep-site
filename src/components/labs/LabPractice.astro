@@ -1,13 +1,14 @@
 ---
 // רשימת שאלות תרגול מתחת למעבדה, לפי השיעור שבו היא מוצגת (כמו ב־Lab3d).
 // practice: מזהה שיעור → שאלות מאותו שיעור. בשיעור שאין לו רשימה לא מוצג כלום.
+import { isHeld } from '../../data/held-questions';
 interface Props {
   practice: Record<string, { id: string; t: string }[]>;
 }
 const { practice } = Astro.props;
 const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
 const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
-const list = practice[topicId] || [];
+const list = (practice[topicId] || []).filter((q) => !isHeld(q.id));
 ---
 {list.length > 0 && (
   <div class="lab-practice">

@@ -6,6 +6,7 @@ import Icon from '../Icon.astro';
 import '../../styles/labs.css';
 import '../../styles/motion.css';
 import { url } from '../../lib/url';
+import { isHeld } from '../../data/held-questions';
 
 interface Props {
   id: string;                 // מזהה המעבדה (data-lab)
@@ -38,7 +39,7 @@ const base = url(`/labs/${p.dir}/`);
 const W = p.posterW ?? 760, H = p.posterH ?? 560;
 const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
 const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
-const practice = p.practice[topicId] || [];
+const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
 ---
 
 <section class:list={['lab card l3d', { 'l3d-fit': p.fit }]} data-lab={p.id} data-l3d data-src={url(`/labs/${p.dir}/index.html?layout=figure${p.live ? '' : '&still=1'}`)} data-live={p.live ? '' : undefined} data-frame-title={p.frameTitle}

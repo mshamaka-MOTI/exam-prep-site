@@ -2,6 +2,7 @@ import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { COMMAND_IDS } from './data/commands';
+import { HELD_QUESTIONS } from './data/held-questions';
 
 // דף נושא: קובץ Markdown אחד לכל נושא. גוף הקובץ = הסיכום.
 const topics = defineCollection({
@@ -23,7 +24,8 @@ const topics = defineCollection({
 // גוף הקובץ: נוסח השאלה, ואחריו <!-- solution --> ואחריו הפתרון.
 // אופציונלי: <!-- model-answer --> ואחריו תשובת מודל.
 const questions = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/questions' }),
+  // שאלות שהנספח שלהן חסר לא נטענות (src/data/held-questions.ts)
+  loader: glob({ pattern: ['**/*.md', ...HELD_QUESTIONS.map((id) => `!${id}.md`)], base: './src/content/questions' }),
   schema: z.object({
     title: z.string(),
     exam: z.string(),
