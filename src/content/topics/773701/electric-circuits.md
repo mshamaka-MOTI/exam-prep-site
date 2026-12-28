@@ -4,7 +4,7 @@ exam: "773701"
 course: electrical
 order: 8
 draft: false
-labs: ["starter", "alternator", "voltage-drop", "crank-current", "resistor-net", "circuit-diag"]
+labs: ["ohm-power", "starter", "alternator", "voltage-drop", "crank-current", "resistor-net", "circuit-diag"]
 quizFrom: ["97007/electrical-circuits", "97007/electrical-calcs"]
 mustKnow:
   - "לחשב מתח, זרם והתנגדות בחוק אוהם, ומתח כולל במעגל טורי"
@@ -33,6 +33,10 @@ mustKnow:
 <div class="yt" data-yt="vN9aR2wKv0U"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Difference between AC and DC Current Explained"><img src="https://i.ytimg.com/vi/vN9aR2wKv0U/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">4:22</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 4:22 דק׳ · באנגלית</span><span class="yt-title">Difference between AC and DC Current Explained</span><span class="yt-note"><b>על מה לשים לב:</b> שימו לב להבדל בכיוון הזרם, ולמה ברכב משתמשים בעיקר בזרם ישר (DC).</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=vN9aR2wKv0U" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 ## חוק אוהם
+
+> **רוצים לחזור על הבסיס?** בשיעור [יסודות החשמל: מתח, זרם, התנגדות, חוק אוהם והספק](../../97006/electricity-basics/) יש הסבר מההתחלה, דוגמאות פתורות ושאלות בדיקה. במעבדה כאן משנים מתח והתנגדות ורואים מה קורה לזרם ולהספק.
+
+<div data-lab-slot="ohm-power"></div>
 
 <div class="yt" data-yt="HsLLq6Rm5tU"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Ohm's Law Explained – The basics of circuit theory"><img src="https://i.ytimg.com/vi/HsLLq6Rm5tU/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">10:00</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 10:00 דק׳ · באנגלית</span><span class="yt-title">Ohm's Law Explained – The basics of circuit theory</span><span class="yt-note"><b>על מה לשים לב:</b> תרגלו יחד עם הסרטון את U = I·R: מה קורה לזרם כשההתנגדות גדלה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=HsLLq6Rm5tU" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 

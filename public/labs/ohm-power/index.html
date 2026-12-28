@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חוק אוהם והספק חשמלי: מתח, זרם, התנגדות וחום</title>
+<meta name="description" content="אנימציה של חוק אוהם והספק חשמלי: מגבירים מתח בהתנגדות קבועה, משנים התנגדות במתח קבוע, מחשבים הספק וזרם של נורות 12 V, ורואים למה חוט מתחמם ולמה נתיך נשרף.">
+<style>
+/* =========================================================================
+   חוק אוהם והספק חשמלי. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
+   משמאל: המעגל, עם נקודות זרם (כיוון קונבנציונלי, מהפלוס למינוס). המהירות שלהן לפי גודל הזרם.
+   מימין: גרף ושלבי החישוב. המספרים לדוגמה, מעגלים אידיאליים (חוץ מהתנגדות החוט בתרחיש 4).
+   ========================================================================= */
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --hl:#e0482d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+body[data-layout="figure"] header { display: none; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto; gap: 8px; }
+@media (min-width: 900px) { main { grid-template-columns: 1.1fr 1fr; grid-template-rows: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
+svg { display: block; width: 100%; height: auto; min-height: 0; direction: ltr; }
+#c { flex: 1; }
+svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; flex: 1; }
+.steps li { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: .84rem; opacity: .45; transition: opacity .3s, background .3s; }
+.steps li.done { opacity: .85; }
+.steps li.now { opacity: 1; background: #fff4ef; border-color: #f3b49f; }
+.steps li b { margin-inline-end: 4px; }
+.steps .f { display: block; direction: ltr; text-align: left; font-variant-numeric: tabular-nums; font-weight: 600; color: #0f3d91; }
+.steps .why { display: block; color: var(--muted); font-size: .78rem; }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.reads dd.bad { color: #b42318; } .reads dd.ok { color: #16a34a; }
+@media (max-width: 560px) {
+  #app { padding: 4px; gap: 5px; }
+  .reads { grid-template-columns: repeat(3, 1fr); }
+  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  .steps li { font-size: .78rem; }
+  .card h2 { font-size: .88rem; }
+  .reads dd { font-size: .9rem; }
+  #c text { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>חוק אוהם והספק חשמלי: מתח, זרם, התנגדות וחום</h1>
+    <p>משנים מתח או התנגדות ורואים מה קורה לזרם, מחשבים הספק של נורות ברכב, ומבינים למה חוט מתחמם ולמה נתיך נשרף. בחרו תרחיש.</p>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="תרחישים">
+    <button role="tab" data-s="0" aria-selected="true"><b>1</b>מגבירים מתח</button>
+    <button role="tab" data-s="1" aria-selected="false"><b>2</b>משנים התנגדות</button>
+    <button role="tab" data-s="2" aria-selected="false"><b>3</b>הספק: נורות</button>
+    <button role="tab" data-s="3" aria-selected="false"><b>4</b>חום בחוט ונתיך</button>
+  </nav>
+  <main>
+    <section class="card" aria-label="המעגל">
+      <h2><span id="phaseName"></span><small id="note"></small></h2>
+      <svg id="c" viewBox="0 0 400 250" role="img" aria-label="תרשים המעגל: מצבר משמאל, מד זרם בחוט העליון, צרכן מימין ומד מתח מחובר אליו במקביל. נקודות הזרם נעות מהפלוס למינוס, מהר יותר כשהזרם גדול"></svg>
+    </section>
+    <section class="card">
+      <h2><span id="gTitle"></span><small id="gSub"></small></h2>
+      <svg id="g" viewBox="0 0 400 150" role="img" aria-label="גרף של התרחיש: זרם לפי מתח, זרם לפי התנגדות, הספק של שלוש נורות, או חום בחוט לפי הזרם"></svg>
+      <ol class="steps" id="steps" aria-label="שלבי החישוב"></ol>
+    </section>
+  </main>
+  <div class="bar">
+    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
+    <input id="time" type="range" min="0" max="30" step="0.1" value="0" aria-label="זמן">
+    <span class="t" id="clock">0 s</span>
+    <button id="slow" aria-label="הילוך מהיר" title="הילוך מהיר">2×</button>
+  </div>
+  <dl class="reads" id="reads"></dl>
+</div>
+
+<script>
+'use strict';
+/* ---------------- המודל ----------------
+   חוק אוהם: U = I·R. הספק: P = U·I = I²·R = U²/R. חום בחוט: P = I²·R של החוט.
+   מצבר וחוטים אידיאליים, חוץ מהתרחיש הרביעי שבו לחוט יש התנגדות קטנה (0.05 Ω, לדוגמה).
+   נורות 12 V: ההתנגדות מחושבת מההספק הנקוב, והיא ההתנגדות של חוט הלהט כשהוא חם. כל הערכים לדוגמה. */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f2 = (x) => (Math.abs(x - Math.round(x)) < 0.005 ? String(Math.round(x)) : x.toFixed(2));
+const LAMPS = [{ n: 'נורת חניה', W: 5 }, { n: 'נורת בלם', W: 21 }, { n: 'פנס ראשי', W: 55 }];
+const RW = 0.05, FUSE = 15;
+
+const SC = [
+  { // 1. מגבירים מתח, התנגדות קבועה
+    title: 'התנגדות קבועה: 6 Ω', T: 22, load: 'res', graph: 'iu',
+    state: (t) => { const U = Math.min(12, 1.2 * t), R = 6; return { U, R, I: U / R }; },
+    steps: [
+      { t: 0, name: 'אין מתח, אין זרם', why: 'המעגל סגור, אבל בלי מתח אין מה שידחוף את המטענים.', f: 'I = U / R = 0 / 6 = 0 A' },
+      { t: 5, name: 'מתח של 6 V', why: 'המתח דוחף את המטענים דרך הנגד. חוק אוהם: הזרם הוא המתח חלקי ההתנגדות.', f: 'I = U / R = 6 / 6 = 1 A' },
+      { t: 10, name: 'מתח של 12 V: פי 2 זרם', why: 'אותה התנגדות ופי 2 מתח: גם הזרם גדל פי 2. הנקודות נעות מהר יותר.', f: 'I = 12 / 6 = 2 A' },
+      { t: 16, name: 'הגרף הוא קו ישר', why: 'בהתנגדות קבועה הזרם עולה באותו יחס כמו המתח. ככל שההתנגדות גדולה יותר, הקו שטוח יותר.', f: 'R = U / I = 12 / 2 = 6 Ω' },
+    ],
+    info: 'נגד של 6 Ω מחובר למקור מתח שאפשר לשנות, מ־0 עד 12 V.',
+  },
+  { // 2. מתח קבוע, התנגדות משתנה
+    title: 'מתח קבוע: 12 V', T: 24, load: 'var', graph: 'ir',
+    state: (t) => { const R = t < 6 ? 2 : t < 12 ? 3 : t < 18 ? 6 : 12; return { U: 12, R, I: 12 / R }; },
+    steps: [
+      { t: 0, name: 'התנגדות קטנה: זרם גדול', why: 'מעט התנגדות, ולכן הרבה זרם. צרכן חזק, כמו מנוע מאוורר, הוא התנגדות קטנה.', f: 'I = 12 / 2 = 6 A' },
+      { t: 6, name: 'התנגדות 3 Ω', why: 'ההתנגדות גדלה, והזרם קטן.', f: 'I = 12 / 3 = 4 A' },
+      { t: 12, name: 'התנגדות 6 Ω', why: 'פי 2 התנגדות לעומת השלב הקודם: חצי זרם.', f: 'I = 12 / 6 = 2 A' },
+      { t: 18, name: 'התנגדות 12 Ω', why: 'שוב פי 2 התנגדות ושוב חצי זרם. כך גם במגע חלוד או בחוט שבור חלקית: ההתנגדות גדלה, והצרכן מקבל פחות זרם.', f: 'I = 12 / 12 = 1 A' },
+    ],
+    info: 'מצבר של 12 V ונגד משתנה. המתח לא משתנה.',
+  },
+  { // 3. הספק של נורות
+    title: 'הספק: שלוש נורות ב־12 V', T: 28, load: 'lamp', graph: 'p',
+    state: (t) => { const k = t < 7 ? 0 : t < 14 ? 1 : 2, W = LAMPS[k].W, I = W / 12; return { k, U: 12, I, R: 144 / W, P: W }; },
+    steps: [
+      { t: 0, name: 'נורת חניה 5 W', why: 'ההספק הוא קצב צריכת האנרגיה. מההספק והמתח מחשבים את הזרם.', f: 'I = P / U = 5 / 12 ≈ 0.42 A' },
+      { t: 7, name: 'נורת בלם 21 W', why: 'יותר הספק באותו מתח = יותר זרם. הנורה מאירה חזק יותר.', f: 'I = 21 / 12 = 1.75 A' },
+      { t: 14, name: 'פנס ראשי 55 W', why: 'זרם גדול עוד יותר. לכן פנסים ראשיים מופעלים דרך ממסר ונתיך משלהם.', f: 'I = 55 / 12 ≈ 4.58 A' },
+      { t: 21, name: 'שלוש דרכים לחשב הספק', why: 'מציבים את חוק אוהם בנוסחת ההספק. בוחרים את הנוסחה לפי מה שנתון. ההתנגדות כאן היא של חוט הלהט כשהוא חם.', f: 'P = U·I = I²·R = U²/R:  R = 12² / 55 ≈ 2.62 Ω' },
+    ],
+    info: 'אותו מתח, 12 V, ושלוש נורות בהספקים שונים.',
+  },
+  { // 4. חום בחוט ונתיך
+    title: 'חום בחוט ונתיך של 15 A', T: 28, load: 'box', graph: 'heat', blowAt: 17,
+    state: (t) => { const blown = t >= 17, Ireq = t < 7 ? 5 : t < 14 ? 10 : 20, I = blown ? 0 : Ireq; return { U: 12, I, Ireq, blown, Pw: I * I * RW, Uw: I * RW }; },
+    steps: [
+      { t: 0, name: 'צרכן של 5 A', why: 'לחוט יש התנגדות קטנה (0.05 Ω, לדוגמה). גם עליו נצרך הספק, והוא הופך לחום.', f: 'P = I²·R = 5² · 0.05 = 1.25 W' },
+      { t: 7, name: 'פי 2 זרם = פי 4 חום', why: 'הזרם בריבוע: כשהזרם גדל פי 2, החום בחוט גדל פי 4. לכן צרכן חזק צריך חוט עבה.', f: 'P = 10² · 0.05 = 5 W' },
+      { t: 14, name: 'זרם של 20 A, יותר מהנתיך', why: 'החום בחוט קופץ ל־20 W. הנתיך של 15 A מתחמם יותר מהחוט, כי הוא החוליה החלשה בכוונה.', f: 'P = 20² · 0.05 = 20 W' },
+      { t: 17, name: 'הנתיך נשרף', why: 'הנתיך נמס ופותח את המעגל לפני שהחוט נשרף ומצית שריפה. הזרם יורד לאפס.', f: 'I = 0 A' },
+      { t: 21, name: 'איך בוחרים נתיך', why: 'מעל הזרם הרגיל של הצרכן, ומתחת לזרם שהחוט מסוגל לשאת. אסור להחליף נתיך שנשרף בנתיך גדול יותר: קודם מחפשים את התקלה. באנגלית: load הוא הצרכן, fuse הוא הנתיך, ו־wire הוא החוט.', f: 'I<sub>load</sub> < I<sub>fuse</sub> < I<sub>wire</sub>' },
+    ],
+    info: 'צרכן שהזרם שלו עולה מ־5 ל־20 A. בחוט 0.05 Ω ונתיך של 15 A (ערכים לדוגמה).',
+  },
+];
+const stepAt = (S, t) => { let k = 0; S.steps.forEach((s, i) => { if (t >= s.t) k = i; }); return k; };
+const COLORS = ['#2f6fd6', '#0f766e', '#7c3aed', '#c2410c', '#b42318'];
+
+/* ---------------- כלי SVG ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const RT = /[֐-׿]/;
+const tcd = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+Object.defineProperty(SVGTextElement.prototype, 'textContent', {
+  get() { return tcd.get.call(this); },
+  set(v) {
+    v = String(v ?? '');
+    if (RT.test(v)) v = '‫' + v.replace(/[-+−≈]?\d[\d.,:]*(?:\s?(?:Ω|V|A|W|s)(?![A-Za-z]))?/g, (m) => '⁦' + m + '⁩') + '‬';
+    tcd.set.call(this, v);
+  },
+});
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+
+/* ---------------- המעגל ---------------- */
+const csvg = document.getElementById('c');
+const LOOP = [[60, 95], [60, 40], [340, 40], [340, 210], [60, 210], [60, 155]]; // מהפלוס, עם כיוון השעון, עד המינוס
+const len = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
+function pointAt(pts, d) {
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d <= l) return [a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l];
+    d -= l;
+  }
+  return pts[pts.length - 1];
+}
+const LL = len(LOOP);
+let C = {};
+function meter(g, x, y, letter, color) {
+  el('circle', { cx: x, cy: y, r: 15, fill: '#fff', stroke: color, 'stroke-width': 2 }, g);
+  lbl(g, x, y + 4, letter, { size: 12, bold: true, fill: color, halo: false });
+}
+function buildCircuit(i) {
+  const S = SC[i];
+  csvg.innerHTML = '';
+  C = { dots: [] };
+  // החוט: בתרחיש 4 הוא מתחמם ומשנה צבע
+  C.wireGlow = el('polyline', { points: '60,95 60,40 340,40 340,210 60,210 60,155', fill: 'none', stroke: '#f97316', 'stroke-width': 9, 'stroke-linejoin': 'round', opacity: 0 }, csvg);
+  C.wire = el('polyline', { points: '60,95 60,40 340,40 340,210 60,210 60,155', fill: 'none', stroke: '#1c2333', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, csvg);
+  // מצבר: קו ארוך = פלוס
+  el('rect', { x: 40, y: 95, width: 40, height: 60, fill: '#f4f6fa' }, csvg);
+  el('line', { x1: 42, y1: 112, x2: 78, y2: 112, stroke: '#1c2333', 'stroke-width': 2.4 }, csvg);
+  el('line', { x1: 50, y1: 124, x2: 70, y2: 124, stroke: '#1c2333', 'stroke-width': 5 }, csvg);
+  el('line', { x1: 42, y1: 134, x2: 78, y2: 134, stroke: '#1c2333', 'stroke-width': 2.4 }, csvg);
+  el('line', { x1: 50, y1: 146, x2: 70, y2: 146, stroke: '#1c2333', 'stroke-width': 5 }, csvg);
+  el('line', { x1: 60, y1: 95, x2: 60, y2: 112, stroke: '#1c2333', 'stroke-width': 2.4 }, csvg);
+  el('line', { x1: 60, y1: 146, x2: 60, y2: 155, stroke: '#1c2333', 'stroke-width': 2.4 }, csvg);
+  lbl(csvg, 88, 108, '+', { size: 13, bold: true, fill: '#b42318' });
+  C.batLbl = lbl(csvg, 30, 128, '', { size: 10, bold: true, fill: '#1c2333', anchor: 'end' });
+  // נקודות הזרם
+  for (let k = 0; k < 18; k++) C.dots.push({ d: (k * LL) / 18, e: el('circle', { r: 3.2, fill: '#f59e0b' }, csvg) });
+  // מד זרם בחוט העליון
+  meter(csvg, 200, 40, 'A', '#2f6fd6');
+  C.aLbl = lbl(csvg, 200, 22, '', { size: 11, bold: true, fill: '#2f6fd6' });
+  // הצרכן מימין
+  const g = el('g', {}, csvg);
+  if (S.load === 'lamp') {
+    C.glow = el('circle', { cx: 340, cy: 125, r: 30, fill: '#fde047', opacity: 0 }, g);
+    el('circle', { cx: 340, cy: 125, r: 15, fill: '#fff', stroke: '#1c2333', 'stroke-width': 2 }, g);
+    C.bulb = el('circle', { cx: 340, cy: 125, r: 15, fill: '#fde047', opacity: 0 }, g);
+    el('path', { d: 'M329 114 L351 136 M351 114 L329 136', stroke: '#1c2333', 'stroke-width': 2 }, g);
+    C.loadLbl = lbl(g, 318, 160, '', { size: 9, bold: true, fill: '#1c2333', anchor: 'end' });
+  } else if (S.load === 'box') {
+    el('rect', { x: 322, y: 103, width: 36, height: 44, rx: 4, fill: '#e0f2fe', stroke: '#1c2333', 'stroke-width': 1.8 }, g);
+    lbl(g, 340, 129, 'צרכן', { size: 9, bold: true, fill: '#1c2333', halo: false });
+    C.loadLbl = lbl(g, 316, 166, '', { size: 9, fill: '#5b6576', anchor: 'end' });
+    // נתיך בחוט העליון
+    C.fuse = el('rect', { x: 104, y: 33, width: 32, height: 14, rx: 3, fill: '#fde68a', stroke: '#92400e', 'stroke-width': 1.5 }, csvg);
+    C.fuseX = el('path', { d: 'M112 35 L128 45 M128 35 L112 45', stroke: '#b42318', 'stroke-width': 2.5, opacity: 0 }, csvg);
+    lbl(csvg, 120, 24, `נתיך ${FUSE} A`, { size: 9, bold: true, fill: '#92400e' });
+    C.heatLbl = lbl(csvg, 200, 232, '', { size: 10, bold: true, fill: '#c2410c' });
+  } else {
+    el('rect', { x: 333, y: 108, width: 14, height: 34, rx: 2, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.8 }, g);
+    if (S.load === 'var') el('path', { d: 'M322 150 L360 100', stroke: '#7c3aed', 'stroke-width': 2, 'marker-end': 'url(#arw)' }, g);
+    C.loadLbl = lbl(g, 326, 128, '', { size: 11, bold: true, fill: '#1c2333', anchor: 'end' });
+  }
+  // מד מתח במקביל לצרכן
+  el('polyline', { points: '340,80 385,80 385,110', fill: 'none', stroke: '#0f766e', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, csvg);
+  el('polyline', { points: '340,170 385,170 385,140', fill: 'none', stroke: '#0f766e', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, csvg);
+  el('circle', { cx: 340, cy: 80, r: 2.5, fill: '#0f766e' }, csvg); el('circle', { cx: 340, cy: 170, r: 2.5, fill: '#0f766e' }, csvg);
+  meter(csvg, 385, 125, 'V', '#0f766e');
+  C.vLbl = lbl(csvg, 396, 98, '', { size: 11, bold: true, fill: '#0f766e', anchor: 'end' });
+  const defs = el('defs', {}, csvg);
+  const m = el('marker', { id: 'arw', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' }, defs);
+  el('path', { d: 'M0 0L10 5L0 10z', fill: '#7c3aed' }, m);
+}
+let wall = 0;
+function drawCircuit(dt, S, st) {
+  C.batLbl.textContent = `${f2(st.U)} V`;
+  C.aLbl.textContent = `${f2(st.I)} A`;
+  C.vLbl.textContent = `${f2(st.U)} V`;
+  if (S.load === 'lamp') {
+    const b = st.P / 55;
+    C.bulb.setAttribute('opacity', (0.35 + 0.65 * b).toFixed(2));
+    C.glow.setAttribute('opacity', (0.15 + 0.5 * b).toFixed(2));
+    C.glow.setAttribute('r', (18 + 10 * b).toFixed(1));
+    C.loadLbl.textContent = `${LAMPS[st.k].n} ${LAMPS[st.k].W} W`;
+  } else if (S.load === 'box') {
+    C.loadLbl.textContent = st.blown ? `דורש ${st.Ireq} A` : `${st.Ireq} A`;
+    const h = st.Pw / 20;
+    C.wireGlow.setAttribute('opacity', (h * 0.85).toFixed(2));
+    C.wire.setAttribute('stroke', h > 0.6 ? '#b42318' : h > 0.2 ? '#c2410c' : '#1c2333');
+    C.fuse.setAttribute('fill', st.blown ? '#1f2937' : '#fde68a');
+    C.fuseX.setAttribute('opacity', st.blown ? 1 : 0);
+    C.heatLbl.textContent = st.blown ? 'המעגל פתוח: אין זרם ואין חום' : `חום בחוט: ${f2(st.Pw)} W`;
+  } else {
+    C.loadLbl.textContent = `${f2(st.R)} Ω`;
+  }
+  // הנקודות: המהירות לפי הזרם
+  const v = S.load === 'box' ? st.I * 6 : st.I * 22;
+  C.dots.forEach((p) => {
+    p.d = (p.d + v * dt) % LL;
+    const [x, y] = pointAt(LOOP, p.d);
+    p.e.setAttribute('cx', x.toFixed(1)); p.e.setAttribute('cy', y.toFixed(1));
+    p.e.setAttribute('opacity', st.I > 0.001 ? 1 : 0.25);
+  });
+}
+
+/* ---------------- הגרף ---------------- */
+const gsvg = document.getElementById('g');
+let G = {};
+const GX0 = 46, GX1 = 380, GY0 = 128, GY1 = 14;
+function axes(xmax, ymax, xl, yl, xt, yt) {
+  const gx = (x) => GX0 + ((GX1 - GX0) * x) / xmax, gy = (y) => GY0 - ((GY0 - GY1) * y) / ymax;
+  el('line', { x1: GX0, y1: GY0, x2: GX1 + 6, y2: GY0, stroke: '#1c2333', 'stroke-width': 1.2 }, gsvg);
+  el('line', { x1: GX0, y1: GY0, x2: GX0, y2: GY1 - 4, stroke: '#1c2333', 'stroke-width': 1.2 }, gsvg);
+  xt.forEach((x) => { el('line', { x1: gx(x), y1: GY0, x2: gx(x), y2: GY0 + 3, stroke: '#1c2333' }, gsvg); lbl(gsvg, gx(x), GY0 + 13, String(x), { size: 8 }); });
+  yt.forEach((y) => { el('line', { x1: GX0 - 3, y1: gy(y), x2: GX1, y2: gy(y), stroke: '#e7ebf1' }, gsvg); lbl(gsvg, GX0 - 6, gy(y) + 3, String(y), { size: 8, anchor: 'end' }); });
+  lbl(gsvg, GX1 + 4, GY0 - 5, xl, { size: 9, bold: true, anchor: 'end' });
+  lbl(gsvg, GX0 + 4, GY1 - 2, yl, { size: 9, bold: true, anchor: 'start' });
+  return { gx, gy };
+}
+function curve(fn, x0, x1, gx, gy, color) {
+  let d = '';
+  for (let k = 0; k <= 80; k++) { const x = x0 + ((x1 - x0) * k) / 80; d += (k ? ' L' : 'M') + gx(x).toFixed(1) + ' ' + gy(fn(x)).toFixed(1); }
+  return el('path', { d, fill: 'none', stroke: color, 'stroke-width': 2.2 }, gsvg);
+}
+function buildGraph(i) {
+  const S = SC[i];
+  gsvg.innerHTML = '';
+  G = {};
+  if (S.graph === 'iu') {
+    G.ax = axes(12, 2.5, 'U (V)', 'I (A)', [0, 3, 6, 9, 12], [0, 1, 2]);
+    curve((u) => u / 6, 0, 12, G.ax.gx, G.ax.gy, '#2f6fd6');
+    curve((u) => u / 12, 0, 12, G.ax.gx, G.ax.gy, '#cbd5e1');
+    lbl(gsvg, G.ax.gx(12) - 4, G.ax.gy(1) - 5, '12 Ω', { size: 8, anchor: 'end', fill: '#94a3b8' });
+    lbl(gsvg, G.ax.gx(9.4), G.ax.gy(1.75), '6 Ω', { size: 9, bold: true, fill: '#2f6fd6', anchor: 'end' });
+  } else if (S.graph === 'ir') {
+    G.ax = axes(14, 6.5, 'R (Ω)', 'I (A)', [0, 2, 4, 6, 8, 10, 12, 14], [0, 2, 4, 6]);
+    curve((r) => 12 / r, 1.85, 14, G.ax.gx, G.ax.gy, '#0f766e');
+    lbl(gsvg, G.ax.gx(9), G.ax.gy(3.2), 'I = 12 / R', { size: 9, bold: true, fill: '#0f766e' });
+  } else if (S.graph === 'p') {
+    G.ax = axes(3, 60, '', 'P (W)', [], [0, 20, 40, 60]);
+    G.bars = LAMPS.map((L, k) => {
+      const x = G.ax.gx(k + 0.5), h = GY0 - G.ax.gy(L.W);
+      const r = el('rect', { x: x - 26, y: GY0 - h, width: 52, height: h, rx: 3, fill: '#c4b5fd' }, gsvg);
+      lbl(gsvg, x, GY0 - h - 4, `${L.W} W · ${f2(L.W / 12)} A`, { size: 8.5, bold: true, fill: '#1c2333' });
+      lbl(gsvg, x, GY0 + 12, L.n, { size: 8.5 });
+      return r;
+    });
+  } else {
+    G.ax = axes(20, 22, 'I (A)', 'P (W)', [0, 5, 10, 15, 20], [0, 5, 10, 15, 20]);
+    curve((x) => x * x * RW, 0, 20, G.ax.gx, G.ax.gy, '#c2410c');
+    el('line', { x1: G.ax.gx(FUSE), y1: GY0, x2: G.ax.gx(FUSE), y2: GY1, stroke: '#92400e', 'stroke-dasharray': '4 3' }, gsvg);
+    lbl(gsvg, G.ax.gx(FUSE) - 4, GY1 + 8, `נתיך ${FUSE} A`, { size: 8.5, bold: true, fill: '#92400e', anchor: 'end' });
+    lbl(gsvg, G.ax.gx(7), G.ax.gy(8), 'P = I²·R', { size: 9, bold: true, fill: '#c2410c' });
+  }
+  G.dot = el('circle', { r: 5, fill: '#e0482d', stroke: '#fff', 'stroke-width': 1.5 }, gsvg);
+}
+function drawGraph(S, st) {
+  let x, y;
+  if (S.graph === 'iu') { x = G.ax.gx(st.U); y = G.ax.gy(st.I); }
+  else if (S.graph === 'ir') { x = G.ax.gx(st.R); y = G.ax.gy(st.I); }
+  else if (S.graph === 'p') { x = G.ax.gx(st.k + 0.5); y = G.ax.gy(st.P); G.bars.forEach((b, k) => b.setAttribute('fill', k === st.k ? '#7c3aed' : '#ddd6fe')); }
+  else { const I = st.blown ? 0 : st.Ireq; x = G.ax.gx(I); y = G.ax.gy(I * I * RW); }
+  G.dot.setAttribute('cx', x.toFixed(1)); G.dot.setAttribute('cy', y.toFixed(1));
+}
+
+/* ---------------- שליטה ---------------- */
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let time = 0, playing = !(q.get('still') === '1' || reduce), speed = 1, cur = -1, lastK = -1;
+const stepsEl = document.getElementById('steps');
+const G_TITLES = { iu: ['הזרם לפי המתח', 'התנגדות קבועה'], ir: ['הזרם לפי ההתנגדות', 'מתח קבוע 12 V'], p: ['ההספק והזרם של כל נורה', 'מתח 12 V'], heat: ['החום בחוט לפי הזרם', 'חוט של 0.05 Ω'] };
+function show(i) {
+  if (i === cur) return;
+  cur = i; time = Math.min(time, SC[i].T); lastK = -1;
+  const S = SC[i];
+  buildCircuit(i); buildGraph(i);
+  document.getElementById('gTitle').textContent = G_TITLES[S.graph][0];
+  document.getElementById('gSub').textContent = G_TITLES[S.graph][1];
+  stepsEl.innerHTML = S.steps.map((s, j) => `<li><b>${j + 1}.</b>${s.name}<span class="f">${s.f}</span><span class="why">${s.why}</span></li>`).join('');
+  document.getElementById('time').max = S.T;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  render(0);
+}
+const reads = document.getElementById('reads');
+function readouts(S, st) {
+  const P = st.U * st.I;
+  if (cur === 3) return [
+    { label: 'זרם', text: `${f2(st.I)} A`, cls: st.blown ? 'bad' : '' },
+    { label: 'חום בחוט', text: `${f2(st.Pw)} W`, cls: st.Pw > 10 ? 'bad' : '' },
+    { label: 'מפל מתח בחוט', text: `${f2(st.Uw)} V` },
+    { label: 'נתיך', text: st.blown ? 'נשרף' : `${FUSE} A תקין`, cls: st.blown ? 'bad' : 'ok' },
+    { label: 'הספק הצרכן', text: `${f2(st.U * st.I)} W` },
+    { label: 'התנגדות החוט', text: `${RW} Ω` },
+  ];
+  return [
+    { label: 'מתח U', text: `${f2(st.U)} V` },
+    { label: 'זרם I', text: `${f2(st.I)} A` },
+    { label: 'התנגדות R', text: `${f2(st.R)} Ω` },
+    { label: 'הספק P = U·I', text: `${f2(P)} W` },
+    { label: 'בדיקה U = I·R', text: `${f2(st.I * st.R)} V`, cls: 'ok' },
+    { label: 'אנרגיה בשעה', text: `${f2(P / 1000)} kWh` },
+  ];
+}
+let lastPost = -1, last = performance.now();
+function render(dt) {
+  const S = SC[cur], st = S.state(time), k = stepAt(S, time), step = S.steps[k];
+  drawCircuit(dt, S, st);
+  drawGraph(S, st);
+  if (k !== lastK) {
+    lastK = k;
+    [...stepsEl.children].forEach((li, j) => { li.className = j < k ? 'done' : j === k ? 'now' : ''; });
+    const now = stepsEl.children[k];
+    if (now && stepsEl.scrollHeight > stepsEl.clientHeight) stepsEl.scrollTop = now.offsetTop - stepsEl.offsetTop - 4;
+  }
+  const color = COLORS[k % COLORS.length];
+  document.getElementById('phaseName').textContent = `שלב ${k + 1}: ${step.name}`;
+  document.getElementById('phaseName').style.color = color;
+  document.getElementById('note').textContent = S.title;
+  const r = readouts(S, st);
+  reads.innerHTML = r.map((x) => `<div><dt>${x.label}</dt><dd class="${x.cls || ''}">${x.text}</dd></div>`).join('');
+  document.getElementById('time').value = time;
+  document.getElementById('clock').textContent = `${time.toFixed(0)} s`;
+  if (wall - lastPost > 0.25 || lastPost < 0) {
+    lastPost = wall;
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: cur * 10 + k, name: step.name, nick: S.title, color, text: `${S.info} ${step.why}` },
+      formulaHtml: `<span dir="ltr" class="formula">${step.f}</span>`, readouts: r }, location.origin);
+  }
+}
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
+  if (playing) time = (time + dt * speed) % SC[cur].T;
+  render(playing ? dt : 0);
+  requestAnimationFrame(loop);
+}
+const playBtn = document.getElementById('play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('time').oninput = (e) => { time = +e.target.value; render(0); };
+document.getElementById('slow').onclick = (e) => { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; e.target.textContent = speed === 1 ? '2×' : speed === 2 ? '½×' : '1×'; };
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { time = 0; show(+b.dataset.s); }));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') { time = 0; show(+e.key - 1); } });
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+window.__sheet = {
+  setPlaying, setLayer() {},
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(0); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { time = 0; show(+m[1] - 1); setPlaying(true); } } },
+};
+const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
+time = q.has('t') ? clamp(+q.get('t'), 0, SC[cur].T) : playing ? 0 : 12;
+setPlaying(playing);
+render(0.4);
+requestAnimationFrame(loop);
+parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
