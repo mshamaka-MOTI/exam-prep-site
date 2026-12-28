@@ -624,8 +624,20 @@ const contact = [
         stage(cur === 'lreq' || (cur === 'pend' && F('lemail').value) ? 'lect' : 'login');
       });
       gate.querySelectorAll<HTMLButtonElement>('.gate-tab').forEach((b) => b.addEventListener('click', () => {
-        if (!busy) stage(b.dataset.role === 'lecturer' ? 'lect' : 'login');
+        if (busy) return;
+        stage(b.dataset.role === 'lecturer' ? 'lect' : 'login');
+        focusFirst();
       }));
+      // המיקוד עובר לשדה הראשון שצריך למלא: המייל בכניסה, ובהשלמת פרטים המסגרת או השם.
+      // בלי זה הדפדפן שם את המיקוד על הכפתור הראשון בחלון (תפריט הנגישות)
+      const focusFirst = () => {
+        const fwPicked = radios('fw').some((r) => r.checked);
+        const el = cur === 'login' ? F('email')
+          : cur === 'lect' ? F(F('lemail').value ? 'lpass' : 'lemail')
+          : cur === 'stu' ? (!fwPicked ? radios('fw')[0] : !F('name').value ? F('name') : null)
+          : null;
+        el?.focus({ preventScroll: true });
+      };
       $g('.gate-x').addEventListener('click', () => { if (canClose()) gate.close(); });
 
       form.addEventListener('submit', async (e) => {
@@ -662,6 +674,7 @@ const contact = [
         stage(stu ? 'stu' : 'login');
         if (!gate.open) gate.showModal();
         gate.scrollTop = form.scrollTop = 0;
+        focusFirst();
       };
 
       // נכנסים מקישור במייל: <דף>#ml=<מזהה> (כניסה ראשונה של סטודנט) או #pw=<מזהה> (סיסמה למרצה).
