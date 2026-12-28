@@ -1,0 +1,69 @@
+---
+// סימולטור לשקפים: הצתת מגעים ב־4 צילינדרים. מרווח המגעים וסל"ד -> זמן טעינה, זרם בראשוני ומתח זמין במשני.
+// מודל דוגמה: 12V, ראשוני 3Ω ו־9mH (קבוע זמן 3ms, עד 4A), 28kV בזרם מלא, נדרש 15kV. זווית טעינה 50° במרווח 0.45 מ"מ.
+---
+<div class="ps" id="ps">
+  <div class="ps-main">
+    <svg viewBox="0 0 440 250" role="img" aria-label="גרף הזרם בסליל הראשוני לאורך שתי הצתות">
+      <path d="M40 20 V200 H430" fill="none" stroke="#64748b" stroke-width="2" />
+      <path d="M40 40 H430" stroke="#94a3b8" stroke-dasharray="5 5" /><text x="34" y="45" class="ps-n">4A</text><text x="34" y="205" class="ps-n">0</text>
+      <path id="ps-cur" fill="none" stroke="#ea580c" stroke-width="4" stroke-linejoin="round" />
+      <g id="ps-sp"><path d="M235 34 l-9 22 h9 l-7 22 20 -28 h-9 l7 -16z" fill="#7c3aed" /><path d="M430 34 l-9 22 h9 l-7 22 20 -28 h-9 l7 -16z" fill="#7c3aed" transform="translate(-10 0)" /></g>
+      <text x="235" y="236" class="ps-t">זווית המפלג: שתי הצתות, 90° לכל אחת</text>
+    </svg>
+    <div class="ps-side">
+      <label>סל"ד מנוע: <output id="ps-no" dir="ltr"></output><input type="range" id="ps-n" min="500" max="6000" step="250" value="1000" /></label>
+      <label>מרווח המגעים: <output id="ps-go" dir="ltr"></output><input type="range" id="ps-g" min="0.2" max="0.8" step="0.05" value="0.45" /></label>
+      <label class="ps-ck"><input type="checkbox" id="ps-c" /><span>קבל תקול</span></label>
+      <dl class="ps-r"><dt>המגעים סגורים</dt><dd id="ps-d" dir="ltr"></dd><dt>זרם ברגע הניתוק</dt><dd id="ps-i" dir="ltr"></dd><dt>מתח זמין (נדרש 15 kV)</dt><dd id="ps-v" dir="ltr"></dd></dl>
+    </div>
+  </div>
+  <p class="ps-msg" id="ps-msg" role="status"></p>
+</div>
+
+<style>
+  .ps { display: grid; gap: 12px; }
+  .ps-main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .ps svg { width: 100%; max-height: 44vh; }
+  .ps-t, .ps-n { font: 600 14px "IBM Plex Sans Hebrew", sans-serif; fill: var(--ink); text-anchor: middle; } .ps-n { text-anchor: end; direction: ltr; }
+  .ps-side { display: grid; gap: 10px; } .ps-side label { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; font-weight: 600; }
+  .ps-side input[type=range] { grid-column: 1 / -1; width: 100%; min-height: 30px; direction: ltr; accent-color: var(--accent); }
+  .ps-ck { position: relative; justify-self: start; } .ps-ck input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .ps-ck span { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .ps-ck input:checked + span { background: var(--bad); border-color: var(--bad); color: #fff; } .ps-ck input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .ps-r { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; } .ps-r dt { color: var(--muted); } .ps-r dd { margin: 0; font-weight: 700; }
+  .ps-msg { margin: 0; padding: 8px 12px; min-height: 3.2em; border-inline-start: 4px solid var(--good); background: var(--good-bg); }
+  .ps-msg.warn { border-color: var(--warn-line); background: var(--warn-bg); } .ps-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 700px) { .ps-main { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const $ = (s: string) => document.getElementById('ps-' + s)!;
+  const val = (s: string) => +($(s) as HTMLInputElement).value;
+  const draw = () => {
+    const n = val('n'), gap = val('g'), cap = ($('c') as HTMLInputElement).checked;
+    const dwell = 50 - (gap - 0.45) * 60; // מעלות מפלג
+    const msPerDeg = 1000 / (3 * n); // המפלג מסתובב בחצי מהירות המנוע: 3n מעלות בשנייה
+    const I = (t: number) => 4 * (1 - Math.exp(-t / 3));
+    const cur = I(dwell * msPerDeg), kv = 28 * (cur / 4) * (cap ? 0.3 : 1);
+    let d = 'M40 200';
+    for (const k of [0, 1]) {
+      const x0 = 40 + k * 195, x = (a: number) => (x0 + (a / 90) * 195).toFixed(1);
+      d += ` L${x(90 - dwell)} 200`;
+      for (let i = 1; i <= 24; i++) d += ` L${x(90 - dwell + (dwell * i) / 24)} ${(200 - I((dwell * i * msPerDeg) / 24) * 40).toFixed(1)}`;
+      d += ` L${x(90)} 200`;
+    }
+    $('cur').setAttribute('d', d);
+    $('no').textContent = `${n} rpm`; $('go').textContent = `${gap.toFixed(2)} mm`;
+    $('d').textContent = `${dwell.toFixed(0)}° = ${(dwell * msPerDeg).toFixed(1)} ms`; $('i').textContent = `${cur.toFixed(1)} A`; $('v').textContent = `${kv.toFixed(0)} kV`;
+    const spark = kv >= 15; $('sp').setAttribute('opacity', spark ? '1' : '0.12');
+    let c = '', t = 'הסליל מספיק להיטען, ויש מתח בעודף. הגדילו את הסל"ד וראו מה קורה לזמן הטעינה.';
+    if (cap) { c = 'bad'; t = 'בלי קבל תקין נוצרת קשת בין המגעים. הזרם לא נפסק מהר, השדה קורס לאט, הניצוץ חלש והמגעים נשרפים.'; }
+    else if (!spark) { c = 'bad'; t = 'החטאות הצתה: המגעים סגורים זמן קצר מדי, והסליל לא נטען. זו החולשה של מגעים בסל"ד גבוה.'; }
+    else if (gap < 0.3) { c = 'warn'; t = 'מרווח קטן מדי: זמן הטעינה ארוך, אבל המגעים נפתחים מאוחר ומעט. ההצתה מתאחרת, והמגעים נשרפים.'; }
+    else if (kv < 20) { c = 'warn'; t = 'יש ניצוץ, אבל הרזרבה קטנה. מצת שחוק או כבל ישן יספיקו כדי לגרום להחטאות.'; }
+    $('msg').className = `ps-msg ${c}`; if ($('msg').textContent !== t) $('msg').textContent = t;
+  };
+  $('n').closest('.ps')!.addEventListener('input', draw);
+  draw();
+</script>
