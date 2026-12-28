@@ -1,0 +1,85 @@
+---
+// סימולטור לשקפים: מה הנהג רואה ב־HUD, ומה השתבש. "תקלה נסתרת" מבקש לזהות את הסיבה לפי התמונה.
+const states = [['ok', 'תקין'], ['glass', 'שמשה לא מתאימה'], ['height', 'גובה לא מכוון'], ['polar', 'משקפיים מקטבים'], ['cam', 'מצלמה לא מכוילת']];
+const arrow = 'M0 0 L22 -14 V-6 H44 V6 H22 V14 Z';
+---
+<div class="hu" id="hu">
+  <fieldset class="hu-f"><legend id="hu-leg">מה קורה ברכב?</legend>
+    {states.map(([v, t], i) => <label><input type="radio" name="hu-s" value={v} checked={i === 0} /><span>{t}</span></label>)}
+  </fieldset>
+  <div class="hu-main">
+    <svg viewBox="0 0 560 290" role="img" aria-label="מבט הנהג דרך השמשה: כביש עם שני נתיבים, מהירות וחץ ניווט בתצוגה עילית">
+      <defs><clipPath id="hu-clip"><rect id="hu-cr" x="0" y="0" width="560" height="290" /></clipPath></defs>
+      <rect width="560" height="290" rx="10" fill="#475569" /><path d="M0 290 V120 H560 V290 Z" fill="#3f6212" />
+      <path d="M250 120 H310 L520 290 H40 Z" fill="#1f2937" /><path d="M280 120 V290" stroke="#f8fafc" stroke-width="5" stroke-dasharray="16 14" />
+      <rect id="hu-tint" width="560" height="290" rx="10" fill="#1c1917" opacity="0" />
+      <g id="hu-img" clip-path="url(#hu-clip)">
+        <g id="hu-main" class="hu-g"><text x="170" y="232">90</text><text x="170" y="252" class="hu-u">km/h</text></g>
+        <g id="hu-ghost" class="hu-g" opacity="0"><text x="177" y="221">90</text><text x="177" y="241" class="hu-u">km/h</text></g>
+        <g id="hu-ar" transform="translate(338 222) rotate(-125)"><path d={arrow} transform="translate(44 0) scale(-1 1)" fill="#4ade80" /></g>
+      </g>
+    </svg>
+    <div class="hu-side">
+      <button type="button" class="btn btn-main" id="hu-hide">תקלה נסתרת</button>
+      <p class="hu-msg" id="hu-msg" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hu { display: grid; gap: 12px; }
+  .hu-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .hu-f legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .hu-f label { position: relative; }
+  .hu-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+  .hu-f span { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .hu-f input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hu-f input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .hu-main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: center; }
+  .hu svg { width: 100%; max-height: 50vh; }
+  .hu-g text { direction: ltr; text-anchor: middle; font: 700 44px "IBM Plex Mono", monospace; fill: #4ade80; }
+  .hu-g text.hu-u { font-size: 16px; }
+  .hu-side { display: grid; gap: 10px; justify-items: start; }
+  .hu-msg { margin: 0; padding: 8px 12px; width: 100%; min-height: 7em; border-inline-start: 4px solid var(--line); background: var(--accent-soft); }
+  .hu-msg.good { border-color: var(--good); background: var(--good-bg); }
+  .hu-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 700px) { .hu-main { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.getElementById('hu')!;
+  const $ = (s: string) => document.getElementById('hu-' + s)!;
+  const radios = [...root.querySelectorAll<HTMLInputElement>('input')];
+  const INFO: Record<string, string> = {
+    ok: 'המספר חד, במקום הנכון, והחץ יושב על הנתיב שלנו.',
+    glass: 'תמונה כפולה: האור חוזר משתי הזכוכיות. הותקנה שמשה בלי שכבת טריז. הטיפול: שמשה שמתאימה ל־HUD לפי מספר החלק של היצרן.',
+    height: 'חלק מהתמונה חתוך, כי העין מחוץ לאזור הצפייה. מכוונים מושב, ואז את גובה התצוגה בתפריט. לא מפרקים כלום.',
+    polar: 'התמונה כמעט נעלמה, והכביש נראה כהה. האור שחוזר מהשמשה מקוטב, והמשקפיים חוסמים אותו. מורידים אותם ובודקים שוב.',
+    cam: 'המספר תקין, אבל החץ יושב על הנתיב הלא נכון. מציאות רבודה נשענת על המצלמה: מכיילים אותה, למשל אחרי החלפת שמשה.',
+  };
+  const draw = (s: string) => {
+    $('ghost').setAttribute('opacity', s === 'glass' ? '0.6' : '0');
+    $('cr').setAttribute('y', s === 'height' ? '217' : '0');
+    $('img').setAttribute('opacity', s === 'polar' ? '0.12' : '1');
+    $('tint').setAttribute('opacity', s === 'polar' ? '0.45' : '0');
+    $('ar').setAttribute('transform', s === 'cam' ? 'translate(262 200) rotate(-125)' : 'translate(338 222) rotate(-125)');
+  };
+  let secret = '';
+  const say = (t: string, c = '') => { $('msg').textContent = t; $('msg').className = `hu-msg ${c}`; };
+  root.addEventListener('change', () => {
+    const v = radios.find((r) => r.checked)!.value;
+    if (!secret) { draw(v); return say(INFO[v]); }
+    if (v !== secret) return say('לא מתאים לתמונה. מה השתנה: המספר, החץ, או כל מה שרואים?', 'bad');
+    secret = ''; $('leg').textContent = 'מה קורה ברכב?';
+    say('נכון! ' + INFO[v], 'good');
+  });
+  $('hide').addEventListener('click', () => {
+    const all = Object.keys(INFO), last = secret;
+    do secret = all[Math.floor(Math.random() * all.length)]; while (secret === last);
+    root.dataset.secret = secret;
+    radios.forEach((r) => { r.checked = false; });
+    $('leg').textContent = 'מה הסיבה? בחרו לפי מה שהנהג רואה';
+    draw(secret); say('הסתכלו על המספר, על החץ ועל הכביש, ובחרו למעלה.');
+  });
+  draw('ok'); say(INFO.ok);
+</script>
