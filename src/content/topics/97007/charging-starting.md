@@ -179,3 +179,5 @@ labs: ["alternator", "starter", "crank-current", "starter-solenoid"]
 </div>
 
 > **לבנות בערכת Snap:** [6. מעגל ההתנעה](../../../snap/#starter)
+
+> **שיעור המשך:** [מתנע על השולחן: פירוק ובדיקות](../starter-bench/)

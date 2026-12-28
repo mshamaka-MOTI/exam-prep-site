@@ -1,0 +1,17 @@
+---
+// "השיעור מופיע גם ב": שאלונים נוספים ויחידות בתיכון, לשיעורים משותפים בלבד (src/data/shared-lessons.ts)
+import { url } from '../lib/url';
+import { exams } from '../data/exams';
+import { SHARED_LESSONS } from '../data/shared-lessons';
+import { HS3710, unitAnchor } from '../data/hs3710';
+const { topicId } = Astro.props as { topicId: string };
+const at = (SHARED_LESSONS[topicId] ?? []).map((s) => exams.find((e) => e.code === s.exam)!);
+const hs = at.length ? HS3710.flatMap((s) => s.units.filter((u) => u.lessons.includes(topicId)).map((u) => ({ s, u }))) : [];
+---
+{at.length > 0 && (
+  <p class="muted also-in no-print">
+    <b>השיעור מתאים גם ל:</b>{' '}
+    {at.map((e, i) => <>{i > 0 && ' · '}<a href={url(`/exam/${e.code}/`)}>{e.code} {e.name}</a></>)}
+    {hs.map(({ s, u }) => <> · <a href={url(`/hs/3710/#${unitAnchor(s.id, u.n)}`)}>תיכון 3710, כיתה {s.grade}׳, יחידה <bdi>{u.n}</bdi></a></>)}
+  </p>
+)}

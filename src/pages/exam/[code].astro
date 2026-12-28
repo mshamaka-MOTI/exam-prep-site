@@ -6,6 +6,7 @@ import { url } from '../../lib/url';
 import { exams, tracks, OLD_SITE, GUIDE_EXAMS } from '../../data/exams';
 import { printable } from '../../lib/print';
 import { focusFor, FOCUS_SEASON } from '../../data/focus';
+import { sharedIn } from '../../data/shared-lessons';
 
 export function getStaticPaths() {
   return exams.map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -13,10 +14,11 @@ export function getStaticPaths() {
 
 const { exam } = Astro.props;
 const track = tracks.find((t) => t.id === exam.track)!;
-const topics = (await getCollection('topics', (t) => t.data.exam === exam.code)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const questions = await getCollection('questions', (q) => q.data.exam === exam.code);
+const allTopics = await getCollection('topics');
+const topics = allTopics.filter((t) => t.data.exam === exam.code).sort((a, b) => a.data.order - b.data.order);
+// שיעורים שכתובים בשאלון אחר ומתאימים גם לקורס הזה (src/data/shared-lessons.ts)
+const sharedFor = (course: string) => sharedIn(exam.code, course).map((id) => allTopics.find((t) => t.id === id)!);
+const questions = await getCollection('questions');
 const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === topicId).map((q) => q.id);
 ---
 
@@ -118,15 +120,14 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
           <div class="course">
             <h3>{c.name}</h3>
             <div class="topic-grid">
-              {topics
-                .filter((t) => t.data.course === c.id)
+              {[...topics.filter((t) => t.data.course === c.id), ...sharedFor(c.id)]
                 .map((t) => {
                   const ids = qidsOf(t.id);
                   return (
                     <a class="topic-tile" href={url(`/topic/${t.id}/`)} data-qids={ids.join(',')} data-topic={t.id}>
                       <span class="dot"></span>
                       <span class="t-name">{t.data.title}</span>
-                      <span class="t-meta">{ids.length > 0 ? `${ids.length} שאלות` : 'בהכנה'}</span>
+                      <span class="t-meta">{ids.length > 0 ? `${ids.length} שאלות` : 'בהכנה'}{t.data.exam !== exam.code && ` · משותף עם ${t.data.exam}`}</span>
                     </a>
                   );
                 })}

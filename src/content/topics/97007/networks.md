@@ -198,3 +198,5 @@ LIN במנוחה הוא בכ־12 V, ובשידור יורד ל־0. קו שתקו
 </div>
 
 > **להעמקה** (בהולנדית, עם צילומי סקופ לכל תקלה): [CAN-bus diagnose](https://www.mvwautotechniek.nl/can-bus-diagnose/) · [LIN-bus diagnose](https://www.mvwautotechniek.nl/lin-bus-diagnose/)
+
+> **רקע לשיעור:** [מחוטים לרשת, איך התפתחה התקשורת ברכב](../network-history/)
