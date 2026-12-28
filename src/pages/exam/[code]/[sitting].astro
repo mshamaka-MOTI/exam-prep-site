@@ -6,6 +6,7 @@ import Question from '../../../components/Question.astro';
 import { url } from '../../../lib/url';
 import { exams } from '../../../data/exams';
 import { printable } from '../../../lib/print';
+import { heldNumbers } from '../../../data/held-questions';
 
 export function getStaticPaths() {
   return exams.flatMap((e) =>
@@ -37,10 +38,13 @@ if (questions.some((q) => q.data.part)) {
     { id: 'part-b', title: 'חלק ב׳ – שאלות פתוחות', short: 'חלק ב׳ – פתוחות', items: open },
   ].filter((g) => g.items.length > 0);
 }
+// שאלות שהוצאו זמנית כי הנספח שלהן חסר: מודיעים, ולא מבקשים לענות על יותר שאלות ממה שיש
+const held = heldNumbers(exam.code, sitting.id);
+const openCount = groups[1]?.items.length ?? 0;
 const rule =
   sitting.rule ??
   exam.rule ??
-  `חלק א׳: ${groups[0]?.items.length ?? 0} שאלות סגורות, עונים על 20. חלק ב׳: ${groups[1]?.items.length ?? 0} שאלות פתוחות, עונים על 4.`;
+  `חלק א׳: ${groups[0]?.items.length ?? 0} שאלות סגורות, עונים על 20. חלק ב׳: ${openCount} שאלות פתוחות, עונים על ${held.length ? Math.min(4, openCount) : 4}.`;
 ---
 
 <Base title={`${exam.code} ${sitting.label}`}>
@@ -50,9 +54,12 @@ const rule =
   <h1>{sitting.label}</h1>
   <section class="card">
     <p>
-      השאלון המלא, לפי הסדר המקורי. {exam.duration && <>זמן בבחינה: {exam.duration}.</>} כדאי לפתור כמו בבחינה אמיתית:
+      {held.length > 0 ? 'השאלון, לפי הסדר המקורי.' : 'השאלון המלא, לפי הסדר המקורי.'} {exam.duration && <>זמן בבחינה: {exam.duration}.</>} כדאי לפתור כמו בבחינה אמיתית:
       עם שעון, עם חומר העזר המותר, ובלי לפתוח פתרונות עד הסוף.
     </p>
+    {held.length > 0 && (
+      <p><b>שימו לב:</b> שאלות {held.join(', ')} הוצאו זמנית מהמבחן, כי הנספח המקורי שלהן חסר ואי אפשר לענות עליהן בלעדיו.</p>
+    )}
     <p class="muted">
       {rule} המקור:{' '}
       <a href={exam.officialUrl} target="_blank" rel="noopener">{exam.officialName ?? 'מאגר בחינות הגמר של מה"ט'}</a>.
