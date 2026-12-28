@@ -129,7 +129,8 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
     </section>
   )}
 
-  <footer class="mark">
+  <!-- שאלה סגורה: "איך הלך לך?" מופיע רק אחרי שהסטודנט בחר תשובה ונבדק (הסימון האוטומטי כבר נשמר; כאן אפשר לתקן, למשל ל"חלקית" אחרי ניחוש) -->
+  <footer class="mark" hidden={d.kind === 'closed'}>
     <span>איך הלך לך?</span>
     <button type="button" data-mark="good">הצלחתי</button>
     <button type="button" data-mark="partial">חלקית</button>
@@ -315,6 +316,7 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
         report(ok ? 'good' : 'bad', 'auto');
         mark(id, ok ? 'good' : 'bad');
         checked = true;
+        card.querySelector<HTMLElement>('footer.mark')!.hidden = false;
         paint();
         gate();
       };
