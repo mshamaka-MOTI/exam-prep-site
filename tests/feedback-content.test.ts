@@ -37,6 +37,9 @@ const questions: Q[] = walk(root).flatMap((f) => {
   return [{ id, ...parse(m[1]) }];
 });
 
+// "נוסחה:" או "נוסחה (סעיפים ג–ד):" כשהנוסחה שייכת רק לחלק מהסעיפים.
+const FORMULA = /^נוסחה( \([^)]*\))?:/;
+
 const texts = (q: Q) => [...(q.hints ?? []), ...(q.optionNotes ?? [])];
 
 test('יש שאלות לבדוק', () => {
@@ -82,13 +85,13 @@ test('ההסבר לאפשרות הנכונה לא פותח ב"נכון" (הכו�
 
 test('בשאלת חישוב, הרמז הראשון הוא הנוסחה ("נוסחה:")', () => {
   const bad = questions
-    .filter((q) => q.type === 'חישוב' && q.hints?.length && !q.hints[0].startsWith('נוסחה:'))
+    .filter((q) => q.type === 'חישוב' && q.hints?.length && !FORMULA.test(q.hints[0]))
     .map((q) => q.id)
     .filter((id) => !legacy.hintNotFormula.includes(id));
   assert.deepEqual(bad, []);
 });
 
 test('ברמז השני ומעלה אין "נוסחה:" (הנוסחה היא תמיד הרמז הראשון)', () => {
-  const bad = questions.filter((q) => (q.hints ?? []).slice(1).some((h) => h.startsWith('נוסחה:')));
+  const bad = questions.filter((q) => (q.hints ?? []).slice(1).some((h) => FORMULA.test(h)));
   assert.deepEqual(bad.map((q) => q.id), []);
 });
