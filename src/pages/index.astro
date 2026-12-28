@@ -7,7 +7,7 @@ import { owner } from '../data/site';
 import CarArt from '../components/CarArt.astro';
 import AnimShortcut from '../components/AnimShortcut.astro';
 import { focus, FOCUS_SEASON } from '../data/focus';
-import { quizPool, QUIZ_SIZE } from '../lib/quiz';
+import { quizParts } from '../lib/quiz';
 const trackArt = { mahat: 'network', college: 'top', hv: 'battery' } as const;
 
 const questions = await getCollection('questions');
@@ -19,7 +19,7 @@ const hinted = (tid: string) => questions.filter((q) => q.data.topic === tid && 
 let showcase = topics[0];
 let best = -1;
 for (const t of topics) {
-  if ((await quizPool(t.id)).length < QUIZ_SIZE) continue;
+  if ((await quizParts(t.id)).mode !== 'scored') continue;
   const n = hinted(t.id).length;
   if (n > best) { best = n; showcase = t; }
 }

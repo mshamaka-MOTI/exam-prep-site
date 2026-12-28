@@ -5,7 +5,8 @@ import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import Question from '../../components/Question.astro';
 import { exams } from '../../data/exams';
-import { quizPool, QUIZ_SIZE } from '../../lib/quiz';
+import { quizParts, QUIZ_SIZE } from '../../lib/quiz';
+import { CHALLENGE_SIZE, challengeExams } from '../../lib/quiz-split';
 import { printable } from '../../lib/print';
 import { dedupe } from '../../lib/dedupe';
 import { topicDbs } from '../../data/databases';
@@ -142,7 +143,9 @@ const { list: questions, also } = dedupe(
 );
 const nClosed = questions.filter((q) => q.data.kind === 'closed').length;
 const nOpen = questions.length - nClosed;
-const quizN = (await quizPool(topic.id)).length;
+// בחינת התמצאות עם ציון, או רק אתגר בלי ציון כשאין מספיק שאלות מהשאלון עצמו (src/lib/quiz-split.ts)
+const quiz = await quizParts(topic.id);
+const quizOther = challengeExams(quiz.challenge).join(', ');
 const picks = [
   { id: 'closed', label: 'שאלות סגורות', n: nClosed },
   { id: 'open', label: 'שאלות פתוחות', n: nOpen },
@@ -188,7 +191,7 @@ const picks = [
         <p>עכשיו הזמן לבדוק שהחומר נקלט. מתחילים בתרגול, שאלה אחרי שאלה, ובסוף עושים בחינת התמצאות קצרה.</p>
         <p class="report-row">
           {questions.length > 0 && <a class="btn btn-main" href="#practice" data-goto="practice">לתרגול ({questions.length} שאלות)</a>}
-          {quizN >= QUIZ_SIZE && <a class="btn" href="#exam" data-goto="exam">לבחינת התמצאות</a>}
+          {quiz.mode && <a class="btn" href="#exam" data-goto="exam">{quiz.mode === 'scored' ? 'לבחינת התמצאות' : 'לאתגר'}</a>}
         </p>
         {dbs.length > 0 && (
           <div class="topic-dbs">
@@ -222,11 +225,17 @@ const picks = [
 
   <section class="panel" data-panel="exam" id="exam">
     <div class="card quiz-cta">
-      <h2 class="panel-title">בחינת התמצאות</h2>
-      {quizN >= QUIZ_SIZE ? (
+      <h2 class="panel-title">{quiz.mode === 'challenge' ? 'אתגר' : 'בחינת התמצאות'}</h2>
+      {quiz.mode === 'scored' ? (
         <>
           <p>{QUIZ_SIZE} שאלות אקראיות בנושא, שאלה אחת בכל מסך. מקבלים ציון ומשוב רק אחרי ההגשה. <span class="muted quiz-last" data-quiz={topic.id}></span></p>
+          {quiz.challenge.length > 0 && <p class="muted">אחרי ההגשה: אתגר רשות של {Math.min(CHALLENGE_SIZE, quiz.challenge.length)} שאלות מ־{quizOther}, בלי ציון.</p>}
           <a class="btn btn-main" href={url(`/quiz/${topic.id}/`)}>להתחיל בחינה</a>
+        </>
+      ) : quiz.mode === 'challenge' ? (
+        <>
+          <p>עוד אין מספיק שאלות סגורות מ־{topic.data.exam} לבחינה עם ציון. יש <b>אתגר</b>: {QUIZ_SIZE} שאלות מ־{quizOther} באותו נושא, עם משוב מיידי ובלי ציון.</p>
+          <a class="btn btn-main" href={url(`/quiz/${topic.id}/`)} data-quiz-mode="challenge">לאתגר</a>
         </>
       ) : (
         <p class="muted">בהכנה לנושא הזה.</p>
@@ -312,7 +321,7 @@ const picks = [
     noun: 'שאלה',
     plural: 'שאלות',
     next: 'לשאלה הבאה ←',
-    last: hasQuiz ? 'סיימתי, לבחינת התמצאות ←' : undefined,
+    last: hasQuiz ? (document.querySelector('.quiz-cta [data-quiz-mode="challenge"]') ? 'סיימתי, לאתגר ←' : 'סיימתי, לבחינת התמצאות ←') : undefined,
     onLast: hasQuiz ? () => openTab('exam') : undefined,
     key: 'rp:qstep:' + topicId,
     status: (el) => el.dataset.status || undefined,
