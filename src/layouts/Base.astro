@@ -399,7 +399,7 @@ const contact = [
       gate.addEventListener('close', () => { if (!ready()) afterLogin = null; });
       gate.addEventListener('cancel', (e) => { if (!canClose()) e.preventDefault(); });
       // דפדפנים מסוימים סוגרים ב־Escape גם כשמונעים: בלי כניסה החלון נפתח שוב מיד
-      gate.addEventListener('close', () => { if (!canClose()) setTimeout(() => { if (!gate.open && !canClose()) gate.showModal(); }, 0); });
+      gate.addEventListener('close', () => { if (!canClose()) setTimeout(() => { if (!gate.open && !canClose()) { gate.showModal(); focusEmail(); } }, 0); });
       // דף שרוצה לשמור משהו אישי: document.dispatchEvent(new CustomEvent('rp:need-login', { detail: { why, then } }))
       document.addEventListener('rp:need-login', (e) => {
         const d = ((e as CustomEvent).detail ?? {}) as { why?: string; then?: () => void };
@@ -411,6 +411,8 @@ const contact = [
       const F = <T extends HTMLInputElement>(n: string) => form.elements.namedItem(n) as T;
       const radios = (n: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${n}"]`)];
       const pick = (n: string) => radios(n).find((r) => r.checked)?.value ?? '';
+      // הדפדפן מסמן את הכפתור הראשון בחלון (נגישות); מי שנכנס צריך קודם את שדה המייל
+      const focusEmail = () => { if (cur === 'login') F('email').focus({ preventScroll: true }); };
       const msg = (text = '') => { const m = $g('.gate-msg'); m.hidden = !text; m.textContent = text; };
 
       // ---- שלבי החלון ----
@@ -662,6 +664,7 @@ const contact = [
         stage(stu ? 'stu' : 'login');
         if (!gate.open) gate.showModal();
         gate.scrollTop = form.scrollTop = 0;
+        focusEmail();
       };
 
       // נכנסים מקישור במייל: <דף>#ml=<מזהה> (כניסה ראשונה של סטודנט) או #pw=<מזהה> (סיסמה למרצה).
@@ -720,7 +723,7 @@ const contact = [
         const home = location.pathname === url('/') || location.pathname === url('/').replace(/\/$/, '');
         if (!home) return; // מי שנכנס מקישור לנושא או לשאלה נשאר בדף שביקש
         if (mine.length === 1) location.href = url('/exam/' + mine[0] + '/');
-        else if (mine.length) document.getElementById('my-exams')?.scrollIntoView({ behavior: 'smooth' });
+        else if (mine.length) scrollTo({ top: 0, behavior: 'smooth' }); // הכפתור הראשי של היום נמצא בראש הדף
       };
       who.addEventListener('click', () => {
         if (isLecturer()) location.href = url('/teacher/');
