@@ -129,7 +129,8 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
     </section>
   )}
 
-  <footer class="mark">
+  <!-- סימון עצמי: מופיע רק אחרי תשובה (סגורה) או אחרי פתיחת הפתרון (פתוחה), כדי שמדדי השליטה ישקפו ניסיון אמיתי -->
+  <footer class="mark" hidden>
     <span>איך הלך לך?</span>
     <button type="button" data-mark="good">הצלחתי</button>
     <button type="button" data-mark="partial">חלקית</button>
@@ -200,6 +201,10 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
     const ans = card.querySelector<HTMLTextAreaElement>('.my-answer textarea');
     const hintsLeft = () => !!card.querySelector('[data-hint][hidden]');
     let checked = false; // שאלה סגורה: נבדקה בביקור הזה
+    let solSeen = !sol; // שאלה פתוחה: הפתרון נפתח בביקור הזה (בלי פתרון באתר אין למה לחכות)
+    const markBox = card.querySelector<HTMLElement>('.mark')!;
+    const showMark = () => { markBox.hidden = !(isOpen ? solSeen : checked); };
+    showMark();
     const unlocked = () =>
       !!localStorage.getItem(KEY + id) || // כבר תרגל את השאלה בעבר
       (isOpen ? (ans?.value.trim().length ?? 0) >= minChars || (card.querySelector('[data-hint]') !== null && !hintsLeft()) : checked);
@@ -218,6 +223,7 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
     };
     const showSolution = (show: boolean) => {
       sol!.hidden = !show;
+      if (show) { solSeen = true; showMark(); }
       solBtn!.textContent = show ? 'הסתר פתרון' : 'הצג פתרון';
       solBtn!.setAttribute('aria-expanded', String(show));
       gate();
@@ -315,6 +321,7 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
         report(ok ? 'good' : 'bad', 'auto');
         mark(id, ok ? 'good' : 'bad');
         checked = true;
+        showMark();
         paint();
         gate();
       };
