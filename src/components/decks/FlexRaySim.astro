@@ -1,0 +1,101 @@
+---
+// סימולטור לשקפים: האותות BP ו־BM של FlexRay במצב תקין ובתקלות, עם מתחים ומדידת התנגדות. "תקלה נסתרת" הופך אותו לחידה.
+// ערכים: מנוחה 2.5 V, פעיל 3.1/1.9 V (Snap-on). התנגדות: שני נגדי סיום של 100 Ω, ברשת קו עם שני קצוות.
+const states = [['ok', 'תקין'], ['short', 'קצר בין BP ל־BM'], ['gnd', 'BM בקצר לגוף'], ['term', 'נגד סיום חסר'], ['sleep', 'הרשת ישנה']];
+---
+<div class="fx" id="fx">
+  <fieldset class="fx-f"><legend id="fx-leg">מצב הרשת</legend>
+    {states.map(([v, t], i) => <label><input type="radio" name="fx-s" value={v} checked={i === 0} /><span>{t}</span></label>)}
+  </fieldset>
+  <div class="fx-main">
+    <svg viewBox="0 0 560 250" role="img" aria-label="מסך משקף תנודות: מתח בקווים BP ו־BM לאורך זמן">
+      <rect x="0" y="0" width="560" height="250" rx="10" fill="#0f172a" />
+      {[0, 1, 2, 3, 4].map((v) => <><line x1="52" x2="548" y1={222 - v * 48} y2={222 - v * 48} stroke="#334155" /><text x="44" y={227 - v * 48} class="fx-ax">{v} V</text></>)}
+      <path id="fx-bp" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linejoin="round" /><path id="fx-bm" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linejoin="round" />
+      <text x="70" y="20" class="fx-k" fill="#fb923c">BP</text><text x="104" y="20" class="fx-k" fill="#34d399">BM</text>
+    </svg>
+    <div class="fx-side">
+      <dl class="fx-r"><dt>ההפרש כשמשדרים</dt><dd id="fx-d"></dd><dt>התנגדות בין הקווים, רשת מנותקת</dt><dd id="fx-o"></dd></dl>
+      <button type="button" class="btn btn-main" id="fx-hide">תקלה נסתרת</button>
+      <p class="fx-msg" id="fx-msg" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fx { display: grid; gap: 12px; }
+  .fx-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .fx-f legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .fx-f label { position: relative; }
+  .fx-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+  .fx-f span { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .fx-f input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .fx-f input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .fx-main { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: center; }
+  .fx svg { width: 100%; max-height: 46vh; }
+  .fx text { direction: ltr; font: 600 14px "IBM Plex Mono", monospace; }
+  .fx-ax { fill: #cbd5e1; text-anchor: end; }
+  .fx text.fx-k { font-size: 17px; }
+  .fx-side { display: grid; gap: 10px; justify-items: start; }
+  .fx-r { margin: 0; display: grid; gap: 2px; }
+  .fx-r dt { font-size: 0.92rem; color: var(--muted); }
+  .fx-r dd { margin: 0 0 6px; font-weight: 700; font-size: 1.2rem; direction: ltr; text-align: right; }
+  .fx-msg { margin: 0; padding: 8px 12px; width: 100%; min-height: 6em; border-inline-start: 4px solid var(--line); background: var(--accent-soft); }
+  .fx-msg.good { border-color: var(--good); background: var(--good-bg); }
+  .fx-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 700px) { .fx-main { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.getElementById('fx')!;
+  const $ = (id: string) => document.getElementById('fx-' + id)!;
+  const radios = [...root.querySelectorAll<HTMLInputElement>('input')];
+  const BITS = [0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1]; // 0 במקום הראשון והשני: הקו במנוחה
+  type S = { d: string; o: string; t: string };
+  const INFO: Record<string, S> = {
+    ok: { d: '±1.2 V', o: '50 Ω', t: 'שני הקווים הם תמונת מראה סביב 2.5 וולט. אחד עולה כשהשני יורד. שני נגדי 100 אוהם במקביל נותנים 50 אוהם.' },
+    short: { d: '0 V', o: '~0 Ω', t: 'שני הקווים נצמדים זה לזה. אין הפרש, ולכן אין מידע: כל מי שעל הקטע הזה מנותק.' },
+    gnd: { d: 'משובש', o: '50 Ω', t: 'BM תקוע על 0 וולט ו־BP לבדו זז. בין הקווים ההתנגדות נראית תקינה! רק מדידה מ־BM לגוף מגלה את הקצר.' },
+    term: { d: 'רועד', o: '100 Ω', t: 'האות מוחזר מהקצה הפתוח ומעוות את הביטים. מודדים 100 אוהם במקום 50: רק נגד סיום אחד מחובר.' },
+    sleep: { d: '0 V', o: '50 Ω', t: 'שני הקווים על 0 וולט: הרשת במצב שינה, וזו לא תקלה. ברשת ערה ושקטה שניהם על 2.5 וולט. מפעילים הצתה ובודקים שוב.' },
+  };
+  const y = (v: number) => (222 - v * 48).toFixed(1);
+  const draw = (s: string) => {
+    const lines = [1, -1].map((side) => {
+      let d = '';
+      for (let i = 0; i < BITS.length; i++) for (let k = 0; k < 12; k++) {
+        const t = k / 12, idle = i < 2;
+        const cur = idle ? 0 : BITS[i] ? 1 : -1, prev = i < 3 ? 0 : BITS[i - 1] ? 1 : -1;
+        let a = prev + (cur - prev) * Math.min(1, t * 4); // מעבר קצר בין ביטים
+        if (s === 'term' && !idle && cur !== prev) a += (cur - prev) * 0.55 * Math.exp(-t * 3) * Math.sin(t * 22);
+        let v = 2.5 + side * 0.6 * a;
+        if (s === 'short') v = 2.5 + side * 0.03;
+        if (s === 'sleep') v = side > 0 ? 0.04 : 0;
+        if (s === 'gnd') v = side > 0 ? 1.6 + 0.45 * a : 0;
+        d += `${d ? 'L' : 'M'}${(56 + (i + t) * 35).toFixed(1)} ${y(v)}`;
+      }
+      return d;
+    });
+    $('bp').setAttribute('d', lines[0]); $('bm').setAttribute('d', lines[1]);
+  };
+  let secret = '';
+  const say = (t: string, c = '') => { $('msg').textContent = t; $('msg').className = `fx-msg ${c}`; };
+  const read = (s: string) => { $('d').textContent = INFO[s].d; $('o').textContent = INFO[s].o; $('d').style.direction = /[א-ת]/.test(INFO[s].d) ? 'rtl' : 'ltr'; };
+  const open = (s: string) => { draw(s); read(s); say(INFO[s].t); };
+  root.addEventListener('change', () => {
+    const v = radios.find((r) => r.checked)!.value;
+    if (!secret) return open(v);
+    if (v !== secret) return say('לא מתאים למסך. הסתכלו שוב: האם יש הפרש בין הקווים, ומה ההתנגדות?', 'bad');
+    secret = ''; $('leg').textContent = 'מצב הרשת';
+    say('נכון! ' + INFO[v].t, 'good');
+  });
+  $('hide').addEventListener('click', () => {
+    const all = Object.keys(INFO), last = secret;
+    do secret = all[Math.floor(Math.random() * all.length)]; while (secret === last);
+    root.dataset.secret = secret;
+    radios.forEach((r) => { r.checked = false; });
+    $('leg').textContent = 'מה מצב הרשת? בחרו לפי המסך והמדידות';
+    draw(secret); read(secret); say('הסתכלו על האות ועל ההתנגדות, ובחרו למעלה.');
+  });
+  open('ok');
+</script>
