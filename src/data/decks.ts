@@ -1,9 +1,10 @@
-// יחידות הוראה למורה: שקפים להקרנה בכיתה, במקום מצגת. נגן השקפים: src/pages/hs/3710/[deck].astro
-// כל יחידה משויכת ליחידה במפת התוכנית (src/data/hs3710.ts) לפי subject ו־n.
+// יחידות הוראה למורה: שקפים להקרנה בכיתה, במקום מצגת. נגן השקפים: src/components/decks/DeckPlayer.astro
+// כל יחידה משויכת ליחידה במפת התוכנית (src/data/hs3710.ts, hs3720.ts) לפי subject ו־n.
 // שקף: t כותרת; b נקודות (מותר **הדגשה**); fig תמונה מ־public; lab מעבדה מהאתר; table טבלה;
 // check שאלה לכיתה עם תשובה שנחשפת בלחיצה; note הערה למורה (נפתחת במקש N, לא מוקרנת כברירת מחדל).
 
 import { GAP_DECKS } from './decks-3710-gaps';
+import { DECKS_3720 } from './decks-3720';
 
 export type Slide = {
   kind?: 'title' | 'section';
@@ -17,7 +18,7 @@ export type Slide = {
 };
 export type Deck = {
   id: string;
-  track: '3710';
+  track: '3710' | '3720';
   subject: string; // מזהה המקצוע במפה, למשל eng-10
   unit: string;    // מספר היחידה במפה
   title: string;
@@ -120,4 +121,5 @@ export const DECKS: Deck[] = [
     ],
   },
   ...GAP_DECKS,
+  ...DECKS_3720,
 ];
