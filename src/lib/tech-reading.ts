@@ -530,7 +530,7 @@ export function setFromPath(pathname: string): SetId | null {
   if (!m) return null;
   const ex = m[1];
   if (ex === '737001') return 'drive';
-  if (ex === '737003') return 'engine';
+  if (ex === '737003' || ex === '97006') return 'engine';
   if (ex === '97007') return 'diag';
   if (['737911', '737913', '737921', '737923'].includes(ex)) return 'ev';
   return null;

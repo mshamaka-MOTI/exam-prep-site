@@ -61,6 +61,7 @@ export const exams: Exam[] = [
       { id: 'engine', name: 'תורת המנוע' },
       { id: 'vehicle', name: 'תורת הרכב' },
       { id: 'electrical', name: 'מערכות חשמל ואלקטרוניקה ברכב' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
