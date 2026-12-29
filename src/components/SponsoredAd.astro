@@ -1,0 +1,66 @@
+---
+// כרטיס פרסום: תווית "פרסום" בולטת, העלון של המפרסם, הטקסט שלו וכפתור לקישור שבעלון.
+// כמו בעלון המקורי, לחיצה על תמונת העלון פותחת את הקישור שבו. "לעלון המלא" פותח את התמונה בגודל מלא.
+// הנתונים ב־src/data/ads.ts. הקישורים נפתחים בחלון חדש ומסומנים rel="sponsored".
+import type { Ad } from '../data/ads';
+import { url } from '../lib/url';
+
+interface Props { ad: Ad }
+const { ad } = Astro.props;
+const titleId = `ad-${ad.id}-title`;
+---
+
+<aside class="ad" aria-labelledby={titleId} data-ad={ad.id}>
+  <p class="ad-tag"><span class="ad-pill">פרסום</span> תוכן ממומן, לא חלק מחומרי הלימוד באתר</p>
+  <div class="ad-body">
+    <div class="ad-img">
+      <a class="ad-img-link" href={ad.cta.href} target="_blank" rel="sponsored noopener noreferrer">
+        <img src={url(ad.image.src)} srcset={`${url(ad.image.src)} 1x, ${url(ad.image.src2x)} 2x`} width={ad.image.width} height={ad.image.height} alt={`${ad.image.alt}. ${ad.cta.label} (נפתח בחלון חדש)`} loading="lazy" decoding="async" />
+      </a>
+      <a class="ad-zoom" href={url(ad.image.src2x)} target="_blank" rel="noopener">לעלון המלא <span aria-hidden="true">↗</span><span class="ad-sr"> (נפתח בחלון חדש)</span></a>
+    </div>
+    <div class="ad-text">
+      <h2 id={titleId}>{ad.title}</h2>
+      <p class="ad-lead">{ad.lead}</p>
+      <ul class="ad-points">
+        {ad.points.map((p) => <li>{p}</li>)}
+      </ul>
+      <p class="ad-cta">
+        <a class="btn btn-main" href={ad.cta.href} target="_blank" rel="sponsored noopener noreferrer">
+          {ad.cta.label} <span aria-hidden="true">↗</span><span class="ad-sr"> (נפתח בחלון חדש)</span>
+        </a>
+      </p>
+      <p class="ad-fine">הפרטים מתוך עלון המפרסם ובאחריותו.</p>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .ad { position: relative; border-radius: 22px; padding: clamp(18px, 3vw, 32px); color: #dfe8f6; background: radial-gradient(120% 90% at 100% 0%, #17396b 0%, #0d1f3d 55%, #0a1730 100%); border: 1px solid rgba(120, 170, 255, .28); box-shadow: 0 10px 30px rgba(10, 23, 48, .18); }
+  .ad-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 18px; font-size: .88rem; color: #a9bcdb; }
+  .ad-pill { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #ffc260; color: #1a1200; font-weight: 700; font-size: .85rem; letter-spacing: .02em; }
+  .ad-body { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: clamp(18px, 3vw, 36px); align-items: start; }
+  .ad-img { border-radius: 14px; overflow: hidden; background: #0a1730; border: 1px solid rgba(120, 170, 255, .25); }
+  .ad-img-link { display: block; }
+  .ad-img img { display: block; width: 100%; height: auto; }
+  .ad-zoom { display: block; padding: 10px 12px; min-height: 44px; box-sizing: border-box; font-size: .88rem; text-align: center; color: #cfe0ff; text-decoration: none; background: rgba(255, 255, 255, .05); }
+  .ad-zoom:hover { text-decoration: underline; text-underline-offset: 3px; color: #fff; }
+  .ad-img-link:focus-visible, .ad-zoom:focus-visible { outline: 3px solid #ffd27a; outline-offset: -3px; }
+  .ad-text h2 { margin: 0 0 8px; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.25; color: #fff; }
+  .ad-lead { margin: 0 0 16px; font-size: 1.05rem; line-height: 1.6; color: #c8d7ee; }
+  .ad-points { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+  .ad-points li { position: relative; padding-inline-start: 28px; line-height: 1.5; }
+  .ad-points li::before { content: "✓"; position: absolute; inset-inline-start: 0; top: .1em; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #0a1730; background: #5cc8ff; }
+  .ad-cta { margin: 0 0 10px; }
+  .ad-cta .btn { min-height: 48px; padding-inline: 22px; font-size: 1rem; }
+  .ad-cta .btn:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+  .ad-fine { margin: 0; font-size: .82rem; color: #93a8c9; }
+  .ad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 760px) {
+    .ad-body { grid-template-columns: 1fr; }
+    .ad-img { max-width: 320px; margin-inline: auto; width: 100%; }
+    .ad-points { grid-template-columns: 1fr; }
+    .ad-cta .btn { display: flex; width: 100%; }
+  }
+</style>
