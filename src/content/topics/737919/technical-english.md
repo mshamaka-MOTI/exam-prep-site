@@ -95,7 +95,7 @@ absence of voltage = העדר מתח. לא מספיק לשלוף את תקע ה�
 | inverter / DC/DC converter | מהפך / ממיר DC/DC |
 | OBC (On-Board Charger) | המטען המובנה |
 | HVIL (High Voltage Interlock Loop) | לולאת האינטרלוק |
-| IMD (Insulation Monitoring Device) | ניטור הבידוד |
+| IMD (Insulation / Isolation Monitoring Device) | ניטור הבידוד |
 | pyrofuse | ניתוק פירוטכני (בתאונה) |
 | insulation resistance / megohmmeter | התנגדות בידוד / מגר |
 | test voltage / leakage current | מתח הבדיקה / זרם זליגה |
