@@ -76,20 +76,20 @@ prevent = מונע. PCV (Positive Crankcase Ventilation) = אוורור חיוב
 
 ## ראשי תיבות שחוזרים בשאלות
 
-| קיצור | במלואו | בעברית | נלמד ב |
-|:-|:-|:-|:-|
-| **TDC / BDC** | Top / Bottom Dead Center | נקודה מתה עליונה / תחתונה (נמ"ע / נמ"ת) | [חישובי מנוע](../engine-calculations/) |
-| **AFR, λ** | Air-Fuel Ratio, lambda | יחס אוויר־דלק, מקדם למדה | [תרמודינמיקה](../thermodynamics/) |
-| **MAF / MAP** | Mass Air Flow / Manifold Absolute Pressure | מד זרימת אוויר / חיישן לחץ בסעפת | [מערכות דלק](../fuel-systems/) |
-| **CKP / CMP** | Crankshaft / Camshaft Position (sensor) | חיישן גל ארכובה / חיישן גל זיזים | [יניקה, פליטה ותזמון שסתומים](../intake-exhaust-valves/) |
-| **ECU / TCU** | Engine / Transmission Control Unit | מחשב המנוע / מחשב התיבה | [ניהול מנוע ושיפור הספק](../engine-management/) |
-| **PWM** | Pulse Width Modulation | אפנון רוחב פולס | [ניהול מנוע ושיפור הספק](../engine-management/) |
-| **VVT / VVL** | Variable Valve Timing / Lift | תזמון שסתומים משתנה / הרמה משתנה | [יניקה, פליטה ותזמון שסתומים](../intake-exhaust-valves/) |
-| **GDI / PFI** | Gasoline Direct Injection / Port Fuel Injection | הזרקה ישירה / הזרקה לפתח | [מערכות דלק](../fuel-systems/) |
-| **EVAP** | Evaporative emission control | מערכת אדי הדלק | [מערכות דלק](../fuel-systems/) |
-| **COP / DIS** | Coil On Plug / Distributorless Ignition System | סליל לכל מצת / ניצוץ מבוזבז | [מערכת ההצתה](../ignition/) |
-| **EPS** | Electric Power Steering | הגה חשמלי | [היגוי, צמיגים ומתלה](../steering-tires-suspension/) |
-| **AEB** | Autonomous Emergency Braking | בלימת חירום אוטונומית | [מערכת הבלימה](../brakes/) |
+| קיצור ופירוש | בעברית | נלמד ב |
+|:-|:-|:-|
+| **TDC / BDC**: Top / Bottom Dead Center | נקודה מתה עליונה / תחתונה (נמ"ע / נמ"ת) | [חישובי מנוע](../engine-calculations/) |
+| **AFR, λ**: Air-Fuel Ratio, lambda | יחס אוויר־דלק, מקדם למדה | [תרמודינמיקה](../thermodynamics/) |
+| **MAF / MAP**: Mass Air Flow / Manifold Absolute Pressure | מד זרימת אוויר / חיישן לחץ בסעפת | [מערכות דלק](../fuel-systems/) |
+| **CKP / CMP**: Crankshaft / Camshaft Position (sensor) | חיישן גל ארכובה / חיישן גל זיזים | [יניקה, פליטה ותזמון שסתומים](../intake-exhaust-valves/) |
+| **ECU / TCU**: Engine / Transmission Control Unit | מחשב המנוע / מחשב התיבה | [ניהול מנוע ושיפור הספק](../engine-management/) |
+| **PWM**: Pulse Width Modulation | אפנון רוחב פולס | [ניהול מנוע ושיפור הספק](../engine-management/) |
+| **VVT / VVL**: Variable Valve Timing / Lift | תזמון שסתומים משתנה / הרמה משתנה | [יניקה, פליטה ותזמון שסתומים](../intake-exhaust-valves/) |
+| **GDI / PFI**: Gasoline Direct Injection / Port Fuel Injection | הזרקה ישירה / הזרקה לפתח | [מערכות דלק](../fuel-systems/) |
+| **EVAP**: Evaporative emission control | מערכת אדי הדלק | [מערכות דלק](../fuel-systems/) |
+| **COP / DIS**: Coil On Plug / Distributorless Ignition System | סליל לכל מצת / ניצוץ מבוזבז | [מערכת ההצתה](../ignition/) |
+| **EPS**: Electric Power Steering | הגה חשמלי | [היגוי, צמיגים ומתלה](../steering-tires-suspension/) |
+| **AEB**: Autonomous Emergency Braking | בלימת חירום אוטונומית | [מערכת הבלימה](../brakes/) |
 
 <div class="check" data-ok="1">
 
