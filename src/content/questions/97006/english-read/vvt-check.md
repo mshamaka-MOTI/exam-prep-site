@@ -16,7 +16,7 @@ options:
   - "שרשרת התזמון משתחררת מגל הזיזים"
 answer: 1
 optionNotes:
-  - "נכון. שורה 5: the OCV holds the oil on both sides, and the angle stays constant."
+  - "שורה 5: the OCV holds the oil on both sides, and the angle stays constant."
   - "שורה 5 אומרת שהשמן נשאר בשני הצדדים, לא שהוא מתנקז."
   - "לפי שורה 6 המחשב קורא את החיישנים כל הזמן. הוא לא שולח להם אות."
   - "לפי שורה 2 הבית מסתובב עם השרשרת כל הזמן."

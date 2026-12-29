@@ -15,7 +15,7 @@ options:
   - "שולח את הנתונים לסורק"
 answer: 1
 optionNotes:
-  - "נכון. שורה 4: the BMS limits the charging power and the discharging power."
+  - "שורה 4: the BMS limits the charging power and the discharging power."
   - "limits = מגביל, לא מכבה. את הממסרים הוא פותח רק בתקלה חמורה (שורה 5)."
   - "לפי שורה 3 האיזון קורה בזמן הטעינה, והוא לא התגובה לטמפרטורה."
   - "לפי שורה 6 ה־BMS שולח נתונים ליחידות בקרה אחרות ברשת CAN. זו לא התגובה לטמפרטורה."

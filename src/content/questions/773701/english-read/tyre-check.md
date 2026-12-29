@@ -16,7 +16,7 @@ options:
   - "כי לחץ האוויר בצמיג נמוך"
 answer: 1
 optionNotes:
-  - "נכון. שורה 5: an inner liner that keeps the air in, so no inner tube is needed."
+  - "שורה 5: an inner liner that keeps the air in, so no inner tube is needed."
   - "לפי שורה 2 החגורות שומרות על הסוליה שטוחה ומגינות מחדירה. הן לא אוטמות את האוויר."
   - "לפי שורה 1 החריצים בסוליה מפנים מים."
   - "הקטע לא מדבר על לחץ האוויר."

@@ -16,7 +16,7 @@ options:
   - "אין בעיה: שתי המדידות בתחום"
 answer: 1
 optionNotes:
-  - "נכון. שורה 5: maximum 0.5 V on the positive side, ונמדדו 0.9 V."
+  - "שורה 5: maximum 0.5 V on the positive side, ונמדדו 0.9 V."
   - "שורה 7: maximum 0.3 V. נמדדו 0.2 V, וזה תקין."
   - "רק הצד החיובי מעל הערך המרבי."
   - "המדידה בצד החיובי (0.9 V) מעל המרבי (0.5 V)."

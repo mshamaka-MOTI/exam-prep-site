@@ -66,7 +66,8 @@ test('ביחידות החדשות: 10 שאלות סגורות תקינות וש�
       assert.equal(q.data.options.length, 4, q.id);
       assert.ok(q.data.answer >= 1 && q.data.answer <= 4, q.id);
       assert.equal(q.data.optionNotes?.length, 4, `${q.id}: חסר הסבר לכל תשובה`);
-      assert.match(q.data.optionNotes[q.data.answer - 1], /^נכון/, `${q.id}: ההסבר לתשובה הנכונה`);
+      // ההסבר לתשובה הנכונה לא פותח ב"נכון": הכותרת "למה X נכונה:" כבר אומרת את זה (tests/feedback-content.test.ts)
+      assert.doesNotMatch(q.data.optionNotes[q.data.answer - 1], /^נכון/, `${q.id}: ההסבר לתשובה הנכונה`);
       const letter = 'אבגד'[q.data.answer - 1];
       assert.match(q.body, new RegExp(`\\*\\*התשובה הנכונה: ${letter}\\.\\*\\*`), `${q.id}: הפתרון לא תואם את answer`);
       assert.equal(new Set(q.data.options).size, 4, `${q.id}: תשובה כפולה`);

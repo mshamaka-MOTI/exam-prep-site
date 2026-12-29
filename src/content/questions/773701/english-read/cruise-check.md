@@ -16,7 +16,7 @@ options:
   - "המערכת סוגרת את המצערת"
 answer: 1
 optionNotes:
-  - "נכון. שורה 6: the speed drops, and the system increases engine power without any action by the driver."
+  - "שורה 6: the speed drops, and the system increases engine power without any action by the driver."
   - "לפי שורה 8 המערכת מתנתקת רק כשהנהג לוחץ על הבלם או על המצמד."
   - "שורה 6: without any action by the driver, בלי פעולה של הנהג."
   - "לפי שורה 5 המערכת סוגרת את המצערת רק כשהמהירות גבוהה מהרצוי."
