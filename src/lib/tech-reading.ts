@@ -532,7 +532,8 @@ export function setFromPath(pathname: string): SetId | null {
   if (ex === '737001' || ex === '773701') return 'drive';
   if (ex === '737003' || ex === '97006') return 'engine';
   if (ex === '97007') return 'diag';
-  if (['737911', '737913', '737921', '737923'].includes(ex)) return 'ev';
+  // 737919: זמנית הקבוצה של ADAS ומתח גבוה, עד שיאושרו קטעים על מתח גבוה בלבד
+  if (['737911', '737913', '737921', '737923', '737919'].includes(ex)) return 'ev';
   return null;
 }
 
