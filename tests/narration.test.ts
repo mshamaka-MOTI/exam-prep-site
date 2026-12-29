@@ -3,14 +3,37 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { NARRATION } from '../src/data/narration.ts';
 import { hebrewVoice } from '../src/lib/narration.ts';
+import { LAB_CATEGORIES } from '../src/lib/labs-categories.ts';
+
+// קוד הרכיב של כל מעבדה, לפי המזהה שלה
+const CODE = new Map<string, string>();
+for (const f of readdirSync('src/components/labs')) {
+  const code = readFileSync('src/components/labs/' + f, 'utf8');
+  const id = code.match(/data-lab="([\w-]+)"/)?.[1] ?? code.match(/^  id="([\w-]+)"/m)?.[1];
+  if (id) CODE.set(id, code);
+}
+
+test('הסבר קולי: לכל אנימציה בדף האנימציות יש תסריט ונגן', () => {
+  const ids = LAB_CATEGORIES.flatMap((c) => c.labs).filter((id) => CODE.has(id));
+  assert.ok(ids.length >= 109);
+  assert.deepEqual(ids.filter((id) => !NARRATION[id]), []);
+  for (const id of ids) assert.match(CODE.get(id) ?? '', /<Narration|<Lab3d|<Lesson2d/, id);
+});
+
+test('הסבר קולי: המצבים שהתסריט מפעיל קיימים בשיעור', () => {
+  for (const [lab, segs] of Object.entries(NARRATION)) {
+    const code = CODE.get(lab)!;
+    for (const s of segs) if (s.cmd && !(lab === 'gearbox-3d' && /^[1-4]$/.test(s.cmd))) assert.ok(new RegExp(`(cmd|key): ['"]${s.cmd}['"]`).test(code), `${lab}/${s.id}: ${s.cmd}`);
+  }
+});
 
 for (const [lab, segs] of Object.entries(NARRATION)) {
   test('הסבר קולי: התסריט תקין: ' + lab, () => {
-    assert.ok(existsSync(`public/labs/${lab}`), 'אין מעבדה כזאת');
+    assert.ok(CODE.has(lab), 'אין מעבדה כזאת');
     assert.equal(new Set(segs.map((s) => s.id)).size, segs.length, 'מזהה כפול');
     for (const s of segs) {
-      // הטקסט נקרא בקול: בלי ספרות, אותיות לועזיות, קיצורים או סימנים
-      assert.doesNotMatch(s.text, /[0-9A-Za-z"״׳°%()\/–—]/, `${lab}/${s.id}`);
+      // הטקסט נקרא בקול: בלי סימנים ובלי ספרות. ראשי תיבות מקצועיים בלועזית מותרים
+      assert.doesNotMatch(s.text.replace(/דו״ח|מכ״ם|V2X/g, ''), /[0-9"״׳°%()\/–—]/, `${lab}/${s.id}`);
       assert.ok(s.text.length <= 340, `${lab}/${s.id} ארוך מדי לקטע אחד`);
       if (s.at !== undefined) assert.ok(s.at >= 0 && s.at < 720);
     }

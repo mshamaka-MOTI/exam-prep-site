@@ -26,6 +26,8 @@ export function mountNarration(el: HTMLElement, lab: HTMLElement) {
   const playBtn = $<HTMLButtonElement>('.narr-play'), prev = $<HTMLButtonElement>('.narr-prev'), next = $<HTMLButtonElement>('.narr-next');
   const text = $('.narr-text'), count = $('.narr-count'), note = $('.narr-note');
   const more = [...lab.querySelectorAll<HTMLButtonElement>('.narr-continue')];
+  // הנגן מעל המודל: מביאים אותו לראש המסך. הנגן בעמודת ההסבר, ליד המודל: רק מוודאים שהוא נראה
+  const where = el.closest('.lab-side, .l3d-side') ? 'nearest' : 'start';
   const synth: SpeechSynthesis | undefined = 'speechSynthesis' in window ? window.speechSynthesis : undefined;
   let mode: Mode = el.dataset.audio === '1' ? 'audio' : 'text';
   let state: State = 'idle';
@@ -145,13 +147,13 @@ export function mountNarration(el: HTMLElement, lab: HTMLElement) {
   };
 
   playBtn.addEventListener('click', () => {
-    if (state === 'idle') el.scrollIntoView({ block: 'start' }); // הנגן למעלה והמודל מתחתיו, גם בטלפון
+    if (state === 'idle') el.scrollIntoView({ block: where }); // הנגן למעלה והמודל מתחתיו, גם בטלפון
     toggle();
   });
   prev.addEventListener('click', () => move(i - 1));
   next.addEventListener('click', () => move(i + 1));
   items.forEach((b, k) => b.addEventListener('click', () => move(k)));
-  more.forEach((b) => b.addEventListener('click', () => { el.scrollIntoView({ block: 'start' }); playBtn.focus({ preventScroll: true }); toggle(); }));
+  more.forEach((b) => b.addEventListener('click', () => { el.scrollIntoView({ block: where }); playBtn.focus({ preventScroll: true }); toggle(); }));
 
   // רשימת הקולות מגיעה לפעמים באיחור
   const voices = () => {

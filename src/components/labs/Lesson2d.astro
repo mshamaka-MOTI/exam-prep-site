@@ -5,6 +5,8 @@
 import '../../styles/labs.css';
 import '../../styles/motion.css';
 import { isHeld } from '../../data/held-questions';
+import Narration from './Narration.astro';
+import { NARRATION } from '../../data/narration';
 
 interface Props {
   id: string;
@@ -28,6 +30,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
   <h2>{p.stepTitle}</h2>
   <p class="lab-meta"><span class="chip">כ־{p.minutes} דקות</span> <span set:html={p.goal} /></p>
 
+  {NARRATION[p.id] && <Narration lab={p.id} auto />}
   <slot />
 
   <div class="l2d-lesson no-print" data-js-only hidden>
@@ -44,6 +47,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
         {p.question.options.map((o) => <button type="button" class="btn option" data-ans={o.ok ? '1' : '0'}>{o.label}</button>)}
       </div>
       <p class="lab-fb l2d-qfb" aria-live="polite" hidden></p>
+      {NARRATION[p.id] && <div class="lab-btns"><button type="button" class="btn btn-main narr-continue" hidden>המשך ההסבר</button></div>}
     </div>
     <div class="l2d-step" data-step="2" hidden><p set:html={p.motionText} /></div>
     <div class="l2d-step" data-step="3" hidden>
@@ -86,6 +90,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
 </style>
 
 <script>
+  import type { Cue } from '../../lib/narration';
   document.querySelectorAll<HTMLElement>('[data-l2d]').forEach((root) => {
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
@@ -112,6 +117,13 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
       fb.dataset.ok = String(ok);
       fb.textContent = ok ? root.dataset.right! : root.dataset.wrong!;
     }));
+    // ההסבר הקולי: בתחילת כל קטע עוברים לשלב שלו ולמצב שמדברים עליו
+    root.addEventListener('narr:cue', (e) => {
+      const { go, cmd } = (e as CustomEvent<Cue>).detail;
+      if (go !== undefined && go !== step) show(go);
+      if (cmd) keys.find((k) => k.dataset.key === cmd)?.click();
+    });
+    root.addEventListener('narr:wait', () => steps[step].scrollIntoView({ block: 'center' }));
     keys.forEach((b) => b.addEventListener('click', () => {
       keys.forEach((k) => k.setAttribute('aria-pressed', String(k === b)));
       root.dispatchEvent(new CustomEvent('l2d-key', { detail: { key: b.dataset.key } }));

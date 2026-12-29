@@ -23,7 +23,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     <span class="chip">כ־8 דקות</span>
     בסוף תדעו לקרוא דיאגרמת תזמון, לחשב את זווית הפתיחה של <b class="c-in">שסתום היניקה</b> ושל <b class="c-ex">שסתום הפליטה</b>, לחשב את <b class="c-ov">החפיפה</b>, ולחשב כמה זמן השסתום פתוח בסל"ד נתון: <bdi dir="ltr">t = α / (6·n)</bdi>.
   </p>
-  <Narration lab="valve-timing" />
+  <Narration lab="valve-timing" auto />
   <div class="lab-grid">
     <figure class="lab-fig">
       <svg viewBox="0 0 300 300" role="img" aria-labelledby="lab-vt-t">
@@ -84,7 +84,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
 
 <script>
   import { icon } from '../../lib/icons';
-  import { mountNarration, type Cue } from '../../lib/narration';
+  import type { Cue } from '../../lib/narration';
   import { runLab, pick, near, fmt, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="valve-timing"]');
   if (root) init(root);
@@ -151,9 +151,6 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     });
 
     // ההסבר הקולי: בתחילת כל קטע המחוג עובר לרגע שמדברים עליו
-    const narr = root.querySelector<HTMLElement>('.narr')!;
-    mountNarration(narr, root);
-    narr.hidden = false;
     root.addEventListener('narr:cue', (e) => {
       const { at, play: run } = (e as CustomEvent<Cue>).detail;
       if (at !== undefined) { stop(); setTheta(at); }

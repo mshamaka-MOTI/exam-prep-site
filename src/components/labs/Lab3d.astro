@@ -50,7 +50,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
   <h2>{p.stepTitle}</h2>
   <p class="lab-meta"><span class="chip">כ־{p.minutes} דקות</span> <span set:html={p.goal} /></p>
 
-  {NARRATION[p.id] && <Narration lab={p.id} />}
+  {!p.fit && NARRATION[p.id] && <Narration lab={p.id} />}
 
   <div class="l3d-box">
     <figure class="l3d-poster">
@@ -66,6 +66,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
   </div>
 
   <div class="l3d-side">
+    {p.fit && NARRATION[p.id] && <Narration lab={p.id} />}
   <div class="l3d-lesson no-print" hidden>
     <ol class="l3d-steps" aria-label="שלבי ההתנסות">
       <li><button type="button" data-go="0">1. הכירו את החלקים</button></li>
@@ -246,7 +247,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
       const { go, at, cmd, play } = (e as CustomEvent<Cue>).detail;
       if (go !== undefined && go !== step) show(go);
       if (at !== undefined) call((s) => { s.setPlaying(false); s.jumpTo(at, 0); });
-      if (cmd) call((s) => s.model.command?.(cmd));
+      if (cmd) call((s) => { s.model.command?.(cmd); if (reduced() && !root.hasAttribute('data-live')) s.setPlaying(false); });
       if (play) call((s) => s.setPlaying(!reduced()));
     });
     root.addEventListener('narr:wait', () => steps[step].scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }));
