@@ -11,6 +11,15 @@ export type Segment = {
   wait?: boolean;  // אחרי הקטע הנגן עוצר ומחכה לסטודנט, למשל אחרי שאלה
 };
 
+// הקול בקובצי ה־mp3. הרישיון (CC BY 4.0) מחייב להציג את הקרדיט ליד הנגן.
+export const VOICE = {
+  name: 'נועה',
+  by: 'thewh1teagle',
+  source: 'https://huggingface.co/thewh1teagle/piper-he-noa',
+  license: 'CC BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+};
+
 export const NARRATION: Record<string, Segment[]> = {
   // הזוויות והצבעים לפי public/labs/engine-3d/js/mechanisms/engine3d.js (IO 12, IC 48, EO 50, EC 10, הצתה 10)
   'engine-3d': [

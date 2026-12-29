@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Icon from '../Icon.astro';
 import '../../styles/motion.css';
-import { NARRATION } from '../../data/narration';
+import { NARRATION, VOICE } from '../../data/narration';
 import { url } from '../../lib/url';
 
 interface Props { lab: string }
@@ -27,12 +27,13 @@ const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
   <p class="narr-text"></p>
   <p class="narr-note muted" hidden></p>
   <details class="narr-all">
-    <summary>כל הטקסט של ההסבר</summary>
+    <summary>כל הטקסט של ההסבר{audio && ', וקרדיט לקול'}</summary>
     <ol>
       {segs.map((s) => (
         <li><button type="button" data-seg={s.id} data-src={audio ? url(`/labs/${lab}/voice/${s.id}.mp3`) : undefined} data-go={s.go} data-at={s.at} data-play={s.play ? '' : undefined} data-wait={s.wait ? '' : undefined}>{s.text}</button></li>
       ))}
     </ol>
+    {audio && <p class="narr-credit muted">קול ממוחשב: <a href={VOICE.source} target="_blank" rel="noopener">{VOICE.name}, מאת <bdi dir="ltr">{VOICE.by}</bdi></a>, ברישיון <a href={VOICE.licenseUrl} target="_blank" rel="license noopener"><bdi dir="ltr">{VOICE.license}</bdi></a>. הקטעים הופקו בקול הזה מתוך הטקסט שלמעלה.</p>}
   </details>
 </div>
 
@@ -48,6 +49,7 @@ const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
   /* גובה קבוע לשלוש שורות, כדי שהמודל לא יקפוץ כשהטקסט מתחלף */
   .narr-text { margin: 10px 0 0; min-height: 5em; line-height: 1.65; }
   .narr-note { margin: 4px 0 0; font-size: 0.88rem; }
+  .narr-credit { margin: 8px 0 0; font-size: 0.85rem; }
   .narr-all { margin-top: 6px; font-size: 0.92rem; }
   .narr-all summary { cursor: pointer; min-height: 32px; }
   .narr-all ol { margin: 6px 0 0; padding-inline-start: 1.6em; }
