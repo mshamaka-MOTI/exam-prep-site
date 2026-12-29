@@ -43,6 +43,9 @@ test('זיהוי השיעור מהכתובת', () => {
   assert.equal(setFromPath('/topic/737001/technical-english/'), 'drive');
   assert.equal(setFromPath('/exam-prep-site/topic/737003/technical-english'), 'engine');
   for (const e of ['737911', '737913', '737921', '737923']) assert.equal(setFromPath(`/topic/${e}/technical-english`), 'ev');
+  assert.equal(setFromPath('/topic/737919/technical-english/'), 'highvolt');
+  assert.equal(setFromPath('/topic/97006/technical-english/'), 'engine');
+  assert.equal(setFromPath('/topic/773701/technical-english/'), 'drive');
   assert.equal(setFromPath('/topic/97007/technical-english'), 'diag');
   assert.equal(setFromPath('/topic/97007/charging-starting'), null);
   assert.equal(setFromPath('/animations/'), null);

@@ -5,7 +5,7 @@
 
 export type Opt = { t: string; ok?: boolean; why: string };
 export type Q = { q: string; opts: Opt[] };
-export type SetId = 'drive' | 'engine' | 'ev' | 'diag';
+export type SetId = 'drive' | 'engine' | 'ev' | 'diag' | 'highvolt';
 export type Passage = {
   id: string;
   set: SetId;
@@ -22,6 +22,7 @@ export const SET_NAMES: Record<SetId, string> = {
   engine: 'קירור, ניהול מנוע ופליטות',
   ev: 'ADAS ומתח גבוה',
   diag: 'אבחון וקודי תקלה',
+  highvolt: 'מתח גבוה: בטיחות וטעינה',
 };
 
 export const PASSAGES: Passage[] = [
@@ -522,6 +523,132 @@ export const PASSAGES: Passage[] = [
       ],
     },
   },
+  // 737919: שני קטעים על מתח גבוה בלבד. העובדות מהשיעורים "מערכות הבטיחות ברכב", "טעינת רכב חשמלי" ו"טכנולוגיית הסוללה"
+  {
+    id: 'hvil', set: 'highvolt', title: 'High-Voltage Safety Systems: HVIL and Insulation Monitoring', he: 'לולאת האינטרלוק וניטור הבידוד',
+    lines: [
+      'The [[HVIL]] is a low-voltage wire that runs [[in series]] through every HV connector and cover.',
+      'When all the connectors are in place, the loop is closed and a small current flows.',
+      'If a connector is [[unplugged]] or a cover is removed, the loop opens, and the battery controller opens the [[main contactors]].',
+      'The HVIL pin is shorter: it disconnects first, so the current is cut before the [[power pins]] separate.',
+      'The [[IMD]] [[continuously]] measures the [[insulation resistance]] between the HV system and the [[vehicle body]].',
+      'Moisture or a damaged cable causes [[leakage]] to the vehicle body, and the resistance drops.',
+      'The vehicle then turns on a [[warning lamp]] and stores a DTC; in a serious case, it [[may]] [[limit power]] or disconnect the system.',
+    ],
+    terms: {
+      hvil: 'לולאת האינטרלוק (High Voltage Interlock Loop)',
+      'in series': 'בטור',
+      unplugged: 'מנותק, שוחרר מהמחבר',
+      'main contactors': 'הממסרים הראשיים (מגענים)',
+      'power pins': 'מגעי ההספק במחבר',
+      imd: 'ניטור הבידוד (Insulation / Isolation Monitoring Device)',
+      continuously: 'כל הזמן, ברציפות',
+      'insulation resistance': 'התנגדות בידוד',
+      'vehicle body': 'השלדה (המרכב)',
+      leakage: 'זליגה',
+      'warning lamp': 'נורית אזהרה',
+      may: 'ייתכן, אפשרי',
+      'limit power': 'הגבלת הספק (derating)',
+    },
+    qs: [
+      {
+        q: 'לפי שורה 3, מה קורה כשמחבר מתח גבוה משתחרר?',
+        opts: [
+          { t: 'הלולאה נפתחת, ומחשב הסוללה פותח את הממסרים הראשיים', ok: true, why: 'נכון. <i>the loop opens, and the battery controller opens the main contactors</i>. כך המתח מנותק.' },
+          { t: 'נדלקת נורית אזהרה בלבד, והרכב ממשיך לנסוע כרגיל', why: 'נורית האזהרה היא התגובה לירידה בבידוד (שורה 7), לא לניתוק מחבר.' },
+          { t: 'ה־IMD מודד את התנגדות הבידוד', why: 'זה תפקיד אחר, שמתואר בשורה 5. ניתוק מחבר פותח את לולאת ה־HVIL.' },
+        ],
+      },
+      {
+        q: 'לפי שורות 1 ו־5, מה ההבדל בין HVIL ל־IMD?',
+        opts: [
+          { t: 'HVIL בודקת שהמחברים והמכסים במקום. IMD בודקת שהבידוד לשלדה תקין', ok: true, why: 'נכון. HVIL עוברת <i>through every HV connector and cover</i>. IMD מודד <i>insulation resistance</i>.' },
+          { t: 'שתיהן בודקות את התנגדות הבידוד', why: 'רק ה־IMD מודד התנגדות בידוד (שורה 5). HVIL היא לולאה דרך המחברים והמכסים.' },
+          { t: 'HVIL פועלת רק בזמן הטעינה', why: 'הקטע לא אומר זאת. הלולאה עוברת דרך כל המחברים והמכסים, וכשהיא נפתחת המתח מנותק.' },
+        ],
+      },
+      {
+        q: 'לפי שורה 6, מה גורם לירידה בהתנגדות הבידוד?',
+        opts: [
+          { t: 'רטיבות או כבל פגום, שגורמים לזליגה לשלדה', ok: true, why: 'נכון. <i>Moisture or a damaged cable causes leakage to the vehicle body</i>.' },
+          { t: 'מחבר משוחרר', why: 'מחבר משוחרר פותח את לולאת ה־HVIL (שורה 3). הוא לא מוריד את התנגדות הבידוד.' },
+          { t: 'פין האינטרלוק הקצר', why: 'הפין הקצר הוא תכנון מכוון: הוא מתנתק ראשון, כדי שהזרם ייפסק לפני שמגעי ההספק נפרדים (שורה 4).' },
+        ],
+      },
+    ],
+    word: {
+      q: 'איזו מילה בקטע פירושה <b>בטור</b>?',
+      opts: [
+        { t: 'in series', ok: true, why: 'נכון. החוט עובר בטור דרך כל המחברים והמכסים (שורה 1).' },
+        { t: 'continuously', why: 'continuously = כל הזמן, ברציפות.' },
+        { t: 'leakage', why: 'leakage = זליגה.' },
+        { t: 'unplugged', why: 'unplugged = מנותק, שוחרר מהמחבר.' },
+      ],
+    },
+  },
+  {
+    id: 'charging', set: 'highvolt', title: 'Charging the HV Battery: AC and DC', he: 'טעינת הסוללה: AC ו־DC',
+    lines: [
+      'The HV battery can only be charged with [[direct current (DC)|dc]].',
+      'During [[AC charging]], the [[on-board charger (OBC)|obc]] converts the AC from the grid to DC, so the charging power is limited by the OBC.',
+      'During [[DC fast charging]], the charger is in the [[charging station]], and DC goes directly to the battery.',
+      'Before current flows, the station and the vehicle communicate over the [[control pilot (CP)|cp]] line.',
+      'In DC charging, the station performs an [[insulation check]] before the cable is [[energized]].',
+      'The battery is charged with a [[constant current]] first, and then with a [[constant voltage]] while the current [[gradually]] drops.',
+      'For this reason, fast charging [[slows down]] above about 80% [[SOC]], and many manufacturers recommend fast charging only [[up to]] 80%.',
+    ],
+    terms: {
+      dc: 'זרם ישר (Direct Current)',
+      'ac charging': 'טעינת AC: זרם חילופין מהרשת נכנס לרכב',
+      obc: 'המטען המובנה ברכב (On-Board Charger): ממיר AC ל־DC',
+      'dc fast charging': 'טעינת DC מהירה',
+      'charging station': 'עמדת טעינה',
+      cp: 'קו ה־Control Pilot: העמדה והרכב "מדברים" בו לפני הטעינה ובזמנה',
+      'insulation check': 'בדיקת בידוד (בטעינת DC: השלב CableCheck)',
+      energized: 'תחת מתח, חי',
+      'constant current': 'זרם קבוע (CC)',
+      'constant voltage': 'מתח קבוע (CV)',
+      gradually: 'בהדרגה',
+      'slows down': 'מאט',
+      soc: 'מצב טעינה (State Of Charge)',
+      'up to': 'עד',
+    },
+    qs: [
+      {
+        q: 'לפי שורה 2, למה ההספק בטעינת AC מוגבל?',
+        opts: [
+          { t: 'כי המטען המובנה ברכב (OBC) ממיר את ה־AC ל־DC, וההספק מוגבל לפיו', ok: true, why: 'נכון. <i>the charging power is limited by the OBC</i>.' },
+          { t: 'כי העמדה ממירה את הזרם', why: 'בטעינת AC המטען נמצא ברכב. המטען בעמדה הוא בטעינת DC (שורה 3).' },
+          { t: 'כי הסוללה נטענת ב־AC', why: 'שורה 1: הסוללה נטענת רק ב־DC (<i>direct current</i>).' },
+        ],
+      },
+      {
+        q: 'לפי שורה 5, מתי העמדה בודקת את הבידוד בטעינת DC?',
+        opts: [
+          { t: 'לפני שיש מתח בכבל', ok: true, why: 'נכון. <i>before the cable is energized</i> = לפני שהכבל תחת מתח.' },
+          { t: 'אחרי שהטעינה מסתיימת', why: 'הקטע אומר <i>before</i>, לפני. בודקים לפני שיש מתח בכבל.' },
+          { t: 'רק כשיש קוד תקלה', why: 'הקטע לא מתנה את הבדיקה בקוד תקלה. היא חלק מכל טעינת DC.' },
+        ],
+      },
+      {
+        q: 'לפי שורות 6 ו־7, למה טעינה מהירה מאטה מעל 80% בערך?',
+        opts: [
+          { t: 'כי בשלב המתח הקבוע הזרם יורד בהדרגה', ok: true, why: 'נכון. בשלב ה־<i>constant voltage</i> הזרם יורד בהדרגה (<i>gradually drops</i>), ו־<i>For this reason</i> (לכן) הטעינה מאטה.' },
+          { t: 'כי העמדה מתחממת', why: 'הקטע לא מזכיר את חום העמדה. הסיבה היא שלב המתח הקבוע.' },
+          { t: 'כי המטען המובנה (OBC) מגביל את ההספק', why: 'ה־OBC מגביל בטעינת AC (שורה 2). כאן מדובר בטעינה מהירה, DC.' },
+        ],
+      },
+    ],
+    word: {
+      q: 'איזו מילה בקטע פירושה <b>עמדת טעינה</b>?',
+      opts: [
+        { t: 'charging station', ok: true, why: 'נכון. בטעינת DC המטען נמצא בעמדת הטעינה (שורה 3).' },
+        { t: 'on-board charger', why: 'on-board charger = המטען המובנה ברכב.' },
+        { t: 'control pilot', why: 'control pilot = קו התקשורת בין העמדה לרכב.' },
+        { t: 'constant current', why: 'constant current = זרם קבוע.' },
+      ],
+    },
+  },
 ];
 
 /** הקבוצה לפי כתובת הדף. null = מחוץ לשיעורי האנגלית (סט מעורב) */
@@ -529,10 +656,11 @@ export function setFromPath(pathname: string): SetId | null {
   const m = pathname.match(/\/topic\/(\d+)\/technical-english/);
   if (!m) return null;
   const ex = m[1];
-  if (ex === '737001') return 'drive';
-  if (ex === '737003') return 'engine';
+  if (ex === '737001' || ex === '773701') return 'drive';
+  if (ex === '737003' || ex === '97006') return 'engine';
   if (ex === '97007') return 'diag';
   if (['737911', '737913', '737921', '737923'].includes(ex)) return 'ev';
+  if (ex === '737919') return 'highvolt';
   return null;
 }
 

@@ -61,6 +61,7 @@ export const exams: Exam[] = [
       { id: 'engine', name: 'תורת המנוע' },
       { id: 'vehicle', name: 'תורת הרכב' },
       { id: 'electrical', name: 'מערכות חשמל ואלקטרוניקה ברכב' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
@@ -117,6 +118,7 @@ export const exams: Exam[] = [
       { id: 'safety', name: 'בטיחות ונוהל 146' },
       { id: 'systems', name: 'מערכות המתח הגבוה ובדיקות' },
       { id: 'tech', name: 'טכנולוגיית ההנעה החשמלית' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
@@ -143,6 +145,7 @@ export const exams: Exam[] = [
       { id: 'vehicle', name: 'מערכות הרכב ובטיחות' },
       { id: 'electrical', name: 'חשמל, חיישנים ובקרה' },
       { id: 'hybrid', name: 'רכב היברידי וחשמלי' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {
