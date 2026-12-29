@@ -144,6 +144,7 @@ export const exams: Exam[] = [
       { id: 'vehicle', name: 'מערכות הרכב ובטיחות' },
       { id: 'electrical', name: 'חשמל, חיישנים ובקרה' },
       { id: 'hybrid', name: 'רכב היברידי וחשמלי' },
+      { id: 'english', name: 'אנגלית טכנית' },
     ],
   },
   {

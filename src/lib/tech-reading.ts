@@ -529,7 +529,7 @@ export function setFromPath(pathname: string): SetId | null {
   const m = pathname.match(/\/topic\/(\d+)\/technical-english/);
   if (!m) return null;
   const ex = m[1];
-  if (ex === '737001') return 'drive';
+  if (ex === '737001' || ex === '773701') return 'drive';
   if (ex === '737003' || ex === '97006') return 'engine';
   if (ex === '97007') return 'diag';
   if (['737911', '737913', '737921', '737923'].includes(ex)) return 'ev';
