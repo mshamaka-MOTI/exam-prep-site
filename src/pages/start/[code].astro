@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { termsHtml } from '../../lib/terms';
+import { inlineHtml } from '../../lib/inline';
 import { exams } from '../../data/exams';
 import { dedupe } from '../../lib/dedupe';
 
@@ -78,7 +79,7 @@ const split = (html: string) => {
           )}
           <ol class="options">
             {q.data.options!.map((o, i) => (
-              <li><button type="button" class="option" data-choice={i + 1}><span class="opt-letter">{letters[i]}.</span> <span>{o}</span></button></li>
+              <li><button type="button" class="option" data-choice={i + 1}><span class="opt-letter">{letters[i]}.</span> <span set:html={inlineHtml(o)} /></button></li>
             ))}
           </ol>
           <p class="verdict" hidden></p>
