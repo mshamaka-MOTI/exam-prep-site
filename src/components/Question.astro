@@ -5,6 +5,8 @@ import { CONFIDENCE, RETRIEVAL } from '../data/learning';
 import { url } from '../lib/url';
 import { inlineHtml } from '../lib/inline';
 import { termsHtml } from '../lib/terms';
+import { topicPool, toSim } from '../lib/topic-pool';
+import { rankSimilar } from '../lib/similar';
 
 interface Props {
   q: CollectionEntry<'questions'>;
@@ -20,6 +22,10 @@ const html = q.rendered?.html ?? '';
 const [questionHtml, rest = ''] = html.split('<!-- solution -->');
 const [solutionHtml, modelHtml = ''] = rest.split('<!-- model-answer -->');
 const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפתרון, הרמזים והדיווח (aria-controls)
+// אחרי טעות: חזרה לשיעור של הנושא, ושאלה דומה מאותו נושא (src/lib/similar.ts). הבחירה בין המועמדות בזמן ריצה.
+const tp = await topicPool();
+const similar = rankSimilar(toSim(q), tp.pool(d.topic)).map((id) => [id, tp.title(id)]);
+const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
 ---
 
 <article class="question" id={qid} data-q={q.id} data-kind={d.kind} data-topic={d.topic} data-min={RETRIEVAL.minChars}>
@@ -136,11 +142,24 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
     <button type="button" data-mark="partial">חלקית</button>
     <button type="button" data-mark="bad">לא הצלחתי</button>
   </footer>
+
+  <!-- אחרי טעות (תשובה שגויה, או "לא הצלחתי"/"חלקית"): השאלה כבר נשמרה לחזרה; מכאן לשיעור או לשאלה דומה -->
+  {(lessonTitle || similar.length > 0) && (
+    <aside class="after-miss" aria-label="מה עושים עם הטעות" data-similar={JSON.stringify(similar)} data-base={url('/topic/')} hidden>
+      <p><b>מה עושים עם הטעות?</b> <span class="after-miss-due"></span></p>
+      <div class="after-miss-row">
+        {lessonTitle && <a class="btn" href={url(`/topic/${d.topic}/#learn`)}>חוזרים לשיעור: {lessonTitle}</a>}
+        {similar.length > 0 && <a class="btn" data-similar-link href="#" hidden>מנסים שאלה דומה: <span></span></a>}
+      </div>
+    </aside>
+  )}
 </article>
 
 <script>
   import { send, needLogin, verified } from '../lib/track';
   import { mark, type Mark } from '../lib/progress';
+  import { pickSimilar } from '../lib/similar';
+  import { REVIEW } from '../data/learning';
   const KEY = 'rp:';
   document.querySelectorAll<HTMLElement>('[data-q]').forEach((card) => {
     const id = card.dataset.q!;
@@ -171,6 +190,25 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
       );
     };
     paint();
+
+    // ---- אחרי טעות: מתי השאלה תחזור לחזרה (src/lib/plan.ts dueDay), קישור לשיעור ולשאלה דומה ----
+    const miss = card.querySelector<HTMLElement>('.after-miss');
+    const showMiss = (m: Mark | null) => {
+      if (!miss) return;
+      miss.hidden = !m || m === 'good';
+      if (miss.hidden) return;
+      const days = m === 'bad' ? REVIEW.failDays : REVIEW.shakyDays;
+      miss.querySelector('.after-miss-due')!.textContent = `השאלה נשמרה לחזרה ${days === 1 ? 'מחר' : `בעוד ${days} ימים`}.`;
+      const link = miss.querySelector<HTMLAnchorElement>('[data-similar-link]');
+      if (!link) return;
+      // קודם שאלה שעוד לא נענתה, אחר כך שאלה שטעו בה; לא שאלה שכבר הצליחו בה
+      const cands = JSON.parse(miss.dataset.similar || '[]') as [string, string][];
+      const pick = pickSimilar(cands.map((c) => c[0]), (x) => localStorage.getItem(KEY + x));
+      link.hidden = !pick;
+      if (!pick) return;
+      link.href = `${miss.dataset.base}${card.dataset.topic}/#q-${pick.replace(/\//g, '-')}`;
+      link.querySelector('span')!.textContent = cands.find((c) => c[0] === pick)![1];
+    };
 
     // ---- דירוג ביטחון: שורת כפתורים שמופיעה לפני הבדיקה או לפני הפתרון ----
     const conf = card.querySelector<HTMLElement>('.conf')!;
@@ -315,6 +353,7 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
         }
         report(ok ? 'good' : 'bad', 'auto');
         mark(id, ok ? 'good' : 'bad');
+        showMiss(ok ? null : 'bad');
         checked = true;
         card.querySelector<HTMLElement>('footer.mark')!.hidden = false;
         paint();
@@ -326,6 +365,7 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
           opts.forEach((o) => (o.dataset.state = o === b ? 'picked' : ''));
           verdict.hidden = true;
           if (notes) notes.hidden = true;
+          showMiss(null);
           askConf('כמה אתם בטוחים? הבחירה תיבדק אחרי שתסמנו', () => check(b));
         }),
       );
@@ -335,6 +375,7 @@ const qid = 'q-' + q.id.replace(/\//g, '-'); // גם בסיס למזהי הפת�
       b.addEventListener('click', () => {
         report(b.dataset.mark!, 'self');
         mark(id, b.dataset.mark as Mark);
+        showMiss(b.dataset.mark as Mark);
         paint();
         gate();
       }),
