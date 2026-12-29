@@ -13,8 +13,12 @@ const NOTE: Record<Mode, string> = {
 };
 const GAP = 400; // הפסקה בין קטעים, באלפיות שנייה
 
-/** קול עברי אמיתי של המכשיר. אנדרואיד מסמן לפעמים iw במקום he, ובלי קול עברי לא מקריאים בכלל. */
-export const hebrewVoice = (list: SpeechSynthesisVoice[]) => list.find((v) => /^(he|iw)\b/i.test(v.lang.replace('_', '-')));
+/** הקול העברי של המכשיר, ועדיף קול נשי: Hila (Edge), Carmit (אייפון ומק), hec/hee (אנדרואיד).
+ *  אנדרואיד מסמן לפעמים iw במקום he. בלי קול עברי לא מקריאים בכלל. */
+export const hebrewVoice = (list: SpeechSynthesisVoice[]) => {
+  const he = list.filter((v) => /^(he|iw)\b/i.test(v.lang.replace('_', '-')));
+  return he.find((v) => /hila|carmit|x-he[ce]-/i.test(`${v.name} ${v.voiceURI}`)) ?? he[0];
+};
 
 export function mountNarration(el: HTMLElement, lab: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!;

@@ -45,4 +45,7 @@ test('הסבר קולי: קול עברי מזוהה גם כ־iw ועם קו תח
   assert.equal(hebrewVoice([v('en-US'), v('he-IL')])?.lang, 'he-IL');
   assert.equal(hebrewVoice([v('iw_IL')])?.lang, 'iw_IL');
   assert.equal(hebrewVoice([v('en-US'), v('hi-IN')]), undefined);
+  const n = (name: string) => ({ lang: 'he-IL', name, voiceURI: name }) as SpeechSynthesisVoice;
+  assert.equal(hebrewVoice([n('Microsoft Asaf - Hebrew (Israel)'), n('Microsoft Hila Online (Natural) - Hebrew (Israel)')])?.name.includes('Hila'), true, 'קול נשי קודם');
+  assert.equal(hebrewVoice([n('Microsoft Asaf - Hebrew (Israel)')])?.name.includes('Asaf'), true);
 });
