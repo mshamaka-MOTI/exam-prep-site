@@ -365,12 +365,14 @@ const contact = [
     </script>
 
     <script>
-      import { getStudent, setStudent, send, flush, auth, saveStudent, verified, isLecturer, needsProfile, applyClasses, classPreset, classesText, type Student, type AuthReply } from '../lib/track';
+      import { getStudent, setStudent, send, flush, sent, auth, saveStudent, verified, isLecturer, needsProfile, applyClasses, classPreset, classesText, type Student, type AuthReply } from '../lib/track';
       import { paths, myExams, pathOf, defaultExams, groupLabel, placeStudent, NO_GROUP } from '../data/paths';
       import { url } from '../lib/url';
       import { app } from '../data/site';
       import { adoptPlan } from '../lib/planstore';
       import { readHist } from '../lib/progress';
+      import { syncHistory, synced } from '../lib/sync';
+      import { SYNC } from '../data/learning';
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
@@ -487,7 +489,7 @@ const contact = [
         // כיתה או מסגרת חדשה: הבחינות של כיתות המרצה מתווספות שוב. אחרת הן לא חוזרות אם הסטודנט הוריד אותן
         const { s: st, changed } = applyClasses({ ...next, seen: same ? s0.seen : [] }, r.classes ?? s0.classes);
         if (changed) saveStudent(st);
-        enter(st); // גם אם השרת לא זמין, הפרטים נשמרים במכשיר
+        await enter(st); // גם אם השרת לא זמין, הפרטים נשמרים במכשיר
         gate.close();
       };
 
@@ -599,7 +601,7 @@ const contact = [
         'lect-rejected': 'הבקשה להיכנס כמרצה לא אושרה. לבירור פנו למנהל האתר.',
       };
       // תשובת השרת אחרי כניסה (מייל, קישור, סיסמה)
-      const done = (r: AuthReply) => {
+      const done = async (r: AuthReply) => {
         if (r.ok && r.token) {
           let st = { ...(r.student ?? {}), token: r.token } as Student;
           if (st.role !== 'lecturer') {
@@ -611,7 +613,7 @@ const contact = [
             st = { ...cl.s, name: cl.s.name || cl.s.email.split('@')[0], group: cl.s.group || NO_GROUP };
             if (pre?.fw || placed.changed || cl.changed) saveStudent(st); // לפני enter, שיכול לעבור לדף אחר
           }
-          enter(st, r.plan);
+          await enter(st, r.plan);
           // בלי מסגרת וכיתה (לא ברשימה של כיתה עם הגדרות): משלים עכשיו
           if (needsProfile()) return openGate();
           gate.close();
@@ -689,8 +691,10 @@ const contact = [
       };
 
       // serverPlan: התוכנית שהשרת החזיר בכניסה (ממכשיר אחר), מוצגת ב"המסלול שלי"
-      const enter = (s: Student, serverPlan?: unknown) => {
+      const enter = async (s: Student, serverPlan?: unknown) => {
         const before = getStudent();
+        // סטודנט אחר נכנס בדפדפן שהקודם לא התנתק ממנו (למשל מקישור במייל): ההתקדמות של הקודם לא שלו
+        if (before && before.email !== s.email) logoutLocal();
         if (s.role === 'lecturer') {
           setStudent({ ...s, path: 'all' });
           showWho();
@@ -712,6 +716,12 @@ const contact = [
         const mine = myExams(path, hv, s.exams);
         send('visit', { note: (before?.token ? 'עדכון פרטים' : 'כניסה') + ' · ' + (p?.label ?? 'בלי מסגרת') + (mine.length ? ' · ' + mine.join(', ') : '') });
         flush();
+        // כניסה חדשה: מחזירים למכשיר את מה שהסטודנט כבר עשה, לפני שמחליטים לאן ממשיכים
+        if (!before?.token || before.email !== s.email) {
+          busy = true; msg('טוענים את מה שכבר עשיתם...');
+          await Promise.race([syncHistory(true), new Promise((r) => setTimeout(r, SYNC.loginWaitMs))]);
+          busy = false; msg();
+        }
         // סטודנט חדש שעוד לא ענה על אף שאלה, ונכנס מדף הבית או מדף הנחיתה: מתחילים בחימום של 5 שאלות
         const entry = [url('/'), url('/welcome/')].some((u) => location.pathname === u || location.pathname === u.replace(/\/$/, ''));
         if (entry && mine.length && !needsProfile(s) && !localStorage.getItem('rp:warmup') && !Object.keys(readHist()).length) {
@@ -732,18 +742,22 @@ const contact = [
 
       // התנתקות: למחשב משותף בכיתה. שולחים את מה שנשאר בתור, ואז מוחקים מהדפדפן את פרטי הסטודנט וההתקדמות שלו,
       // כדי שהסטודנט הבא יתחיל נקי. הגדרות הנגישות ותור השליחה נשארים.
-      logout.addEventListener('click', () => {
+      logout.addEventListener('click', async () => {
         const s = getStudent();
         if (!s) return;
-        if (!confirm(`להתנתק מהחשבון של ${s.name}?
+        if (!confirm(synced() && !isLecturer(s) ? `להתנתק מהחשבון של ${s.name}?
+התשובות והציונים שמורים בחשבון, ויחזרו בכניסה הבאה עם המייל. מהמחשב הזה הם יימחקו.` : `להתנתק מהחשבון של ${s.name}?
 ההתקדמות שנשמרה במחשב הזה תימחק ממנו, והסטודנט הבא יוכל להיכנס בשם שלו.`)) return;
         send('visit', { note: 'התנתקות' });
-        flush();
+        // מחכים רגע שהתשובות האחרונות יגיעו לשרת, כדי שיופיעו בכניסה הבאה
+        logout.disabled = true;
+        await Promise.race([flush(true).then(sent), new Promise((r) => setTimeout(r, 5000))]);
+        logout.disabled = false;
         logoutLocal();
         location.href = url('/');
       });
       function logoutLocal() {
-        const keep = new Set(['rp:a11y', 'rp:outbox', 'rp:admin', 'rp:dev-endpoint']);
+        const keep = new Set(['rp:a11y', 'rp:outbox', 'rp:sending', 'rp:admin', 'rp:dev-endpoint']);
         for (const k of Object.keys(localStorage)) if (k.startsWith('rp:') && !keep.has(k)) localStorage.removeItem(k);
         for (const k of Object.keys(sessionStorage)) if (k.startsWith('rp:')) sessionStorage.removeItem(k);
         showWho();
@@ -929,6 +943,8 @@ const contact = [
             if (changed) { saveStudent(st); document.dispatchEvent(new CustomEvent('rp:path')); }
           });
         }
+        // מה שנעשה במכשיר אחר מאז הביקור הקודם (לכל היותר פעם ב־10 דקות)
+        syncHistory();
       } else if (needsProfile()) openGate();
       else openGate();
     </script>

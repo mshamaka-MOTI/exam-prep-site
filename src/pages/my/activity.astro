@@ -6,10 +6,13 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams } from '../../data/exams';
+import { topicPool } from '../../lib/topic-pool';
+import { quizParts } from '../../lib/quiz';
 
-const topics = (await getCollection('topics', (t) => !t.data.draft))
+const tp = await topicPool();
+const topics = await Promise.all((await getCollection('topics', (t) => !t.data.draft))
   .sort((a, b) => a.data.order - b.data.order)
-  .map((t) => ({ id: t.id, title: t.data.title, exam: t.data.exam }));
+  .map(async (t) => ({ id: t.id, title: t.data.title, exam: t.data.exam, qids: tp.pool(t.id).map((q) => q.id), scored: (await quizParts(t.id)).mode === 'scored' })));
 const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name: e.name }));
 ---
 
@@ -24,7 +27,7 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
 
       <section class="card">
         <h2>מוכנות לבחינה</h2>
-        <p class="muted">לכל שאלון: כמה מהנושאים כבר תרגלת או למדת (כיסוי), ובאיזו רמה (לפי ההצלחה בניסיון הראשון בתרגול ובבחינות ההתמצאות). המוכנות משלבת את שניהם: נושא שעוד לא נגעת בו נספר כאפס.</p>
+        <p class="muted">לכל שאלון: כמה מהנושאים כבר תרגלת או למדת (כיסוי), ובאיזו רמה (לפי הציון בכל נושא: חצי מהתרגול וחצי מבחינת ההתמצאות). המוכנות משלבת את שניהם: נושא שעוד לא נגעת בו נספר כאפס.</p>
         <div class="ac-ready" id="ac-ready"></div>
       </section>
 
@@ -78,7 +81,10 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
   import { getStudent, auth, verified, isLecturer, type Activity, type TopicStat } from '../../lib/track';
   import { myExams } from '../../data/paths';
 
-  type T = { id: string; title: string; exam: string };
+  import { readTopicGrade } from '../../lib/grade';
+  import { syncHistory, synced } from '../../lib/sync';
+
+  type T = { id: string; title: string; exam: string; qids: string[]; scored: boolean };
   const root = document.getElementById('ac-root')!;
   const TOPICS: T[] = JSON.parse(root.dataset.topics!);
   const EXAMS: { code: string; name: string }[] = JSON.parse(root.dataset.exams!);
@@ -88,8 +94,11 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') => { const x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; };
   const msg = (t: string) => { $('ac-msg').hidden = !t; $('ac-msg').textContent = t; };
 
-  // ציון נושא (0-100): ממוצע של ההצלחה בניסיון הראשון בתרגול והציון הגבוה בבוחן, מה שקיים
-  const score = (s: TopicStat): number | null => {
+  // ציון נושא (0-100): אותו ציון שמופיע בדף הנושא (src/lib/grade.ts).
+  // שרת ישן, שלא מחזיר את התשובות עצמן: ממוצע של ההצלחה בניסיון הראשון בתרגול והציון הגבוה בבוחן, מה שקיים
+  const score = (id: string, s: TopicStat): number | null => {
+    const t = byId.get(id);
+    if (t && synced()) return readTopicGrade(t).grade;
     const p = s.f ? (s.fs / s.f) * 100 : null;
     const q = s.qn ? s.q : null;
     if (p == null && q == null) return null;
@@ -156,10 +165,10 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
     for (const code of show) {
       const list = TOPICS.filter((t) => t.exam === code);
       const done = list.filter((t) => touched(ts[t.id]));
-      const scores = done.map((t) => score(ts[t.id])).filter((x): x is number => x != null);
+      const scores = done.map((t) => score(t.id, ts[t.id])).filter((x): x is number => x != null);
       const cover = Math.round((done.length / list.length) * 100);
       const lvl = scores.length ? Math.round(scores.reduce((x, y) => x + y, 0) / scores.length) : null;
-      const readiness = Math.round(list.reduce((x, t) => x + (score(ts[t.id] ?? ({} as TopicStat)) ?? 0), 0) / list.length);
+      const readiness = Math.round(list.reduce((x, t) => x + (touched(ts[t.id]) ? score(t.id, ts[t.id]) ?? 0 : 0), 0) / list.length);
       const box = el('div', '', 'ac-exam');
       const head = el('div', '', 'ac-exam-head');
       const name = EXAMS.find((e) => e.code === code)?.name ?? '';
@@ -175,7 +184,7 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
     const RETRY = 70;
     const scope = new Set(show);
     const rel = all.filter(([id, t]) => touched(t) && (!scope.size || scope.has(byId.get(id)?.exam ?? '')));
-    const rows = rel.map(([id, t]) => ({ id, t, s: score(t), sure: t.f >= 3 || t.qn >= 1 }));
+    const rows = rel.map(([id, t]) => ({ id, t, s: score(id, t), sure: t.f >= 3 || t.qn >= 1 }));
     const weak = rows.filter((x) => x.s != null && x.sure && x.s < RETRY).sort((a, b) => a.s! - b.s!);
     const learned = rows.filter((x) => !weak.includes(x)).sort((a, b) => (b.s ?? -1) - (a.s ?? -1));
     const missing = TOPICS.filter((t) => scope.has(t.exam) && !touched(ts[t.id]));
@@ -240,11 +249,11 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
 
     // ---- כל הנושאים ----
     const at = $('ac-all'); at.innerHTML = '';
-    at.append(cells(el('tr'), ['נושא', 'שאלון', 'שאלות', 'הצלחה בניסיון ראשון', 'בוחן (הגבוה)', 'רמה'], 'th'));
+    at.append(cells(el('tr'), ['נושא', 'שאלון', 'שאלות', 'הצלחה בניסיון ראשון', 'בוחן (הגבוה)', 'ציון בנושא'], 'th'));
     for (const [id, t] of all.sort((a, b) => b[1].last.localeCompare(a[1].last))) {
-      const sc = score(t);
+      const sc = score(id, t);
       const L = sc == null ? null : level(sc);
-      const badge = el('span', L ? `${L.i} ${L.t}` : '—', 'ac-badge'); if (L) badge.dataset.lvl = L.k;
+      const badge = el('span', L ? `${L.i} ${sc}` : '—', 'ac-badge'); if (L) badge.dataset.lvl = L.k;
       at.append(cells(el('tr'), [topicLink(id), byId.get(id)?.exam ?? '', String(t.n), t.f ? Math.round((t.fs / t.f) * 100) + '%' : '—', t.qn ? String(t.q) : '—', badge]));
     }
     $('ac-body').hidden = false;
@@ -256,7 +265,7 @@ const examList = exams.filter((e) => e.active).map((e) => ({ code: e.code, name:
       msg(isLecturer(s) ? 'הדף הזה לסטודנטים. את ההתקדמות של הסטודנטים רואים במסך המרצה.' : 'כדי לראות את הפעילות שלך, היכנסו עם המייל.');
       return;
     }
-    const r = await auth({ a: 'activity', email: s.email, token: s.token! });
+    const [r] = await Promise.all([auth({ a: 'activity', email: s.email, token: s.token! }), syncHistory()]);
     if (!r.ok) return msg(r.err === 'network' ? 'אין חיבור לשרת. אם האתר נפתח אבל הכניסה נכשלת, כנראה שהרשת חוסמת את שרת הכניסה (קורה ברשתות של מקומות עבודה). נסו גלישה סלולרית, רשת ביתית או דפדפן אחר. אם חייבים מהעבודה, בקשו ממחלקת המחשוב לאשר את script.google.com ואת script.googleusercontent.com.' : r.err === 'auth' ? 'הכניסה פגה. התנתקו והיכנסו שוב עם המייל.' : 'לא הצלחנו לטעון את הפעילות. נסו שוב מאוחר יותר.');
     msg('');
     paint(r as unknown as Activity);

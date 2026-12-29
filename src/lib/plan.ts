@@ -2,7 +2,7 @@
 // כל הפונקציות כאן טהורות: מקבלות נתונים ותאריך ("היום" כ-YYYY-MM-DD בשעון ישראל) ולא נוגעות ב-localStorage,
 // כדי שאפשר יהיה לבדוק אותן (tests/plan.test.ts) ולזייף תאריך. השמירה והטעינה בדפדפן: src/lib/planstore.ts.
 import { PLAN, DAILY, MASTERY, REVIEW } from '../data/learning.ts';
-import { dayKey, recommend, type Mark, type TopicInfo, type TopicState } from './progress.ts';
+import { dayKey, recommend, type Hist, type Mark, type TopicInfo, type TopicState } from './progress.ts';
 
 export type Intensity = keyof typeof PLAN.intensity;
 export type Sitting = 'א' | 'ב' | 'אחר';
@@ -31,7 +31,7 @@ export type ExamData = {
 };
 
 export type Marks = Record<string, Mark | undefined>;
-export type Hist = Record<string, [number, Mark]>;
+export type { Hist };
 export type Days = Record<string, number>;
 
 // ---- תאריכים (מחרוזות YYYY-MM-DD) ----

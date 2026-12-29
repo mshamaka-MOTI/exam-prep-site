@@ -9,7 +9,7 @@
  */
 const SHEETS = {
   visit: { name: 'כניסות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'דף', 'כותרת', 'הערה', 'מאומת'] },
-  quiz: { name: 'ציונים', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'ציון', 'נכונות', 'מתוך', 'שאלות שגויות', 'מאומת'] },
+  quiz: { name: 'ציונים', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'ציון', 'נכונות', 'מתוך', 'שאלות שגויות', 'מאומת', 'שאלות נכונות'] },
   comment: { name: 'הערות', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'שאלה', 'כותרת', 'סוג', 'תוכן', 'קישור', 'טופל?', 'מאומת'] },
   practice: { name: 'תרגול', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'שאלה', 'כותרת השאלה', 'סוג שאלה', 'תוצאה', 'איך נבדק', 'ניסיון ראשון', 'דף', 'ביטחון', 'דילג לפתרון', 'מאומת'] },
   lesson: { name: 'לימוד', head: ['זמן', 'שם', 'דוא"ל', 'כיתה', 'נושא', 'כותרת', 'שלב', 'מתוך', 'מאומת'] },
@@ -86,7 +86,7 @@ function doPost(e) {
       if (ev.kind === 'comment') {
         rows.comment.push(who.concat([clip_(ev.question, 120), clip_(ev.heading, 120), clip_(ev.type, 60), clip_(ev.text, 2000), SITE + clip_(ev.page, 300), false, verified(ev)]));
       } else if (ev.kind === 'quiz') {
-        rows.quiz.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.score) || 0, Number(ev.right) || 0, Number(ev.total) || 0, clip_(ev.wrong, 1000), verified(ev)]));
+        rows.quiz.push(who.concat([clip_(ev.topic, 120), clip_(ev.title, 200), Number(ev.score) || 0, Number(ev.right) || 0, Number(ev.total) || 0, clip_(ev.wrong, 1000), verified(ev), clip_(ev.good, 1000)]));
       } else if (ev.kind === 'visit') {
         rows.visit.push(who.concat([clip_(ev.page, 300), clip_(ev.title, 200), clip_(ev.note, 60), verified(ev)]));
       } else if (ev.kind === 'practice') {
@@ -100,12 +100,24 @@ function doPost(e) {
     Object.keys(rows).forEach(function (k) {
       if (!rows[k].length) return;
       const sh = sheet_(k);
+      rows[k] = dropSeen_(sh, rows[k]);
+      if (!rows[k].length) return;
       sh.getRange(sh.getLastRow() + 1, 1, rows[k].length, rows[k][0].length).setValues(rows[k]);
     });
     return ContentService.createTextOutput('ok');
   } finally {
     lock.releaseLock();
   }
+}
+
+// האתר שולח שוב אירוע שלא קיבל עליו אישור. אירוע שכבר נרשם (אותו זמן במדויק, אותו סטודנט ואותם פרטים) לא נרשם פעמיים.
+// בודקים את השורות האחרונות בלבד: שליחה חוזרת מגיעה דקות אחרי הראשונה
+const SEEN_ROWS = 600;
+function dropSeen_(sh, list) {
+  const key = function (r) { return (r[0] instanceof Date ? r[0].getTime() : r[0]) + '|' + r.slice(2, 9).join('|'); };
+  const n = Math.min(SEEN_ROWS, sh.getLastRow() - 1), seen = {};
+  if (n > 0) sh.getRange(sh.getLastRow() - n + 1, 1, n, list[0].length).getValues().forEach(function (r) { seen[key(r)] = 1; });
+  return list.filter(function (r) { const k = key(r); if (seen[k]) return false; seen[k] = 1; return true; });
 }
 
 // ---------------- כניסה ----------------
@@ -403,6 +415,11 @@ function auth_(req) {
   if (req.a === 'activity') {
     if (!tokenOk_(email, req.token)) return json_({ ok: false, err: 'auth' });
     return json_(Object.assign({ ok: true }, activity_(email)));
+  }
+  // מה הסטודנט עשה בכל שאלה, בחינה ושיעור: האתר מציג את זה בכל מכשיר שנכנסים ממנו (src/lib/history.ts)
+  if (req.a === 'history') {
+    if (!tokenOk_(email, req.token)) return json_({ ok: false, err: 'auth' });
+    return json_(Object.assign({ ok: true }, history_(email)));
   }
   // כניסה: מייל מוכר נכנס מיד; מייל חדש מקבל קישור פעם אחת. (send: השם הקודם, מדפים ישנים שעוד פתוחים)
   if (req.a === 'login' || (req.a === 'send' && req.role !== 'lecturer')) {
@@ -952,8 +969,7 @@ function activity_(email) {
     t.ls = Math.max(t.ls, step);
     if (iso_(r[0]) > t.last) t.last = iso_(r[0]);
   });
-  rows_('quiz').forEach(function (r) {
-    if (!mine(r)) return;
+  quizRows_(mine).forEach(function (r) {
     touch(r[0]); W(r[0]).quizzes++;
     if (!r[4]) return;
     const t = T(String(r[4]));
@@ -975,6 +991,65 @@ function activity_(email) {
     days: Object.keys(days).sort(), weeks: wk, topics: topics,
     minutes: usage_(times).minutes,
   };
+}
+
+// הגשות של בחינות התמצאות, בלי הגשה שנרשמה פעמיים (לחיצה כפולה: אותו נושא, אותו ציון ואותן טעויות בתוך 2 דקות)
+const SAME_QUIZ_MS = 120e3;
+function quizRows_(mine) {
+  const last = {};
+  return rows_('quiz').filter(mine).sort(function (a, b) { return a[0] - b[0]; }).filter(function (r) {
+    const k = r[4] + '|' + r[6] + '|' + r[9], t = r[0].getTime();
+    const dup = last[k] != null && t - last[k] < SAME_QUIZ_MS;
+    if (!dup) last[k] = t;
+    return !dup;
+  });
+}
+
+// העבודה של סטודנט אחד, לשחזור באתר. רק תוצאות: בלי שם, כיתה או פרטים אחרים.
+// marks: שאלה ← [זמן, הסימון האחרון, 'q' אם נענתה רק בבחינת התמצאות]. quizzes: נושא ← [זמן, ציון].
+// lessons: נושא ← [השלב הרחוק, מתוך]. labs: משימה במעבדה ← good/bad. days: כמה סימונים בכל יום
+function history_(email) {
+  const now = Date.now();
+  const marks = {}, quizzes = {}, lessons = {}, labs = {}, days = {};
+  const mine = function (r) { return norm_(r[2]) === email && r[0] instanceof Date; };
+  // שעון של מכשיר שמקדים לא ייצור תאריכים בעתיד
+  const at = function (r) { return Math.min(r[0].getTime(), now); };
+  const bump = function (t, n) { const k = Utilities.formatDate(new Date(t), 'Asia/Jerusalem', 'yyyy-MM-dd'); days[k] = (days[k] || 0) + n; };
+  const put = function (id, t, res, quiz) {
+    const old = marks[id];
+    const onlyQuiz = quiz && (!old || old[2] === 'q');
+    // הסימון המאוחר קובע. שאלה שתורגלה פעם אחת נשארת "תורגלה", גם אם אחר כך הופיעה בבחינה
+    const win = !old || t >= old[0] ? [t, res] : [old[0], old[1]];
+    if (onlyQuiz) win.push('q');
+    marks[id] = win;
+  };
+  const seen = {};
+  rows_('practice').forEach(function (r) {
+    if (!mine(r) || !r[5]) return;
+    const id = String(r[5]), res = String(r[8]), t = at(r);
+    if (['good', 'partial', 'bad'].indexOf(res) < 0) return;
+    const k = id + '|' + r[0].getTime() + '|' + res;
+    if (seen[k]) return; // אותה תשובה שנשלחה פעמיים
+    seen[k] = 1;
+    if (id.indexOf('lab/') === 0) { if (labs[id] !== 'good') labs[id] = res === 'good' ? 'good' : 'bad'; return; }
+    if (id.indexOf('english/') === 0) return;
+    put(id, t, res, false);
+    bump(t, 1);
+  });
+  quizRows_(mine).forEach(function (r) {
+    if (!r[4]) return;
+    const t = at(r), id = String(r[4]);
+    (quizzes[id] = quizzes[id] || []).push([t, Number(r[6]) || 0]);
+    String(r[9] || '').split(' ').filter(String).forEach(function (q) { put(q, t, 'bad', true); });
+    String(r[11] || '').split(' ').filter(String).forEach(function (q) { put(q, t, 'good', true); });
+    bump(t, Number(r[8]) || 0);
+  });
+  rows_('lesson').forEach(function (r) {
+    if (!mine(r) || !r[4]) return;
+    const id = String(r[4]), of = Number(r[7]) || 0, step = Math.min(Number(r[6]) || 0, of);
+    if (of && (!lessons[id] || step / of > lessons[id][0] / lessons[id][1])) lessons[id] = [step, of];
+  });
+  return { marks: marks, quizzes: quizzes, lessons: lessons, labs: labs, days: days };
 }
 
 // להריץ פעם אחת מהעורך: רושם כמאומתים את כל המיילים שיש להם כניסה מאומתת בלשונית "כניסות"

@@ -7,6 +7,8 @@ import { exams, tracks, OLD_SITE, GUIDE_EXAMS } from '../../data/exams';
 import { printable } from '../../lib/print';
 import { focusFor, FOCUS_SEASON } from '../../data/focus';
 import { sharedIn } from '../../data/shared-lessons';
+import { quizParts } from '../../lib/quiz';
+import { topicPool } from '../../lib/topic-pool';
 
 export function getStaticPaths() {
   return exams.map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -18,8 +20,12 @@ const allTopics = await getCollection('topics');
 const topics = allTopics.filter((t) => t.data.exam === exam.code).sort((a, b) => a.data.order - b.data.order);
 // שיעורים שכתובים בשאלון אחר ומתאימים גם לקורס הזה (src/data/shared-lessons.ts)
 const sharedFor = (course: string) => sharedIn(exam.code, course).map((id) => allTopics.find((t) => t.id === id)!);
-const questions = await getCollection('questions');
-const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === topicId).map((q) => q.id);
+// אותן שאלות כמו בדף הנושא (בלי כפילויות), כדי שהציון כאן ושם יהיה אותו ציון
+const tp = await topicPool();
+const qidsOf = (topicId: string) => tp.pool(topicId).map((q) => q.id);
+const shown = [...topics, ...(exam.courses ?? []).flatMap((c) => sharedFor(c.id))];
+const scored = new Set<string>();
+for (const t of shown) if ((await quizParts(t.id)).mode === 'scored') scored.add(t.id);
 ---
 
 <Base title={`${exam.code} ${exam.name}`}>
@@ -38,6 +44,8 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
 
   {exam.active && (
     <>
+      <p class="ex-sum" hidden></p>
+
       <div class="offline-save" data-start={url(`/exam/${exam.code}/`)} data-prefixes={JSON.stringify([url(`/exam/${exam.code}/`), url(`/topic/${exam.code}/`), url(`/quiz/${exam.code}/`)])} data-key={exam.code} hidden>
         <div>
           <b><Icon name="download" /> לימוד בלי אינטרנט</b>
@@ -105,7 +113,7 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
         </section>
       )}
 
-      <section>
+      <section id="topics">
         <h2>מפת הנושאים</h2>
         {printable(exam) && (
           <p class="print-links"><a class="btn" href={url(`/print/exam/${exam.code}/`)}><Icon name="printer" /> חוברת סיכומים להדפסה (כל הנושאים)</a></p>
@@ -124,10 +132,11 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
                 .map((t) => {
                   const ids = qidsOf(t.id);
                   return (
-                    <a class="topic-tile" href={url(`/topic/${t.id}/`)} data-qids={ids.join(',')} data-topic={t.id}>
+                    <a class="topic-tile" href={url(`/topic/${t.id}/`)} data-qids={ids.join(',')} data-topic={t.id} data-scored={scored.has(t.id) ? '1' : undefined}>
                       <span class="dot"></span>
                       <span class="t-name">{t.data.title}</span>
                       <span class="t-meta">{ids.length > 0 ? `${ids.length} שאלות` : 'בהכנה'}{t.data.exam !== exam.code && ` · משותף עם ${t.data.exam}`}</span>
+                      <span class="t-grade" hidden></span>
                     </a>
                   );
                 })}
@@ -140,7 +149,13 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
 </Base>
 
 <script>
-  // צביעת כל נושא לפי הסימונים שהתלמיד שמר בדפדפן
+  // צביעת כל נושא לפי הסימונים, והציון שהסטודנט קיבל בו. מה שנעשה במכשיר אחר מגיע מהחשבון (src/lib/sync.ts)
+  import { examSummary, readTopicGrade } from '../../lib/grade';
+  import { readHist } from '../../lib/progress';
+  import { reloadOnSync, synced } from '../../lib/sync';
+  reloadOnSync();
+  const hist = readHist();
+  const grades: ReturnType<typeof readTopicGrade>[] = [];
   document.querySelectorAll<HTMLElement>('[data-qids]').forEach((tile) => {
     const ids = (tile.dataset.qids ?? '').split(',').filter(Boolean);
     const marks = ids.map((id) => localStorage.getItem('rp:' + id)).filter(Boolean);
@@ -149,14 +164,35 @@ const qidsOf = (topicId: string) => questions.filter((q) => q.data.topic === top
     else if (marks.length === ids.length && marks.length > 0 && marks.every((m) => m === 'good')) level = 'good';
     else if (marks.length > 0) level = 'partial';
     tile.querySelector<HTMLElement>('.dot')!.dataset.level = level;
-    try {
-      const h = JSON.parse(localStorage.getItem('rp:quiz:' + tile.dataset.topic) || '[]');
-      if (h.length) tile.querySelector<HTMLElement>('.t-meta')!.append(` · בחינה: ${h[h.length - 1].score}`);
-    } catch {}
+    const g = readTopicGrade({ id: tile.dataset.topic!, qids: ids, scored: !!tile.dataset.scored }, hist);
+    if (tile.closest('.course') && (g.total || tile.dataset.scored)) grades.push(g);
+    if (g.state === 'none') return;
+    // נושא שהושלם נצבע לפי הציון, כדי שהצבע והציון יגידו אותו דבר
+    if (g.state === 'done') tile.querySelector<HTMLElement>('.dot')!.dataset.level = g.grade! >= 75 ? 'good' : g.grade! >= 55 ? 'partial' : 'bad';
+    const badge = tile.querySelector<HTMLElement>('.t-grade')!;
+    badge.hidden = false;
+    badge.dataset.state = g.state;
+    badge.textContent = g.state === 'done' ? `✓ הושלם · ציון ${g.grade}`
+      : [`בתהליך`, g.answered ? `תרגול ${g.answered}/${g.total}` : '', g.quiz !== null ? `בחינה ${g.quiz}` : ''].filter(Boolean).join(' · ');
   });
+  const sum = examSummary(grades);
+  const box = document.querySelector<HTMLElement>('.ex-sum');
+  if (box && sum.done + sum.progress) {
+    box.hidden = false;
+    const b = document.createElement('b');
+    b.textContent = `השלמתם ${sum.done} מתוך ${sum.total} נושאים` + (sum.avg !== null ? ` · ציון ממוצע ${sum.avg}` : '');
+    box.append(b, `${sum.progress ? ` · ${sum.progress} בתהליך` : ''}. ${synced() ? 'הכול שמור בחשבון שלך.' : 'נשמר במכשיר הזה.'} `);
+    const a = document.createElement('a');
+    a.href = '#topics'; a.textContent = 'לציון בכל נושא';
+    box.append(a);
+  }
 </script>
 
 <style>
+  .ex-sum { padding: 10px 14px; border-radius: var(--r-2); background: var(--accent-soft); margin: 0 0 12px; }
+  .ex-sum[hidden], .t-grade[hidden] { display: none; }
+  .t-grade { grid-column: 2; justify-self: start; font-size: 0.85rem; font-weight: 600; color: var(--navy-2); }
+  .t-grade[data-state='done'] { color: var(--good); }
   .guide-cta { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; border: 2px solid var(--accent); margin-bottom: 16px; }
   .guide-cta b { font-size: 1.1rem; color: var(--navy); }
   .my-cta { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }

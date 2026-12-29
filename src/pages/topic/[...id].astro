@@ -11,6 +11,7 @@ import { printable } from '../../lib/print';
 import { dedupe } from '../../lib/dedupe';
 import { topicDbs } from '../../data/databases';
 import AlsoIn from '../../components/AlsoIn.astro';
+import TopicReport from '../../components/TopicReport.astro';
 import CompressionLab from '../../components/labs/CompressionLab.astro';
 import ValveTimingLab from '../../components/labs/ValveTimingLab.astro';
 import WiringLab from '../../components/labs/WiringLab.astro';
@@ -164,10 +165,12 @@ const picks = [
     <p class="print-links"><a class="btn" href={url(`/print/topic/${topic.id}/`)}><Icon name="printer" /> דף מידע להדפסה</a></p>
   )}
 
+  <TopicReport topic={topic.id} scored={quiz.mode === 'scored'} variant="line" />
+
   <nav class="tabs no-print" role="tablist" aria-label="חלקי הנושא" hidden>
     <button type="button" role="tab" data-tab="learn"><Icon name="book" /> לימוד</button>
     <button type="button" role="tab" data-tab="practice"><Icon name="pencil" /> תרגול ({questions.length})</button>
-    <button type="button" role="tab" data-tab="exam"><Icon name="clipboard-check" /> בחינה</button>
+    <button type="button" role="tab" data-tab="exam"><Icon name="clipboard-check" /> בחינה וציון</button>
   </nav>
 
   <div class="panel" data-panel="learn" id="learn">
@@ -241,6 +244,7 @@ const picks = [
         <p class="muted">בהכנה לנושא הזה.</p>
       )}
     </div>
+    <TopicReport topic={topic.id} scored={quiz.mode === 'scored'} variant="full" />
   </section>
 </Base>
 
@@ -249,6 +253,7 @@ const picks = [
   import { send } from '../../lib/track';
   import { paginate, enhanceChecks } from '../../lib/lesson-pages';
   import { setLast } from '../../lib/progress';
+  import { saveLesson } from '../../lib/history';
   const topicId = location.pathname.replace(/\/$/, '').split('/topic/')[1] ?? '';
   if (topicId) setLast(topicId);
 
@@ -303,6 +308,8 @@ const picks = [
     key: 'rp:step:' + topicId,
     inToc: (el) => !el.classList.contains('step-cont'),
     onShow: (i, n) => {
+      saveLesson(topicId, i + 1, n);
+      document.dispatchEvent(new CustomEvent('rp:lesson'));
       const MK = 'rp:maxstep:' + topicId;
       const max = Number(localStorage.getItem(MK) || 0);
       if (i + 1 <= max) return;
@@ -323,8 +330,8 @@ const picks = [
     noun: 'שאלה',
     plural: 'שאלות',
     next: 'לשאלה הבאה ←',
-    last: hasQuiz ? (document.querySelector('.quiz-cta [data-quiz-mode="challenge"]') ? 'סיימתי, לאתגר ←' : 'סיימתי, לבחינת התמצאות ←') : undefined,
-    onLast: hasQuiz ? () => openTab('exam') : undefined,
+    last: hasQuiz ? (document.querySelector('.quiz-cta [data-quiz-mode="challenge"]') ? 'סיימתי, לאתגר ולמשוב ←' : 'סיימתי, לבחינת התמצאות ←') : 'סיימתי, לציון ולמשוב ←',
+    onLast: () => openTab('exam'),
     key: 'rp:qstep:' + topicId,
     status: (el) => el.dataset.status || undefined,
   });
@@ -391,10 +398,12 @@ const picks = [
   apply(ok ? saved : 'all');
 
   // ---- הציון האחרון בבחינת ההתמצאות ----
-  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((el) => {
+  const paintQuiz = () => document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((el) => {
     try {
       const h = JSON.parse(localStorage.getItem('rp:quiz:' + el.dataset.quiz) || '[]');
       if (h.length) el.textContent = `(הציון האחרון שלך: ${h[h.length - 1].score}, הגבוה: ${Math.max(...h.map((a: { score: number }) => a.score))})`;
     } catch {}
   });
+  paintQuiz();
+  document.addEventListener('rp:synced', paintQuiz);
 </script>
