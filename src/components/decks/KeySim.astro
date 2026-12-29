@@ -1,0 +1,68 @@
+---
+// סימולטור לשקפים: שכבות מיגון. בוחרים מי מגיע לרכב ואילו הגנות מותקנות, ורואים אם הדלת נפתחת ואם המנוע מתניע.
+// מודל לימודי פשוט: כל הגנה עובדת או לא. ברכב אמיתי יש עוד דרכי פריצה, והסימולטור לא מתאר אותן.
+const who = [['owner', 'בעלי הרכב'], ['stolen', 'גנב עם מפתח גנוב'], ['relay', 'גנבים עם ממסר'], ['replay', 'גנב עם הקלטה של השלט']];
+const prot = [['immo', 'אימובילייזר', true], ['roll', 'קוד מתגלגל', false], ['sleep', 'מפתח שנרדם', false], ['pad', 'קודנית ועלוקה', false]] as const;
+---
+<div class="ks" id="ks">
+  <fieldset class="ks-f"><legend>מי מגיע לרכב?</legend>
+    {who.map(([v, t], i) => <label><input type="radio" name="ks-who" value={v} checked={i === 0} /><span>{t}</span></label>)}
+  </fieldset>
+  <fieldset class="ks-f"><legend>אילו הגנות מותקנות?</legend>
+    {prot.map(([v, t, on]) => <label><input type="checkbox" value={v} checked={on} /><span>{t}</span></label>)}
+  </fieldset>
+  <div class="ks-out">
+    <div class="ks-c" id="ks-door"><small>הדלת</small><b></b><p></p></div>
+    <div class="ks-c" id="ks-eng"><small>המנוע</small><b></b><p></p></div>
+  </div>
+  <p class="ks-msg" id="ks-msg" role="status"></p>
+</div>
+
+<style>
+  .ks { display: grid; gap: 14px; }
+  .ks-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .ks-f legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .ks-f label { position: relative; } .ks-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+  .ks-f span { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .ks-f input:checked + span { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); } .ks-f input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .ks-out { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ks-c { padding: 12px 16px; border: 2px solid var(--line); border-radius: var(--r-1); background: var(--surface); min-height: 7.5em; }
+  .ks-c small { color: var(--muted); font-size: 0.95rem; } .ks-c b { display: block; font-size: 1.4rem; } .ks-c p { margin: 4px 0 0; }
+  .ks-c.good { border-color: var(--good); } .ks-c.bad { border-color: var(--bad); } .ks-c.warn { border-color: var(--warn-line); }
+  .ks-msg { margin: 0; padding: 8px 12px; min-height: 3.2em; border-inline-start: 4px solid var(--good); background: var(--good-bg); }
+  .ks-msg.warn { border-color: var(--warn-line); background: var(--warn-bg); } .ks-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 600px) { .ks-out { grid-template-columns: 1fr; } .ks-c { min-height: 0; } }
+</style>
+
+<script>
+  const root = document.getElementById('ks')!;
+  const card = (id: string, title: string, why: string, cls: string) => {
+    const e = document.getElementById(id)!;
+    e.className = `ks-c ${cls}`; e.querySelector('b')!.textContent = title; e.querySelector('p')!.textContent = why;
+  };
+  const draw = () => {
+    const who = root.querySelector<HTMLInputElement>('input[type=radio]:checked')!.value;
+    const has = new Set([...root.querySelectorAll<HTMLInputElement>('input[type=checkbox]:checked')].map((x) => x.value));
+    let door = true, eng: 'yes' | 'no' | 'lock' = 'yes', dw = '', ew = '';
+    if (who === 'owner') { dw = 'המפתח מזוהה.'; ew = has.has('pad') ? 'המפתח מזוהה, והקוד הוקש.' : 'המפתח מזוהה.'; }
+    if (who === 'stolen') { dw = 'זה המפתח המקורי, והרכב לא יודע מי מחזיק בו.'; ew = 'המפתח תקין, גם מבחינת האימובילייזר.'; }
+    if (who === 'relay') {
+      if (has.has('sleep')) { door = false; eng = 'no'; dw = ew = 'המפתח מונח בבית ולא זז, ולכן הוא לא משדר.'; }
+      else { dw = 'האות מהמפתח שבבית הוארך עד הרכב.'; ew = 'הרכב "שומע" מפתח אמיתי, והאימובילייזר מאשר.'; }
+    }
+    if (who === 'replay') {
+      if (has.has('roll')) { door = false; dw = 'הקוד שהוקלט כבר שומש, והרכב דוחה אותו.'; } else dw = 'הקוד קבוע, ולכן ההקלטה עובדת.';
+      if (has.has('immo')) { eng = 'no'; ew = 'אין שבב מפתח, והאימובילייזר חוסם.'; } else { eng = 'lock'; ew = 'אין אימובילייזר. נשאר רק מתג ההתנעה המכני.'; }
+    }
+    if (who !== 'owner' && has.has('pad') && eng !== 'no') { eng = 'no'; ew = 'הקוד לא הוקש, והעלוקה משאירה את המעגל מנותק.'; }
+    const own = who === 'owner';
+    card('ks-door', door ? 'נפתחת' : 'נשארת נעולה', dw, door === own ? 'good' : 'bad');
+    card('ks-eng', { yes: 'מתניע', no: 'לא מתניע', lock: 'בסכנה' }[eng], ew, eng === 'lock' ? 'warn' : (eng === 'yes') === own ? 'good' : 'bad');
+    const [c, t] = own ? ['', 'ההגנות לא מפריעות לבעלי הרכב. הקודנית מוסיפה פעולה אחת: הקשת קוד.']
+      : eng === 'yes' ? ['bad', 'הרכב נגנב. איזו הגנה אחת הייתה עוצרת את זה?']
+      : eng === 'lock' ? ['warn', 'המנוע מוגן רק במתג מכני. חסרה הגנה אלקטרונית.']
+      : door ? ['warn', 'הרכב לא נגנב, אבל הדלת נפתחה: אפשר לגנוב ציוד מתוכו.'] : ['', 'ההגנות עצרו את הניסיון כבר בדלת.'];
+    const m = document.getElementById('ks-msg')!; m.className = `ks-msg ${c}`; if (m.textContent !== t) m.textContent = t;
+  };
+  root.addEventListener('change', draw);
+  draw();
+</script>

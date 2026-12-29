@@ -1,0 +1,113 @@
+---
+// סימולטור לשקפים: איתור תקלה בטבעת MOST. בדיקת טבעת מצמצמת לשתי יחידות וסיב, ואז אור בקצה הסיב ומעקף מבדילים בין שלוש סיבות.
+// סדר הבדיקות לפי חומר ההדרכה של BMW (ST043, MOST Bus Diagnosis).
+const units = ['תצוגה', 'רדיו', 'מגבר', 'ניווט', 'טלפון'];
+const pos = units.map((_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5; return [190 + 125 * Math.cos(a), 160 + 115 * Math.sin(a)]; });
+const link = (i: number) => { const [x1, y1] = pos[i], [x2, y2] = pos[(i + 1) % 5], d = Math.hypot(x2 - x1, y2 - y1), u = [(x2 - x1) / d, (y2 - y1) / d]; return [x1 + u[0] * 45, y1 + u[1] * 34, x2 - u[0] * 50, y2 - u[1] * 38]; };
+---
+<div class="mr" id="mr">
+  <svg viewBox="0 0 380 320" role="img" aria-label="טבעת של חמש יחידות: תצוגה, רדיו, מגבר, ניווט וטלפון. האור עובר בכיוון אחד">
+    <defs><marker id="mr-h" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke" /></marker></defs>
+    {units.map((_, i) => { const [a, b, c, d] = link(i); return <line x1={a} y1={b} x2={c} y2={d} class="mr-l" data-l={i} marker-end="url(#mr-h)" />; })}
+    {units.map((n, i) => <g class="mr-u" data-u={i}><rect x={pos[i][0] - 40} y={pos[i][1] - 21} width="80" height="42" rx="8" /><text x={pos[i][0]} y={pos[i][1] + 5}>{n}</text></g>)}
+    <text x="190" y="158" class="mr-c" id="mr-c">אין שמע</text>
+    <text x="190" y="180" class="mr-c2" id="mr-c2"></text>
+  </svg>
+  <div class="mr-side">
+    <div class="mr-b">
+      <button type="button" class="btn btn-main" data-a="ring">1. בדיקת טבעת</button>
+      <button type="button" class="btn" data-a="light" disabled>2. אור בקצה הסיב</button>
+      <button type="button" class="btn" data-a="bypA" disabled>3. מעקף ליחידה השולחת</button>
+      <button type="button" class="btn" data-a="bypB" disabled>4. מעקף ליחידה המקבלת</button>
+    </div>
+    <div class="mr-lw" role="log" aria-label="תוצאות הבדיקות"><ul class="mr-log" id="mr-log"></ul></div>
+    <fieldset class="mr-f" id="mr-f" hidden><legend>מה התקלה?</legend>
+      <button type="button" class="btn btn-quiet" data-g="T"></button><button type="button" class="btn btn-quiet" data-g="F"></button><button type="button" class="btn btn-quiet" data-g="R"></button>
+    </fieldset>
+    <p class="mr-msg" id="mr-msg" role="status"></p>
+    <button type="button" class="btn btn-quiet" id="mr-new">תקלה חדשה</button>
+  </div>
+</div>
+
+<style>
+  .mr { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: center; }
+  .mr svg { width: 100%; max-height: 54vh; }
+  .mr-u rect { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2; }
+  .mr-u.sus rect { fill: #fef3c7; stroke: #b45309; stroke-width: 3; }
+  .mr-u.byp { opacity: 0.45; } .mr-u.byp rect { stroke-dasharray: 5 4; }
+  .mr text { text-anchor: middle; font: 600 16px "IBM Plex Sans Hebrew", sans-serif; fill: #0f172a; }
+  .mr text.mr-c { font-size: 20px; font-weight: 700; fill: var(--ink); } .mr text.mr-c2 { font-size: 14px; fill: var(--muted); }
+  .mr-l { stroke: #94a3b8; stroke-width: 4; stroke-dasharray: 4 5; }
+  .mr-l.lit { stroke: #dc2626; stroke-dasharray: none; }
+  .mr-l.q { stroke: #b45309; }
+  .mr-side { display: grid; gap: 10px; justify-items: start; }
+  .mr-b { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .mr-log { margin: 0; padding-inline-start: 1.2em; min-height: 5em; }
+  .mr-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .mr-f[hidden] { display: none; }
+  .mr-f legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .mr-msg { margin: 0; padding: 8px 12px; width: 100%; min-height: 3.6em; border-inline-start: 4px solid var(--line); background: var(--accent-soft); }
+  .mr-msg.good { border-color: var(--good); background: var(--good-bg); }
+  .mr-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 700px) { .mr { grid-template-columns: 1fr; } .mr svg { max-width: 340px; margin-inline: auto; } }
+</style>
+
+<script>
+  const root = document.getElementById('mr')!;
+  const N = [...root.querySelectorAll('.mr-u text')].map((t) => t.textContent!);
+  const id = (s: string) => document.getElementById('mr-' + s)!;
+  const btn = (a: string) => root.querySelector<HTMLButtonElement>(`[data-a="${a}"]`)!;
+  const L = [...root.querySelectorAll('.mr-l')], U = [...root.querySelectorAll('.mr-u')];
+  const guess = [...root.querySelectorAll<HTMLButtonElement>('[data-g]')];
+  let at = 1, kind = 'F', done = new Set<string>(); // at: היחידה השולחת. kind: T משדר, F סיב, R מקלט
+  const say = (t: string, c = '') => { id('msg').textContent = t; id('msg').className = `mr-msg ${c}`; };
+  const paint = (byp = -1, works = false) => {
+    L.forEach((l, i) => { l.classList.toggle('lit', works || i !== at); l.classList.toggle('q', !works && i === at); });
+    U.forEach((u, i) => { u.classList.toggle('sus', !works && (i === at || i === at + 1)); u.classList.toggle('byp', i === byp); });
+    id('c').textContent = works ? 'יש שמע ♪' : 'אין שמע';
+    id('c2').textContent = byp >= 0 ? `${N[byp]} במעקף` : '';
+  };
+  const fresh = () => {
+    const was = kind + at;
+    do { at = 1 + Math.floor(Math.random() * 3); kind = 'TFR'[Math.floor(Math.random() * 3)]; } while (kind + at === was);
+    root.dataset.secret = kind; done = new Set();
+    L.forEach((l) => l.classList.remove('lit', 'q')); U.forEach((u) => u.classList.remove('sus', 'byp'));
+    id('c').textContent = 'אין שמע'; id('c2').textContent = ''; id('log').textContent = ''; id('f').hidden = true;
+    ['light', 'bypA', 'bypB'].forEach((a) => { btn(a).disabled = true; });
+    say('כל המולטימדיה שותקת. מתחילים בבדיקת טבעת.');
+  };
+  const run = (a: string): string => {
+    const A = N[at], B = N[at + 1];
+    if (a === 'ring') {
+      paint();
+      ['light', 'bypA', 'bypB'].forEach((x) => { btn(x).disabled = false; });
+      guess[0].textContent = `המשדר ב${A}`; guess[1].textContent = `הסיב בין ${A} ל${B}`; guess[2].textContent = `המקלט ב${B}`;
+      id('f').hidden = false;
+      say('התקלה בקטע המסומן: היחידה השולחת, הסיב או היחידה המקבלת. אילו בדיקות יבדילו ביניהם?');
+      return `בדיקת טבעת: כולם ענו, אבל ${B} לא מקבל אור מ${A}.`;
+    }
+    if (a === 'light') { paint(); return `קצה הסיב בכניסה ל${B}: ${kind === 'R' ? 'יש אור אדום.' : 'חושך.'}`; }
+    const byp = a === 'bypA' ? at : at + 1, works = (a === 'bypA' && kind === 'T') || (a === 'bypB' && kind === 'R');
+    paint(byp, works);
+    return `${N[byp]} במעקף: ${works ? 'הטבעת חזרה לעבוד.' : 'עדיין אין שמע.'}`;
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => b.addEventListener('click', () => {
+    const a = b.dataset.a!, text = run(a);
+    if (done.has(a)) return;
+    done.add(a);
+    const li = document.createElement('li'); li.textContent = text; id('log').append(li);
+  }));
+  const WHY: Record<string, string> = {
+    T: 'אין אור בקצה הסיב, ומעקף ליחידה השולחת החזיר את הטבעת. לפני שמחליפים יחידה, בודקים את המתח ואת חיבור הגוף שלה.',
+    F: 'אין אור בקצה הסיב, וגם במעקף ליחידה השולחת אין שמע. האור נעלם בדרך: בודקים כיפוף, מעיכה ומחבר, ומחליפים את הסיב.',
+    R: 'האור מגיע עד קצה הסיב, ומעקף ליחידה המקבלת החזיר את הטבעת. היחידה המקבלת לא קולטת אותו.',
+  };
+  // מה חייבים לבדוק כדי שהתשובה תהיה הוכחה ולא ניחוש
+  const proven = () => kind === 'R' ? done.has('light') || done.has('bypB') : kind === 'T' ? done.has('bypA') : done.has('bypA') && (done.has('light') || done.has('bypB'));
+  guess.forEach((g) => g.addEventListener('click', () => {
+    if (!proven()) return say('עוד אי אפשר לדעת. חסרה בדיקה שמבדילה בין האפשרויות.', 'bad');
+    if (g.dataset.g === kind) say('נכון! ' + WHY[kind], 'good');
+    else say('התוצאות לא מתאימות. קראו שוב את רשימת הבדיקות: איפה האור נעלם?', 'bad');
+  }));
+  id('new').addEventListener('click', fresh);
+  fresh();
+</script>

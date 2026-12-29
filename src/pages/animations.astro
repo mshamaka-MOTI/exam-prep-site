@@ -1,12 +1,13 @@
 ---
 // כל האנימציות והמעבדות באתר, במקום אחד. הרשימה נבנית לבד מהמעבדות שבדפי הנושא (src/lib/labs-catalog.ts),
 // ולכן מעבדה חדשה מופיעה כאן בבנייה הבאה, בלי לעדכן את הדף.
-// הקטגוריות סגורות כברירת מחדל, ונפתחות לבד כשמחפשים או מסננים. בראש הדף: "הכי שימושי לשאלון שלך" (src/lib/anim-rank.ts).
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/url';
 import { labCatalog, labHref } from '../lib/labs-catalog';
 import { exams } from '../data/exams';
 import { LAB_CATEGORIES, OTHER_CATEGORY } from '../lib/labs-categories';
+import { usefulLabs } from '../lib/labs-useful';
 
 const labs = await labCatalog();
 const n3d = labs.filter((l) => l.kind === '3d').length;
@@ -20,6 +21,8 @@ const sections = [
   ...LAB_CATEGORIES.map((c) => ({ ...c, items: c.labs.map((id) => byId.get(id)).filter((l): l is NonNullable<typeof l> => !!l) })),
   ...(rest.length ? [{ ...OTHER_CATEGORY, labs: [], items: rest }] : []),
 ].filter((c) => c.items.length);
+const qs = (await getCollection('questions')).map((q) => ({ id: q.id, topic: q.data.topic }));
+const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, c)]));
 ---
 
 <Base title="אנימציות ומעבדות" description="כל האנימציות, המודלים בתלת־ממד והמעבדות האינטראקטיביות של מוטיטק במקום אחד, עם קישור לשיעור שבו כל אחת מופיעה.">
@@ -44,11 +47,6 @@ const sections = [
       <label><input type="radio" name="kind" value="2d" /> מעבדה אינטראקטיבית</label>
       <label><input type="checkbox" name="fresh" /> רק חדשות</label>
     </fieldset>
-    <fieldset class="anim-chips anim-cats">
-      <legend>נושא</legend>
-      <label><input type="radio" name="cat" value="" checked /> כל הנושאים</label>
-      {sections.map((c) => <label><input type="radio" name="cat" value={c.id} /> {c.title}</label>)}
-    </fieldset>
     <label class="anim-exam">
       <span>שאלון</span>
       <select name="exam">
@@ -59,22 +57,24 @@ const sections = [
   </form>
   <p id="anim-count" class="anim-count muted" aria-live="polite"></p>
 
-  <section class="anim-useful" aria-labelledby="anim-useful-title" hidden>
-    <h2 id="anim-useful-title"></h2>
-    <p class="muted">המעבדות של הנושאים שחוזרים הכי הרבה בבחינות העבר של השאלון שלך.</p>
-    <ul class="anim-grid" data-useful-grid></ul>
+  <section class="anim-useful card" data-useful={JSON.stringify(useful)} aria-labelledby="useful-title" hidden>
+    <h2 id="useful-title">הכי שימושי לשאלון <span class="anim-useful-code"></span></h2>
+    <p class="muted">האנימציות של הנושאים עם הכי הרבה שאלות בשאלון הזה.</p>
+    <ul class="anim-useful-list"></ul>
   </section>
 
   {sections.map((sec) => (
   <details class="anim-sec" data-cat={sec.id}>
-    <summary><h2 id={`cat-${sec.id}`}>{sec.title} <span class="anim-sec-n muted">({sec.items.length})</span></h2></summary>
-    <p class="anim-sec-blurb muted">{sec.blurb}</p>
+    <summary>
+      <h2 id={`cat-${sec.id}`}>{sec.title} <span class="anim-sec-n muted">({sec.items.length})</span></h2>
+      <span class="anim-sec-blurb muted">{sec.blurb}</span>
+    </summary>
   <ul class="anim-grid" data-anim-grid>
     {sec.items.map((l) => {
       const first = l.topics[0];
       return (
         <li class="anim-card card" data-id={l.id} data-kind={l.kind} data-new={l.isNew ? '1' : undefined}
-          data-exams={l.topics.map((t) => t.exam).join(' ')} data-topics={l.topics.map((t) => t.id).join(' ')}
+          data-exams={l.topics.map((t) => t.exam).join(' ')}
           data-text={`${l.title} ${l.goal} ${l.topics.map((t) => `${t.title} ${t.exam}`).join(' ')}`.toLowerCase()}>
           <a class="anim-media" href={url(labHref(first.id, l.id))} tabindex="-1" aria-hidden="true">
             {l.poster ? (
@@ -112,8 +112,6 @@ const sections = [
 <script>
   import { getStudent } from '../lib/track';
   import { myExams } from '../data/paths';
-  import { loadExam } from '../lib/planstore';
-  import { rankLabs } from '../lib/anim-rank';
   // "חדש": מה שנוסף מאז הביקור הקודם בדף. בביקור הראשון: האחרונות שנוספו לאתר.
   const KEY = 'rp:labs-seen';
   const cards = [...document.querySelectorAll<HTMLElement>('.anim-card')];
@@ -131,22 +129,38 @@ const sections = [
   const count = document.getElementById('anim-count')!;
   const empty = document.querySelector<HTMLElement>('.anim-empty')!;
   const secs = [...document.querySelectorAll<HTMLDetailsElement>('.anim-sec')];
-  const useful = document.querySelector<HTMLElement>('.anim-useful')!;
-  // קטגוריה שהסטודנט פתח בעצמו נשארת פתוחה; קטגוריה שנפתחה בגלל חיפוש נסגרת כשמנקים אותו
-  secs.forEach((sec) => sec.addEventListener('toggle', () => {
-    const auto = sec.dataset.auto;
-    delete sec.dataset.auto;
-    if (auto && (auto === 'open') === sec.open) return;
-    sec.dataset.mine = sec.open ? '1' : '';
-  }));
   const total = new Set(cards.map((c) => c.dataset.id)).size;
+  // "הכי שימושי לשאלון שלך": לפי השאלון שנבחר בסינון, ואם לא נבחר, לפי השאלון הראשון של הסטודנט
+  const usefulBox = document.querySelector<HTMLElement>('.anim-useful')!;
+  const useful = JSON.parse(usefulBox.dataset.useful!) as Record<string, string[]>;
+  const s = getStudent();
+  const mineExam = s ? myExams(s.path, s.hv, s.exams).find((c) => useful[c]?.length) ?? '' : '';
+  const drawUseful = (exam: string, show: boolean) => {
+    const ids = useful[exam] ?? [];
+    usefulBox.hidden = !show || !ids.length;
+    if (usefulBox.hidden) return;
+    usefulBox.querySelector('.anim-useful-code')!.textContent = exam;
+    usefulBox.querySelector('.anim-useful-list')!.replaceChildren(...ids.map((id) => {
+      const card = cards.find((c) => c.dataset.id === id)!;
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      // הקישור מוביל לשיעור של השאלון עצמו, כשהמעבדה מופיעה בכמה שאלונים
+      a.href = [...card.querySelectorAll<HTMLAnchorElement>('.anim-where a')].find((x) => x.pathname.includes(`/topic/${exam}/`))?.href
+        ?? card.querySelector<HTMLAnchorElement>('h3 a')!.href;
+      const pic = card.querySelector('.anim-media img, .anim-ph')?.cloneNode(true);
+      const t = document.createElement('span');
+      t.textContent = card.querySelector('h3')!.textContent;
+      a.append(...(pic ? [pic] : []), t);
+      li.append(a);
+      return li;
+    }));
+  };
   const apply = () => {
     const f = new FormData(form);
     const q = String(f.get('q') || '').trim().toLowerCase();
     const kind = String(f.get('kind') || '');
     const exam = String(f.get('exam') || '');
     const fresh = f.get('fresh') === 'on';
-    const cat = String(f.get('cat') || '');
     const shown = new Set<string>();
     cards.forEach((c) => {
       const ok = (!q || q.split(/\s+/).every((w) => c.dataset.text!.includes(w)))
@@ -154,51 +168,24 @@ const sections = [
         && (!exam || c.dataset.exams!.split(' ').includes(exam))
         && (!fresh || c.hasAttribute('data-fresh'));
       c.hidden = !ok;
-      if (ok && (!cat || c.closest<HTMLElement>('.anim-sec')!.dataset.cat === cat)) shown.add(c.dataset.id!);
+      if (ok) shown.add(c.dataset.id!);
     });
-    secs.forEach((sec) => { sec.hidden = (!!cat && sec.dataset.cat !== cat) || !sec.querySelector('.anim-card:not([hidden])'); });
-    const filtering = !!(q || kind || exam || fresh || cat);
-    secs.forEach((sec) => {
-      const want = filtering ? !sec.hidden : sec.dataset.mine === '1';
-      if (sec.open !== want) { sec.dataset.auto = want ? 'open' : 'closed'; sec.open = want; }
-    });
-    useful.hidden = filtering || !useful.dataset.ready;
     const n = shown.size;
+    // הקטגוריות סגורות. חיפוש, "רק חדשות" או סינון עם מעט תוצאות פותחים את הקטגוריות שיש בהן תוצאות
+    const open = n < total && (!!q || fresh || n <= 12);
+    secs.forEach((sec) => {
+      const k = sec.querySelectorAll('.anim-card:not([hidden])').length;
+      sec.hidden = !k;
+      sec.open = open && k > 0;
+      sec.querySelector('.anim-sec-n')!.textContent = `(${k})`;
+    });
+    drawUseful(exam || mineExam, n === total || (!!exam && !q && !kind && !fresh));
     count.textContent = n === total ? `${n} אנימציות ומעבדות ב־${secs.length} נושאים. אנימציה שמתאימה לכמה נושאים מופיעה בכל אחד מהם.` : `נמצאו ${n} מתוך ${total}`;
     empty.hidden = n > 0;
   };
   form.addEventListener('input', apply);
   form.addEventListener('submit', (e) => e.preventDefault());
   apply();
-
-  // "הכי שימושי לשאלון שלך": לפי משקל הנושא בבחינות העבר של השאלון הראשון של הסטודנט (אותם נתונים כמו בתוכנית האישית)
-  (async () => {
-    const s = getStudent();
-    const code = myExams(s?.path, s?.hv, s?.exams)[0];
-    if (!code) return;
-    const data = await loadExam(code);
-    if (!data) return;
-    const weight = Object.fromEntries(data.topics.map((t) => [t.id, t.weight]));
-    const first = new Map<string, HTMLElement>();
-    const topicsOf = new Map<string, Set<string>>();
-    for (const c of cards) {
-      if (!first.has(c.dataset.id!)) first.set(c.dataset.id!, c);
-      const set = topicsOf.get(c.dataset.id!) ?? new Set<string>();
-      for (const t of (c.dataset.topics ?? '').split(' ').filter(Boolean)) set.add(t);
-      topicsOf.set(c.dataset.id!, set);
-    }
-    const ids = rankLabs([...topicsOf].map(([id, t]) => ({ id, topics: [...t] })), weight);
-    if (!ids.length) return;
-    const grid = useful.querySelector<HTMLElement>('[data-useful-grid]')!;
-    for (const id of ids) {
-      const card = first.get(id)!.cloneNode(true) as HTMLElement;
-      card.hidden = false;
-      grid.append(card);
-    }
-    useful.querySelector('h2')!.textContent = `הכי שימושי ל־${code}`;
-    useful.dataset.ready = '1';
-    apply();
-  })();
 </script>
 
 <style>
@@ -238,21 +225,24 @@ const sections = [
   .anim-body h3 a::after { content: ' ←'; color: var(--accent); }
   .anim-body h3 a:hover, .anim-body h3 a:focus-visible { text-decoration: underline; }
   .anim-sec[hidden] { display: none; }
-  .anim-sec { border-bottom: 1px solid var(--line); }
-  .anim-sec > summary { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.5rem 0; cursor: pointer; list-style: none; }
-  .anim-sec > summary::-webkit-details-marker { display: none; }
-  .anim-sec > summary::before { content: ''; flex: none; width: 0.6rem; height: 0.6rem; border-inline-start: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(135deg); transition: transform var(--dur, 0.2s); }
-  .anim-sec[open] > summary::before { transform: rotate(45deg); }
-  .anim-sec > summary:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+  .anim-sec { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin-bottom: 0.7rem; }
+  .anim-sec summary { position: relative; cursor: pointer; list-style: none; padding: 0.8rem 1rem; padding-inline-end: 2.8rem; }
+  .anim-sec summary::-webkit-details-marker { display: none; }
+  .anim-sec summary::after { content: ''; position: absolute; inset-inline-end: 1.2rem; top: 1.35rem; width: 0.6rem; height: 0.6rem; border: solid var(--accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .anim-sec[open] summary::after { transform: rotate(-135deg); top: 1.6rem; }
+  .anim-sec summary:focus-visible { box-shadow: var(--focus); border-radius: 12px; }
+  .anim-sec .anim-grid { padding: 0 1rem; margin-bottom: 1rem; }
   .anim-sec h2 { margin: 0; font-size: 1.25rem; }
-  .anim-useful { margin: 0.4rem 0 1.2rem; padding: 1rem; border: 2px solid var(--accent); border-radius: 14px; }
+  .anim-useful { margin: 0 0 1rem; }
   .anim-useful[hidden] { display: none; }
-  .anim-useful h2 { margin: 0 0 0.2rem; font-size: 1.3rem; }
-  .anim-useful > p { margin: 0 0 0.8rem; }
-  .anim-useful .anim-grid { margin-bottom: 0; }
-  @media (prefers-reduced-motion: reduce) { .anim-sec > summary::before { transition: none; } }
+  .anim-useful h2 { margin: 0; font-size: 1.25rem; }
+  .anim-useful p { margin: 0.1rem 0 0.7rem; }
+  .anim-useful-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .anim-useful-list :global(a) { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.7rem; align-items: center; min-height: 3.2rem; border: 1px solid var(--line); border-radius: 10px; padding: 0.4rem; color: inherit; text-decoration: none; font-weight: 600; line-height: 1.35; }
+  .anim-useful-list :global(a:hover) { border-color: var(--accent); }
+  .anim-useful-list :global(img), .anim-useful-list :global(.anim-ph) { width: 5.5rem; height: 2.7rem; object-fit: cover; border-radius: 6px; }
   .anim-sec-n { font-size: 0.95rem; font-weight: 400; }
-  .anim-sec-blurb { margin: 0 0 0.7rem; }
+  .anim-sec-blurb { display: block; font-size: 0.93rem; }
   .anim-tags { display: flex; gap: 0.35rem; margin: 0; }
   .chip-soft { background: transparent; border: 1px solid var(--line); }
   .anim-goal { margin: 0; font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

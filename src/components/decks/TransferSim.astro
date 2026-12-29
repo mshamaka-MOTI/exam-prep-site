@@ -1,0 +1,74 @@
+---
+// סימולטור לשקפים: תיבת העברה חלקית (בלי דיפרנציאל מרכזי). מצב, קרקע ופנייה -> לאן הולך המומנט ומתי נוצר מאמץ בהינע.
+// נתוני דוגמה: מנוע 200 Nm, הילוך ראשון 4:1, Low 2.5:1, סרן 4:1, רדיוס גלגל 0.35 מ'. פער 10% בפנייה: בסיס גלגלים 2.5 מ', רדיוס 5.5 מ'.
+const modes = ['2H', '4H', 'N', '4L'];
+---
+<div class="ts" id="ts">
+  <div class="ts-main">
+    <svg viewBox="0 0 320 350" role="img" aria-label="מבט מלמעלה על רכב 4×4: מנוע, תיבת העברה, ציר לסרן הקדמי וציר לסרן האחורי">
+      <path d="M50 62 H270" class="ts-ax" id="ts-fa" /><path d="M50 292 H270" class="ts-ax" id="ts-ra" />
+      <path d="M208 180 V62" class="ts-sh" id="ts-fs" /><path d="M150 206 V292" class="ts-sh" id="ts-rs" />
+      <rect x="112" y="22" width="76" height="66" rx="8" class="ts-b" /><text x="150" y="61" class="ts-t">מנוע</text>
+      <rect x="126" y="92" width="48" height="58" rx="6" class="ts-b" /><text x="150" y="126" class="ts-t ts-s">הילוכים</text>
+      <rect x="118" y="156" width="112" height="50" rx="8" class="ts-b ts-tc" /><text x="174" y="187" class="ts-t">תיבת העברה</text>
+      <circle cx="208" cy="62" r="12" class="ts-d" /><circle cx="150" cy="292" r="12" class="ts-d" />
+      {[['fl', 40, 62], ['fr', 280, 62], ['rl', 40, 292], ['rr', 280, 292]].map(([k, x, y]) => <g id={`ts-${k}`} transform={`translate(${x} ${y})`}><rect x="-13" y="-33" width="26" height="66" rx="8" class="ts-w" /></g>)}
+    </svg>
+    <div class="ts-side">
+      <fieldset class="ts-f"><legend>ידית תיבת ההעברה</legend>{modes.map((m, i) => <label><input type="radio" name="ts-mode" value={m} checked={i === 0} /><span dir="ltr">{m}</span></label>)}</fieldset>
+      <fieldset class="ts-f"><legend>הקרקע</legend>{[['dry', 'אספלט יבש'], ['mud', 'בוץ או שלג']].map(([v, t], i) => <label><input type="radio" name="ts-road" value={v} checked={i === 0} /><span>{t}</span></label>)}</fieldset>
+      <fieldset class="ts-f"><legend>ההגה</legend>{[['str', 'ישר'], ['turn', 'פנייה חדה']].map(([v, t], i) => <label><input type="radio" name="ts-dir" value={v} checked={i === 0} /><span>{t}</span></label>)}</fieldset>
+      <label class="ts-rpm">סל"ד מנוע, הילוך ראשון: <output id="ts-no" dir="ltr"></output><input type="range" id="ts-n" min="800" max="3000" step="100" value="2000" /></label>
+      <dl class="ts-r"><dt>מומנט בגלגלים, סך הכול</dt><dd id="ts-m"></dd><dt>מהירות נסיעה</dt><dd id="ts-v"></dd><dt>הדרך שעובר כל סרן (אחורי = 100)</dt><dd id="ts-p"></dd></dl>
+    </div>
+  </div>
+  <p class="ts-msg" id="ts-msg" role="status"></p>
+</div>
+
+<style>
+  .ts { display: grid; gap: 10px; }
+  .ts-main { display: grid; grid-template-columns: 2fr 3fr; gap: 20px; align-items: center; }
+  .ts svg { width: 100%; max-height: 50vh; }
+  .ts-ax { stroke: #94a3b8; stroke-width: 8; } .ts-sh { stroke: #94a3b8; stroke-width: 8; stroke-dasharray: 3 6; }
+  .ts-ax.on, .ts-sh.on { stroke: #16a34a; stroke-dasharray: none; } .ts-ax.bad, .ts-sh.bad { stroke: #dc2626; stroke-dasharray: none; }
+  .ts-b { fill: #e2e8f0; stroke: #475569; stroke-width: 2; } .ts-tc { fill: #fef3c7; stroke: #b45309; } .ts-d { fill: #475569; } .ts-w { fill: #334155; stroke: #94a3b8; }
+  .ts-t { text-anchor: middle; font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #0f172a; } .ts-s { font-size: 12px; }
+  .ts-side { display: grid; gap: 8px; }
+  .ts-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .ts-f legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
+  .ts-f label { position: relative; } .ts-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+  .ts-f span { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 14px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .ts-f input:checked + span { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); } .ts-f input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .ts-rpm { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; font-weight: 600; } .ts-rpm input { grid-column: 1 / -1; width: 100%; min-height: 30px; direction: ltr; accent-color: var(--accent); }
+  .ts-r { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; } .ts-r dt { color: var(--muted); } .ts-r dd { margin: 0; font-weight: 700; }
+  .ts-msg { margin: 0; padding: 8px 12px; min-height: 3.2em; border-inline-start: 4px solid var(--good); background: var(--good-bg); }
+  .ts-msg.warn { border-color: var(--warn-line); background: var(--warn-bg); } .ts-msg.bad { border-color: var(--bad); background: var(--bad-bg); }
+  @media (max-width: 700px) { .ts-main { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.getElementById('ts')!;
+  const $ = (s: string) => document.getElementById('ts-' + s)!;
+  const val = (n: string) => root.querySelector<HTMLInputElement>(`input[name=ts-${n}]:checked`)!.value;
+  const draw = () => {
+    const mode = val('mode'), mud = val('road') === 'mud', turn = val('dir') === 'turn', rpm = +($('n') as HTMLInputElement).value;
+    const four = mode[0] === '4', n = mode === 'N', total = 16 * (mode === '4L' ? 2.5 : 1);
+    const bind = four && !mud && turn;
+    $('no').textContent = `${rpm} rpm`;
+    $('m').textContent = n ? '0' : `${(200 * total).toLocaleString('en-US')} ניוטון־מטר`;
+    $('v').textContent = n ? 'אין הינע' : `${((rpm / total) * 2 * Math.PI * 0.35 * 60 / 1000).toFixed(1)} קמ"ש`;
+    $('p').textContent = turn ? 'קדמי 110, אחורי 100' : 'קדמי 100, אחורי 100';
+    for (const k of ['fs', 'fa']) $(k).setAttribute('class', `${k === 'fa' ? 'ts-ax' : 'ts-sh'} ${bind ? 'bad' : four ? 'on' : ''}`);
+    for (const k of ['rs', 'ra']) $(k).setAttribute('class', `${k === 'ra' ? 'ts-ax' : 'ts-sh'} ${bind ? 'bad' : n ? '' : 'on'}`);
+    for (const [k, x] of [['fl', 40], ['fr', 280]] as const) $(k).setAttribute('transform', `translate(${x} 62) rotate(${turn ? -26 : 0})`);
+    let c = '', t = '2H: רק הסרן האחורי מונע. זה המצב לנסיעה רגילה בכביש.';
+    if (n) { c = 'bad'; t = 'N: תיבת ההעברה מנותקת. גם אם תיבת ההילוכים ב־P, הרכב עלול להתגלגל. חייבים בלם חניה.'; }
+    else if (bind) { c = 'bad'; t = 'הסרנים נעולים זה לזה, אבל הקדמי צריך לעבור דרך ארוכה ב־10%. הצמיגים לא מחליקים, והמאמץ נצבר בצירים ובגלגלי השיניים.'; }
+    else if (four && !mud) { c = 'warn'; t = 'בקו ישר כמעט אין פער, אבל כל פנייה תיצור מאמץ. על אספלט יבש חוזרים ל־2H.'; }
+    else if (mode === '4L') t = '4L: המומנט גדל פי 2.5 והמהירות קטנה פי 2.5. מתאים לעלייה תלולה, לירידה תלולה ולחילוץ.';
+    else if (four) t = turn ? '4H בבוץ: הצמיגים מחליקים מעט, והמאמץ משתחרר. לכן כאן מותר.' : '4H בבוץ: ארבעה גלגלים דוחפים, וכל אחד צריך פחות אחיזה.';
+    else if (mud) { c = 'warn'; t = '2H בבוץ: שני גלגלים לבד צריכים לספק את כל הדחף, ולכן הם מחליקים מוקדם יותר.'; }
+    $('msg').className = `ts-msg ${c}`; if ($('msg').textContent !== t) $('msg').textContent = t;
+  };
+  root.addEventListener('input', draw);
+  draw();
+</script>

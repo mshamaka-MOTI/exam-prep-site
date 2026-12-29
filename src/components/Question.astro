@@ -135,8 +135,8 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
     </section>
   )}
 
-  <!-- שאלה סגורה: "איך הלך לך?" מופיע רק אחרי שהסטודנט בחר תשובה ונבדק (הסימון האוטומטי כבר נשמר; כאן אפשר לתקן, למשל ל"חלקית" אחרי ניחוש) -->
-  <footer class="mark" hidden={d.kind === 'closed'}>
+  <!-- סימון עצמי: מופיע רק אחרי תשובה (סגורה) או אחרי פתיחת הפתרון (פתוחה), כדי שמדדי השליטה ישקפו ניסיון אמיתי -->
+  <footer class="mark" hidden>
     <span>איך הלך לך?</span>
     <button type="button" data-mark="good">הצלחתי</button>
     <button type="button" data-mark="partial">חלקית</button>
@@ -239,6 +239,10 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
     const ans = card.querySelector<HTMLTextAreaElement>('.my-answer textarea');
     const hintsLeft = () => !!card.querySelector('[data-hint][hidden]');
     let checked = false; // שאלה סגורה: נבדקה בביקור הזה
+    let solSeen = !sol; // שאלה פתוחה: הפתרון נפתח בביקור הזה (בלי פתרון באתר אין למה לחכות)
+    const markBox = card.querySelector<HTMLElement>('.mark')!;
+    const showMark = () => { markBox.hidden = !(isOpen ? solSeen : checked); };
+    showMark();
     const unlocked = () =>
       !!localStorage.getItem(KEY + id) || // כבר תרגל את השאלה בעבר
       (isOpen ? (ans?.value.trim().length ?? 0) >= minChars || (card.querySelector('[data-hint]') !== null && !hintsLeft()) : checked);
@@ -257,6 +261,7 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
     };
     const showSolution = (show: boolean) => {
       sol!.hidden = !show;
+      if (show) { solSeen = true; showMark(); }
       solBtn!.textContent = show ? 'הסתר פתרון' : 'הצג פתרון';
       solBtn!.setAttribute('aria-expanded', String(show));
       gate();
@@ -355,7 +360,7 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
         mark(id, ok ? 'good' : 'bad');
         showMiss(ok ? null : 'bad');
         checked = true;
-        card.querySelector<HTMLElement>('footer.mark')!.hidden = false;
+        showMark();
         paint();
         gate();
       };
