@@ -9,15 +9,16 @@ import '../../styles/motion.css';
 import { NARRATION, VOICE } from '../../data/narration';
 import { url } from '../../lib/url';
 
-interface Props { lab: string }
-const { lab } = Astro.props;
+// auto: הרכיב מפעיל את עצמו. במעבדות הדו־ממד הוא עובר לראש עמודת ההסבר, כדי שהמעבדה תישאר במסך אחד
+interface Props { lab: string; auto?: boolean }
+const { lab, auto = false } = Astro.props;
 const segs = NARRATION[lab];
 const dir = path.join(process.cwd(), 'public', 'labs', lab, 'voice');
-// קול מוכן רק כשכל הקטעים הוקלטו, כדי שהסבר לא יעבור באמצע מקול לקול
-const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
+// הנגן מופיע רק כשכל הקטעים הוקלטו, כדי שהסבר לא יעבור באמצע מקול לקול. אם קובץ לא נטען אצל התלמיד, יש קול של המכשיר או טקסט
+const audio = !!segs && segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
 ---
 
-<div class="narr no-print" data-audio={audio ? '1' : '0'} role="group" aria-label="הסבר קולי על המודל" hidden>
+{audio && <div class="narr no-print" data-audio="1" data-auto={auto ? '' : undefined} role="group" aria-label="הסבר קולי" hidden>
   <div class="motion-ctl narr-ctl">
     <button type="button" class="motion-btn motion-play narr-play"><Icon name="play" class="narr-i-play" /><Icon name="pause" class="narr-i-pause" /><span>הפעלת ההסבר</span></button>
     <button type="button" class="motion-btn narr-prev" aria-label="לקטע הקודם בהסבר">→ הקודם</button>
@@ -27,15 +28,15 @@ const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
   <p class="narr-text"></p>
   <p class="narr-note muted" hidden></p>
   <details class="narr-all">
-    <summary>כל הטקסט של ההסבר{audio && ', וקרדיט לקול'}</summary>
+    <summary>כל הטקסט של ההסבר, וקרדיט לקול</summary>
     <ol>
       {segs.map((s) => (
-        <li><button type="button" data-seg={s.id} data-src={audio ? url(`/labs/${lab}/voice/${s.id}.mp3`) : undefined} data-go={s.go} data-at={s.at} data-play={s.play ? '' : undefined} data-wait={s.wait ? '' : undefined}>{s.text}</button></li>
+        <li><button type="button" data-seg={s.id} data-src={url(`/labs/${lab}/voice/${s.id}.mp3`)} data-go={s.go} data-at={s.at} data-cmd={s.cmd} data-play={s.play ? '' : undefined} data-wait={s.wait ? '' : undefined}>{s.text}</button></li>
       ))}
     </ol>
-    {audio && <p class="narr-credit muted">קול ממוחשב: <a href={VOICE.source} target="_blank" rel="noopener">{VOICE.name}, מאת <bdi dir="ltr">{VOICE.by}</bdi></a>, ברישיון <a href={VOICE.licenseUrl} target="_blank" rel="license noopener"><bdi dir="ltr">{VOICE.license}</bdi></a>. הקטעים הופקו בקול הזה מתוך הטקסט שלמעלה.</p>}
+    <p class="narr-credit muted">קול ממוחשב: <a href={VOICE.source} target="_blank" rel="noopener">{VOICE.name}, מאת <bdi dir="ltr">{VOICE.by}</bdi></a>, ברישיון <a href={VOICE.licenseUrl} target="_blank" rel="license noopener"><bdi dir="ltr">{VOICE.license}</bdi></a>. הקטעים הופקו בקול הזה מתוך הטקסט שלמעלה.</p>
   </details>
-</div>
+</div>}
 
 <style>
   .narr { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); border-inline-start: 5px solid var(--accent); scroll-margin-top: 126px; }
@@ -57,9 +58,24 @@ const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
   .narr-all button:hover { background: var(--accent-soft); }
   .narr-all button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .narr-all button[aria-current] { font-weight: 600; background: var(--accent-soft); }
+  /* בתוך עמודת ההסבר של מעבדה: צפוף יותר */
+  :global(.lab-side) > .narr, :global(.l3d-side) > .narr { padding: 8px 10px; margin-bottom: 10px; }
+  :global(.lab-side) > .narr .narr-text, :global(.l3d-side) > .narr .narr-text { min-height: 0; margin-top: 6px; font-size: 0.96rem; }
+  :global(.lab-side) > .narr[data-state="idle"]:not([data-mode="text"]) .narr-text { display: none; }
   @media (max-width: 640px) {
     .narr { scroll-margin-top: 110px; }
     .narr-play { flex: 1 1 100%; }
     .narr-text { min-height: 8em; }
   }
 </style>
+
+<script>
+  import { mountNarration } from '../../lib/narration';
+  // אחרי שהסקריפט של המעבדה סידר את העמודה (runLab)
+  setTimeout(() => document.querySelectorAll<HTMLElement>('.narr[data-auto]').forEach((el) => {
+    const lab = el.closest<HTMLElement>('.lab')!;
+    lab.querySelector('.lab-side')?.prepend(el);
+    mountNarration(el, lab);
+    el.hidden = false;
+  }), 0);
+</script>

@@ -1,7 +1,7 @@
 // נגן ההסבר הקולי של המעבדות (src/components/labs/Narration.astro). התסריטים: src/data/narration.ts.
-// הנגן לא מכיר את המודל: בתחילת כל קטע הוא שולח אירוע narr:cue ({ go, at, play }) והמעבדה מזיזה את המודל.
+// הנגן לא מכיר את המודל: בתחילת כל קטע הוא שולח אירוע narr:cue ({ go, at, cmd, play }) והמעבדה מזיזה את המודל.
 // לעולם לא מתחיל לבד. שלושה מצבים: audio (קובצי קול), speech (הקול העברי של המכשיר), text (קריאה בלבד).
-export type Cue = { go?: number; at?: number; play?: boolean };
+export type Cue = { go?: number; at?: number; cmd?: string; play?: boolean };
 export type Mode = 'audio' | 'speech' | 'text';
 type State = 'idle' | 'playing' | 'paused' | 'waiting' | 'ended';
 
@@ -26,6 +26,8 @@ export function mountNarration(el: HTMLElement, lab: HTMLElement) {
   const playBtn = $<HTMLButtonElement>('.narr-play'), prev = $<HTMLButtonElement>('.narr-prev'), next = $<HTMLButtonElement>('.narr-next');
   const text = $('.narr-text'), count = $('.narr-count'), note = $('.narr-note');
   const more = [...lab.querySelectorAll<HTMLButtonElement>('.narr-continue')];
+  // הנגן מעל המודל: מביאים אותו לראש המסך. הנגן בעמודת ההסבר, ליד המודל: רק מוודאים שהוא נראה
+  const where = el.closest('.lab-side, .l3d-side') ? 'nearest' : 'start';
   const synth: SpeechSynthesis | undefined = 'speechSynthesis' in window ? window.speechSynthesis : undefined;
   let mode: Mode = el.dataset.audio === '1' ? 'audio' : 'text';
   let state: State = 'idle';
@@ -53,7 +55,7 @@ export function mountNarration(el: HTMLElement, lab: HTMLElement) {
   };
   const cue = () => {
     const d = items[i].dataset;
-    const detail: Cue = { go: d.go === undefined ? undefined : Number(d.go), at: d.at === undefined ? undefined : Number(d.at), play: d.play === undefined ? undefined : true };
+    const detail: Cue = { go: d.go === undefined ? undefined : Number(d.go), at: d.at === undefined ? undefined : Number(d.at), cmd: d.cmd, play: d.play === undefined ? undefined : true };
     el.dispatchEvent(new CustomEvent<Cue>('narr:cue', { bubbles: true, detail }));
   };
   const silence = () => {
@@ -145,13 +147,13 @@ export function mountNarration(el: HTMLElement, lab: HTMLElement) {
   };
 
   playBtn.addEventListener('click', () => {
-    if (state === 'idle') el.scrollIntoView({ block: 'start' }); // הנגן למעלה והמודל מתחתיו, גם בטלפון
+    if (state === 'idle') el.scrollIntoView({ block: where }); // הנגן למעלה והמודל מתחתיו, גם בטלפון
     toggle();
   });
   prev.addEventListener('click', () => move(i - 1));
   next.addEventListener('click', () => move(i + 1));
   items.forEach((b, k) => b.addEventListener('click', () => move(k)));
-  more.forEach((b) => b.addEventListener('click', () => { el.scrollIntoView({ block: 'start' }); playBtn.focus({ preventScroll: true }); toggle(); }));
+  more.forEach((b) => b.addEventListener('click', () => { el.scrollIntoView({ block: where }); playBtn.focus({ preventScroll: true }); toggle(); }));
 
   // רשימת הקולות מגיעה לפעמים באיחור
   const voices = () => {
