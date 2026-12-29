@@ -14,11 +14,11 @@ interface Props { lab: string; auto?: boolean }
 const { lab, auto = false } = Astro.props;
 const segs = NARRATION[lab];
 const dir = path.join(process.cwd(), 'public', 'labs', lab, 'voice');
-// קול מוכן רק כשכל הקטעים הוקלטו, כדי שהסבר לא יעבור באמצע מקול לקול
-const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
+// הנגן מופיע רק כשכל הקטעים הוקלטו, כדי שהסבר לא יעבור באמצע מקול לקול. אם קובץ לא נטען אצל התלמיד, יש קול של המכשיר או טקסט
+const audio = !!segs && segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
 ---
 
-<div class="narr no-print" data-audio={audio ? '1' : '0'} data-auto={auto ? '' : undefined} role="group" aria-label="הסבר קולי" hidden>
+{audio && <div class="narr no-print" data-audio="1" data-auto={auto ? '' : undefined} role="group" aria-label="הסבר קולי" hidden>
   <div class="motion-ctl narr-ctl">
     <button type="button" class="motion-btn motion-play narr-play"><Icon name="play" class="narr-i-play" /><Icon name="pause" class="narr-i-pause" /><span>הפעלת ההסבר</span></button>
     <button type="button" class="motion-btn narr-prev" aria-label="לקטע הקודם בהסבר">→ הקודם</button>
@@ -28,15 +28,15 @@ const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
   <p class="narr-text"></p>
   <p class="narr-note muted" hidden></p>
   <details class="narr-all">
-    <summary>כל הטקסט של ההסבר{audio && ', וקרדיט לקול'}</summary>
+    <summary>כל הטקסט של ההסבר, וקרדיט לקול</summary>
     <ol>
       {segs.map((s) => (
-        <li><button type="button" data-seg={s.id} data-src={audio ? url(`/labs/${lab}/voice/${s.id}.mp3`) : undefined} data-go={s.go} data-at={s.at} data-cmd={s.cmd} data-play={s.play ? '' : undefined} data-wait={s.wait ? '' : undefined}>{s.text}</button></li>
+        <li><button type="button" data-seg={s.id} data-src={url(`/labs/${lab}/voice/${s.id}.mp3`)} data-go={s.go} data-at={s.at} data-cmd={s.cmd} data-play={s.play ? '' : undefined} data-wait={s.wait ? '' : undefined}>{s.text}</button></li>
       ))}
     </ol>
-    {audio && <p class="narr-credit muted">קול ממוחשב: <a href={VOICE.source} target="_blank" rel="noopener">{VOICE.name}, מאת <bdi dir="ltr">{VOICE.by}</bdi></a>, ברישיון <a href={VOICE.licenseUrl} target="_blank" rel="license noopener"><bdi dir="ltr">{VOICE.license}</bdi></a>. הקטעים הופקו בקול הזה מתוך הטקסט שלמעלה.</p>}
+    <p class="narr-credit muted">קול ממוחשב: <a href={VOICE.source} target="_blank" rel="noopener">{VOICE.name}, מאת <bdi dir="ltr">{VOICE.by}</bdi></a>, ברישיון <a href={VOICE.licenseUrl} target="_blank" rel="license noopener"><bdi dir="ltr">{VOICE.license}</bdi></a>. הקטעים הופקו בקול הזה מתוך הטקסט שלמעלה.</p>
   </details>
-</div>
+</div>}
 
 <style>
   .narr { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); border-inline-start: 5px solid var(--accent); scroll-margin-top: 126px; }
