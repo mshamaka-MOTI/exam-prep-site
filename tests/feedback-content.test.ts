@@ -95,3 +95,9 @@ test('ברמז השני ומעלה אין "נוסחה:" (הנוסחה היא ת�
   const bad = questions.filter((q) => (q.hints ?? []).slice(1).some((h) => FORMULA.test(h)));
   assert.deepEqual(bad.map((q) => q.id), []);
 });
+
+test('אין פקודת LaTeX שאיבדה את הלוכסן (למשל cdot במקום \\cdot)', () => {
+  const CMD = /(^|[^\\a-zA-Z])(cdot|frac|text|approx|sqrt|Omega|Delta|alpha|mu|rho|pi|times|varepsilon|lambda|omega|eta|Sigma)\b/;
+  const bad = questions.flatMap((q) => texts(q).flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].filter((m) => CMD.test(m[1])).map((m) => `${q.id}: ${m[1]}`)));
+  assert.deepEqual(bad, []);
+});
