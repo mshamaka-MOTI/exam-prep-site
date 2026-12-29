@@ -42,7 +42,10 @@ function readOutbox(): Event[] {
 // בהרצה מקומית בלי שרת בדיקה (MOCK) לא שולחים כלום, כדי לא לזהם את הנתונים בבדיקות
 
 // visit/comment/quiz נשלחים מיד. practice/lesson (הרבה אירועים קטנים) נאספים ונשלחים בצרורות:
-// כשמצטברים 15, או כשהסטודנט עוזב את הדף.
+// אחרי 4 שניות בלי תשובה נוספת, כשמצטברים 15, או כשהסטודנט עוזב את הדף.
+const FLUSH_IDLE_MS = 4000;
+const SENDING_MS = 20e3; // אחרי כמה זמן בלי תשובה מהשרת שולחים שוב
+let flushTimer = 0;
 export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson' | 'plan', data: Event = {}) {
   if (MOCK) return;
   const s = getStudent();
@@ -61,20 +64,43 @@ export function send(kind: 'visit' | 'comment' | 'quiz' | 'practice' | 'lesson' 
   const box = readOutbox();
   box.push(ev);
   localStorage.setItem(OUTBOX, JSON.stringify(box.slice(-300)));
+  clearTimeout(flushTimer);
   if ((kind !== 'practice' && kind !== 'lesson') || box.length >= 15) flush();
+  else flushTimer = window.setTimeout(() => flush(), FLUSH_IDLE_MS);
 }
 
 if (!MOCK) {
   addEventListener('pagehide', () => flush());
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
+  // אירועים שהדף הקודם שלח ולא קיבל עליהם אישור
+  setTimeout(() => flush(), SENDING_MS + 1000);
+}
+
+// צרור שנשלח נשאר ב־rp:sending עד שהשרת עונה. בלי זה, מעבר לדף אחר באתר באמצע השליחה מוחק תשובות:
+// כש־service worker פעיל, הדפדפן מבטל בקשה של דף שנסגר. צרור בלי אישור חוזר לתור ונשלח שוב,
+// והשרת לא רושם פעמיים אותו אירוע (dropSeen_ ב־feedback/apps-script.gs).
+type Batch = { id: string; t: number; box: Event[] };
+const SENDING = 'rp:sending';
+const readSending = (): Batch[] => { try { return JSON.parse(localStorage.getItem(SENDING) || '[]'); } catch { return []; } };
+const writeSending = (list: Batch[]) => (list.length ? localStorage.setItem(SENDING, JSON.stringify(list)) : localStorage.removeItem(SENDING));
+
+/** מחכה שכל מה שנשלח מהדפדפן יקבל אישור */
+export async function sent() {
+  while (readSending().length || readOutbox().length) await new Promise((r) => setTimeout(r, 200));
 }
 
 // Apps Script לא מחזיר CORS, לכן שולחים no-cors ולא קוראים את התשובה.
-export async function flush() {
+// resend: לשלוח שוב מיד גם את מה שעוד מחכה לאישור (לפני התנתקות)
+export async function flush(resend = false) {
   if (!ENDPOINT) return;
-  const all = readOutbox();
+  const now = Date.now();
+  const sending = readSending();
+  const stale = sending.filter((b) => resend || now - b.t > SENDING_MS);
+  const all = [...stale.flatMap((b) => b.box), ...readOutbox()].slice(-300);
   if (!all.length) return;
   const box = all.slice(0, 100); // keepalive מוגבל ל־64KB
+  const batch: Batch = { id: now + '-' + Math.random().toString(36).slice(2, 8), t: now, box };
+  writeSending([...sending.filter((b) => !stale.includes(b)), batch]);
   localStorage.setItem(OUTBOX, JSON.stringify(all.slice(100)));
   try {
     await fetch(ENDPOINT, {
@@ -87,11 +113,13 @@ export async function flush() {
   } catch {
     localStorage.setItem(OUTBOX, JSON.stringify([...box, ...readOutbox()].slice(-300)));
   }
+  writeSending(readSending().filter((b) => b.id !== batch.id));
 }
 
 // ---- כניסה, דרך אותו Apps Script ----
 // סטודנט: login עם המייל. מייל מוכר (ברשימת כיתה, או שאומת פעם אחת) נכנס מיד; מייל חדש מקבל קישור פעם אחת (poll מחכה לו).
 // מרצה: lreq (בקשה עם סיסמה), llogin (כניסה), lreset (קישור לקביעת סיסמה במייל), lsetpw (קביעת הסיסמה מהקישור).
+// history: מה הסטודנט עשה בכל שאלה, בחינה ושיעור, כדי להציג אותו גם במכשיר חדש (src/lib/sync.ts)
 // me: פעם בביקור, הכיתות העדכניות וגם הכניסה הקודמת (prev). activity: כל הפעילות של הסטודנט, ללוח האישי.
 // plan: התוכנית האחרונה של הסטודנט מהגיליון (לשונית "תוכניות"), כדי שתעבור למכשיר חדש
 export type TopicStat = { n: number; f: number; fs: number; q: number | null; qn: number; ls: number; lo: number; last: string };
@@ -105,6 +133,7 @@ export type AuthReq =
   | { a: 'poll'; p: string }
   | { a: 'me'; email: string; token: string }
   | { a: 'activity'; email: string; token: string }
+  | { a: 'history'; email: string; token: string }
   | { a: 'joininfo'; code: string; k: string }
   | { a: 'join'; email: string; token: string; code: string; k: string }
   | { a: 'lreq'; email: string; name: string; inst: string; pass: string }
@@ -186,6 +215,7 @@ export async function auth(req: AuthReq): Promise<AuthReply> {
     await new Promise((r) => setTimeout(r, 300));
     if (req.a === 'me') return { ok: true, classes: lClassesOf(req.email), prev: new Date(Date.now() - 2 * 864e5).toISOString() };
     if (req.a === 'activity') return localActivity();
+    if (req.a === 'history') return { ok: false, err: 'bad' }; // אין גיליון בהרצה מקומית
     if (req.a === 'joininfo' || req.a === 'join') {
       const c = lJoinClass(req.code, req.k);
       if (!c) return { ok: false, err: 'join-bad' };

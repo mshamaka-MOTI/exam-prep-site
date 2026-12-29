@@ -9,6 +9,7 @@ import { termsHtml } from '../../lib/terms';
 import { inlineHtml } from '../../lib/inline';
 import { exams } from '../../data/exams';
 import { quizParts, QUIZ_SIZE, bands } from '../../lib/quiz';
+import TopicReport from '../../components/TopicReport.astro';
 import { CHALLENGE_SIZE, challengeExams } from '../../lib/quiz-split';
 
 export async function getStaticPaths() {
@@ -78,6 +79,8 @@ const heading = scoredMode ? `בחינת התמצאות: ${topic.data.title}` : 
         </div>
       </section>
 
+      <div id="topic-report" hidden><TopicReport topic={topic.id} scored variant="full" /></div>
+
       <div class="quiz-steps">
         <ol class="quiz-list" id="quiz"></ol>
       </div>
@@ -140,7 +143,9 @@ const heading = scoredMode ? `בחינת התמצאות: ${topic.data.title}` : 
 <script>
   import { send, needLogin } from '../../lib/track';
   import { stepper } from '../../lib/stepper';
-  import { mark } from '../../lib/progress';
+  import { cleanTries, mark } from '../../lib/progress';
+  import { synced } from '../../lib/sync';
+  import { SYNC } from '../../data/learning';
   const { topicId, size, cSize, scoredMode, bands } = (window as any).__quiz as {
     topicId: string; size: number; cSize: number; scoredMode: boolean; bands: { min: number; title: string; text: string }[];
   };
@@ -217,7 +222,7 @@ const heading = scoredMode ? `בחינת התמצאות: ${topic.data.title}` : 
       const best = Math.max(...h.map((a) => a.score));
       const last = h[h.length - 1];
       history.hidden = false;
-      history.textContent = `ניסיונות קודמים: ${h.length}. הציון האחרון: ${last.score}, הציון הגבוה: ${best}. (נשמר במכשיר הזה בלבד)`;
+      history.textContent = `ניסיונות קודמים: ${h.length}. הציון האחרון: ${last.score}, הציון הגבוה: ${best}. (${synced() ? 'שמור בחשבון שלך' : 'נשמר במכשיר הזה'})`;
     };
 
     const cards = () => [...list.querySelectorAll<HTMLElement>('.qz')];
@@ -269,17 +274,22 @@ const heading = scoredMode ? `בחינת התמצאות: ${topic.data.title}` : 
       steps.refresh();
     });
 
+    document.addEventListener('rp:synced', showHist);
+
     submitBtn.addEventListener('click', () => {
+      // כבר הוגש: כפתור "סיימתי, להגשה" של השאלה האחרונה נשאר על המסך, ולחיצה נוספת רק חוזרת לציון
+      if (done) return result.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const missing = size - answered();
       if (missing > 0 && !confirm(`לא ענית על ${missing} שאלות. שאלה בלי תשובה נחשבת טעות. להגיש בכל זאת?`)) return;
       done = true;
       let right = 0;
       const wrong: { n: number; title: string; id: string }[] = [];
+      const good: string[] = [];
       cards().forEach((c, i) => {
         const ans = Number(c.dataset.answer);
         const pick = Number(c.dataset.picked || 0);
         const ok = pick === ans;
-        if (ok) right++;
+        if (ok) { right++; good.push(c.dataset.id!); }
         else wrong.push({ n: i + 1, title: c.dataset.title ?? '', id: c.dataset.id! });
         c.dataset.status = ok ? 'good' : 'bad';
         c.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((o) => {
@@ -293,7 +303,7 @@ const heading = scoredMode ? `בחינת התמצאות: ${topic.data.title}` : 
         v.textContent = ok ? 'נכון ✓' : pick ? 'לא נכון. התשובה הנכונה מסומנת בירוק.' : 'לא ענית. התשובה הנכונה מסומנת בירוק.';
         const sol = c.querySelector<HTMLElement>('.solution');
         if (sol) sol.hidden = false;
-        mark(c.dataset.id!, ok ? 'good' : 'bad'); // מעדכן גם את מפת הנושאים ואת "המסלול שלי"
+        mark(c.dataset.id!, ok ? 'good' : 'bad', Date.now(), 'q'); // מעדכן גם את מפת הנושאים ואת "המסלול שלי"
       });
       const score = Math.round((right / size) * 100);
       const band = bands.find((b) => score >= b.min)!;
@@ -317,14 +327,16 @@ const heading = scoredMode ? `בחינת התמצאות: ${topic.data.title}` : 
       }
       const h = readHist();
       h.push({ t: Date.now(), score });
-      localStorage.setItem(HKEY, JSON.stringify(h.slice(-30)));
+      localStorage.setItem(HKEY, JSON.stringify(cleanTries(h, SYNC.sameQuizMs)));
       showHist();
+      document.getElementById('topic-report')!.hidden = false; // הציון והמשוב לכל הנושא: תרגול ובחינה יחד
+      document.dispatchEvent(new CustomEvent('rp:quiz-done'));
       submitBtn.hidden = true;
       steps.refresh();
       progress.textContent = `הציון: ${score}`;
       if (chBox) chBox.hidden = false; // האתגר נפתח רק אחרי ההגשה
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const ev = { topic: topicId, title: document.title.split(' | ')[0], score: String(score), right: String(right), total: String(size), wrong: wrong.map((w) => w.id).join(' ') };
+      const ev = { topic: topicId, title: document.title.split(' | ')[0], score: String(score), right: String(right), total: String(size), wrong: wrong.map((w) => w.id).join(' '), good: good.join(' ') };
       // הציון מוצג לכולם; שמירה אצל המרצה וב"המסלול שלי" רק אחרי הרשמה
       setTimeout(() => needLogin(`הציון שלך: ${score}. כדי לשמור אותו ב"המסלול שלי" ולשתף את המרצה, הירשמו פעם אחת (אפשר גם לדלג).`, () => send('quiz', ev)), 900);
     });

@@ -5,7 +5,8 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { exams, EXAM_DATES } from '../../data/exams';
-import { dedupe } from '../../lib/dedupe';
+import { topicPool } from '../../lib/topic-pool';
+import { quizParts } from '../../lib/quiz';
 
 export function getStaticPaths() {
   return exams.filter((e) => e.active).map((e) => ({ params: { code: e.code }, props: { exam: e } }));
@@ -14,11 +15,12 @@ export function getStaticPaths() {
 const { exam } = Astro.props;
 const topics = (await getCollection('topics', (t) => t.data.exam === exam.code && !t.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const all = await getCollection('questions', (q) => q.data.exam === exam.code);
-const qs = dedupe(all).list;
 // כמה פעמים כל נושא הופיע בבחינות העבר (שאלות עם מועד)
 const past = new Map<string, number>();
 for (const q of all) if (q.data.sitting) past.set(q.data.topic, (past.get(q.data.topic) ?? 0) + 1);
 const maxPast = Math.max(1, ...past.values());
+const tp = await topicPool(); // אותן שאלות כמו בדף הנושא, כדי שהציון כאן ושם יהיה אותו ציון
+const scored = new Map(await Promise.all(topics.map(async (t) => [t.id, (await quizParts(t.id)).mode === 'scored'] as const)));
 const data = {
   code: exam.code,
   base: url('/'),
@@ -29,16 +31,17 @@ const data = {
     title: t.data.title,
     weight: (past.get(t.id) ?? 0) / maxPast,
     pastCount: past.get(t.id) ?? 0,
-    qids: qs.filter((q) => q.data.topic === t.id).map((q) => q.id),
+    qids: tp.pool(t.id).map((q) => q.id),
+    scored: !!scored.get(t.id),
   })),
-  titles: Object.fromEntries(qs.map((q) => [q.id, q.data.title])),
+  titles: Object.fromEntries(all.map((q) => [q.id, q.data.title])),
 };
 ---
 
 <Base title={`המסלול שלי: ${exam.code} ${exam.name}`}>
   <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url('/my/')}>המסלול שלי</a> › {exam.code} · <a href={url('/my/activity/')}><Icon name="chart" /> הפעילות שלי</a></p>
   <h1>המסלול שלי · {exam.code} {exam.name}</h1>
-  <p class="muted my-note">ההתקדמות נשמרת בדפדפן הזה. במכשיר אחר תראו רק את מה שתרגלתם שם. <a href={url('/my/#settings')}>שינוי שאלונים או קוד כיתה</a></p>
+  <p class="muted my-note"><span data-saved-where>ההתקדמות נשמרת בדפדפן הזה. במכשיר אחר תראו רק את מה שתרגלתם שם.</span> <a href={url('/my/#settings')}>שינוי שאלונים או קוד כיתה</a></p>
 
   <section class="card plan-card" id="today" aria-label="התוכנית שלי" tabindex="-1" hidden></section>
 
@@ -56,10 +59,10 @@ const data = {
 
   <section class="card">
     <h2>כל הנושאים</h2>
-    <p class="muted">לפי הסימונים שלכם בשאלות ובבחינות ההתמצאות. "חוזר בבחינות" = כמה שאלות על הנושא היו בבחינות העבר שבאתר.</p>
+    <p class="muted">הציון בנושא: חצי מהתרגול (התשובה האחרונה בכל שאלה) וחצי מבחינת ההתמצאות (הציון הגבוה). ✓ = הנושא הושלם. "חוזר בבחינות" = כמה שאלות על הנושא היו בבחינות העבר שבאתר.</p>
     <div class="table-wrap">
       <table class="my-table">
-        <thead><tr><th>נושא</th><th>מצב</th><th>תרגלתם</th><th>הצלחה</th><th>בחינת התמצאות</th><th>חוזר בבחינות</th></tr></thead>
+        <thead><tr><th>נושא</th><th>ציון</th><th>מצב</th><th>תרגלתם</th><th>הצלחה</th><th>בחינת התמצאות</th><th>חוזר בבחינות</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -94,7 +97,11 @@ const data = {
 
 <script>
   import { stampOld, readHist, topicState, recommend, weekly, STATUS_LABEL, REASON, type TopicInfo } from '../../lib/progress';
-  type D = { code: string; base: string; dates: { date: string; label?: string }[]; hasSim: boolean; topics: (TopicInfo & { pastCount: number })[]; titles: Record<string, string> };
+  import { leftText, readTopicGrade } from '../../lib/grade';
+  import { reloadOnSync, synced } from '../../lib/sync';
+  import { getStudent } from '../../lib/track';
+  reloadOnSync();
+  type D = { code: string; base: string; dates: { date: string; label?: string }[]; hasSim: boolean; topics: (TopicInfo & { pastCount: number; scored: boolean })[]; titles: Record<string, string> };
   const d: D = JSON.parse(document.getElementById('my-data')!.textContent!);
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -105,6 +112,7 @@ const data = {
   const hist = readHist();
   const states = d.topics.map((t) => topicState(t, hist));
   const day = 864e5;
+  if (synced()) $('[data-saved-where]').textContent = `ההתקדמות והציונים שמורים בחשבון שלך (${getStudent()!.email}), ומופיעים בכל מכשיר שנכנסים בו עם המייל.`;
   localStorage.setItem('rp:my', d.code); // השאלון האחרון שנפתח, ל"המסלול שלי" בתפריט
 
   // ספירה לאחור
@@ -167,9 +175,16 @@ const data = {
   states.forEach((s) => {
     const tr = el('tr');
     const td1 = el('td'); td1.append(link(topicUrl(s.topic.id), s.topic.title)); if (s.last) td1.append(el('small', 'muted my-ago', ago(s.last)));
+    const g = readTopicGrade(s.topic as D['topics'][number], hist);
+    const tdG = el('td', 'my-grade');
+    if (g.state === 'none') tdG.textContent = '–';
+    else {
+      tdG.append(el('b', '', (g.state === 'done' ? '✓ ' : '') + (g.grade ?? '–')));
+      if (g.state === 'progress') tdG.append(el('small', 'muted my-ago', 'נשאר: ' + leftText(g)));
+    }
     const td2 = el('td'); const chip = el('span', 'my-chip', STATUS_LABEL[s.status]); chip.dataset.st = s.status; td2.append(chip);
-    const td3 = el('td'); const pb = el('div', 'my-bar my-bar-sm'); const pf = el('span'); pf.style.width = Math.round((s.done / Math.max(1, s.topic.qids.length)) * 100) + '%'; pb.append(pf); td3.append(pb, el('small', '', `${s.done}/${s.topic.qids.length}`));
-    tr.append(td1, td2, td3, el('td', '', s.acc === null ? '–' : Math.round(s.acc * 100) + '%'), el('td', '', s.quiz === null ? '–' : String(s.quiz)), el('td', '', String((s.topic as any).pastCount || '–')));
+    const td3 = el('td'); const pb = el('div', 'my-bar my-bar-sm'); const pf = el('span'); pf.style.width = Math.round((g.answered / Math.max(1, g.total)) * 100) + '%'; pb.append(pf); td3.append(pb, el('small', '', `${g.answered}/${g.total}`));
+    tr.append(td1, tdG, td2, td3, el('td', '', g.practice === null ? '–' : g.practice + '%'), el('td', '', g.quiz === null ? '–' : String(g.quiz)), el('td', '', String((s.topic as any).pastCount || '–')));
     tb.append(tr);
   });
 
@@ -220,6 +235,7 @@ const data = {
   .my-next p { margin: 2px 0; }
   .my-go { font-size: 0.95rem; }
   .my-ago { display: block; }
+  .my-grade b { white-space: nowrap; }
   .table-wrap { overflow-x: auto; }
   .my-table td, .my-table th { vertical-align: middle; }
   .my-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

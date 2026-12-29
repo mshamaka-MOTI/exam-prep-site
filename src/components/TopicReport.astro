@@ -1,0 +1,22 @@
+---
+// הציון והמשוב של הסטודנט בנושא (src/lib/grade.ts). line: שורה קצרה מעל הלשוניות בדף הנושא.
+// full: כל הפירוט, בלשונית "בחינה וציון" ובסוף בחינת ההתמצאות. הציור עצמו: src/lib/topicreport.ts
+import { topicPool } from '../lib/topic-pool';
+import { url } from '../lib/url';
+
+interface Props { topic: string; scored: boolean; variant: 'line' | 'full' }
+const { topic, scored, variant } = Astro.props;
+const tp = await topicPool();
+// השאלות והשמות נכתבים פעם אחת בדף, ליד הכרטיס המלא
+const data = variant === 'full' && { id: topic, scored, base: url('/topic/' + topic + '/'), quiz: scored ? url('/quiz/' + topic + '/') : '', qs: tp.pool(topic).map((q) => [q.id, tp.title(q.id)]) };
+---
+
+{variant === 'line' ? (
+  <p class="tr-line no-print" data-topic-line aria-live="polite" hidden></p>
+) : (
+  <section class="card tr-card no-print" data-topic-report={JSON.stringify(data)} aria-label="הציון והמשוב שלי בנושא" hidden></section>
+)}
+
+<script>
+  import '../lib/topicreport';
+</script>

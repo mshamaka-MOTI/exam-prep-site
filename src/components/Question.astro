@@ -143,6 +143,9 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
     <button type="button" data-mark="bad">לא הצלחתי</button>
   </footer>
 
+  <!-- חיווי שמירה: אחרי כל תשובה, ובכניסה הבאה מה עניתם בפעם הקודמת -->
+  <p class="q-saved" aria-live="polite" hidden></p>
+
   <!-- אחרי טעות (תשובה שגויה, או "לא הצלחתי"/"חלקית"): השאלה כבר נשמרה לחזרה; מכאן לשיעור או לשאלה דומה -->
   {(lessonTitle || similar.length > 0) && (
     <aside class="after-miss" aria-label="מה עושים עם הטעות" data-similar={JSON.stringify(similar)} data-base={url('/topic/')} hidden>
@@ -157,7 +160,7 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
 
 <script>
   import { send, needLogin, verified } from '../lib/track';
-  import { mark, type Mark } from '../lib/progress';
+  import { mark, readHist, type Mark } from '../lib/progress';
   import { pickSimilar } from '../lib/similar';
   import { REVIEW } from '../data/learning';
   const KEY = 'rp:';
@@ -190,6 +193,22 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
       );
     };
     paint();
+
+    // ---- חיווי שמירה ----
+    const savedNote = card.querySelector<HTMLElement>('.q-saved')!;
+    let answeredNow = false;
+    const RESULT: Record<Mark, string> = isOpen ? { good: 'הצלחתי', partial: 'חלקית', bad: 'לא הצלחתי' } : { good: 'נכון', partial: 'חלקית', bad: 'לא נכון' };
+    const paintSaved = () => {
+      const v = localStorage.getItem(KEY + id) as Mark | null;
+      savedNote.hidden = !v;
+      if (!v) return;
+      savedNote.dataset.r = v;
+      const t = readHist()[id]?.[0];
+      savedNote.textContent = answeredNow ? `✓ התשובה נשמרה: ${RESULT[v]}` : `כבר עניתם על השאלה${t ? ' ב־' + new Date(t).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' }) : ''}: ${RESULT[v]}. אפשר לענות שוב, והתשובה האחרונה קובעת.`;
+    };
+    paintSaved();
+    document.addEventListener('rp:marked', (e) => { if ((e as CustomEvent).detail?.id === id) { answeredNow = true; paintSaved(); } });
+    document.addEventListener('rp:synced', () => { paint(); paintSaved(); });
 
     // ---- אחרי טעות: מתי השאלה תחזור לחזרה (src/lib/plan.ts dueDay), קישור לשיעור ולשאלה דומה ----
     const miss = card.querySelector<HTMLElement>('.after-miss');
@@ -241,7 +260,8 @@ const lessonTitle = tp.hasLesson(d.topic) ? tp.topicTitle(d.topic) : '';
     let checked = false; // שאלה סגורה: נבדקה בביקור הזה
     let solSeen = !sol; // שאלה פתוחה: הפתרון נפתח בביקור הזה (בלי פתרון באתר אין למה לחכות)
     const markBox = card.querySelector<HTMLElement>('.mark')!;
-    const showMark = () => { markBox.hidden = !(isOpen ? solSeen : checked); };
+    // שאלה סגורה שנענתה לא נכון: אי אפשר לסמן "הצלחתי", כי הסימון האחרון נכנס לציון הנושא
+    const showMark = () => { markBox.hidden = !(isOpen ? solSeen : checked && localStorage.getItem(KEY + id) !== 'bad'); };
     showMark();
     const unlocked = () =>
       !!localStorage.getItem(KEY + id) || // כבר תרגל את השאלה בעבר

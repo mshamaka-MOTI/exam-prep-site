@@ -7,19 +7,21 @@ import { PLAN } from '../data/learning.ts';
 export type Mark = 'good' | 'partial' | 'bad';
 const HIST = 'rp:hist';
 
-type Hist = Record<string, [number, Mark]>;
+export type Hist = Record<string, [number, Mark, 'q'?]>; // 'q': השאלה נענתה רק בבחינת התמצאות, ולא בתרגול
 
 export function readHist(): Hist {
   try { return JSON.parse(localStorage.getItem(HIST) || '{}'); } catch { return {}; }
 }
 
-/** שומר סימון של שאלה, עם הזמן */
-export function mark(id: string, r: Mark, t = Date.now()) {
-  localStorage.setItem('rp:' + id, r);
+/** שומר סימון של שאלה, עם הזמן. via 'q': מבחינת התמצאות (שאלה שכבר תורגלה נשארת "תורגלה") */
+export function mark(id: string, r: Mark, t = Date.now(), via?: 'q') {
   const h = readHist();
-  h[id] = [t, r];
+  const seen = localStorage.getItem('rp:' + id);
+  localStorage.setItem('rp:' + id, r);
+  h[id] = via === 'q' && (!seen || h[id]?.[2] === 'q') ? [t, r, 'q'] : [t, r];
   localStorage.setItem(HIST, JSON.stringify(h));
   bumpDay(t);
+  if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('rp:marked', { detail: { id } }));
 }
 
 // rp:days = כמה סימונים היו בכל יום, לפי שעון ישראל: { 'YYYY-MM-DD': מספר }.
@@ -64,6 +66,13 @@ export function readLast(): { id: string; t: number } | null {
 export type Attempt = { t: number; score: number };
 export function quizHist(topic: string): Attempt[] {
   try { return JSON.parse(localStorage.getItem('rp:quiz:' + topic) || '[]'); } catch { return []; }
+}
+
+/** ניסיונות לפי הזמן, בלי הגשה שנרשמה פעמיים (אותו ציון בתוך gap) */
+export function cleanTries(list: Attempt[], gap: number): Attempt[] {
+  const out: Attempt[] = [];
+  for (const a of [...list].sort((x, y) => x.t - y.t)) if (!out.some((b) => b.score === a.score && a.t - b.t < gap)) out.push({ t: a.t, score: a.score });
+  return out.slice(-30);
 }
 
 // ---- מצב נושא ----
