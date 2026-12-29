@@ -51,11 +51,12 @@ async function cacheFirst(req) {
 
 // מעבדות תלת־ממד ב־public/labs/: שמות הקבצים לא משתנים כשהתוכן משתנה (אין hash), ולכן קודם רשת,
 // ובלי חיבור – העותק השמור. כך תיקון במודל מגיע מיד, ועדיין עובד בלי אינטרנט אחרי ביקור אחד.
+// רק תשובה מלאה (200) נשמרת: קובצי קול נטענים בחלקים (206), ואת אלה אי אפשר לשמור במטמון.
 async function labNetworkFirst(req) {
   const cache = await caches.open(STATIC);
   try {
     const res = await withTimeout(fetch(req), 8000);
-    if (res.ok) cache.put(req, res.clone());
+    if (res.status === 200) cache.put(req, res.clone());
     return res;
   } catch {
     return (await cache.match(req, { ignoreSearch: true })) || Response.error();

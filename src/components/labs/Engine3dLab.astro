@@ -1,5 +1,6 @@
 ---
 import Icon from '../Icon.astro';
+import Narration from './Narration.astro';
 // מעבדה: המנוע בתלת־ממד (Inkworks + three.js r169, public/labs/engine-3d/).
 // לא טוענים כלום מהמודל עד שהסטודנט לוחץ: קודם תמונה ("פוסטר") וכפתור, ורק אחרי הלחיצה נוצר ה־iframe.
 // בלי JavaScript, בהדפסה ובלי WebGL: התמונה, הסבר על יחס 2:1 וקישור לדיאגרמת התזמון.
@@ -67,6 +68,8 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
     בסוף תדעו לזהות את חלקי מנגנון השסתומים, להסביר למה <b>גל הזיזים</b> מסתובב בחצי מהמהירות של <b>גל הארכובה</b> (יחס <bdi dir="ltr">2:1</bdi>), ולזהות מתי <b class="c-ov">שני השסתומים פתוחים יחד</b> (חפיפה).
   </p>
 
+  <Narration lab="engine-3d" />
+
   <div class="e3d-box">
     <figure class="e3d-poster">
       <img src={base + 'poster.webp'} width="760" height="560" loading="lazy" decoding="async"
@@ -101,6 +104,7 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
         <button type="button" class="btn option" data-ans="1">פעם אחת</button>
       </div>
       <p class="lab-fb e3d-qfb" hidden></p>
+      <div class="lab-btns"><button type="button" class="btn btn-main narr-continue" hidden>המשך ההסבר</button></div>
     </div>
     <div class="e3d-step" data-step="2" hidden>
       <p>הפעילו את המנוע. עצרו, עברו פעימה קדימה ואחורה, או גררו את המחוון ואת גרף הרמת השסתומים. עקבו אחרי הסימנים האדומים על גלגלי השיניים: הסימן בגל הארכובה חוזר למעלה בכל סיבוב, והסימן בגל הזיזים רק פעם בשני סיבובים.</p>
@@ -198,6 +202,7 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
 
 <script>
   import { url } from '../../lib/url';
+  import { mountNarration, type Cue } from '../../lib/narration';
   const root = document.querySelector<HTMLElement>('[data-lab="engine-3d"]');
   if (root) init(root);
 
@@ -213,10 +218,14 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
       if (btn) { e.preventDefault(); btn.click(); }
     });
 
+    const narr = $('.narr');
+    mountNarration(narr, root);
+
     if (!hasGL) {
       $('.e3d-start').hidden = true;
       $('.e3d-tools').hidden = true;
       $('.e3d-nogl').hidden = false;
+      narr.hidden = false; // גם בלי המודל אפשר לשמוע ולקרוא את ההסבר, ליד התמונה
       return;
     }
 
@@ -255,6 +264,16 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
       frame?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     }));
 
+    // ההסבר הקולי: בתחילת כל קטע עוברים לשלב שלו ומזיזים את המודל לרגע שמדברים עליו
+    root.addEventListener('narr:cue', (e) => {
+      const { go, at, play } = (e as CustomEvent<Cue>).detail;
+      if (go !== undefined && go !== step) show(go);
+      if (at !== undefined) call((s) => { s.setPlaying(false); s.jumpTo(at, 0); });
+      if (play) call((s) => s.setPlaying(!reduced()));
+    });
+    // אחרי שאלת הניבוי ההסבר מחכה: מביאים את השאלה למסך
+    root.addEventListener('narr:wait', () => steps[step].scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }));
+
     // נתונים חיים מהמודל (postMessage מאותו מקור)
     const live = $('.e3d-live');
     const reads = $('.e3d-reads');
@@ -263,7 +282,7 @@ const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
       const d = e.data || {};
-      if (d.type === 'inkworks-ready') { sheet = (frame.contentWindow as any).__sheet; show(step); return; }
+      if (d.type === 'inkworks-ready') { sheet = (frame.contentWindow as any).__sheet; show(step); narr.hidden = false; return; }
       if (d.type !== 'inkworks') return;
       live.hidden = false;
       if (d.phase.k !== lastPhase) {
