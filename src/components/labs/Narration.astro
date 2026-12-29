@@ -61,7 +61,7 @@ const audio = !!segs && segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.
   /* בתוך עמודת ההסבר של מעבדה: צפוף יותר */
   :global(.lab-side) > .narr, :global(.l3d-side) > .narr { padding: 8px 10px; margin-bottom: 10px; }
   :global(.lab-side) > .narr .narr-text, :global(.l3d-side) > .narr .narr-text { min-height: 0; margin-top: 6px; font-size: 0.96rem; }
-  :global(.lab-side) > .narr[data-state="idle"]:not([data-mode="text"]) .narr-text { display: none; }
+  .narr[data-auto][data-state="idle"]:not([data-mode="text"]) .narr-text { display: none; }
   @media (max-width: 640px) {
     .narr { scroll-margin-top: 110px; }
     .narr-play { flex: 1 1 100%; }
@@ -74,7 +74,8 @@ const audio = !!segs && segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.
   // אחרי שהסקריפט של המעבדה סידר את העמודה (runLab)
   setTimeout(() => document.querySelectorAll<HTMLElement>('.narr[data-auto]').forEach((el) => {
     const lab = el.closest<HTMLElement>('.lab')!;
-    lab.querySelector('.lab-side')?.prepend(el);
+    // רק בפריסת המסך האחד (labs.css). בטלפון הנגן נשאר מעל האיור, אחרת הוא מתחת לכל הפקדים
+    if (matchMedia('(min-width: 900px)').matches) lab.querySelector('.lab-side')?.prepend(el);
     mountNarration(el, lab);
     el.hidden = false;
   }), 0);
