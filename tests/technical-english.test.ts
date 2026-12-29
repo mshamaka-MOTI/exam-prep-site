@@ -106,5 +106,6 @@ test('מעבדת הקריאה בוחרת קבוצת קטעים בכל שיעור
   for (const e of ACTIVE) assert.notEqual(setFromPath(`/topic/${e.code}/technical-english/`), null, e.code);
   assert.equal(setFromPath('/topic/97006/technical-english/'), 'engine');
   assert.equal(setFromPath('/topic/773701/technical-english/'), 'drive');
+  assert.equal(setFromPath('/topic/737919/technical-english/'), 'highvolt');
   assert.equal(setFromPath('/topic/97006/brakes/'), null);
 });
