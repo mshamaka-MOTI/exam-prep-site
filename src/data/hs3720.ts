@@ -85,7 +85,7 @@ const veh10: Unit[] = [
     items: ['תפקיד ומבנה עקרוני', 'קפיצים, בולמים ומייצבים', 'מתלה תלוי, בלתי תלוי ותלוי למחצה', 'מתלים מיוחדים ברכבי שטח', 'מתלה אקטיבי ממוחשב'],
     lessons: ['773701/chassis', '97006/steering-tires-suspension', '737911/chassis', '737911/electronic-suspension', '97007/suspension'],
     labs: ['suspension', 'suspension-types', 'spring-rate', 'leaf-3d', 'susp-active'],
-    cover: 'part', gap: 'מתלים מיוחדים לרכבי שטח: מוזכר רק הסרן הקשיח' },
+    cover: 'full' },
   { n: '2', title: 'סוגי שלדות וחומרים', hours: [6, 0],
     items: ['תפקיד השלדה', 'חומרים לשלדה ולמרכב', 'ההטרחות על המסגרת', 'סוגי שלדות ומרכב נושא', 'תיקוני שלדות'],
     lessons: ['97006/chassis-types', '97006/chassis-body', '737911/chassis', '97006/engineer-topics'],
@@ -107,7 +107,7 @@ const veh10: Unit[] = [
     lessons: ['97006/engineer-topics', '97006/chassis-body', '737911/lighting'],
     labs: ['engineer-calc', 'headlight-level'],
     decks: ['annual-test'],
-    cover: 'part', gap: 'דף עבודה לסיור במכון הרישוי. תחנות הבדיקה וההכנה לטסט מכוסות' },
+    cover: 'full' },
 ];
 
 const sys11: Unit[] = [
@@ -197,7 +197,7 @@ const veh12: Unit[] = [
     lessons: ['737003/chassis', '773701/chassis', '97006/steering-tires-suspension', '97007/steering-alignment', '97006/vehicle-dynamics'],
     labs: ['steering-geo', 'alignment'],
     decks: ['alignment-lab'],
-    cover: 'part', gap: 'חישוב יחס התמסורת לכל סוג ממסרה בנפרד (מסרק, חילזון, כדורים חוזרים). יש באתר רק היחס הכללי בין ההגה לגלגל' },
+    cover: 'full' },
   { n: '11', title: 'מערכות סיוע והגברה בהיגוי', hours: [20, 10],
     items: ['היגוי הידראולי', 'היגוי חשמלי', 'היגוי ללא מוט היגוי (By Wire)'],
     lessons: ['737913/steering-systems', '737913/chassis', '97006/steering-tires-suspension', '97007/steering-alignment'],
