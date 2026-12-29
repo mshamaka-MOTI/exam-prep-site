@@ -1,0 +1,76 @@
+---
+// סימולטור לשקפים: יחס היגוי לפי סוג הממסרה. מודל ליניארי: i קבוע לכל אורך המהלך, ובממסרת חילזון וכדורים מערכת המוטות 1:1.
+// נתוני דוגמה: 5 Nm בהגה, בלי הגה כוח ובלי חיכוך, מעצור ב־35° לכל צד.
+const types = [['rack', 'מסרק וסבבת'], ['worm', 'חילזון וגזרה'], ['ball', 'כדורים חוזרים']];
+---
+<div class="rs" id="rs">
+  <div class="rs-main">
+    <svg viewBox="0 0 340 260" role="img" aria-label="גלגל ההגה מלמטה ושני הגלגלים הקדמיים במבט מלמעלה. שניהם מסתובבים לפי היחס">
+      <path d="M50 62 H290" class="rs-ax" />
+      {[['l', 50], ['r', 290]].map(([k, x]) => <g id={`rs-w${k}`} transform={`translate(${x} 62)`}><rect x="-15" y="-42" width="30" height="84" rx="9" class="rs-w" /></g>)}
+      <path d="M170 62 V120" class="rs-ax" />
+      <g id="rs-h" transform="translate(170 182)"><circle r="56" class="rs-sw" /><path d="M-54 0 H54 M0 0 V54" class="rs-sp" /><circle r="12" class="rs-hub" /><circle cy="-56" r="7" class="rs-mk" /></g>
+    </svg>
+    <div class="rs-side">
+      <fieldset class="rs-f"><legend>סוג הממסרה</legend>{types.map(([v, t], i) => <label><input type="radio" name="rs-type" value={v} checked={i === 0} /><span>{t}</span></label>)}</fieldset>
+      <label class="rs-s"><span id="rs-al"></span> <output id="rs-ao" dir="ltr"></output><input type="range" id="rs-a" /></label>
+      <label class="rs-s"><span id="rs-bl"></span> <output id="rs-bo" dir="ltr"></output><input type="range" id="rs-b" /></label>
+      <label class="rs-s"><span>סיבוב ההגה:</span> <output id="rs-to" dir="ltr"></output><input type="range" id="rs-t" min="0" max="720" step="15" value="180" /></label>
+      <dl class="rs-r"><dt>יחס ההיגוי</dt><dd id="rs-i" dir="ltr"></dd><dt>זווית הגלגלים</dt><dd id="rs-d" dir="ltr"></dd><dt>סיבובי הגה מקצה לקצה</dt><dd id="rs-n" dir="ltr"></dd><dt>מומנט ביציאה (5 Nm בהגה)</dt><dd id="rs-m" dir="ltr"></dd></dl>
+    </div>
+  </div>
+  <p class="rs-msg" id="rs-msg" role="status"></p>
+</div>
+
+<style>
+  .rs { display: grid; gap: 10px; }
+  .rs-main { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .rs svg { width: 100%; max-height: 48vh; }
+  .rs-ax { stroke: #94a3b8; stroke-width: 8; } .rs-w { fill: #334155; stroke: #94a3b8; }
+  .rs-sw { fill: none; stroke: #475569; stroke-width: 11; } .rs-sp { fill: none; stroke: #475569; stroke-width: 9; } .rs-hub { fill: #94a3b8; } .rs-mk { fill: #ea580c; }
+  .rs-side { display: grid; gap: 8px; }
+  .rs-f { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; } .rs-f legend { font-weight: 600; padding: 0; margin-bottom: 2px; }
+  .rs-f label { position: relative; } .rs-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+  .rs-f span { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 14px; border: 1px solid var(--line); border-radius: var(--r-1); background: var(--surface); }
+  .rs-f input:checked + span { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); } .rs-f input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .rs-s { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; font-weight: 600; } .rs-s input { grid-column: 1 / -1; width: 100%; min-height: 28px; direction: ltr; accent-color: var(--accent); }
+  .rs-r { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; } .rs-r dt { color: var(--muted); } .rs-r dd { margin: 0; font-weight: 700; }
+  .rs-msg { margin: 0; padding: 8px 12px; min-height: 3.2em; border-inline-start: 4px solid var(--good); background: var(--good-bg); }
+  .rs-msg.warn { border-color: var(--warn-line); background: var(--warn-bg); }
+  @media (max-width: 700px) { .rs-main { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const root = document.getElementById('rs')!;
+  const $ = (s: string) => document.getElementById('rs-' + s)!;
+  const inp = (s: string) => $(s) as HTMLInputElement;
+  type P = [label: string, unit: string, min: number, max: number, step: number, val: number];
+  const T: Record<string, { a: P; b: P; i: (a: number, b: number) => number }> = {
+    rack: { a: ['רדיוס הסבבת, r:', 'mm', 6, 12, 0.5, 8], b: ['אורך זרוע ההיגוי, L:', 'mm', 100, 160, 5, 120], i: (r, l) => l / r },
+    worm: { a: ['שיני הגלגל השלם, z₂:', '', 14, 48, 1, 18], b: ['התחלות החילזון, z₁:', '', 1, 3, 1, 1], i: (z2, z1) => z2 / z1 },
+    ball: { a: ['פסיעת הבורג, p:', 'mm', 8, 16, 0.5, 11], b: ['רדיוס הגזרה, r:', 'mm', 25, 45, 1, 35], i: (p, r) => (2 * Math.PI * r) / p },
+  };
+  const type = () => root.querySelector<HTMLInputElement>('input[name=rs-type]:checked')!.value;
+  const setup = () => {
+    for (const k of ['a', 'b'] as const) {
+      const [l, , min, max, step, val] = T[type()][k], e = inp(k);
+      $(k + 'l').textContent = l; e.min = `${min}`; e.max = `${max}`; e.step = `${step}`; e.value = `${val}`;
+    }
+  };
+  const draw = () => {
+    const t = T[type()], a = +inp('a').value, b = +inp('b').value, th = +inp('t').value;
+    const i = t.i(a, b), full = 35 * i, stop = th >= full, hand = Math.min(th, full), d = hand / i;
+    $('ao').textContent = `${a} ${t.a[1]}`; $('bo').textContent = `${b} ${t.b[1]}`; $('to').textContent = `${th}°`;
+    $('i').textContent = `${i.toFixed(1)} : 1`; $('d').textContent = `${d.toFixed(1)}°`;
+    $('n').textContent = ((2 * full) / 360).toFixed(1); $('m').textContent = `${(5 * i).toFixed(0)} Nm`;
+    $('h').setAttribute('transform', `translate(170 182) rotate(${hand})`);
+    $('wl').setAttribute('transform', `translate(50 62) rotate(${d})`); $('wr').setAttribute('transform', `translate(290 62) rotate(${d})`);
+    let c = '', m = 'תחום מתאים לרכב פרטי: ההגה מגיב מספיק מהר, והכוח סביר עם הגה כוח.';
+    if (stop) { c = 'warn'; m = 'הגענו למעצור: הגלגלים ב־35°. סיבוב נוסף של ההגה לא מוסיף זווית.'; }
+    else if (i < 12) { c = 'warn'; m = 'יחס נמוך: תגובה מהירה, אבל ההגה כבד וכל תזוזה קטנה מורגשת. מתאים לרכב ספורט.'; }
+    else if (i >= 19.5) m = 'יחס גבוה: ההגה קל, אבל צריך הרבה סיבובים. מתאים לרכב כבד.';
+    $('msg').className = `rs-msg ${c}`; if ($('msg').textContent !== m) $('msg').textContent = m;
+  };
+  root.addEventListener('input', (e) => { if ((e.target as HTMLInputElement).name === 'rs-type') setup(); draw(); });
+  setup(); draw();
+</script>

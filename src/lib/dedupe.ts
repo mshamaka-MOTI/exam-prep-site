@@ -6,7 +6,8 @@ import type { CollectionEntry } from 'astro:content';
 type Q = CollectionEntry<'questions'>;
 const norm = (s: string) => s.replace(/[\s.,:;׳'"״־\-–]/g, '').replace(/שניים/g, '2');
 
-function key(q: Q) {
+/** מפתח הזהות של שאלה סגורה (null לשאלה פתוחה). משמש גם את "שאלה דומה" (src/lib/similar.ts). */
+export function key(q: Q) {
   const d = q.data;
   if (d.kind !== 'closed' || !d.options?.length || !d.answer) return null;
   return `${d.exam}|${norm(d.options[d.answer - 1])}|${d.options.map(norm).sort().join('|')}`;

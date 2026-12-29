@@ -478,12 +478,12 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
   .print-note { border: 1px solid #b08900; background: none; }
 }
 
-/* סרטון יוטיוב בתוך סיכום נושא: כרטיס, ובלחיצה נגן בתוך הדף */
+/* סרטון יוטיוב בתוך סיכום נושא: כרטיס, ובלחיצה נגן בתוך הדף (.yt-play), או קישור שנפתח ביוטיוב (.yt-link) */
 .yt { display: flex; gap: 14px; align-items: flex-start; margin: 14px 0 20px; padding: 10px; max-width: 680px; border: 1px solid var(--accent-line); border-radius: var(--r-2); background: var(--accent-soft); }
-.yt-play { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; line-height: 0; }
-.yt-play img { width: 168px; height: 94px; object-fit: cover; border-radius: 8px; }
-.yt-play::after { content: "▶"; position: absolute; inset: 0; margin: auto; width: 44px; height: 32px; line-height: 32px; text-align: center; color: #fff; font-size: 16px; background: rgba(200, 0, 0, 0.88); border-radius: 9px; }
-.yt-play:hover::after { background: #e00; }
+.yt-play, .yt-link { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; line-height: 0; }
+.yt-play img, .yt-link img { width: 168px; height: 94px; object-fit: cover; border-radius: 8px; }
+.yt-play::after, .yt-link::after { content: "▶"; position: absolute; inset: 0; margin: auto; width: 44px; height: 32px; line-height: 32px; text-align: center; color: #fff; font-size: 16px; background: rgba(200, 0, 0, 0.88); border-radius: 9px; }
+.yt-play:hover::after, .yt-link:hover::after { background: #e00; }
 .yt-dur { position: absolute; bottom: 5px; left: 5px; background: rgba(0, 0, 0, 0.78); color: #fff; font-size: 0.75rem; line-height: 1.4; padding: 0 5px; border-radius: 4px; direction: ltr; }
 .yt-text { display: grid; gap: 2px; font-size: 0.92rem; line-height: 1.5; min-width: 0; }
 .yt-tag { color: var(--accent); font-size: 0.8rem; }
@@ -495,8 +495,9 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
 .yt-frame iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; background: #000; }
 .yt-cc { display: none; font-size: 0.8rem; color: var(--muted); }
 .yt.yt-open .yt-cc { display: block; }
-@media (max-width: 560px) { .yt { flex-direction: column; } .yt-play img { width: 100%; height: auto; aspect-ratio: 16 / 9; } }
-@media print { .yt-play, .yt-frame { display: none; } .yt { background: none; } }
+.yt-words { font-size: 0.8rem; color: var(--muted); }
+@media (max-width: 560px) { .yt { flex-direction: column; } .yt-play img, .yt-link img { width: 100%; height: auto; aspect-ratio: 16 / 9; } }
+@media print { .yt-play, .yt-link, .yt-frame { display: none; } .yt { background: none; } }
 
 /* קריאוּת השאלות: טקסט כהה וגדול יותר, תשובות עם מסגרת ברורה */
 .q-body { font-size: 1.06rem; color: var(--ink-strong); }
@@ -591,6 +592,12 @@ html.a11y-contrast .site-footer a { color: #ffff66; }
 .conf-btn[aria-pressed="true"] { background: var(--blue-3); color: var(--blue-11); border-color: var(--blue-9); box-shadow: inset 0 0 0 1px var(--blue-9); font-weight: 600; }
 .opt-notes { margin: 8px 0 0; padding: 8px 12px; border-inline-start: 4px solid var(--accent); background: var(--surface); }
 .opt-notes p { margin: 4px 0; }
+/* אחרי טעות (Question.astro): מתי השאלה חוזרת לחזרה, חזרה לשיעור ושאלה דומה */
+.after-miss { margin: 10px 0 0; padding: 8px 12px; border-inline-start: 4px solid var(--bad); background: var(--surface); }
+.after-miss[hidden] { display: none; }
+.after-miss p { margin: 0 0 8px; }
+.after-miss-row { display: flex; flex-wrap: wrap; gap: 8px; }
+@media print { .after-miss { display: none !important; } }
 .skip-link { font: inherit; font-size: 0.9rem; background: none; border: 0; padding: 4px 6px; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .gate-note { font-size: 0.85rem; color: var(--muted); margin: 4px 0 0; }
 .q-actions .btn:disabled { opacity: 0.55; cursor: not-allowed; }
