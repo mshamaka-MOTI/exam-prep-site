@@ -1,7 +1,7 @@
 // נגן ההסבר הקולי של המעבדות (src/components/labs/Narration.astro). התסריטים: src/data/narration.ts.
-// הנגן לא מכיר את המודל: בתחילת כל קטע הוא שולח אירוע narr:cue ({ go, at, play }) והמעבדה מזיזה את המודל.
+// הנגן לא מכיר את המודל: בתחילת כל קטע הוא שולח אירוע narr:cue ({ go, at, cmd, play }) והמעבדה מזיזה את המודל.
 // לעולם לא מתחיל לבד. שלושה מצבים: audio (קובצי קול), speech (הקול העברי של המכשיר), text (קריאה בלבד).
-export type Cue = { go?: number; at?: number; play?: boolean };
+export type Cue = { go?: number; at?: number; cmd?: string; play?: boolean };
 export type Mode = 'audio' | 'speech' | 'text';
 type State = 'idle' | 'playing' | 'paused' | 'waiting' | 'ended';
 
@@ -53,7 +53,7 @@ export function mountNarration(el: HTMLElement, lab: HTMLElement) {
   };
   const cue = () => {
     const d = items[i].dataset;
-    const detail: Cue = { go: d.go === undefined ? undefined : Number(d.go), at: d.at === undefined ? undefined : Number(d.at), play: d.play === undefined ? undefined : true };
+    const detail: Cue = { go: d.go === undefined ? undefined : Number(d.go), at: d.at === undefined ? undefined : Number(d.at), cmd: d.cmd, play: d.play === undefined ? undefined : true };
     el.dispatchEvent(new CustomEvent<Cue>('narr:cue', { bubbles: true, detail }));
   };
   const silence = () => {

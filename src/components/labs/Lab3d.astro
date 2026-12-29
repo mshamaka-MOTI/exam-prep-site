@@ -7,6 +7,9 @@ import '../../styles/labs.css';
 import '../../styles/motion.css';
 import { url } from '../../lib/url';
 import { isHeld } from '../../data/held-questions';
+// הסבר קולי: מופיע רק במעבדות שיש להן תסריט ב־src/data/narration.ts
+import Narration from './Narration.astro';
+import { NARRATION } from '../../data/narration';
 
 interface Props {
   id: string;                 // מזהה המעבדה (data-lab)
@@ -47,6 +50,8 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
   <h2>{p.stepTitle}</h2>
   <p class="lab-meta"><span class="chip">כ־{p.minutes} דקות</span> <span set:html={p.goal} /></p>
 
+  {NARRATION[p.id] && <Narration lab={p.id} />}
+
   <div class="l3d-box">
     <figure class="l3d-poster">
       <img src={base + 'poster.webp'} width={W} height={H} alt={p.alt} loading="lazy" decoding="async" style={`aspect-ratio:${W}/${H}`} />
@@ -75,6 +80,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
         {p.question.options.map((o) => <button type="button" class="btn option" data-ans={o.ok ? '1' : '0'}>{o.label}</button>)}
       </div>
       <p class="lab-fb l3d-qfb" hidden></p>
+      {NARRATION[p.id] && <div class="lab-btns"><button type="button" class="btn btn-main narr-continue" hidden>המשך ההסבר</button></div>}
     </div>
     <div class="l3d-step" data-step="2" hidden><p>{p.motionText}</p></div>
     <div class="l3d-step" data-step="3" hidden>
@@ -181,6 +187,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
 </style>
 
 <script>
+  import { mountNarration, type Cue } from '../../lib/narration';
   document.querySelectorAll<HTMLElement>('[data-l3d]').forEach(init);
 
   function init(root: HTMLElement) {
@@ -188,10 +195,13 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
     const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
     const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
     root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
+    const narr = root.querySelector<HTMLElement>('.narr');
+    if (narr) mountNarration(narr, root);
     if (!hasGL) {
       $('.l3d-start').hidden = true;
       $('.l3d-tools').hidden = true;
       $('.l3d-nogl').hidden = false;
+      if (narr) narr.hidden = false; // גם בלי המודל אפשר לשמוע ולקרוא את ההסבר, ליד התמונה
       return;
     }
 
@@ -231,6 +241,16 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
       frame?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
     }));
 
+    // ההסבר הקולי: בתחילת כל קטע עוברים לשלב שלו ומעבירים את המודל לרגע (at) או למצב (cmd) שמדברים עליו
+    root.addEventListener('narr:cue', (e) => {
+      const { go, at, cmd, play } = (e as CustomEvent<Cue>).detail;
+      if (go !== undefined && go !== step) show(go);
+      if (at !== undefined) call((s) => { s.setPlaying(false); s.jumpTo(at, 0); });
+      if (cmd) call((s) => s.model.command?.(cmd));
+      if (play) call((s) => s.setPlaying(!reduced()));
+    });
+    root.addEventListener('narr:wait', () => steps[step].scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }));
+
     // נתונים חיים מהמודל (postMessage מאותו מקור). הנוסחה מגיעה כ־HTML שהמנגנון עצמו בונה מתוך מספרים.
     const live = $('.l3d-live');
     const reads = $('.l3d-reads');
@@ -239,7 +259,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
     window.addEventListener('message', (e) => {
       if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
       const d = e.data || {};
-      if (d.type === 'inkworks-ready') { sheet = (frame.contentWindow as any).__sheet; show(step); return; }
+      if (d.type === 'inkworks-ready') { sheet = (frame.contentWindow as any).__sheet; show(step); if (narr) narr.hidden = false; return; }
       if (d.type !== 'inkworks') return;
       live.hidden = false;
       if (d.phase.k !== lastPhase) {
