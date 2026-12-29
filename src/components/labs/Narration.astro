@@ -1,0 +1,65 @@
+---
+// נגן ההסבר הקולי של מעבדה: הפעלה ועצירה, מעבר בין קטעים, והטקסט של הקטע ליד. לא מתחיל לבד.
+// התסריט: src/data/narration.ts. קובצי הקול: public/labs/<lab>/voice/<id>.mp3. ההתנהגות: src/lib/narration.ts.
+// המעבדה עצמה קוראת ל־mountNarration, מאזינה ל־narr:cue ומסירה את hidden כשהמודל מוכן.
+import fs from 'node:fs';
+import path from 'node:path';
+import Icon from '../Icon.astro';
+import '../../styles/motion.css';
+import { NARRATION, VOICE } from '../../data/narration';
+import { url } from '../../lib/url';
+
+interface Props { lab: string }
+const { lab } = Astro.props;
+const segs = NARRATION[lab];
+const dir = path.join(process.cwd(), 'public', 'labs', lab, 'voice');
+// קול מוכן רק כשכל הקטעים הוקלטו, כדי שהסבר לא יעבור באמצע מקול לקול
+const audio = segs.every((s) => fs.existsSync(path.join(dir, `${s.id}.mp3`)));
+---
+
+<div class="narr no-print" data-audio={audio ? '1' : '0'} role="group" aria-label="הסבר קולי על המודל" hidden>
+  <div class="motion-ctl narr-ctl">
+    <button type="button" class="motion-btn motion-play narr-play"><Icon name="play" class="narr-i-play" /><Icon name="pause" class="narr-i-pause" /><span>הפעלת ההסבר</span></button>
+    <button type="button" class="motion-btn narr-prev" aria-label="לקטע הקודם בהסבר">→ הקודם</button>
+    <button type="button" class="motion-btn narr-next" aria-label="לקטע הבא בהסבר">הבא ←</button>
+    <span class="motion-step narr-count"></span>
+  </div>
+  <p class="narr-text"></p>
+  <p class="narr-note muted" hidden></p>
+  <details class="narr-all">
+    <summary>כל הטקסט של ההסבר{audio && ', וקרדיט לקול'}</summary>
+    <ol>
+      {segs.map((s) => (
+        <li><button type="button" data-seg={s.id} data-src={audio ? url(`/labs/${lab}/voice/${s.id}.mp3`) : undefined} data-go={s.go} data-at={s.at} data-play={s.play ? '' : undefined} data-wait={s.wait ? '' : undefined}>{s.text}</button></li>
+      ))}
+    </ol>
+    {audio && <p class="narr-credit muted">קול ממוחשב: <a href={VOICE.source} target="_blank" rel="noopener">{VOICE.name}, מאת <bdi dir="ltr">{VOICE.by}</bdi></a>, ברישיון <a href={VOICE.licenseUrl} target="_blank" rel="license noopener"><bdi dir="ltr">{VOICE.license}</bdi></a>. הקטעים הופקו בקול הזה מתוך הטקסט שלמעלה.</p>}
+  </details>
+</div>
+
+<style>
+  .narr { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); border-inline-start: 5px solid var(--accent); scroll-margin-top: 126px; }
+  :global(html.lab-focus) .narr { scroll-margin-top: 14px; }
+  .narr-ctl { justify-content: flex-start; margin: 0; }
+  .narr-play { min-width: 150px; }
+  .narr-play[hidden] { display: none; }
+  .narr :global(.narr-i-pause) { display: none; }
+  .narr[data-state="playing"] :global(.narr-i-pause) { display: inline-block; }
+  .narr[data-state="playing"] :global(.narr-i-play) { display: none; }
+  /* גובה קבוע לשלוש שורות, כדי שהמודל לא יקפוץ כשהטקסט מתחלף */
+  .narr-text { margin: 10px 0 0; min-height: 5em; line-height: 1.65; }
+  .narr-note { margin: 4px 0 0; font-size: 0.88rem; }
+  .narr-credit { margin: 8px 0 0; font-size: 0.85rem; }
+  .narr-all { margin-top: 6px; font-size: 0.92rem; }
+  .narr-all summary { cursor: pointer; min-height: 32px; }
+  .narr-all ol { margin: 6px 0 0; padding-inline-start: 1.6em; }
+  .narr-all button { font: inherit; color: inherit; text-align: start; background: none; border: 0; padding: 6px 4px; min-height: 44px; cursor: pointer; border-radius: var(--r-2); }
+  .narr-all button:hover { background: var(--accent-soft); }
+  .narr-all button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .narr-all button[aria-current] { font-weight: 600; background: var(--accent-soft); }
+  @media (max-width: 640px) {
+    .narr { scroll-margin-top: 110px; }
+    .narr-play { flex: 1 1 100%; }
+    .narr-text { min-height: 8em; }
+  }
+</style>
