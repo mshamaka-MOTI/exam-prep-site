@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { landingAd } from '../src/data/ads.ts';
 
 const card = readFileSync(new URL('../src/components/SponsoredAd.astro', import.meta.url), 'utf8');
-const welcome = readFileSync(new URL('../src/pages/welcome.astro', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 
 test('כרטיס הפרסום מסומן "פרסום" בבירור', () => {
   assert.match(card, /<span class="ad-pill">פרסום<\/span>/);
@@ -27,6 +27,6 @@ test('הפרסומת בדף הנחיתה: נתונים מלאים ותמונות
   for (const src of [landingAd.image.src, landingAd.image.src2x]) {
     assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), `חסרה תמונה: ${src}`);
   }
-  assert.match(welcome, /\{landingAd\.active && \(/);
-  assert.match(welcome, /<SponsoredAd ad=\{landingAd\} \/>/);
+  assert.match(home, /\{landingAd\.active && \(/);
+  assert.match(home, /<SponsoredAd ad=\{landingAd\} \/>/);
 });

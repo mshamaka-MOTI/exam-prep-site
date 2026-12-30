@@ -1,0 +1,19 @@
+---
+// כרטיס שאלה אחד, בלי דף מסביב: התרגול המעורב (src/pages/practice) טוען רק את השאלות שנבחרו.
+// אותו רכיב כמו בדף הנושא, ולכן הרמזים, הפתרון, הסימון והדיווח זהים.
+import { getCollection } from 'astro:content';
+import Question from '../../components/Question.astro';
+import { exams } from '../../data/exams';
+import { topicPool } from '../../lib/topic-pool';
+
+export const partial = true;
+export async function getStaticPaths() {
+  const live = new Set(exams.filter((e) => e.active).map((e) => e.code));
+  const tp = await topicPool();
+  const topics = await getCollection('topics', (t) => !t.data.draft && live.has(t.data.exam));
+  const ids = new Set(topics.flatMap((t) => tp.pool(t.id).map((q) => q.id)));
+  return (await getCollection('questions', (q) => ids.has(q.id))).map((q) => ({ params: { id: q.id }, props: { q } }));
+}
+const { q } = Astro.props;
+---
+<Question q={q} />

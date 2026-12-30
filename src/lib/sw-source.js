@@ -7,7 +7,8 @@ const PAGES = 'mt-pages';
 const STATIC = 'mt-static';
 const CORE = 'mt-core-' + VERSION;
 const OFFLINE = BASE + 'offline/';
-const CORE_URLS = [BASE, OFFLINE, BASE + 'manifest.webmanifest', BASE + 'favicon.svg', BASE + 'icons/icon-192.png'];
+// דפי האזורים: דף הבית מעביר לאזור, ולכן גם הם צריכים להיפתח בלי אינטרנט
+const CORE_URLS = [BASE, BASE + 'mahat/', BASE + 'college/', BASE + 'hs/', BASE + 'teach/', OFFLINE, BASE + 'manifest.webmanifest', BASE + 'favicon.svg', BASE + 'icons/icon-192.png'];
 const SWR_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'i.ytimg.com'];
 
 self.addEventListener('install', (e) => {

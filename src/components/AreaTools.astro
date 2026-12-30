@@ -1,0 +1,29 @@
+---
+// "עוד באזור": קישורים קצרים מתחת לשאלונים, בכל האזורים באותו מבנה
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+import { url } from '../lib/url';
+interface Props { title: string; items: { href: string; icon: IconName; name: string; text: string }[] }
+const { title, items } = Astro.props;
+---
+
+<section class="at" aria-labelledby="at-title">
+  <h2 id="at-title">{title}</h2>
+  <ul>
+    {items.map((i) => (
+      <li><a href={url(i.href)}><Icon name={i.icon} /><span><b>{i.name}</b><small>{i.text}</small></span></a></li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .at { margin: 28px 0 12px; }
+  .at h2 { font-size: 1.15rem; margin: 0 0 10px; }
+  .at ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .at a { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; min-height: 64px; height: 100%; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+  .at a:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .at a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .at a :global(svg) { font-size: 22px; color: var(--accent); }
+  .at span { display: grid; }
+  .at small { color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+</style>

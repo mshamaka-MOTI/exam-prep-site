@@ -40,6 +40,8 @@ import { url } from '../lib/url';
 
 <script>
   import { auth, getStudent, setStudent, saveStudent, verified, isLecturer, needLogin, applyClasses } from '../lib/track';
+  import { areaOfStudent } from '../data/areas';
+  import { setArea } from '../lib/area';
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const root = $('jn');
@@ -71,6 +73,7 @@ import { url } from '../lib/url';
     localStorage.removeItem(KEY);
     const { s: st, changed } = applyClasses(getStudent()!, r.classes);
     setStudent(st);
+    if (areaOfStudent(st)) setArea(areaOfStudent(st)); // הכיתה קובעת את האזור
     if (changed) { saveStudent(st); document.dispatchEvent(new CustomEvent('rp:path')); }
     const name = r.cls?.name ?? clsName;
     if (r.added) say(`✓ הצטרפתם לכיתה "${name}"`, 'המרצה רואה עכשיו את ההתקדמות שלכם, והבחינות של הכיתה נוספו למסלול שלכם. בהצלחה!');

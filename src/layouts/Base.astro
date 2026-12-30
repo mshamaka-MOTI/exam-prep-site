@@ -7,7 +7,9 @@ import '../styles/motion.css';
 import { url } from '../lib/url';
 import { owner, feedback, app } from '../data/site';
 import { FRAMEWORKS, YEARS } from '../data/paths';
+import { SPECS } from '../data/areas';
 import PlanWizard from '../components/PlanWizard.astro';
+import AreaMenu from '../components/AreaMenu.astro';
 
 interface Props {
   title: string;
@@ -57,6 +59,7 @@ const contact = [
         if (s && s.role === 'lecturer' && s.token) document.documentElement.classList.add('mode-lecturer');
       } catch {}
     </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
@@ -75,7 +78,11 @@ const contact = [
         </div>
       )}
       <div class="wrap header-row">
-        <a href={url('/welcome/')} class="brand">
+        <button type="button" class="menu-btn" id="menu-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          תפריט
+        </button>
+        <a href={url('/#home')} class="brand">
           <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
             <g fill="none" stroke-linecap="round" transform="translate(0 -2)">
               <path d="M12.95 47A22 22 0 1 1 51.05 47" stroke="currentColor" stroke-width="5" />
@@ -90,27 +97,15 @@ const contact = [
             <small>הדרך הבטוחה להצלחה</small>
           </span>
         </a>
+        <!-- האזור שנבחר בדף השער. מוצג רק כשיש אזור -->
+        <p class="area-chip" id="area-chip" hidden><a class="area-home"></a><a class="area-swap" href={url('/#areas')}>החלפה</a></p>
         <nav aria-label="ניווט ראשי">
-          <a href={url('/#tracks')}>כל השאלונים</a>
-          <a href={url('/hs/')} aria-current={Astro.url.pathname.includes('/hs/') ? 'page' : undefined}>מורים בתיכון</a>
           <a href={url('/animations/')} aria-current={Astro.url.pathname.endsWith('/animations/') ? 'page' : undefined}>אנימציות</a>
           <a href={url('/my/')} class="nav-my" aria-current={Astro.url.pathname.includes('/my/') ? 'page' : undefined}>המסלול שלי</a>
-          <a href={url('/resources/')} aria-current={Astro.url.pathname.endsWith('/resources/') ? 'page' : undefined}>חומרי עזר</a>
-          <a href={url('/databases/')} aria-current={Astro.url.pathname.endsWith('/databases/') ? 'page' : undefined}>מאגרי מידע</a>
-          <details class="nav-more" id="nav-more">
-            <summary>עוד</summary>
-            <div class="nav-more-menu">
-              <a href={url('/circular/')} aria-current={Astro.url.pathname.endsWith('/circular/') ? 'page' : undefined}>חוזר מפמ"ר</a>
-              <a href={url('/strategy/')} aria-current={Astro.url.pathname.endsWith('/strategy/') ? 'page' : undefined}>איך מתכוננים</a>
-              <a href={url('/project/')} aria-current={Astro.url.pathname.includes('/project/') ? 'page' : undefined}>פרויקט גמר מה&quot;ט</a>
-              <a href={url('/english/')} aria-current={Astro.url.pathname.includes('/english/') ? 'page' : undefined}>תרגול אנגלית טכנית</a>
-              <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor" /><path d="M4 8l8 2 8-2M12 10v5M12 15l-4 6M12 15l4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-                <span class="btn-label">נגישות</span>
-              </button>
-              {owner.name && <a href={url('/welcome/#about')}>אודות</a>}
-            </div>
-          </details>
+          <button type="button" class="a11y-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor" /><path d="M4 8l8 2 8-2M12 10v5M12 15l-4 6M12 15l4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <span class="btn-label">נגישות</span>
+          </button>
           <button type="button" class="a11y-btn app-btn" id="app-btn" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v7M9 11l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             <span class="btn-label">התקנת האפליקציה</span>
@@ -257,6 +252,21 @@ const contact = [
                 )))}
               </div>
             </fieldset>
+            <fieldset class="gate-paths gate-specs" hidden>
+              <legend>באיזו התמחות?</legend>
+              <div class="gate-fws">
+                {SPECS.map((x) => (
+                  <label class="gate-path">
+                    <input type="radio" name="spec" value={x.id} />
+                    <span><b>{x.id}</b><small class="spec-name">{x.name}</small></span>
+                  </label>
+                ))}
+              </div>
+              <label class="gate-other">
+                <input type="radio" name="spec" value="both" />
+                <span>עוד לא יודע/ת, להציג את שתיהן</span>
+              </label>
+            </fieldset>
             <p class="gate-mine" aria-live="polite" hidden></p>
           </div>
           <label class="gate-name">שם מלא
@@ -327,10 +337,13 @@ const contact = [
           <button type="button" class="btn gate-back">→ חזרה</button>
           <button class="btn btn-main gate-go" type="submit">כניסה</button>
         </div>
+        <!-- בשיעור או בתרגול אי אפשר לסגור את החלון בלי כניסה, אבל תמיד אפשר לחזור לדף האזור, שפתוח לכולם -->
+        <p class="gate-out" hidden><a href={url('/')}>→ חזרה לדף הראשי, בלי כניסה</a></p>
         <small>הפרטים נשמרים בדפדפן ונשלחים למנהל האתר ולמרצים של הכיתה בלבד, יחד עם ההתקדמות והציונים.</small>
       </form>
     </dialog>
     <PlanWizard />
+    <AreaMenu />
 
     <script>
       // הערה על הדף: נשלחת כמו הערה על שאלה (לשונית "הערות"), עם כתובת הדף. כמו שם, נשלחת רק אחרי הרשמה
@@ -373,6 +386,8 @@ const contact = [
       import { readHist } from '../lib/progress';
       import { syncHistory, synced } from '../lib/sync';
       import { SYNC } from '../data/learning';
+      import { AREAS, FW_AREA, areaOfStudent, isOpenPage, specOf, withSpec, type SpecId } from '../data/areas';
+      import { readArea, setArea, areaInfo, readView, setSpecLater, specLater } from '../lib/area';
       const gate = document.getElementById('gate') as HTMLDialogElement;
       const form = document.getElementById('gate-form') as HTMLFormElement;
       const who = document.getElementById('who') as HTMLButtonElement;
@@ -389,14 +404,31 @@ const contact = [
         who.textContent = !s ? 'כניסה / הרשמה' : isLecturer(s) ? s.name + ' · מרצה' : s.name + ' · ' + s.group;
       };
 
-      // דפי הניהול של בעל האתר נפתחים בלי ההרשמה הכללית (יש להם כניסה משלהם)
+      // השער, האזורים ודפי המידע פתוחים לכולם. שיעור, תרגול ומבחן נפתחים אחרי כניסה (הרשימה: isOpenPage ב־src/data/areas.ts)
       const rel = '/' + location.pathname.slice(url('/').length);
-      // דף הנחיתה (welcome) נפתח לכל מבקר בלי חלון ההרשמה; ההרשמה מגיעה כשממשיכים לאתר
-      // גם נתיב התיכון ומפות ההתמחויות (hs, hs/3710, hs/3720) פתוחים. המצגות שמתחתיהן נשארות אחרי כניסה
-      const adminPage = /^\/((admin|welcome)(\/|$)|hs(\/37\d0)?\/?$)/.test(rel);
-      // ההרשמה חובה: בלי משתמש מחובר (ובלי מסגרת וכיתה) אי אפשר לסגור את החלון
+      const openPage = isOpenPage(rel);
+      const adminPage = /^\/admin(\/|$)/.test(rel); // לדפי הניהול יש כניסה משלהם
+      // בשיעור ובתרגול ההרשמה חובה: בלי משתמש מחובר (ובלי מסגרת וכיתה) אי אפשר לסגור את החלון
       const ready = () => verified() && !needsProfile();
-      const canClose = () => ready() || adminPage;
+      const canClose = () => ready() || openPage;
+
+      // האזור: מי שהגיע ישר לדף אזור (קישור מחבר) בלי לבחור בשער, זה האזור שלו מעכשיו
+      const pageArea = AREAS.find((a) => rel === a.path || rel + '/' === a.path);
+      if (pageArea && !readArea()) setArea(pageArea.id);
+      const chip = document.getElementById('area-chip')!;
+      const showArea = () => {
+        const a = areaInfo();
+        chip.hidden = !a;
+        if (!a) return;
+        const home = chip.querySelector<HTMLAnchorElement>('.area-home')!;
+        home.textContent = a.name;
+        home.href = url(a.path);
+        chip.querySelector('.area-swap')!.setAttribute('aria-label', 'החלפת אזור, עכשיו: ' + a.name);
+        $g<HTMLAnchorElement>('.gate-out a').href = url(a.path);
+      };
+      document.addEventListener('rp:path', showArea);
+      // כפתורים בדפים שפותחים את חלון הכניסה או את עדכון הפרטים
+      document.addEventListener('click', (e) => { if ((e.target as Element).closest?.('[data-open-profile]')) who.click(); });
       let afterLogin: (() => void) | null = null; // פעולה שחיכתה להרשמה (למשל שמירת ציון)
       gate.addEventListener('close', () => { if (!ready()) afterLogin = null; });
       gate.addEventListener('cancel', (e) => { if (!canClose()) e.preventDefault(); });
@@ -439,6 +471,7 @@ const contact = [
         goBtn.textContent = GO[s] ?? '';
         backBtn.hidden = !(s === 'link' || s === 'pend' || s === 'lreq');
         $g('.gate-x').hidden = !canClose();
+        $g('.gate-out').hidden = canClose() || s === 'busy';
         $g('.gate-wait').hidden = false;
         msg();
         if (s === 'stu') paintStu();
@@ -448,12 +481,14 @@ const contact = [
       // ---- סטודנט מחובר: מסגרת, כיתה ושם ----
       const fw = () => pick('fw');
       const year = () => (fw() && fw() !== 'other' ? pick('year') : '');
+      const spec = () => (fw() === 'moe' ? pick('spec') : '') as SpecId | 'both' | '';
       const samePlace = (s: Student | null) => !!s?.fw && s.fw === fw() && (s.year ?? '') === year();
       const paintStu = () => {
         const s0 = getStudent();
         const f = fw();
         $g('.gate-me').textContent = s0 ? 'מחובר/ת עם ' + s0.email + (s0.classes?.length ? ' · ' + classesText(s0.classes) : '') : '';
         $g('.gate-years').hidden = !f || f === 'other';
+        $g('.gate-specs').hidden = f !== 'moe';
         $g('.gate-years legend').textContent = f === 'mahat' ? 'באיזו שנה?' : 'באיזו כיתה?';
         gate.querySelectorAll<HTMLElement>('.gate-years [data-fw]').forEach((el) => {
           el.hidden = el.dataset.fw !== f;
@@ -462,15 +497,17 @@ const contact = [
         // מה הסטודנט יקבל לפי הבחירה, כדי שיראה שהשיבוץ נעשה בשבילו
         const mine = $g('.gate-mine');
         const own = defaultExams(f, year());
-        const codes = samePlace(s0) ? myExams(s0!.path, s0!.hv, s0!.exams) : own.length ? [...new Set([...own, ...(classPreset(s0?.classes)?.exams ?? [])])] : own;
-        mine.hidden = !(f === 'other' || (f && year()));
+        const base = samePlace(s0) ? myExams(s0!.path, s0!.hv, s0!.exams) : own.length ? [...new Set([...own, ...(classPreset(s0?.classes)?.exams ?? [])])] : own;
+        const codes = withSpec(base, spec());
+        mine.hidden = !(f === 'other' || (f && year() && (f !== 'moe' || spec())));
         mine.textContent = codes.length ? '✓ ' + (codes.length > 1 ? 'השאלונים שלך: ' : 'השאלון שלך: ') + codes.join(', ') : '✓ כל השאלונים באתר פתוחים לך.';
       };
-      form.addEventListener('change', (e) => { if (/^(fw|year)$/.test((e.target as HTMLInputElement).name)) { msg(); paintStu(); } });
+      form.addEventListener('change', (e) => { if (/^(fw|year|spec)$/.test((e.target as HTMLInputElement).name)) { msg(); paintStu(); } });
 
       const stuSave = async () => {
         if (!fw()) return msg('בחרו איפה אתם לומדים.');
         if (fw() !== 'other' && !year()) return msg(fw() === 'mahat' ? 'בחרו שנה.' : 'בחרו כיתה.');
+        if (fw() === 'moe' && !spec()) return msg('בחרו התמחות. אם עוד לא יודעים, מסמנים "עוד לא יודע/ת".');
         if (!F('name').reportValidity()) return;
         const s0 = getStudent()!;
         const same = samePlace(s0);
@@ -479,9 +516,11 @@ const contact = [
           ...s0, role: 'student', name: F('name').value.trim(),
           group: s0.group && s0.group !== NO_GROUP && (same || !s0.fw) ? s0.group : label,
           fw: fw(), year: year(), path: pathOf(fw(), year()),
-          exams: same ? s0.exams ?? [] : [...new Set([...defaultExams(fw(), year()), ...(classPreset(s0.classes)?.exams ?? [])])],
+          exams: withSpec(same && s0.exams?.length ? s0.exams : [...new Set([...defaultExams(fw(), year()), ...(classPreset(s0.classes)?.exams ?? [])])], spec()),
           hv: !!s0.hv || !!classPreset(s0.classes)?.hv,
         };
+        setSpecLater(spec() === 'both');
+        if (!same) setArea(areaOfStudent(next) || readArea()); // מסגרת חדשה: האזור שלה
         busy = true; msg('שומרים...');
         const r = await saveStudent(next);
         busy = false;
@@ -653,8 +692,14 @@ const contact = [
           // נכנס במייל בלבד ועוד אין לו שם אמיתי: השם הזמני הוא תחילת המייל, ומבקשים את השם האמיתי
           F('name').value = stu.name !== stu.email.split('@')[0] ? stu.name : '';
           const pre = classPreset(stu.classes);
-          radios('fw').forEach((r) => (r.checked = r.value === (stu.fw || pre?.fw)));
-          radios('year').forEach((r) => (r.checked = r.value === (stu.fw ? stu.year : pre?.year)));
+          // מי שעוד לא ענה: מתחילים ממה שהכיתה קבעה, ואם אין כיתה, ממה שבחר בשער ובדף כיתות יג–יד
+          const area = readArea();
+          const view = area === 'college' ? readView() : null;
+          const f = stu.fw || pre?.fw || Object.keys(FW_AREA).find((k) => FW_AREA[k] === area);
+          const sp = specOf(stu.fw ? stu.exams : pre?.exams) || view?.spec || '';
+          radios('fw').forEach((r) => (r.checked = r.value === f));
+          radios('year').forEach((r) => (r.checked = r.value === (stu.fw ? stu.year : pre?.year || view?.year)));
+          radios('spec').forEach((r) => (r.checked = r.value === (sp === 'both' ? (specLater() ? 'both' : view?.spec) : sp)));
           if (needsProfile(stu) && !why) {
             w.hidden = false;
             w.textContent = 'עוד רגע: בחרו איפה אתם לומדים, והאתר יציג קודם את החומר שלכם.';
@@ -690,6 +735,7 @@ const contact = [
         F('spw').focus();
       };
 
+      const samePage = (path: string) => location.pathname === url(path) || location.pathname === url(path).replace(/\/$/, '');
       // serverPlan: התוכנית שהשרת החזיר בכניסה (ממכשיר אחר), מוצגת ב"המסלול שלי"
       const enter = async (s: Student, serverPlan?: unknown) => {
         const before = getStudent();
@@ -697,18 +743,21 @@ const contact = [
         if (before && before.email !== s.email) logoutLocal();
         if (s.role === 'lecturer') {
           setStudent({ ...s, path: 'all' });
+          if (!readArea()) setArea('teach');
           showWho();
           send('visit', { note: 'כניסת מרצה' });
           flush();
           if (afterLogin) { const f = afterLogin; afterLogin = null; f(); }
           document.dispatchEvent(new CustomEvent('rp:path'));
-          if (!before?.token) setTimeout(() => { if (confirm('נכנסת כמרצה. לעבור עכשיו למסך המרצה (הכיתות והדוחות)?')) location.href = url('/teacher/'); }, 200);
+          if (!before?.token) setTimeout(() => { if (confirm('נכנסת כמרצה. לעבור עכשיו למסך המרצה (הכיתות והדוחות)?')) location.href = url('/teacher/'); else if (samePage('/')) location.href = url('/teach/'); }, 200);
           return;
         }
         // סטודנט חדש שעוד לא בחר מסגרת: path ריק
         const { hv = false } = s;
         const path = s.path || 'all';
         setStudent(s);
+        // כניסה חדשה: האזור לפי המסגרת שנרשם אליה, גם אם בשער נלחץ אזור אחר. לימוד עצמאי: נשאר מה שנבחר
+        if (!before?.token) setArea(areaOfStudent(s) || readArea());
         showWho();
         adoptPlan(serverPlan);
         if (afterLogin) { const f = afterLogin; afterLogin = null; f(); }
@@ -722,18 +771,17 @@ const contact = [
           await Promise.race([syncHistory(true), new Promise((r) => setTimeout(r, SYNC.loginWaitMs))]);
           busy = false; msg();
         }
-        // סטודנט חדש שעוד לא ענה על אף שאלה, ונכנס מדף הבית או מדף הנחיתה: מתחילים בחימום של 5 שאלות
-        const entry = [url('/'), url('/welcome/')].some((u) => location.pathname === u || location.pathname === u.replace(/\/$/, ''));
+        // סטודנט חדש שעוד לא ענה על אף שאלה, ונכנס מהדף הכללי או מדף אזור: מתחילים בחימום של 5 שאלות
+        const entry = samePage('/') || AREAS.some((a) => samePage(a.path));
         if (entry && mine.length && !needsProfile(s) && !localStorage.getItem('rp:warmup') && !Object.keys(readHist()).length) {
           location.href = url('/start/' + mine[0] + '/');
           return;
         }
         if (before?.path === path && !!before?.hv === hv && String(before?.exams) === String(s.exams) && verified(before)) return;
         document.dispatchEvent(new CustomEvent('rp:path'));
-        const home = location.pathname === url('/') || location.pathname === url('/').replace(/\/$/, '');
-        if (!home) return; // מי שנכנס מקישור לנושא או לשאלה נשאר בדף שביקש
-        if (mine.length === 1) location.href = url('/exam/' + mine[0] + '/');
-        else if (mine.length) scrollTo({ top: 0, behavior: 'smooth' }); // הכפתור הראשי של היום נמצא בראש הדף
+        // מי שנכנס מקישור לנושא או לשאלה נשאר בדף שביקש. מהשער עוברים לאזור
+        const to = areaInfo();
+        if (samePage('/') && to && !needsProfile(s)) location.href = url(to.path);
       };
       who.addEventListener('click', () => {
         if (isLecturer()) location.href = url('/teacher/');
@@ -761,6 +809,7 @@ const contact = [
         for (const k of Object.keys(localStorage)) if (k.startsWith('rp:') && !keep.has(k)) localStorage.removeItem(k);
         for (const k of Object.keys(sessionStorage)) if (k.startsWith('rp:')) sessionStorage.removeItem(k);
         showWho();
+        showArea();
       }
       // הכניסה של מרצה פגה (הסיסמה הוחלפה, או כניסה מלפני הסיסמאות): נכנסים שוב עם סיסמה
       document.addEventListener('rp:relogin', (e) => {
@@ -795,7 +844,6 @@ const contact = [
       abtn.addEventListener('click', () => {
         panel.hidden = !panel.hidden;
         abtn.setAttribute('aria-expanded', String(!panel.hidden));
-        (abtn.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
         if (!panel.hidden) panel.querySelector<HTMLButtonElement>('button')!.focus();
       });
       panel.addEventListener('click', (e) => {
@@ -921,6 +969,7 @@ const contact = [
       }
 
       showWho();
+      showArea();
       const ml = /[#&]ml=([0-9a-f]{40})/.exec(location.hash)?.[1];
       const pw = /[#&]pw=([0-9a-f]{40})/.exec(location.hash)?.[1];
       if (ml) openLink(ml);
@@ -937,7 +986,7 @@ const contact = [
           sessionStorage.setItem('rp:me', '1');
           auth({ a: 'me', email: s.email, token: s.token }).then((r) => {
             if (r.ok && r.prev) sessionStorage.setItem('rp:prev-login', r.prev);
-            if (!r.ok || !r.classes) return;
+            if (!r.ok || !r.classes || !getStudent()) return; // בינתיים התנתקו
             const { s: st, changed } = applyClasses(getStudent()!, r.classes);
             setStudent(st);
             if (changed) { saveStudent(st); document.dispatchEvent(new CustomEvent('rp:path')); }
@@ -945,35 +994,11 @@ const contact = [
         }
         // מה שנעשה במכשיר אחר מאז הביקור הקודם (לכל היותר פעם ב־10 דקות)
         syncHistory();
-      } else if (needsProfile()) openGate();
-      else openGate();
+      } else if (!openPage) openGate(verified() ? '' : 'שיעורים ותרגול נפתחים אחרי כניסה קצרה עם המייל, כדי שההתקדמות שלכם תישמר.');
     </script>
     <script>
       // עצירה, צעד ומחוון לאיורים המונפשים (svg[data-anim])
       import '../lib/figures';
-    </script>
-    <script>
-      {
-        const m = document.getElementById('nav-more') as HTMLDetailsElement | null;
-        if (m) {
-          document.addEventListener('click', (e) => { if (m.open && !m.contains(e.target as Node)) m.open = false; });
-          document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary')?.focus(); } });
-          // on narrow screens the nav scrolls sideways, so the menu is fixed and placed under its button
-          const menu = m.querySelector('.nav-more-menu') as HTMLElement;
-          const place = () => {
-            if (!m.open || getComputedStyle(menu).position !== 'fixed') { menu.style.top = menu.style.left = menu.style.right = ''; return; }
-            const r = m.querySelector('summary')!.getBoundingClientRect();
-            const w = menu.offsetWidth, vw = document.documentElement.clientWidth;
-            menu.style.top = Math.round(r.bottom + 6) + 'px';
-            menu.style.right = 'auto';
-            menu.style.left = Math.round(Math.min(Math.max(8, r.right - w), vw - w - 8)) + 'px';
-          };
-          m.addEventListener('toggle', place);
-          window.addEventListener('resize', place);
-          window.addEventListener('scroll', () => { if (m.open && menu.style.top) m.open = false; }, { passive: true });
-          m.closest('nav')?.addEventListener('scroll', () => { if (m.open) m.open = false; }, { passive: true });
-        }
-      }
     </script>
   </body>
 </html>

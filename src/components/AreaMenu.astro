@@ -1,0 +1,127 @@
+---
+// התפריט הצדדי: האזור שלי למעלה, ותכנים מאזורים אחרים מתחתיו, סגורים. נפתח מכפתור "תפריט" בכותרת של כל דף.
+// בכיתות יג–יד מוצגים לסטודנט רשום רק השאלונים שלו.
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+import { AREAS, COLLEGE_EXAMS, type AreaId } from '../data/areas';
+import { exams } from '../data/exams';
+
+const name = (c: string) => exams.find((e) => e.code === c)!.name;
+type Item = { href: string; text: string; exam?: string };
+const items: Record<AreaId, Item[]> = {
+  mahat: [
+    { href: '/exam/97006/', text: '97006 · ' + name('97006') },
+    { href: '/exam/97007/', text: '97007 · ' + name('97007') },
+    { href: '/project/', text: 'פרויקט הגמר' },
+    { href: '/english/', text: 'תרגול אנגלית טכנית' },
+  ],
+  college: [
+    ...COLLEGE_EXAMS.map((e) => ({ href: `/exam/${e.code}/`, text: `${e.code} · ${name(e.code)}`, exam: e.code })),
+    { href: '/exam/773701/', text: '773701 · מבחן מעבר' },
+    { href: '/focus/', text: 'מיקוד לבחינות' },
+    { href: '/circular/', text: 'חוזר מפמ"ר' },
+  ],
+  hs: [
+    { href: '/hs/3710/', text: '3710 · יישומי אוטו־טק' },
+    { href: '/hs/3720/', text: '3720 · הנדסת אוטו־טק' },
+  ],
+  teach: [
+    { href: '/teacher/', text: 'הכיתות והדוחות שלי' },
+  ],
+};
+const general: Item[] = [
+  { href: '/exams/', text: 'כל השאלונים, וחיפוש נושא' },
+  { href: '/animations/', text: 'אנימציות ומעבדות' },
+  { href: '/exam/737919/', text: 'הסמכת מתח גבוה, 737919' },
+  { href: '/resources/', text: 'חומרי עזר' },
+  { href: '/databases/', text: 'מאגרי מידע' },
+  { href: '/strategy/', text: 'איך מתכוננים' },
+  { href: '/#home', text: 'הדף הראשי, ועל האתר' },
+];
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const cur = (href: string) => (here === url(href) ? 'page' : undefined);
+---
+
+<dialog id="menu" class="mn" aria-labelledby="mn-title">
+  <div class="mn-head">
+    <h2 id="mn-title">תפריט</h2>
+    <button type="button" class="mn-x" aria-label="סגירת התפריט"><Icon name="x" /></button>
+  </div>
+  <nav class="mn-nav" aria-label="תפריט האתר">
+    <div class="mn-mine" data-mine></div>
+    <ul class="mn-list">
+      <li><a href={url('/my/')} aria-current={cur('/my/')}><b>המסלול שלי</b></a></li>
+      {general.map((i) => <li><a href={url(i.href)} aria-current={cur(i.href)}>{i.text}</a></li>)}
+    </ul>
+    <p class="mn-label" data-others-label>האזורים באתר</p>
+    <div data-others>
+      {AREAS.map((a) => (
+        <details class="mn-area" data-area={a.id}>
+          <summary>{a.name}</summary>
+          <ul class="mn-list">
+            <li><a href={url(a.path)} aria-current={cur(a.path)}><b>לדף האזור</b></a></li>
+            {items[a.id].map((i) => <li><a href={url(i.href)} data-exam={i.exam} aria-current={cur(i.href)}>{i.text}</a></li>)}
+          </ul>
+        </details>
+      ))}
+    </div>
+    <p class="mn-swap"><a class="btn" href={url('/#areas')}>החלפת אזור</a></p>
+  </nav>
+</dialog>
+
+<script>
+  import { readArea } from '../lib/area';
+  import { getStudent, verified } from '../lib/track';
+  import { myExams } from '../data/paths';
+  import { COLLEGE_EXAMS } from '../data/areas';
+
+  const menu = document.getElementById('menu') as HTMLDialogElement;
+  const btn = document.getElementById('menu-btn') as HTMLButtonElement;
+  const mine = menu.querySelector<HTMLElement>('[data-mine]')!;
+  const others = menu.querySelector<HTMLElement>('[data-others]')!;
+  const areas = [...menu.querySelectorAll<HTMLDetailsElement>('.mn-area')];
+
+  // האזור שלי עולה למעלה ופתוח, והשאר נשארים סגורים מתחת לכותרת "תכנים מאזורים אחרים"
+  const paint = () => {
+    const id = readArea();
+    for (const a of areas) { (a.dataset.area === id ? mine : others).append(a); a.open = a.dataset.area === id; }
+    menu.querySelector('[data-others-label]')!.textContent = id ? 'תכנים מאזורים אחרים' : 'האזורים באתר';
+    const s = getStudent();
+    const own = s && verified(s) && s.fw === 'moe' && s.role !== 'lecturer' ? myExams(s.path, s.hv, s.exams) : [];
+    // סטודנט רשום ביג–יד: השאלונים שלו בלבד. לשאר, כולם
+    menu.querySelectorAll<HTMLElement>('[data-exam]').forEach((l) => (l.parentElement!.hidden = own.some((c) => COLLEGE_EXAMS.some((e) => e.code === c)) && !own.includes(l.dataset.exam!)));
+  };
+  const close = () => menu.close();
+  btn.addEventListener('click', () => { paint(); menu.showModal(); btn.setAttribute('aria-expanded', 'true'); menu.scrollTop = 0; });
+  menu.addEventListener('close', () => btn.setAttribute('aria-expanded', 'false'));
+  menu.querySelector('.mn-x')!.addEventListener('click', close);
+  menu.addEventListener('click', (e) => {
+    // לחיצה מחוץ לתפריט סוגרת. קישור לעוגן בדף הנוכחי לא טוען אותו מחדש, ולכן גם הוא סוגר
+    if (e.target === menu || (e.target as Element).closest('a')) close();
+  });
+</script>
+
+<style>
+  .mn { position: fixed; inset: 0; inset-inline-start: 0; inset-inline-end: auto; margin: 0; width: min(340px, 88vw); height: 100dvh; max-height: none; padding: 0; border: 0; color: var(--ink); background: var(--surface); box-shadow: 0 0 48px rgba(0, 0, 0, 0.35); overflow-y: auto; overscroll-behavior: contain; }
+  .mn::backdrop { background: rgba(11, 31, 58, 0.55); }
+  .mn-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .mn-head h2 { margin: 0; font-size: 1.2rem; }
+  .mn-x { display: grid; place-items: center; width: 44px; height: 44px; font: inherit; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+  .mn-x :global(svg) { font-size: 22px; }
+  .mn-nav { display: block; padding: 10px 12px 28px; overflow: visible; }
+  .mn-list { list-style: none; margin: 0; padding: 0; }
+  .mn-list li[hidden] { display: none; }
+  .mn-list a { display: flex; align-items: center; min-height: 44px; padding: 6px 10px; font-size: 1rem; font-weight: 500; line-height: 1.35; white-space: normal; color: var(--ink); text-decoration: none; border: 0; border-radius: 8px; }
+  .mn-list a:hover { background: var(--accent-soft); color: var(--ink); }
+  .mn-list a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); box-shadow: none; border-radius: 8px; }
+  .mn-mine:empty { display: none; }
+  .mn-mine { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .mn-area summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 10px; font-weight: 700; color: var(--navy); cursor: pointer; border-radius: 8px; }
+  .mn-area summary::before { content: "+"; width: 1em; font-weight: 700; color: var(--accent); }
+  .mn-area[open] summary::before { content: "−"; }
+  .mn-area summary:hover { background: var(--accent-soft); }
+  .mn-area .mn-list { padding-inline-start: 18px; }
+  .mn-label { margin: 14px 10px 4px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+  .mn-swap { margin: 16px 10px 0; }
+  .mn :focus-visible { outline: 3px solid var(--ring); outline-offset: -2px; }
+</style>

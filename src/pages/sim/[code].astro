@@ -1,6 +1,7 @@
 ---
 // מחולל בחינות: בחינה חדשה בכל פעם, במבנה של הבחינה האחרונה שבאתר.
 // כל שאלה בבחינה האחרונה ("תבנית") מוחלפת בשאלה אקראית מאותו נושא ומאותו סוג (סגורה/פתוחה) מתוך המאגר.
+// מבחן קצר ומבחן מנושאים שהסטודנט בוחר: src/lib/simbuild.ts.
 // "לפי המיקוד" (כשיש לשאלון מיקוד ב־src/data/focus.ts): שאלה n נבחרת מתוך סעיף n במיקוד בלבד.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -52,6 +53,8 @@ const focusAll = [...new Map(focusSlots.flatMap((s) => s?.cands ?? []).map((c) =
 const hasFocus = focusAll.length > 0;
 const topicIds = new Set([...dedupe(qs).list.map((q) => q.data.topic), ...focusAll.map((c) => c[1])]);
 const topics = await getCollection('topics', (t) => topicIds.has(t.id));
+// הנושאים לבחירה: נושאי השאלון שיש להם שאלות במאגר, לפי הסדר במפת הנושאים
+const pickable = topics.filter((t) => t.data.exam === exam.code && qs.some((q) => ownIds.has(q.id) && q.data.topic === t.id)).sort((a, b) => a.data.order - b.data.order);
 const data = {
   code: exam.code,
   name: exam.name,
@@ -77,23 +80,31 @@ const data = {
       שאלות שעוד לא פתרתם מקבלות עדיפות.
     </p>
     {data.rule && <p class="muted">{data.rule}</p>}
-    {hasFocus ? (
-      <fieldset>
-        <legend>מאיזה חומר?</legend>
-        <label><input type="radio" name="scope" value="focus" checked /> <b>לפי המיקוד</b> לבחינות {FOCUS_SEASON}: כל שאלה בבחינה מתוך הסעיף המתאים במיקוד</label>
-        <label><input type="radio" name="scope" value="all" /> <b>כל החומר</b>: שאלות מכל נושאי השאלון</label>
-        <p class="muted sim-scope-note"><a href={url(`/focus/${exam.code}/`)}>מה במיקוד של {exam.code}</a></p>
-      </fieldset>
-    ) : (
-      <p class="muted sim-nofocus">לשאלון הזה אין מיקוד לבחינות {FOCUS_SEASON}, ולכן הבחינה נבנית מכל החומר.</p>
-    )}
     <fieldset>
+      <legend>מאיזה חומר?</legend>
+      {hasFocus && <label><input type="radio" name="scope" value="focus" checked /> <b>לפי המיקוד</b> לבחינות {FOCUS_SEASON}: כל שאלה בבחינה מתוך הסעיף המתאים במיקוד</label>}
+      <label><input type="radio" name="scope" value="all" checked={!hasFocus} /> <b>כל החומר</b>: שאלות מכל נושאי השאלון</label>
+      <label><input type="radio" name="scope" value="pick" /> <b>נושאים שאבחר</b>: מבחן רק מהנושאים שמסמנים</label>
+      <div class="sim-pick" hidden>
+        {pickable.map((t) => <label><input type="checkbox" name="topic" value={t.id} /> {t.data.title}</label>)}
+      </div>
+      {hasFocus
+        ? <p class="muted sim-scope-note"><a href={url(`/focus/${exam.code}/`)}>מה במיקוד של {exam.code}</a></p>
+        : <p class="muted sim-scope-note">לשאלון הזה אין מיקוד לבחינות {FOCUS_SEASON}.</p>}
+    </fieldset>
+    <fieldset>
+      <legend>באיזה אורך?</legend>
+      <label><input type="radio" name="len" value="full" checked /> <b>מבחן מלא</b>, כמו בבחינה</label>
+      <label><input type="radio" name="len" value="short" /> <b>מבחן קצר</b>, בערך חצי מהשאלות וחצי מהזמן</label>
+    </fieldset>
+    <fieldset class="sim-mode">
       <legend>איזו בחינה?</legend>
       <label><input type="radio" name="mode" value="full" checked /> בחינה רגילה, כל הנושאים כמו בבחינה האמיתית</label>
       <label><input type="radio" name="mode" value="personal" /> בחינה אישית: יותר שאלות מהנושאים שלכם "לחיזוק" ו"לחזרה"</label>
     </fieldset>
     <label><input type="checkbox" name="shuffle" checked /> ערבוב סדר התשובות בשאלות הסגורות</label>
-    {data.minutes && <label><input type="checkbox" name="timer" checked /> שעון: {exam.duration}, כמו בבחינה</label>}
+    {data.minutes && <label><input type="checkbox" name="timer" checked /> שעון: <span class="sim-time">{exam.duration}, כמו בבחינה</span></label>}
+    <p class="sim-shape" aria-live="polite"></p>
     <p><button type="button" class="btn btn-main" data-action="make">צור בחינה</button></p>
     <p class="muted sim-last" hidden></p>
   </section>
@@ -120,6 +131,7 @@ const data = {
     </div>
   </section>
 
+  <p class="sim-how" hidden></p>
   <div class="sim-exam"></div>
 </Base>
 
@@ -128,7 +140,7 @@ const data = {
 <script>
   import { mark, readHist, topicState, type Mark } from '../../lib/progress';
   import { send } from '../../lib/track';
-  type Sec = { part: string; kind: string; take: number | null; pts: number; cap: number | null };
+  import { shortSlots, targets, pickedCounts, pickFromTopics, scaleSecs, scaleMinutes, timeText, type Sec } from '../../lib/simbuild';
   type D = { code: string; name: string; base: string; template: { kind: string; topic: string; part: string; sec: number }[]; secs: Sec[]; rule: string; minutes: number | null; index: [string, string, number][]; topicTitles: Record<string, string>; focus: ({ n: number; title: string; cands: [string, string, number][] } | null)[] | null; focusAll: [string, string, number][] };
   type QJ = { title: string; source: string; kind: string; body: string; sol: string; model: string; figure: string | null; options: string[] | null; answer: number | null; fixed: boolean };
   type Item = { id: string; topic: string; sec: number; part: string; fn?: string; q: QJ; perm: number[]; picked?: number; self?: number };
@@ -141,28 +153,76 @@ const data = {
   let items: Item[] = [];
   let done = false;
   let timer = 0;
+  let secs: Sec[] = d.secs; // כללי הניקוד של הבחינה שנבנתה. במבחן קצר או לפי נושאים הם קטנים ביחס
+  let label = ''; // "מבחן קצר", "לפי נושאים": לרשימת הבחינות הקודמות
 
   const rand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
   const shuffle = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  const lastRun = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]') as { t: number; score: number }[]; } catch { return []; } };
+  const lastRun = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]') as { t: number; score: number; k?: string }[]; } catch { return []; } };
   const showLast = () => {
     const h = lastRun();
     if (!h.length) return;
     const el = $('.sim-last');
     el.hidden = false;
-    el.textContent = `בחינות קודמות במחולל: ${h.length}. הציון האחרון: ${h[h.length - 1].score}, הגבוה: ${Math.max(...h.map((x) => x.score))}.`;
+    const last = h[h.length - 1];
+    const full = h.filter((x) => !x.k).map((x) => x.score); // הציון הגבוה: רק מבחינות מלאות מכל החומר
+    el.textContent = `בחינות קודמות במחולל: ${h.length}. הציון האחרון: ${last.score}${last.k ? ` (${last.k})` : ''}${full.length ? `, הגבוה בבחינה מלאה: ${Math.max(...full)}` : ''}.`;
   };
   showLast();
   // קישור עם ?scope=all או ?scope=focus בוחר מראש את היקף החומר
   const pre = new URLSearchParams(location.search).get('scope');
-  const preEl = pre && document.querySelector<HTMLInputElement>(`input[name="scope"][value="${pre === 'all' ? 'all' : 'focus'}"]`);
+  const preEl = pre && document.querySelector<HTMLInputElement>(`input[name="scope"][value="${pre === 'all' || pre === 'pick' ? pre : 'focus'}"]`);
   if (preEl) preEl.checked = true;
 
+  // ---- מה הולכים לבנות ----
+  const setup = $('.sim-setup');
+  const checked = (name: string) => setup.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
+  const plan = () => {
+    const scope = checked('scope') ?? 'all', short = checked('len') === 'short';
+    const topics = [...setup.querySelectorAll<HTMLInputElement>('input[name="topic"]:checked')].map((x) => x.value);
+    const counts = scope === 'pick' ? pickedCounts(d.template, d.secs, d.index, topics, short) : targets(d.template, d.secs, short);
+    // בחלק בלי סוג קבוע השם הוא "ארבעה פרקים". מנושאים שנבחרו אין פרקים
+    const named = scope === 'pick' ? d.secs.map((s) => (s.kind === 'any' ? { ...s, part: 'שאלות' } : s)) : d.secs;
+    const same = !short && scope !== 'pick';
+    return {
+      scope, short, topics, counts,
+      secs: same ? d.secs : scaleSecs(d.template, named, counts),
+      minutes: d.minutes && scaleMinutes(d.minutes, d.template, d.secs, counts),
+      label: [scope === 'pick' && 'לפי נושאים', short && 'מבחן קצר'].filter(Boolean).join(', '),
+    };
+  };
+  // "שאלות סגורות: עונים על 10 מתוך 13"
+  const how = (s: Sec[], counts: number[]) => s.flatMap((x, i) => {
+    if (!counts[i]) return [];
+    const name = x.kind === 'any' ? '' : `${x.part}: `;
+    return [name + (x.take === null || x.take >= counts[i] ? `עונים על כל ${counts[i]} השאלות`.replace('כל 1 השאלות', 'שאלה אחת') : `עונים על ${x.take === 1 ? 'שאלה אחת' : x.take} מתוך ${counts[i]}`) + (x.cap !== null ? `, ועד ${x.cap} נקודות` : '')];
+  }).join('. ');
+  const paintSetup = () => {
+    const p = plan();
+    const n = p.counts.reduce((a, b) => a + b, 0);
+    $('.sim-pick').hidden = p.scope !== 'pick';
+    $('.sim-mode').hidden = p.scope === 'pick';
+    const same = p.minutes === d.minutes;
+    const time = document.querySelector('.sim-time');
+    if (time && p.minutes) time.textContent = same ? `${timeText(p.minutes)}, כמו בבחינה` : n ? timeText(p.minutes) : 'לפי מספר השאלות';
+    const want = targets(d.template, d.secs, p.short);
+    const less = p.scope === 'pick' && p.counts.some((c, i) => c < want[i]);
+    $('.sim-shape').textContent = n
+      ? `במבחן הזה: ${how(p.secs, p.counts)}.${less ? ' בנושאים האלה אין מספיק שאלות למבנה המלא. אפשר לסמן עוד נושאים.' : ''}`
+      : 'סמנו לפחות נושא אחד.';
+    $<HTMLButtonElement>('[data-action="make"]').disabled = !n;
+  };
+  setup.addEventListener('change', paintSetup);
+  paintSetup();
+
   // ---- בחירת השאלות ----
-  function choose(personal: boolean, byFocus: boolean): { id: string; topic: string; sec: number; part: string; fn?: string }[] {
+  function choose(personal: boolean, p: ReturnType<typeof plan>): { id: string; topic: string; sec: number; part: string; fn?: string }[] {
     const hist = readHist();
     const seen = (id: string) => !!hist[id] || !!localStorage.getItem('rp:' + id);
+    if (p.scope === 'pick') return pickFromTopics(d.template, d.secs, d.index, p.topics, p.short, seen).map((x) => ({ ...x, part: '' }));
+    const byFocus = p.scope === 'focus';
+    const slots = p.short ? shortSlots(d.template, d.secs) : d.template.map((_, i) => i);
     const used = new Set<string>();
     let weak: string[] = [];
     if (personal) {
@@ -172,7 +232,8 @@ const data = {
     }
     if (byFocus && d.focus) {
       // לפי המיקוד: לכל מקום בבחינה, שאלה מהסעיף המקביל במיקוד. קודם מאותו סוג (סגורה/פתוחה), ואם אין, מכל סוג.
-      return d.template.map((slot, i) => {
+      return slots.map((i) => {
+        const slot = d.template[i];
         const kind = slot.kind === 'closed' ? 1 : 0;
         const fs = d.focus![i];
         const base = (fs?.cands.length ? fs.cands : d.focusAll).filter(([id]) => !used.has(id));
@@ -189,7 +250,8 @@ const data = {
         return { id, topic: t, sec: slot.sec, part: slot.part, fn: fs ? `מיקוד, שאלה ${fs.n}: ${fs.title}` : 'מתוך המיקוד' };
       });
     }
-    return d.template.map((slot) => {
+    return slots.map((i) => {
+      const slot = d.template[i];
       const kind = slot.kind === 'closed' ? 1 : 0;
       const ok = (t: string | null) => d.index.filter(([id, tt, k]) => k === kind && !used.has(id) && (t === null || tt === t));
       let topic = slot.topic;
@@ -212,7 +274,7 @@ const data = {
     let lastPart = '';
     let list: HTMLOListElement | null = null;
     items.forEach((it, i) => {
-      const partName = it.part || d.secs[it.sec]?.part || '';
+      const partName = it.part || secs[it.sec]?.part || '';
       if (partName !== lastPart || !list) {
         lastPart = partName;
         if (partName) { const h = document.createElement('h2'); h.className = 'sim-part'; h.textContent = partName; exam.append(h); }
@@ -282,7 +344,7 @@ const data = {
   function score(final = false) {
     let total = 0, max = 0;
     const parts: string[] = [];
-    d.secs.forEach((s, si) => {
+    secs.forEach((s, si) => {
       const mine = items.filter((it) => it.sec === si);
       if (!mine.length) return;
       const got = mine.map((it) => (it.q.options ? (it.picked ? Number(it.picked === it.q.answer) : null) : it.self ?? null));
@@ -314,9 +376,9 @@ const data = {
       });
     }
     if (final) {
-      const h = lastRun(); h.push({ t: Date.now(), score: sc });
+      const h = lastRun(); h.push({ t: Date.now(), score: sc, ...(label && { k: label }) });
       localStorage.setItem(HKEY, JSON.stringify(h.slice(-30)));
-      send('visit', { note: `מחולל בחינות: ציון ${sc} (לפני סימון הפתוחות)` });
+      send('visit', { note: `מחולל בחינות: ציון ${sc} (לפני סימון הפתוחות${label && '; ' + label})` });
     }
     return sc;
   }
@@ -383,13 +445,15 @@ const data = {
   }
 
   $('[data-action="make"]').addEventListener('click', async () => {
-    const personal = $<HTMLInputElement>('input[name="mode"][value="personal"]').checked;
+    const p = plan();
+    const personal = p.scope !== 'pick' && checked('mode') === 'personal';
     const shuffleOpts = $<HTMLInputElement>('input[name="shuffle"]').checked;
     const useTimer = document.querySelector<HTMLInputElement>('input[name="timer"]')?.checked;
     $('.sim-setup').hidden = true;
     $('.sim-loading').hidden = false;
-    const byFocus = !!document.querySelector<HTMLInputElement>('input[name="scope"][value="focus"]')?.checked;
-    const picks = choose(personal, byFocus);
+    const picks = choose(personal, p);
+    secs = p.secs;
+    label = p.label;
     try {
       const qs = await Promise.all(picks.map((p) => fetch(d.base + 'qdata/' + p.id + '.json').then((r) => { if (!r.ok) throw new Error(p.id); return r.json() as Promise<QJ>; })));
       items = picks.map((p, i) => ({ ...p, q: qs[i], perm: [] }));
@@ -402,7 +466,10 @@ const data = {
     render(shuffleOpts);
     $('.sim-bar').hidden = false;
     paintProgress();
-    if (useTimer && d.minutes) startTimer(d.minutes);
+    const line = $('.sim-how');
+    line.hidden = !label;
+    line.textContent = `${label}. ${how(p.secs, p.counts)}.`;
+    if (useTimer && p.minutes) startTimer(p.minutes);
     window.scrollTo(0, 0);
   });
   $('[data-action="submit"]').addEventListener('click', () => submit());
@@ -413,6 +480,10 @@ const data = {
 <style is:global>
   .sim-setup fieldset { border: 1px solid var(--line); border-radius: var(--r-2); padding: 8px 12px; margin: 10px 0; }
   .sim-setup label { display: block; margin: 6px 0; }
+  .sim-setup [hidden], .sim-how[hidden] { display: none; }
+  .sim-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 14px; margin: 6px 0; padding: 6px 0; border-block: 1px solid var(--line); }
+  .sim-setup .sim-pick label { display: flex; align-items: center; gap: 8px; min-height: 42px; margin: 0; cursor: pointer; }
+  .sim-shape, .sim-how { font-weight: 600; }
   .sim-scope-note { margin: 4px 0 0; }
   .sim-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 0; margin-bottom: 12px; flex-wrap: wrap; }
   .sim-clock { font-variant-numeric: tabular-nums; font-weight: 700; }

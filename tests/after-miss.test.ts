@@ -49,7 +49,8 @@ test('בחירה בזמן ריצה: קודם שאלה שלא נענתה, אחר 
   assert.equal(pickSimilar([], status), null);
 });
 
-const src = readFileSync(new URL('../src/components/Question.astro', import.meta.url), 'utf8');
+// הכרטיס עצמו, וההתנהגות שלו (src/lib/question.ts)
+const src = ['components/Question.astro', 'lib/question.ts'].map((f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
 
 test('Question.astro: התיבה מוסתרת עד טעות, ומופיעה אחרי תשובה שגויה או סימון "לא הצלחתי"/"חלקית"', () => {
   assert.match(src, /<aside class="after-miss"[^>]*hidden>/);

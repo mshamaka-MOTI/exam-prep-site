@@ -1,444 +1,185 @@
 ---
-import { getCollection } from 'astro:content';
+// הדף הכללי של מוטיטק: שאלה אחת, "איפה לומדים או מלמדים?", ומתחתיה מה זה האתר. מחליף גם את דף הנחיתה (welcome).
+// כניסה לכתובת האתר: מי שכבר בחר אזור או רשום עובר ישר לאזור שלו. לחיצה על הלוגו (#home) ו"החלפת אזור" (#areas) נשארות כאן,
+// ולמי שיש אזור מוצג למעלה כפתור המשך אליו.
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import LiveEngine from '../components/LiveEngine.astro';
+import SponsoredAd from '../components/SponsoredAd.astro';
 import { url } from '../lib/url';
-import { tracks, exams, OLD_SITE } from '../data/exams';
+import { AREAS, FW_AREA } from '../data/areas';
+import { landingAd } from '../data/ads';
 import { owner } from '../data/site';
-import CarArt from '../components/CarArt.astro';
-import AnimShortcut from '../components/AnimShortcut.astro';
-import { focus, FOCUS_SEASON } from '../data/focus';
-import { quizParts } from '../lib/quiz';
-const trackArt = { mahat: 'network', college: 'top', hv: 'battery' } as const;
+import { labCatalog, labHref } from '../lib/labs-catalog';
 
-const questions = await getCollection('questions');
-const topics = await getCollection('topics', (t) => !t.data.draft);
-const closed = questions.filter((q) => q.data.kind === 'closed').length;
-const open = questions.length - closed;
-// דוגמאות לארבעת הריבועים: נושא עם בחינת התמצאות ועם הכי הרבה שאלות עם רמזים
-const hinted = (tid: string) => questions.filter((q) => q.data.topic === tid && q.data.hints.length > 0);
-let showcase = topics[0];
-let best = -1;
-for (const t of topics) {
-  if ((await quizParts(t.id)).mode !== 'scored') continue;
-  const n = hinted(t.id).length;
-  if (n > best) { best = n; showcase = t; }
-}
-const hintQ = hinted(showcase.id).sort((a, b) => a.data.order - b.data.order)[0];
-const pilot = exams.find((e) => e.code === showcase.data.exam && e.sittings?.length) ?? exams.find((e) => e.sittings?.length)!;
-const featureLinks = {
-  topic: url(`/topic/${showcase.id}/`),
-  solution: url(`/exam/${pilot.code}/${pilot.sittings![0].id}/`),
-  hints: url(`/topic/${showcase.id}/`) + (hintQ ? `#q-${hintQ.id.replace(/\//g, '-')}` : ''),
-  quiz: url(`/quiz/${showcase.id}/`),
-};
-// נושאים לפי שאלון, ורשימה אחת לחיפוש
-const topicsOf = (code: string) => topics.filter((t) => t.data.exam === code).sort((a, b) => a.data.order - b.data.order);
-const examName = (code: string) => exams.find((e) => e.code === code)?.name ?? '';
-const activeCodes = new Set(exams.filter((e) => e.active).map((e) => e.code));
-const allTopics = topics.filter((t) => activeCodes.has(t.data.exam)).sort((a, b) => a.data.title.localeCompare(b.data.title, 'he'));
-// בחירת שאלון: שלוש קבוצות, וכל שאלון בלחיצה אחת
-const shortName = (code: string) => (exams.find((e) => e.code === code)?.name ?? '').replace(/\s*\(כיתה י[גד]\)/, '').replace(/ \(לסטודנטים.*\)$/, '');
-const groups: { id: string; title: string; sub: string; art: 'network' | 'top' | 'battery'; rows: { label: string; codes: [string, string?][] }[] }[] = [
-  { id: 'mahat', title: 'מה"ט – הנדסאי רכב', sub: 'בחינות גמר ממלכתיות', art: 'network', rows: [{ label: '', codes: [['97006', 'מדע וטכנולוגיה ברכב · שנה א׳'], ['97007', 'אבחון תקלות · שנה ב׳–ג׳']] }] },
-  { id: 'college', title: 'משרד החינוך – הנדסאים', sub: 'תחבורה מתקדמת ואוטוטק, כיתות יג–יד', art: 'top', rows: [
-    { label: 'כיתה יג', codes: [['737001'], ['737911'], ['737921']] },
-    { label: 'כיתה יד', codes: [['737003'], ['737913'], ['737923']] },
-    { label: 'לפני שמתחילים', codes: [['773701', 'מבחן מעבר']] },
-  ] },
-  { id: 'hv', title: 'רכב מתח גבוה', sub: 'הסמכה לעבודה על רכב חשמלי והיברידי', art: 'battery', rows: [{ label: '', codes: [['737919', 'הסמכת HVE03 · עיוני ומעשי']] }] },
-];
-const initials =owner.name ? ((w) => w[0][0] + (w.length > 1 ? w[w.length - 1][0] : ''))(owner.name.trim().split(/\s+/)) : '';
+const go = { areas: Object.fromEntries(AREAS.map((a) => [a.id, url(a.path)])), fw: FW_AREA, exams: url('/exams/') };
+// שלוש אנימציות קבועות, אחת מכל תחום: מנוע, תמסורת ורשת תקשורת
+const labs = await labCatalog();
+const showcase = ['engine-3d', 'planetary-3d', 'can-arb'].map((id) => labs.find((l) => l.id === id)!).filter((l) => l?.poster);
 ---
 
-<Base title="דף הבית">
-  <!-- הכפתור הראשי של הדף: תמיד הדבר הראשון, ורק אחד. למי שיש תוכנית לימוד, כרטיס התוכנית מחליף אותו -->
-  <section class="card today-card" id="today" aria-labelledby="today-title" hidden>
-    <div class="today-main">
-      <p class="today-eyebrow">המשימה של היום</p>
-      <h2 id="today-title"></h2>
-      <p class="today-why muted"></p>
-      <p class="today-go"><a class="btn btn-main" href="#"></a></p>
-      <ul class="today-review" hidden></ul>
-    </div>
-    <p class="today-stats muted"></p>
-  </section>
+<Base title="דף הבית" description='מוטיטק: הכנה לבחינות מה"ט ומשרד החינוך בהנדסת רכב, לפי השאלון שלכם.'>
+  <script slot="head" is:inline define:vars={{ go }}>
+    // לפני הציור, כדי שהדף לא יהבהב. קישורי כניסה מהמייל (#ml, #pw) נשארים כאן: Base.astro מטפל בהם.
+    // אותו כלל כמו readArea ב־src/lib/area.ts
+    try {
+      const h = location.hash;
+      const s = JSON.parse(localStorage.getItem('rp:student') || 'null');
+      const to = go.areas[localStorage.getItem('rp:area')] || (s && go.areas[s.role === 'lecturer' ? 'teach' : go.fw[s.fw]]);
+      if (h === '#tracks') location.replace(go.exams); // הכתובת הישנה של רשימת השאלונים
+      else if (to && (h === '#home' || h === '#areas')) document.documentElement.classList.add('has-area');
+      else if (to && !/[#&](ml|pw)=/.test(h)) location.replace(to + (h === '#today' ? h : '')); // מסך סוף החימום מפנה ל"משימה של היום", שנמצאת בדף האזור
+    } catch {}
+  </script>
 
-  <section class="card plan-card" aria-label="התוכנית שלי" data-plan-card hidden></section>
-
-  <section class="card my-exams" id="my-exams" aria-labelledby="my-exams-title" hidden>
-    <div class="my-exams-head">
-      <h2 id="my-exams-title">השאלונים שלי</h2>
-      <a class="step-mode" href={url('/my/#settings')}>שינוי שאלונים</a>
-    </div>
-    <p class="muted my-exams-path"></p>
-    <div class="my-exams-list">
-      {exams.filter((e) => e.active).map((e) => (
-        <a class="my-exam" href={url(`/exam/${e.code}/`)} data-code={e.code} hidden>
-          <CarArt kind={trackArt[e.track as keyof typeof trackArt] ?? 'top'} class="my-exam-art" />
-          <span><b>{e.code}</b> {e.name}</span>
-          <span class="go">להמשיך <span aria-hidden="true">←</span></span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <aside class="beta-note beta-thin" aria-label="האתר בהרצה">
-    <p><b>האתר בהרצה.</b> התכנים משתפרים כל הזמן. ראיתם טעות? <button type="button" class="linklike" data-page-feedback>ספרו לנו</button></p>
-  </aside>
-
-  <section class="pick" aria-labelledby="pick-title">
-    <p class="pick-eyebrow">מוטיטק · הכנה לבחינות הנדסת רכב ותחבורה</p>
-    <h1 id="pick-title">לאיזו בחינה אתם מתכוננים?</h1>
-    <p class="pick-lead">בוחרים שאלון, ומגיעים ישר לנושאים, לשיעורים ולמבחנים המלאים שלו.</p>
-    <p class="pick-hs">מלמדים בתיכון? <a href={url('/hs/')}>תכנים למורים לפי כיתה ונושא</a></p>
-    <div class="pick-grid">
-      {groups.map((g) => (
-        <article class={`pick-card pick-${g.id}`} aria-labelledby={`pick-${g.id}`}>
-          <div class="pick-head">
-            <CarArt kind={g.art} class="pick-art" />
-            <div>
-              <h2 id={`pick-${g.id}`}>{g.title}</h2>
-              <p>{g.sub}</p>
-            </div>
-          </div>
-          {g.rows.map((r) => (
-            <div class="pick-row">
-              {r.label && <h3>{r.label}</h3>}
-              <ul>
-                {r.codes.map(([c, note]) => (
-                  <li>
-                    <a class="pick-exam" href={url(`/exam/${c}/`)}>
-                      <span class="pick-code">{c}</span>
-                      <span class="pick-name">{note ?? shortName(c)}</span>
-                      <span class="pick-go" aria-hidden="true">←</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+  <section class="hm-hero" id="home" aria-labelledby="hm-title">
+    <div class="hm-in">
+      <div class="hm-copy">
+        <p class="hm-eyebrow">מוטיטק · להבין איך הרכב עובד</p>
+        <p class="hm-back" id="hm-back"><a class="hm-main" href={url('/')}><span>להמשיך באזור שלי</span> <span aria-hidden="true">←</span></a></p>
+        <h1 id="hm-title">איפה לומדים או מלמדים?</h1>
+        <p class="hm-lead">בוחרים פעם אחת, והאתר מציג רק את מה ששייך לכם.</p>
+        <ul class="hm-grid" id="areas">
+          {AREAS.map((a) => (
+            <li>
+              <a class={`hm-card hmc-${a.id}`} href={url(a.path)} data-area={a.id}>
+                <span class="hm-ico"><Icon name={a.icon} /></span>
+                <span class="hm-text"><b>{a.gate}</b><small>{a.hint}</small></span>
+              </a>
+            </li>
           ))}
-        </article>
-      ))}
-    </div>
-
-    <form class="topic-search pick-search" role="search" aria-label="חיפוש נושא לימוד" data-topic-search>
-      <label for="topic-q">או מחפשים נושא</label>
-      <div class="search-row">
-        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-        <input id="topic-q" type="search" placeholder="למשל: מנוע, מצבר, ADAS" autocomplete="off" aria-describedby="topic-q-status" aria-controls="topic-results" />
+        </ul>
+        <p class="hm-login" id="hm-login">כבר נרשמתם? <button type="button" data-open-profile>כניסה</button></p>
       </div>
-      <p id="topic-q-status" class="search-status" aria-live="polite"></p>
-      <ul id="topic-results" class="topic-results" aria-label="נושאים שנמצאו" hidden>
-        {allTopics.map((t) => (
-          <li data-text={`${t.data.title} ${t.data.exam} ${examName(t.data.exam)}`.toLowerCase()} hidden>
-            <a href={url(`/topic/${t.id}/`)}>
-              <span class="t-title">{t.data.title}</span>
-              <span class="t-exam">{t.data.exam} · {examName(t.data.exam)}</span>
-            </a>
-          </li>
+      <LiveEngine />
+    </div>
+  </section>
+
+  <nav class="hm-quick" aria-label="עוד דרכים להתחיל">
+    <a href={url('/exams/')}><Icon name="search" /> חיפוש נושא בכל האתר</a>
+    <a href={url('/animations/')}><Icon name="play" /> אנימציות</a>
+    <a href={url('/exam/737919/')}><Icon name="bolt" /> הסמכת מתח גבוה</a>
+  </nav>
+
+  <section class="hm-sec" aria-labelledby="hm-how">
+    <h2 id="hm-how">איך לומדים כאן</h2>
+    <ol class="hm-steps">
+      <li><b>בוחרים בחינה</b><span>כל שאלון מחולק לנושאים, ורואים מה כבר עשיתם ומה נשאר.</span></li>
+      <li><b>לומדים נושא</b><span>הסבר קצר בשלבים, עם אנימציה שמראה איך זה עובד.</span></li>
+      <li><b>מתרגלים</b><span>שאלות מבחינות עבר, רמזים ופתרון מלא.</span></li>
+    </ol>
+  </section>
+
+  {showcase.length > 0 && (
+    <section class="hm-sec" aria-labelledby="hm-labs">
+      <div class="hm-head"><h2 id="hm-labs">רואים איך זה עובד</h2><a href={url('/animations/')}>לכל האנימציות <span aria-hidden="true">←</span></a></div>
+      <ul class="hm-labs">
+        {showcase.map((l) => (
+          <li><a href={url(labHref(l.topics[0].id, l.id))}>
+            <img src={url(l.poster!)} width={l.posterW ?? 760} height={l.posterH ?? 360} alt="" loading="lazy" decoding="async" />
+            <span>{l.title.replace(/^התנסות:\s*/, '')}</span>
+          </a></li>
         ))}
       </ul>
-    </form>
+    </section>
+  )}
+
+  <section class="hm-sec hm-teach" aria-labelledby="hm-teach">
+    <h2 id="hm-teach">מלמדים?</h2>
+    <p><a href={url('/hs/')}><b>מורי תיכון</b><span>מצגות, מפות לימוד ודפי עבודה לפי כיתה ונושא</span></a></p>
+    <p><a href={url('/teach/')}><b>מורים ומרצים במכללה</b><span>פותחים כיתה, רואים מי תרגל ובמה כדאי לחזק</span></a></p>
   </section>
 
-  <section class="card focus-card" aria-labelledby="focus-title">
-    <div>
-      <h2 id="focus-title">מיקוד לבחינות {FOCUS_SEASON}</h2>
-      <p class="muted">הפיקוח פרסם על מה תהיה כל שאלה בבחינות משרד החינוך. בחרו שאלון: מיקוד, תוכנית הכנה וחוברת עזר להדפסה.</p>
+  {landingAd.active && (
+    <div class="hm-sec">
+      <SponsoredAd ad={landingAd} />
     </div>
-    <p class="focus-links">
-      {focus.map((f) => <a class="btn" href={url(`/focus/${f.code}/`)}>{f.code}</a>)}
-      <a class="btn btn-main" href={url('/focus/')}>לכל המיקודים</a>
-    </p>
-  </section>
+  )}
 
-  <section class="card focus-card hs-card" aria-labelledby="hs-title">
-    <div>
-      <h2 id="hs-title">נתיב התיכון: למורי המגמה</h2>
-      <p class="muted">התמחויות 3710 ו־3720, לפי כיתה ונושא: מפת תוכנית הלימודים, שקפים להקרנה בכיתה ודפי עבודה להדפסה.</p>
-    </div>
-    <p class="focus-links">
-      {['י', 'יא', 'יב'].map((g) => <a class="btn" href={url(`/hs/#ht-${g}`)}>כיתה {g}'</a>)}
-      <a class="btn btn-main" href={url('/hs/')}>לנתיב התיכון</a>
-    </p>
-  </section>
-
-  <AnimShortcut />
-
-  <section class="exams-section" id="tracks" aria-labelledby="tracks-title">
-    <div class="section-head">
-      <h2 id="tracks-title">כל השאלונים ונושאי הלימוד</h2>
-      <p class="muted">בוחרים שאלון כדי לראות את מפת הנושאים והמבחנים המלאים, או פותחים את רשימת הנושאים וקופצים ישר לנושא.</p>
-    </div>
-    <div class="tracks">
-      {tracks.map((t) => (
-        <article class="card track" aria-labelledby={`track-${t.id}`}>
-          <div class="track-head">
-            <CarArt kind={trackArt[t.id as keyof typeof trackArt] ?? 'top'} class="track-art" />
-            <div>
-              <h3 id={`track-${t.id}`}>{t.name}</h3>
-              <p class="muted">{t.audience}</p>
-            </div>
-          </div>
-          {t.id === 'college' && (
-            <p class="track-note"><a href={url('/circular/')}>חוזר מפמ"ר תשפ"ז: הבחינות ומבנה הזכאות <span aria-hidden="true">←</span></a></p>
-          )}
-          <ul class="exam-list">
-            {exams
-              .filter((e) => e.track === t.id)
-              .map((e) => {
-                const ts = topicsOf(e.code);
-                const meta = [ts.length ? `${ts.length} נושאים` : '', e.sittings?.length ? `${e.sittings.length} מבחנים מלאים` : ''].filter(Boolean).join(' · ');
-                return (
-                  <li class="exam-item">
-                    {e.active ? (
-                      <a class="exam-link" href={url(`/exam/${e.code}/`)}>
-                        <span class="code">{e.code}</span>
-                        <span class="exam-name">{e.name}</span>
-                        {meta && <span class="exam-meta">{meta}</span>}
-                        <span class="chev" aria-hidden="true">←</span>
-                      </a>
-                    ) : (
-                      <div class="exam-link is-soon">
-                        <span class="code">{e.code}</span>
-                        <span class="exam-name">{e.name}</span>
-                        <span class="exam-meta">בקרוב</span>
-                      </div>
-                    )}
-                    {e.active && ts.length > 0 && (
-                      <details class="exam-topics">
-                        <summary>הנושאים בשאלון {e.code} <span class="count">({ts.length})</span></summary>
-                        <ul class="topic-chips">
-                          {ts.map((tp) => <li><a href={url(`/topic/${tp.id}/`)}>{tp.data.title}</a></li>)}
-                        </ul>
-                      </details>
-                    )}
-                  </li>
-                );
-              })}
-          </ul>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <aside class="to-welcome" aria-label="על האתר">
-    <p><b>מה זה מוטיטק?</b> {questions.length.toLocaleString('he-IL')} שאלות עם פתרון, {topics.length} שיעורים ומעבדות חיות, לפי השאלון שלכם.</p>
-    <a class="btn" href={url('/welcome/')}>על האתר ולמרצים <span aria-hidden="true">←</span></a>
-  </aside>
-
-  <p class="muted center">
-    הבחינות והפתרונות שעוד לא עברו לכאן נמצאים <a href={OLD_SITE}>באתר הקודם</a>.
-  </p>
+  {owner.name && (
+    <section class="hm-sec hm-about" id="about" aria-labelledby="hm-about">
+      <h2 id="hm-about">מי עומד מאחורי האתר</h2>
+      <p><b>{owner.name}</b>{owner.role && <> · {owner.role}</>}</p>
+      {owner.about && <p class="muted">{owner.about}</p>}
+    </section>
+  )}
 </Base>
 
 <script>
-  // "השאלונים שלי": לפי המסלול שהסטודנט בחר בכניסה
-  import { getStudent } from '../lib/track';
-  import { paths, myExams } from '../data/paths';
-  import { mountPlanCard } from '../lib/plancard';
-  import { getPlan, loadExams, today as todayKey } from '../lib/planstore';
-  import { readHist, readDays, dayKey, topicState, recommend, readLast } from '../lib/progress';
-  import { streak, dueDay, qUrl } from '../lib/plan';
+  import { setArea, areaInfo } from '../lib/area';
+  import { verified } from '../lib/track';
   import { url } from '../lib/url';
-  // כרטיס מקוצר רק למי שכבר בנה תוכנית; ההזמנה לבחור מועד וקצב מופיעה ב"המסלול שלי"
-  const pcBox = document.querySelector<HTMLElement>('[data-plan-card]')!;
-  let pcOn = false;
-  const drawPc = () => { if (pcOn) return; if (getPlan()) { pcOn = true; mountPlanCard(pcBox, 'short'); } else pcBox.hidden = true; };
-  drawPc();
-  document.addEventListener('rp:plan-changed', drawPc);
-  const box = document.getElementById('my-exams')!;
+  import type { AreaId } from '../data/areas';
+  document.querySelectorAll<HTMLElement>('.hm-card').forEach((a) => a.addEventListener('click', () => setArea(a.dataset.area as AreaId)));
   const paint = () => {
-    const s = getStudent();
-    const mine = myExams(s?.path, s?.hv, s?.exams);
-    box.hidden = !mine.length;
-    document.getElementById('tracks-title')!.textContent = 'כל השאלונים ונושאי הלימוד';
-    if (!mine.length) return;
-    box.querySelectorAll<HTMLElement>('[data-code]').forEach((a) => {
-      a.hidden = !mine.includes(a.dataset.code!);
-      a.style.order = String(mine.indexOf(a.dataset.code!));
-    });
-    const p = paths.find((x) => x.id === s!.path)!;
-    box.querySelector('.my-exams-path')!.textContent = 'המסלול שלך: ' + p.label + (s!.hv ? ' + מתח גבוה' : '');
+    const a = areaInfo();
+    document.documentElement.classList.toggle('has-area', !!a);
+    if (a) {
+      const link = document.querySelector<HTMLAnchorElement>('#hm-back a')!;
+      link.href = url(a.path);
+      link.querySelector('span')!.textContent = 'להמשיך באזור שלי: ' + a.name;
+      document.getElementById('hm-title')!.textContent = 'או לעבור לאזור אחר';
+    }
+    document.querySelectorAll<HTMLElement>('.hm-card').forEach((c) => (c.closest('li')!.hidden = c.dataset.area === a?.id));
+    document.getElementById('hm-login')!.hidden = verified();
   };
-  document.addEventListener('rp:path', paint);
   paint();
-
-  // "המשימה של היום": למי שבחר שאלונים ועוד אין לו תוכנית (לבעלי תוכנית הכרטיס שלה מציג את המשימות).
-  // סדר: חימום (למי שעוד לא ענה על כלום ולא פתח שיעור) → חזרה על טעויות שהגיע זמנן → המשך השיעור האחרון → הנושא המומלץ בשאלון הראשון.
-  const today = document.getElementById('today')!;
-  const drawToday = async () => {
-    const s = getStudent();
-    const mine = myExams(s?.path, s?.hv, s?.exams);
-    if (!s || !mine.length || getPlan()) { today.hidden = true; return; }
-    const $t = <E extends HTMLElement>(sel: string) => today.querySelector(sel) as E;
-    const go = $t<HTMLAnchorElement>('.today-go a');
-    const review = $t<HTMLUListElement>('.today-review');
-    review.hidden = true; review.innerHTML = '';
-    const set = (title: string, why: string, href: string, btn: string) => {
-      $t('#today-title').textContent = title; $t('.today-why').textContent = why; go.href = href; go.textContent = btn + ' ←';
-    };
-    const hist = readHist();
-    const days = readDays();
-    const tk = dayKey(Date.now());
-    const doneToday = days[tk] ?? 0;
-    const st = streak(days, tk);
-    $t('.today-stats').textContent = (doneToday ? `היום ענית על ${doneToday} שאלות` : 'היום עוד לא ענית על שאלות') + (st > 1 ? ` · ${st} ימים ברצף` : '');
-    today.hidden = false;
-    const last = readLast();
-    if (!last && !localStorage.getItem('rp:warmup') && !Object.keys(hist).length) {
-      set('חימום: 5 שאלות ראשונות', 'חמש שאלות קצרות מ־' + mine[0] + ', כל אחת מנושא אחר, עם תשובה והסבר מיד. בערך 3 דקות.', url('/start/' + mine[0] + '/'), 'מתחילים');
-      return;
-    }
-    const data = await loadExams(mine);
-    if (!data.length) { today.hidden = true; return; }
-    const tday = todayKey();
-    const titleOf = new Map<string, { topic: string; title: string; base: string }>();
-    for (const d of data) for (const t of d.topics) for (const id of t.qids) if (!titleOf.has(id)) titleOf.set(id, { topic: t.id, title: d.titles[id] ?? id, base: d.base });
-    // טעויות שהגיע זמנן לחזרה (חזרה מרווחת)
-    const due = Object.entries(hist)
-      .filter(([id, [time, m]]) => m !== 'good' && titleOf.has(id) && dueDay(time, m) <= tday && dayKey(time) !== tk)
-      .sort((a, b) => a[1][0] - b[1][0]).map(([id]) => id);
-    const primary = data[0];
-    const states = primary.topics.map((x) => topicState(x, hist));
-    const rec = recommend(states, 1)[0];
-    if (due.length >= 3) {
-      const n = Math.min(due.length, 8);
-      set(`חזרה על ${n} שאלות שטעית בהן`, 'עבר מספיק זמן מאז שטעית בהן. עכשיו הזמן לבדוק שהן נקלטו: ככה הזיכרון מתחזק.', qUrl(primary.base, titleOf.get(due[0])!.topic, due[0]), 'לשאלה הראשונה');
-      for (const id of due.slice(0, n)) {
-        const x = titleOf.get(id)!;
-        const li = document.createElement('li'); const a = document.createElement('a');
-        a.href = qUrl(x.base, x.topic, id); a.textContent = x.title; li.append(a); review.append(li);
-      }
-      review.hidden = false;
-      return;
-    }
-    // השיעור האחרון שנפתח בשבועיים האחרונים, אם עוד לא שולטים בו: ממשיכים מאותו שלב (השלב נשמר בדף הנושא)
-    const lastT = last && Date.now() - last.t < 14 * 864e5 ? data.flatMap((d) => d.topics).find((x) => x.id === last.id) : undefined;
-    const lastS = lastT && topicState(lastT, hist).status;
-    if (lastT && lastS !== 'strong' && lastS !== 'review') {
-      const n = lastT.qids.filter((id) => !hist[id]).length;
-      set(`ממשיכים: "${lastT.title}"`, 'השיעור נפתח בשלב שבו עצרת.' + (n ? ` נשארו בו ${n} שאלות תרגול.` : ''), url('/topic/' + lastT.id + '/'), 'המשך מהמקום שעצרת');
-      return;
-    }
-    if (!rec) {
-      set('שולטים בכל הנושאים!', 'הזמן למבחן מלא, עם שעון, כמו בבחינה האמיתית.', url('/exam/' + primary.code + '/#sittings'), 'למבחנים המלאים');
-      return;
-    }
-    const t = rec.topic;
-    const left = t.qids.filter((id) => !hist[id]).length;
-    const n = Math.min(10, Math.max(5, left || 5));
-    const TXT: Record<string, [string, string]> = {
-      none: [`להתחיל את "${t.title}"`, `קוראים את הסיכום הקצר, ואז ${n} שאלות תרגול. בערך ${n + 5} דקות.`],
-      weak: [`לחזק את "${t.title}"`, `היו כאן טעויות. קראו שוב את החלק הרלוונטי בסיכום, ותרגלו ${n} שאלות.`],
-      progress: [`להשלים את "${t.title}"`, `עוד ${n} שאלות, ואז בחינת התמצאות קצרה לבדוק את עצמך.`],
-      review: [`חזרה קצרה: "${t.title}"`, 'שלטת בנושא, אבל עבר זמן. כמה שאלות ישמרו אותו בזיכרון.'],
-    };
-    const [title, why] = TXT[rec.status] ?? TXT.progress;
-    set(title, why, url('/topic/' + t.id + '/') + (rec.status === 'none' ? '' : '#practice'), rec.status === 'none' ? 'לשיעור' : 'לתרגול');
-  };
-  drawToday();
-  document.addEventListener('rp:path', drawToday);
-  document.addEventListener('rp:plan-changed', drawToday);
-  addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) drawToday(); });
-
-  // חיפוש נושא: מסנן את רשימת הנושאים בזמן ההקלדה. חצים למעלה/למטה עוברים בין התוצאות, Esc מנקה.
-  const form = document.querySelector<HTMLFormElement>('[data-topic-search]')!;
-  const q = form.querySelector<HTMLInputElement>('#topic-q')!;
-  const list = form.querySelector<HTMLElement>('#topic-results')!;
-  const status = form.querySelector<HTMLElement>('#topic-q-status')!;
-  const items = [...list.querySelectorAll<HTMLLIElement>('li')];
-  const MAX = 12;
-  const shown = () => items.filter((li) => !li.hidden).map((li) => li.querySelector('a')!);
-  const filter = () => {
-    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (!words.length) { list.hidden = true; status.textContent = ''; return; }
-    let n = 0;
-    for (const li of items) {
-      const hit = words.every((w) => li.dataset.text!.includes(w));
-      li.hidden = !hit || n >= MAX;
-      if (hit) n++;
-    }
-    list.hidden = n === 0;
-    status.textContent = n === 0 ? 'לא נמצאו נושאים' : n > MAX ? `נמצאו ${n} נושאים, מוצגים ${MAX} הראשונים` : n === 1 ? 'נמצא נושא אחד' : `נמצאו ${n} נושאים`;
-  };
-  q.addEventListener('input', filter);
-  form.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const first = shown()[0];
-    if (first && !list.hidden) location.href = first.href;
-  });
-  q.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') { q.value = ''; filter(); }
-    if (ev.key === 'ArrowDown' && !list.hidden) { const a = shown()[0]; if (a) { ev.preventDefault(); a.focus(); } }
-  });
-  list.addEventListener('keydown', (ev) => {
-    const links = shown();
-    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
-    if (i < 0) return;
-    if (ev.key === 'ArrowDown' && i < links.length - 1) { ev.preventDefault(); links[i + 1].focus(); }
-    if (ev.key === 'ArrowUp') { ev.preventDefault(); (i === 0 ? q : links[i - 1]).focus(); }
-    if (ev.key === 'Escape') { ev.preventDefault(); q.focus(); }
-  });
+  document.addEventListener('rp:path', paint);
 </script>
 
 <style>
-  .today-card { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-end; justify-content: space-between; border: 2px solid var(--accent); }
-  .today-main { flex: 1 1 340px; }
-  .today-eyebrow { margin: 0; color: var(--accent); font-weight: 700; }
-  .today-card h2 { margin: 2px 0 4px; }
-  .today-why { margin: 0 0 10px; max-width: 62ch; }
-  .today-go { margin: 0; }
-  .today-go .btn { font-size: 1.15rem; padding: 12px 26px; min-height: 52px; }
-  @media (max-width: 680px) { .today-go .btn { display: flex; justify-content: center; text-align: center; } }
-  .today-review { margin: 10px 0 0; padding-inline-start: 1.2em; display: grid; gap: 4px; }
-  .today-stats { margin: 0; font-weight: 600; }
-  .focus-card { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; border: 2px solid var(--accent); }
-  .hs-card { border: 1px solid var(--line); }
-  .focus-card h2 { margin: 0 0 4px; }
-  .focus-card p { margin: 0; }
-  .focus-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  :global(main.wrap:has(.hm-hero)) { padding-top: 0; overflow-x: clip; }
+  .hm-hero { margin-inline: calc(50% - 50vw); padding: clamp(22px, 4vw, 56px) clamp(16px, 4vw, 64px); color: #eaf1fb; background: linear-gradient(160deg, #0b1830 0%, #12284d 55%, #0d1f3d 100%); }
+  .hm-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .hm-eyebrow { margin: 0 0 8px; font-weight: 600; color: #ffc46b; }
+  .hm-hero h1 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.7rem); line-height: 1.2; color: #fff; }
+  .hm-lead { margin: 6px 0 16px; color: #c9d8ee; }
+  .hm-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .hm-grid li[hidden], .hm-login[hidden] { display: none; }
+  .hm-card { --c: #2563eb; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; height: 100%; min-height: 76px; padding: 10px 14px; color: #14233d; background: #fff; border-radius: 14px; text-decoration: none; }
+  .hm-card:hover { background: #e8f0fd; color: #14233d; }
+  .hmc-college { --c: #0f766e; }
+  .hmc-hs { --c: #7c3aed; }
+  .hmc-teach { --c: #c2410c; }
+  .hm-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: var(--c); color: #fff; }
+  .hm-ico :global(svg) { font-size: 23px; }
+  .hm-text { display: grid; }
+  .hm-text b { font-size: 1.05rem; line-height: 1.3; }
+  .hm-text small { font-size: .88rem; line-height: 1.4; color: #4a5b75; }
+  .hm-login { margin: 14px 0 0; }
+  .hm-login button { min-height: 40px; margin-inline-start: 6px; padding: 4px 16px; font: inherit; font-weight: 600; color: #fff; background: none; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 10px; cursor: pointer; }
+  /* מי שיש לו אזור: כפתור המשך ראשון, והכרטיסים מתחתיו קטנים יותר */
+  .hm-back { display: none; margin: 0 0 22px; }
+  :global(html.has-area) .hm-back { display: block; }
+  :global(html.has-area) .hm-lead, :global(html.has-area) .hm-text small { display: none; }
+  :global(html.has-area) .hm-hero h1 { font-size: 1.15rem; margin-bottom: 10px; }
+  :global(html.has-area) .hm-card { min-height: 60px; }
+  .hm-main { display: inline-flex; align-items: center; gap: 10px; min-height: 58px; padding: 12px 26px; font-size: 1.2rem; font-weight: 700; color: #1a1200; background: #ffb547; border-radius: 14px; text-decoration: none; }
+  .hm-main:hover { background: #ffc76f; color: #1a1200; }
+  .hm-hero :is(a, button):focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
 
-  /* הודעת ההרצה: פס דק */
-  .beta-thin { padding: 8px 14px; margin-bottom: 14px; font-size: 0.92rem; }
-  .beta-thin p { flex: 1 1 auto; }
-  .linklike { font: inherit; color: var(--accent); background: none; border: 0; padding: 0 2px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .linklike:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-
-  /* בחירת שאלון */
-  .pick { margin: 8px 0 28px; }
-  .pick-eyebrow { margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; color: var(--accent); }
-  .pick h1 { margin: 0; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.5rem); color: var(--ink-strong); line-height: 1.2; }
-  .pick-lead { margin: 8px 0 6px; font-size: 1.08rem; color: var(--muted); }
-  .pick-hs { margin: 0 0 20px; }
-  .pick-grid { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 16px; align-items: start; }
-  .pick-card { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: 14px; padding: 18px 18px 14px; box-shadow: var(--sh-1); }
-  .pick-mahat { border-top-color: #2563eb; }
-  .pick-college { border-top-color: #0f766e; }
-  .pick-hv { border-top-color: #ea580c; }
-  .pick-head { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
-  .pick-art { width: 64px; height: 54px; background: var(--accent-soft); border-radius: 10px; padding: 4px; }
-  .pick-card h2 { margin: 0; font-size: 1.15rem; color: var(--navy); line-height: 1.35; }
-  .pick-head p { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
-  .pick-row + .pick-row { margin-top: 10px; }
-  .pick-row h3 { margin: 0 0 6px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-  .pick-row ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .pick-exam { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-height: 52px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface); transition: border-color var(--dur), background-color var(--dur), transform var(--dur); }
-  .pick-exam:hover { border-color: var(--accent); background: var(--blue-2); transform: translateX(-2px); }
-  .pick-exam:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
-  .pick-code { font: 600 0.95rem ui-monospace, Consolas, monospace; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; }
-  .pick-name { font-weight: 600; line-height: 1.35; }
-  .pick-go { color: var(--accent); font-weight: 700; }
-  .pick-search { max-width: 560px; margin-top: 22px; }
-
-  /* קישור לדף הנחיתה */
-  .to-welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 28px 0 12px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(90deg, var(--blue-2), var(--surface)); }
-  .to-welcome p { margin: 0; }
-
-  /* כל השאלונים: מסלול בכל שורה, השאלונים ברשת */
-  .tracks { grid-template-columns: 1fr; }
-  .track .exam-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
-
-  @media (max-width: 1100px) { .pick-grid { grid-template-columns: 1fr 1fr; } .pick-college { grid-column: 1 / -1; grid-row: 1; } }
-  @media (max-width: 680px) { .pick-grid { grid-template-columns: 1fr; } .pick-college { grid-row: auto; } }
+  .hm-quick { width: auto; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; overflow: visible; }
+  .hm-quick a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; font-size: .95rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; }
+  .hm-sec { margin: 34px 0 0; }
+  .hm-sec h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .hm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+  .hm-steps { counter-reset: s; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .hm-steps li { counter-increment: s; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; }
+  .hm-steps li::before { content: counter(s); grid-row: span 2; align-self: start; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--navy-fill); color: #fff; font-weight: 700; }
+  .hm-steps span { color: var(--muted); line-height: 1.5; }
+  .hm-labs { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .hm-labs a { display: block; overflow: hidden; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; }
+  .hm-labs img { display: block; width: 100%; height: auto; aspect-ratio: 760 / 360; object-fit: cover; background: #fff; }
+  .hm-labs span { display: block; padding: 10px 14px; font-weight: 600; }
+  .hm-sec.hm-teach { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .hm-teach h2 { grid-column: 1 / -1; margin: 0; }
+  .hm-teach p { margin: 0; }
+  .hm-teach p a { display: grid; height: 100%; padding: 14px 18px; color: var(--ink); background: var(--accent-soft); border-radius: 14px; text-decoration: none; }
+  .hm-teach p span { color: var(--muted); }
+  .hm-about p { margin: 0 0 4px; }
+  @media (max-width: 900px) {
+    .hm-in { grid-template-columns: minmax(0, 1fr); }
+    .hm-labs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .hm-labs li { scroll-snap-align: start; }
+  }
 </style>
