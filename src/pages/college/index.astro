@@ -4,7 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import MyStart from '../../components/MyStart.astro';
-import AreaExam from '../../components/AreaExam.astro';
+import StartMenu from '../../components/StartMenu.astro';
 import AreaExtras from '../../components/AreaExtras.astro';
 import AreaTools from '../../components/AreaTools.astro';
 import TopicSearch from '../../components/TopicSearch.astro';
@@ -15,7 +15,6 @@ const YEAR = { yg: 'כיתה יג', yd: 'כיתה יד' };
 
 <Base title="כיתות יג–יד – משרד החינוך" description="הכנה לבחינות משרד החינוך בכיתות יג–יד, תחבורה מתקדמת ואוטוטק, לפי כיתה והתמחות.">
   <h1>כיתות יג–יד</h1>
-  <MyStart />
 
   <!-- שאלת ההתמחות למי שרשום לשאלונים של שתי ההתמחויות: פעם אחת -->
   <section class="card spec-ask" id="spec-ask" aria-labelledby="spec-ask-title" hidden>
@@ -28,8 +27,7 @@ const YEAR = { yg: 'כיתה יג', yd: 'כיתה יד' };
     <p class="spec-msg" role="status" hidden></p>
   </section>
 
-  <section aria-labelledby="cl-exams">
-    <h2 id="cl-exams" class="area-h2">השאלונים</h2>
+  <section id="cl-exams" aria-label="השאלונים">
     <p class="cl-me" id="cl-me" hidden><b></b> <button type="button" class="linklike" data-open-profile>שינוי</button></p>
     <div class="cl-pick" id="cl-pick">
       <div class="seg" role="group" aria-label="כיתה">
@@ -39,11 +37,10 @@ const YEAR = { yg: 'כיתה יג', yd: 'כיתה יד' };
         {SPECS.map((s) => <button type="button" data-spec={s.id} aria-pressed="false"><b>{s.id}</b> {s.name}</button>)}
       </div>
     </div>
-    <div class="area-exams" data-area-exams>
-      {COLLEGE_EXAMS.map((e) => <AreaExam code={e.code} year={e.year} spec={e.spec} note={e.spec ? `התמחות ${e.spec}` : 'לשתי ההתמחויות'} />)}
-    </div>
+    <StartMenu exams={COLLEGE_EXAMS.map((e) => ({ ...e, note: e.spec ? `התמחות ${e.spec}` : 'לשתי ההתמחויות' }))} />
     <p class="cl-trans" data-year="yg">לא למדתם במגמת תחבורה מתקדמת בתיכון? <a href={url('/exam/773701/')}>מבחן המעבר, 773701</a></p>
   </section>
+  <MyStart />
   <AreaExtras shown={[...codes, '773701', '737919']} />
   <TopicSearch exams={[...codes, '773701']} label="או מחפשים נושא" />
   <AreaTools title="עוד בכיתות יג–יד" items={[

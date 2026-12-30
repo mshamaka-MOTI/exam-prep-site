@@ -1,0 +1,82 @@
+---
+// תפריט הבחירה בראש אזור של סטודנטים: בוחרים בחינה, ואז אחת משלוש דרכים: לפי נושאים, תרגול שאלות או מחולל מבחנים.
+// מי שרשום רואה רק את השאלונים שלו (דף האזור מסתיר את השאר), והבחינה הראשונה כבר מסומנת.
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+import { exams as all, GUIDE_EXAMS } from '../data/exams';
+import { focusFor } from '../data/focus';
+interface Props { exams: { code: string; note: string; year?: string; spec?: string }[] }
+const { exams } = Astro.props;
+const topics = await getCollection('topics', (t) => !t.data.draft);
+const list = exams.map((x) => {
+  const e = all.find((a) => a.code === x.code)!;
+  return { ...x, name: e.name.replace(/\s*\(כיתה י[גד]\)/, ''), topics: topics.filter((t) => t.data.exam === x.code).length, sittings: e.sittings?.length ?? 0 };
+});
+---
+
+<section class="sm" data-start-menu aria-labelledby="sm-title">
+  <h2 id="sm-title" class="sm-q">לאיזו בחינה?</h2>
+  <div class="sm-exams" role="group" aria-labelledby="sm-title" data-area-exams>
+    {list.map((x, i) => (
+      <button type="button" data-code={x.code} data-year={x.year} data-spec={x.spec} aria-pressed={i === 0 ? 'true' : 'false'}>
+        <b>{x.code}</b><span>{x.name}</span><small>{x.note}</small>
+      </button>
+    ))}
+  </div>
+  <h2 class="sm-q">איך רוצים ללמוד?</h2>
+  {list.map((x, i) => (
+    <div class="sm-panel" data-panel-code={x.code} hidden={i > 0}>
+      <ul>
+        <li><a href={url(`/exam/${x.code}/#topics`)}><span class="sm-ico"><Icon name="book" /></span><span class="sm-t"><b>לפי נושאים</b><small>{x.topics} נושאים. בכל אחד שיעור, אנימציות ותרגול.</small></span></a></li>
+        <li><a href={url(`/practice/${x.code}/`)}><span class="sm-ico"><Icon name="pencil" /></span><span class="sm-t"><b>תרגול שאלות</b><small>שאלות מכמה נושאים יחד. בוחרים כמה, ורואים פתרון אחרי כל שאלה.</small></span></a></li>
+        <li><a href={url(`/sim/${x.code}/`)}><span class="sm-ico"><Icon name="clipboard-check" /></span><span class="sm-t"><b>מחולל מבחנים</b><small>מבחן חדש בכל פעם, במבנה של הבחינה, עם שעון וציון בסוף.</small></span></a></li>
+      </ul>
+      <p class="sm-more">
+        <span>עוד ל־{x.code}:</span>
+        {x.sittings > 0 && <a href={url(`/exam/${x.code}/#sittings`)}>מבחני עבר</a>}
+        {focusFor(x.code) && <a href={url(`/focus/${x.code}/`)}>מיקוד</a>}
+        {GUIDE_EXAMS.includes(x.code) && <a href={url(`/guide/${x.code}/`)}>ערכת בחינה</a>}
+      </p>
+    </div>
+  ))}
+</section>
+
+<script>
+  // rp:exam: הבחינה האחרונה שנבחרה בדפדפן הזה
+  const KEY = 'rp:exam';
+  const box = document.querySelector<HTMLElement>('[data-start-menu]')!;
+  const btns = [...box.querySelectorAll<HTMLButtonElement>('[data-area-exams] button')];
+  const paint = () => {
+    const live = btns.filter((b) => !b.hidden).sort((a, b) => Number(a.style.order || 0) - Number(b.style.order || 0));
+    const on = live.find((b) => b.dataset.code === localStorage.getItem(KEY)) ?? live[0];
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b === on)));
+    box.querySelectorAll<HTMLElement>('[data-panel-code]').forEach((p) => (p.hidden = p.dataset.panelCode !== on?.dataset.code));
+  };
+  btns.forEach((b) => b.addEventListener('click', () => { localStorage.setItem(KEY, b.dataset.code!); paint(); }));
+  document.addEventListener('rp:search-scope', paint); // דף האזור שינה אילו שאלונים מוצגים
+  paint();
+</script>
+
+<style>
+  .sm-q { font-size: 1.15rem; margin: 18px 0 8px; }
+  .sm-exams { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sm-exams button { display: grid; grid-template-columns: auto auto; gap: 0 8px; align-items: baseline; justify-content: start; text-align: start; min-height: 56px; padding: 8px 14px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; cursor: pointer; }
+  .sm-exams button[hidden], .sm-panel[hidden] { display: none; }
+  .sm-exams span { font-weight: 600; }
+  .sm-exams small { grid-column: 1 / -1; color: var(--muted); }
+  .sm-exams button:hover { border-color: var(--accent); }
+  .sm-exams button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-fill); border-color: var(--accent-fill); }
+  .sm-exams button[aria-pressed="true"] small { color: inherit; }
+  .sm-exams button:focus-visible, .sm-panel a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .sm-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .sm-panel li a { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; height: 100%; min-height: 104px; padding: 16px 18px; color: var(--ink); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 16px; text-decoration: none; }
+  .sm-panel li a:hover { border-color: var(--accent); }
+  .sm-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--accent-fill); color: var(--on-accent); }
+  .sm-ico :global(svg) { font-size: 26px; }
+  .sm-t { display: grid; gap: 2px; }
+  .sm-t b { font-size: 1.2rem; color: var(--ink-strong); }
+  .sm-t small { font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+  .sm-more { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin: 10px 0 0; color: var(--muted); }
+  .sm-more a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; }
+</style>

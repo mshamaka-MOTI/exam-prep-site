@@ -1,0 +1,76 @@
+---
+// הצעה: תרגול שאלות מכמה נושאים יחד. מסך הבחירה עובד וסופר שאלות מתאימות; התרגול עצמו עוד לא נבנה
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { getCollection } from 'astro:content';
+import { exams } from '../../data/exams';
+import { topicPool } from '../../lib/topic-pool';
+
+export async function getStaticPaths() {
+  return exams.filter((e) => e.active && e.sittings?.length).map((exam) => ({ params: { code: exam.code }, props: { exam } }));
+}
+const { exam } = Astro.props;
+const tp = await topicPool();
+const topics = (await getCollection('topics', (t) => !t.data.draft && t.data.exam === exam.code)).sort((a, b) => a.data.order - b.data.order)
+  .map((t) => ({ id: t.id, title: t.data.title, qs: tp.pool(t.id).map((q) => [q.id, q.kind === 'closed' ? 1 : 0] as [string, number]) })).filter((t) => t.qs.length);
+---
+
+<Base title={`תרגול שאלות: ${exam.code}`}>
+  <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › תרגול שאלות</p>
+  <h1>תרגול שאלות · {exam.code}</h1>
+  <p class="muted">שאלה אחת בכל מסך, עם רמז ופתרון מיד אחרי התשובה. בלי שעון ובלי ציון.</p>
+  <form class="card pr" id="pr">
+    <fieldset><legend>מאילו נושאים?</legend>
+      <label><input type="radio" name="from" value="all" checked /> מכל הנושאים, מעורבב</label>
+      <label><input type="radio" name="from" value="weak" /> ממה שטעיתי בו</label>
+      <label><input type="radio" name="from" value="pick" /> מנושאים שאבחר</label>
+      <div class="pr-topics" id="pr-topics" hidden>
+        {topics.map((t) => <label><input type="checkbox" name="topic" value={t.id} /> {t.title}</label>)}
+      </div>
+    </fieldset>
+    <fieldset><legend>איזה סוג שאלות?</legend>
+      <label><input type="radio" name="kind" value="" checked /> סגורות ופתוחות</label>
+      <label><input type="radio" name="kind" value="1" /> רק סגורות</label>
+      <label><input type="radio" name="kind" value="0" /> רק פתוחות</label>
+    </fieldset>
+    <fieldset class="pr-n"><legend>כמה שאלות?</legend>
+      {[5, 10, 20].map((n) => <label><input type="radio" name="n" value={n} checked={n === 10} /> {n}</label>)}
+    </fieldset>
+    <p id="pr-count" aria-live="polite"></p>
+    <p><button class="btn btn-main" type="submit">מתחילים לתרגל</button></p>
+    <p id="pr-note" role="status" hidden>כאן יתחיל התרגול. המסך הזה הוא הצעה, והתרגול עצמו ייבנה אחרי אישור.</p>
+  </form>
+</Base>
+
+<script type="application/json" id="pr-data" set:html={JSON.stringify(topics.map((t) => [t.id, t.qs]))} />
+<script>
+  import { readHist } from '../../lib/progress';
+  const data = JSON.parse(document.getElementById('pr-data')!.textContent!) as [string, [string, number][]][];
+  const form = document.getElementById('pr') as HTMLFormElement;
+  const paint = () => {
+    const f = new FormData(form);
+    const from = f.get('from'), kind = String(f.get('kind') ?? ''), pick = f.getAll('topic');
+    const hist = readHist();
+    document.getElementById('pr-topics')!.hidden = from !== 'pick';
+    const ids = new Set(data.filter(([t]) => from !== 'pick' || pick.includes(t)).flatMap(([, qs]) => qs)
+      .filter(([id, k]) => (!kind || String(k) === kind) && (from !== 'weak' || (hist[id] && hist[id][1] !== 'good'))).map(([id]) => id));
+    const n = ids.size;
+    document.getElementById('pr-count')!.textContent = n ? `${n.toLocaleString('he-IL')} שאלות מתאימות לבחירה` : from === 'pick' && !pick.length ? 'בחרו לפחות נושא אחד' : from === 'weak' ? 'עוד אין שאלות שטעיתם בהן בשאלון הזה' : 'אין שאלות שמתאימות לבחירה';
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = !n;
+    document.getElementById('pr-note')!.hidden = true;
+  };
+  form.addEventListener('change', paint);
+  form.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('pr-note')!.hidden = false; });
+  paint();
+</script>
+
+<style>
+  .pr fieldset { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .pr legend { font-weight: 700; padding: 0 6px; }
+  .pr label { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+  .pr-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 14px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .pr-topics[hidden] { display: none; }
+  .pr-n { display: flex; gap: 24px; }
+  #pr-count { font-weight: 600; }
+  #pr-note { padding: 10px 14px; background: var(--warn-bg); border-radius: 10px; }
+</style>
