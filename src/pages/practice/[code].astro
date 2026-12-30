@@ -1,76 +1,240 @@
 ---
-// הצעה: תרגול שאלות מכמה נושאים יחד. מסך הבחירה עובד וסופר שאלות מתאימות; התרגול עצמו עוד לא נבנה
+// תרגול שאלות מכמה נושאים יחד: בוחרים נושאים, סוג וכמות, ומתרגלים שאלה אחרי שאלה עם רמז ופתרון. בלי שעון ובלי ציון.
+// הכרטיסים נטענים אחד־אחד מ־/qcard/ (אותו רכיב כמו בדף הנושא), והתשובות נשמרות כמו בכל תרגול.
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
-import { getCollection } from 'astro:content';
 import { exams } from '../../data/exams';
 import { topicPool } from '../../lib/topic-pool';
+import type { PTopic } from '../../lib/practice';
 
 export async function getStaticPaths() {
-  return exams.filter((e) => e.active && e.sittings?.length).map((exam) => ({ params: { code: exam.code }, props: { exam } }));
+  return exams.filter((e) => e.active).map((exam) => ({ params: { code: exam.code }, props: { exam } }));
 }
 const { exam } = Astro.props;
 const tp = await topicPool();
-const topics = (await getCollection('topics', (t) => !t.data.draft && t.data.exam === exam.code)).sort((a, b) => a.data.order - b.data.order)
-  .map((t) => ({ id: t.id, title: t.data.title, qs: tp.pool(t.id).map((q) => [q.id, q.kind === 'closed' ? 1 : 0] as [string, number]) })).filter((t) => t.qs.length);
+const topics: PTopic[] = (await getCollection('topics', (t) => !t.data.draft && t.data.exam === exam.code))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((t) => ({ id: t.id, title: t.data.title, qs: tp.pool(t.id).map((q) => [q.id, q.kind === 'closed' ? 1 : 0] as [string, 0 | 1]) }))
+  .filter((t) => t.qs.length);
+const data = { code: exam.code, card: url('/qcard/'), topic: url('/topic/'), topics };
+const hasOpen = topics.some((t) => t.qs.some(([, k]) => !k)), hasClosed = topics.some((t) => t.qs.some(([, k]) => k));
 ---
 
-<Base title={`תרגול שאלות: ${exam.code}`}>
+<Base title={`תרגול שאלות: ${exam.code} ${exam.name}`}>
   <p class="crumbs"><a href={url('/')}>בית</a> › <a href={url(`/exam/${exam.code}/`)}>{exam.code} {exam.name}</a> › תרגול שאלות</p>
   <h1>תרגול שאלות · {exam.code}</h1>
-  <p class="muted">שאלה אחת בכל מסך, עם רמז ופתרון מיד אחרי התשובה. בלי שעון ובלי ציון.</p>
+
   <form class="card pr" id="pr">
+    <p class="pr-lead">שאלות מכמה נושאים יחד, אחת בכל מסך. יש רמזים, ואחרי התשובה רואים פתרון. בלי שעון ובלי ציון.</p>
     <fieldset><legend>מאילו נושאים?</legend>
       <label><input type="radio" name="from" value="all" checked /> מכל הנושאים, מעורבב</label>
-      <label><input type="radio" name="from" value="weak" /> ממה שטעיתי בו</label>
+      <label><input type="radio" name="from" value="weak" /> שאלות שעוד לא הצלחתי בהן</label>
       <label><input type="radio" name="from" value="pick" /> מנושאים שאבחר</label>
       <div class="pr-topics" id="pr-topics" hidden>
         {topics.map((t) => <label><input type="checkbox" name="topic" value={t.id} /> {t.title}</label>)}
       </div>
     </fieldset>
-    <fieldset><legend>איזה סוג שאלות?</legend>
-      <label><input type="radio" name="kind" value="" checked /> סגורות ופתוחות</label>
-      <label><input type="radio" name="kind" value="1" /> רק סגורות</label>
-      <label><input type="radio" name="kind" value="0" /> רק פתוחות</label>
-    </fieldset>
-    <fieldset class="pr-n"><legend>כמה שאלות?</legend>
-      {[5, 10, 20].map((n) => <label><input type="radio" name="n" value={n} checked={n === 10} /> {n}</label>)}
+    {hasOpen && hasClosed && (
+      <fieldset><legend>איזה סוג שאלות?</legend>
+        <label><input type="radio" name="kind" value="" checked /> סגורות ופתוחות</label>
+        <label><input type="radio" name="kind" value="1" /> רק סגורות</label>
+        <label><input type="radio" name="kind" value="0" /> רק פתוחות</label>
+      </fieldset>
+    )}
+    <fieldset><legend>כמה שאלות?</legend>
+      <div class="pr-n">{[5, 10, 20].map((n) => <label><input type="radio" name="n" value={n} checked={n === 10} /> {n}</label>)}</div>
     </fieldset>
     <p id="pr-count" aria-live="polite"></p>
     <p><button class="btn btn-main" type="submit">מתחילים לתרגל</button></p>
-    <p id="pr-note" role="status" hidden>כאן יתחיל התרגול. המסך הזה הוא הצעה, והתרגול עצמו ייבנה אחרי אישור.</p>
   </form>
+
+  <section class="pr-run" id="pr-run" hidden aria-label="התרגול">
+    <div class="pr-top">
+      <p id="pr-pos" aria-live="polite"></p>
+      <button type="button" class="btn btn-sm" id="pr-stop">סיום התרגול</button>
+      <div class="step-progress" aria-hidden="true"><span id="pr-bar"></span></div>
+    </div>
+    <div id="pr-cards"></div>
+    <div class="pr-nav">
+      <button type="button" class="btn" id="pr-prev">לשאלה הקודמת</button>
+      <button type="button" class="btn btn-main" id="pr-next">לשאלה הבאה</button>
+    </div>
+  </section>
+
+  <section class="card pr-end" id="pr-end" hidden tabindex="-1" aria-labelledby="pr-end-t">
+    <h2 id="pr-end-t"></h2>
+    <p id="pr-end-sum"></p>
+    <div id="pr-end-again" hidden>
+      <h3>כדאי לחזור לשיעורים האלה</h3>
+      <ul id="pr-end-list"></ul>
+    </div>
+    <p class="pr-end-act">
+      <button type="button" class="btn btn-main" id="pr-more">עוד תרגול</button>
+      <a class="btn" href={url(`/exam/${exam.code}/#topics`)}>למפת הנושאים</a>
+      <a class="btn" href={url('/')}>לדף הראשי שלי</a>
+    </p>
+  </section>
 </Base>
 
-<script type="application/json" id="pr-data" set:html={JSON.stringify(topics.map((t) => [t.id, t.qs]))} />
+<script type="application/json" id="pr-data" set:html={JSON.stringify(data)} />
+
 <script>
   import { readHist } from '../../lib/progress';
-  const data = JSON.parse(document.getElementById('pr-data')!.textContent!) as [string, [string, number][]][];
-  const form = document.getElementById('pr') as HTMLFormElement;
-  const paint = () => {
+  import { wireQuestion } from '../../lib/question';
+  import { countMatching, pickPractice, type PChoice, type PItem, type PTopic } from '../../lib/practice';
+
+  const d = JSON.parse(document.getElementById('pr-data')!.textContent!) as { code: string; card: string; topic: string; topics: PTopic[] };
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('pr'), run = $('pr-run'), end = $('pr-end'), box = $('pr-cards');
+  const prev = $<HTMLButtonElement>('pr-prev'), next = $<HTMLButtonElement>('pr-next');
+  const titleOf = (t: string) => d.topics.find((x) => x.id === t)?.title ?? '';
+
+  // ---- הבחירה ----
+  const choice = (): PChoice => {
     const f = new FormData(form);
-    const from = f.get('from'), kind = String(f.get('kind') ?? ''), pick = f.getAll('topic');
-    const hist = readHist();
-    document.getElementById('pr-topics')!.hidden = from !== 'pick';
-    const ids = new Set(data.filter(([t]) => from !== 'pick' || pick.includes(t)).flatMap(([, qs]) => qs)
-      .filter(([id, k]) => (!kind || String(k) === kind) && (from !== 'weak' || (hist[id] && hist[id][1] !== 'good'))).map(([id]) => id));
-    const n = ids.size;
-    document.getElementById('pr-count')!.textContent = n ? `${n.toLocaleString('he-IL')} שאלות מתאימות לבחירה` : from === 'pick' && !pick.length ? 'בחרו לפחות נושא אחד' : from === 'weak' ? 'עוד אין שאלות שטעיתם בהן בשאלון הזה' : 'אין שאלות שמתאימות לבחירה';
-    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = !n;
-    document.getElementById('pr-note')!.hidden = true;
+    return { from: f.get('from') as PChoice['from'], topics: f.getAll('topic').map(String), kind: String(f.get('kind') ?? '') as PChoice['kind'], n: Number(f.get('n')) || 10 };
   };
-  form.addEventListener('change', paint);
-  form.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('pr-note')!.hidden = false; });
-  paint();
+  const paintForm = () => {
+    const c = choice();
+    $('pr-topics').hidden = c.from !== 'pick';
+    const n = countMatching(d.topics, c, readHist());
+    $('pr-count').textContent = n ? (n === 1 ? 'שאלה אחת מתאימה לבחירה' : `${n.toLocaleString('he-IL')} שאלות מתאימות לבחירה`)
+      : c.from === 'pick' && !c.topics.length ? 'בחרו לפחות נושא אחד'
+      : c.from === 'weak' ? 'אין כרגע שאלות כאלה. אפשר לתרגל מכל הנושאים.' : 'אין שאלות שמתאימות לבחירה הזו';
+    form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = !n;
+  };
+  form.addEventListener('change', paintForm);
+  document.addEventListener('rp:synced', () => { if (!form.hidden) paintForm(); });
+
+  // ---- התרגול ----
+  // נשמר עד סגירת הלשונית, כדי שמי שקפץ לשיעור וחזר ימשיך מאותה שאלה
+  const KEY = 'rp:practice:' + d.code;
+  type Run = { items: PItem[]; cur: number; done: Record<string, string> };
+  let r: Run | null = null;
+  const save = () => (r ? sessionStorage.setItem(KEY, JSON.stringify(r)) : sessionStorage.removeItem(KEY));
+  const cardAt = (i: number) => box.children[i] as HTMLElement;
+  const qOf = (i: number) => cardAt(i)?.querySelector<HTMLElement>('[data-q]');
+
+  // כל כרטיס נטען כשמגיעים אליו, והבא אחריו נטען מראש
+  const load = async (i: number) => {
+    const slot = cardAt(i);
+    if (!r || !slot || slot.dataset.state === 'ok' || slot.dataset.state === 'wait') return;
+    slot.dataset.state = 'wait';
+    slot.innerHTML = '<p class="muted">טוענים את השאלה...</p>';
+    const it = r.items[i];
+    try {
+      const res = await fetch(d.card + it.id + '/');
+      if (!res.ok) throw new Error(String(res.status));
+      const card = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector<HTMLElement>('[data-q]');
+      if (!card) throw new Error('no card');
+      // תמונות וקישורים בתוך השאלה כתובים יחסית לדף הנושא, ולכן פותרים אותם לפי כתובת דף הנושא
+      const base = new URL(d.topic + it.topic + '/', location.origin);
+      for (const at of ['src', 'href'])
+        card.querySelectorAll(`[${at}]`).forEach((el) => {
+          const v = el.getAttribute(at)!;
+          if (/^\.{1,2}\//.test(v)) el.setAttribute(at, new URL(v, base).pathname);
+        });
+      const where = document.createElement('p');
+      where.className = 'pr-where muted';
+      where.textContent = 'נושא: ' + titleOf(it.topic);
+      slot.replaceChildren(where, document.importNode(card, true));
+      wireQuestion(slot.querySelector<HTMLElement>('[data-q]')!);
+      slot.dataset.state = 'ok';
+    } catch {
+      slot.dataset.state = 'err';
+      slot.innerHTML = '<p>השאלה לא נטענה. בדקו את החיבור לאינטרנט.</p><p><button type="button" class="btn" data-retry>לנסות שוב</button></p>';
+    }
+  };
+  const paintRun = () => {
+    if (!r) return;
+    const n = r.items.length;
+    [...box.children].forEach((c, i) => ((c as HTMLElement).hidden = i !== r!.cur));
+    $('pr-pos').textContent = `שאלה ${r.cur + 1} מתוך ${n}`;
+    $('pr-bar').style.width = (Object.keys(r.done).length / n) * 100 + '%';
+    prev.disabled = r.cur === 0;
+    const last = r.cur === n - 1;
+    next.textContent = last ? 'לסיכום' : r.done[r.items[r.cur].id] ? 'לשאלה הבאה' : 'דילוג לשאלה הבאה';
+  };
+  const go = async (i: number) => {
+    if (!r) return;
+    r.cur = i; save(); paintRun();
+    await load(i);
+    void load(i + 1);
+    if (r?.cur !== i) return;
+    run.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const h = qOf(i)?.querySelector<HTMLElement>('h3');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  };
+  const start = (x: Run) => {
+    r = x;
+    form.hidden = end.hidden = true;
+    run.hidden = false;
+    box.replaceChildren(...x.items.map(() => document.createElement('div')));
+    void go(x.cur);
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const items = pickPractice(d.topics, choice(), readHist());
+    if (items.length) start({ items, cur: 0, done: {} });
+  });
+  box.addEventListener('click', (e) => {
+    if (r && (e.target as Element).closest('[data-retry]')) { cardAt(r.cur).dataset.state = ''; void load(r.cur); }
+  });
+  document.addEventListener('rp:marked', (e) => {
+    const id = (e as CustomEvent).detail?.id as string;
+    if (!r || !r.items.some((x) => x.id === id)) return;
+    r.done[id] = localStorage.getItem('rp:' + id) ?? '';
+    save(); paintRun();
+  });
+
+  const finish = () => {
+    if (!r) return;
+    const x = r;
+    r = null; save();
+    run.hidden = true; end.hidden = false;
+    const res = x.items.filter((i) => x.done[i.id]);
+    const good = res.filter((i) => x.done[i.id] === 'good').length;
+    $('pr-end-t').textContent = res.length ? 'סיימתם את התרגול' : 'עוד לא עניתם על שאלות';
+    $('pr-end-sum').textContent = res.length ? `עניתם על ${res.length} מתוך ${x.items.length} שאלות, והצלחתם ב־${good}. התשובות נשמרו.` : 'אפשר לבחור תרגול חדש ולהתחיל שוב.';
+    const miss = [...new Set(res.filter((i) => x.done[i.id] !== 'good').map((i) => i.topic))];
+    $('pr-end-again').hidden = !miss.length;
+    $('pr-end-list').replaceChildren(...miss.map((t) => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = d.topic + t + '/'; a.textContent = titleOf(t); li.append(a);
+      return li;
+    }));
+    end.focus();
+  };
+  prev.addEventListener('click', () => { if (r && r.cur > 0) void go(r.cur - 1); });
+  next.addEventListener('click', () => { if (!r) return; if (r.cur < r.items.length - 1) void go(r.cur + 1); else finish(); });
+  $('pr-stop').addEventListener('click', finish);
+  $('pr-more').addEventListener('click', () => { end.hidden = true; form.hidden = false; paintForm(); form.querySelector<HTMLElement>('input')!.focus(); });
+
+  paintForm();
+  try {
+    const x = JSON.parse(sessionStorage.getItem(KEY) || 'null') as Run | null;
+    const known = new Set(d.topics.flatMap((t) => t.qs.map(([id]) => id)));
+    if (x?.items?.length && x.items.every((i) => known.has(i.id)) && x.items[x.cur]) start(x);
+  } catch { /* תרגול שמור פגום: מתחילים מהבחירה */ }
 </script>
 
 <style>
-  .pr fieldset { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .pr[hidden], .pr-run[hidden], .pr-end[hidden], .pr-topics[hidden] { display: none; }
+  .pr-lead { margin: 0 0 14px; }
+  .pr fieldset { margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; }
   .pr legend { font-weight: 700; padding: 0 6px; }
-  .pr label { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+  .pr label { display: flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; }
   .pr-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 14px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
-  .pr-topics[hidden] { display: none; }
-  .pr-n { display: flex; gap: 24px; }
+  .pr-n { display: flex; flex-wrap: wrap; gap: 4px 26px; }
   #pr-count { font-weight: 600; }
-  #pr-note { padding: 10px 14px; background: var(--warn-bg); border-radius: 10px; }
+  .pr-run { scroll-margin-top: 70px; }
+  .pr-top { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; margin: 14px 0; }
+  .pr-top p { margin: 0; font-weight: 700; }
+  .pr-top .step-progress { grid-column: 1 / -1; margin: 0; }
+  .pr-run :global(.pr-where) { margin: 0 0 6px; }
+  .pr-nav { display: flex; justify-content: space-between; gap: 12px; margin: 16px 0; }
+  .pr-nav .btn { min-height: 48px; }
+  .pr-end-act { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 640px) { .pr-nav .btn { flex: 1; } }
 </style>

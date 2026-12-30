@@ -771,8 +771,8 @@ const contact = [
           await Promise.race([syncHistory(true), new Promise((r) => setTimeout(r, SYNC.loginWaitMs))]);
           busy = false; msg();
         }
-        // סטודנט חדש שעוד לא ענה על אף שאלה, ונכנס מהשער, מדף אזור או מדף הנחיתה: מתחילים בחימום של 5 שאלות
-        const entry = samePage('/') || samePage('/welcome/') || AREAS.some((a) => samePage(a.path));
+        // סטודנט חדש שעוד לא ענה על אף שאלה, ונכנס מהדף הכללי או מדף אזור: מתחילים בחימום של 5 שאלות
+        const entry = samePage('/') || AREAS.some((a) => samePage(a.path));
         if (entry && mine.length && !needsProfile(s) && !localStorage.getItem('rp:warmup') && !Object.keys(readHist()).length) {
           location.href = url('/start/' + mine[0] + '/');
           return;
