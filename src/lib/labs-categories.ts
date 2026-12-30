@@ -34,6 +34,10 @@ export const LAB_CATEGORIES: LabCategory[] = [
     id: 'thermo', title: 'תרמודינמיקה, מיזוג וזורמים', blurb: 'מחזורים תרמודינמיים, מיזוג אוויר ומשאבת חום, קירור, זרימה ולחות.',
     labs: ['thermo-pv', 'otto-diesel', 'combustion', 'compression-ratio', 'turbo', 'mollier', 'ev-thermal-3d', 'ev-hvac-jam', 'defog', 'water-pump', 'coolant', 'venturi', 'oil-wedge', 'lift-hydraulic', 'fluid-symbols'],
   },
+  {
+    id: 'chem', title: 'מבוא לכימיה', blurb: 'אטומים ויסודות, שריפה וגזי פליטה.',
+    labs: ['periodic-table', 'combustion', 'cat-chem'],
+  },
 ];
 
 /** נושא לאנימציות שעוד לא שובצו בנושא. */

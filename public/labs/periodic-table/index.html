@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הטבלה המחזורית, אלקטרון אחר אלקטרון</title>
+<meta name="description" content="אנימציה: הטבלה המחזורית מתמלאת אלקטרון אחר אלקטרון. לכל יסוד רואים את הענן שמתמלא, כמה פרוטונים יש לו, מה הגודל שלו ואיפה פוגשים אותו ברכב.">
+<style>
+/* הטבלה המחזורית. ציור מקורי לאתר מוטיטק (קנבס ו־JavaScript, בלי ספריות). הציור: js/table.js. הנתונים והמקורות: js/elements.js */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; color: #14223a; font: 15px/1.45 "IBM Plex Sans Hebrew", system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding-bottom: 4px; }
+header { padding: 8px 16px 0; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: #50607a; font-size: .88rem; }
+body[data-layout="figure"] header { display: none; }
+#box { flex: 1; min-height: 0; position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: pan-y; }
+.bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }
+.bar button { min-height: 44px; min-width: 44px; padding: 4px 10px; font: inherit; font-weight: 600; color: #14223a; background: #fff; border: 1px solid #7f8ca0; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.bar .primary { background: #1f5fc4; border-color: #1f5fc4; color: #fff; min-width: 96px; }
+.bar input { flex: 1; min-width: 60px; height: 44px; margin: 0; accent-color: #1f5fc4; }
+button:focus-visible, input:focus-visible { outline: 3px solid #1f5fc4; outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+footer { padding: 0 16px 14px; font-size: .78rem; color: #50607a; }
+body[data-layout="figure"] footer { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>הטבלה המחזורית, אלקטרון אחר אלקטרון</h1>
+    <p>לחצו על הפעלה, או על יסוד בטבלה.</p>
+  </header>
+  <div id="box"><canvas id="cv" role="img" aria-label="הטבלה המחזורית. מעליה היסוד שנבחר: הסמל, מספר הפרוטונים והענן שהאלקטרון האחרון נכנס אליו"></canvas></div>
+  <div class="bar">
+    <button class="primary" id="play">▶ הפעלה</button>
+    <button id="prev" aria-label="היסוד הקודם">→</button>
+    <input id="z" type="range" min="1" max="118" step="1" value="1" aria-label="מספר היסוד">
+    <button id="next" aria-label="היסוד הבא">←</button>
+  </div>
+  <p class="sr" id="say" aria-live="polite"></p>
+  <footer>הענן מראה את האזור שבו יש סיכוי גבוה למצוא את האלקטרון שנוסף אחרון, לפי סדר המילוי הכללי. הפרטים הפנימיים של קליפות גבוהות לא מצוירים. הגודל הוא רדיוס קוולנטי (<bdi dir="ltr">Cordero et al., Dalton Trans. 2008</bdi>), ומ־97 והלאה אין מדידה. הסידור האלקטרוני: <bdi dir="ltr">Particle Data Group 2020</bdi>, ומ־104 והלאה הוא תחזית.</footer>
+</div>
+<script type="module">
+import { EL, BLOCK, CAP, confText } from './js/elements.js';
+import { Table, draw, hit, layout, quality, COL } from './js/table.js';
+
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const embedded = parent !== window;
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (embedded && parent.document.documentElement.classList.contains('a11y-motion')); } catch { return false; } };
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), box = $('box');
+const s = new Table(reduced());
+if (q.get('layout') === 'sheet' || !q.has('layout')) s.set(8, { fill: 118 }); else s.command('car');
+
+let W = 0, H = 0;
+const size = () => {
+  const r = box.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+};
+new ResizeObserver(size).observe(box); size();
+
+// מה שכתוב מתחת למודל בדף השיעור
+const MODES = {
+  car: ['יסודות ברכב', 'מאטומים לרכב', 'פלדה היא בעיקר ברזל עם מעט פחמן. בנזין וסולר בנויים מפחמן ומימן. האוויר הוא בעיקר חנקן וחמצן.'],
+  ask: ['נחשו', 'שורה שנייה', 'בשורה הראשונה יש שני יסודות: מימן והליום. כמה יהיו בשורה השנייה?'],
+  col: ['אותו טור', 'ליתיום, נתרן, אשלגן', 'לשלושתם יש אלקטרון אחד בקליפה החיצונית, ולכן ההתנהגות הכימית שלהם דומה.'],
+  all: ['הטבלה המלאה', 'ארבע צורות של ענן', 'רוחב כל אזור בטבלה הוא מספר המקומות בענן: s שני טורים, p שישה, d עשרה, f ארבעה עשר.'],
+};
+let key = '';
+function report() {
+  const k = s.mode + s.z;
+  if (k === key) return;
+  key = k;
+  const e = EL[s.z], c = COL[e.l].main, el = s.mode === 'el';
+  $('z').value = s.z;
+  $('z').setAttribute('aria-valuetext', `${e.name}, ${e.z}`);
+  const m = el ? [e.name, e.sym, (e.z === 1 ? 'פרוטון אחד בגרעין ואלקטרון אחד סביבו. ' : `${e.z} פרוטונים בגרעין ו־${e.z} אלקטרונים סביבו. `) + `האלקטרון האחרון נכנס לענן \u2066${e.n}${BLOCK[e.l]}\u2069, ויש בו עכשיו ${e.c} מתוך ${CAP[e.l]}.`
+    + (e.real ? ' היסוד הזה חריג: הסידור שנמדד שונה מהסדר הכללי.' : '') + (e.predicted ? ' הסידור שלו הוא תחזית.' : '') + (e.car ? ` ברכב: ${e.car}.` : '')] : MODES[s.mode];
+  if (!s.playing) $('say').textContent = `${m[0]}. ${m[2]}`;
+  if (!embedded) return;
+  parent.postMessage({ type: 'inkworks', phase: { k, name: m[0], nick: m[1], color: el ? c : '#1f5fc4', text: m[2] },
+    formulaHtml: el ? `${e.sym}: ${confText(e)}` : 's = 2 · p = 6 · d = 10 · f = 14',
+    readouts: el ? [
+      { label: 'מספר אטומי', text: String(e.z) },
+      { label: 'אלקטרונים בכל קליפה', text: `\u2066${e.shells.join(' · ')}\u2069` },
+      { label: 'גודל (רדיוס קוולנטי)', text: e.r ? `\u2066${e.r} pm\u2069` : 'לא נמדד' },
+    ] : [] }, location.origin);
+}
+
+const playBtn = $('play');
+let shown = null;
+const paintBtn = () => { if (shown !== s.playing) { shown = s.playing; playBtn.textContent = shown ? '❚❚ עצירה' : '▶ הפעלה'; } };
+const pick = (z, fill) => { s.run = null; s.playing = false; s.set(z, { fill }); };
+playBtn.onclick = () => s.play(!s.playing);
+$('prev').onclick = () => pick(s.z - 1, s.fill >= 118 ? 118 : undefined);
+$('next').onclick = () => pick(s.z + 1, s.fill >= 118 ? 118 : undefined);
+$('z').oninput = (e) => pick(+e.target.value);
+cv.onclick = (e) => { const r = cv.getBoundingClientRect(), z = hit(layout(W, H), e.clientX - r.left, e.clientY - r.top, s.fill); if (z) pick(z, s.fill); };
+
+let last = performance.now(), slow = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  s.still = reduced();
+  s.update(dt);
+  if (s.still) s.time = 1;
+  if (W > 40 && H > 40) draw(ctx, W, H, s);
+  // מכשיר איטי: אם רוב התמונות איטיות, מציירים פחות נקודות
+  slow = clampSlow(slow + (dt > 0.03 ? 1 : -1)); if (slow > 45 && quality.step < 3) { quality.step++; slow = 0; }
+  paintBtn(); report();
+  requestAnimationFrame(frame);
+}
+const clampSlow = (v) => Math.max(0, Math.min(60, v));
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה ליסוד ובחירת רגע
+window.__sheet = {
+  setPlaying: (p) => s.play(p), setLayer() {},
+  jumpTo: (z) => { s.run = null; s.set(z); },
+  model: { command: (c) => s.command(c) },
+};
+requestAnimationFrame(frame);
+if (embedded) parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:1px;z-index:2147483000;font:600 9px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>
