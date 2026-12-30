@@ -1,0 +1,38 @@
+---
+// שאלונים שהסטודנט הוסיף לעצמו, או שהכיתה שלו קיבלה מהמרצה, ולא מוצגים בדף האזור. מוצגים רק למי שיש לו כאלה
+import { url } from '../lib/url';
+import { exams } from '../data/exams';
+interface Props { shown: string[] }
+const { shown } = Astro.props;
+---
+
+<section class="axm" data-area-extras hidden aria-labelledby="axm-title">
+  <h2 id="axm-title">עוד שאלונים שלך</h2>
+  <p class="axm-list">
+    {exams.filter((e) => e.active && !shown.includes(e.code)).map((e) => (
+      <a class="btn" href={url(`/exam/${e.code}/`)} data-code={e.code} hidden>{e.code} · {e.name}</a>
+    ))}
+  </p>
+</section>
+
+<script>
+  import { getStudent } from '../lib/track';
+  import { myExams } from '../data/paths';
+  const box = document.querySelector<HTMLElement>('[data-area-extras]')!;
+  const paint = () => {
+    const s = getStudent();
+    const mine = s && s.role !== 'lecturer' ? myExams(s.path, s.hv, s.exams) : [];
+    let n = 0;
+    box.querySelectorAll<HTMLElement>('[data-code]').forEach((a) => { a.hidden = !mine.includes(a.dataset.code!); if (!a.hidden) n++; });
+    box.hidden = !n;
+  };
+  paint();
+  document.addEventListener('rp:path', paint);
+</script>
+
+<style>
+  .axm { margin: 22px 0; }
+  .axm h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  .axm-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .axm-list [hidden] { display: none; }
+</style>

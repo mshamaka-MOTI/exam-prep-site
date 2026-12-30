@@ -1,0 +1,49 @@
+---
+// אזור מה"ט: הנדסאי רכב. רק השאלונים, הפרויקט והכלים של מה"ט. כל השאר בתפריט הצדדי
+import Base from '../../layouts/Base.astro';
+import MyStart from '../../components/MyStart.astro';
+import AreaExam from '../../components/AreaExam.astro';
+import AreaExtras from '../../components/AreaExtras.astro';
+import AreaTools from '../../components/AreaTools.astro';
+import TopicSearch from '../../components/TopicSearch.astro';
+const codes = ['97006', '97007'];
+---
+
+<Base title='מה"ט – הנדסאי רכב' description='הכנה לבחינות הגמר של מה"ט בהנדסאי רכב: 97006, 97007 ופרויקט הגמר.'>
+  <h1>מה"ט – הנדסאי רכב</h1>
+  <MyStart />
+  <section aria-labelledby="mh-exams">
+    <h2 id="mh-exams" class="area-h2">לאיזו בחינה מתכוננים?</h2>
+    <div class="area-exams" data-area-exams>
+      <AreaExam code="97006" note="שנה א׳" />
+      <AreaExam code="97007" note="שנה ב׳–ג׳" />
+    </div>
+  </section>
+  <AreaExtras shown={[...codes, '737919']} />
+  <TopicSearch exams={codes} label="או מחפשים נושא" />
+  <AreaTools title={'עוד במה"ט'} items={[
+    { href: '/project/', icon: 'clipboard-check', name: 'פרויקט הגמר', text: 'המתווה, מבנה הספר, הניקוד ולוח הזמנים' },
+    { href: '/animations/', icon: 'play', name: 'אנימציות ומעבדות', text: 'לראות איך כל מערכת ברכב עובדת' },
+    { href: '/english/', icon: 'book', name: 'אנגלית טכנית', text: 'תרגול קריאה לבחינה' },
+    { href: '/resources/', icon: 'file', name: 'חומרי עזר', text: 'נוסחאונים, מתווי בחינה וספרי לימוד' },
+    { href: '/strategy/', icon: 'target', name: 'איך מתכוננים', text: 'שיטות לימוד שעובדות לקראת בחינה' },
+    { href: '/exam/737919/', icon: 'bolt', name: 'הסמכת מתח גבוה', text: '737919, תוספת לכל מי שרוצה' },
+  ]} />
+</Base>
+
+<script>
+  // מי שרשום: השאלון שלו ראשון
+  import { getStudent } from '../../lib/track';
+  import { myExams } from '../../data/paths';
+  const box = document.querySelector<HTMLElement>('[data-area-exams]')!;
+  const paint = () => {
+    const s = getStudent();
+    const mine = s ? myExams(s.path, s.hv, s.exams) : [];
+    const cards = [...box.querySelectorAll<HTMLElement>('[data-code]')].sort((a, b) => a.dataset.code!.localeCompare(b.dataset.code!));
+    cards.sort((a, b) => Number(mine.includes(b.dataset.code!)) - Number(mine.includes(a.dataset.code!)));
+    const now = [...box.querySelectorAll('[data-code]')];
+    if (cards.some((c, i) => c !== now[i])) box.append(...cards);
+  };
+  paint();
+  document.addEventListener('rp:path', paint);
+</script>

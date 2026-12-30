@@ -2,6 +2,7 @@
 // כל אירוע נכנס קודם לתור מקומי ונשלח כשיש כתובת יעד; כך דבר לא הולך לאיבוד.
 import { ENDPOINT, MOCK, callServer } from './endpoint';
 import { pathOf } from '../data/paths';
+import { specOf, withSpec } from '../data/areas';
 import { lClassesOf, lRegister, lJoinClass, lAddMembers } from './localdb';
 
 // token: אישור חתום מהשרת (סטודנט: אחרי כניסה במייל; מרצה: אחרי סיסמה). skipUntil, cls: מגרסאות קודמות (כניסה בלי אימות, קוד כיתה), לא בשימוש.
@@ -282,7 +283,10 @@ export function applyClasses(s: Student, classes: SClass[] | undefined): { s: St
   const fresh = classes.filter((c) => !seen.has(c.code));
   const out: Student = { ...s, classes, seen: [...new Set([...(s.seen ?? []), ...classes.map((c) => c.code)])] };
   if (!s.fw) return { s: { ...out, seen: s.seen }, changed: false }; // עוד לא ענה על השאלות: הכיתות ימלאו אותן מראש
-  const exams = [...new Set([...(s.exams ?? []), ...fresh.flatMap((c) => c.exams)])];
+  // כיתה עם השאלונים של שתי ההתמחויות לא מחזירה את ההתמחות השנייה למי שכבר בחר (גם בכניסה ממכשיר חדש)
+  const spec = specOf(s.exams);
+  const own = (c: SClass) => (spec && spec !== 'both' && specOf(c.exams) === 'both' ? withSpec(c.exams, spec) : c.exams);
+  const exams = [...new Set([...(s.exams ?? []), ...fresh.flatMap(own)])];
   const hv = !!s.hv || fresh.some((c) => c.hv);
   const changed = exams.length !== (s.exams ?? []).length || hv !== !!s.hv;
   return { s: { ...out, exams, hv }, changed };

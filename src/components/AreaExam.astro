@@ -1,0 +1,57 @@
+---
+// כרטיס שאלון בדף אזור: נושאים, מבחנים מלאים, מיקוד וערכת בחינה במקום אחד.
+// הכרטיס פותח את מפת הנושאים. note: שורה קצרה מתחת לשם (למשל "שנה א׳")
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+import { exams, GUIDE_EXAMS } from '../data/exams';
+import { focusFor } from '../data/focus';
+interface Props { code: string; note?: string; year?: string; spec?: string }
+const { code, note, year, spec } = Astro.props;
+const exam = exams.find((e) => e.code === code)!;
+const topics = (await getCollection('topics', (t) => !t.data.draft && t.data.exam === code)).sort((a, b) => a.data.order - b.data.order);
+const name = exam.name.replace(/\s*\(כיתה י[גד]\)/, '');
+const nSit = exam.sittings?.length ?? 0;
+---
+
+<article class="ax" data-code={code} data-year={year} data-spec={spec} aria-labelledby={`ax-${code}`}>
+  <a class="ax-main" href={url(`/exam/${code}/`)}>
+    <span class="ax-code">{code}</span>
+    <span class="ax-text">
+      <b class="ax-name" id={`ax-${code}`}>{name}</b>
+      <span class="ax-note">{note && `${note} · `}{topics.length} נושאים{nSit > 0 && `, ${nSit} מבחנים מלאים`}</span>
+    </span>
+    <span class="ax-go" aria-hidden="true">←</span>
+  </a>
+  <p class="ax-links">
+    {nSit > 0 && <a href={url(`/exam/${code}/#sittings`)}>מבחנים מלאים</a>}
+    {focusFor(code) && <a href={url(`/focus/${code}/`)}>מיקוד</a>}
+    {GUIDE_EXAMS.includes(code) && <a href={url(`/guide/${code}/`)}>ערכת בחינה</a>}
+    {nSit > 0 && <a href={url(`/sim/${code}/`)}>מחולל בחינות</a>}
+  </p>
+  <details class="ax-topics">
+    <summary>קפיצה לנושא</summary>
+    <ul class="topic-chips">
+      {topics.map((t) => <li><a href={url(`/topic/${t.id}/`)}>{t.data.title}</a></li>)}
+    </ul>
+  </details>
+</article>
+
+<style>
+  .ax { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sh-1); overflow: hidden; }
+  .ax[hidden] { display: none; }
+  .ax-main { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; min-height: 72px; padding: 12px 16px; color: var(--ink); text-decoration: none; }
+  .ax-main:hover { background: var(--accent-soft); color: var(--ink); }
+  .ax-main:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; border-radius: 14px; }
+  .ax-code { font: 600 1rem ui-monospace, Consolas, monospace; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 3px 8px; }
+  .ax-text { display: grid; }
+  .ax-name { font-size: 1.12rem; line-height: 1.35; color: var(--ink-strong); }
+  .ax-note { font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+  .ax-go { color: var(--accent); font-weight: 700; font-size: 1.2rem; }
+  .ax-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0 16px 12px; }
+  .ax-links:empty { display: none; }
+  .ax-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.92rem; font-weight: 600; text-decoration: none; }
+  .ax-links a:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .ax-topics { border-top: 1px solid var(--line); }
+  .ax-topics summary { display: flex; align-items: center; min-height: 44px; padding: 4px 16px; cursor: pointer; font-size: 0.92rem; font-weight: 600; color: var(--navy-2); }
+  .ax-topics ul { padding: 4px 16px 14px; margin: 0; }
+</style>

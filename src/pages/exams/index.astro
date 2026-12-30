@@ -1,0 +1,80 @@
+---
+// כל השאלונים ונושאי הלימוד, מכל האזורים. מגיעים לכאן מהתפריט הצדדי ומאזור המורים והמרצים
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { tracks, exams, OLD_SITE } from '../../data/exams';
+import CarArt from '../../components/CarArt.astro';
+import TopicSearch from '../../components/TopicSearch.astro';
+
+const trackArt = { mahat: 'network', college: 'top', hv: 'battery' } as const;
+const topics = await getCollection('topics', (t) => !t.data.draft);
+const topicsOf = (code: string) => topics.filter((t) => t.data.exam === code).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="כל השאלונים והנושאים">
+  <h1>כל השאלונים ונושאי הלימוד</h1>
+  <p class="muted">מה"ט, כיתות יג–יד ומתח גבוה. בוחרים שאלון כדי לראות את מפת הנושאים והמבחנים המלאים, או פותחים את רשימת הנושאים וקופצים ישר לנושא.</p>
+  <TopicSearch />
+  <div class="tracks">
+    {tracks.map((t) => (
+      <article class="card track" aria-labelledby={`track-${t.id}`}>
+        <div class="track-head">
+          <CarArt kind={trackArt[t.id as keyof typeof trackArt] ?? 'top'} class="track-art" />
+          <div>
+            <h2 class="track-name" id={`track-${t.id}`}>{t.name}</h2>
+            <p class="muted">{t.audience}</p>
+          </div>
+        </div>
+        {t.id === 'college' && (
+          <p class="track-note"><a href={url('/circular/')}>חוזר מפמ"ר תשפ"ז: הבחינות ומבנה הזכאות <span aria-hidden="true">←</span></a></p>
+        )}
+        <ul class="exam-list">
+          {exams
+            .filter((e) => e.track === t.id)
+            .map((e) => {
+              const ts = topicsOf(e.code);
+              const meta = [ts.length ? `${ts.length} נושאים` : '', e.sittings?.length ? `${e.sittings.length} מבחנים מלאים` : ''].filter(Boolean).join(' · ');
+              return (
+                <li class="exam-item">
+                  {e.active ? (
+                    <a class="exam-link" href={url(`/exam/${e.code}/`)}>
+                      <span class="code">{e.code}</span>
+                      <span class="exam-name">{e.name}</span>
+                      {meta && <span class="exam-meta">{meta}</span>}
+                      <span class="chev" aria-hidden="true">←</span>
+                    </a>
+                  ) : (
+                    <div class="exam-link is-soon">
+                      <span class="code">{e.code}</span>
+                      <span class="exam-name">{e.name}</span>
+                      <span class="exam-meta">בקרוב</span>
+                    </div>
+                  )}
+                  {e.active && ts.length > 0 && (
+                    <details class="exam-topics">
+                      <summary>הנושאים בשאלון {e.code} <span class="count">({ts.length})</span></summary>
+                      <ul class="topic-chips">
+                        {ts.map((tp) => <li><a href={url(`/topic/${tp.id}/`)}>{tp.data.title}</a></li>)}
+                      </ul>
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+        </ul>
+      </article>
+    ))}
+  </div>
+
+  <p class="muted center">
+    הבחינות והפתרונות שעוד לא עברו לכאן נמצאים <a href={OLD_SITE}>באתר הקודם</a>.
+  </p>
+</Base>
+
+<style>
+  /* מסלול בכל שורה, השאלונים ברשת */
+  .track-name { margin: 0; font-size: 1.12rem; line-height: 1.4; color: var(--navy); }
+  .tracks { grid-template-columns: 1fr; }
+  .track .exam-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+</style>

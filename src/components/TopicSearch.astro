@@ -1,0 +1,77 @@
+---
+// חיפוש נושא לימוד. exams: רק בשאלונים האלה (חיפוש בתוך אזור). בלי exams: בכל האתר
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+import { exams as all } from '../data/exams';
+interface Props { exams?: string[]; label?: string }
+const { exams, label = 'חיפוש נושא' } = Astro.props;
+const codes = new Set(all.filter((e) => e.active && (!exams || exams.includes(e.code))).map((e) => e.code));
+const examName = (code: string) => all.find((e) => e.code === code)?.name ?? '';
+const list = (await getCollection('topics', (t) => !t.data.draft && codes.has(t.data.exam))).sort((a, b) => a.data.title.localeCompare(b.data.title, 'he'));
+---
+
+<form class="topic-search area-search" role="search" aria-label="חיפוש נושא לימוד" data-topic-search>
+  <label for="topic-q">{label}</label>
+  <div class="search-row">
+    <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+    <input id="topic-q" type="search" placeholder="למשל: מנוע, מצבר, ADAS" autocomplete="off" aria-describedby="topic-q-status" aria-controls="topic-results" />
+  </div>
+  <p id="topic-q-status" class="search-status" aria-live="polite"></p>
+  <ul id="topic-results" class="topic-results" aria-label="נושאים שנמצאו" hidden>
+    {list.map((t) => (
+      <li data-text={`${t.data.title} ${t.data.exam} ${examName(t.data.exam)}`.toLowerCase()} data-exam={t.data.exam} hidden>
+        <a href={url(`/topic/${t.id}/`)}>
+          <span class="t-title">{t.data.title}</span>
+          <span class="t-exam">{t.data.exam} · {examName(t.data.exam)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</form>
+
+<script>
+  // חיפוש נושא: מסנן את רשימת הנושאים בזמן ההקלדה. חצים למעלה/למטה עוברים בין התוצאות, Esc מנקה.
+  const form = document.querySelector<HTMLFormElement>('[data-topic-search]')!;
+  const q = form.querySelector<HTMLInputElement>('#topic-q')!;
+  const list = form.querySelector<HTMLElement>('#topic-results')!;
+  const status = form.querySelector<HTMLElement>('#topic-q-status')!;
+  const items = [...list.querySelectorAll<HTMLLIElement>('li')];
+  const MAX = 12;
+  const shown = () => items.filter((li) => !li.hidden).map((li) => li.querySelector('a')!);
+  const filter = () => {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { list.hidden = true; status.textContent = ''; return; }
+    let n = 0;
+    for (const li of items) {
+      const hit = !li.dataset.off && words.every((w) => li.dataset.text!.includes(w));
+      li.hidden = !hit || n >= MAX;
+      if (hit) n++;
+    }
+    list.hidden = n === 0;
+    status.textContent = n === 0 ? 'לא נמצאו נושאים' : n > MAX ? `נמצאו ${n} נושאים, מוצגים ${MAX} הראשונים` : n === 1 ? 'נמצא נושא אחד' : `נמצאו ${n} נושאים`;
+  };
+  q.addEventListener('input', filter);
+  // דף אזור מסמן data-off על נושאים שלא שייכים לכיתה ולהתמחות שנבחרו, ומבקש לסנן שוב
+  document.addEventListener('rp:search-scope', filter);
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const first = shown()[0];
+    if (first && !list.hidden) location.href = first.href;
+  });
+  q.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { q.value = ''; filter(); }
+    if (ev.key === 'ArrowDown' && !list.hidden) { const a = shown()[0]; if (a) { ev.preventDefault(); a.focus(); } }
+  });
+  list.addEventListener('keydown', (ev) => {
+    const links = shown();
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (i < 0) return;
+    if (ev.key === 'ArrowDown' && i < links.length - 1) { ev.preventDefault(); links[i + 1].focus(); }
+    if (ev.key === 'ArrowUp') { ev.preventDefault(); (i === 0 ? q : links[i - 1]).focus(); }
+    if (ev.key === 'Escape') { ev.preventDefault(); q.focus(); }
+  });
+</script>
+
+<style>
+  .area-search { max-width: 560px; margin: 22px 0; }
+</style>

@@ -1,0 +1,147 @@
+---
+// אזור כיתות יג–יד (משרד החינוך): כיתה והתמחות, ורק השאלונים שלהן.
+// מי שרשום רואה את השאלונים שלו בלי לבחור. מי שלא רשום בוחר כאן, והבחירה ממלאת מראש את ההרשמה
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import MyStart from '../../components/MyStart.astro';
+import AreaExam from '../../components/AreaExam.astro';
+import AreaExtras from '../../components/AreaExtras.astro';
+import AreaTools from '../../components/AreaTools.astro';
+import TopicSearch from '../../components/TopicSearch.astro';
+import { COLLEGE_EXAMS, SPECS } from '../../data/areas';
+const codes = COLLEGE_EXAMS.map((e) => e.code);
+const YEAR = { yg: 'כיתה יג', yd: 'כיתה יד' };
+---
+
+<Base title="כיתות יג–יד – משרד החינוך" description="הכנה לבחינות משרד החינוך בכיתות יג–יד, תחבורה מתקדמת ואוטוטק, לפי כיתה והתמחות.">
+  <h1>כיתות יג–יד</h1>
+  <MyStart />
+
+  <!-- שאלת ההתמחות למי שרשום לשאלונים של שתי ההתמחויות: פעם אחת -->
+  <section class="card spec-ask" id="spec-ask" aria-labelledby="spec-ask-title" hidden>
+    <h2 id="spec-ask-title">באיזו התמחות אתם לומדים?</h2>
+    <p class="muted">שאלה אחת, ומכאן האתר יציג רק את השאלונים שלכם. אפשר לשנות בכל רגע.</p>
+    <p class="spec-btns">
+      {SPECS.map((s) => <button type="button" class="btn" data-spec={s.id}><b>{s.id}</b>&nbsp;{s.name}</button>)}
+      <button type="button" class="btn" data-spec="both">עוד לא יודע/ת</button>
+    </p>
+    <p class="spec-msg" role="status" hidden></p>
+  </section>
+
+  <section aria-labelledby="cl-exams">
+    <h2 id="cl-exams" class="area-h2">השאלונים</h2>
+    <p class="cl-me" id="cl-me" hidden><b></b> <button type="button" class="linklike" data-open-profile>שינוי</button></p>
+    <div class="cl-pick" id="cl-pick">
+      <div class="seg" role="group" aria-label="כיתה">
+        {Object.entries(YEAR).map(([id, name], i) => <button type="button" data-year={id} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
+      </div>
+      <div class="seg" role="group" aria-label="התמחות">
+        {SPECS.map((s) => <button type="button" data-spec={s.id} aria-pressed="false"><b>{s.id}</b> {s.name}</button>)}
+      </div>
+    </div>
+    <div class="area-exams" data-area-exams>
+      {COLLEGE_EXAMS.map((e) => <AreaExam code={e.code} year={e.year} spec={e.spec} note={e.spec ? `התמחות ${e.spec}` : 'לשתי ההתמחויות'} />)}
+    </div>
+    <p class="cl-trans" data-year="yg">לא למדתם במגמת תחבורה מתקדמת בתיכון? <a href={url('/exam/773701/')}>מבחן המעבר, 773701</a></p>
+  </section>
+  <AreaExtras shown={[...codes, '773701', '737919']} />
+  <TopicSearch exams={[...codes, '773701']} label="או מחפשים נושא" />
+  <AreaTools title="עוד בכיתות יג–יד" items={[
+    { href: '/circular/', icon: 'file', name: 'חוזר מפמ"ר תשפ"ז', text: 'הבחינות, מבנה הזכאות וכללי הפרויקט' },
+    { href: '/animations/', icon: 'play', name: 'אנימציות ומעבדות', text: 'לראות איך כל מערכת ברכב עובדת' },
+    { href: '/resources/', icon: 'book', name: 'חומרי עזר', text: 'נוסחאונים, מתווי בחינה וספרי לימוד' },
+    { href: '/strategy/', icon: 'target', name: 'איך מתכוננים', text: 'שיטות לימוד שעובדות לקראת בחינה' },
+    { href: '/exam/737919/', icon: 'bolt', name: 'הסמכת מתח גבוה', text: '737919, לבוגרי כיתה יד' },
+  ]} />
+</Base>
+
+<script>
+  import { getStudent, setStudent, saveStudent, verified, type Student } from '../../lib/track';
+  import { myExams } from '../../data/paths';
+  import { specOf, specOfExam, withSpec, SPECS, type SpecId } from '../../data/areas';
+  import { readView, saveView, specLater, setSpecLater, type View } from '../../lib/area';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const pick = $('cl-pick'), me = $('cl-me'), ask = $('spec-ask');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-area-exams] [data-code]')];
+  const found = [...document.querySelectorAll<HTMLElement>('[data-topic-search] li[data-exam]')];
+  const trans = document.querySelector<HTMLElement>('.cl-trans')!;
+  let view: View = readView() ?? { year: 'yg', spec: '' };
+
+  // סטודנט רשום בכיתות יג–יד. אורח, מרצה או סטודנט מאזור אחר בוחרים כיתה והתמחות בעצמם
+  const own = (): Student | null => { const s = getStudent(); return s && verified(s) && s.role !== 'lecturer' && s.fw === 'moe' ? s : null; };
+
+  const paint = () => {
+    const s = own();
+    const mine = s ? myExams(s.path, s.hv, s.exams) : [];
+    const codes = s ? mine : cards.map((c) => c.dataset.code!).filter((c) => {
+      const el = cards.find((x) => x.dataset.code === c)!;
+      return el.dataset.year === view.year && (!view.spec || !el.dataset.spec || el.dataset.spec === view.spec);
+    });
+    cards.forEach((c) => (c.hidden = !codes.includes(c.dataset.code!)));
+    pick.hidden = !!s;
+    me.hidden = !s;
+    const spec = s ? specOf(mine) : view.spec;
+    if (s) {
+      const name = SPECS.find((x) => x.id === spec);
+      me.querySelector('b')!.textContent = (s.year === 'yd' ? 'כיתה יד' : 'כיתה יג') + (name ? ` · ${name.id} ${name.name}` : '');
+    }
+    pick.querySelectorAll<HTMLElement>('[data-year]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.year === view.year)));
+    pick.querySelectorAll<HTMLElement>('[data-spec]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.spec === view.spec)));
+    trans.hidden = !(s ? s.year !== 'yd' || mine.includes('773701') : view.year === 'yg');
+    ask.hidden = !s || spec !== 'both' || specLater();
+    // החיפוש: בלי שאלונים של ההתמחות השנייה, למי שכבר בחר התמחות
+    found.forEach((li) => { const x = specOfExam(li.dataset.exam!); if (x && (spec === '3791' || spec === '3792') && x !== spec) li.dataset.off = '1'; else delete li.dataset.off; });
+    document.dispatchEvent(new CustomEvent('rp:search-scope'));
+  };
+
+  pick.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button');
+    if (!b) return;
+    if (b.dataset.year) view = { ...view, year: b.dataset.year as View['year'] };
+    // לחיצה שנייה על אותה התמחות מבטלת אותה ומציגה את שתיהן
+    if (b.dataset.spec) view = { ...view, spec: view.spec === b.dataset.spec ? '' : (b.dataset.spec as SpecId) };
+    saveView(view);
+    paint();
+  });
+
+  ask.addEventListener('click', async (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('button[data-spec]');
+    const s = own();
+    if (!b || !s) return;
+    const spec = b.dataset.spec as SpecId | 'both';
+    if (spec === 'both') { setSpecLater(true); paint(); $('cl-exams').scrollIntoView({ block: 'nearest' }); return; }
+    const next = { ...s, exams: withSpec(s.exams?.length ? s.exams : myExams(s.path, false), spec) };
+    const m = ask.querySelector<HTMLElement>('.spec-msg')!;
+    const btns = [...ask.querySelectorAll<HTMLButtonElement>('button')];
+    btns.forEach((x) => (x.disabled = true));
+    m.hidden = false; m.textContent = 'שומרים...';
+    const r = await saveStudent(next);
+    btns.forEach((x) => (x.disabled = false));
+    if (r.err === 'auth') { m.textContent = 'הכניסה פגה. התנתקו, היכנסו שוב ונסו עוד פעם.'; return; }
+    if (!r.ok) { m.textContent = 'לא הצלחנו לשמור. בדקו את החיבור ונסו שוב.'; return; }
+    m.hidden = true;
+    setStudent(next);
+    document.dispatchEvent(new CustomEvent('rp:path'));
+  });
+
+  paint();
+  document.addEventListener('rp:path', paint);
+</script>
+
+<style>
+  .spec-ask { border: 2px solid var(--accent); }
+  .spec-ask h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .spec-ask p { margin: 0 0 10px; }
+  .spec-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .spec-btns .btn { min-height: 48px; }
+  .cl-pick { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+  .cl-pick[hidden], .spec-ask[hidden] { display: none; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { font: inherit; font-weight: 600; min-height: 46px; padding: 6px 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
+  .seg button:hover { border-color: var(--accent); }
+  .seg button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent-fill); border-color: var(--accent-fill); }
+  .seg button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  .cl-me { margin: 0 0 12px; }
+  .cl-trans { margin: 14px 0 0; }
+</style>
