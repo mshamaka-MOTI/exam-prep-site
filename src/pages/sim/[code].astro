@@ -30,7 +30,7 @@ const template = qs
   .sort((a, b) => (a.data.number ?? 0) - (b.data.number ?? 0))
   .map((q) => ({ kind: q.data.kind, topic: q.data.topic, part: q.data.part ?? '', sec: secOf(q.data.kind) }));
 // בחינה לפי המיקוד (src/data/focus.ts): שאלה n בבחינה נבחרת מתוך סעיף n במיקוד.
-// המועמדים: שאלות התרגול של הסעיף (גם משאלונים אחרים), ואחריהן שאלות השאלון מהשיעורים של הסעיף.
+// המועמדים: שאלות התרגול של הסעיף (גם משאלונים אחרים), ואחריהן שאלות השאלון מהשיעורים של הסעיף (לא בסעיף practiceOnly).
 const fx = focusFor(exam.code);
 const fItems = fx ? focusItems(fx) : [];
 const avail = new Map(
@@ -43,7 +43,7 @@ const focusSlots = fItems.length
       const it = fItems.find((x) => x.n === i + 1);
       if (!it) return null;
       const practice = (it.practice ?? []).map((id) => avail.get(id)).filter((q) => !!q);
-      const extra = qs.filter((q) => ownIds.has(q.id) && it.topics.includes(q.data.topic) && !it.practice?.includes(q.id));
+      const extra = it.practiceOnly ? [] : qs.filter((q) => ownIds.has(q.id) && it.topics.includes(q.data.topic) && !it.practice?.includes(q.id));
       return { n: it.n, title: it.title, cands: [...practice, ...extra].map(cand) };
     })
   : [];
