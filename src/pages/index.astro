@@ -1,85 +1,181 @@
 ---
-// דף השער: שאלה אחת, "איפה לומדים או מלמדים?", וממנה לאזור (src/data/areas.ts).
-// מי שכבר בחר אזור או רשום למסגרת עובר ישר לאזור שלו. "החלפת אזור" בתפריט מגיעה לכאן עם #areas, ואז השער נשאר.
+// הדף הכללי של מוטיטק: שאלה אחת, "איפה לומדים או מלמדים?", ומתחתיה מה זה האתר. מחליף גם את דף הנחיתה (welcome).
+// כניסה לכתובת האתר: מי שכבר בחר אזור או רשום עובר ישר לאזור שלו. לחיצה על הלוגו (#home) ו"החלפת אזור" (#areas) נשארות כאן,
+// ולמי שיש אזור מוצג למעלה כפתור המשך אליו.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import LiveEngine from '../components/LiveEngine.astro';
+import SponsoredAd from '../components/SponsoredAd.astro';
 import { url } from '../lib/url';
 import { AREAS, FW_AREA } from '../data/areas';
+import { landingAd } from '../data/ads';
+import { owner } from '../data/site';
+import { labCatalog, labHref } from '../lib/labs-catalog';
 
 const go = { areas: Object.fromEntries(AREAS.map((a) => [a.id, url(a.path)])), fw: FW_AREA, exams: url('/exams/') };
+// שלוש אנימציות קבועות, אחת מכל תחום: מנוע, תמסורת ורשת תקשורת
+const labs = await labCatalog();
+const showcase = ['engine-3d', 'planetary-3d', 'can-arb'].map((id) => labs.find((l) => l.id === id)!).filter((l) => l?.poster);
 ---
 
-<Base title="דף הבית">
+<Base title="דף הבית" description='מוטיטק: הכנה לבחינות מה"ט ומשרד החינוך בהנדסת רכב, לפי השאלון שלכם.'>
   <script slot="head" is:inline define:vars={{ go }}>
-    // לפני הציור, כדי שהשער לא יהבהב. קישורי כניסה מהמייל (#ml, #pw) נשארים כאן: Base.astro מטפל בהם.
+    // לפני הציור, כדי שהדף לא יהבהב. קישורי כניסה מהמייל (#ml, #pw) נשארים כאן: Base.astro מטפל בהם.
     // אותו כלל כמו readArea ב־src/lib/area.ts
     try {
       const h = location.hash;
+      const s = JSON.parse(localStorage.getItem('rp:student') || 'null');
+      const to = go.areas[localStorage.getItem('rp:area')] || (s && go.areas[s.role === 'lecturer' ? 'teach' : go.fw[s.fw]]);
       if (h === '#tracks') location.replace(go.exams); // הכתובת הישנה של רשימת השאלונים
-      else if (h !== '#areas' && !/[#&](ml|pw)=/.test(h)) {
-        const s = JSON.parse(localStorage.getItem('rp:student') || 'null');
-        const to = go.areas[localStorage.getItem('rp:area')] || (s && go.areas[s.role === 'lecturer' ? 'teach' : go.fw[s.fw]]);
-        if (to) location.replace(to + (h === '#today' ? h : '')); // מסך סוף החימום מפנה ל"משימה של היום", שנמצאת בדף האזור
-      }
+      else if (to && (h === '#home' || h === '#areas')) document.documentElement.classList.add('has-area');
+      else if (to && !/[#&](ml|pw)=/.test(h)) location.replace(to + (h === '#today' ? h : '')); // מסך סוף החימום מפנה ל"משימה של היום", שנמצאת בדף האזור
     } catch {}
   </script>
 
-  <section class="gt" id="areas" aria-labelledby="gt-title">
-    <p class="gt-eyebrow">מוטיטק · הכנה לבחינות הנדסת רכב ותחבורה</p>
-    <h1 id="gt-title">איפה לומדים או מלמדים?</h1>
-    <p class="gt-lead">בוחרים פעם אחת, והאתר מציג רק את מה ששייך לכם. אפשר להחליף בכל רגע.</p>
-    <ul class="gt-grid">
-      {AREAS.map((a) => (
-        <li>
-          <a class={`gt-card gt-${a.id}`} href={url(a.path)} data-area={a.id}>
-            <span class="gt-ico"><Icon name={a.icon} /></span>
-            <span class="gt-text"><b>{a.gate}</b><small>{a.hint}</small></span>
-            <span class="gt-go" aria-hidden="true">←</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <p class="gt-in" id="gt-in">כבר נרשמתם? <button type="button" class="btn" data-open-profile>כניסה</button></p>
-    <ul class="gt-more" aria-label="עוד דרכים להתחיל">
-      <li><a href={url('/exam/737919/')}>רק הסמכת מתח גבוה</a></li>
-      <li><a href={url('/animations/')}>רק לראות אנימציות</a></li>
-      <li><a href={url('/exams/')}>כל השאלונים, וחיפוש נושא</a></li>
-      <li><a href={url('/welcome/')}>מה זה מוטיטק?</a></li>
-    </ul>
+  <section class="hm-hero" id="home" aria-labelledby="hm-title">
+    <div class="hm-in">
+      <div class="hm-copy">
+        <p class="hm-eyebrow">מוטיטק · להבין איך הרכב עובד</p>
+        <p class="hm-back" id="hm-back"><a class="hm-main" href={url('/')}><span>להמשיך באזור שלי</span> <span aria-hidden="true">←</span></a></p>
+        <h1 id="hm-title">איפה לומדים או מלמדים?</h1>
+        <p class="hm-lead">בוחרים פעם אחת, והאתר מציג רק את מה ששייך לכם.</p>
+        <ul class="hm-grid" id="areas">
+          {AREAS.map((a) => (
+            <li>
+              <a class={`hm-card hmc-${a.id}`} href={url(a.path)} data-area={a.id}>
+                <span class="hm-ico"><Icon name={a.icon} /></span>
+                <span class="hm-text"><b>{a.gate}</b><small>{a.hint}</small></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="hm-login" id="hm-login">כבר נרשמתם? <button type="button" data-open-profile>כניסה</button></p>
+      </div>
+      <LiveEngine />
+    </div>
   </section>
+
+  <nav class="hm-quick" aria-label="עוד דרכים להתחיל">
+    <a href={url('/exams/')}><Icon name="search" /> חיפוש נושא בכל האתר</a>
+    <a href={url('/animations/')}><Icon name="play" /> אנימציות</a>
+    <a href={url('/exam/737919/')}><Icon name="bolt" /> הסמכת מתח גבוה</a>
+  </nav>
+
+  <section class="hm-sec" aria-labelledby="hm-how">
+    <h2 id="hm-how">איך לומדים כאן</h2>
+    <ol class="hm-steps">
+      <li><b>בוחרים בחינה</b><span>כל שאלון מחולק לנושאים, ורואים מה כבר עשיתם ומה נשאר.</span></li>
+      <li><b>לומדים נושא</b><span>הסבר קצר בשלבים, עם אנימציה שמראה איך זה עובד.</span></li>
+      <li><b>מתרגלים</b><span>שאלות מבחינות עבר, רמזים ופתרון מלא.</span></li>
+    </ol>
+  </section>
+
+  {showcase.length > 0 && (
+    <section class="hm-sec" aria-labelledby="hm-labs">
+      <div class="hm-head"><h2 id="hm-labs">רואים איך זה עובד</h2><a href={url('/animations/')}>לכל האנימציות <span aria-hidden="true">←</span></a></div>
+      <ul class="hm-labs">
+        {showcase.map((l) => (
+          <li><a href={url(labHref(l.topics[0].id, l.id))}>
+            <img src={url(l.poster!)} width={l.posterW ?? 760} height={l.posterH ?? 360} alt="" loading="lazy" decoding="async" />
+            <span>{l.title.replace(/^התנסות:\s*/, '')}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="hm-sec hm-teach" aria-labelledby="hm-teach">
+    <h2 id="hm-teach">מלמדים?</h2>
+    <p><a href={url('/hs/')}><b>מורי תיכון</b><span>מצגות, מפות לימוד ודפי עבודה לפי כיתה ונושא</span></a></p>
+    <p><a href={url('/teach/')}><b>מורים ומרצים במכללה</b><span>פותחים כיתה, רואים מי תרגל ובמה כדאי לחזק</span></a></p>
+  </section>
+
+  {landingAd.active && <div class="hm-sec"><SponsoredAd ad={landingAd} /></div>}
+
+  {owner.name && (
+    <section class="hm-sec hm-about" id="about" aria-labelledby="hm-about">
+      <h2 id="hm-about">מי עומד מאחורי האתר</h2>
+      <p><b>{owner.name}</b>{owner.role && <> · {owner.role}</>}</p>
+      {owner.about && <p class="muted">{owner.about}</p>}
+    </section>
+  )}
 </Base>
 
 <script>
-  import { setArea } from '../lib/area';
+  import { setArea, areaInfo } from '../lib/area';
   import { verified } from '../lib/track';
+  import { url } from '../lib/url';
   import type { AreaId } from '../data/areas';
-  document.querySelectorAll<HTMLElement>('.gt-card').forEach((a) => a.addEventListener('click', () => setArea(a.dataset.area as AreaId)));
-  const paint = () => { document.getElementById('gt-in')!.hidden = verified(); };
+  document.querySelectorAll<HTMLElement>('.hm-card').forEach((a) => a.addEventListener('click', () => setArea(a.dataset.area as AreaId)));
+  const paint = () => {
+    const a = areaInfo();
+    document.documentElement.classList.toggle('has-area', !!a);
+    if (a) {
+      const link = document.querySelector<HTMLAnchorElement>('#hm-back a')!;
+      link.href = url(a.path);
+      link.querySelector('span')!.textContent = 'להמשיך באזור שלי: ' + a.name;
+      document.getElementById('hm-title')!.textContent = 'או לעבור לאזור אחר';
+    }
+    document.querySelectorAll<HTMLElement>('.hm-card').forEach((c) => (c.closest('li')!.hidden = c.dataset.area === a?.id));
+    document.getElementById('hm-login')!.hidden = verified();
+  };
   paint();
   document.addEventListener('rp:path', paint);
 </script>
 
 <style>
-  .gt { max-width: 820px; margin: clamp(8px, 4vh, 48px) auto 24px; }
-  .gt-eyebrow { margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; color: var(--accent); }
-  .gt h1 { margin: 0; font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.6rem); color: var(--ink-strong); line-height: 1.2; }
-  .gt-lead { margin: 8px 0 20px; font-size: 1.08rem; color: var(--muted); }
-  .gt-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-  .gt-card { --c: var(--accent); display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; min-height: 92px; height: 100%; padding: 14px 18px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-inline-start: 6px solid var(--c); border-radius: 14px; box-shadow: var(--sh-1); text-decoration: none; transition: border-color var(--dur), background-color var(--dur); }
-  .gt-card:hover { background: var(--accent-soft); color: var(--ink); }
-  .gt-card:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
-  .gt-mahat { --c: #2563eb; }
-  .gt-college { --c: #0f766e; }
-  .gt-hs { --c: #7c3aed; }
-  .gt-teach { --c: #c2410c; }
-  .gt-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--c); color: #fff; }
-  .gt-ico :global(svg) { font-size: 24px; } /* הגודל של ico-i נקבע לפי גודל הגופן */
-  .gt-text { display: grid; gap: 2px; }
-  .gt-text b { font-size: 1.15rem; line-height: 1.3; color: var(--ink-strong); }
-  .gt-text small { font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
-  .gt-go { color: var(--accent); font-weight: 700; font-size: 1.2rem; }
-  .gt-in { margin: 20px 0 0; display: flex; align-items: center; gap: 10px; font-weight: 600; }
-  .gt-in[hidden] { display: none; }
-  .gt-more { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 20px; }
-  .gt-more a { display: inline-flex; align-items: center; min-height: 44px; }
+  :global(main.wrap:has(.hm-hero)) { padding-top: 0; overflow-x: clip; }
+  .hm-hero { margin-inline: calc(50% - 50vw); padding: clamp(22px, 4vw, 56px) clamp(16px, 4vw, 64px); color: #eaf1fb; background: linear-gradient(160deg, #0b1830 0%, #12284d 55%, #0d1f3d 100%); }
+  .hm-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .hm-eyebrow { margin: 0 0 8px; font-weight: 600; color: #ffc46b; }
+  .hm-hero h1 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.7rem); line-height: 1.2; color: #fff; }
+  .hm-lead { margin: 6px 0 16px; color: #c9d8ee; }
+  .hm-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .hm-grid li[hidden], .hm-login[hidden] { display: none; }
+  .hm-card { --c: #2563eb; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; height: 100%; min-height: 76px; padding: 10px 14px; color: #14233d; background: #fff; border-radius: 14px; text-decoration: none; }
+  .hm-card:hover { background: #e8f0fd; color: #14233d; }
+  .hmc-college { --c: #0f766e; }
+  .hmc-hs { --c: #7c3aed; }
+  .hmc-teach { --c: #c2410c; }
+  .hm-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; background: var(--c); color: #fff; }
+  .hm-ico :global(svg) { font-size: 23px; }
+  .hm-text { display: grid; }
+  .hm-text b { font-size: 1.05rem; line-height: 1.3; }
+  .hm-text small { font-size: .88rem; line-height: 1.4; color: #4a5b75; }
+  .hm-login { margin: 14px 0 0; }
+  .hm-login button { min-height: 40px; margin-inline-start: 6px; padding: 4px 16px; font: inherit; font-weight: 600; color: #fff; background: none; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 10px; cursor: pointer; }
+  /* מי שיש לו אזור: כפתור המשך ראשון, והכרטיסים מתחתיו קטנים יותר */
+  .hm-back { display: none; margin: 0 0 22px; }
+  :global(html.has-area) .hm-back { display: block; }
+  :global(html.has-area) .hm-lead, :global(html.has-area) .hm-text small { display: none; }
+  :global(html.has-area) .hm-hero h1 { font-size: 1.15rem; margin-bottom: 10px; }
+  :global(html.has-area) .hm-card { min-height: 60px; }
+  .hm-main { display: inline-flex; align-items: center; gap: 10px; min-height: 58px; padding: 12px 26px; font-size: 1.2rem; font-weight: 700; color: #1a1200; background: #ffb547; border-radius: 14px; text-decoration: none; }
+  .hm-main:hover { background: #ffc76f; color: #1a1200; }
+  .hm-hero :is(a, button):focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+
+  .hm-quick { width: auto; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; overflow: visible; }
+  .hm-quick a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; font-size: .95rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; }
+  .hm-sec { margin: 34px 0 0; }
+  .hm-sec h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .hm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+  .hm-steps { counter-reset: s; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .hm-steps li { counter-increment: s; display: grid; grid-template-columns: auto 1fr; gap: 0 12px; }
+  .hm-steps li::before { content: counter(s); grid-row: span 2; align-self: start; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--navy-fill); color: #fff; font-weight: 700; }
+  .hm-steps span { color: var(--muted); line-height: 1.5; }
+  .hm-labs { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .hm-labs a { display: block; overflow: hidden; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; }
+  .hm-labs img { display: block; width: 100%; height: auto; aspect-ratio: 760 / 360; object-fit: cover; background: #fff; }
+  .hm-labs span { display: block; padding: 10px 14px; font-weight: 600; }
+  .hm-sec.hm-teach { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .hm-teach h2 { grid-column: 1 / -1; margin: 0; }
+  .hm-teach p { margin: 0; }
+  .hm-teach p a { display: grid; height: 100%; padding: 14px 18px; color: var(--ink); background: var(--accent-soft); border-radius: 14px; text-decoration: none; }
+  .hm-teach p span { color: var(--muted); }
+  .hm-about p { margin: 0 0 4px; }
+  @media (max-width: 900px) {
+    .hm-in { grid-template-columns: minmax(0, 1fr); }
+    .hm-labs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .hm-labs li { scroll-snap-align: start; }
+  }
 </style>
