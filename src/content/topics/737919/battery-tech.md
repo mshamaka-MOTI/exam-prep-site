@@ -3,6 +3,7 @@ title: "טכנולוגיית הסוללה: כימיה, אנרגיה, BMS וקי�
 exam: "737919"
 course: tech
 order: 9
+labs: ["battery-volta", "battery-lead", "battery-lithium", "battery-next"]
 quizFrom: ["737919/hybrid-types", "737919/electric-motors", "737919/charging", "737919/hv-system"]
 mustKnow:
   - "המדדים: מתח, קיבולת (Ah), אנרגיה (kWh), הספק (kW), SOC ו־SOH"
@@ -76,6 +77,23 @@ $$E = 355 \cdot 120 \approx 42.6\ kWh$$
 <div class="yt" data-yt="l81K6o7o6z0"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Everything You Need To Know About Lithium-Ion Batteries"><img src="https://i.ytimg.com/vi/l81K6o7o6z0/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">9:49</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 9:49 דק׳ · באנגלית</span><span class="yt-title">Everything You Need To Know About Lithium-Ion Batteries</span><span class="yt-note"><b>על מה לשים לב:</b> התמקדו בהבדלים בין כימיות הליתיום (NMC, LFP) ובמה שמקצר את חיי הסוללה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=l81K6o7o6z0" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
 
 <div class="yt" data-yt="Aa647ghOjGw"><button type="button" class="yt-play" aria-label="הפעלת הסרטון: Electric Car Batteries – Everything You Need To Know"><img src="https://i.ytimg.com/vi/Aa647ghOjGw/mqdefault.jpg" alt="" loading="lazy" width="168" height="94"><span class="yt-dur">14:39</span></button><div class="yt-text"><span class="yt-tag">▶ סרטון · 14:39 דק׳ · באנגלית</span><span class="yt-title">Electric Car Batteries – Everything You Need To Know</span><span class="yt-note"><b>על מה לשים לב:</b> סרטון ארוך: איך התאים מתחברים למודולים ולמארז, ומה כל חלק במארז עושה.</span><span class="yt-cc">אין כתוביות בעברית? בנגן: ⚙ הגדרות ← כתוביות ← תרגום אוטומטי ← עברית.</span><a class="yt-ext" href="https://www.youtube.com/watch?v=Aa647ghOjGw" target="_blank" rel="noopener">לפתיחה ביוטיוב ↗</a></div></div>
+
+## הכימיה של הסוללות, באנימציה
+
+ארבעה פרקים קצרים עם הסבר קולי, מהסוללה הראשונה ועד הדור הבא. כל פרק הוא שלב משלו:
+
+- **הסוללה של וולטה:** מה קורה בתוך תא, ומאיפה בא המתח.
+- **מהמצבר לרכב ההיברידי:** מצבר עופרת וסוללת ניקל־מתכת־הידריד מבפנים.
+- **משפחת הליתיום:** תא ליתיום־יון מבפנים, וההבדל בין NMC, NCA ו־LFP.
+- **הדור הבא:** סוללת נתרן וסוללת מצב מוצק. בסוף בונים סוללה בעצמכם.
+
+<div data-lab-slot="battery-volta"></div>
+
+<div data-lab-slot="battery-lead"></div>
+
+<div data-lab-slot="battery-lithium"></div>
+
+<div data-lab-slot="battery-next"></div>
 
 ## איזון תאים
 

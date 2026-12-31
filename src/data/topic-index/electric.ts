@@ -117,7 +117,7 @@ export const ELECTRIC: IndexBranch[] = [
       { id: 'hybrid-types', title: 'סוגי רכב היברידי ותצורות הנעה', syn: 'היבריד|טורי|מקבילי|משולב|מיקרו|מיילד|פלאג אין|נטען|HEV|PHEV|MHEV|BEV|mild hybrid|plug-in|power split',
         at: ['737919/hybrid-types', '737911/hybrid-ev', '737913/hybrid-ev', '737921/hybrid-ev', '773701/hybrid-ev', '97007/hybrid-ev', '737923/hybrid-ev'], labs: ['hybrid-flow', 'planetary-3d', 'ev-3d'], cur: ['mH:1–3', 'a13h:1.1–1.2', 'x92h:1.1–1.2'] },
       { id: 'hv-battery', title: 'סוללת מתח גבוה: תאים וכימיה', syn: 'סוללת ליתיום|ליתיום יון|ניקל מטאל|מודולים|קיבולת|צפיפות אנרגיה|LFP|NMC|Li-ion|NiMH|traction battery',
-        at: ['737919/battery-tech', '737923/battery', '737913/hybrid-ev > הסוללה', '737911/hybrid-ev > סוללות', '737921/hybrid-ev > סוללות', '773701/hybrid-ev > סוללת המתח הגבוה'], cur: ['mH:5', 'a13l:1.6–1.8', 'a14h:1.5', 'x92h:1'] },
+        at: ['737919/battery-tech', '737923/battery', '737913/hybrid-ev > הסוללה', '737911/hybrid-ev > סוללות', '737921/hybrid-ev > סוללות', '773701/hybrid-ev > סוללת המתח הגבוה'], labs: ['battery-lead', 'battery-lithium', 'battery-next'], cur: ['mH:5', 'a13l:1.6–1.8', 'a14h:1.5', 'x92h:1'] },
       { id: 'bms', title: 'ניהול סוללה (BMS) ואיזון תאים', syn: 'מצב טעינה|cell balancing|SOC|SOH',
         at: ['737919/battery-tech > איזון תאים', '737913/hybrid-ev > ניהול (BMS)', '737923/battery > איזון תאים', '737921/hybrid-ev > BMS', '737919/hv-system > מערכת ניהול הסוללה (BMS)'], q: ['BMS', 'איזון תאים', 'איזון התאים', 'SOC', 'SOH'], cur: ['mH:5', 'a14h:1.5.2', 'a14h:1.5.4'] },
       { id: 'battery-thermal', title: 'קירור הסוללה וניהול תרמי', syn: 'צ׳ילר|קירור נוזלי|חימום סוללה|משאבת חום|chiller|thermal management|preconditioning',

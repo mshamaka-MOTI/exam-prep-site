@@ -23,7 +23,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   },
   {
     id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית וניהול חום.',
-    labs: ['ev-3d', 'ev-drive', 'motor-3d', 'inverter', 'battery-sp-3d', 'smr-3d', 'hv-disconnect', 'insulation', 'charging',
+    labs: ['ev-3d', 'ev-drive', 'motor-3d', 'inverter', 'battery-lithium', 'battery-next', 'battery-sp-3d', 'smr-3d', 'hv-disconnect', 'insulation', 'charging',
       'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam', 'body-current', 'hv-roles', 'radiation', 'motor-types'],
   },
   {
@@ -36,7 +36,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   },
   {
     id: 'chem', title: 'מבוא לכימיה', blurb: 'אטומים ויסודות, שריפה וגזי פליטה.',
-    labs: ['periodic-table', 'battery-volta', 'combustion', 'cat-chem'],
+    labs: ['periodic-table', 'battery-volta', 'battery-lead', 'battery-lithium', 'battery-next', 'combustion', 'cat-chem'],
   },
 ];
 
