@@ -40,7 +40,7 @@ function sceneLead(ctx, b, s, L) {
     fade(ctx, s.free ? (q > SITES * 0.6 ? 1 : 0) : at(t, s.sub(3, 0.62)) * (1 - at(t, c[5])), () => { pill(ctx, 'לבן: עופרת גופרתית', mx, my, z, { bg: WHITE, fill: INK, max: wmax }); });
     fade(ctx, s.free ? (q > SITES * 0.6 ? 1 : 0) : at(t, c[4]) * (1 - at(t, c[5])), () => pill(ctx, 'החומצה מימית', mx, my + z * 2, z, { max: wmax }));
     fade(ctx, s.free ? (q < 2 ? 1 : 0) : at(t, dur - 0.2), () => pill(ctx, 'הכול חזר', mx, my, z * 1.1, { bg: E_COL, fill: INK, max: wmax }));
-    equations(ctx, b, L, fs, EQ.lead, [C_LEAD, '#e39a72'], s.free ? [1, 1] : [at(t, s.sub(3, 0.2)), at(t, s.sub(3, 0.45))]);
+    equations(ctx, b, L, fs, EQ.lead, [C_LEAD, '#e39a72'], s.free ? [1, 1] : [at(t, s.sub(3, 0.2)), at(t, s.sub(3, 0.45))], s.free ? (chg ? 1 : 0) : at(t, c[5]));
   });
 }
 function qLead(s) { const { s: c, dur } = s.cue(), t = s.t; if (t < c[3]) return 0; if (t < c[5]) return FULL * clamp((t - c[3] - 0.2) / (c[5] - c[3] - 0.5), 0, 1); return FULL * (1 - clamp((t - c[5] - 0.2) / (dur - c[5] + 0.6), 0, 1)); }
@@ -108,7 +108,7 @@ function sceneNimh(ctx, b, s, L) {
   if (s.free ? (chg ? q > 0 : q < FULL) : t > c[3] + 0.3) flowArrow(ctx, G, chg ? -1 : 1, 1, chg ? 'טעינה' : 'אלקטרונים');
   fade(ctx, s.free ? 0 : 1 - at(t, c[1] - 0.2), () => { text(ctx, 'ניקל מטאל הידריד', b.x + b.w / 2, G.v.y + G.v.h * 0.5, fs * 1.8, { w: 700, fill: E_COL, max: b.w - 30 }); text(ctx, ltr('Ni-MH'), b.x + b.w / 2, G.v.y + G.v.h * 0.5 + fs * 1.9, fs * 1.3, { w: 600, dir: 'ltr' }); });
   fade(ctx, s.free ? 0 : at(t, s.sub(2, 0.6)) * (1 - at(t, c[3])), () => pill(ctx, 'כמו ספוג', G.v.x + G.v.w / 2, G.v.y + G.v.h * 0.5, fs * 1.3, { bg: E_COL, fill: INK }));
-  equations(ctx, b, L, fs, EQ.nimh, ['#cfe0f7', C_NI], s.free ? [1, 1] : [at(t, s.sub(3, 0.3)), at(t, s.sub(3, 0.6))]);
+  equations(ctx, b, L, fs, EQ.nimh, ['#cfe0f7', C_NI], s.free ? [1, 1] : [at(t, s.sub(3, 0.3)), at(t, s.sub(3, 0.6))], chg ? 1 : 0);
 }
 const qNimh = (s) => clamp((s.t - s.cue().s[3] - 0.4) * 1.5, 0, FULL - 4);
 

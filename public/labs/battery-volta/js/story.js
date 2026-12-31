@@ -36,7 +36,9 @@ export function frame(def, ctx, W, H, s) {
   const m = new Map(); def.lit[s.mode](s, (z, a = -1, k = 1) => m.set(z, Math.max(m.get(z) ?? 0, k * at(s.t, a, 0.4))), (z, k) => m.set(z, k)); drawTable(ctx, L, m, s.time, s.pick); return L;
 }
 // שורות של משוואות מתחת לתא: למעלה הצד השלילי, למטה החיובי
-export function equations(ctx, b, L, fs, eq, cols, a) { const y = b.y + b.h - fs * (L.wide ? 0.6 : 1.95); eq.forEach((e, i) => fade(ctx, a[i], () => text(ctx, e, L.wide ? b.x + b.w * (i ? 0.73 : 0.26) : b.x + b.w / 2, L.wide ? y : y + i * fs * 1.42, fs, { w: 600, fill: cols[i], dir: 'ltr', max: L.wide ? b.w * 0.47 : b.w - 14 }))); }
+// rev: 0 פריקה, 1 טעינה. בטעינה כל חצי תגובה נכתבת בכיוון ההפוך
+const flip = (e) => e.split(' → ').reverse().join(' → ');
+export function equations(ctx, b, L, fs, eq, cols, a, rev = 0) { const back = rev > 0.5, vis = Math.abs(2 * rev - 1), y = b.y + b.h - fs * (L.wide ? 0.6 : 1.95); eq.forEach((e, i) => fade(ctx, a[i] * vis, () => text(ctx, back ? flip(e) : e, L.wide ? b.x + b.w * (i ? 0.73 : 0.26) : b.x + b.w / 2, L.wide ? y : y + i * fs * 1.42, fs, { w: 600, fill: cols[i], dir: 'ltr', max: L.wide ? b.w * 0.47 : b.w - 14 }))); }
 export const eqRoom = (L, fs) => (L.wide ? fs * 1.9 : fs * 3.3);
 // כדור עם מילה, או שני כדורים זה מול זה
 export function big(ctx, s, sub, x, y, px, col = E_COL, max) { text(ctx, s, x, y, px, { w: 700, fill: col, max }); if (sub) text(ctx, sub, x, y + px * 0.75, px * 0.5, { w: 600, max }); }

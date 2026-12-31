@@ -61,7 +61,7 @@ function sceneInside(ctx, b, s, L) {
     drawCell(ctx, G, MATS.liion, { q, time: s.time, wire: 1, showWire: a, dev: a > 0.05 ? (chg ? 'charger' : 'motor') : 'none', spin: s.spin, names: s.free ? 1 : at(t, c[2]), hideR: s.free ? 0 : 0.75 * (1 - at(t, c[3])), hideL: s.free ? 0 : 0.75 * (1 - at(t, c[2])), hl: s.free ? null : t > c[4] && t < c[5] ? 'in' : t > c[5] && t < c[6] ? 'out' : null });
     if (s.free ? (chg ? q > 0 : q < FULL) : t > c[5] && (chg ? q > 0 : true)) flowArrow(ctx, G, chg ? -1 : 1, 1, chg ? 'טעינה' : 'נסיעה');
     if (!s.free) { fade(ctx, at(t, c[1]) * (1 - at(t, c[2] - 0.1)), () => pill(ctx, 'שני מארחים', G.v.x + G.v.w / 2, G.v.y + G.v.h * 0.5, fs * 1.4, { bg: E_COL, fill: INK })); fade(ctx, at(t, c[4] + 0.2) * (1 - at(t, c[5])), () => pill(ctx, 'יוני ליתיום', G.v.x + G.v.w / 2, G.v.y + G.v.h - fs * 1.2, fs * 1.1, { fill: I_COL })); }
-    equations(ctx, b, L, fs, EQ, ['#cfd6e2', OX], s.free ? [1, 1] : [at(t, s.sub(4, 0.3)), at(t, s.sub(4, 0.65))]);
+    equations(ctx, b, L, fs, EQ, ['#cfd6e2', OX], s.free ? [1, 1] : [at(t, s.sub(4, 0.3)), at(t, s.sub(4, 0.65))], s.free ? (chg ? 1 : 0) : at(t, c[6]));
   });
 }
 function qIn(s) { const { s: c, dur } = s.cue(), t = s.t, top = 19; if (t < c[4]) return 0; if (t < c[6]) return top * clamp((t - c[4] - 0.2) / (c[6] - c[4] - 0.4), 0, 1); return top * (1 - clamp((t - c[6] - 0.2) / (dur - c[6] + 1.2), 0, 1)); }
