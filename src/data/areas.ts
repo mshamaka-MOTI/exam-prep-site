@@ -58,7 +58,7 @@ export function withSpec(exams: string[], spec: SpecId | 'both' | ''): string[] 
 // השער, האזורים, רשימות ודפי מידע פתוחים לכולם. ההרשמה מגיעה כשפותחים שיעור, תרגול, מבחן או חומר להדפסה.
 // לוח הזמנים של הפרויקט (project/schedule) מציג קבוצות של סטודנטים, ולכן נשאר אחרי כניסה.
 // admin: לדפי הניהול יש כניסה משלהם. במפות ההתמחויות של התיכון (hs/3710) פתוחה המפה, והמצגות שמתחתיה אחרי כניסה
-const OPEN = /^\/(|(admin|welcome)(\/.*)?|(mahat|college|teach|exams|animations|circular|resources|databases|strategy|project|accessibility|terms)\/?|hs(\/37\d0)?\/?|exam\/\d+\/?)$/;
+const OPEN = /^\/(|(admin|welcome)(\/.*)?|(mahat|college|teach|exams|topics|animations|circular|resources|databases|strategy|project|accessibility|terms)\/?|hs(\/37\d0)?\/?|exam\/\d+\/?)$/;
 export const isOpenPage = (rel: string) => OPEN.test(rel);
 
 // השאלונים של כל אזור, לכרטיסים בדף האזור ולחיפוש בתוכו

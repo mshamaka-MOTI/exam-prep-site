@@ -38,7 +38,7 @@ test('בחירת התמחות משאירה רק את השאלונים שלה, ו
   assert.deepEqual(withSpec(['737001'], '3791'), ['737001']); // מי שהוריד שאלון לא מקבל אותו חזרה
 });
 test('השער, האזורים ודפי המידע פתוחים בלי כניסה', () => {
-  for (const p of ['/', '/mahat/', '/college', '/college/', '/hs/', '/hs/3710/', '/teach/', '/exams/', '/exam/97006/', '/animations/', '/circular/', '/project/', '/welcome/', '/admin/', '/admin/classes/', '/terms/']) assert.ok(isOpenPage(p), p);
+  for (const p of ['/', '/mahat/', '/college', '/college/', '/hs/', '/hs/3710/', '/teach/', '/exams/', '/topics/', '/exam/97006/', '/animations/', '/circular/', '/project/', '/welcome/', '/admin/', '/admin/classes/', '/terms/']) assert.ok(isOpenPage(p), p);
 });
 test('שיעור, תרגול, מבחן וחומר להדפסה נפתחים רק אחרי כניסה', () => {
   for (const p of ['/topic/97006/brakes/', '/quiz/97006/brakes/', '/exam/97006/2024-spring-a/', '/sim/97006/', '/practice/97006/', '/start/97006/', '/print/exam/97006/', '/guide/737911/', '/focus/737911/', '/my/', '/teacher/', '/hs/3710/decks/x/', '/join/', '/project/schedule/', '/english/', '/welcomex/']) assert.equal(isOpenPage(p), false, p);

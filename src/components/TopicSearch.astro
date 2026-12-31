@@ -27,6 +27,7 @@ const list = (await getCollection('topics', (t) => !t.data.draft && codes.has(t.
       </li>
     ))}
   </ul>
+  <p class="search-index"><a href={url('/topics/')} data-index-link>לאינדקס הנושאים לפי תוכנית הלימודים</a></p>
 </form>
 
 <script>
@@ -38,7 +39,12 @@ const list = (await getCollection('topics', (t) => !t.data.draft && codes.has(t.
   const items = [...list.querySelectorAll<HTMLLIElement>('li')];
   const MAX = 12;
   const shown = () => items.filter((li) => !li.hidden).map((li) => li.querySelector('a')!);
+  // מה שהוקלד עובר איתו לאינדקס, שמחפש גם בתוך השיעורים ולפי שמות נוספים (ברקסים, knock)
+  const index = form.querySelector<HTMLAnchorElement>('[data-index-link]')!;
   const filter = () => {
+    const typed = q.value.trim();
+    index.search = typed ? '?q=' + encodeURIComponent(typed) : '';
+    index.textContent = typed ? `חיפוש "${typed}" באינדקס הנושאים` : 'לאינדקס הנושאים לפי תוכנית הלימודים';
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) { list.hidden = true; status.textContent = ''; return; }
     let n = 0;
@@ -74,4 +80,6 @@ const list = (await getCollection('topics', (t) => !t.data.draft && codes.has(t.
 
 <style>
   .area-search { max-width: 560px; margin: 22px 0; }
+  .search-index { margin: 6px 0 0; }
+  .search-index a { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

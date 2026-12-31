@@ -362,6 +362,7 @@ const picks = [
       openTab(a.dataset.goto!);
     }),
   );
+  const heading = (id: string) => [...learnRoot.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]')].find((x) => x.id === id) ?? null;
   const fromHash = () => {
     const h = decodeURIComponent(location.hash.slice(1));
     if (h.startsWith('q-')) {
@@ -373,6 +374,12 @@ const picks = [
       const lab = document.querySelector(`[data-lab="${CSS.escape(h.slice(4))}"]`);
       learn.show(lab);
       lab?.scrollIntoView({ block: 'start' });
+    } else if (heading(h)) {
+      // קישור מאינדקס הנושאים (/topics/): פותחים את השלב של הכותרת
+      openTab('learn', false);
+      const el = heading(h)!;
+      learn.show(el);
+      if (el.tagName !== 'H2') requestAnimationFrame(() => el.scrollIntoView({ block: 'start' })); // כותרת משנה באמצע השלב
     } else openTab(['practice', 'exam'].includes(h) ? h : 'learn', false);
   };
   window.addEventListener('popstate', fromHash);
@@ -397,7 +404,10 @@ const picks = [
   );
   const saved = localStorage.getItem(KEY) || 'all';
   const ok = document.querySelector('button[data-pick="' + saved + '"]:not([disabled])');
-  apply(ok ? saved : 'all');
+  // קישור לשאלה מסוימת גובר על הסינון השמור: בלי זה "רק סגורות" מסתיר שאלה פתוחה שהקישור הוביל אליה
+  const linked = location.hash.startsWith('#q-') ? cards.find((c) => c.id === decodeURIComponent(location.hash.slice(1))) : undefined;
+  apply(ok && !(linked && saved !== 'all' && linked.dataset.kind !== saved) ? saved : 'all');
+  if (linked) practice.show(linked);
 
   // ---- הציון האחרון בבחינת ההתמצאות ----
   const paintQuiz = () => document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((el) => {

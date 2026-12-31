@@ -1,0 +1,75 @@
+---
+// אינדקס הנושאים: לומדים לפי נושא מתוכנית הלימודים, ולא לפי שיעור או בחינה.
+// העץ ב־src/data/topic-index.ts, החיפוש ב־src/lib/topic-search.ts, והנתונים נטענים מ־/topics/index.json.
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { topicData } from '../../lib/topic-data';
+import { SOURCES } from '../../data/topic-index';
+import '../../styles/topic-index.css';
+
+const data = await topicData();
+const link = (a: { id: string; slug?: string }) => url(`/topic/${a.id}/${a.slug ? '#' + encodeURIComponent(a.slug) : ''}`);
+const sources = [...new Map(Object.values(SOURCES).map((s) => [s.group, s.url])).entries()];
+const tries = ['חיישן נקישות', 'היגוי', 'בלמים', 'מערכות מנוע'];
+---
+
+<Base title="אינדקס נושאים" description="חיפוש לפי נושא מתוכנית הלימודים: כל נושא עם השיעור, האנימציה והתרגול שלו, מכל השאלונים.">
+  <div data-topic-index data-src={url('/topics/index.json')} data-base={url('/')}>
+    <section class="ti-head">
+      <h1>אינדקס נושאים</h1>
+      <p class="lead">מחפשים נושא, ומגיעים ישר לשיעור, לאנימציה ולתרגול שלו. בכל קישור כתוב לאיזה שאלון הוא שייך.</p>
+    </section>
+
+    <form class="ti-form" role="search" aria-label="חיפוש נושא" data-ti-form>
+      <div>
+        <label for="ti-q">מה מחפשים?</label>
+        <div class="ti-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <input id="ti-q" type="search" placeholder="למשל: חיישן נקישות" autocomplete="off" enterkeyhint="search" aria-describedby="ti-status" data-ti-q />
+          <button type="button" class="ti-clear" aria-label="ניקוי החיפוש" hidden data-ti-clear>×</button>
+        </div>
+      </div>
+      <div>
+        <label for="ti-exam">שאלון</label>
+        <select id="ti-exam" data-ti-exam>
+          <option value="">כל השאלונים</option>
+          {Object.entries(data.exams).map(([c, name]) => <option value={c}>{c} · {name}</option>)}
+        </select>
+      </div>
+    </form>
+    <p class="ti-try"><span>לדוגמה:</span>{tries.map((t) => <button type="button" data-ti-try>{t}</button>)}</p>
+    <p class="ti-status" id="ti-status" aria-live="polite" data-ti-status></p>
+    <div class="ti-results" data-ti-results hidden></div>
+    <div class="ti-tree" data-ti-tree>
+      {data.branches.map((b) => (
+        <details class="ti-branch" id={'b-' + b.id}>
+          <summary><h2>{b.title}</h2> <span class="ti-n">({b.topics.length})</span><span class="ti-blurb">{b.blurb}</span></summary>
+          <ul class="ti-list">
+            {b.topics.map((t) => <li><a href={t.at[0] ? link(t.at[0]) : url('/animations/')}>{t.title}</a></li>)}
+          </ul>
+        </details>
+      ))}
+    </div>
+
+    <section class="ti-about card">
+      <h2>על מה האינדקס מבוסס</h2>
+      <p>הנושאים ומספרי הסעיפים לקוחים מתוכניות הלימודים האלה. החלוקה לענפים, סדר הנושאים ומילות החיפוש הם סידור של האתר.</p>
+      <ul>{sources.map(([g, u]) => <li><a href={u.startsWith('/') ? url(u) : u} target="_blank" rel="noopener">{g}</a></li>)}</ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { mountTopicIndex } from '../../lib/topic-index-ui';
+  import { getStudent } from '../../lib/track';
+  import { myExams } from '../../data/paths';
+  const root = document.querySelector<HTMLElement>('[data-topic-index]')!;
+  const base = root.dataset.base!.replace(/\/$/, '');
+  const s = getStudent();
+  fetch(root.dataset.src!)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((data) => mountTopicIndex(root, { data, href: (p) => base + p, mine: s ? myExams(s.path, s.hv, s.exams) : [] }))
+    .catch(() => {
+      root.querySelector('[data-ti-status]')!.textContent = 'החיפוש לא נטען. אפשר לבחור ענף מהרשימה, או לרענן את הדף.';
+    });
+</script>
