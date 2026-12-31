@@ -36,7 +36,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   },
   {
     id: 'chem', title: 'מבוא לכימיה', blurb: 'אטומים ויסודות, שריפה וגזי פליטה.',
-    labs: ['periodic-table', 'combustion', 'cat-chem'],
+    labs: ['periodic-table', 'battery-volta', 'combustion', 'cat-chem'],
   },
 ];
 

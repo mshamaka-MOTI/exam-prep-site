@@ -4,7 +4,7 @@ exam: "737001"
 course: science
 order: 6
 draft: false
-labs: ["periodic-table", "combustion"]
+labs: ["periodic-table", "battery-volta", "combustion"]
 quizFrom: ["97006/emissions", "97007/emissions", "97006/fuel-systems"]
 mustKnow:
   - "לקרוא נוסחה כימית (H₂O, CO₂, C₈H₁₈) ולדעת מאיזה מקור מגיע כל אטום"
@@ -36,6 +36,12 @@ mustKnow:
 באטום רגיל מספר האלקטרונים שווה למספר הפרוטונים. לכן המטען החשמלי שלו הוא אפס.
 
 </div>
+
+## איך סוללה עובדת: הסוללה של וולטה
+
+בכל סוללה ברכב **חומר אחד מוסר אלקטרונים**, ו**חומר אחר מקבל אותם**. באנימציה הבאה רואים את זה בסוללה הראשונה, של אלסנדרו וולטה: אבץ, נחושת ומי מלח.
+
+<div data-lab-slot="battery-volta"></div>
 
 ## רקע: מה בעצם קורה בתא השריפה
 
