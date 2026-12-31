@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נקישות במנוע וחיישן הנקישות</title>
+<meta name="description" content="אנימציה: איך נוצרת נקישה במנוע בנזין, איך חיישן הנקישות הופך רעידה למתח, ואיך מחשב המנוע מאחר את ההצתה.">
+<style>
+/* נקישות וחיישן נקישות. ציור מקורי לאתר מוטיטק (קנבס ו־JavaScript, בלי ספריות). הציור: js/knock.js. החישוב והמקורות: js/model.js */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; color: #14223a; font: 15px/1.45 "IBM Plex Sans Hebrew", system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1100px; margin: 0 auto; padding-bottom: 14px; }
+header { padding: 8px 16px 0; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: #50607a; font-size: .88rem; }
+body[data-layout="figure"] header { display: none; }
+#box { flex: 1; min-height: 0; position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }
+.bar[hidden] { display: none; }
+.bar button, .bar select { min-height: 44px; min-width: 44px; padding: 4px 10px; font: inherit; font-weight: 600; color: #14223a; background: #fff; border: 1px solid #7f8ca0; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.bar select { flex: 1; min-width: 0; text-overflow: ellipsis; }
+.bar .primary { background: #1f5fc4; border-color: #1f5fc4; color: #fff; min-width: 96px; }
+.bar [aria-pressed="true"] { background: #14223a; color: #fff; border-color: #14223a; }
+.bar label { white-space: nowrap; font-weight: 600; }
+.bar output { min-width: 2.2em; font-weight: 700; }
+.bar input { flex: 1; min-width: 50px; height: 44px; margin: 0; accent-color: #1f5fc4; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #1f5fc4; outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+footer { padding: 0 16px; font-size: .78rem; color: #50607a; }
+body[data-layout="figure"] footer { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>נקישות במנוע וחיישן הנקישות</h1>
+    <p>לחצו על הפעלה, או בחרו נושא.</p>
+  </header>
+  <div id="box"><canvas id="cv" role="img" aria-label="צילינדר של מנוע בנזין בחתך, תא הבעירה מלמעלה, גרף הלחץ וחיישן הנקישות"></canvas></div>
+  <div class="bar" id="tune" hidden>
+    <label for="adv">הקדמה</label>
+    <input id="adv" type="range" min="8" max="36" step="1" value="18" dir="ltr" aria-label="הקדמת ההצתה, במעלות לפני הנקודה המתה העליונה">
+    <output id="advOut" for="adv" dir="ltr">18°</output>
+    <button id="f95" aria-pressed="true" aria-label="בנזין 95 אוקטן">95</button>
+    <button id="f98" aria-pressed="false" aria-label="בנזין 98 אוקטן">98</button>
+  </div>
+  <div class="bar">
+    <button class="primary" id="play">▶ הפעלה</button>
+    <button id="prev" aria-label="הנושא הקודם">→</button>
+    <select id="scene" aria-label="הנושא"></select>
+    <button id="next" aria-label="הנושא הבא">←</button>
+  </div>
+  <p class="sr" id="say" aria-live="polite"></p>
+  <footer>מודל לימודי: התנועה מואטת מאוד, והרעידה ורוחב גז הקצה מוגדלים. הלחצים, הגבולות וצעדי הבקרה הם לדוגמה. זמן ההתלקחות העצמית מחושב לפי <bdi dir="ltr">Douaud &amp; Eyzat (SAE 780080)</bdi>, ותדר הנקישה לפי נוסחת <bdi dir="ltr">Draper</bdi>. מבנה החיישן לפי דפי הנתונים של <bdi dir="ltr">Bosch</bdi>.</footer>
+</div>
+<script type="module">
+import { Knock, draw, SCENES, ORDER, limit } from './js/knock.js';
+
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const embedded = parent !== window;
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (embedded && parent.document.documentElement.classList.contains('a11y-motion')); } catch { return false; } };
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), box = $('box');
+const s = new Knock(reduced());
+
+let W = 0, H = 0;
+const size = () => {
+  const r = box.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+};
+new ResizeObserver(size).observe(box); size();
+
+// מה שכתוב מתחת למודל בדף השיעור
+const F = 'f = 1.84·c / (π·D) ≈ 6.5 kHz';
+const TEXT = {
+  parts: ['החלקים', 'צילינדר אחד', 'צילינדר של מנוע בנזין בחתך, ותא הבעירה במבט מלמעלה. חיישן הנקישות מוברג לגוש המנוע.'],
+  normal: ['בעירה תקינה', 'לחץ חלק', 'הלהבה מתקדמת מהמצת אל הדפנות, והלחץ עולה בצורה חלקה. השיא מגיע כ־15 מעלות אחרי הנמ״ע.'],
+  ask: ['נחשו', 'גז הקצה', 'הלהבה דוחסת ומחממת את התערובת שעוד לא נשרפה, בקצה התא.'],
+  knock: ['נקישה', 'התלקחות עצמית', 'גז הקצה נדלק לבד לפני שהלהבה מגיעה אליו. הלחץ קופץ, וגל לחץ מתנדנד בתא מדופן לדופן.'],
+  why: ['הסיבות', 'חום, לחץ ודלק', 'כל מה שמחמם או לוחץ את גז הקצה מקרב נקישה. דלק עם אוקטן גבוה עמיד יותר.'],
+  path: ['הדרך לחיישן', 'גוש המנוע רועד', 'גל הלחץ מכה בדפנות. הרעידה עוברת במתכת, והחיישן נותן מתח באותו קצב.'],
+  sensor: ['מבנה החיישן', 'פיאזו ומשקולת', 'הבורג מצמיד את החיישן לגוש. הטבעת הכבדה לוחצת על טבעת הפיאזו כשהמנוע רועד.'],
+  volt: ['אות החיישן', 'מתח חילופין', 'לחיצה והרפיה נותנות מתח שמתחלף בין חיובי לשלילי, בקצב הרעידה. החיישן לא צריך מתח הזנה.'],
+  filter: ['הסינון', 'חלון ותדר', 'המחשב מקשיב רק בחלון זמן אחרי הניצוץ של כל צילינדר, ורק לתדר של הנקישה, ומשווה לסף.'],
+  ecu: ['התגובה', 'איחור ההצתה', 'המחשב מאחר את ההצתה רק בצילינדר שנוקש, ואז מקדים בחזרה בצעדים קטנים.'],
+  fault: ['תקלות והידוק', 'במוסך', 'בלי אות אמין המחשב מאחר את ההצתה לביטחון: פחות הספק ויותר דלק. מהדקים לפי היצרן, בלי דסקית.'],
+};
+const best = { 95: limit(95), 98: limit(98) };
+let key = '';
+function report() {
+  const c = s.c, eng = SCENES[s.mode].engine, k = s.mode + (s.mode === 'try' ? s.adv + '/' + s.on : '');
+  if (k === key) return;
+  key = k;
+  $('scene').value = s.mode;
+  $('tune').hidden = !['normal', 'knock', 'try'].includes(s.mode);
+  $('adv').value = s.adv; $('advOut').textContent = s.adv + '°';
+  $('adv').setAttribute('aria-valuetext', `${s.adv} מעלות`);
+  $('f95').setAttribute('aria-pressed', s.on === 95); $('f98').setAttribute('aria-pressed', s.on === 98);
+  const m = s.mode === 'try' ? [c.knock ? 'יש נקישה' : 'אין נקישה', `הקדמה ${s.adv}°, אוקטן ${s.on}`, c.knock ? 'גז הקצה נדלק לבד. הקטינו את ההקדמה, או בחרו דלק עם אוקטן גבוה יותר.' : s.adv >= best[s.on] ? 'זה הגבול במודל הזה: מעלה אחת נוספת, ותהיה נקישה.' : 'אפשר להקדים עוד קצת. מתי תתחיל הנקישה?'] : TEXT[s.mode];
+  if (!s.playing || s.mode === 'try') $('say').textContent = `${m[0]}. ${m[2]}`;
+  if (!embedded) return;
+  parent.postMessage({ type: 'inkworks', phase: { k, name: m[0], nick: m[1], color: eng && c.knock && s.mode !== 'ask' ? '#c22f2f' : '#1f5fc4', text: m[2] },
+    formulaHtml: F,
+    readouts: eng ? [
+      { label: 'הקדמת ההצתה', text: `\u2066${s.adv}°\u2069` },
+      { label: 'אוקטן', text: String(s.on) },
+      { label: 'שיא הלחץ (במודל)', text: `\u2066${Math.round(c.peak + c.amp)}\u2069 בר` },
+      { label: 'נקישה', text: c.knock ? 'יש' : 'אין', cls: c.knock ? 'hot' : 'on' },
+    ] : [] }, location.origin);
+}
+
+for (const m of ORDER) { const o = document.createElement('option'); o.value = m; o.textContent = m === 'try' ? 'נסו בעצמכם' : TEXT[m][0]; $('scene').append(o); }
+const playBtn = $('play');
+let shown = null;
+const paintBtn = () => { if (shown !== s.playing) { shown = s.playing; playBtn.textContent = shown ? '❚❚ עצירה' : '▶ הפעלה'; } };
+const go = (d) => s.command(ORDER[(ORDER.indexOf(s.mode) + d + ORDER.length) % ORDER.length]);
+playBtn.onclick = () => s.play(!s.playing);
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('scene').onchange = (e) => s.command(e.target.value);
+$('adv').oninput = (e) => s.set({ adv: +e.target.value });
+$('f95').onclick = () => s.set({ on: 95 });
+$('f98').onclick = () => s.set({ on: 98 });
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  s.still = reduced();
+  s.update(dt);
+  if (W > 40 && H > 40) draw(ctx, W, H, s);
+  paintBtn(); report();
+  requestAnimationFrame(frame);
+}
+
+// ממשק לדף השיעור (Lab3d): הפעלה, עצירה ובחירת רגע
+window.__sheet = {
+  setPlaying: (p) => s.play(p), setLayer() {},
+  jumpTo: () => s.command('normal'),
+  model: { command: (c) => s.command(c) },
+};
+requestAnimationFrame(frame);
+if (embedded) parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:1px;z-index:2147483000;font:600 9px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

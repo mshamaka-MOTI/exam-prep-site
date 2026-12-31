@@ -1,5 +1,5 @@
 ---
-labs: ["ckp-3d", "vref"]
+labs: ["ckp-3d", "vref", "knock-sensor"]
 title: "חיישנים ומפעילים בניהול המנוע"
 exam: "97007"
 course: engine
@@ -196,6 +196,8 @@ mustKnow:
 
 ### אבחון
 בודקים מומנט הידוק נכון – חיישן רופף מאבד רגישות.
+
+<div data-lab-slot="knock-sensor"></div>
 
 <div class="check" data-ok="3">
 
