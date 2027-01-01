@@ -325,7 +325,7 @@ export default {
       const gap = fault === 'tcc' ? 0.035 - 0.02 * st.tcc : 0.035 * (1 - st.tcc);
       lockG.position.x = 0.335 - gap + 0.035;
       LINING.color.copy(LIN0).lerp(LIN1, st.lockedTcc ? 1 : fault === 'tcc' ? 0.4 * st.tcc : st.tcc * 0.6);
-      ST.color.copy(st.freeSt ? SG : SLOCK).lerp(SG, st.freeSt ? 0 : 0.45);
+      ST.color.copy(st.freeSt ? SG : SLOCK).lerp(SG, st.freeSt ? 0 : 0.1);   // נעול: אדום ברור, כמו בהסבר הקולי ובתרשים
       ROLL.color.set(st.freeSt ? '#c3ccd8' : '#f5c542');
       // הזרימה במעגל תלויה בהחלקה. כל השמן גם מסתובב עם היחידה
       const vortex = 0.0012 * (st.ne - st.nt) / 300 + 0.0003 * (1 - st.sr);
