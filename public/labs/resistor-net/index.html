@@ -200,15 +200,16 @@ function resistor(g, id, x, y, vert, name, val, o = {}) {
   const u = lbl(grp, nx, vert ? y + 17 : y + 23, '', { size: 12.5, bold: true, fill: '#b8390a', anchor: a });
   C.parts[id] = { r, u };
 }
-// מצבר: קו ארוך = פלוס. ההדקים במרחק 10 מהמרכז
+// מצבר (הסמל האחיד של האתר, src/lib/symbols.ts): קו ארוך = פלוס. ההדקים במרחק 10 מהמרכז
 function battery(g, x, y) {
-  el('path', { d: `M${x} ${y - 10}V${y - 3}M${x} ${y + 4}V${y + 10}M${x - 13} ${y - 3}H${x + 13}`, ...W2 }, g);
-  el('path', { d: `M${x - 7} ${y + 4}H${x + 7}`, ...W2, 'stroke-width': 4.5, 'stroke-linecap': 'butt' }, g);
+  el('path', { d: `M${x} ${y - 10}V${y - 7}M${x} ${y + 7}V${y + 10}M${x - 13} ${y - 7}h26M${x - 13} ${y + 2}h26`, ...W2 }, g);
+  el('path', { d: `M${x - 7} ${y - 2.5}h14M${x - 7} ${y + 6.5}h14`, ...W2, 'stroke-width': 4, 'stroke-linecap': 'butt' }, g);
   lbl(g, x - 12, y - 9, '+', { size: 15, bold: true, fill: '#b42318', anchor: 'end' });
   lbl(g, x - 12, y + 19, '−', { size: 15, bold: true, fill: INK, anchor: 'end' });
   lbl(g, x + 19, y + 5, '12 V', { size: 13, bold: true, fill: INK, anchor: 'start' });
 }
-const wire = (g, pts, o = {}) => el('polyline', { points: pts.map((p) => p.join(',')).join(' '), fill: 'none', stroke: o.c || '#4a5363', 'stroke-width': o.w || 2, 'stroke-linejoin': 'round' }, g);
+const PLUS = '#b91c1c'; // אדום: החוט שמחובר ישירות לפלוס של המצבר, כמו בשאר תרשימי האתר
+const wire = (g, pts, o = {}) => el('polyline', { points: pts.map((p) => p.join(',')).join(' '), fill: 'none', stroke: o.c || '#1f2937', 'stroke-width': o.w || 2, 'stroke-linejoin': 'round' }, g);
 const node = (g, x, y) => el('circle', { cx: x, cy: y, r: 3.4, fill: INK }, g);
 // אות בעיגול: נקודה במעגל, אותה אות גם בגרף המתח
 function point(g, x, y, s) { el('circle', { cx: x, cy: y, r: 9, fill: '#e6f4f1', stroke: '#0f766e', 'stroke-width': 1.6 }, g); lbl(g, x, y + 4.5, s, { size: 12.5, bold: true, fill: '#0b5d56', halo: false }); }
@@ -227,7 +228,7 @@ function buildCircuit(i) {
   const g = C.g;
   if (i === 0) {
     const loop = [[40, 115], [40, 56], [272, 56], [272, 196], [40, 196], [40, 135]];
-    wire(g, loop);
+    wire(g, loop); wire(g, [[40, 115], [40, 56], [123, 56]], { c: PLUS });
     C.dotsG = el('g', {}, csvg); addBranch('main', loop);
     const top = C.top = el('g', {}, csvg);
     battery(top, 40, 125);
@@ -239,6 +240,7 @@ function buildCircuit(i) {
   } else if (i === 1) {
     wire(g, [[40, 115], [40, 56], [276, 56], [276, 196], [40, 196], [40, 135]]);
     wire(g, [[166, 56], [166, 196]]);
+    wire(g, [[40, 115], [40, 56], [276, 56], [276, 66]], { c: PLUS }); wire(g, [[166, 56], [166, 112]], { c: PLUS });
     C.dotsG = el('g', {}, csvg);
     addBranch('main', [[40, 115], [40, 56], [166, 56]]);
     addBranch('b1', [[166, 56], [166, 196]], '#60a5fa');
@@ -257,7 +259,7 @@ function buildCircuit(i) {
     C.labels.I = curLabel(103, 42); C.labels.b1 = curLabel(153, 176, 'end'); C.labels.b2 = curLabel(263, 176, 'end');
     C.labels.R = total(156, 224);
   } else if (i === 2) {
-    wire(g, [[36, 140], [36, 88], [136, 88]]);
+    wire(g, [[36, 140], [36, 88], [136, 88]]); wire(g, [[36, 140], [36, 88], [80, 88]], { c: PLUS });
     wire(g, [[136, 88], [136, 40], [242, 40], [242, 88]]);
     wire(g, [[136, 88], [136, 130], [242, 130], [242, 88]]);
     wire(g, [[242, 88], [292, 88], [292, 220], [36, 220], [36, 160]]);
