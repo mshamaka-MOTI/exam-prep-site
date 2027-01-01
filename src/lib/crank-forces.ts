@@ -63,7 +63,7 @@ function mechanism(s: Cf) {
   o.push(`<path class="lab-metal" d="${brk(xl - 11, 11)}V${f1(wall)}H${xl - 11}Z"/><path class="lab-metal" d="${brk(xr, 11)}V${f1(wall)}H${xr}Z"/>`);
   // ארכובה עם משקל נגדי, מסלול הפין וקו נמ"ע
   o.push(`<circle class="cf-orbit" cx="${CX}" cy="${CY}" r="${f1(R)}"/>`);
-  o.push(`<path class="cf-web" d="${crankWeb(R, 13, 17, Math.max(46, R))}" transform="translate(${CX} ${CY}) rotate(${f1(s.phi)})"/>`);
+  o.push(`<path class="cf-web" d="${crankWeb(R, 13, 17, Math.min(Math.max(46, R), L - R - (PH - CROWN) - 2))}" transform="translate(${CX} ${CY}) rotate(${f1(s.phi)})"/>`);
   o.push(`<line class="cf-axis" x1="${CX}" y1="${f1(skirt + 6)}" x2="${CX}" y2="${CY}"/>`);
   // בוכנה, טלטל, פינים
   o.push(`<rect class="cf-piston" x="${xl + 1}" y="${f1(crown)}" width="${BORE - 2}" height="${PH}" rx="4"/><path class="cf-ring" d="M${xl + 1} ${f1(crown + 6)}h${BORE - 2}m0 6h${2 - BORE}"/>`);
@@ -75,10 +75,10 @@ function mechanism(s: Cf) {
   // שמות החלקים
   const lead = (x1: number, y1: number, x2: number, y2: number) => `<path class="cf-lead" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>`;
   const name = (x: number, y: number, t: string, anchor: string) => `<text class="cf-name" x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}">${t}</text>`;
-  const ry = Math.max(wall + 14, 236), rt = (ry - wy) / (py - wy);
+  const ry = Math.max(wall + 14, 236), rt = Math.min(0.94, (ry - wy) / (py - wy)); // השם משמאל: מימין עומדים החצים של הפין
   o.push(lead(xr - 14, 30, 262, 30), name(266, 35, 'גזים', 'start'));
   o.push(lead(xr - 10, crown + 30, 262, crown + 30), name(266, crown + 35, 'בוכנה', 'start'));
-  o.push(lead(CX + (px - CX) * rt, ry, 262, ry), name(266, ry + 5, 'טלטל', 'start'));
+  o.push(lead(74, ry, CX + (px - CX) * rt, wy + (py - wy) * rt), name(70, ry + 5, 'טלטל', 'end'));
   o.push(lead(74, CY + 66, CX - 6, CY + 5), name(70, CY + 74, 'גל ארכובה', 'end'));
 
   // הכוחות. FS עבה יותר ומתחת, כי לפעמים FT או FR מתלכדים איתו
@@ -99,8 +99,9 @@ function mechanism(s: Cf) {
   };
   // ליד נמ"ע ונמ"ת FS ו־FR על קו אחד: FS מצד ימין, FR מצד שמאל
   const ls = f.FT < 0.12 ? [px + S.x / 2 + 21, py + S.y / 2] : end(S, 15, sg * near), lt = end(T, 15, -sg * near);
-  o.push(vec(s, 's', px, py, S.x, S.y, ls[0], ls[1]));
-  if (Math.abs(f.FR) > 0.1) o.push(vec(s, 'r', px, py, Rr.x, Rr.y, f.FT < 0.12 ? px - 21 : px + Rr.x / 2 - cs * 21, py + Rr.y / 2 - sn * 21));
+  const gap = f.FT < 0.12 ? 5 : 0; // שני החצים זה ליד זה, כדי ששניהם ייראו
+  o.push(vec(s, 's', px + gap, py, S.x, S.y, ls[0] + gap, ls[1]));
+  if (Math.abs(f.FR) > 0.1) o.push(vec(s, 'r', px - gap, py, Rr.x, Rr.y, f.FT < 0.12 ? px - 26 : px + Rr.x / 2 - cs * 21, py + Rr.y / 2 - sn * 21));
   o.push(vec(s, 't', px, py, T.x, T.y, lt[0], lt[1]));
 
   // טבלת הערכים
