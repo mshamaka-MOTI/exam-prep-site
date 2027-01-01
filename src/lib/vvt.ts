@@ -86,7 +86,7 @@ export const CONDS: Record<Cond, { name: string; rpm: number; load: number; oil:
   idle: { name: 'סרק', rpm: 750, load: 10, oil: true, set: { vvt: { si: -10, se: -5 }, vvl: { si: -5, step: 'low' }, free: { io: 0, ic: 30, fl: 3, ec: 0, off: false } } },
   cruise: { name: 'שיוט (עומס חלקי)', rpm: 2000, load: 30, oil: true, set: { vvt: { si: 25, se: 20 }, vvl: { si: 10, step: 'cont', lift: 2.5 }, free: { io: 25, ic: 70, fl: 4, ec: 20, off: false } } },
   torque: { name: 'מומנט בסל"ד נמוך', rpm: 2000, load: 100, oil: true, set: { vvt: { si: 15, se: 0 }, vvl: { si: 15, step: 'low' }, free: { io: 10, ic: 25, fl: 9, ec: 5, off: false } } },
-  power: { name: 'הספק בסל"ד גבוה', rpm: 6500, load: 100, oil: true, set: { vvt: { si: -15, se: 10 }, vvl: { si: -10, step: 'high' }, free: { io: 20, ic: 60, fl: 10, ec: 20, off: false } } },
+  power: { name: 'הספק בסל"ד גבוה', rpm: 6500, load: 100, oil: true, set: { vvt: { si: -15, se: 10 }, vvl: { si: -10, step: 'high' }, free: { io: 10, ic: 60, fl: 10, ec: 20, off: false } } },
   cold: { name: 'התנעה (אין עדיין לחץ שמן)', rpm: 250, load: 0, oil: false, set: { vvt: { si: -15, se: -10 }, vvl: { si: -15, step: 'low' }, free: { io: 0, ic: 40, fl: 4, ec: 0, off: false } } },
 };
 
@@ -95,3 +95,20 @@ export const pistonDrop = (th: number, r: number, l: number) => {
   const a = (th * Math.PI) / 180;
   return r * (1 - Math.cos(a)) + l - Math.sqrt(l * l - (r * Math.sin(a)) ** 2);
 };
+
+// המנוע לדוגמה שבאיור, במ"מ אמיתיים (באיור 1 מ"מ = יחידה אחת, גם בהרמה וגם בבוכנה, ולכן מה שרואים הוא מה שמחושב):
+// מהלך, אורך הטלטל, והמקום שיש לשסתום בנמ"ע (תא השריפה, השקע בבוכנה והאטם יחד)
+export const ENGINE = { stroke: 86, rod: 143, room: 9 };
+export const drop = (th: number) => pistonDrop(th, ENGINE.stroke / 2, ENGINE.rod);
+// המרווח הקטן ביותר בין שסתום לבוכנה לאורך המחזור, והזווית שבה הוא קורה. מרווח שלילי = מגע
+export function minClearance(p: { in: Valve; ex: Valve }) {
+  let mm = Infinity, at = 0;
+  for (let t = -180; t <= 180; t++) {
+    const c = ENGINE.room + drop(t) - Math.max(liftAt(p.in, t), liftAt(p.ex, t));
+    if (c < mm) { mm = c; at = t; }
+  }
+  return { mm, at };
+}
+
+// מחזור העבודה (PWM) של שסתום השמן: 50% מחזיק, יותר מקדים, פחות מאחר. err = רצוי פחות בפועל
+export const duty = (err: number) => Math.max(0, Math.min(100, Math.round(50 + 4 * err)));

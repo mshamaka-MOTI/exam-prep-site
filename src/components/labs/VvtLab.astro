@@ -6,7 +6,8 @@ import Icon from '../Icon.astro';
 // איור מקורי. עקומות ההרמה, תנועת הבוכנה והמדדים מחושבים ב־src/lib/vvt.ts.
 import '../../styles/labs.css';
 import { BASE, valves, liftAt, events, overlap } from '../../lib/vvt';
-const X0 = 36, X1 = 410, Y0 = 380, KY = 10; // ציר הזמן: 0–720° על 36–410, 1 mm = 10 px
+import { phaser } from '../../lib/vvt-draw';
+const X0 = 36, X1 = 410, Y0 = 412, YT = 296, KY = 10; // ציר הזמן: 0–720° על 36–410, 1 mm = 10 px
 // הגרף מתחיל בנמ"ע של ההצתה (360° במודל), כך שהחפיפה סביב נמ"ע של היניקה נמצאת באמצע הגרף
 const SH = 360;
 const X = (t: number) => X0 + ((X1 - X0) * t) / 720;
@@ -25,68 +26,73 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
       <li><b>VVL:</b> מעבר בין זיז נמוך לזיז גבוה, או הרמה רציפה שמחליפה את המצערת.</li>
       <li><b>בלי גל זיזים:</b> מפעיל לכל שסתום. אפשר לקבוע פתיחה, סגירה והרמה בנפרד, ואפילו להשבית צילינדר.</li>
     </ul>
-    <p class="muted">המדדים מתחת לאיור הם הערכה לימודית שמראה מגמות, לא נתוני מנוע מסוים.</p>
+    <p class="muted">המדדים בלוח הם הערכה לימודית שמראה מגמות. המנוע באיור הוא דוגמה: מהלך 86 מ"מ, ומקום של 9 מ"מ לשסתום כשהבוכנה בנמ"ע.</p>
   </div>
   <Narration lab="vvt" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 400" role="img" aria-labelledby="lab-vvt-t" class="vvt">
-        <title id="lab-vvt-t">חתך של צילינדר עם שסתום יניקה, שסתום פליטה, גלי זיזים ובוכנה, ומתחתיו גרף הרמת השסתומים לאורך 720 מעלות גל ארכובה</title>
+      <svg viewBox="0 0 420 434" role="img" aria-labelledby="lab-vvt-t" class="vvt">
+        <title id="lab-vvt-t">חתך של צילינדר בקנה מידה: שסתום יניקה משמאל, שסתום פליטה מימין, זיז מעל כל שסתום ובוכנה מתחת. החצים מראים אוויר שנכנס מתעלת היניקה וגזים שיוצאים בתעלת הפליטה. מתחת: גרף הרמת השסתומים לאורך 720 מעלות גל ארכובה</title>
+        <defs><clipPath id="vvt-crop"><rect x="60" y="112" width="116" height="156" /></clipPath></defs>
         <!-- ראש המנוע ותעלות -->
-        <rect x="58" y="38" width="134" height="54" rx="4" class="vvt-head" />
-        <path class="vvt-port-in" d="M10 58 H98 L114 82 V92 H96 V84 L86 76 H10 Z" />
-        <path class="vvt-port-ex" d="M240 58 H152 L136 82 V92 H154 V84 L164 76 H240 Z" />
-        <text x="14" y="52" class="lab-t c-in" text-anchor="start">← יניקה</text>
-        <text x="236" y="52" class="lab-t c-ex" text-anchor="end">פליטה →</text>
-        <!-- צילינדר ובוכנה -->
-        <rect x="74" y="92" width="102" height="100" class="vvt-wall" />
-        <rect x="76" y="92" width="98" height="18" class="vvt-gas" />
-        <g class="vvt-piston"><rect x="77" y="110" width="96" height="24" rx="3" class="lab-metal" /><circle cx="125" cy="122" r="4" class="vvt-pin" /></g>
-        <line class="vvt-rod" x1="125" y1="122" x2="125" y2="188" />
-        <circle cx="125" cy="214" r="34" class="vvt-case" />
-        <circle cx="125" cy="214" r="6" class="lab-metal" />
-        <line class="vvt-crank" x1="125" y1="214" x2="125" y2="188" />
+        <rect x="50" y="62" width="136" height="50" rx="3" class="vvt-head" />
+        <path class="vvt-port-in" d="M2 70 H70 C94 70 114 84 114 104 V112 H80 V106 C80 97 74 92 62 92 H2" />
+        <path class="vvt-port-ex" d="M236 70 H168 C146 70 126 84 126 104 V112 H156 V106 C156 97 162 92 174 92 H236" />
+        <text x="26" y="58" class="lab-t c-in" text-anchor="middle">יניקה</text>
+        <text x="212" y="58" class="lab-t c-ex" text-anchor="middle">פליטה</text>
+        <g class="vvt-flow vvt-flow-in"><path d="M8 81 H46" /><path d="M46 75 L57 81 L46 87 Z" class="vvt-tip" /></g>
+        <g class="vvt-flow vvt-flow-ex"><path d="M182 81 H218" /><path d="M218 75 L229 81 L218 87 Z" class="vvt-tip" /></g>
+        <!-- צילינדר ובוכנה: 1 מ"מ = יחידה אחת -->
+        <rect x="76" y="112" width="84" height="156" class="vvt-bore" />
+        <rect x="77" y="112" width="82" height="9" class="vvt-gas" />
+        <g clip-path="url(#vvt-crop)">
+          <line class="vvt-rod" x1="118" y1="141" x2="118" y2="284" />
+          <g class="vvt-piston"><rect x="78" y="121" width="80" height="36" rx="3" class="vvt-pis" /><path d="M78 127H158M78 132H158" class="vvt-ring" /><circle cx="118" cy="141" r="6" class="vvt-pin" /></g>
+        </g>
+        <path d="M76 112V268M160 112V268" class="vvt-wall" />
         <!-- שסתומים -->
-        <g class="vvt-valve vvt-vin lab-hot" data-part="in-valve"><line x1="105" y1="32" x2="105" y2="92" /><path d="M92 96 L118 96 L109 90 L101 90 Z" /><rect x="98" y="32" width="14" height="5" rx="1" /></g>
-        <g class="vvt-valve vvt-vex lab-hot" data-part="ex-valve"><line x1="145" y1="32" x2="145" y2="92" /><path d="M132 96 L158 96 L149 90 L141 90 Z" /><rect x="138" y="32" width="14" height="5" rx="1" /></g>
+        <path class="vvt-spring vvt-sp-in" d="" /><path class="vvt-spring vvt-sp-ex" d="" />
+        <g class="vvt-valve vvt-vin lab-hot" data-part="in-valve"><line x1="97" y1="38" x2="97" y2="106" /><path d="M80 112 L114 112 L112 109 C102 107 99 104 99 98 L95 98 C95 104 92 107 82 109 Z" /><path d="M91 40 Q97 34 103 40 V46 H91 Z" /></g>
+        <g class="vvt-valve vvt-vex lab-hot" data-part="ex-valve"><line x1="141" y1="38" x2="141" y2="106" /><path d="M126 112 L156 112 L154 109 C146 107 143 104 143 98 L139 98 C139 104 136 107 128 109 Z" /><path d="M135 40 Q141 34 147 40 V46 H135 Z" /></g>
         <!-- גלי זיזים, או מפעילים בלי זיז -->
         <g class="vvt-cams lab-hot" data-part="cam">
-          <path class="vvt-lobe vvt-lobe-in" d="" /><circle cx="105" cy="20" r="2.5" class="vvt-hub" />
-          <path class="vvt-lobe vvt-lobe-ex" d="" /><circle cx="145" cy="20" r="2.5" class="vvt-hub" />
           <path class="vvt-lobe-ghost" d="" />
+          <path class="vvt-lobe vvt-lobe-in" d="" /><circle cx="97" cy="24" r="3" class="vvt-hub" />
+          <path class="vvt-lobe vvt-lobe-ex" d="" /><circle cx="141" cy="24" r="3" class="vvt-hub" />
         </g>
         <g class="vvt-acts lab-hot" data-part="actuator" visibility="hidden">
-          <rect x="93" y="4" width="24" height="26" rx="3" class="vvt-act vvt-act-in" /><rect x="133" y="4" width="24" height="26" rx="3" class="vvt-act vvt-act-ex" />
-          <path d="M97 10 H113 M97 15 H113 M97 20 H113 M97 25 H113 M137 10 H153 M137 15 H153 M137 20 H153 M137 25 H153" class="vvt-coil" />
+          <line x1="97" x2="97" y1="34" y2="38" class="vvt-push vvt-push-in" /><line x1="141" x2="141" y1="34" y2="38" class="vvt-push vvt-push-ex" />
+          <rect x="84" y="4" width="26" height="30" rx="3" class="vvt-act vvt-act-in" /><rect x="128" y="4" width="26" height="30" rx="3" class="vvt-act vvt-act-ex" />
+          <path d="M88 11 H106 M88 16 H106 M88 21 H106 M88 26 H106 M132 11 H150 M132 16 H150 M132 21 H150 M132 26 H150" class="vvt-coil" />
         </g>
-        <text x="125" y="259" text-anchor="middle" class="vvt-stroke lab-t"></text>
-        <text x="125" y="150" text-anchor="middle" class="vvt-hit" visibility="hidden">⚠ מגע שסתום–בוכנה</text>
+        <g class="vvt-hitmark" visibility="hidden"><path d="M-7 -7L7 7M7 -7L-7 7" /></g>
+        <text x="118" y="286" text-anchor="middle" direction="rtl" class="vvt-stroke lab-t"></text>
         <!-- נתונים -->
         <g class="vvt-read" direction="rtl">
-          <text x="412" y="24" text-anchor="start" class="lab-t vvt-r-sys">VVT</text>
-          <text x="412" y="50" text-anchor="start" class="lab-t c-in vvt-r-io">IO {e0.io}° לפני נמ"ע</text>
-          <text x="412" y="68" text-anchor="start" class="lab-t c-in vvt-r-ic">IC {e0.ic}° אחרי נמ"ת</text>
-          <text x="412" y="86" text-anchor="start" class="lab-t c-ex vvt-r-eo">EO {e0.eo}° לפני נמ"ת</text>
-          <text x="412" y="104" text-anchor="start" class="lab-t c-ex vvt-r-ec">EC {e0.ec}° אחרי נמ"ע</text>
-          <text x="412" y="128" text-anchor="start" class="lab-t c-ov vvt-r-ov">חפיפה {overlap(p0)}°</text>
-          <text x="412" y="146" text-anchor="start" class="lab-t vvt-r-dur">יניקה פתוחה {e0.durIn}°</text>
-          <text x="412" y="164" text-anchor="start" class="lab-t vvt-r-lift">הרמה {e0.lift} מ"מ</text>
-          <text x="412" y="190" text-anchor="start" class="lab-t vvt-r-th">גל ארכובה 0°</text>
+          <text x="414" y="62" text-anchor="start" class="lab-t c-in vvt-r-io">IO {e0.io}° לפני נמ"ע</text>
+          <text x="414" y="83" text-anchor="start" class="lab-t c-in vvt-r-ic">IC {e0.ic}° אחרי נמ"ת</text>
+          <text x="414" y="110" text-anchor="start" class="lab-t c-ex vvt-r-eo">EO {e0.eo}° לפני נמ"ת</text>
+          <text x="414" y="131" text-anchor="start" class="lab-t c-ex vvt-r-ec">EC {e0.ec}° אחרי נמ"ע</text>
+          <text x="414" y="160" text-anchor="start" class="lab-t c-ov vvt-r-ov">חפיפה {overlap(p0)}°</text>
+          <text x="414" y="187" text-anchor="start" class="lab-t vvt-r-dur">יניקה פתוחה {e0.durIn}°</text>
+          <text x="414" y="208" text-anchor="start" class="lab-t vvt-r-lift">הרמת היניקה {e0.lift} מ"מ</text>
+          <text x="414" y="235" text-anchor="start" class="lab-t vvt-r-clr"></text>
+          <text x="414" y="256" text-anchor="start" class="vvt-hit" visibility="hidden">⚠ השסתום פוגע בבוכנה</text>
         </g>
         <!-- גרף ההרמה -->
-        <rect x={X0} y="266" width={X1 - X0} height="114" class="vvt-ch" />
-        {[2, 4, 6, 8, 10].map((m) => (<><line x1={X0} x2={X1} y1={Y0 - KY * m} y2={Y0 - KY * m} class="vvt-gr" /><text x={X0 - 4} y={Y0 - KY * m + 4} text-anchor="end" class="vvt-tick">{m}</text></>))}
-        <text x={X0 - 4} y="262" text-anchor="end" class="vvt-tick">mm</text>
-        {strokes.map((s, i) => <text x={X(i * 180 + 90)} y="279" text-anchor="middle" class="vvt-sname">{s}</text>)}
-        {ticks.map(([t, s]) => (<><line x1={X(t)} x2={X(t)} y1="266" y2={Y0} class="vvt-dc" /><text x={Math.min(X(t), 399)} y="394" text-anchor="middle" class="vvt-tick">{s}</text></>))}
-        <rect class="vvt-ov-band" x="0" y="284" width="0" height={Y0 - 284} />
-        <text class="vvt-ov-lbl" x={X(360)} y="297" text-anchor="middle">חפיפה</text>
+        <rect x={X0} y={YT} width={X1 - X0} height={Y0 - YT} class="vvt-ch" />
+        {[2, 4, 6, 8, 10].map((m) => (<><line x1={X0} x2={X1} y1={Y0 - KY * m} y2={Y0 - KY * m} class="vvt-gr" /><text x={X0 - 4} y={Y0 - KY * m + 5} text-anchor="end" class="vvt-tick">{m}</text></>))}
+        <text x={X0 - 4} y={YT - 5} text-anchor="end" class="vvt-tick">mm</text>
+        {strokes.map((s, i) => <text x={X(i * 180 + 90)} y={YT + 14} text-anchor="middle" class="vvt-sname">{s}</text>)}
+        {ticks.map(([t, s]) => (<><line x1={X(t)} x2={X(t)} y1={YT} y2={Y0} class="vvt-dc" /><text x={Math.min(X(t), 399)} y={Y0 + 16} text-anchor="middle" class="vvt-tick">{s}</text></>))}
+        <rect class="vvt-ov-band" x="0" y={YT + 20} width="0" height={Y0 - YT - 20} />
         <path class="vvt-ov-fill" d="" />
         <path class="vvt-base vvt-base-in" d={curve(p0.in)} />
         <path class="vvt-base vvt-base-ex" d={curve(p0.ex)} />
         <path class="vvt-c vvt-c-in" d={curve(p0.in)} />
         <path class="vvt-c vvt-c-ex" d={curve(p0.ex)} />
-        <line class="vvt-cursor" x1={X0} x2={X0} y1="266" y2={Y0} />
+        <text class="vvt-ov-lbl" x={X(360)} y={YT + 34} text-anchor="middle">חפיפה</text>
+        <line class="vvt-cursor" x1={X0} x2={X0} y1={YT} y2={Y0} />
       </svg>
       <div class="meter vvt-meter" data-js-only hidden>
         <div class="vvt-row" role="group" aria-label="מערכת">
@@ -111,6 +117,19 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
         <span><b class="c-in">כחול:</b> שסתום היניקה · <b class="c-ex">כתום:</b> שסתום הפליטה · <b class="c-ov">סגול:</b> חפיפה · קו מקווקו: מצב הבסיס.</span>
         <span>זווית פתיחת היניקה: <bdi dir="ltr">IO + 180° + IC</bdi> · חפיפה: <bdi dir="ltr">IO + EC</bdi></span>
       </figcaption>
+      <div class="vvt-ph">
+        <h3>איך השמן מסובב את גל הזיזים</h3>
+        <svg viewBox="0 0 420 346" role="img" aria-labelledby="lab-vvt-pt" class="vvt-psvg">
+          <title id="lab-vvt-pt">מסובב הפאזה של גל היניקה: בתוך הבית, שמחובר לשרשרת, רוטור עם ארבע כנפות שמחובר לגל הזיזים. בצד אחד של כל כנף תא הקדמה (A) ובצד השני תא איחור (B). שסתום השמן, שמחשב המנוע מפעיל באות PWM, שולח לחץ לצד אחד ומחזיר שמן מהצד השני לאגן</title>
+          <g class="vvt-pg" set:html={phaser({ si: 0, duty: 50, oil: true, t: 0 })} />
+        </svg>
+        <div class="vvt-row vvt-oil" role="group" aria-label="שסתום השמן" data-js-only hidden>
+          <button type="button" class="btn" data-oil="adv" aria-pressed="false">הקדמה</button>
+          <button type="button" class="btn" data-oil="hold" aria-pressed="true">החזקה</button>
+          <button type="button" class="btn" data-oil="ret" aria-pressed="false">איחור</button>
+        </div>
+        <p class="lab-cap">קו עבה עם נקודות: שמן בלחץ. קו דק: שמן שחוזר לאגן. אפור: סגור, או בלי לחץ. המבט צמוד לבית, ולכן רואים רק את הזזת הרוטור ביחס אליו.</p>
+      </div>
     </figure>
 
     <div class="lab-side" data-js-only hidden>
@@ -146,25 +165,32 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
   .vvt .vvt-head { fill: #cbd5e1; stroke: #64748b; }
   .vvt .vvt-port-in { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.2; }
   .vvt .vvt-port-ex { fill: #ffedd5; stroke: #ea580c; stroke-width: 1.2; }
-  .vvt .vvt-wall { fill: #f8fafc; stroke: #64748b; stroke-width: 2; }
+  .vvt .vvt-bore { fill: #f8fafc; } .vvt .vvt-wall { fill: none; stroke: #475569; stroke-width: 4; }
+  .vvt .vvt-pis { fill: #aeb8c6; stroke: #475569; stroke-width: 1.2; } .vvt .vvt-ring { stroke: #475569; stroke-width: 1.5; }
+  .vvt .vvt-spring { fill: none; stroke: #64748b; stroke-width: 1.6; stroke-linejoin: round; }
+  .vvt .vvt-flow path { stroke-width: 3; fill: none; } .vvt .vvt-flow .vvt-tip { stroke: none; }
+  .vvt .vvt-flow-in path { stroke: #1d4ed8; } .vvt .vvt-flow-in .vvt-tip { fill: #1d4ed8; }
+  .vvt .vvt-flow-ex path { stroke: #c2410c; } .vvt .vvt-flow-ex .vvt-tip { fill: #c2410c; }
+  .vvt .vvt-flow:not(.on) { opacity: 0.35; }
+  .vvt .vvt-hitmark path { stroke: #c62828; stroke-width: 4; stroke-linecap: round; }
   .vvt .vvt-gas { fill: #dbeafe; transition: fill 0.15s; }
   .vvt .vvt-pin { fill: #475569; }
-  .vvt .vvt-rod, .vvt .vvt-crank { stroke: #475569; stroke-width: 6; stroke-linecap: round; }
-  .vvt .vvt-case { fill: #e2e8f0; stroke: #94a3b8; }
+  .vvt .vvt-rod { stroke: #64748b; stroke-width: 11; }
   .vvt .vvt-valve line { stroke: #334155; stroke-width: 4; }
   .vvt .vvt-valve path, .vvt .vvt-valve rect { fill: #475569; }
-  .vvt .vvt-vin path { fill: #1d4ed8; } .vvt .vvt-vex path { fill: #c2410c; }
+  .vvt .vvt-vin path, .vvt .vvt-vin line { fill: #1d4ed8; stroke-linecap: butt; } .vvt .vvt-vex path { fill: #c2410c; }
   .vvt .vvt-lobe { stroke: #1e293b; stroke-width: 1.2; }
   .vvt .vvt-lobe-in { fill: #93c5fd; } .vvt .vvt-lobe-ex { fill: #fdba74; }
   .vvt .vvt-lobe-ghost { fill: none; stroke: #1d4ed8; stroke-dasharray: 2 2; }
   .vvt .vvt-hub { fill: #1e293b; }
+  .vvt .vvt-push { stroke: #334155; stroke-width: 6; }
   .vvt .vvt-act { fill: #e2e8f0; stroke: #334155; transition: fill 0.1s; }
   .vvt .vvt-act.on { fill: #facc15; }
   .vvt .vvt-coil { stroke: #b45309; stroke-width: 1.2; }
   .vvt .vvt-hit { font: 700 15px "IBM Plex Sans Hebrew", sans-serif; fill: #c62828; }
   .vvt .vvt-ch { fill: #fff; stroke: #cbd5e1; }
   .vvt .vvt-gr { stroke: #eef2f7; } .vvt .vvt-dc { stroke: #94a3b8; stroke-dasharray: 3 3; }
-  .vvt .vvt-tick { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #46526a; }
+  .vvt .vvt-tick { font: 600 15.2px "IBM Plex Sans Hebrew", sans-serif; fill: #46526a; }
   .vvt .vvt-sname { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #5c687b; }
   .vvt .vvt-base { fill: none; stroke: #94a3b8; stroke-width: 1.3; stroke-dasharray: 4 3; }
   .vvt .vvt-c { fill: none; stroke-width: 2.6; }
@@ -173,6 +199,32 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
   .vvt .vvt-ov-band { fill: #7c3aed; opacity: 0.12; }
   .vvt .vvt-ov-lbl { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #6d28d9; }
   .vvt .vvt-cursor { stroke: #0f172a; stroke-width: 1.5; }
+  /* מסובב הפאזה */
+  .vvt-ph { margin-top: 14px; } .vvt-ph h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .vvt-oil { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .vvt-oil .btn { flex: 1 1 90px; min-height: 44px; }
+  .vvt-oil .btn[aria-pressed="true"] { background: #facc15; color: #111; font-weight: 700; }
+  .vvt-psvg .ph-house { fill: #cbd5e1; stroke: #475569; stroke-width: 1.2; } .vvt-psvg .ph-lobe { fill: #cbd5e1; stroke: none; }
+  .vvt-psvg .ph-in { fill: #f8fafc; stroke: #475569; stroke-width: 1.2; }
+  .vvt-psvg .ph-rotor { fill: #334155; } .vvt-psvg .ph-shaft { fill: #0f172a; stroke: #fff; stroke-width: 1.5; }
+  .vvt-psvg .ph-ch { stroke: none; }
+  .vvt-psvg :is(.ph-ch, .ph-fill).ph-press { fill: #f59e0b; } .vvt-psvg :is(.ph-ch, .ph-fill).ph-drain { fill: #fef3c7; }
+  .vvt-psvg .ph-ch.ph-held { fill: #fcd34d; } .vvt-psvg :is(.ph-ch, .ph-fill).ph-dry { fill: #f1f5f9; }
+  .vvt-psvg .ph-pipe, .vvt-psvg .ph-halo, .vvt-psvg .ph-dots, .vvt-psvg .ph-duct { fill: none; stroke-linejoin: round; }
+  .vvt-psvg .ph-halo { stroke: #fff; stroke-width: 11; }
+  .vvt-psvg .ph-pipe.ph-press { stroke: #b45309; stroke-width: 8; } .vvt-psvg .ph-pipe.ph-drain { stroke: #b45309; stroke-width: 2.5; }
+  .vvt-psvg .ph-pipe.ph-held, .vvt-psvg .ph-pipe.ph-dry { stroke: #94a3b8; stroke-width: 4; }
+  .vvt-psvg .ph-dots { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 0.1 15.9; }
+  .vvt-psvg .ph-drain + .ph-dots { stroke: #b45309; stroke-width: 6; }
+  .vvt-psvg .ph-duct { stroke-width: 4; } .vvt-psvg .ph-duct.ph-press { stroke: #f59e0b; } .vvt-psvg .ph-duct.ph-drain { stroke: #fef3c7; stroke-width: 2.5; } .vvt-psvg .ph-duct:is(.ph-held, .ph-dry) { stroke: #94a3b8; stroke-width: 2.5; }
+  .vvt-psvg .ph-head { fill: #b45309; stroke: #fff; stroke-width: 1.5; paint-order: stroke; }
+  .vvt-psvg .ph-pin { fill: #fff; stroke: #c4b5fd; stroke-width: 2; } .vvt-psvg .ph-pin.on { fill: #7c3aed; stroke: #fff; stroke-width: 2.5; }
+  .vvt-psvg .ph-body { fill: #fff; stroke: #1e293b; stroke-width: 2; } .vvt-psvg .ph-land { fill: #1e293b; }
+  .vvt-psvg .ph-stem { stroke: #1e293b; stroke-width: 4; } .vvt-psvg .ph-spring { fill: none; stroke: #475569; stroke-width: 1.8; }
+  .vvt-psvg .ph-sol { fill: #e2e8f0; stroke: #1e293b; stroke-width: 1.5; } .vvt-psvg .ph-sol.on { fill: #ddd6fe; } .vvt-psvg .ph-coil { stroke: #6d28d9; stroke-width: 2; }
+  .vvt-psvg .ph-ecu { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 1.5; } .vvt-psvg .ph-wave { fill: none; stroke: #6d28d9; stroke-width: 2.5; } .vvt-psvg .ph-wire { stroke: #6d28d9; stroke-width: 2.5; }
+  .vvt-psvg .ph-rot { fill: none; stroke: #047857; stroke-width: 2.5; } .vvt-psvg .ph-rot-h { fill: #047857; }
+  .vvt-psvg .ph-t { font: 600 15.2px "IBM Plex Sans Hebrew", sans-serif; fill: #1e293b; direction: rtl; } .vvt-psvg .ph-b, .vvt-psvg .ph-state { font-weight: 700; }
+  .vvt-psvg .ph-l { font: 700 15.2px "IBM Plex Sans Hebrew", sans-serif; fill: #1e293b; stroke: none; }
   .vvt-info { margin: 6px 0; padding-inline-start: 1.1em; }
   @media (min-width: 900px) { .lab-on[data-lab="vvt"] .lab-grid { min-height: 600px; } }
   .vvt-panel { margin-bottom: 10px; }
@@ -197,17 +249,17 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
 <script>
   import { icon } from '../../lib/icons';
   import { runLab, still, type Task } from '../../lib/lab';
-  import { BASE, CONDS, RANGE, valves, liftAt, effects, pistonDrop, type Cond, type Mode, type Setting } from '../../lib/vvt';
+  import { BASE, CONDS, ENGINE, RANGE, valves, liftAt, effects, drop, duty, minClearance, type Cond, type Mode, type Setting, type Valve } from '../../lib/vvt';
+  import { phaser, flowOf, type Phaser } from '../../lib/vvt-draw';
   const root = document.querySelector<HTMLElement>('[data-lab="vvt"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
     const $ = <T extends Element = SVGElement>(s: string) => root.querySelector<T>(s)!;
-    const X0 = 36, X1 = 410, Y0 = 380, KY = 10;
+    const X0 = 36, X1 = 410, Y0 = 412, YT = 296, KY = 10;
     const X = (t: number) => X0 + ((X1 - X0) * t) / 720;
     const SH = 360; // הגרף מתחיל בנמ"ע של ההצתה: החפיפה באמצע
     const st = { mode: 'vvt' as Mode, cond: null as Cond | null, target: { ...BASE } as Setting, act: { ...BASE } as Setting, th: 0, play: false, slow: false };
-    const SYS: Record<Mode, string> = { vvt: 'VVT: הזזת פאזה', vvl: 'VVL: הרמה משתנה', free: 'בלי גל זיזים' };
 
     // ---- פקדים ----
     const sliders = root.querySelector<HTMLElement>('.vvt-sliders')!;
@@ -226,7 +278,7 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
       sliders.innerHTML = rows.join('');
       sliders.querySelectorAll<HTMLInputElement>('input').forEach((i) => i.addEventListener('input', () => {
         const k = i.dataset.k as keyof Setting;
-        (st.target as any)[k] = i.type === 'checkbox' ? i.checked : Number(i.value);
+        frozen = false; (st.target as any)[k] = i.type === 'checkbox' ? i.checked : Number(i.value);
         if (k === 'lift') st.target.step = 'cont';
         st.cond = null; sync(); paint();
       }));
@@ -243,27 +295,24 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
       sliders.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.step === st.target.step)));
     };
     const setMode = (m: Mode, c: Cond | null = null) => {
-      st.mode = m; st.cond = c;
+      st.mode = m; st.cond = c; frozen = false;
       st.target = { ...BASE, ...(c ? CONDS[c].set[m] : {}) };
       st.act = { ...BASE, ...(st.mode === m ? st.act : {}) };
       buildSliders(); sync(); paint();
     };
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode, st.cond)));
     root.querySelectorAll<HTMLButtonElement>('[data-cond]').forEach((b) => b.addEventListener('click', () => {
-      const c = b.dataset.cond as Cond;
+      const c = b.dataset.cond as Cond; frozen = false;
       st.cond = c; st.target = { ...BASE, ...CONDS[c].set[st.mode] }; sync(); paint();
     }));
     root.querySelector('.vvt-base-btn')!.addEventListener('click', () => setMode(st.mode));
 
     // ---- ציור ----
-    const lobe = (cx: number, cy: number, nose: number, dur: number, ang: number) => {
-      const k = 2 + Math.max(0, (232 - dur) / 25), pts: string[] = [];
-      for (let i = 0; i < 48; i++) {
-        const f = (i / 48) * 2 * Math.PI, r = 10 + nose * Math.max(0, Math.cos(f)) ** k, a = f + (ang * Math.PI) / 180;
-        pts.push(`${(cx + r * Math.sin(a)).toFixed(1)} ${(cy + r * Math.cos(a)).toFixed(1)}`);
-      }
-      return `M${pts.join(' L')} Z`;
-    };
+    // צורת הזיז מחושבת מעקומת ההרמה: הנקודה התחתונה שלו נוגעת תמיד בראש השסתום. הגל מסתובב עם כיוון השעון, בחצי מהירות
+    const lobe = (cx: number, v: Valve, th: number) => 'M' + Array.from({ length: 90 }, (_, i) => {
+      const a = (i * 4 * Math.PI) / 180, r = 13 + liftAt(v, th + i * 8);
+      return `${(cx + r * Math.sin(a)).toFixed(1)} ${(24 + r * Math.cos(a)).toFixed(1)}`;
+    }).join(' L') + ' Z';
     const curve = (v: ReturnType<typeof valves>['in']) => 'M' + Array.from({ length: 181 }, (_, i) => `${X(i * 4).toFixed(1)} ${(Y0 - KY * liftAt(v, i * 4 + SH)).toFixed(1)}`).join(' L');
     const ovPath = (p: ReturnType<typeof valves>) => {
       const pts: string[] = [];
@@ -293,14 +342,18 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
       const band = $('.vvt-ov-band'), lbl = $('.vvt-ov-lbl');
       if (ox.length) { const a = Math.min(...ox), z = Math.max(...ox); band.setAttribute('x', a.toFixed(1)); band.setAttribute('width', Math.max(2, z - a).toFixed(1)); lbl.setAttribute('x', ((a + z) / 2).toFixed(1)); }
       band.style.display = lbl.style.display = ox.length ? '' : 'none';
-      $('.vvt-r-sys').textContent = SYS[m];
       $('.vvt-r-io').textContent = e.io >= 0 ? `IO ${e.io}° לפני נמ"ע` : `IO ${-e.io}° אחרי נמ"ע`;
       $('.vvt-r-ic').textContent = e.ic >= 0 ? `IC ${e.ic}° אחרי נמ"ת` : `IC ${-e.ic}° לפני נמ"ת`;
       $('.vvt-r-eo').textContent = `EO ${e.eo}° לפני נמ"ת`;
       $('.vvt-r-ec').textContent = e.ec >= 0 ? `EC ${e.ec}° אחרי נמ"ע` : `EC ${-e.ec}° לפני נמ"ע`;
       $('.vvt-r-ov').textContent = `חפיפה ${f.o}°`;
       $('.vvt-r-dur').textContent = `יניקה פתוחה ${e.durIn}°`;
-      $('.vvt-r-lift').textContent = `הרמה ${e.lift.toFixed(1)} מ"מ`;
+      $('.vvt-r-lift').textContent = `הרמת היניקה ${e.lift.toFixed(1)} מ"מ`;
+      // המרווח הקטן ביותר במחזור: בלי גל זיזים המחשב עלול לפתוח מוקדם וגבוה מדי
+      const mc = minClearance(p), at = `${Math.abs(mc.at)}° ${mc.at < 0 ? 'לפני' : 'אחרי'} נמ"ע`;
+      $('.vvt-r-clr').textContent = f.off || m !== 'free' ? '' : `מרווח לבוכנה ${iso(Math.max(0, mc.mm).toFixed(1))} מ"מ`;
+      hit = !f.off && mc.mm <= 0;
+      const hl = $('.vvt-hit'); hl.setAttribute('visibility', hit ? 'visible' : 'hidden'); hl.textContent = mc.at ? `⚠ מגע בבוכנה ${at}` : '⚠ מגע בבוכנה בנמ"ע';
       const key = FX.map(([k]) => (f as any)[k]).join();
       if (key !== lastFx) {
         lastFx = key;
@@ -309,54 +362,88 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
       // מחשב המנוע: רצוי מול בפועל
       const c = st.cond ? CONDS[st.cond] : null, t = st.target;
       const head = c ? `מחשב המנוע: <b>${c.name}</b> · <bdi dir="ltr">${c.rpm}</bdi> סל"ד · עומס <bdi dir="ltr">${c.load}%</bdi>` : 'מחשב המנוע: <b>כוונון ידני</b>';
-      const duty = (tg: number, ac: number) => Math.max(0, Math.min(100, Math.round(50 + 4 * (tg - ac))));
+      const noOil = !!c && !c.oil, pw = (err: number) => (noOil ? 'כבוי' : `<bdi dir="ltr">${duty(err)}%</bdi>`);
       let body = '';
       if (m === 'free') body = f.off ? 'המפעילים לא פותחים את השסתומים: <b>הצילינדר מושבת</b>, אין הזרקה, והבוכנה דוחסת ומרחיבה את אותו אוויר.' : `פולס חשמלי לכל מפעיל: פתיחה ב־<bdi dir="ltr">${e.io}°</bdi> לפני נמ"ע, סגירה ב־<bdi dir="ltr">${e.ic}°</bdi> אחרי נמ"ת. כל צילינדר ובכל מחזור בנפרד. <b>אין מצערת</b>: הכמות נקבעת בשסתום.`;
       else {
-        const lock = c && !c.oil ? ' · <b>פין נעילה נעול</b> (אין עדיין לחץ שמן): המסובב במצב בסיס' : '';
-        body = `יניקה: רצוי <bdi dir="ltr">${sgn(t.si)}°</bdi>, בפועל <bdi dir="ltr">${sgn(a.si)}°</bdi>, סולנואיד OCV <bdi dir="ltr">${duty(t.si, a.si)}%</bdi>`;
-        if (m === 'vvt') body += `<br>פליטה: רצוי <bdi dir="ltr">${sgn(t.se)}°</bdi>, בפועל <bdi dir="ltr">${sgn(a.se)}°</bdi>, סולנואיד OCV <bdi dir="ltr">${duty(-t.se, -a.se)}%</bdi>`;
+        const lock = noOil ? ` · <b>פין נעילה נעול</b> (אין עדיין לחץ שמן): ${m === 'vvt' ? 'היניקה באיחור מלא, הפליטה בהקדמה מלאה' : 'היניקה באיחור מלא'}` : '';
+        body = `יניקה: רצוי <bdi dir="ltr">${sgn(t.si)}°</bdi>, בפועל <bdi dir="ltr">${sgn(a.si)}°</bdi>, סולנואיד OCV ${pw(t.si - a.si)}`;
+        if (m === 'vvt') body += `<br>פליטה: רצוי <bdi dir="ltr">${sgn(t.se)}°</bdi>, בפועל <bdi dir="ltr">${sgn(a.se)}°</bdi>, סולנואיד OCV ${pw(a.se - t.se)}`;
         if (m === 'vvl') body += a.step === 'cont'
           ? `<br>מנוע גל אקסצנטרי: הרמה רצויה <bdi dir="ltr">${t.lift.toFixed(1)}</bdi> מ"מ, בפועל <bdi dir="ltr">${a.lift.toFixed(1)}</bdi> · <b>המצערת כמעט פתוחה</b>`
           : `<br>סולנואיד VVL ${a.step === 'high' ? '<b>מופעל</b>: לחץ שמן דוחף את פין הנעילה, הנדנדים ננעלים, <b>זיז גבוה</b>' : 'כבוי: הנדנד עוקב אחרי <b>הזיז הנמוך</b>'}`;
         body += lock;
       }
-      ecu.innerHTML = `${head}<br>${body}`;
-      draw();
+      const html = `${head}<br>${body}`;
+      if (html !== lastEcu) ecu.innerHTML = lastEcu = html;
+      draw(); oil(now0());
     };
 
+    let hit = false, lastEcu = '', lastPh = '';
+    const iso = (s: string) => `\u2066${s}\u2069`, now0 = () => performance.now() / 1000;
+    // קפיץ השסתום: נדחס כשהשסתום יורד
+    const spring = (x: number, l: number) => { const y0 = 46 + l, h = (62 - y0) / 5; return `M${x - 8} ${y0} ` + [1, 2, 3, 4, 5].map((i) => `L${x + (i % 2 ? 8 : -8)} ${(y0 + h * i).toFixed(1)}`).join(' '); };
     const draw = () => {
-      const m = st.mode, p = valves(m, st.act), th = st.th;
-      const li = liftAt(p.in, th), le = liftAt(p.ex, th), K = 1.5;
-      $('.vvt-vin').setAttribute('transform', `translate(0 ${(li * K).toFixed(1)})`);
-      $('.vvt-vex').setAttribute('transform', `translate(0 ${(le * K).toFixed(1)})`);
-      const s = pistonDrop(th % 360, 26, 66), yp = 110 + s;
-      $('.vvt-piston').setAttribute('transform', `translate(0 ${s.toFixed(1)})`);
-      const a = ((th % 360) * Math.PI) / 180, cx = 125 + 26 * Math.sin(a), cy = 214 - 26 * Math.cos(a);
-      const rod = $('.vvt-rod'); rod.setAttribute('y1', String(yp + 12)); rod.setAttribute('x2', cx.toFixed(1)); rod.setAttribute('y2', cy.toFixed(1));
-      const cr = $('.vvt-crank'); cr.setAttribute('x2', cx.toFixed(1)); cr.setAttribute('y2', cy.toFixed(1));
-      const gas = $('.vvt-gas'); gas.setAttribute('height', String(Math.max(0, yp - 92)));
+      const m = st.mode, p = valves(m, st.act), th = st.th, d = drop(th), room = ENGINE.room + d;
+      // 1 מ"מ = יחידה אחת. שסתום שפוגע בבוכנה נעצר עליה
+      const li = liftAt(p.in, th), le = liftAt(p.ex, th), yi = Math.min(li, room), ye = Math.min(le, room);
+      $('.vvt-vin').setAttribute('transform', `translate(0 ${yi.toFixed(1)})`);
+      $('.vvt-vex').setAttribute('transform', `translate(0 ${ye.toFixed(1)})`);
+      $('.vvt-sp-in').setAttribute('d', spring(97, yi)); $('.vvt-sp-ex').setAttribute('d', spring(141, ye));
+      $('.vvt-flow-in').classList.toggle('on', li > 0.3); $('.vvt-flow-ex').classList.toggle('on', le > 0.3);
+      $('.vvt-piston').setAttribute('transform', `translate(0 ${d.toFixed(1)})`);
+      const a = (th * Math.PI) / 180, r = ENGINE.stroke / 2, rod = $('.vvt-rod');
+      rod.setAttribute('y1', (141 + d).toFixed(1)); rod.setAttribute('x2', (118 + r * Math.sin(a)).toFixed(1)); rod.setAttribute('y2', (141 + ENGINE.rod + r * (1 - Math.cos(a))).toFixed(1));
+      const gas = $('.vvt-gas'); gas.setAttribute('height', room.toFixed(1));
       const ph = th % 720;
       gas.style.fill = ph < 180 ? '#dbeafe' : ph < 360 ? '#93c5fd' : ph < 430 ? '#fb923c' : ph < 540 ? '#fed7aa' : '#d6d3d1';
       if (p.in.lift === 0) gas.style.fill = '#e2e8f0';
-      $('.vvt-stroke').textContent = `מהלך ${['יניקה', 'דחיסה', 'עבודה', 'פליטה'][Math.floor(ph / 180)]}`;
-      $('.vvt-hit').setAttribute('visibility', Math.max(96 + li * K, 96 + le * K) > yp + 0.5 ? 'visible' : 'hidden');
+      $('.vvt-stroke').textContent = `מהלך ${['יניקה', 'דחיסה', 'עבודה', 'פליטה'][Math.floor(ph / 180)]}, ${iso(`${Math.round(ph)}°`)}`;
+      const touch = li > room ? 97 : le > room ? 141 : 0, mark = $('.vvt-hitmark');
+      mark.setAttribute('visibility', hit && touch ? 'visible' : 'hidden'); mark.setAttribute('transform', `translate(${touch} ${(112 + room).toFixed(1)})`);
       const cam = m !== 'free';
       $('.vvt-cams').setAttribute('visibility', cam ? 'visible' : 'hidden');
       $('.vvt-acts').setAttribute('visibility', cam ? 'hidden' : 'visible');
       if (cam) {
-        const pin = p.in.open + p.in.dur / 2, pex = p.ex.open + p.ex.dur / 2;
-        $('.vvt-lobe-in').setAttribute('d', lobe(105, 20, p.in.lift * K, p.in.dur, (th - pin) / 2));
-        $('.vvt-lobe-ex').setAttribute('d', lobe(145, 20, p.ex.lift * K, p.ex.dur, (th - pex) / 2));
+        $('.vvt-lobe-in').setAttribute('d', lobe(97, p.in, th));
+        $('.vvt-lobe-ex').setAttribute('d', lobe(141, p.ex, th));
         // ב־VVL מדורג רואים גם את הזיז השני (מקווקו)
         const ghost = m === 'vvl' && st.act.step !== 'cont';
-        $('.vvt-lobe-ghost').setAttribute('d', ghost ? lobe(105, 20, (st.act.step === 'high' ? 4 : 9.5) * K, st.act.step === 'high' ? 196 : 232, (th - pin) / 2) : '');
+        $('.vvt-lobe-ghost').setAttribute('d', ghost ? lobe(97, valves('vvl', { ...st.act, step: st.act.step === 'high' ? 'low' : 'high' }).in, th) : '');
       } else {
         $('.vvt-act-in').classList.toggle('on', li > 0.05); $('.vvt-act-ex').classList.toggle('on', le > 0.05);
+        $('.vvt-push-in').setAttribute('y2', (38 + yi).toFixed(1)); $('.vvt-push-ex').setAttribute('y2', (38 + ye).toFixed(1));
       }
       const x = X((ph + SH) % 720); const cu = $('.vvt-cursor'); cu.setAttribute('x1', x.toFixed(1)); cu.setAttribute('x2', x.toFixed(1));
-      $('.vvt-r-th').textContent = `גל ארכובה ${Math.round(ph)}°`;
     };
+    // מסובב הפאזה של היניקה: מצויר מחדש רק כשמשהו השתנה או כשהשמן זורם
+    const phBox = root.querySelector<HTMLElement>('.vvt-ph')!;
+    const oil = (t: number) => {
+      phBox.hidden = st.mode === 'free';
+      if (phBox.hidden) return;
+      const c = st.cond ? CONDS[st.cond] : null, ok = !c || c.oil;
+      const p: Phaser = { si: st.act.si, duty: duty(st.target.si - st.act.si), oil: ok, t: still() ? 0 : t }, f = flowOf(p);
+      const key = [p.si.toFixed(2), p.duty, ok, f === 'adv' || f === 'ret' ? p.t : 0].join();
+      if (key === lastPh) return;
+      lastPh = key;
+      root.querySelector('.vvt-pg')!.innerHTML = phaser(p);
+      root.querySelectorAll<HTMLButtonElement>('[data-oil]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.oil === f)));
+    };
+    // הכפתורים מזיזים את שסתום השמן ישירות. בלי תנועה: כל לחיצה מקדמת 10° ומשאירה את האיור באמצע הזרימה
+    let frozen = false;
+    root.querySelectorAll<HTMLButtonElement>('[data-oil]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.oil, [lo, hi] = RANGE.si;
+      st.cond = null;
+      if (k === 'hold') { st.target.si = st.act.si = Math.round(st.act.si); frozen = false; }
+      else {
+        const end = k === 'adv' ? hi : lo;
+        // בקצה הטווח מתחילים שוב מהצד השני, כדי שתמיד יראו תנועה
+        if (Math.abs(st.act.si - end) < 1) st.act.si = k === 'adv' ? lo : hi;
+        st.target.si = end;
+        if (still()) { frozen = true; st.act.si = k === 'adv' ? Math.min(hi - 2, st.act.si + 10) : Math.max(lo + 2, st.act.si - 10); }
+      }
+      sync(); paint(); run();
+    }));
 
     // ---- תנועה: הבוכנה מסתובבת, והמסובב מגיע לזווית הרצויה בהשהיה (לחץ שמן) ----
     let seen = false, raf = 0, last = 0;
@@ -366,10 +453,11 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
       const oil = !c || c.oil;
       const goal = { ...t, ...(oil || st.mode === 'free' ? {} : { si: -15, se: -10 }) };
       let moved = false;
-      const k = 1 - Math.exp(-dt / 0.35);
+      if (frozen) return false;
+      // הזרימה מסובבת את המסובב בקצב קבוע: 14° בשנייה (לאט מהמציאות, כדי שיראו). ההרמה הרציפה: מנוע חשמלי
       for (const key of ['si', 'se', 'lift'] as const) {
-        const d = goal[key] - a[key];
-        if (Math.abs(d) > 0.05) { a[key] += d * k; moved = true; } else a[key] = goal[key];
+        const d = goal[key] - a[key], v = still() ? Infinity : (key === 'lift' ? 6 : 14) * dt; // בלי תנועה: מיד
+        if (Math.abs(d) > v) { a[key] += Math.sign(d) * v; moved = true; } else if (d) { a[key] = goal[key]; moved = true; }
       }
       // מעבר זיז, ערכים בלי גל זיזים והשבתה: מיד (פין נעילה או מפעיל חשמלי)
       for (const key of ['step', 'io', 'ic', 'ec', 'fl', 'off'] as const) if (a[key] !== goal[key]) { (a as any)[key] = goal[key]; moved = true; }
@@ -379,20 +467,22 @@ const strokes = ['עבודה', 'פליטה', 'יניקה', 'דחיסה'];
       const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
       const moved = approach(dt);
       if (st.play) st.th = (st.th + dt * (st.slow ? 70 : 220)) % 720;
-      if (moved) paint(); else draw();
+      if (moved) paint(); else { draw(); oil(now / 1000); }
       raf = seen && !document.hidden ? requestAnimationFrame(tick) : 0;
     };
     const run = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; run(); }, { threshold: 0.15 }).observe($('svg:not(.ico-i)'));
+    const vis = new Set<Element>(); // שני האיורים: התנועה רצה כשאחד מהם על המסך
+    const io = new IntersectionObserver((e) => { e.forEach((x) => (x.isIntersecting ? vis.add(x.target) : vis.delete(x.target))); seen = vis.size > 0; run(); }, { threshold: 0.15 });
+    io.observe($('svg.vvt')); io.observe($('.vvt-psvg'));
     document.addEventListener('visibilitychange', run);
     const setPlay = (on: boolean) => { st.play = on; playBtn.setAttribute('aria-pressed', String(on)); playBtn.innerHTML = on ? icon('pause') + 'עצירה' : icon('play') + 'הפעלה'; run(); };
     playBtn.addEventListener('click', () => setPlay(!st.play));
     slowBtn.addEventListener('click', () => { st.slow = !st.slow; slowBtn.setAttribute('aria-pressed', String(st.slow)); });
     // גרירה על הגרף מזיזה את גל הארכובה
-    const svg = $<SVGSVGElement>('svg:not(.ico-i)');
+    const svg = $<SVGSVGElement>('svg.vvt');
     svg.addEventListener('pointerdown', (ev) => {
-      const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * 420, y = ((ev.clientY - r.top) / r.height) * 400;
-      if (y < 262 || x < X0 || x > X1) return;
+      const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * 420, y = ((ev.clientY - r.top) / r.height) * 434;
+      if (y < YT - 4 || x < X0 || x > X1) return;
       setPlay(false); st.th = (((x - X0) / (X1 - X0)) * 720 + SH) % 720; draw();
     });
 
