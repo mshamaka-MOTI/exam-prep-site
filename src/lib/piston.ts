@@ -44,7 +44,7 @@ export function halfAngle(lam: number) {
 // שימו לב: טקסט עברי מקבל direction: rtl, ולכן text-anchor="start" הוא הקצה הימני. טקסט במחלקה pk-ltr או pk-tick הוא ltr.
 export const W = 340, H = 500;
 const f1 = (n: number) => n.toFixed(1);
-const CX = 82, BORE = 74, PT = 24, PH = 56; // ציר הצילינדר, קדח, גובה הבוכנה מעל הפין, גובה הבוכנה. 1 פיקסל = 1 מ"מ
+const CX = 82, BORE = 74, PT = 24; // ציר הצילינדר, קדח, גובה הבוכנה מעל הפין. 1 פיקסל = 1 מ"מ
 const GX0 = 213, GX1 = 330; // ציר הזווית בגרפים
 const PANELS = [
   { key: 'x', top: 32, bot: 140, title: 'מיקום X (מ"מ)', col: '#1d4ed8' },
@@ -63,7 +63,8 @@ const inFocus = (s: Pk, key: string) => !s.focus || s.focus.includes(key);
 function mechanism(s: Pk) {
   const o: string[] = [];
   const R = s.S / 2, L = R / s.lam, al = s.a * D;
-  const CY = Math.round(276 + (L + 44) / 2); // המנגנון במרכז הגובה, בכל מהלך ויחס טלטל
+  const Rw = Math.max(30, R * 0.95), PH = PT + Math.min(32, L - R - Rw - 3); // החצאית מתקצרת עם טלטל קצר, כדי שלא תיגע במשקל הנגדי
+  const CY = Math.min(Math.round(276 + (L + 44) / 2), H - R - 17); // המנגנון במרכז הגובה, בכל מהלך ויחס טלטל
   const px = CX + R * Math.sin(al), py = CY - R * Math.cos(al); // פין הארכובה
   const pinY = py - Math.sqrt(L * L - (R * Math.sin(al)) ** 2); // פין הבוכנה (מדויק)
   const yT = CY - R - L - PT, yB = CY + R - L - PT, head = yT - 10, x0 = CX - BORE / 2, x1 = CX + BORE / 2;
@@ -72,7 +73,7 @@ function mechanism(s: Pk) {
   o.push(`<path d="M${x0 - 9} ${f1(head - 12)}H${x1 + 9}V${f1(wall)}H${x1 + 1}V${f1(head)}H${x0 - 1}V${f1(wall)}H${x0 - 9}Z" class="pk-wall"/>`);
   // ארכובה עם משקל נגדי
   o.push(`<circle cx="${CX}" cy="${CY}" r="${f1(R)}" class="pk-orbit"/>`);
-  o.push(`<path d="${crankWeb(R, 13, 17, Math.max(38, R * 0.95))}" transform="translate(${CX} ${CY}) rotate(${f1(s.a)})" class="pk-web"/>`);
+  o.push(`<path d="${crankWeb(R, 13, 17, Rw)}" transform="translate(${CX} ${CY}) rotate(${f1(s.a)})" class="pk-web"/>`);
   // בוכנה, טלטל ופינים
   const top = pinY - PT;
   o.push(`<rect x="${x0 + 1}" y="${f1(top)}" width="${BORE - 2}" height="${PH}" rx="4" class="pk-piston"/>`);
@@ -86,13 +87,13 @@ function mechanism(s: Pk) {
   // חיצים: מהירות (ירוק) ותאוצה (סגול) של הבוכנה. למטה = חיובי (מתרחקת מנמ"ע)
   const k = kin(s.S, s.lam, s.n, s.a), vm = Math.abs(kin(s.S, s.lam, s.n, vMaxAngle(s.lam)).v) || 1, am = aTdc(s.S, s.lam, s.n) || 1;
   const arrow = (x: number, y0: number, len: number, cls: string) => {
-    if (Math.abs(len) < 3) return `<circle cx="${x}" cy="${f1(y0)}" r="4" class="${cls}-f"/>`;
+    const nm = `<text x="${x}" y="${f1(Math.min(y0, y0 + len) - 9)}" class="pk-lbl pk-${cls[3]}-t" text-anchor="middle">${cls[3]}</text>`; // השם צמוד לחץ
+    if (Math.abs(len) < 3) return nm + `<circle cx="${x}" cy="${f1(y0)}" r="4" class="${cls}-f"/>`;
     const y1 = y0 + len, h = Math.sign(len) * -Math.min(11, Math.abs(len));
-    return `<line x1="${x}" y1="${f1(y0)}" x2="${x}" y2="${f1(y1 + h * 0.8)}" class="${cls}"/><path d="M${x - 7} ${f1(y1 + h)}L${x} ${f1(y1)}L${x + 7} ${f1(y1 + h)}Z" class="${cls}-f"/>`;
+    return nm + `<line x1="${x}" y1="${f1(y0)}" x2="${x}" y2="${f1(y1 + h * 0.8)}" class="${cls}"/><path d="M${x - 7} ${f1(y1 + h)}L${x} ${f1(y1)}L${x + 7} ${f1(y1 + h)}Z" class="${cls}-f"/>`;
   };
-  const cy0 = top + PH / 2, hy = yT - 50; // השמות מעל החץ הארוך ביותר
-  o.push(arrow(10, cy0, (k.v / vm) * 52, 'pk-va') + arrow(27, cy0, (k.acc / am) * 52, 'pk-aa'));
-  o.push(`<text x="10" y="${f1(hy)}" class="pk-lbl pk-v-t" text-anchor="middle">v</text><text x="27" y="${f1(hy)}" class="pk-lbl pk-a-t" text-anchor="middle">a</text>`);
+  const cy0 = top + PH / 2, hy = yT - 42;
+  o.push(arrow(10, cy0, (k.v / vm) * 52, 'pk-va') + arrow(28, cy0, (k.acc / am) * 52, 'pk-aa'));
   // זווית
   o.push(`<text x="${CX}" y="${f1(hy)}" class="pk-big pk-ltr" text-anchor="middle">α = ${Math.round(s.a)}°</text>`);
   return o.join('');

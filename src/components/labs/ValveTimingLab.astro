@@ -96,6 +96,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
       <figcaption class="lab-cap">
         <span><b class="c-in">IO / IC:</b> פתיחה וסגירה של שסתום היניקה (לפני נמ"ע / אחרי נמ"ת).</span>
         <span><b class="c-ex">EO / EC:</b> פתיחה וסגירה של שסתום הפליטה (לפני נמ"ת / אחרי נמ"ע).</span>
+        <span>קשת בהירה: השסתום סגור ברגע הזה.</span>
         <span>זווית פתיחת היניקה: <bdi dir="ltr">IO + 180° + IC</bdi> · <b class="c-ov">חפיפה:</b> <bdi dir="ltr">IO + EC</bdi></span>
       </figcaption>
     </figure>
@@ -192,6 +193,9 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
         el.querySelector('b')!.textContent = open ? 'פתוח' : 'סגור';
       };
       chip('in', inOpen(c)); chip('ex', exOpen(c));
+      // קשת בהירה = השסתום סגור עכשיו. כך רואים שבנמ"ע של סוף הדחיסה המחוג עובר בחפיפה, אבל השסתומים סגורים
+      const fade = (sel: string, on: boolean) => q(sel).classList.toggle('vt-off', !on);
+      fade('.lab-arc-in', inOpen(c)); fade('.lab-arc-ex', exOpen(c)); fade('.lab-ov', inOpen(c) && exOpen(c));
     };
     const setTheta = (t: number) => { theta.value = String(t); draw(); };
     theta.addEventListener('input', draw);
@@ -354,6 +358,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
 </script>
 
 <style is:global>
+  [data-lab='valve-timing'] .vt-off { opacity: 0.4; }
   /* 10 משימות: המספר 10 לא נשבר לשתי שורות בכפתור העגול */
   [data-lab="valve-timing"] .vt-s { font-size: 14px; }
   [data-lab="valve-timing"] :is(.lab-arc-in, .lab-arc-ex) { stroke-linecap: butt; } /* קצה ישר: בדיוק בזווית */

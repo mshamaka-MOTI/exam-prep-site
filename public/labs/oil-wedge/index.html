@@ -377,8 +377,8 @@ function drawGraph(s, g) {
   dp += `L${X(360)},${YP(0)}Z`;
   G.pArea.setAttribute('d', dp); G.hLine.setAttribute('d', dh);
   G.hMin.setAttribute('x1', X(hMinDeg)); G.hMin.setAttribute('x2', X(hMinDeg));
-  const hx = Math.min(X(hMinDeg) + 5, 214);
-  G.hTxt.setAttribute('x', hx); G.hTxt.setAttribute('y', GW.y1 + 13); G.hTxt.textContent = `המקום הצר: ${s.h.toFixed(1)}`;
+  const left = hMinDeg > 215, hx = X(hMinDeg) + (left ? -5 : 5);   // קרוב לקצה: השם משמאל לקו, כדי שלא יעלה על הסולם
+  G.hTxt.setAttribute('text-anchor', left ? 'end' : 'start'); G.hTxt.setAttribute('x', hx); G.hTxt.setAttribute('y', GW.y1 + 13); G.hTxt.textContent = `המקום הצר: ${s.h.toFixed(1)}`;
   pRatio = vMax;
   if (vMax > 0.3) { G.pTxt.setAttribute('x', Math.min(X(iMax), 250)); G.pTxt.setAttribute('y', Math.max(YP(Math.min(PMAXR, vMax)) - 6, GW.y1 + 30)); G.pTxt.textContent = `שיא ×${vMax.toFixed(1)}`; }
   else G.pTxt.textContent = '';
