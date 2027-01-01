@@ -51,7 +51,7 @@ const practice = {
   stepTitle="התנסות: סוגי קפיצים ומתלים"
   minutes={8}
   goal="בוחרים מתלה וקפיץ, ומעבירים את הגלגל על מהמורה. רואים איך כל מתלה <b>משנה את הקמבר</b> (שפיעת אופן, Camber), מה קורה <b>לגלגל השני</b>, וכמה <b>מסה לא מוקפצת</b> (Unsprung mass: מה שלא נשען על הקפיצים) יש בכל אחד."
-  partsText="מבט <b>מאחורי</b> הסרן. <b class='su-k-sp'>אפור</b>: המרכב, המסה המוקפצת. <b class='su-k-un'>כתום</b>: הגלגל, תושבת הגלגל (Knuckle) והסרן, המסה <b>הלא מוקפצת</b>. <b class='su-k-half'>כתום בהיר</b>: הזרועות, שחציין נחשב לא מוקפץ. <b class='su-k-spr'>כחול</b>: הקפיץ, ולידו בולם הזעזועים (Damper). הקו המקווקו ליד כל גלגל הוא האנך: לפיו רואים את הקמבר."
+  partsText="מבט <b>מאחורי</b> הסרן. <b class='su-k-sp'>אפור</b>: המרכב, המסה המוקפצת. <b class='su-k-un'>כתום</b>: הגלגל, תושבת הגלגל (Knuckle) והסרן, המסה <b>הלא מוקפצת</b>. הגלגל מצויר בחתך, ו<b>הטבור</b> (Hub) מחבר אותו לתושבת. שמות החלקים כתובים בצד ימין של האיור. <b class='su-k-half'>כתום בהיר</b>: הזרועות, שחציין נחשב לא מוקפץ. <b class='su-k-spr'>כחול</b>: הקפיץ, ולידו בולם הזעזועים (Damper). הקו המקווקו ליד כל גלגל הוא האנך: לפיו רואים את הקמבר."
   question={{
     q: 'רק הגלגל השמאלי עולה על מהמורה. ב<b>סרן קשיח</b>, מה קורה לגלגל הימני?',
     options: [
@@ -79,7 +79,7 @@ const practice = {
   <div class="su2" data-su>
     <figure class="su2-fig">
       <svg class="su2-main" viewBox="0 0 420 300" role="img" aria-labelledby="su2-t">
-        <title id="su2-t">מבט מאחור על סרן עם שני גלגלים: המרכב, הזרועות, הקפיצים ובולמי הזעזועים. הגלגל השמאלי עולה על מהמורה, וליד כל גלגל כתוב הקמבר</title>
+        <title id="su2-t">מבט מאחור על סרן עם שני גלגלים: המרכב, הזרועות, הקפיצים, בולמי הזעזועים, תושבת הגלגל והטבור, עם שמות החלקים בצד ימין. הגלגל השמאלי עולה על מהמורה, וליד כל גלגל כתוב הקמבר</title>
         <g class="su2-g" set:html={scene(START)} />
       </svg>
       <figcaption class="muted su2-cap">מודל לימודי במישור אחד. ההטיה של הגלגלים במתלה נפרד מוגדלת פי 2.5 כדי שיראו אותה; הערך האמיתי כתוב מעל כל גלגל.</figcaption>
@@ -113,10 +113,16 @@ const practice = {
       </div>
     </div>
 
+    <div class="su2-quiz" data-js-only hidden>
+      <button type="button" class="btn su2-ask">שאלת זיהוי: איזה מתלה זה?</button>
+      <div class="su2-ans" role="group" aria-label="איזה מתלה מצויר?" hidden>{TYPES.map((t) => <button type="button" class="btn option" data-type={t}>{short[t]}</button>)}</div>
+      <p class="lab-fb su2-qfb" aria-live="polite" hidden></p>
+    </div>
+
     <div class="su2-tablewrap">
       <table class="su2-table">
         <caption>השוואה קצרה (קמבר כששני הגלגלים עולים 70 מ"מ)</caption>
-        <thead><tr><th scope="col">מתלה</th><th scope="col">סוג</th><th scope="col">קמבר בדחיסה</th><th scope="col">הגלגל השני (מהמורה בצד אחד)</th><th scope="col">לא מוקפץ</th><th scope="col">מחיר ומקום</th><th scope="col">איפה נפוץ</th></tr></thead>
+        <thead><tr><th scope="col">מתלה</th><th scope="col">סוג</th><th scope="col">קמבר בדחיסה</th><th scope="col">הגלגל השני (מהמורה בצד אחד)</th><th scope="col">לא מוקפץ (בערך, לדוגמה)</th><th scope="col">מחיר ומקום</th><th scope="col">איפה נפוץ</th></tr></thead>
         <tbody>
           {TYPES.map((t) => (
             <tr data-row={t} class={t === START.type ? 'on' : ''}>
@@ -154,6 +160,7 @@ const practice = {
   .su2-chk input { width: 20px; height: 20px; }
   .su2-curve-box { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center; }
   .su2-sp { margin: 0; font-size: 0.9rem; }
+  .su2-quiz { grid-column: 1 / -1; } .su2-ans { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin-top: 8px; } .su2-quiz .btn { min-height: 44px; }
   .su2-tablewrap { grid-column: 1 / -1; overflow-x: auto; }
   .su2-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
   .su2-table caption { text-align: start; font-weight: 700; margin-bottom: 4px; }
@@ -173,15 +180,19 @@ const practice = {
   .su-bump { fill: var(--slate-7); }
   .su-body { fill: var(--slate-3); stroke: var(--slate-8); stroke-width: 1.5; }
   .su-sub { fill: var(--slate-5); stroke: var(--slate-8); }
-  .su-lbl { font-size: 15px; font-weight: 600; fill: var(--fig-ink); }
+  .su-lbl { font-size: 15.5px; font-weight: 600; fill: var(--fig-ink); }
   .su-b { font-weight: 700; }
   .su-val { font-size: 16px; font-weight: 700; fill: var(--fig-overlap-ink); }
   .su-tiny { font-size: 12px; font-weight: 600; fill: var(--fig-ink); }
   .su-ref { stroke: var(--slate-8); stroke-width: 1; stroke-dasharray: 3 3; }
-  .su-tyre { fill: #334155; stroke: var(--fig-exhaust); stroke-width: 3; }
-  .su-rim { fill: #cbd5e1; stroke: var(--fig-exhaust); stroke-width: 1.5; }
+  .su-tyre { fill: #334155; stroke: var(--fig-exhaust); stroke-width: 2; }
+  .su-rim { fill: #cbd5e1; stroke: #64748b; stroke-width: 1; } .su-rimbg { fill: #eef2f7; stroke: none; }
+  .su-hub { fill: var(--fig-exhaust); stroke: #7c2d12; stroke-width: 1; }
+  .su-seat { stroke: #1e293b; stroke-width: 3; stroke-linecap: round; } .su-strutb { stroke-width: 10; }
+  .su-trail { fill: none; stroke: #f59e0b; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+  .su-torb { stroke: var(--fig-intake); stroke-width: 6; } .su-ubolt { fill: none; stroke: #334155; stroke-width: 2.5; } .su-link { stroke: var(--fig-ok); stroke-width: 2.5; }
+  .su-ld { stroke: #1e293b; stroke-width: 1.3; fill: none; } .su-ldh { stroke: #fff; stroke-width: 4; stroke-opacity: .85; fill: none; }
   .su-camb { stroke: var(--fig-overlap); stroke-width: 3; }
-  .su-hubc { fill: var(--fig-exhaust); }
   .su-arm { stroke: #f59e0b; stroke-width: 7; stroke-linecap: round; }
   .su-thin { stroke-width: 3.5; }
   .su-upright, .su-strut { stroke: var(--fig-exhaust); stroke-width: 9; stroke-linecap: round; }
@@ -202,7 +213,6 @@ const practice = {
   .su-torsion { fill: #bfdbfe; stroke: var(--fig-intake); stroke-width: 3; }
   .su-tick { stroke: var(--fig-intake); stroke-width: 3; }
   .su-leaf { fill: #93c5fd; stroke: var(--fig-intake); stroke-width: 1; }
-  .su-shackle { stroke-width: 2; }
   .su-bar { fill: none; stroke: var(--fig-ok); stroke-width: 4; stroke-linejoin: round; }
   .su-bar-on { stroke: var(--fig-fault); stroke-width: 5; }
   .su-axisl { stroke: var(--fig-ink); stroke-width: 1.5; }
@@ -238,15 +248,16 @@ const practice = {
       $('.su2-g').innerHTML = scene(st);
       $('.su2-cg').innerHTML = curve(st);
       range.value = String(Math.round(st.t * 100));
-      type.value = st.type; spring.value = st.spring; bar.checked = st.bar;
+      const quiz = st.names === false; // בשאלת זיהוי שם המתלה מוסתר בכל מקום
+      type.value = quiz ? '' : st.type; spring.value = st.spring; bar.checked = st.bar;
       [...spring.options].forEach((o) => (o.disabled = !FITS[st.type].includes(o.value as Spring)));
       root.querySelectorAll<HTMLInputElement>('[name="su2-road"]').forEach((i) => (i.checked = (i.value === 'both') === st.both));
       $('.su2-r-cam').textContent = `${sg(s.l.camber)} / ${sg(s.r.camber)}`;
       $('.su2-r-track').textContent = `⁦${Math.abs(s.l.track) < 0.5 ? '0' : (s.l.track > 0 ? '+' : '−') + Math.abs(s.l.track).toFixed(0)}⁩ מ"מ`;
-      $('.su2-r-un').textContent = `כ־${UNSPRUNG[st.type]} ק"ג`;
+      $('.su2-r-un').textContent = quiz ? '?' : `כ־${UNSPRUNG[st.type]} ק"ג`;
       $('.su2-r-bar').textContent = st.bar ? `${Math.abs(s.twist).toFixed(1)}°` : 'בלי מוט';
       $('.su2-sp').textContent = SP[st.spring];
-      root.querySelectorAll<HTMLElement>('[data-row]').forEach((r) => r.classList.toggle('on', r.dataset.row === st.type));
+      root.querySelectorAll<HTMLElement>('[data-row]').forEach((r) => r.classList.toggle('on', !quiz && r.dataset.row === st.type));
     };
     // ---- הפעלה: מחזור של 3.6 שניות ----
     let raf = 0, last = 0, playing = false, seen = false, fresh = true;
@@ -269,13 +280,40 @@ const practice = {
     $('.su2-next').addEventListener('click', () => stepBy(0.05));
     $('.su2-prev').addEventListener('click', () => stepBy(-0.05));
     range.addEventListener('input', () => { stop(); st.t = Number(range.value) / 100; draw(); });
+    // ---- שאלת זיהוי: אותו איור בלי שמות ----
+    const SIGN: Record<Type, string> = {
+      macpherson: 'מקפרסון: תומכן אחד (קפיץ ובולם) וזרוע תחתונה, בלי זרוע עליונה.',
+      wishbone: 'משולשים כפולים: זרוע עליונה קצרה וזרוע תחתונה ארוכה, ותושבת הגלגל ביניהן.',
+      multilink: 'רב־זרועות: כמה זרועות נפרדות מחזיקות את תושבת הגלגל.',
+      trailing: 'זרוע נגררת: זרוע אחת לכל גלגל, ואין קורה בין הצדדים.',
+      twist: 'קורת פיתול: שתי זרועות נגררות, וקורה דקה שמחברת ביניהן.',
+      rigid: 'סרן קשיח: סרן אחד מחבר את שני הגלגלים. כאן גם הדיפרנציאל עליו.',
+    };
+    const ans = $('.su2-ans'), qfb = $('.su2-qfb');
+    const say = (ok: boolean, txt: string) => { qfb.hidden = false; qfb.dataset.ok = String(ok); qfb.textContent = txt; };
+    const endQuiz = () => { st.names = true; ans.hidden = true; qfb.hidden = true; };
+    let lastT: Type = st.type;
+    $('.su2-ask').addEventListener('click', () => {
+      const pool = (Object.keys(FITS) as Type[]).filter((t) => t !== lastT);
+      lastT = pool[Math.floor(Math.random() * pool.length)];
+      set({ type: lastT, spring: 'coil', t: 0 });
+      st.names = false; ans.hidden = false; draw();
+      $('.su2-main').scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+    });
+    ans.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => {
+      const t = b.dataset.type as Type;
+      if (t !== st.type) return say(false, `לא. ${SIGN[t]} באיור זה נראה אחרת. הסתכלו כמה זרועות יש, ומה מחבר בין הגלגלים.`);
+      st.names = true; ans.hidden = true; draw(); say(true, `נכון! ${SIGN[t]}`);
+    }));
+
     type.addEventListener('change', () => {
+      endQuiz();
       st.type = type.value as Type;
       if (!FITS[st.type].includes(st.spring)) st.spring = FITS[st.type][0];
       draw();
     });
     spring.addEventListener('change', () => {
-      st.spring = spring.value as Spring;
+      st.spring = spring.value as Spring; if (st.names === false) endQuiz();
       // קפיץ עלים מגיע עם סרן קשיח
       if (!FITS[st.type].includes(st.spring)) st.type = (Object.keys(FITS) as Type[]).find((t) => FITS[t].includes(st.spring))!;
       draw();
@@ -285,7 +323,7 @@ const practice = {
     new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('.su2-main'));
     document.addEventListener('visibilitychange', sync);
 
-    const set = (p: Partial<Su>) => { stop(); Object.assign(st, START, p); draw(); };
+    const set = (p: Partial<Su>) => { stop(); endQuiz(); Object.assign(st, START, p); draw(); };
     root.addEventListener('l2d-step', (e) => {
       const s = (e as CustomEvent).detail.step;
       if (s === 0) set({ t: 0 });
