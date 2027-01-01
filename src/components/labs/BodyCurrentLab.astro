@@ -3,13 +3,19 @@ import Narration from './Narration.astro';
 import LabPractice from './LabPractice.astro';
 import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: הזרם בגוף האדם (737919/hv-hazards, 737913/hv-safety).
-// איור מקורי: דמות אדם, מקור מתח עם שני קטבים, שלדה/רצפה, מסלול הזרם בגוף ומחוון זרם בסולם לוגריתמי עם ארבעת האזורים.
+// איור מקורי: דמות אדם, מקור מתח עם שני קטבים, שלדה/רצפה, מסלול הזרם בגוף ומחוון זרם עם ארבעת האזורים, תא לכל אזור.
 // המודל (src/lib/bodyCurrent.ts): I = U / R, התנגדות לפי מסלול ועור, כפפות ונעליים מבודדות, מערכת צפה (IT) וזליגה.
 import '../../styles/labs.css';
+import { battery } from '../../lib/symbols';
 // נקודות המגע בגוף: יד ימין של הדמות (משמאל לצופה), יד שמאל, רגל ימין, רגל שמאל
 const pt = { H1: [106, 242], H2: [254, 242], F1: [148, 354], F2: [212, 354] };
-// סולם הזרם: 0.1 mA עד 10,000 mA, 64 פיקסלים לכל עשור
-const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
+// המחוון: תא ברוחב שווה לכל אזור, כדי שיהיה מקום לשם. הגבולות: 1, 15 ו־20 מיליאמפר (src/lib/bodyCurrent.ts)
+const ZONES: [string, string][] = [['כמעט לא', 'מורגש'], ['מורגש', 'בלי נזק'], ['קשה לשחרר', 'ולנשום'], ['סכנת', 'מוות']];
+// צללית הדמות: אותם חלקים מצוירים פעמיים, פעם רחב וכהה (קו המתאר) ופעם במילוי, וכך מתקבל קו מתאר אחד רציף
+const mir = (d: string) => d.replace(/(\d+) (\d+)/g, (_, x, y) => `${360 - Number(x)} ${y}`);
+const ARM = 'M156 147L146 152L121 197L104 232L114 238L136 204L158 180Z', LEG = 'M156 240L151 300L146 345L136 351L135 357L159 357L159 347L171 302L180 256Z';
+const PARTS = [ARM, mir(ARM), LEG, mir(LEG), 'M174 122L186 122L186 144L174 144Z'];
+const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q180 260 154 250Q157 226 157 206L151 168Q148 149 157 143Z';
 ---
 
 <section class="lab card" data-lab="body-current" data-step-title="התנסות: הזרם בגוף האדם">
@@ -21,21 +27,24 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
   <Narration lab="body-current" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-bc-t" class="wd bc">
-        <title id="lab-bc-t">דמות אדם שנוגעת במקור מתח. קו זוהר מראה את מסלול הזרם בגוף. מתחת: מחוון הזרם במיליאמפר עם ארבעת האזורים של גרף הרגישות</title>
+      <svg viewBox="0 0 360 516" role="img" aria-labelledby="lab-bc-t" class="wd bc">
+        <title id="lab-bc-t">דמות אדם שנוגעת במקור מתח. קו זוהר מראה את מסלול הזרם בגוף. מתחת: מחוון הזרם במיליאמפר, ובו ארבעה אזורים: כמעט לא מורגש, מורגש בלי נזק, קשה לשחרר ולנשום, סכנת מוות</title>
 
         <!-- מקור המתח -->
-        <rect x="110" y="12" width="140" height="44" rx="6" class="bc-src" />
-        <text x="180" y="30" text-anchor="middle" class="wd-t wd-b">מקור המתח</text>
-        <text x="180" y="49" text-anchor="middle" class="wd-t bc-volt" direction="ltr">400 V DC</text>
-        <circle cx="128" cy="60" r="5" class="bc-term bc-plus" /><text x="116" y="76" class="wd-t wd-b" direction="ltr">+</text>
-        <circle cx="232" cy="60" r="5" class="bc-term" /><text x="238" y="76" class="wd-t wd-b" direction="ltr">−</text>
-        <text x="352" y="30" text-anchor="end" class="wd-t wd-s bc-class">מתח גבוה</text>
+        <rect x="106" y="8" width="148" height="52" rx="6" class="bc-src" />
+        <text x="8" y="28" direction="rtl" text-anchor="end" class="wd-t wd-b">מקור המתח</text>
+        <text x="180" y="26" text-anchor="middle" class="wd-t bc-volt" direction="ltr">400 V DC</text>
+        <path d="M128 60V44H168M192 44H232V60" class="bc-in" />
+        <g class="bc-dc" set:html={battery(180, 44, { cells: 2 })} />
+        <g class="bc-ac" hidden><circle cx="180" cy="44" r="12" class="bc-acc" /><path d="M172 44q4 -8 8 0t8 0" class="bc-in" /></g>
+        <circle cx="128" cy="60" r="5" class="bc-term bc-plus" /><text x="138" y="76" class="wd-t wd-b bc-l1" direction="ltr">+</text>
+        <circle cx="232" cy="60" r="5" class="bc-term" /><text x="213" y="76" class="wd-t wd-b bc-l2" direction="ltr">−</text>
+        <text x="352" y="28" text-anchor="end" class="wd-t wd-s bc-class">מתח גבוה</text>
 
         <!-- שלדה / רצפה -->
         <line x1="24" y1="364" x2="336" y2="364" class="bc-floor" />
         <path d="M30 364 l-8 9 M60 364 l-8 9 M90 364 l-8 9 M120 364 l-8 9 M150 364 l-8 9 M180 364 l-8 9 M210 364 l-8 9 M240 364 l-8 9 M270 364 l-8 9 M300 364 l-8 9 M330 364 l-8 9" class="wd-w bc-hatch" />
-        <text x="24" y="390" class="wd-t wd-s">שלדה</text>
+        <text x="12" y="392" class="wd-t wd-s">שלדה</text>
 
         <!-- חוטים: נקבעים לפי התרחיש -->
         <polyline class="bc-wire" data-w="a" points="" />
@@ -45,35 +54,32 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
 
         <!-- הדמות -->
         <g class="bc-body">
-          <polyline points="160,146 128,196 108,238" class="bc-limb" />
-          <polyline points="200,146 232,196 252,238" class="bc-limb" />
-          <polyline points="170,246 162,300 150,350" class="bc-limb" />
-          <polyline points="190,246 198,300 210,350" class="bc-limb" />
-          <rect x="154" y="132" width="52" height="122" rx="18" class="bc-skin" />
-          <circle cx="180" cy="110" r="19" class="bc-skin" />
-          <circle cx={pt.H1[0]} cy={pt.H1[1]} r="8" class="bc-skin" />
-          <circle cx={pt.H2[0]} cy={pt.H2[1]} r="8" class="bc-skin" />
-          <ellipse cx={pt.F1[0]} cy={pt.F1[1]} rx="13" ry="6" class="bc-skin" />
-          <ellipse cx={pt.F2[0]} cy={pt.F2[1]} rx="13" ry="6" class="bc-skin" />
+          {[1, 0].map((o) => (
+            <g class={o ? 'bc-out' : 'bc-fill'}>
+              {[...PARTS, TORSO].map((d) => <path d={d} />)}
+              <ellipse cx="180" cy="108" rx="16" ry="20" />
+              <circle cx={pt.H1[0]} cy={pt.H1[1]} r="8" /><circle cx={pt.H2[0]} cy={pt.H2[1]} r="8" />
+            </g>
+          ))}
           <path d="M190 176 c-6 -5 -12 -9 -12 -14 a5 5 0 0 1 12 -2 a5 5 0 0 1 12 2 c0 5 -6 9 -12 14 z" class="bc-heart" />
         </g>
         <!-- מברג ביד (במשימת ההתנגדות בטור) -->
         <g class="bc-tool" hidden>
           <rect x="66" y="236" width="32" height="12" rx="3" class="bc-tool-h" />
           <line x1="66" y1="242" x2="52" y2="242" class="bc-tool-s" />
-          <text x="40" y="226" class="wd-t wd-s">מברג</text>
-          <text x="40" y="270" class="wd-t wd-s bc-tool-r" direction="ltr">4000 Ω</text>
+          <text x="56" y="226" class="wd-t wd-s">מברג</text>
+          <text x="54" y="268" class="wd-t wd-s bc-tool-r" direction="ltr">4000 Ω</text>
         </g>
         <!-- מסלול הזרם -->
         <polyline class="bc-path" points="" />
         <!-- הגנה -->
         <g class="bc-gloves" hidden>
-          <rect x="94" y="230" width="24" height="24" rx="8" class="bc-glove" />
-          <rect x="242" y="230" width="24" height="24" rx="8" class="bc-glove" />
+          <path d="M118 217L109 236" class="bc-cuff" /><circle cx="106" cy="243" r="11" class="bc-glove" />
+          <path d="M242 217L251 236" class="bc-cuff" /><circle cx="254" cy="243" r="11" class="bc-glove" />
         </g>
         <g class="bc-shoes" hidden>
-          <rect x="132" y="350" width="32" height="12" rx="4" class="bc-shoe" />
-          <rect x="196" y="350" width="32" height="12" rx="4" class="bc-shoe" />
+          <path d="M145 338H162V362H130Q130 352 145 349Z" class="bc-shoe" />
+          <path d="M215 338H198V362H230Q230 352 215 349Z" class="bc-shoe" />
         </g>
         <!-- נקודות מגע -->
         <circle class="bc-spot" data-s="a" r="7" cx="-20" cy="-20" />
@@ -89,25 +95,25 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
         <ellipse class="lab-hot bc-hit" data-part="foot" cx={pt.F2[0]} cy={pt.F2[1]} rx="17" ry="10" />
 
         <!-- מחוון הזרם -->
-        <text x="180" y="398" text-anchor="middle" class="bc-read" direction="ltr">I = 400 mA</text>
-        <rect x={gx(0.1)} y="408" width={gx(1) - gx(0.1)} height="16" class="bc-z1" />
-        <rect x={gx(1)} y="408" width={gx(15) - gx(1)} height="16" class="bc-z2" />
-        <rect x={gx(15)} y="408" width={gx(20) - gx(15)} height="16" class="bc-z3" />
-        <rect x={gx(20)} y="408" width={gx(10000) - gx(20)} height="16" class="bc-z4" />
-        <line x1={gx(20)} y1="404" x2={gx(20)} y2="428" class="bc-warn" />
-        <text x={(gx(0.1) + gx(1)) / 2} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">1</text>
-        <text x={(gx(1) + gx(15)) / 2} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">2</text>
-        <text x={(gx(15) + gx(20)) / 2} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">3</text>
-        <text x={(gx(20) + gx(10000)) / 2} y="421" text-anchor="middle" class="wd-t wd-s" direction="ltr">4</text>
-        {[1, 10, 100, 1000].map((v) => <text x={gx(v)} y="440" text-anchor="middle" class="wd-t wd-s bc-tick" direction="ltr">{v}</text>)}
-        <text x="340" y="440" text-anchor="end" class="wd-t wd-s bc-tick" direction="ltr">mA</text>
-        <g class="bc-mark"><polygon points="-6,-10 6,-10 0,0" class="bc-mark-p" /><line x1="0" y1="0" x2="0" y2="20" class="bc-mark-l" /></g>
-        <text x="180" y="462" text-anchor="middle" class="wd-t wd-b bc-zone">אזור רביעי: סכנת מוות</text>
+        <text x="180" y="394" text-anchor="middle" class="bc-read" direction="ltr">I = 400 mA</text>
+        {ZONES.map(([a, b], i) => (
+          <g class="bc-cell" data-z={i + 1}>
+            <rect x={20 + i * 80} y="416" width="80" height="54" class={`bc-z${i + 1}`} />
+            <text x={60 + i * 80} y="431" text-anchor="middle" class="wd-t wd-b" direction="ltr">{i + 1}</text>
+            <text x={60 + i * 80} y="447" text-anchor="middle" class="wd-t">{a}</text><text x={60 + i * 80} y="462" text-anchor="middle" class="wd-t">{b}</text>
+          </g>
+        ))}
+        <line x1="260" y1="410" x2="260" y2="476" class="bc-warn" />
+        {[1, 15, 20].map((v, i) => <text x={100 + i * 80} y="488" text-anchor="middle" class="wd-t wd-s" direction="ltr">{v}</text>)}
+        <text x="340" y="488" text-anchor="end" class="wd-t wd-s" direction="ltr">mA</text>
+        <g class="bc-mark"><polygon points="-8,-13 8,-13 0,0" class="bc-mark-p" /></g>
+        <text x="180" y="508" text-anchor="middle" class="wd-t wd-b bc-zone">אזור רביעי: סכנת מוות</text>
       </svg>
       <figcaption class="lab-cap">
         <span><b>חוק אוהם:</b> <bdi dir="ltr">I = U / R</bdi>. ‏<bdi dir="ltr">1 A = 1000 mA</bdi>. ההתנגדויות בטור (גוף + מברג) מתחברות.</span>
         <span><b>התנגדות הגוף:</b> יד ליד ויד לרגל כ־<bdi dir="ltr">1,000 Ω</bdi> בעור יבש, רגל לרגל כ־<bdi dir="ltr">500 Ω</bdi> (מהשיעור). עור רטוב: <bdi dir="ltr">460 Ω</bdi> (מתוך שאלת בחינה 737913). רגל לרגל ברטוב, <bdi dir="ltr">230 Ω</bdi>: להמחשה.</span>
         <span><b>האזורים:</b> 1 כמעט לא מורגש, 2 מורגש בלי נזק, 3 התכווצות שרירים וקושי לשחרר, 4 פרפור חדרים וסכנת מוות. הקו המקווקו: כ־<bdi dir="ltr">20 mA</bdi> למשך כחצי שנייה, כבר מסוכן: התכווצות שרירים וקושי לשחרר. פרפור חדרים: מעשרות <bdi dir="ltr">mA</bdi>, לפי משך הזרם. להמחשה, אזור 4 מתחיל כאן כבר בקו המקווקו. הגבול בין 1 ל־2 (<bdi dir="ltr">1 mA</bdi>) ובין 2 ל־3 (<bdi dir="ltr">15 mA</bdi>): להמחשה. ההשפעה תלויה גם במשך המגע.</span>
+        <span><b>המחוון מפושט ומחמיר.</b> בתקן <bdi dir="ltr">IEC 60479-1</bdi> גבולות האזורים תלויים גם במשך הזרם. בזרם חילופין של כ־<bdi dir="ltr">40 mA</bdi> שנמשך יותר משתי שניות כבר ייתכן פרפור חדרים. בזרם ישר הסף לפרפור גבוה יותר, אבל גם הוא מסוכן. רוחב התאים במחוון שווה, ולא לפי קנה מידה.</span>
         <span><b>מודל פשוט:</b> ההתנגדות קבועה, כמו בשיעור. בפועל, במתח נמוך התנגדות העור גבוהה יותר, ולכן 12 V נחשב לא מסוכן. כפפות ונעליים תקינות: הזרם זניח (להמחשה).</span>
       </figcaption>
     </figure>
@@ -150,18 +156,25 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
 <style is:global>
   .bc [hidden] { display: none; }
   .bc .bc-src { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; }
-  .bc .bc-volt { font: 700 15px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .bc .wd-t { font-size: 13px; }
+  .bc .wd-b { font-size: 14px; }
+  .bc .bc-volt { font-size: 15px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; fill: #1f2937; }
   .bc .bc-term { fill: #fff; stroke: #1f2937; stroke-width: 2; }
   .bc .bc-plus { stroke: #b91c1c; }
   .bc .bc-class { fill: #b91c1c; font-weight: 700; }
   .bc .bc-class[data-low] { fill: #15803d; }
   .bc .bc-floor { stroke: #475569; stroke-width: 3; }
   .bc .bc-hatch { stroke: #94a3b8; stroke-width: 1.2; }
-  .bc .bc-wire { fill: none; stroke: #ea580c; stroke-width: 2.5; stroke-linejoin: round; }
+  .bc .bc-in { fill: none; stroke: #1f2937; stroke-width: 2; stroke-linejoin: round; }
+  .bc .bc-acc { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .bc .bc-wire { fill: none; stroke: #1f2937; stroke-width: 3; stroke-linejoin: round; }
+  .bc .bc-wire[data-w='a'] { stroke: #dc2626; }
+  .bc .bc-wire.ac[data-w='a'] { stroke: #92400e; } .bc .bc-wire.ac[data-w='b'] { stroke: #1d4ed8; }
   .bc .bc-minus[data-kind='leak'] { stroke: #dc2626; stroke-dasharray: 5 4; }
   .bc .bc-minus[data-kind='chassis'] { stroke: #1f2937; }
-  .bc .bc-limb { fill: none; stroke: #e2e8f0; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
-  .bc .bc-skin { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.2; }
+  .bc .bc-out, .bc .bc-fill { stroke-linejoin: round; }
+  .bc .bc-out { fill: #64748b; stroke: #64748b; stroke-width: 7; } .bc .bc-fill { fill: #dbe3ee; stroke: #dbe3ee; stroke-width: 3.6; }
+  .bc .bc-cuff { fill: none; stroke: #b91c1c; stroke-width: 18; }
   .bc .bc-heart { fill: #fca5a5; stroke: #b91c1c; stroke-width: 1; }
   .bc .bc-path { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 8 8; animation: bc-flow 0.6s linear infinite; opacity: 0.9; }
   .bc.bc-still .bc-path { animation: none; stroke-dasharray: none; }
@@ -179,12 +192,13 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
   .bc .bc-tool-h { fill: #facc15; stroke: #92400e; }
   .bc .bc-tool-s { stroke: #64748b; stroke-width: 3; }
   .bc .bc-hit { fill: transparent; }
-  .bc .bc-read { font: 700 16px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .bc .bc-read { font-size: 16px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; fill: #1f2937; }
   .bc .bc-z1 { fill: #e2e8f0; } .bc .bc-z2 { fill: #bbf7d0; } .bc .bc-z3 { fill: #fde68a; } .bc .bc-z4 { fill: #fca5a5; }
-  .bc .bc-warn { stroke: #7c2d12; stroke-width: 1.5; stroke-dasharray: 3 2; }
-  .bc .bc-tick { font-size: 11px; }
+  .bc .bc-cell rect { stroke: #fff; stroke-width: 1; }
+  .bc .bc-cell text { stroke: none; }
+  .bc .bc-cell.on rect { stroke: #111827; stroke-width: 3; }
+  .bc .bc-warn { stroke: #7c2d12; stroke-width: 2; stroke-dasharray: 4 3; }
   .bc .bc-mark-p { fill: #111827; }
-  .bc .bc-mark-l { stroke: #111827; stroke-width: 2; }
   .bc-meter .bc-sum { margin: 0; font-size: 0.92rem; line-height: 1.5; }
   .bc-ctl { display: grid; gap: 8px; }
   .bc-ctl label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -206,12 +220,18 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
     const PT: Record<string, [number, number]> = { H1: [106, 242], H2: [254, 242], F1: [148, 354], F2: [212, 354] };
     const ENDS: Record<PathId, [string, string]> = { hh: ['H1', 'H2'], hf: ['H1', 'F2'], ff: ['F1', 'F2'] };
     const ROUTE: Record<PathId, string> = {
-      hh: '106,242 128,196 160,148 190,168 200,148 232,196 254,242',
-      hf: '106,242 128,196 160,148 190,168 186,210 190,248 198,300 212,354',
-      ff: '148,354 162,300 170,248 180,256 190,248 198,300 212,354',
+      hh: '106,242 129,198 153,161 172,162 190,168 207,161 231,198 254,242',
+      hf: '106,242 129,198 153,161 172,162 190,168 186,210 190,248 198,300 212,354',
+      ff: '148,354 161,300 168,248 180,240 192,248 199,300 212,354',
     };
     const ZNAME = ['אין זרם בגוף', 'אזור ראשון: כמעט לא מורגש', 'אזור שני: מורגש, בלי נזק', 'אזור שלישי: קשה לשחרר ולנשום', 'אזור רביעי: סכנת מוות'];
-    const gx = (mA: number) => 20 + (320 * (Math.log10(Math.min(10000, Math.max(0.1, mA))) + 1)) / 5;
+    /** מקום במחוון: בתוך כל תא לפי לוגריתם, והתאים ברוחב שווה */
+    const B = [0.1, 1, 15, 20, 10000];
+    const gx = (mA: number) => {
+      const x = Math.min(B[4], Math.max(B[0], mA)), k = Math.max(0, zone(x) - 1);
+      return 20 + 80 * (k + Math.log(x / B[k]) / Math.log(B[k + 1] / B[k]));
+    };
+    const cells = [...svg.querySelectorAll('.bc-cell')];
     const def: Scenario = { volt: '400dc', path: 'hh', wet: false, gloves: false, shoes: false, contact: 'poles' };
     let s: Scenario = { ...def };
     let hide = false;
@@ -225,6 +245,9 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
       const z = zone(r.mA);
       const contact = contactsFor(s.volt).includes(s.contact) ? s.contact : 'poles';
       q('.bc-volt').textContent = v.label;
+      q('.bc-dc').toggleAttribute('hidden', v.ac); q('.bc-ac').toggleAttribute('hidden', !v.ac);
+      q('.bc-l1').textContent = v.ac ? 'L' : '+'; q('.bc-l2').textContent = v.ac ? 'N' : '−';
+      svg.querySelectorAll('.bc-wire').forEach((w) => w.classList.toggle('ac', v.ac));
       const hv = isHighVoltage(v.u, v.ac);
       q('.bc-class').textContent = hv ? 'מתח גבוה' : 'מתח נמוך';
       q('.bc-class').toggleAttribute('data-low', !hv);
@@ -256,15 +279,17 @@ const gx = (mA: number) => 20 + (320 * (Math.log10(mA) + 1)) / 5;
         q('.bc-read').textContent = `I = ? mA`;
         q('.bc-zone').textContent = 'חשבו, ואז בדקו';
         mark.toggleAttribute('hidden', true);
+        cells.forEach((c) => c.classList.remove('on'));
       } else {
         const R = r.R;
         q('.bc-read').textContent = r.mA > 0 ? `I = ${v.u} / ${R} = ${mAtxt(r.mA)} mA` : 'I = 0 mA';
         q('.bc-zone').textContent = r.why === 'no-circuit' ? 'אין מעגל סגור: אין זרם' : r.why ? 'הבידוד חוסם: הזרם זניח' : ZNAME[z];
         mark.toggleAttribute('hidden', r.mA <= 0);
-        mark.setAttribute('transform', `translate(${gx(r.mA)},408)`);
+        mark.setAttribute('transform', `translate(${gx(r.mA).toFixed(1)},415)`);
+        cells.forEach((c, i) => c.classList.toggle('on', i + 1 === z));
       }
       const prot = [s.gloves && 'כפפות בידוד', s.shoes && 'נעליים מבודדות'].filter(Boolean).join(' + ') || 'בלי הגנה';
-      sum.innerHTML = `מתח <bdi dir="ltr">${v.label}</bdi> (${hv ? 'מתח גבוה' : 'לא מתח גבוה'}) · מסלול: ${PATHS[s.path].name} · עור ${s.wet ? 'רטוב' : 'יבש'} · ${prot} · מגע: ${CNAME[contact]}${s.tool ? ` · מברג <bdi dir="ltr">${s.tool} Ω</bdi> בטור` : ''}`;
+      sum.innerHTML = `מתח <bdi dir="ltr">${v.label}</bdi> (${hv ? 'מתח גבוה' : 'לא מתח גבוה'}) · מסלול: ${PATHS[s.path].name} · עור ${s.wet ? 'רטוב' : 'יבש'} · ${prot} · מגע: ${v.ac ? 'פאזה ואפס' : CNAME[contact]}${s.tool ? ` · מברג <bdi dir="ltr">${s.tool} Ω</bdi> בטור` : ''}`;
     };
     const set = (p: Partial<Scenario>, h = false) => { s = { ...def, ...p }; hide = h; paint(); };
     const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
