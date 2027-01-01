@@ -129,10 +129,10 @@ const SC = [
     info: 'לפי הדוגמה בשיעור: בורג עם גבול כניעה של 640 MPa ומקדם ביטחון 4. המאמץ המותר הוא 640 חלקי 4, כלומר 160 MPa, ובשטח חתך של 50 mm² הכוח המותר הוא 8,000 N. כאן הכוח עולה עד 12,000 N: מעל 8,000 N הבורג עדיין לא נכנע, אבל מקדם הביטחון בפועל כבר קטן מ־4.' },
 ];
 const PH1 = [
-  { name: 'תחום אלסטי: חוק הוק', color: '#15803d', text: 'המאמץ יחסי להתארכות: σ = E·ε. אם משחררים, המוט חוזר לאורכו.' },
+  { name: 'תחום אלסטי: חוק הוק', color: '#15803d', text: 'המאמץ יחסי להתארכות: ⁦σ = E·ε⁩. אם משחררים, המוט חוזר לאורכו.' },
   { name: 'מעל גבול הפרופורציונליות', color: '#4d7c0f', text: 'הקשר כבר לא קו ישר בדיוק, אבל עד גבול האלסטיות המוט עדיין חוזר לאורכו.' },
   { name: 'כניעה', color: '#c2410c', text: 'החומר מתארך בלי תוספת כוח. מכאן העיוות קבוע, והמוט לא יחזור לאורכו.' },
-  { name: 'התחזקות', color: '#b45309', text: 'החומר מתחזק בעיבוד, והכוח עולה שוב עד החוזק הקיצון σB = Fmax / A.' },
+  { name: 'התחזקות', color: '#b45309', text: 'החומר מתחזק בעיבוד, והכוח עולה שוב עד החוזק הקיצון ⁦σB = Fmax / A⁩.' },
   { name: 'צוואר', color: '#b42318', text: 'אחרי החוזק הקיצון המוט נעשה דק במקום אחד (צוואר), והכוח שהוא נושא יורד.' },
   { name: 'שבר', color: '#7f1d1d', text: 'המוט נשבר בצוואר. מצמידים את שני החלקים ומודדים: האורך שנוסף מראה כמה החומר רקיע.' },
 ];
@@ -378,7 +378,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // בלי תנועה: לפי המכשיר או לפי כפתור הנגישות של האתר
 const calm = () => { try { return reduce || parent.document.documentElement.classList.contains('a11y-motion'); } catch { return reduce; } };
 let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
-const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/\d[\d.,]*\s?(?:MPa|mm²|mm|N)(?![A-Za-z²])/g, (m) => I(m)))).join('');
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/\d[\d.,]*\s?(?:MPa|mm²|mm|N)(?![A-Za-z²])/g, (m) => I(m.replace(/ /g, '\u00A0'))))).join('');
 function show(i) {
   if (i === cur) return;
   cur = i; time = 0;
@@ -404,15 +404,15 @@ function render() {
     r = [
       { label: 'כוח F', text: `${fmt(F / 1000, 1)} kN` },
       { label: 'שטח A', text: '78.5 mm²' },
-      { label: 'מאמץ σ = F/A', text: `${fmt(st.s)} MPa` },
+      { label: 'מאמץ ⁦σ = F/A⁩', text: `${fmt(st.s)} MPa` },
       { label: 'התארכות ΔL', text: `${fmt(st.e, st.e < 1 ? 2 : 1)} mm` },
-      { label: 'מעוות ε = ΔL/L₀', text: `${fmt(st.e, st.e < 1 ? 3 : 1)}%` },
+      { label: 'מעוות ⁦ε = ΔL/L₀⁩', text: `${fmt(st.e, st.e < 1 ? 3 : 1)}%` },
       { label: 'חוזק קיצון σB', text: st.e >= PTS.B[0] ? '370 MPa' : '–' },
     ];
     formula = st.broken ? `σB = Fmax / A = ${fmt(370 * BAR.A)} / 78.5 = 370 MPa` : `σ = F / A = ${fmt(F)} / 78.5 = ${fmt(st.s)} MPa · ε = ΔL / L₀ = ${fmt(st.e, 2)} / 100`;
   } else if (S.kind === 'shear') {
     F = ramp(time, S.T, PIN.Fmax); const tau = F / (S.cuts * PIN.A); drawShear(F, S.cuts);
-    P = S.cuts === 1 ? { name: 'גזירה פשוטה', nick: 'חתך אחד', color: '#b42318', text: 'הפין צריך להיחתך בחתך אחד, ולכן כל הכוח עובר דרך שטח של חתך אחד: τ = F / A.', k: 10 } : { name: 'גזירה כפולה', nick: 'שני חתכים', color: '#2f6fd6', text: 'הפין צריך להיחתך בשני חתכים בבת אחת, ולכן השטח מוכפל והמאמץ יורד בחצי: τ = F / (2·A).', k: 11 };
+    P = S.cuts === 1 ? { name: 'גזירה פשוטה', nick: 'חתך אחד', color: '#b42318', text: 'הפין צריך להיחתך בחתך אחד, ולכן כל הכוח עובר דרך שטח של חתך אחד: ⁦τ = F / A⁩.', k: 10 } : { name: 'גזירה כפולה', nick: 'שני חתכים', color: '#2f6fd6', text: 'הפין צריך להיחתך בשני חתכים בבת אחת, ולכן השטח מוכפל והמאמץ יורד בחצי: ⁦τ = F / (2·A)⁩.', k: 11 };
     r = [
       { label: 'כוח F', text: `${fmt(F)} N` },
       { label: 'קוטר d', text: '10 mm' },
