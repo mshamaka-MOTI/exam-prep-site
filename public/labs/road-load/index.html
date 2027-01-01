@@ -15,41 +15,46 @@
 :root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
-#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+#app { display: flex; flex-direction: column; min-height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
 header h1 { margin: 0; font-size: 1.15rem; }
-header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 body[data-layout="figure"] header { display: none; }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
-.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+button:focus-visible, input:focus-visible { outline: 3px solid #1d5fc4; outline-offset: 2px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tabs button { min-height: 44px; padding: 3px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: .88rem; line-height: 1.15; cursor: pointer; color: var(--ink); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+main { display: grid; gap: 8px; align-items: start; }
+@media (min-width: 640px) { main { grid-template-columns: 1fr 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 0; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .84rem; }
+svg { display: block; width: 100%; max-width: 560px; margin: 0 auto; height: auto; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
-.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
-.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
-.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
-.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
-.reads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
-.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
-@media (max-width: 560px) {
+.info { margin: 4px 4px 0; font-size: .9rem; color: var(--ink); }
+.bar { display: flex; align-items: center; gap: 8px; }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); white-space: nowrap; }
+.bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 12px; }
+.bar input[type=range] { flex: 1; min-width: 60px; min-height: 44px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .88rem; min-width: 3.4em; direction: ltr; }
+.reads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 0; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 4px; text-align: center; }
+.reads dt { font-size: .78rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #15803d; }
+@media (max-width: 639px) {
   #app { padding: 4px; gap: 5px; }
+  main { gap: 5px; }
+  .card { padding: 4px; }
   .reads { grid-template-columns: repeat(4, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
-  .reads dd { font-size: .86rem; }
+  .card h2 { font-size: .9rem; }
+  /* בתוך השיעור ההסבר והמספרים מופיעים ממילא מתחת למודל, והציורים מתחלקים בגובה המסגרת */
+  body[data-layout="figure"] #app { height: 100%; }
+  body[data-layout="figure"] main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
+  body[data-layout="figure"] .card { flex: 260 1 0; min-height: 0; display: flex; flex-direction: column; }
+  body[data-layout="figure"] .card + .card { flex: 202 1 0; }
+  body[data-layout="figure"] svg { flex: 1 1 0; min-height: 0; }
+  body[data-layout="figure"] .info, body[data-layout="figure"] .reads, body[data-layout="figure"] .card h2 { display: none; }
 }
 </style>
 </head>
@@ -59,20 +64,20 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <h1>התנגדויות לתנועה והספק נדרש</h1>
     <p>אילו כוחות המנוע צריך לנצח, ומה ההספק שזה דורש. בחרו תרחיש.</p>
   </header>
-  <nav class="tabs" role="tablist" aria-label="תרחישים">
-    <button role="tab" data-s="0" aria-selected="true"><b>1</b>דוגמת השיעור</button>
-    <button role="tab" data-s="1" aria-selected="false"><b>2</b>מהירות גבוהה</button>
-    <button role="tab" data-s="2" aria-selected="false"><b>3</b>עלייה</button>
-    <button role="tab" data-s="3" aria-selected="false"><b>4</b>האצה</button>
-  </nav>
+  <div class="tabs" role="group" aria-label="תרחישים">
+    <button type="button" data-s="0" aria-pressed="true">דוגמת השיעור</button>
+    <button type="button" data-s="1" aria-pressed="false">מהירות גבוהה</button>
+    <button type="button" data-s="2" aria-pressed="false">עלייה</button>
+    <button type="button" data-s="3" aria-pressed="false">האצה</button>
+  </div>
   <main>
     <section class="card" aria-label="הרכב והכוחות">
-      <h2><span id="phaseName"></span><small id="note"></small></h2>
-      <svg id="cv" viewBox="0 0 400 230" role="img" aria-label="רכב נוסע ימינה על כביש. חץ ירוק קדימה הוא כוח ההנעה בגלגלים. חצים אחורה: כחול התנגדות האוויר, חום התנגדות הגלגול, כתום התנגדות העלייה וסגול כוח ההתמדה בהאצה. למטה פס שמראה מאיזה חלקים מורכב סך ההתנגדות"></svg>
+      <h2><span id="phaseName"></span></h2>
+      <svg id="cv" viewBox="0 0 320 250" role="img" aria-label="רכב נוסע ימינה על כביש. חץ ירוק קדימה הוא כוח ההנעה בגלגלים. חצים אחורה: כחול התנגדות האוויר, חום התנגדות הגלגול, כתום התנגדות העלייה וסגול כוח ההתמדה בהאצה. למטה פס שמראה מאיזה חלקים מורכב סך ההתנגדות"></svg>
     </section>
     <section class="card">
       <h2><span id="scTitle"></span><small>התנגדויות לפי המהירות</small></h2>
-      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף של ההתנגדויות לפי המהירות, כשכבות זו על זו: גלגול כמעט קבוע, עלייה והאצה קבועות, ואוויר שגדל עם ריבוע המהירות. קו שחור מסמן את המהירות הנוכחית"></svg>
+      <svg id="g" viewBox="0 0 320 192" role="img" aria-label="גרף של ההתנגדויות לפי המהירות, כשכבות זו על זו: גלגול כמעט קבוע, עלייה והאצה קבועות, ואוויר שגדל עם ריבוע המהירות. קו שחור מסמן את המהירות הנוכחית"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -110,13 +115,13 @@ const SC = [
 ];
 const KINDS = [
   { k: 'Fr', name: 'גלגול', color: '#8a5a2b' },
-  { k: 'Fw', name: 'אוויר', color: '#2f6fd6' },
+  { k: 'Fw', name: 'אוויר', color: '#1d5fc4' },
   { k: 'Fs', name: 'עלייה', color: '#c2410c' },
   { k: 'Fa', name: 'התמדה', color: '#7c3aed' },
 ];
 const PH = [
   { name: 'הגלגול שולט', nick: 'מהירות נמוכה, כביש מישורי', color: '#8a5a2b', text: 'במהירות נמוכה ובכביש מישורי ההתנגדות העיקרית היא הגלגול: הצמיג מתעוות כשהוא מתגלגל. היא כמעט לא תלויה במהירות.' },
-  { name: 'האוויר שולט', nick: 'מהירות גבוהה', color: '#2f6fd6', text: 'במהירות גבוהה התנגדות האוויר הכי גדולה, כי היא גדלה עם ריבוע המהירות. במהירות כפולה היא פי 4.' },
+  { name: 'האוויר שולט', nick: 'מהירות גבוהה', color: '#1d5fc4', text: 'במהירות גבוהה התנגדות האוויר הכי גדולה, כי היא גדלה עם ריבוע המהירות. במהירות כפולה היא פי 4.' },
   { name: 'העלייה שולטת', nick: 'שיפוע', color: '#c2410c', text: 'בעלייה רכיב המשקל לאורך הכביש, m·g·sinα, גדול מכל השאר. כבר שיפוע של כמה מעלות דורש כוח של יותר מאלף ניוטון.' },
   { name: 'ההתמדה שולטת', nick: 'האצה', color: '#7c3aed', text: 'בהאצה צריך כוח נוסף של m·a כדי לשנות את המהירות. כשההאצה נגמרת הכוח הזה נעלם, וההספק הנדרש צונח.' },
 ];
@@ -140,7 +145,7 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 12, fill: o.fill || '#3f4858', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 const fmtN = (x) => `${Math.round(x).toLocaleString('en-US')} N`;
 
 /* =========================================================================
@@ -148,15 +153,16 @@ const fmtN = (x) => `${Math.round(x).toLocaleString('en-US')} N`;
    ========================================================================= */
 const cv = document.getElementById('cv');
 const K = {};
-const PIV = { x: 290, y: 120 };            // נקודת הסיבוב של הכביש (מתחת לרכב)
+const PIV = { x: 156, y: 116 };            // נקודת הסיבוב של הכביש (מתחת לרכב)
 let SCALE = 1 / 22;                        // פיקסלים לניוטון, לפי הכוח הגדול בתרחיש
 (function build() {
-  el('rect', { x: 0, y: 0, width: 400, height: 150, fill: '#eef4fb' }, cv);
+  el('rect', { x: 0, y: 22, width: 320, height: 150, fill: '#eef4fb' }, cv);
   K.world = el('g', {}, cv);
-  el('rect', { x: -400, y: 0, width: 1200, height: 160, fill: '#c9ced6' }, K.world);
-  el('rect', { x: -400, y: 0, width: 1200, height: 3, fill: '#8f96a3' }, K.world);
+  el('rect', { x: -400, y: 0, width: 1000, height: 200, fill: '#fff' }, K.world);           // מתחת לכביש: רקע לבן לכיתוב של הגלגול
+  el('rect', { x: -400, y: 0, width: 1000, height: 13, fill: '#8f98a6' }, K.world);
+  el('rect', { x: -400, y: 0, width: 1000, height: 2, fill: '#1c2333' }, K.world);
   K.dash = el('g', {}, K.world);
-  for (let i = -20; i < 40; i++) el('rect', { x: i * 30, y: 9, width: 15, height: 2.5, fill: '#fff' }, K.dash);
+  for (let i = -12; i < 20; i++) el('rect', { x: i * 30, y: 6, width: 15, height: 3, fill: '#fff' }, K.dash);
   // הרכב (צד ימין = קדימה)
   K.car = el('g', {}, K.world);
   el('path', { d: 'M-52,-8 V-24 Q-50,-30 -40,-31 L-22,-32 Q-14,-46 4,-47 H18 Q30,-46 40,-33 L50,-31 Q56,-29 56,-22 V-8 Z', fill: '#e2e8f0', stroke: '#1c2333', 'stroke-width': 1.4 }, K.car);
@@ -165,25 +171,27 @@ let SCALE = 1 / 22;                        // פיקסלים לניוטון, ל�
   el('circle', { cx: 2, cy: -24, r: 2.6, fill: '#1c2333' }, K.car);           // מרכז הכובד
   // החצים (בתוך הרכב, כך שהם מסתובבים יחד עם הכביש)
   K.arrows = {};
-  const mk = (key, color) => { const g = el('g', {}, K.car); const line = el('line', { stroke: color, 'stroke-width': 4, 'stroke-linecap': 'round' }, g); const head = el('path', { fill: color }, g); const t = el('text', { 'font-size': 8.5, fill: color, 'font-weight': 700, 'text-anchor': 'middle', class: 'halo' }, g); K.arrows[key] = { g, line, head, t }; };
-  mk('Ft', '#16a34a'); KINDS.forEach((k) => mk(k.k, k.color));
+  const mk = (key, color) => { const g = el('g', {}, K.car); const line = el('line', { stroke: color, 'stroke-width': 4, 'stroke-linecap': 'round' }, g); const head = el('path', { fill: color }, g); const t = el('text', { 'font-size': 12.5, fill: color, 'font-weight': 700, class: 'halo' }, g); K.arrows[key] = { g, line, head, t }; };
+  mk('Ft', '#15803d'); KINDS.forEach((k) => mk(k.k, k.color));
   // הזווית והשיפוע
-  K.angLbl = lbl(cv, 30, 18, '', { size: 9, bold: true, anchor: 'start', fill: '#c2410c' });
-  K.spd = lbl(cv, 30, 34, '', { size: 11, bold: true, anchor: 'start', fill: '#1c2333' });
+  K.angLbl = lbl(cv, 316, 15, '', { bold: true, anchor: 'end', fill: '#c2410c' });
+  K.spd = lbl(cv, 4, 15, '', { bold: true, anchor: 'start', fill: '#1c2333' });
   // פס ההרכב של סך ההתנגדות
-  el('rect', { x: 0, y: 150, width: 400, height: 80, fill: '#fff' }, cv);
-  lbl(cv, 392, 166, 'ממה מורכב סך ההתנגדות', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
+  el('rect', { x: 0, y: 180, width: 320, height: 70, fill: '#fff' }, cv);
+  lbl(cv, 316, 194, 'ממה מורכב הסכום', { anchor: 'end', bold: true, fill: '#1c2333' });
   K.stack = el('g', {}, cv);
-  K.total = lbl(cv, 8, 166, '', { size: 8.5, anchor: 'start', bold: true, fill: '#1c2333' });
-  K.pw = lbl(cv, 200, 222, '', { size: 9.5, bold: true, fill: '#16a34a' });
+  K.total = lbl(cv, 4, 194, '', { anchor: 'start', bold: true, fill: '#1c2333' });
+  K.pw = lbl(cv, 160, 244, '', { size: 12.5, bold: true, fill: '#15803d' });
 })();
-function arrow(A, x0, y0, len, label, below, tx) {
+// חץ כוח מ־(x0,y0) לאורך len (שמאלה כשהוא שלילי). הכיתוב tx,ty במקום קבוע, כדי שלא יזוז על חצים אחרים
+function arrow(A, x0, y0, len, label, tx, ty, anchor) {
   if (Math.abs(len) < 2) { A.g.setAttribute('opacity', 0); return; }
   A.g.setAttribute('opacity', 1);
-  const dir = Math.sign(len) || 1, L = Math.abs(len), x1 = x0 + dir * L;
-  A.line.setAttribute('x1', x0); A.line.setAttribute('y1', y0); A.line.setAttribute('x2', x1 - dir * 5); A.line.setAttribute('y2', y0);
-  A.head.setAttribute('d', `M${x1},${y0} L${x1 - dir * 8},${y0 - 5} L${x1 - dir * 8},${y0 + 5} Z`);
-  A.t.setAttribute('x', tx != null ? tx : (x0 + x1) / 2); A.t.setAttribute('y', below ? y0 + 12 : y0 - 5);
+  const dir = Math.sign(len) || 1, L = Math.abs(len), x1 = x0 + dir * L, h = Math.min(9, L);
+  A.line.setAttribute('x1', x0); A.line.setAttribute('y1', y0); A.line.setAttribute('x2', x1 - dir * h * 0.8); A.line.setAttribute('y2', y0);
+  A.line.setAttribute('opacity', L > 10 ? 1 : 0);
+  A.head.setAttribute('d', `M${x1},${y0} L${x1 - dir * h},${y0 - 6} L${x1 - dir * h},${y0 + 6} Z`);
+  A.t.setAttribute('x', tx); A.t.setAttribute('y', ty); A.t.setAttribute('text-anchor', anchor);
   A.t.textContent = label;
 }
 let roll = 0, scroll = 0;
@@ -193,19 +201,19 @@ function drawCar(f, deg, dt) {
   scroll = (scroll + f.v * dt * 6) % 30; K.dash.setAttribute('transform', `translate(${-scroll},0)`);
   K.car.setAttribute('transform', 'translate(0,0)');
   roll += f.v * dt / 0.3 * 57.3; K.wheels.forEach((w) => w.sp.setAttribute('transform', `rotate(${roll % 360})`));
-  // ההנעה: שווה לסך ההתנגדות (נסיעה במצב שבו כוח ההנעה מתאים בדיוק)
-  arrow(K.arrows.Ft, 56, -18, Math.min(f.F * SCALE, 46), `הנעה ${fmtN(f.F)}`, false, 72);
-  arrow(K.arrows.Fw, -52, -38, -f.Fw * SCALE, `אוויר ${fmtN(f.Fw)}`, false);
-  arrow(K.arrows.Fr, -44, 4, -f.Fr * SCALE, `גלגול ${fmtN(f.Fr)}`, true);
-  arrow(K.arrows.Fs, -52, -22, -f.Fs * SCALE, `עלייה ${fmtN(f.Fs)}`, true);
-  arrow(K.arrows.Fa, -52, -56, -f.Fa * SCALE, `התמדה ${fmtN(f.Fa)}`, false);
+  // כל החצים באותו קנה מידה. ההנעה שווה לסכום ההתנגדויות. העלייה וההתמדה לא מופיעות יחד באף תרחיש, ולכן הן באותו גובה
+  arrow(K.arrows.Ft, 58, -9, f.F * SCALE, `הנעה ${fmtN(f.F)}`, 62, -20, 'start');
+  arrow(K.arrows.Fw, -54, -42, -f.Fw * SCALE, `אוויר ${fmtN(f.Fw)}`, -56, -51, 'end');
+  arrow(K.arrows.Fs, -54, -19, -f.Fs * SCALE, `עלייה ${fmtN(f.Fs)}`, -56, -27, 'end');
+  arrow(K.arrows.Fa, -54, -19, -f.Fa * SCALE, `התמדה ${fmtN(f.Fa)}`, -56, -27, 'end');
+  arrow(K.arrows.Fr, -46, -2, -f.Fr * SCALE, `גלגול ${fmtN(f.Fr)}`, -44, 28, 'end');
   K.angLbl.textContent = deg > 0.05 ? `שיפוע ${deg.toFixed(1)}° (מוגדל בציור)` : 'כביש מישורי';
   K.spd.textContent = `${Math.round(f.v * 3.6)} קמ"ש = ${f.v.toFixed(2)} m/s`;
   // פס ההרכב
   K.stack.replaceChildren();
-  const W = 384, x0 = 8; let x = x0;
+  const W = 312, x0 = 4; let x = x0;
   const maxF = Math.max(f.F, 1);
-  KINDS.forEach((k) => { const w = W * f[k.k] / maxF; if (w < 0.5) return; el('rect', { x, y: 174, width: w, height: 22, fill: k.color }, K.stack); if (w > 34) el('text', { x: x + w / 2, y: 189, 'font-size': 8.5, fill: '#fff', 'font-weight': 700, 'text-anchor': 'middle' }, K.stack, `${k.name} ${Math.round(100 * f[k.k] / maxF)}%`); x += w; });
+  KINDS.forEach((k) => { const w = W * f[k.k] / maxF; if (w < 0.5) return; el('rect', { x, y: 201, width: w, height: 25, fill: k.color, stroke: '#fff', 'stroke-width': 1 }, K.stack); if (w > 34) el('text', { x: x + w / 2, y: 218, 'font-size': 12, fill: '#fff', 'font-weight': 700, 'text-anchor': 'middle' }, K.stack, w > 72 ? `${k.name} ${Math.round(100 * f[k.k] / maxF)}%` : k.name); x += w; });
   K.total.textContent = `סך ההתנגדות ${fmtN(f.F)}`;
   K.pw.textContent = `בגלגלים ${f.P.toFixed(1)} kW · מהמנוע ${f.Pe.toFixed(2)} kW`;
 }
@@ -214,24 +222,24 @@ function drawCar(f, deg, dt) {
    הגרף: ההתנגדויות לפי המהירות, כשכבות
    ========================================================================= */
 const gsvg = document.getElementById('g');
-const GW = { x0: 46, x1: 384, y0: 180, y1: 26 };
+const GW = { x0: 42, x1: 308, y0: 156, y1: 30 };
 const VMAX = 160;
 let G = {};
 function buildGraph(S) {
   gsvg.replaceChildren();
   // ציר הכוח לפי המקסימום בתרחיש
   let fmax = 0; for (let t = 0; t <= S.T; t += S.T / 60) { const f = forces(VMAX, S.deg(t), S.a(t)); fmax = Math.max(fmax, f.F); }
-  const step = fmax > 3000 ? 1000 : fmax > 1500 ? 500 : 250, top = Math.ceil(fmax / step) * step;
+  const step = fmax > 3000 ? 1000 : fmax > 1500 ? 500 : 250, top = Math.ceil(fmax * 1.18 / step) * step;
   const X = (vk) => GW.x0 + (GW.x1 - GW.x0) * vk / VMAX, Y = (F) => GW.y0 - (GW.y0 - GW.y1) * F / top;
-  for (let F = 0; F <= top + 1; F += step) { el('line', { x1: GW.x0, y1: Y(F), x2: GW.x1, y2: Y(F), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(F) + 3, F.toLocaleString('en-US'), { size: 7.5, anchor: 'end', halo: false }); }
-  for (let vk = 0; vk <= VMAX; vk += 20) lbl(gsvg, X(vk), GW.y0 + 11, `${vk}`, { size: 7.5, halo: false });
-  lbl(gsvg, GW.x1, GW.y0 + 23, 'קמ"ש', { size: 8.5, anchor: 'end', bold: true });
-  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'N', { size: 8.5, anchor: 'end', bold: true });
-  G = { X, Y, top, layers: KINDS.map((k) => el('path', { fill: k.color, opacity: 0.75 }, gsvg)), totalLine: el('path', { fill: 'none', stroke: '#1c2333', 'stroke-width': 1.6 }, gsvg) };
-  KINDS.forEach((k, j) => { const x = GW.x0 + 6 + j * 56; el('rect', { x, y: 6, width: 10, height: 8, rx: 2, fill: k.color, opacity: 0.75 }, gsvg); el('text', { x: x + 13, y: 13.5, 'font-size': 8, fill: '#5b6576' }, gsvg, k.name); });
+  for (let F = 0; F <= top + 1; F += step) { el('line', { x1: GW.x0, y1: Y(F), x2: GW.x1, y2: Y(F), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(F) + 4, F.toLocaleString('en-US'), { anchor: 'end', halo: false }); }
+  for (let vk = 0; vk <= VMAX; vk += 40) lbl(gsvg, X(vk), GW.y0 + 15, `${vk}`, { halo: false });
+  lbl(gsvg, GW.x1, GW.y0 + 32, 'מהירות (קמ"ש)', { anchor: 'end', bold: true });
+  lbl(gsvg, 4, 14, 'כוח (N)', { anchor: 'start', bold: true });
+  G = { X, Y, top, layers: KINDS.map((k) => el('path', { fill: k.color, stroke: '#fff', 'stroke-width': 0.8 }, gsvg)), totalLine: el('path', { fill: 'none', stroke: '#1c2333', 'stroke-width': 2 }, gsvg) };
+  KINDS.forEach((k, j) => { const x = 306 - j * 60; el('rect', { x, y: 5, width: 11, height: 10, rx: 2, fill: k.color }, gsvg); el('text', { x: x - 4, y: 14, 'font-size': 12, fill: '#1c2333', 'text-anchor': 'end' }, gsvg, k.name); });
   G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
-  G.dot = el('circle', { r: 4, fill: '#16a34a', stroke: '#fff', 'stroke-width': 1.3 }, gsvg);
-  G.dotLbl = lbl(gsvg, 0, 0, '', { size: 8.5, bold: true, fill: '#1c2333' });
+  G.dot = el('circle', { r: 5, fill: '#1c2333', stroke: '#fff', 'stroke-width': 1.5 }, gsvg);
+  G.dotLbl = lbl(gsvg, 0, 0, '', { size: 12.5, bold: true, fill: '#1c2333' });
   G.x4 = el('g', {}, gsvg);
 }
 function drawGraph(f, deg, a) {
@@ -246,7 +254,8 @@ function drawGraph(f, deg, a) {
   const vk = f.v * 3.6, x = G.X(vk), y = G.Y(Math.min(f.F, G.top));
   G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
   G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', y);
-  G.dotLbl.setAttribute('x', clamp(x, 70, 340)); G.dotLbl.setAttribute('y', Math.max(GW.y1 + 10, y - 8)); G.dotLbl.textContent = `${fmtN(f.F)} · ${f.P.toFixed(1)} kW`;
+  const left = x > 180;                                     // המספר בצד של הקו המקווקו, לא עליו
+  G.dotLbl.setAttribute('text-anchor', left ? 'end' : 'start'); G.dotLbl.setAttribute('x', left ? x - 8 : x + 8); G.dotLbl.setAttribute('y', GW.y1 + 9); G.dotLbl.textContent = `${fmtN(f.F)} · ${f.P.toFixed(1)} kW`;
 }
 
 /* ---------------- מצב, ציור ובקרה ---------------- */
@@ -264,8 +273,8 @@ function show(i) {
   document.getElementById('scTitle').textContent = iso(SC[i].title);
   document.getElementById('scInfo').textContent = iso(SC[i].info);
   let fm = 0; for (let t = 0; t <= SC[i].T; t += SC[i].T / 80) fm = Math.max(fm, forces(SC[i].v(t), SC[i].deg(t), SC[i].a(t)).F);
-  SCALE = Math.min(0.3, 140 / fm);
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  SCALE = 96 / fm;
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
   render(0);
 }
 const reads = document.getElementById('reads');
@@ -275,7 +284,6 @@ function render(dt) {
   drawCar(f, deg, dt); drawGraph(f, deg, a);
   const k = [f.Fr, f.Fw, f.Fs, f.Fa].reduce((bi, x, i, arr) => (x > arr[bi] ? i : bi), 0), P = PH[k];
   document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
-  document.getElementById('note').textContent = S.title;
   const r = [
     { label: 'מהירות', text: `${Math.round(vk)} km/h` },
     { label: 'גלגול Fr', text: fmtN(f.Fr) },
