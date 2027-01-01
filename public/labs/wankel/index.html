@@ -21,36 +21,45 @@ header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:is(button, input):focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+/* ברוחב מלא: שני הציורים זה ליד זה. בטלפון: הציור, מתחתיו ההפעלה, ואחריו הגרף */
+@media (min-width: 560px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } .card svg { flex: 1 1 0; min-height: 0; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .84rem; }
+svg { display: block; width: 100%; height: auto; flex: none; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 120px; min-height: 44px; accent-color: var(--ink); }
 .bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; direction: ltr; }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .78rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) {
-  #app { padding: 4px; gap: 5px; }
+body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע בדף השיעור, מתחת למודל */
+@media (max-width: 559px) {
+  #app { height: auto; padding: 4px; gap: 5px; }
+  main { display: contents; }
+  .card.fig1 { order: 1; } .bar { order: 2; } .card.fig2 { order: 3; } .reads { order: 4; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
+  .tabs button { padding: 4px 8px; font-size: .84rem; }
+  .card h2 { font-size: .9rem; }
   .reads dd { font-size: .9rem; }
+  body[data-layout="figure"] #app { height: 100%; padding: 2px; }
+  body[data-layout="figure"] .card { padding: 4px 2px; }
+  body[data-layout="figure"] .card svg { min-height: 0; }
+  body[data-layout="figure"] .fig1 { flex: 356 1 0; } body[data-layout="figure"] .fig2 { flex: 292 1 0; }
+  body[data-layout="figure"] .card svg { flex: 1 1 0; }
+  body[data-layout="figure"] .reads { display: none; } /* אותם ערכים מופיעים בדף השיעור, מתחת למודל */
 }
 </style>
 </head>
@@ -67,13 +76,13 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <button role="tab" data-s="3" aria-selected="false"><b>4</b>מול מנוע בוכנה</button>
   </nav>
   <main>
-    <section class="card" aria-label="המנוע">
+    <section class="card fig1" aria-label="המנוע">
       <h2><span id="phaseName"></span><small id="note"></small></h2>
-      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="חתך של מנוע ונקל: בית בצורת אליפסה מוצרת, ובתוכו רוטור משולש. משמאל פתח יניקה למעלה ופתח פליטה למטה, מימין מצת. במרכז הגל האקסצנטרי, גלגל שיניים קבוע וגלגל שיניים פנימי של הרוטור. מימין שני חוגים: זווית הגל וזווית הרוטור, עם מונה סיבובים"></svg>
+      <svg id="cv" viewBox="0 0 360 356" role="img" aria-label="חתך של מנוע ונקל: בית בצורת אליפסה מוצרת, ובתוכו רוטור משולש ושלושה תאים, A, B ו־C. משמאל פתח יניקה למעלה ופתח פליטה למטה, ומימין מצת. פתח שנחשף אל תא צבוע ומסומן בחץ. במרכז הגל האקסצנטרי, גלגל שיניים קבוע וגלגל השיניים הפנימי של הרוטור. מימין שני חוגים עם מונה סיבובים: גל ורוטור. למטה כתוב איזה פתח פתוח ולאיזה תא"></svg>
     </section>
-    <section class="card">
+    <section class="card fig2">
       <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
-      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף נפח התא לפי זווית הגל, משלושה סיבובי גל. רצועות הצבע הן ארבעת המהלכים של תא A: יניקה כחול, דחיסה כתום, עבודה אדום ופליטה אפור"></svg>
+      <svg id="g" viewBox="0 0 360 292" role="img" aria-label="גרף נפח התא לפי זווית הגל, לאורך שלושה סיבובי גל. רצועות הצבע הן ארבעת המהלכים של תא A, 270 מעלות כל אחד: יניקה כחול, דחיסה כתום, עבודה אדום ופליטה אפור. סימן ברק הוא הצתה"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -136,8 +145,8 @@ const pistonVol = (phi) => VMIN + VH * (1 - Math.cos(phi * D2R)) / 2;   // בו�
 
 const SC = [
   { title: 'יחס 1 : 3', speed: 90, faces: 'all', curves: [0], info: 'עקבו אחרי הקו האדום על הגל ואחרי הקודקוד A של הרוטור. מרכז הרוטור יושב על הזיז האקסצנטרי ומסתובב סביב מרכז הגל, ובאותו זמן הרוטור מסתובב לאט סביב עצמו. גלגל השיניים הפנימי של הרוטור מתגלגל על גלגל שיניים קבוע בבית, ביחס 3 : 2, ולכן על כל סיבוב של הרוטור הגל מסתובב שלוש פעמים. בסל"ד 6000 של הגל, הרוטור מסתובב רק 2000.' },
-  { title: 'ארבעה מהלכים בתא A', speed: 120, faces: 'A', curves: [0], info: 'כל צלע של הרוטור יוצרת עם הבית תא אחד. תא A עובר יניקה, דחיסה, עבודה ופליטה כמו צילינדר של מנוע ארבע־פעמי, אבל בלי שסתומים: הקודקודים של הרוטור עצמו חושפים ומכסים את פתחי היניקה והפליטה. כל מהלך לוקח 270° של הגל (ולא 180° כמו בבוכנה), ומחזור שלם לוקח 1080°: שלושה סיבובי גל, סיבוב אחד של הרוטור.' },
-  { title: 'שלושה תאים יחד', speed: 120, faces: 'all', curves: [0, 1, 2], info: 'שלושת התאים עובדים יחד, כל אחד מפגר אחרי הקודם ב־120° של הרוטור, כלומר 360° של הגל. לכן בכל סיבוב של הגל יש הצתה אחת (מחזור עבודה אחד) לכל רוטור, ובכל רגע כל אחד מארבעת המהלכים מתרחש באחד התאים. מנוע עם שני רוטורים נותן שתי הצתות בכל סיבוב גל, כמו מנוע בוכנה עם ארבעה צילינדרים.' },
+  { title: 'ארבעה מהלכים בתא A', speed: 120, faces: 'A', curves: [0], info: 'כל צלע של הרוטור יוצרת עם הבית תא אחד. תא A עובר יניקה, דחיסה, עבודה ופליטה כמו צילינדר של מנוע ארבע־פעמי, אבל בלי שסתומים: הקודקודים של הרוטור עצמו חושפים ומכסים את פתחי היניקה והפליטה. בפתחים בהיקף הבית, כמו בציור, סביב סוף הפליטה שני הפתחים חשופים אל התא יחד (חפיפה). כל מהלך לוקח 270° של הגל (ולא 180° כמו בבוכנה), ומחזור שלם לוקח 1080°: שלושה סיבובי גל, סיבוב אחד של הרוטור.' },
+  { title: 'שלושה תאים יחד', speed: 120, faces: 'all', curves: [0, 1, 2], info: 'שלושת התאים עובדים יחד, כל אחד מפגר אחרי הקודם ב־120° של הרוטור, כלומר 360° של הגל. לכן בכל סיבוב של הגל יש הצתה אחת (מחזור עבודה אחד) לכל רוטור, ובכל רגע שלושת התאים נמצאים בשלושה מהלכים שונים, מתוך הארבעה. מנוע עם שני רוטורים נותן שתי הצתות בכל סיבוב גל, כמו מנוע בוכנה עם ארבעה צילינדרים.' },
   { title: 'מול מנוע בוכנה', speed: 120, faces: 'A', curves: [0, 'p'], info: 'הקו המקווקו הוא צילינדר של מנוע בוכנה עם אותו נפח עבודה ואותו יחס דחיסה. בבוכנה כל מהלך לוקח 180° ומחזור לוקח 720° (שני סיבובים). בונקל כל מהלך לוקח 270° ומחזור 1080°, אבל יש שלושה תאים על רוטור אחד. אין תנועה הלוכה, אין טלטל ואין שסתומים, ולכן הוא קטן, חלק ושקט. החסרונות: תא שריפה ארוך וצר (שריפה לא מלאה, HC גבוה) ובלאי אטמי הקודקוד.' },
 ];
 
@@ -160,87 +169,99 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13.5, fill: o.fill || '#3f4b5e', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 const path = (pts, close = true) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('') + (close ? 'Z' : '');
 
 /* =========================================================================
    המנוע
    ========================================================================= */
 const cv = document.getElementById('cv');
-const CX = 122, CY = 125, KS = 0.98;
+const CX = 140, CY = 128, KS = 1.04;
 const S = (p) => [CX + KS * p[1], CY - KS * p[0]];           // ציר הבית הארוך אנכי. θ גדל = עם כיוון השעון
 const HS = (deg) => S(H(deg * D2R));
-const PORT = { in: [292, 318], ex: [222, 248], plug: 97 };
+/* פתחים בהיקף הבית (Peripheral). פתח נחשף אל תא כשהקודקוד המוביל עובר את תחילתו, ונסגר כשהקודקוד האחורי עובר את סופו.
+   המקום נבחר כך שהתזמון סביר: יניקה נפתחת 78° לפני הנפח הקטן ונסגרת 66° אחרי הגדול, פליטה 75° ו־69° (מעלות גל, לדוגמה). */
+const PORT = { in: [304, 322], ex: [215, 233], plug: 97 };
+const openTo = (r, [p0, p1]) => [0, 1, 2].filter((j) => mod(r.al / D2R + j * 120 + 120 - p0, 360) < 120 + p1 - p0);
+const CDARK = ['#1d4ed8', '#9a3412', '#b42318', '#475569'];
 const K = {};
 (function build() {
   const hp = []; for (let i = 0; i <= 360; i += 2) hp.push(HS(i));
-  // צינורות היניקה והפליטה
-  const duct = (a0, a1, col, txt, ty) => {
-    const p0 = HS(a0), p1 = HS(a1), xL = 6;
-    el('path', { d: `M${p0[0]},${p0[1]} L${xL},${p0[1] + (ty < CY ? -4 : 4)} L${xL},${p1[1] + (ty < CY ? 4 : -4)} L${p1[0]},${p1[1]} Z`, fill: col, stroke: '#7c8696', 'stroke-width': 1 }, cv);
-    return el('path', { d: `M${xL + 2},${(p0[1] + p1[1]) / 2} H${(p0[0] + p1[0]) / 2}`, stroke: '#fff', 'stroke-width': 2.4, 'stroke-dasharray': '5 5', fill: 'none' }, cv);
+  const arc = (a0, a1) => { const p = []; for (let a = a0; a <= a1; a += 1) p.push(HS(a)); return p; };
+  // הבית: דופן עבה, ובה פתחי היניקה והפליטה והצינורות שלהם
+  el('path', { d: path(hp), fill: '#fff', stroke: '#94a3b8', 'stroke-width': 17, 'stroke-linejoin': 'round' }, cv);
+  const duct = ([a0, a1]) => {
+    const p = arc(a0, a1), q0 = p[0], q1 = p[p.length - 1], yT = Math.min(q0[1], q1[1]), yB = Math.max(q0[1], q1[1]), d = `M-3,${yT} L${(q0[1] < q1[1] ? q0 : q1)[0] + 2},${yT} L${(q0[1] < q1[1] ? q1 : q0)[0] + 2},${yB} L-3,${yB} Z`;
+    const g = el('g', {}, cv); el('path', { d, fill: '#fff' }, g);
+    const body = el('path', { d, fill: '#eef1f6' }, g);
+    el('path', { d: `M-3,${yT} H${(q0[1] < q1[1] ? q0 : q1)[0]} M-3,${yB} H${(q0[1] < q1[1] ? q1 : q0)[0]}`, stroke: '#475569', 'stroke-width': 2.5 }, g);
+    return { body, yM: (yT + yB) / 2, yT, yB, xE: Math.min(q0[0], q1[0]) };
   };
-  K.inFlow = duct(PORT.in[0], PORT.in[1], '#bcd3f5', 'יניקה', 60);
-  K.exFlow = duct(PORT.ex[0], PORT.ex[1], '#cfd3da', 'פליטה', 190);
-  el('path', { d: path(hp), fill: '#eef1f6', stroke: '#8d97a7', 'stroke-width': 10, 'stroke-linejoin': 'round' }, cv);
-  el('path', { d: path(hp), fill: '#fff', stroke: '#5b6576', 'stroke-width': 1.4 }, cv);
-  // פתחים בדופן
-  const arc = (a0, a1) => { const p = []; for (let a = a0; a <= a1; a += 2) p.push(HS(a)); return path(p, false); };
-  el('path', { d: arc(PORT.in[0], PORT.in[1]), stroke: '#bcd3f5', 'stroke-width': 11, fill: 'none' }, cv);
-  el('path', { d: arc(PORT.ex[0], PORT.ex[1]), stroke: '#cfd3da', 'stroke-width': 11, fill: 'none' }, cv);
-  lbl(cv, 26, HS(305)[1] - 24, 'יניקה', { size: 9, bold: true, fill: '#2f6fd6' });
-  lbl(cv, 26, HS(235)[1] + 30, 'פליטה', { size: 9, bold: true, fill: '#5b6576' });
-  // מצת
-  const pp = HS(PORT.plug);
-  el('rect', { x: pp[0] + 2, y: pp[1] - 4, width: 20, height: 8, rx: 2, fill: '#e7ebf1', stroke: '#5b6576' }, cv);
-  el('rect', { x: pp[0] + 22, y: pp[1] - 6, width: 10, height: 12, rx: 2, fill: '#fff', stroke: '#5b6576' }, cv);
-  K.spark = el('circle', { cx: pp[0] - 1, cy: pp[1], r: 7, fill: '#ffd23f', stroke: '#f59e0b', opacity: 0 }, cv);
-  lbl(cv, pp[0] + 18, pp[1] + 18, 'מצת', { size: 9, bold: true, fill: '#1c2333' });
+  K.in = duct(PORT.in); K.ex = duct(PORT.ex);
+  // קו הדופן הפנימי, בלי הפתחים
+  const wall = []; for (let i = PORT.in[1]; i <= PORT.ex[0] + 360; i += 1) wall.push(HS(i));
+  el('path', { d: path(wall, false), fill: 'none', stroke: '#475569', 'stroke-width': 1.8 }, cv);
+  el('path', { d: path(arc(PORT.ex[1], PORT.in[0]), false), fill: 'none', stroke: '#475569', 'stroke-width': 1.8 }, cv);
+  lbl(cv, 4, K.in.yT - 8, 'יניקה', { bold: true, fill: CDARK[0], anchor: 'start' });
+  lbl(cv, 4, K.ex.yB + 18, 'פליטה', { bold: true, fill: CDARK[3], anchor: 'start' });
   // תאים, רוטור, גלגלי שיניים וגל
   K.ch = [0, 1, 2].map(() => el('path', { stroke: 'none' }, cv));
-  K.rotor = el('path', { fill: '#cfd6e0', stroke: '#465063', 'stroke-width': 1.4 }, cv);
+  const pArc = (p) => el('path', { d: path(arc(...p), false), fill: 'none', 'stroke-width': 5, 'stroke-linecap': 'butt' }, cv);
+  K.inEdge = pArc(PORT.in); K.exEdge = pArc(PORT.ex);
+  // מצת
+  const pp = HS(PORT.plug);
+  el('path', { d: `M${pp[0] + 1},${pp[1] - 4} h13 v-4 h9 v3 h12 v10 h-12 v3 h-9 v-4 h-13 z`, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.3 }, cv);
+  lbl(cv, pp[0] + 14, pp[1] + 26, 'מצת', { bold: true, fill: '#1c2333', anchor: 'start' });
+  K.rotor = el('path', { fill: '#cbd5e1', stroke: '#334155', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, cv);
   K.ring = el('g', {}, cv);
-  el('circle', { r: 3 * E * KS, fill: 'none', stroke: '#8d97a7', 'stroke-width': 1 }, K.ring);
-  for (let i = 0; i < 30; i++) { const a = i * 12 * D2R, r0 = 3 * E * KS, r1 = r0 - 3; el('line', { x1: r0 * Math.cos(a), y1: r0 * Math.sin(a), x2: r1 * Math.cos(a), y2: r1 * Math.sin(a), stroke: '#8d97a7', 'stroke-width': 1.6 }, K.ring); }
+  el('circle', { r: 3 * E * KS, fill: '#f8fafc', stroke: '#64748b', 'stroke-width': 1.2 }, K.ring);
+  const teeth = (g, n, r0, r1, c) => { let d = ''; for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; d += `M${(r0 * Math.cos(a)).toFixed(2)},${(r0 * Math.sin(a)).toFixed(2)}L${(r1 * Math.cos(a)).toFixed(2)},${(r1 * Math.sin(a)).toFixed(2)}`; } el('path', { d, stroke: c, 'stroke-width': 2.2 }, g); };
+  teeth(K.ring, 30, 3 * E * KS, 3 * E * KS - 3.5, '#64748b');
   const O = S([0, 0]);
   K.fixed = el('g', { transform: `translate(${O[0]},${O[1]})` }, cv);
-  el('circle', { r: 2 * E * KS - 2, fill: '#f1e3c6', stroke: '#a68a55', 'stroke-width': 1 }, K.fixed);
-  for (let i = 0; i < 20; i++) { const a = i * 18 * D2R, r0 = 2 * E * KS - 2, r1 = r0 + 3; el('line', { x1: r0 * Math.cos(a), y1: r0 * Math.sin(a), x2: r1 * Math.cos(a), y2: r1 * Math.sin(a), stroke: '#a68a55', 'stroke-width': 1.6 }, K.fixed); }
-  K.lobe = el('circle', { r: 17 * KS, fill: '#94a3b8', 'fill-opacity': 0.85, stroke: '#465063' }, cv);
-  el('circle', { cx: O[0], cy: O[1], r: 6, fill: '#465063' }, cv);
-  K.shaftMark = el('line', { stroke: '#d92d20', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, cv);
-  K.apexLine = el('line', { stroke: '#1c2333', 'stroke-width': 1, 'stroke-dasharray': '2 2' }, cv);
-  K.apex = [0, 1, 2].map(() => el('rect', { width: 5, height: 5, fill: '#1c2333' }, cv));
-  K.apexA = el('circle', { r: 4, fill: '#1c2333', stroke: '#fff', 'stroke-width': 1.2 }, cv);
-  K.face = [0, 1, 2].map((j) => lbl(cv, 0, 0, 'ABC'[j], { size: 10, bold: true, fill: '#1c2333' }));
-  K.seal = lbl(cv, 0, 0, 'אטם קודקוד', { size: 7.5, fill: '#1c2333' });
-  // לוח החוגים
-  const dial = (x, y, title, col) => {
-    el('circle', { cx: x, cy: y, r: 27, fill: '#fff', stroke: '#c5ccd8', 'stroke-width': 1.5 }, cv);
-    for (let i = 0; i < 12; i++) { const a = i * 30 * D2R; el('line', { x1: x + 23 * Math.sin(a), y1: y - 23 * Math.cos(a), x2: x + 27 * Math.sin(a), y2: y - 27 * Math.cos(a), stroke: '#c5ccd8' }, cv); }
-    const n = el('line', { x1: x, y1: y, stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, cv);
-    el('circle', { cx: x, cy: y, r: 3, fill: col }, cv);
-    lbl(cv, x, y - 33, title, { size: 9, bold: true, fill: '#1c2333' });
-    return { x, y, n, rev: lbl(cv, x, y + 41, '', { size: 9.5, bold: true, fill: col }) };
+  el('circle', { r: 2 * E * KS - 3.5, fill: '#f1e3c6', stroke: '#92733a', 'stroke-width': 1.2 }, K.fixed);
+  teeth(K.fixed, 20, 2 * E * KS - 3.5, 2 * E * KS, '#92733a');
+  K.lobe = el('circle', { r: 18, fill: '#94a3b8', 'fill-opacity': 0.9, stroke: '#334155', 'stroke-width': 1.2 }, cv);
+  K.apexLine = el('line', { stroke: '#1c2333', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, cv);
+  el('circle', { cx: O[0], cy: O[1], r: 6, fill: '#334155' }, cv);
+  K.shaftMark = el('line', { stroke: '#d92d20', 'stroke-width': 4, 'stroke-linecap': 'round' }, cv);
+  K.apex = [0, 1, 2].map(() => el('rect', { x: -6, y: -2.2, width: 9, height: 4.4, rx: 1, fill: '#1c2333' }, cv));
+  K.spark = el('path', { d: 'M0,-11 L3,-4 L10,-6 L5,0 L10,6 L3,4 L0,11 L-3,4 L-10,6 L-5,0 L-10,-6 L-3,-4 Z', fill: '#fde047', stroke: '#b45309', opacity: 0 }, cv);
+  K.face = [0, 1, 2].map((j) => lbl(cv, 0, 0, 'ABC'[j], { size: 17, bold: true }));
+  // חיצי הזרימה בצינורות
+  const arrow = (p, dir) => el('path', { d: dir > 0 ? `M5,${p.yM} H${p.xE - 3} m-7,-6 l7,6 l-7,6` : `M${p.xE - 3},${p.yM} H6 m7,-6 l-7,6 l7,6`, fill: 'none', stroke: dir > 0 ? CDARK[0] : CDARK[3], 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cv);
+  K.inFlow = arrow(K.in, 1); K.exFlow = arrow(K.ex, -1);
+  // חוגים ומוני סיבובים
+  const dial = (y, title, col, dash) => {
+    const x = 314, R0 = 27;
+    el('circle', { cx: x, cy: y, r: R0, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 1.5 }, cv);
+    for (let i = 0; i < 12; i++) { const a = i * 30 * D2R; el('line', { x1: x + (R0 - 4) * Math.sin(a), y1: y - (R0 - 4) * Math.cos(a), x2: x + R0 * Math.sin(a), y2: y - R0 * Math.cos(a), stroke: '#94a3b8' }, cv); }
+    const n = el('line', { x1: x, y1: y, stroke: col, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': dash }, cv);
+    el('circle', { cx: x, cy: y, r: 3.5, fill: col }, cv);
+    lbl(cv, x, y - 34, title, { bold: true, fill: col });
+    return { x, y, n, rev: lbl(cv, x, y + 44, '', { bold: true, fill: col }) };
   };
-  K.dShaft = dial(360, 52, 'גל אקסצנטרי', '#d92d20');
-  K.dRotor = dial(288, 52, 'רוטור (מקווקו)', '#1c2333');
-  K.ratio = lbl(cv, 324, 120, '', { size: 10, bold: true, fill: '#1c2333' });
-  K.fires = lbl(cv, 324, 134, '', { size: 8.5, fill: '#5b6576' });
-  ST.forEach((s, i) => { const y = 154 + i * 16; el('rect', { x: 352, y: y - 8, width: 14, height: 10, rx: 2, fill: s.fill, stroke: s.color }, cv); lbl(cv, 346, y, s.name, { size: 9, anchor: 'end', fill: s.color, bold: true }); });
-  K.dims = lbl(cv, 324, 236, `מידות לדוגמה: רדיוס ${R}, היסט ${E}, רוחב ${B} מ"מ`, { size: 7.5 });
+  K.dShaft = dial(50, 'גל', '#b42318', ''); K.dRotor = dial(188, 'רוטור', '#1c2333', '4 4.5');
+  // מקרא
+  ST.forEach((s, i) => { const x = 348 - i * 88; el('rect', { x: x - 14, y: 264, width: 15, height: 13, rx: 2, fill: s.fill, stroke: s.color, 'stroke-width': 1.5 }, cv); lbl(cv, x - 19, 275, s.name, { anchor: 'end', fill: CDARK[i], bold: true }); });
+  el('rect', { x: 336, y: 288, width: 11, height: 5, rx: 1, fill: '#1c2333' }, cv); lbl(cv, 329, 295, 'אטם קודקוד', { anchor: 'end' });
+  el('path', { d: 'M222,290.5 h16', stroke: '#d92d20', 'stroke-width': 4, 'stroke-linecap': 'round' }, cv); lbl(cv, 214, 295, 'הזיז של הגל', { anchor: 'end' });
+  el('path', { d: 'M108,290.5 h18', stroke: '#1c2333', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, cv); lbl(cv, 101, 295, 'קודקוד הרוטור', { anchor: 'end' });
+  // איזה פתח חשוף, ולאיזה תא
+  el('rect', { x: 4, y: 304, width: 352, height: 48, rx: 8, fill: '#f8fafc', stroke: '#d5dbe5' }, cv);
+  K.tIn = lbl(cv, 348, 323, '', { anchor: 'end', size: 14 }); K.tEx = lbl(cv, 348, 343, '', { anchor: 'end', size: 14 });
 })();
 function needle(d, deg) { const a = deg * D2R; d.n.setAttribute('x2', (d.x + 21 * Math.sin(a)).toFixed(1)); d.n.setAttribute('y2', (d.y - 21 * Math.cos(a)).toFixed(1)); }
 function drawEngine(phi, Sc) {
-  const r = rotor(phi), Cs = S(r.C), O = S([0, 0]);
+  const r = rotor(phi), Cs = S(r.C), O = S([0, 0]), all = Sc.faces === 'all', st = [];
   for (let j = 0; j < 3; j++) {
-    const c = chamber(phi, j), st = strokeOf(c.mid), on = Sc.faces === 'all' || j === 0;
+    const c = chamber(phi, j), on = all || j === 0; st[j] = strokeOf(c.mid);
     K.ch[j].setAttribute('d', path(c.pts.map(S)));
-    K.ch[j].setAttribute('fill', on ? ST[st].fill : '#f3f4f6');
+    K.ch[j].setAttribute('fill', on ? ST[st[j]].fill : '#f3f4f6');
     const fm = flank(r.apex[(j + 1) % 3], r.apex[j], r.C)[20], v = [fm[0] - r.C[0], fm[1] - r.C[1]], L = Math.hypot(v[0], v[1]);
     const lp = S([r.C[0] + v[0] / L * (L - 13), r.C[1] + v[1] / L * (L - 13)]);
-    K.face[j].setAttribute('x', lp[0].toFixed(1)); K.face[j].setAttribute('y', (lp[1] + 3.5).toFixed(1));
-    K.face[j].setAttribute('fill', on ? ST[st].color : '#9aa3b2');
+    K.face[j].setAttribute('x', lp[0].toFixed(1)); K.face[j].setAttribute('y', (lp[1] + 6).toFixed(1));
+    K.face[j].setAttribute('fill', on ? CDARK[st[j]] : '#64748b');
   }
   const rp = []; for (let j = 0; j < 3; j++) rp.push(...flank(r.apex[j], r.apex[(j + 1) % 3], r.C).slice(0, -1));
   K.rotor.setAttribute('d', path(rp.map(S)));
@@ -249,55 +270,64 @@ function drawEngine(phi, Sc) {
   const ux = Cs[0] - O[0], uy = Cs[1] - O[1], ul = Math.hypot(ux, uy) || 1;
   K.shaftMark.setAttribute('x1', O[0]); K.shaftMark.setAttribute('y1', O[1]);
   K.shaftMark.setAttribute('x2', (Cs[0] + ux / ul * 15).toFixed(1)); K.shaftMark.setAttribute('y2', (Cs[1] + uy / ul * 15).toFixed(1));
-  r.apex.forEach((a, i) => { const p = S(a); K.apex[i].setAttribute('x', (p[0] - 2.5).toFixed(1)); K.apex[i].setAttribute('y', (p[1] - 2.5).toFixed(1)); });
-  const A0 = S(r.apex[0]); K.apexLine.setAttribute('x1', Cs[0]); K.apexLine.setAttribute('y1', Cs[1]); K.apexLine.setAttribute('x2', A0[0]); K.apexLine.setAttribute('y2', A0[1]);
-  K.apexA.setAttribute('cx', A0[0].toFixed(1)); K.apexA.setAttribute('cy', A0[1].toFixed(1));
-  // תווית אטם הקודקוד: על הקודקוד הכי שמאלי־עליון שאינו ליד הפתחים
-  let best = 0, bs = -1e9; r.apex.forEach((a, i) => { const p = S(a); const sc = p[0] - Math.abs(p[1] - 30) * 2; if (sc > bs) { bs = sc; best = i; } });
-  const sp = S(r.apex[best]); K.seal.setAttribute('x', (sp[0] + 4).toFixed(1)); K.seal.setAttribute('y', (sp[1] - 8).toFixed(1)); K.seal.setAttribute('text-anchor', 'start');
-  // הצתה: התא שמרכזו מתקרב למותן הימנית (מעט לפני הנקודה העליונה של הדחיסה)
-  let fire = 0; for (let j = 0; j < 3; j++) { const m = chamber(phi, j).mid; if (m > 78 && m < 98 && (Sc.faces === 'all' || j === 0)) fire = 1 - Math.abs(m - 88) / 10; }
-  K.spark.setAttribute('opacity', fire.toFixed(2)); K.spark.setAttribute('r', (4 + 5 * fire).toFixed(1));
-  // זרימה בפתחים: פתוח אם הפתח נמצא בתא שביניקה / בפליטה
-  const portOpen = (deg, want) => { for (let j = 0; j < 3; j++) { const c = chamber(phi, j); const st = strokeOf(c.mid); const lo = mod(r.al / D2R + j * 120, 360); if (mod(deg - lo, 360) < 120 && st === want) return true; } return false; };
-  const off = -(wall * 30) % 10;
-  K.inFlow.setAttribute('opacity', portOpen(305, 0) ? 1 : 0); K.inFlow.setAttribute('stroke-dashoffset', off);
-  K.exFlow.setAttribute('opacity', portOpen(235, 3) ? 1 : 0); K.exFlow.setAttribute('stroke-dashoffset', -off);
-  const al = mod(phi / 3, 360);
-  needle(K.dShaft, mod(phi, 360)); needle(K.dRotor, al);
+  r.apex.forEach((a, i) => { const p = S(a), g = Math.atan2(p[1] - Cs[1], p[0] - Cs[0]) / D2R; K.apex[i].setAttribute('transform', `translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${g.toFixed(1)}) translate(-3,0)`); });
+  const A0 = S(r.apex[0]); [['x1', Cs[0]], ['y1', Cs[1]], ['x2', A0[0]], ['y2', A0[1]]].forEach(([k, v]) => K.apexLine.setAttribute(k, v.toFixed(1)));
+  // הצתה: מעט לפני הנפח הקטן ביותר של הדחיסה
+  let fire = 0; for (let j = 0; j < 3; j++) { const m = chamber(phi, j).mid; if (m > 78 && m < 98 && (all || j === 0)) fire = 1 - Math.abs(m - 88) / 10; }
+  const pp = HS(PORT.plug);
+  K.spark.setAttribute('opacity', fire > 0 ? 1 : 0); K.spark.setAttribute('transform', `translate(${pp[0].toFixed(1)},${pp[1].toFixed(1)}) scale(${(0.6 + 0.7 * fire).toFixed(2)})`);
+  // פתחים: צבע וחץ כשהפתח חשוף אל תא שמשתתף בתרחיש
+  const port = (p, edge, flow, txt, range, want, name) => {
+    const op = openTo(r, range).filter((j) => all || j === 0), on = op.length > 0, run = op.some((j) => st[j] === want);
+    p.body.setAttribute('fill', on ? ST[want].fill : '#eef1f6');
+    edge.setAttribute('stroke', on ? CDARK[want] : '#94a3b8'); edge.setAttribute('stroke-dasharray', on ? '3 3' : '');
+    flow.setAttribute('opacity', run ? 1 : 0);
+    txt.textContent = `${name}: ` + (on ? `פתוח אל תא ${op.map((j) => 'ABC'[j]).join(' ו־')}` : 'סגור לתא A');
+    txt.setAttribute('fill', on ? CDARK[want] : '#475569'); txt.setAttribute('font-weight', on ? 700 : 400);
+  };
+  port(K.in, K.inEdge, K.inFlow, K.tIn, PORT.in, 0, 'פתח היניקה'); port(K.ex, K.exEdge, K.exFlow, K.tEx, PORT.ex, 3, 'פתח הפליטה');
+  needle(K.dShaft, mod(phi + OFF, 360)); needle(K.dRotor, mod((phi + OFF) / 3, 360)); // אותו כיוון כמו הקווים במנוע
   K.dShaft.rev.textContent = `${(phi / 360).toFixed(2)} סיבובים`;
   K.dRotor.rev.textContent = `${(phi / 1080).toFixed(2)} סיבובים`;
-  K.ratio.textContent = 'גל 3 : רוטור 1';
-  K.fires.textContent = Sc.faces === 'all' ? 'הצתה אחת בכל סיבוב גל' : 'תא A: מחזור אחד בשלושה סיבובי גל';
 }
 
 /* =========================================================================
    הגרף: נפח התא לפי זווית הגל
    ========================================================================= */
 const gsvg = document.getElementById('g');
-const GW = { x0: 40, x1: 386, y0: 178, y1: 26 };
+const GW = { x0: 40, x1: 350, y0: 196, y1: 50 };
 let G = {};
 const X = (p) => GW.x0 + (GW.x1 - GW.x0) * p / 1080, YV = (v) => GW.y0 - (GW.y0 - GW.y1) * v / 700;
 function buildGraph(Sc) {
   gsvg.replaceChildren();
-  for (let k = 0; k < 4; k++) el('rect', { x: X(k * 270), y: GW.y1, width: X(270) - X(0), height: GW.y0 - GW.y1, fill: ST[k].fill, opacity: 0.7 }, gsvg);
-  for (let k = 0; k < 4; k++) lbl(gsvg, X(k * 270 + 135), GW.y1 + 11, `${ST[k].name} A`, { size: 8, fill: ST[k].color, bold: true });
-  if (Sc.curves.includes('p')) for (let k = 0; k < 6; k++) { const s2 = k % 4; el('rect', { x: X(k * 180), y: GW.y0 + 14, width: X(180) - X(0) - 1, height: 5, fill: ST[s2].color, opacity: 0.8 }, gsvg); }
-  for (let v = 0; v <= 700; v += 100) { el('line', { x1: GW.x0, y1: YV(v), x2: GW.x1, y2: YV(v), stroke: '#ffffff', 'stroke-opacity': 0.8 }, gsvg); if (v % 200 === 0) lbl(gsvg, GW.x0 - 4, YV(v) + 3, `${v}`, { size: 7.5, anchor: 'end', halo: false }); }
-  lbl(gsvg, GW.x0 - 4, GW.y1 - 6, 'סמ"ק', { size: 7.5, anchor: 'end', halo: false });
-  for (let p = 0; p <= 1080; p += 180) { el('line', { x1: X(p), y1: GW.y0, x2: X(p), y2: GW.y0 + 3, stroke: '#5b6576' }, gsvg); lbl(gsvg, X(p), GW.y0 + 11, `${p}°`, { size: 7.5, halo: false }); }
-  [360, 720].forEach((p) => el('line', { x1: X(p), y1: GW.y1, x2: X(p), y2: GW.y0, stroke: '#1c2333', 'stroke-opacity': 0.35, 'stroke-dasharray': '3 3' }, gsvg));
-  lbl(gsvg, GW.x1, GW.y0 + 31, Sc.curves.includes('p') ? 'זווית הגל · הפס התחתון: מהלכי הבוכנה' : 'זווית הגל (3 סיבובים = סיבוב רוטור אחד)', { size: 8, anchor: 'end', bold: true, halo: false });
-  const cols = { 0: '#1c2333', 1: '#7c3aed', 2: '#0d9488', p: '#d92d20' };
-  const names = { 0: 'תא A', 1: 'תא B', 2: 'תא C', p: 'בוכנה' };
-  Sc.curves.forEach((c) => {
-    let d = ''; for (let p = 0; p <= 1080; p += 6) { const v = c === 'p' ? pistonVol(p) : vol(p, c); d += `${p ? 'L' : 'M'}${X(p).toFixed(1)},${YV(v).toFixed(1)}`; }
-    el('path', { d, fill: 'none', stroke: cols[c], 'stroke-width': c === 0 ? 2.6 : 1.8, 'stroke-dasharray': c === 'p' ? '5 3' : '' }, gsvg);
-  });
-  Sc.curves.forEach((c, j) => { const x = GW.x1 - j * 58; el('rect', { x: x - 10, y: 6, width: 10, height: 4, fill: cols[c] }, gsvg); el('text', { x: x - 14, y: 11, 'font-size': 8, fill: '#5b6576', 'text-anchor': 'end' }, gsvg, names[c]); });
-  G = { cols, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dots: Sc.curves.map((c) => [c, el('circle', { r: 3.6, fill: cols[c], stroke: '#fff', 'stroke-width': 1.3 }, gsvg)]) };
+  const isP = Sc.curves.includes('p');
+  const cols = { 0: '#1c2333', 1: '#6d28d9', 2: '#0f766e', p: '#b42318' }, names = { 0: 'תא A', 1: 'תא B', 2: 'תא C', p: 'בוכנה' }, dash = { 0: '', 1: '8 4', 2: '2 4', p: '6 4' };
+  Sc.curves.forEach((c, j) => { const x = 348 - j * 108; el('path', { d: `M${x - 26},13 h26`, stroke: cols[c], 'stroke-width': 3.5, 'stroke-dasharray': dash[c] }, gsvg); lbl(gsvg, x - 32, 18, names[c], { anchor: 'end', bold: true, fill: cols[c] }); });
+  for (let k = 0; k < 4; k++) {
+    el('rect', { x: X(k * 270), y: GW.y1 - 20, width: X(270) - X(0), height: GW.y0 - GW.y1 + 20, fill: ST[k].fill, opacity: 0.75 }, gsvg);
+    lbl(gsvg, X(k * 270 + 135), GW.y1 - 5, ST[k].name, { fill: CDARK[k], bold: true });
+  }
+  for (let v = 0; v <= 600; v += 200) { el('line', { x1: GW.x0, y1: YV(v), x2: GW.x1, y2: YV(v), stroke: '#94a3b8', 'stroke-opacity': v ? 0.35 : 1 }, gsvg); lbl(gsvg, GW.x0 - 5, YV(v) + 5, `${v}`, { size: 13, anchor: 'end', halo: false }); }
+  lbl(gsvg, GW.x0 - 5, GW.y1 - 5, 'סמ"ק', { size: 13, anchor: 'end', halo: false });
+  for (let p = 0; p <= 1080; p += 270) { el('line', { x1: X(p), y1: GW.y0, x2: X(p), y2: GW.y0 + 4, stroke: '#334155' }, gsvg); lbl(gsvg, X(p) - (p === 1080 ? 10 : 0), GW.y0 + 18, `${p}°`, { size: 13, halo: false }); }
+  // סיבובי הגל, ובתרחיש 4 גם מהלכי הבוכנה
+  const strip = (y, n, w, cell) => { for (let k = 0; k < n; k++) cell(k, X(k * w), y, X(w) - X(0)); };
+  strip(222, 3, 360, (k, x, y, w) => { el('rect', { x: x + 1, y, width: w - 2, height: 20, rx: 4, fill: '#fff', stroke: '#b42318' }, gsvg); lbl(gsvg, x + w / 2, y + 15, `סיבוב גל ${k + 1}`, { size: 13, fill: '#b42318', bold: true, halo: false }); });
+  if (isP) {
+    strip(250, 6, 180, (k, x, y, w) => { el('rect', { x: x + 1, y, width: w - 2, height: 20, rx: 4, fill: ST[k % 4].fill, stroke: ST[k % 4].color }, gsvg); lbl(gsvg, x + w / 2, y + 15, ST[k % 4].name, { size: 13, fill: CDARK[k % 4], bold: true, halo: false }); });
+    lbl(gsvg, 195, 286, 'השורה התחתונה: המהלכים של מנוע בוכנה, 180° כל אחד', { size: 13 });
+  } else {
+    lbl(gsvg, 195, 259, 'זווית הגל. שלושה סיבובי גל הם סיבוב רוטור אחד', { size: 13.5, bold: true });
+    bolt(258, 279); lbl(gsvg, 245, 284, Sc.faces === 'all' && Sc.curves.length === 3 ? 'הצתה: אחת בכל סיבוב גל' : 'הצתה בתא A', { anchor: 'end' });
+  }
+  const curve = (c) => { let d = ''; for (let p = 0; p <= 1080; p += 6) { const v = c === 'p' ? pistonVol(p) : vol(p, c); d += `${p ? 'L' : 'M'}${X(p).toFixed(1)},${YV(v).toFixed(1)}`; } el('path', { d, fill: 'none', stroke: cols[c], 'stroke-width': c === 0 ? 3.4 : 2.6, 'stroke-dasharray': dash[c] }, gsvg); };
+  [...Sc.curves].reverse().forEach(curve);
+  // הצתה בסוף הדחיסה של כל תא שמוצג (360° בין תא לתא)
+  if (!isP) (Sc.curves.length === 3 ? [180, 540, 900] : [540]).forEach((p) => bolt(X(p), YV(0) - 30));
+  G = { cur: el('line', { y1: GW.y1 - 20, y2: GW.y0, stroke: '#1c2333', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, gsvg), dots: Sc.curves.map((c) => [c, el('circle', { r: 5, fill: cols[c], stroke: '#fff', 'stroke-width': 1.5 }, gsvg)]) };
   document.getElementById('gTitle').textContent = 'נפח התא לפי זווית הגל';
 }
+function bolt(x, y) { el('path', { d: `M${x + 2},${y - 10} l-7,11 h5 l-3,9 l8,-12 h-5 l3,-8 z`, fill: '#fde047', stroke: '#92400e', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, gsvg); }
 function drawGraph(phi) {
   const x = X(phi); G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
   G.dots.forEach(([c, d]) => { d.setAttribute('cx', x); d.setAttribute('cy', YV(c === 'p' ? pistonVol(phi) : vol(phi, c))); });
@@ -360,7 +390,7 @@ addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.k
 window.__sheet = {
   setPlaying, setLayer() {},
   jumpTo(t) { phi = clamp(+t, 0, 1079); render(); },
-  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); if (reduce) phi = 60; setPlaying(!reduce); render(); } } },
 };
 const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 1);
 if (q.has('t')) phi = clamp(+q.get('t'), 0, 1079);
