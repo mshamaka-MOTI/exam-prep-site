@@ -3,12 +3,14 @@ import Narration from './Narration.astro';
 import LabPractice from './LabPractice.astro';
 import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: ניתוק מתח גבוה ובדיקת העדר מתח (M11), לפי סדר הנוהל באתר (הוראת נוהל 146).
-// איור מקורי: סוללת מתח גבוה עם תקע שירות וממסרים, מהפך עם קבל, מצבר 12V, מפתח, סורק ושלט על השמשה.
-// משימת סדר הפעולות: לוחצים על הפעולות לפי הסדר; האיור משתנה בכל שלב. מודד דו־קוטבי עם שלוש נקודות מדידה.
+// איור מקורי: מעגל המתח הגבוה המלא. שני חצאי סוללה ותקע השירות ביניהם, שני ממסרים ראשיים עם הסליל שלהם, מהפך עם קבל ונגד פריקה,
+// מצבר 12V שכבל המינוס שלו מחובר לגוף, ומד מתח עם הבדקים שלו. הפס הצהוב: מוליכים שיש עליהם מתח מסוכן.
+// משימת סדר הפעולות: לוחצים על הפעולות לפי הסדר; האיור משתנה בכל שלב.
 import '../../styles/labs.css';
+import { battery, resistor, capacitor, coil, contact, ground } from '../../lib/symbols';
 const pins: [string, number, number, string][] = [
-  ['hvp', 236, 168, 'HV+ בכניסת המהפך'], ['hvn', 236, 214, 'HV− בכניסת המהפך'], ['ch', 300, 250, 'גוף הרכב'],
-  ['t12p', 30, 52, 'מצבר 12V פלוס'], ['t12n', 62, 52, 'מצבר 12V מינוס'],
+  ['hvp', 228, 98, 'HV+ בכניסת המהפך'], ['hvn', 228, 226, 'HV− בכניסת המהפך'], ['ch', 212, 414, 'גוף הרכב'],
+  ['t12p', 84, 330, 'מצבר 12V פלוס'], ['t12n', 36, 330, 'מצבר 12V מינוס'],
 ];
 ---
 
@@ -21,101 +23,99 @@ const pins: [string, number, number, string][] = [
   <Narration lab="hv-disconnect" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 270" role="img" aria-labelledby="lab-hv-t" class="wd hv" data-step="0">
-        <title id="lab-hv-t">רכב חשמלי בטיפול: שלט על השמשה, מצבר 12 וולט, מפתח חכם, סורק תקלות, סוללת מתח גבוה עם תקע שירות וממסרים ראשיים, כבלים כתומים למהפך עם קבל, ונקודות מדידה בכניסת המהפך ובגוף הרכב</title>
-        <!-- שלט על השמשה -->
-        <g class="lab-hot" data-part="sign">
-          <rect x="236" y="12" width="112" height="40" rx="6" class="hv-sign" />
-          <text x="292" y="29" text-anchor="middle" class="wd-t wd-b hv-sign-t1">מתח גבוה!</text>
-          <text x="292" y="44" text-anchor="middle" class="wd-t wd-s hv-sign-t2">רכב בטיפול</text>
-        </g>
-        <!-- מצבר 12V -->
-        <g class="lab-hot" data-part="b12">
-          <rect x="20" y="56" width="52" height="36" rx="3" class="wd-box" />
-          <text x="46" y="78" text-anchor="middle" class="wd-t wd-b">12V</text>
-        </g>
-        <line x1="62" y1="52" x2="62" y2="30" class="hv-12n" />
-        <text x="66" y="28" class="wd-t wd-s hv-12n-t">כבל מינוס</text>
-        <!-- מפתח -->
-        <g class="hv-key">
-          <rect x="96" y="60" width="26" height="16" rx="5" class="hv-fob" />
-          <text x="109" y="72" text-anchor="middle" class="wd-t wd-s">🔑</text>
-        </g>
-        <text x="109" y="94" text-anchor="middle" class="wd-t wd-s hv-ign">READY</text>
-        <!-- סורק -->
-        <g class="lab-hot" data-part="scan">
-          <rect x="140" y="56" width="40" height="30" rx="4" class="hv-scan" />
-          <text x="160" y="75" text-anchor="middle" class="wd-t wd-s hv-scan-t">סורק</text>
-        </g>
-        <!-- כפפות ושעון -->
-        <text x="200" y="78" class="hv-glove" font-size="20">🧤</text>
-        <g class="hv-clock">
-          <circle cx="292" cy="80" r="14" class="br-gauge" />
-          <text x="292" y="84" text-anchor="middle" class="wd-t wd-b hv-min">0′</text>
-        </g>
-        <!-- סוללת מתח גבוה -->
-        <g class="lab-hot" data-part="pack">
-          <rect x="16" y="140" width="150" height="90" rx="6" class="hv-pack" />
-          <text x="60" y="222" text-anchor="middle" class="wd-t wd-b">סוללת HV</text>
-          <text x="60" y="210" text-anchor="middle" class="wd-t wd-s">360 V</text>
-        </g>
-        <g class="hv-cells">
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <rect x={24 + i * 11} y="150" width="8" height="40" rx="1" class="hv-cell" />)}
-        </g>
-        <!-- תקע שירות -->
-        <rect x="56" y="122" width="22" height="18" class="hv-socket" />
-        <g class="lab-hot hv-msd" data-part="msd">
-          <rect x="46" y="110" width="42" height="22" rx="4" class="hv-plug" />
-          <text x="67" y="126" text-anchor="middle" class="wd-t wd-s">MSD</text>
-        </g>
-        <text x="94" y="128" class="hv-lock" font-size="14">🔒</text>
-        <!-- ממסרים -->
-        <g class="lab-hot" data-part="relays">
-          <rect x="120" y="150" width="40" height="64" rx="3" class="wd-box hv-rbox" />
-          <line x1="130" y1="168" x2="150" y2="162" class="wd-w hv-relay" />
-          <line x1="130" y1="206" x2="150" y2="200" class="wd-w hv-relay" />
-          <text x="140" y="226" text-anchor="middle" class="wd-t wd-s">ממסרים</text>
-        </g>
-        <!-- כבלים כתומים -->
-        <polyline points="160,168 236,168" class="hv-cable" />
-        <polyline points="160,206 200,206 200,214 236,214" class="hv-cable" />
-        <!-- מהפך -->
-        <g class="lab-hot" data-part="inv">
-          <rect x="240" y="150" width="100" height="76" rx="5" class="wd-box" />
-          <text x="300" y="170" text-anchor="middle" class="wd-t wd-b">מהפך</text>
-          <line x1="262" y1="182" x2="262" y2="206" class="wd-w" />
-          <line x1="254" y1="190" x2="270" y2="190" class="wd-w wd-thick" />
-          <line x1="254" y1="197" x2="270" y2="197" class="wd-w wd-thick" />
-          <text x="276" y="197" class="wd-t wd-s">קבל</text>
-          <text x="300" y="216" text-anchor="middle" class="wd-t wd-c hv-capv">360 V</text>
-        </g>
-        <text x="228" y="164" text-anchor="end" class="wd-t wd-s">+</text>
-        <text x="228" y="226" text-anchor="end" class="wd-t wd-s">−</text>
-        <!-- גוף הרכב -->
-        <line x1="10" y1="250" x2="350" y2="250" class="vd-body" />
-        <text x="12" y="266" class="wd-t wd-s">גוף הרכב</text>
+      <svg viewBox="0 0 360 438" role="img" aria-labelledby="lab-hv-t" class="wd hd" data-step="0">
+        <title id="lab-hv-t">מעגל המתח הגבוה ברכב חשמלי: שני חצאי סוללה של 180 וולט ותקע השירות ביניהם, ממסר ראשי בפלוס וממסר ראשי במינוס, כבלים כתומים למהפך, ובו קבל ונגד פריקה במקביל. מתחת: מצבר 12 וולט שמזין את מחשב הרכב ואת סליל הממסרים, כבל המינוס שלו לגוף הרכב, ומד מתח עם בדק אדום ובדק שחור</title>
+        <!-- מצב הרכב -->
+        <g class="hd-chip hd-key"><rect x="6" y="6" width="56" height="28" rx="6" /><text x="34" y="25" text-anchor="middle" class="wd-t wd-b hd-ign">READY</text></g>
+        <g class="hd-chip hd-scan"><rect x="68" y="6" width="54" height="28" rx="6" /><text x="95" y="25" text-anchor="middle" class="wd-t wd-s">סורק</text></g>
+        <g class="hd-chip hd-glove"><rect x="128" y="6" width="58" height="28" rx="6" /><text x="157" y="25" text-anchor="middle" class="wd-t wd-s">כפפות</text></g>
+        <g class="hd-clock"><circle cx="208" cy="20" r="15" /><text x="208" y="25" text-anchor="middle" class="wd-t wd-b hd-min">0′</text></g>
+        <g class="hd-signbox"><rect x="232" y="4" width="122" height="42" rx="5" class="hd-sign" /><text x="293" y="21" text-anchor="middle" direction="rtl" class="wd-t wd-b hd-sign-t1">מתח גבוה!</text><text x="293" y="38" text-anchor="middle" class="wd-t hd-sign-t2">רכב בטיפול</text></g>
+
+        <!-- המעטפות, וכל אחת מחוברת לגוף -->
+        <text x="120" y="63" text-anchor="middle" class="wd-t wd-b hd-pack-t">סוללת מתח גבוה</text><text x="302" y="63" text-anchor="middle" class="wd-t wd-b">מהפך</text>
+        <rect x="34" y="70" width="172" height="180" rx="6" class="hd-box hd-pack" /><rect x="252" y="70" width="100" height="192" rx="6" class="hd-box" />
+        <g class="hd-sy" set:html={ground(84, 250) + ground(302, 262)} />
+
+        <!-- איפה יש מתח מסוכן -->
+        <path class="hd-hot" d="M82 98H52V128M118 98H150M52 196V226H82M118 226H150" />
+        <path class="hd-hot hd-hot-in" d="M52 128V196" />
+        <path class="hd-hot hd-hot-k" d="M150 98H182M150 226H182" /><path class="hd-hot hd-hot-kp" d="M150 98H182" />
+        <path class="hd-hot hd-hot-out" d="M182 98H337V142M276 98V150M182 226H337V182M276 226V174" />
+
+        <!-- סוללה: שני חצאים בטור, והתקע באמצע -->
+        <path d="M82 98H52V128M118 98H150M52 196V226H82M118 226H150" class="hd-c" />
+        <g class="hd-sy" transform="translate(200 0) scale(-1 1)" set:html={battery(100, 98, { cells: 4 })} />
+        <g class="hd-sy" set:html={battery(100, 226, { cells: 4 })} />
+        <text x="126" y="90" class="wd-t wd-b">+</text><text x="74" y="90" text-anchor="end" class="wd-t wd-b">−</text>
+        <text x="74" y="219" text-anchor="end" class="wd-t wd-b">+</text><text x="126" y="219" class="wd-t wd-b">−</text>
+        <text x="100" y="126" text-anchor="middle" class="wd-t wd-c" direction="ltr">180 V</text><text x="100" y="208" text-anchor="middle" class="wd-t wd-c" direction="ltr">180 V</text>
+        <circle cx="52" cy="128" r="3.4" class="wd-splice" /><circle cx="52" cy="196" r="3.4" class="wd-splice" />
+        <g class="hd-msd"><rect x="8" y="136" width="52" height="52" rx="6" /><path d="M52 130V194" class="hd-blade" /><text x="27" y="167" text-anchor="middle" class="wd-t wd-b">MSD</text></g>
+        <text x="66" y="160" class="wd-t wd-b">תקע שירות</text><text x="66" y="176" class="wd-t wd-s hd-msd-t">מחובר</text>
+        <g class="hd-lock"><path d="M15 160v-6a7 7 0 0 1 14 0v6" /><rect x="11" y="160" width="22" height="17" rx="3" /></g>
+
+        <!-- ממסרים ראשיים, הסליל והפיקוד -->
+        <g class="hd-k" set:html={contact(166, 98) + contact(166, 226)} />
+        <path d="M166 98V149M166 173V224" class="hd-mech" />
+        <path d="M152 161H140V270M180 161H192V172" class="hd-ctl" />
+        <g class="hd-sy" set:html={coil(166, 161) + ground(192, 172)} />
+        <text x="160" y="142" text-anchor="end" class="wd-t wd-b">ממסרים</text>
+        <g class="hd-weld"><circle cx="166" cy="96" r="15" /><text x="166" y="128" text-anchor="middle" class="wd-t wd-b">מולחם</text></g>
+
+        <!-- כבלים ומהפך -->
+        <path d="M182 98H258M182 226H258" class="hd-cable" />
+        <path d="M252 98H337V142M276 98V150M252 226H337V182M276 226V174" class="hd-c" />
+        <g class="hd-sy" set:html={capacitor(276, 162, { v: true }) + resistor(337, 162, { v: true })} />
+        <circle cx="276" cy="98" r="3" class="wd-splice" /><circle cx="276" cy="226" r="3" class="wd-splice" />
+        <text x="283" y="192" class="wd-t wd-s">קבל</text><text x="326" y="124" text-anchor="end" class="wd-t wd-s">נגד</text><text x="326" y="139" text-anchor="end" class="wd-t wd-s">פריקה</text>
+        <text x="302" y="250" text-anchor="middle" class="wd-t wd-b hd-capv" direction="ltr">360 V</text>
+
+        <!-- תקלת בידוד בתוך חצי הסוללה העליון (מתגלה אחרי התשובה) -->
+        <g class="hd-leak"><path d="M86 86V70" /><path d="M34 76V244Q34 250 40 250H84" /><path d="M81 73L91 83M91 73L81 83" class="hd-leak-x" /></g>
+
+        <!-- 12 וולט -->
+        <path d="M6 414H354" class="vd-body" /><text x="12" y="433" class="wd-t wd-s">גוף הרכב</text>
+        <path d="M84 330H95V283H101" class="hd-ctl" />
+        <rect x="101" y="270" width="90" height="26" rx="4" class="hd-box" /><text x="146" y="288" text-anchor="middle" class="wd-t wd-s">מחשב הרכב</text>
+        <path d="M191 283H202V286" class="hd-ctl hd-gnd" /><g class="hd-sy" set:html={ground(202, 285)} />
+        <rect x="18" y="336" width="84" height="44" rx="4" class="hd-box" /><text x="60" y="372" text-anchor="middle" class="wd-t wd-b">12V</text>
+        <text x="36" y="354" text-anchor="middle" class="wd-t wd-b">−</text><text x="84" y="354" text-anchor="middle" class="wd-t wd-b">+</text>
+        <path d="M36 330H10V412" class="hd-neg hd-neg-on" />
+        <g class="hd-neg-off"><path d="M10 412V352" class="hd-neg" /><rect x="4" y="342" width="12" height="16" rx="2" /></g>
+        <text x="20" y="400" class="wd-t wd-s hd-neg-t">כבל המינוס</text>
+
+        <!-- מד המתח -->
+        <rect x="222" y="318" width="130" height="76" rx="7" class="hd-meter" /><rect x="232" y="331" width="110" height="28" rx="3" class="hd-lcd" />
+        <text x="287" y="352" text-anchor="middle" class="hd-val" direction="ltr">--- V</text>
+        <text x="287" y="381" text-anchor="middle" class="wd-t hd-mt on-dark" direction="ltr">CAT III 1000 V</text>
+        {(['black', 'red'] as const).map((c) => <g data-lead={c}><path class="hd-halo" d="" /><path class="hd-wire" d="" /></g>)}
+        <circle cx="236" cy="318" r="5" class="hd-jack" data-c="black" /><circle cx="258" cy="318" r="5" class="hd-jack" data-c="red" />
+        <text x="226" y="86" text-anchor="middle" class="wd-t wd-b" direction="ltr">HV+</text><text x="223" y="213" text-anchor="middle" class="wd-t wd-b" direction="ltr">HV−</text>
+
         {pins.map(([id, x, y, name]) => (
-          <circle class="wd-pin" data-pin={id} data-name={name} cx={x} cy={y} r="5"><title>{name}</title></circle>
+          <g class="hd-pin" data-pin={id} data-name={name} data-x={x} data-y={y}><circle cx={x} cy={y} r="22" class="hd-hit" /><circle cx={x} cy={y} r="5.5" class="hd-dot" /><title>{name}</title></g>
         ))}
-        <circle class="wd-probe" data-probe="red" r="8" cx="-20" cy="-20" />
-        <circle class="wd-probe" data-probe="black" r="8" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="red" r="8.5" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="black" r="8.5" cx="-20" cy="-20" />
       </svg>
       <figcaption class="lab-cap">
-        <span><b>הכלל:</b> הניתוק הוא רצף קבוע, וכל שלב מגן על השלב שאחריו. רק <b>מדידת 0 V</b> בסוף מוכיחה שהרכב בטוח.</span>
-        <span><b>בדוק, מדוד, בדוק:</b> בודקים את המכשיר על מקור חי (מצבר 12V), מודדים, ובודקים שוב.</span>
-        <span>שלוש מדידות בכניסת המהפך: <bdi dir="ltr">HV+ ↔ HV−</bdi>, <bdi dir="ltr">HV+ ↔</bdi> גוף, <bdi dir="ltr">HV− ↔</bdi> גוף.</span>
+        <span><b>הכלל:</b> הניתוק הוא רצף קבוע, וכל שלב מגן על השלב שאחריו. רק <b>מדידת 0 V</b> בסוף מוכיחה שאין מתח.</span>
+        <span><b>הפס הצהוב</b> מסמן מתח מסוכן. תקע השירות מחלק את הסוללה לשני חצאים של <bdi dir="ltr">180 V</bdi>, והמתח <b>בתוך הסוללה נשאר</b>. בהדמיה הקבל נשאר טעון עד ההמתנה. ברכב קצב הפריקה תלוי בדגם. מעגל הטעינה המוקדמת לא מצויר.</span>
+        <span><b>בדוק, מדוד, בדוק:</b> בודקים את המכשיר על מקור חי, מודדים, ובודקים שוב. על המצבר שמים בדק על <b>כל קוטב</b>: כשכבל המינוס מנותק, הגוף כבר לא מחובר למינוס של המצבר, ולכן בין הפלוס לגוף לא נמדד מתח.</span>
+        <span>שלוש מדידות בכניסת המהפך: <bdi dir="ltr">HV+ ↔ HV−</bdi>, <bdi dir="ltr">HV+ ↔</bdi> גוף, <bdi dir="ltr">HV− ↔</bdi> גוף. 0 וולט אומר שאין מתח. הוא לא אומר שהבידוד תקין: את הבידוד בודקים במגר.</span>
       </figcaption>
     </figure>
 
     <div class="lab-side" data-js-only hidden>
       <div class="meter" aria-label="מד מתח דו־קוטבי">
         <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
-        <p class="meter-hint">מד מתח דו־קוטבי, קטגוריה III. בוחרים בדק ולוחצים על נקודה.</p>
+        <p class="meter-hint">מד מתח דו־קוטבי, <bdi dir="ltr">CAT III 1000 V</bdi>. בוחרים בדק ולוחצים על נקודה.</p>
         <div class="meter-row">
           <button type="button" class="btn meter-probe" data-use="red" aria-pressed="true"><span class="probe-dot" data-c="red" aria-hidden="true"></span>אדום: <span>לא מחובר</span></button>
           <button type="button" class="btn meter-probe" data-use="black" aria-pressed="false"><span class="probe-dot" data-c="black" aria-hidden="true"></span>שחור: <span>גוף הרכב</span></button>
         </div>
-        <p class="meter-hint hv-done" hidden></p>
+        <ol class="hd-log" aria-label="בדוק, מדוד, בדוק"></ol>
       </div>
       <ol class="lab-dots" aria-label="משימות"></ol>
       <p class="lab-prompt" aria-live="polite"></p>
@@ -149,6 +149,72 @@ const pins: [string, number, number, string][] = [
   }} />
 </section>
 
+<style is:global>
+  .hd-chip rect { fill: #f8fafc; stroke: #64748b; stroke-width: 1.4; }
+  .hd-s-scan .hd-scan rect, .hd-s-glove .hd-glove rect, .hd:not(.hd-s-off) .hd-key rect { fill: #dcfce7; stroke: #15803d; stroke-width: 2.6; }
+  .hd-clock { visibility: hidden; }
+  .hd-clock circle { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .hd-s-clock .hd-clock { visibility: visible; }
+  .hd-signbox { visibility: hidden; }
+  .hd-s-sign .hd-signbox { visibility: visible; }
+  .hd-sign { fill: #b91c1c; stroke: #7f1d1d; stroke-width: 1.5; }
+  .hd-sign-t1, .hd-sign-t2 { fill: #fff; stroke: #b91c1c; }
+  .hd-s-white .hd-sign { fill: #fff; stroke: #15803d; stroke-width: 2.6; }
+  .hd-s-white .hd-sign-t1, .hd-s-white .hd-sign-t2 { fill: #166534; stroke: #fff; }
+  .hd-box { fill: #f8fafc; stroke: #475569; stroke-width: 2; }
+  .hd-pack { fill: #fff7ed; }
+  .hd-sy, .hd-k { color: #1f2937; }
+  .hd-c { fill: none; stroke: #c2410c; stroke-width: 3; stroke-linejoin: round; }
+  .hd-cable { fill: none; stroke: #c2410c; stroke-width: 6; }
+  .hd-hot { fill: none; stroke: #fde047; stroke-width: 14; stroke-linejoin: round; }
+  .hd-hot-in, .hd-hot-k, .hd-hot-kp, .hd-hot-out { display: none; }
+  .hd-h-in .hd-hot-in, .hd-h-k .hd-hot-k, .hd-h-kp .hd-hot-kp, .hd-h-out .hd-hot-out { display: inline; }
+  .hd-msd { transition: transform 0.6s; }
+  .hd-msd rect { fill: #ffedd5; stroke: #c2410c; stroke-width: 2.2; }
+  .hd-blade { stroke: #c2410c; stroke-width: 5; stroke-linecap: round; }
+  .hd-s-msd .hd-msd { transform: translate(-1px, 112px); }
+  .hd-lock { visibility: hidden; fill: none; stroke: #1d4ed8; stroke-width: 3; }
+  .hd-lock rect { fill: #1d4ed8; }
+  .hd-s-lock .hd-lock { visibility: visible; }
+  .hd-mech { stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 4 3; }
+  .hd-ctl { fill: none; stroke: #1d4ed8; stroke-width: 2; stroke-linejoin: round; }
+  .hd-s-cmd .hd-ctl { stroke-width: 3.6; }
+  .hd-gnd { stroke: #1f2937; stroke-width: 2 !important; }
+  .hd-capv { fill: #166534; font-size: 15px; }
+  .hd-danger .hd-capv { fill: #b91c1c; }
+  .hd-neg { fill: none; stroke: #111827; stroke-width: 4; stroke-linejoin: round; }
+  .hd-neg-off { display: none; }
+  .hd-neg-off rect { fill: #facc15; stroke: #713f12; stroke-width: 1.4; }
+  .hd-s-12 .hd-neg-on { display: none; }
+  .hd-s-12 .hd-neg-off { display: inline; }
+  .hd-weld, .hd-leak { display: none; }
+  .hd-found .hd-weld, .hd-found .hd-leak { display: inline; }
+  .hd-weld circle, .hd-leak path { fill: none; stroke: #b91c1c; stroke-width: 3; }
+  .hd-leak path { stroke-dasharray: 5 4; }
+  .hd-leak .hd-leak-x { stroke-dasharray: none; }
+  .hd-found .hd-pack-t { fill: #b91c1c; }
+  .hd-weld text { fill: #b91c1c; }
+  .hd-meter { fill: #1f2937; }
+  .hd-lcd { fill: #a3b18a; }
+  .hd-val { font: 700 18px ui-monospace, Consolas, monospace; fill: #111; stroke: none; }
+  .hd-mt { fill: #f8fafc; }
+  .hd-halo { fill: none; stroke: #fff; stroke-width: 6.4; stroke-linejoin: round; }
+  .hd-wire { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  [data-lead='red'] .hd-wire, .hd-jack[data-c='red'] { stroke: #dc2626; }
+  [data-lead='black'] .hd-wire, .hd-jack[data-c='black'] { stroke: #111827; }
+  .hd-jack { fill: #fff; stroke-width: 3; }
+  .hd-hit { fill: transparent; }
+  .hd-dot { fill: #fff; stroke: #1d4ed8; stroke-width: 2; }
+  .hd-pin { cursor: crosshair; outline: none; }
+  .hd-pin:hover .hd-dot { fill: #bfdbfe; }
+  .hd-pin:focus-visible .hd-dot { fill: #1d4ed8; stroke: #facc15; stroke-width: 4; }
+  [data-lab='hv-disconnect'] .meter .btn, [data-lab='hv-disconnect'] .hv-acts .option { min-height: 44px; }
+  .hd-log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.88rem; display: grid; gap: 2px; }
+  .hd-log li { display: flex; gap: 6px; }
+  .hd-log b { margin-inline-start: auto; font-family: ui-monospace, Consolas, monospace; }
+  @media (prefers-reduced-motion: reduce) { .hd-msd { transition: none; } }
+</style>
+
 <script>
   import { runLab, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="hv-disconnect"]');
@@ -157,22 +223,28 @@ const pins: [string, number, number, string][] = [
   function init(root: HTMLElement) {
     const svg = root.querySelector('svg:not(.ico-i)')!;
     const read = root.querySelector('.meter-read')!;
-    const doneLine = root.querySelector<HTMLElement>('.hv-done')!;
+    const logEl = root.querySelector<HTMLElement>('.hd-log')!;
     type Fault = null | 'leak' | 'meter';
     const st = { step: 0, cap: 360, fault: null as Fault, minutes: 0 };
     const probe: Record<'red' | 'black', string> = { red: '', black: 'ch' };
     let use: 'red' | 'black' = 'red';
-    let measured = new Set<string>();
+    // בדוק, מדוד, בדוק: בדיקת המד לפני, שלוש המדידות והקריאה בכל אחת, ובדיקת המד אחרי
+    const PAIRS: [string, string][] = [['hvn|hvp', 'HV+ ↔ HV−'], ['ch|hvp', 'HV+ ↔ גוף'], ['ch|hvn', 'HV− ↔ גוף']];
+    let before = false, after = false, measured = new Map<string, number>(), found = false;
     let timer = 0;
 
     // ---- מתחים ביחס לגוף הרכב ----
     const V = (p: string): number => {
-      if (p === 't12p') return 12.6;
-      if (p === 't12n' || p === 'ch') return 0;
-      const live = st.step < 6; // לפני ניתוק תקע השירות הסוללה מחוברת (הממסרים סגורים כשהרכב READY)
-      const u = live ? 360 : st.cap;
-      if (st.fault === 'leak') return 145; // שני הקטבים "צפים" 145 V מעל הגוף
-      return p === 'hvp' ? u / 2 : -u / 2;
+      if (p === 'ch') return 0;
+      if (p === 't12p' || p === 't12n') {
+        const u = st.step < 3 ? 14 : 12.6; // ב־READY ממיר ה־DC/DC טוען את המצבר
+        // אחרי ניתוק כבל המינוס הגוף מחובר למצבר רק דרך הצרכנים, בצד הפלוס: בין הפלוס לגוף אין מתח
+        return st.step >= 4 ? (p === 't12p' ? 0 : -u) : p === 't12p' ? u : 0;
+      }
+      // תקלה: ממסר הפלוס מולחם, והבידוד נפגע בתוך חצי הסוללה העליון, 145 V מתחת לקצה הפלוס.
+      // HV− באותו מתח, כי הוא מחובר ל־HV+ דרך נגד הפריקה.
+      if (st.fault === 'leak') return 145;
+      return p === 'hvp' ? st.cap / 2 : -st.cap / 2;
     };
     const reading = () => {
       if (!probe.red || !probe.black) return null;
@@ -180,43 +252,67 @@ const pins: [string, number, number, string][] = [
       return V(probe.red) - V(probe.black);
     };
     const pair = () => [probe.red, probe.black].sort().join('|');
-    const name = (p: string) => svg.querySelector<SVGElement>(`[data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר';
+    const pinEl = (p: string) => svg.querySelector<SVGElement>(`[data-pin="${p}"]`);
+    const name = (p: string) => pinEl(p)?.dataset.name ?? 'לא מחובר';
+
+    // ---- רישום המדידות ----
+    const txt = (r: number) => `${(Math.abs(r) < 0.05 ? 0 : r).toFixed(1)} V`;
+    const note = (r: number | null) => {
+      if (r === null) return;
+      const k = pair();
+      if (k === 't12n|t12p' && Math.abs(r) > 11) { if (measured.size === 3) after = true; else before = true; }
+      if (before && PAIRS.some(([p]) => p === k)) { if (after) after = false; measured.set(k, r); }
+    };
+    const paintLog = () => {
+      const li = (ok: boolean, t: string, v = '') => `<li><span aria-hidden="true">${ok ? '✓' : '○'}</span><span>${t}</span><b dir="ltr">${v}</b></li>`;
+      logEl.innerHTML = li(before, 'בדיקת המד על מצבר 12V') + PAIRS.map(([k, t]) => li(measured.has(k), `<bdi dir="ltr">${t.split(' ↔ ')[0]}</bdi> מול <bdi>${t.split(' ↔ ')[1]}</bdi>`, measured.has(k) ? txt(measured.get(k)!) : '')).join('') + li(after, 'בדיקת המד שוב');
+    };
+    // מסלול כבל המד: לכל נקודה מסלול משלה, כדי שהכבלים לא יכסו זה את זה
+    const lead = (c: 'red' | 'black') => {
+      const el = pinEl(probe[c]);
+      if (!el) return '';
+      const p = probe[c], x = Number(el.dataset.x), y = Number(el.dataset.y), at = c === 'red' ? 258 : 236, bend = c === 'red' ? 303 : 310;
+      if (p === 'hvp') return `M${at} 318V${bend}H245V108L${x} ${y}`;
+      if (p === 'hvn') return `M${at} 318V${bend}H${x}V${y}`;
+      return `M${at} 318V${bend}H${x}V${y}`;
+    };
 
     // ---- האיור לפי השלב בסדר הניתוק ----
     const paint = () => {
       const r = reading();
-      read.textContent = r === null ? '--- V' : `${(Math.abs(r) < 0.05 ? 0 : r).toFixed(1)} V`;
-      if (r !== null && ['hvn|hvp', 'ch|hvp', 'ch|hvn'].includes(pair())) measured.add(pair());
+      read.textContent = svg.querySelector('.hd-val')!.textContent = r === null ? '--- V' : txt(r);
+      note(r);
+      paintLog();
       (['red', 'black'] as const).forEach((c) => {
         const b = root.querySelector<HTMLElement>(`[data-use="${c}"]`)!;
         b.setAttribute('aria-pressed', String(use === c));
-        b.querySelector('span')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
-        const dot = svg.querySelector(`[data-probe="${c}"]`)!;
-        const pin = svg.querySelector<SVGCircleElement>(`[data-pin="${probe[c]}"]`);
-        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
-        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+        b.querySelector('span:last-child')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
+        const dot = svg.querySelector(`[data-probe="${c}"]`)!, pin = pinEl(probe[c]);
+        dot.setAttribute('cx', pin?.dataset.x ?? '-20');
+        dot.setAttribute('cy', pin?.dataset.y ?? '-20');
+        svg.querySelectorAll(`[data-lead="${c}"] path`).forEach((w) => w.setAttribute('d', lead(c)));
       });
       const s = st.step;
       svg.dataset.step = String(s);
       const on = (cls: string, v: boolean) => svg.classList.toggle(cls, v);
-      on('hv-s-sign', s >= 1); on('hv-s-scan', s >= 2); on('hv-s-off', s >= 3); on('hv-s-12', s >= 4);
-      on('hv-s-glove', s >= 5); on('hv-s-msd', s >= 6); on('hv-s-lock', s >= 7); on('hv-s-white', s >= 12);
-      on('hv-s-live', s < 6);
-      on('hv-s-clock', s >= 8 || st.minutes > 0);
-      // ממסרים ראשיים: סגורים כשהרכב READY, נפתחים כשמתג ההנעה כבוי
-      svg.querySelectorAll<SVGLineElement>('.hv-relay').forEach((l) => l.setAttribute('y2', String(Number(l.getAttribute('y1')) - (s >= 3 ? 8 : 0))));
-      svg.querySelector('.hv-sign-t1')!.textContent = s >= 12 ? 'מנותק' : 'מתח גבוה!';
-      svg.querySelector('.hv-sign-t2')!.textContent = s >= 12 ? 'בטוח לעבודה' : 'רכב בטיפול';
-      svg.querySelector('.hv-ign')!.textContent = s >= 3 ? 'OFF' : 'READY';
-      svg.querySelector('.hv-min')!.textContent = `${Math.round(st.minutes)}′`;
-      const capShown = s < 6 ? 360 : st.cap;
-      svg.querySelector('.hv-capv')!.textContent = `${Math.round(capShown)} V`;
-      svg.classList.toggle('hv-danger', capShown > 60);
-      doneLine.hidden = !measured.size;
-      doneLine.textContent = `מדידות שבוצעו: ${measured.size} מתוך 3`;
+      on('hd-s-sign', s >= 1); on('hd-s-scan', s >= 2); on('hd-s-off', s >= 3); on('hd-s-12', s >= 4);
+      on('hd-s-glove', s >= 5); on('hd-s-msd', s >= 6); on('hd-s-lock', s >= 7); on('hd-s-white', s >= 12);
+      on('hd-s-clock', s >= 8 || st.minutes > 0);
+      // ממסרים ראשיים: סגורים כשהרכב READY, נפתחים כשמתג ההנעה כבוי. ממסר מולחם נשאר סגור
+      on('hd-s-cmd', s < 3); on('hd-found', found);
+      svg.querySelectorAll('.hd-k .sy-arm').forEach((a, i) => a.setAttribute('d', s < 3 || (found && i === 0) ? 'M-9 0L10 0' : 'M-9 0L8 -9'));
+      on('hd-h-in', s < 6); on('hd-h-k', s < 3); on('hd-h-kp', found); on('hd-h-out', st.cap > 60 || found); on('hd-danger', st.cap > 60);
+      svg.querySelector('.hd-pack-t')!.textContent = found ? 'תקלת בידוד בסוללה' : 'סוללת מתח גבוה';
+      svg.querySelector('.hd-sign-t1')!.textContent = s >= 12 ? 'מנותק' : 'מתח גבוה!';
+      svg.querySelector('.hd-sign-t2')!.textContent = s >= 12 ? 'בטוח לעבודה' : 'רכב בטיפול';
+      svg.querySelector('.hd-ign')!.textContent = s >= 3 ? 'OFF' : 'READY';
+      svg.querySelector('.hd-msd-t')!.textContent = s >= 7 ? 'שלוף ונעול' : s >= 6 ? 'שלוף' : 'מחובר';
+      svg.querySelector('.hd-neg-t')!.textContent = s >= 4 ? 'כבל המינוס מנותק ומבודד' : 'כבל המינוס';
+      svg.querySelector('.hd-min')!.textContent = `${Math.round(st.minutes)}′`;
+      svg.querySelector('.hd-capv')!.textContent = `${Math.round(st.cap)} V`;
     };
     root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paint(); }));
-    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+    svg.querySelectorAll<SVGElement>('.hd-pin').forEach((el) => {
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'נקודת מדידה ' + el.dataset.name);
@@ -228,7 +324,7 @@ const pins: [string, number, number, string][] = [
       clearInterval(timer);
       Object.assign(st, { step: 0, cap: 360, fault: null, minutes: 0 }, s);
       probe.red = ''; probe.black = 'ch'; use = 'red';
-      measured = new Set();
+      before = st.step >= 9; after = found = false; measured = new Map(); // משלב 9 המד כבר נבדק
       paint();
     };
     // ההמתנה: 15 דקות "מהירות" (כ־4 שניות); מתח הקבל דועך אקספוננציאלית
@@ -274,7 +370,7 @@ const pins: [string, number, number, string][] = [
         b.disabled = true; b.dataset.state = 'right';
         const li = document.createElement('li'); li.textContent = STEPS[i][0]; log.append(li);
         const next = () => {
-          st.step = i + 1; paint();
+          st.step = i + 1; before = after = false; measured = new Map(); paint();
           if (st.step === STEPS.length) {
             const ok = mistakes === 0;
             lab.feedback(ok, ok ? 'מושלם! כל 12 השלבים בסדר הנכון, בלי טעויות. הרכב מנותק ומתועד.' : `סיימתם, עם ${mistakes} ${mistakes === 1 ? 'טעות' : 'טעויות'} בסדר. נסו שוב (לחצו על הנקודה של המשימה) עד שתעברו בלי טעויות.`);
@@ -316,14 +412,14 @@ const pins: [string, number, number, string][] = [
       },
       {
         id: 'measure', title: 'שלוש מדידות',
-        setup: () => { reset({ step: 9, cap: 0, minutes: 15 }); },
-        prompt: () => 'הניתוק בוצע וההמתנה הסתיימה. בדקו את המד על המצבר (12V), ובצעו את <b>שלוש</b> המדידות בכניסת המהפך. לחצו "בדיקה" כשסיימתם.',
+        setup: () => { reset({ step: 8, cap: 0, minutes: 15 }); },
+        prompt: () => 'הניתוק בוצע וההמתנה הסתיימה. בדקו את המד על שני הקטבים של מצבר ה־12V, בצעו את <b>שלוש</b> המדידות בכניסת המהפך, ובדקו את המד שוב. לחצו "בדיקה" כשסיימתם.',
         check: () => {
-          if (measured.size < 3) {
-            const miss = [['hvn|hvp', 'HV+ ↔ HV−'], ['ch|hvp', 'HV+ ↔ גוף'], ['ch|hvn', 'HV− ↔ גוף']].filter(([k]) => !measured.has(k)).map(([, t]) => `<bdi dir="ltr">${t}</bdi>`);
-            return [false, `חסרות מדידות: ${miss.join(', ')}.`];
-          }
-          return [true, 'נכון! שלוש המדידות מראות 0 V: אין מתח בין הקטבים, ואף קוטב לא מחובר לגוף. עכשיו בודקים שוב את המד על המצבר, ורק אז נוגעים.'];
+          if (!before) return [false, 'קודם בודקים את המד על מקור חי: אדום על הפלוס של מצבר ה־12V, ושחור על המינוס <b>של המצבר</b>. לא על הגוף, כי כבל המינוס מנותק. אחר כך מודדים.'];
+          const miss = PAIRS.filter(([k]) => !measured.has(k)).map(([, t]) => `<bdi dir="ltr">${t}</bdi>`);
+          if (miss.length) return [false, `חסרות מדידות: ${miss.join(', ')}.`];
+          if (!after) return [false, 'שלוש המדידות מראות 0 V. נשאר לבדוק שוב את המד על המצבר, כדי לדעת שהוא לא התקלקל באמצע.'];
+          return [true, 'נכון! המד תקין לפני המדידות ואחריהן, ושלושתן מראות 0 V: אין מתח בין הקטבים, ואין מתח בין קוטב לגוף. זה לא מוכיח שהבידוד תקין. את הבידוד בודקים במגר.'];
         },
       },
       {
@@ -342,7 +438,7 @@ const pins: [string, number, number, string][] = [
         setup: () => reset({ step: 10, cap: 0, minutes: 15, fault: 'leak' }),
         prompt: () => 'ההמתנה הסתיימה. בצעו את שלוש המדידות. בין HV+ ל־HV− יוצא 0 V. מה המסקנה?',
         options: [
-          { t: 'אסור לגעת: יש מתח בין הקטבים לגוף. עוצרים, מסמנים, ופונים ליצרן', ok: true, why: 'נכון! בין הקטבים 0 V, אבל כל קוטב "צף" 145 V מעל הגוף. מדידה אחת בין הקטבים לא הייתה מגלה את זה, ולכן מודדים שלוש. גוף האדם שנוגע בקוטב ובגוף הרכב סוגר את המעגל.' },
+          { t: 'אסור לגעת: יש מתח בין הקטבים לגוף. עוצרים, מסמנים, ופונים ליצרן', ok: true, why: 'נכון! בין הקטבים 0 V, אבל בין כל קוטב לגוף יש 145 V. באיור רואים מאיפה: ממסר הפלוס מולחם ולא נפתח, והבידוד נפגע בתוך חצי הסוללה העליון. המתח מגיע ל־HV+ דרך הממסר, ול־HV− דרך נגד הפריקה. מי שנוגע בקוטב ובגוף הרכב סוגר את המעגל. מדידה אחת בין הקטבים לא הייתה מגלה את זה.' },
           { t: 'בטוח, כי בין הקטבים 0 V', why: 'זו בדיוק הטעות שהמדידות הנוספות מונעות. מדדו בין כל קוטב לגוף.' },
           { t: 'המכשיר תקול, ממשיכים לעבוד', why: 'בודקים את המכשיר על המצבר. אם הוא מראה 12.6 V, הוא תקין, והמתח אמיתי.' },
           { t: 'ממתינים עוד 15 דקות וממשיכים בלי למדוד', why: 'אף פעם לא ממשיכים בלי מדידה. וזה לא קבל שמתפרק: המתח נשאר קבוע.' },
@@ -350,11 +446,11 @@ const pins: [string, number, number, string][] = [
       },
       {
         id: 'dead-meter', title: 'המד מראה 0 בכל מקום',
-        setup: () => reset({ step: 9, cap: 0, minutes: 15, fault: 'meter' }),
+        setup: () => reset({ step: 8, cap: 0, minutes: 15, fault: 'meter' }),
         prompt: () => 'לפני המדידה, בודקים את המד על מצבר ה־12V (אדום על הפלוס, שחור על המינוס). מה רואים, ומה עושים?',
         options: [
           { t: 'המד מראה 0 על מקור חי: המכשיר תקול. מחליפים מכשיר ומתחילים מחדש', ok: true, why: 'נכון! בגלל זה בודקים את המכשיר <b>לפני</b> המדידה ו<b>אחריה</b>. מכשיר תקול היה מראה 0 V גם על קבל טעון.' },
-          { t: 'מצבר ה־12V ריק, ממשיכים למדוד במהפך', why: 'מצבר 12V שמחובר לרכב לא מראה 0.0 V. וגם אם כן, בודקים את המכשיר על מקור חי אחר. לא מודדים HV עם מכשיר שלא נבדק.' },
+          { t: 'מצבר ה־12V ריק, ממשיכים למדוד במהפך', why: 'מצבר תקין מראה כ־12.6 V, וגם מצבר חלש לא מראה 0.0 V. בכל ספק בודקים את המכשיר על מקור חי אחר. לא מודדים HV עם מכשיר שלא נבדק.' },
           { t: 'הכול תקין, הרכב מנותק', why: 'המד מראה 0 גם על מקור שבטוח חי. אי אפשר לסמוך עליו.' },
           { t: 'מחליפים את הבדקים בלבד', why: 'יכול להיות שזה הבדק, ויכול להיות הנתיך או הסוללה של המכשיר. משתמשים במכשיר שנבדק ועובד.' },
         ],
@@ -374,6 +470,10 @@ const pins: [string, number, number, string][] = [
     const lab = runLab(root, 'hv-disconnect', tasks, {
       onShow: (t) => { if (!t.setup) paint(); },
       speakFix: (s) => s.replace(/HV\+/g, 'פלוס מתח גבוה').replace(/HV−/g, 'מינוס מתח גבוה').replace(/MSD/g, 'תקע שירות').replace(/12V/g, '12 וולט'),
+    });
+    // אחרי התשובה הנכונה מראים באיור את מקור ה־145 V
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (lab.current().id === 'leak' && root.querySelector<HTMLElement>('.lab-fb')!.dataset.ok === 'true') { found = true; paint(); }
     });
   }
 </script>
