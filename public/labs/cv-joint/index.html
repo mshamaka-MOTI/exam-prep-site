@@ -9,49 +9,51 @@
 <style>
 /* =========================================================================
    מפרק קרדן מול מפרק CV. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
-   למעלה: מבט צד על הגלים והמפרקים, עם פס סימון שמראה את הסיבוב. באמצע: שעונים של זווית כל גל.
+   למעלה: הגלים והמפרקים (מזלגות וצלב בתלת־ממד מחושב, מבט צד מעט מלמעלה), עם פס סימון על כל גל. מתחת: שעון לכל גל.
    הגרף: סל"ד היציאה לאורך שני סיבובים של גל הכניסה. מפרק צלב: tan θ₂ = tan θ₁ / cos β.
    ========================================================================= */
 :root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
-#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+#app { display: flex; flex-direction: column; min-height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
 header h1 { margin: 0; font-size: 1.15rem; }
-header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 body[data-layout="figure"] header { display: none; }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
-.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tabs button { min-height: 44px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: .9rem; line-height: 1.2; cursor: pointer; color: var(--ink); }
+.tabs button b { margin-inline-end: 4px; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+button:focus-visible, input:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+main { display: grid; gap: 8px; align-items: start; }
+@media (min-width: 600px) { main { grid-template-columns: 1fr 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 0; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .8rem; }
+svg { display: block; width: 100%; height: auto; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
-.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
-.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.info { margin: 4px 4px 0; font-size: .9rem; color: var(--ink); }
+.bar { display: flex; align-items: center; gap: 8px; }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); white-space: nowrap; }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 180px; font-size: .88rem; color: var(--muted); }
-.bar input[type=range] { flex: 1; accent-color: var(--ink); min-height: 32px; }
+.bar label { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; font-size: .88rem; color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 60px; accent-color: var(--ink); min-height: 44px; }
 .bar output { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 2.6em; direction: ltr; }
-.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .78rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
-.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
-@media (max-width: 560px) {
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #15803d; }
+@media (max-width: 599px) {
   #app { padding: 4px; gap: 5px; }
+  main { gap: 5px; }
+  .card { padding: 4px; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
-  .reads dd { font-size: .9rem; }
+  .tabs button { padding: 3px 2px; font-size: .82rem; }
+  .card h2 { font-size: .9rem; }
+  .bar button.primary { padding: 0 10px; }
+  /* בתוך השיעור ההסבר והמספרים מופיעים ממילא מתחת למודל */
+  body[data-layout="figure"] .info, body[data-layout="figure"] .reads { display: none; }
 }
 </style>
 </head>
@@ -61,26 +63,26 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <h1>מפרק קרדן מול מפרק מהירות קבועה</h1>
     <p>גל הכניסה מסתובב במהירות קבועה. מה קורה לגל שאחרי המפרק? בחרו תרחיש ושנו את הזווית.</p>
   </header>
-  <nav class="tabs" role="tablist" aria-label="תרחישים">
-    <button role="tab" data-s="0" aria-selected="true"><b>1</b>קרדן אחד</button>
-    <button role="tab" data-s="1" aria-selected="false"><b>2</b>שני קרדנים בפאזה</button>
-    <button role="tab" data-s="2" aria-selected="false"><b>3</b>מזלגות לא בפאזה</button>
-    <button role="tab" data-s="3" aria-selected="false"><b>4</b>מפרק CV</button>
-  </nav>
+  <div class="tabs" role="group" aria-label="תרחישים">
+    <button type="button" data-s="0" aria-pressed="true"><b>1</b>קרדן אחד</button>
+    <button type="button" data-s="1" aria-pressed="false"><b>2</b>שניים בפאזה</button>
+    <button type="button" data-s="2" aria-pressed="false"><b>3</b>שניים לא בפאזה</button>
+    <button type="button" data-s="3" aria-pressed="false"><b>4</b>מפרק CV</button>
+  </div>
   <main>
     <section class="card" aria-label="הגלים והמפרקים">
-      <h2><span id="phaseName"></span><small>מוצג לאט פי 30</small></h2>
-      <svg id="ds" viewBox="0 0 400 236" role="img" aria-label="מבט צד: גל הכניסה משמאל, מפרק, ואחריו גל בזווית. על כל גל פס צבעוני שמראה את הסיבוב. מתחת: שעון לכל גל, עם מחוג שמראה את זווית הסיבוב שלו, ואת ההפרש מגל הכניסה"></svg>
+      <h2><span id="phaseName"></span><small>מוצג לאט פי 60</small></h2>
+      <svg id="ds" viewBox="0 0 320 232" role="img"></svg>
     </section>
     <section class="card">
-      <h2><span id="scTitle"></span><small>סל"ד לאורך שני סיבובים</small></h2>
-      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף: ציר אופקי זווית גל הכניסה מ־0 עד 720 מעלות, ציר אנכי סל&quot;ד. הקו האפור הוא גל הכניסה, קבוע. הקו האדום הוא גל היציאה: גל עם שתי פסגות ושני שקעים בכל סיבוב כשהמהירות לא אחידה, וקו ישר כשהיא אחידה"></svg>
+      <h2><span id="scTitle"></span></h2>
+      <svg id="g" viewBox="0 0 320 172" role="img"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
   <div class="bar">
-    <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
-    <label>זווית המפרק β <input id="beta" type="range" min="0" max="45" step="1" value="25" aria-label="זווית המפרק במעלות"><output id="betaOut">25°</output></label>
+    <button class="primary" id="play" type="button">▶ הפעלה</button>
+    <label>זווית <bdi dir="ltr">β</bdi> <input id="beta" type="range" min="0" max="45" step="1" value="25" aria-label="זווית המפרק במעלות"><output id="betaOut">25°</output></label>
   </div>
   <dl class="reads" id="reads"></dl>
 </div>
@@ -98,13 +100,13 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const card = (x, b) => x + wrap(Math.atan2(Math.sin(x), Math.cos(x) * Math.cos(b)) - x);          // מפרק צלב, רציף
 const SC = [
   { title: 'קרדן אחד בזווית', beta: 25, kind: 'single',
-    info: 'מפרק צלב (קרדן) יחיד בזווית: גל הכניסה מסתובב במהירות קבועה, אבל הגל שאחריו מאיץ ומאט פעמיים בכל סיבוב. ב־25° הוא נע בין כ־906 לכ־1,103 סל"ד כשהכניסה 1,000. התוצאה: רעידות ועומס על המפרקים. ככל שהזווית גדולה יותר, התנודה גדולה יותר.' },
+    info: 'מפרק צלב (קרדן) יחיד בזווית: גל הכניסה מסתובב במהירות קבועה, אבל הגל שאחריו מאיץ ומאט פעמיים בכל סיבוב. ב־25° הוא נע בין כ־906 לכ־1,103 סל"ד כשהכניסה 1,000. הוא הכי מהיר כשהזרועות של מזלג הכניסה נמצאות למעלה ולמטה בציור, והכי איטי רבע סיבוב אחר כך. התוצאה: רעידות ועומס. ככל שהזווית גדולה יותר, התנודה גדולה יותר.' },
   { title: 'שני קרדנים באותה פאזה', beta: 25, kind: 'phase',
     info: 'גל הינע עם מפרק בכל קצה: הזוויות שוות, המזלגות של הגל האמצעי באותו מישור, וגל היציאה מקביל לגל הכניסה (תצורת Z). הגל האמצעי עדיין מאיץ ומאט, אבל המפרק השני מבטל את השגיאה, וגל היציאה מסתובב בדיוק כמו גל הכניסה.' },
-  { title: 'מזלגות לא בפאזה (הפרש של 90 מעלות)', beta: 25, kind: 'out',
-    info: 'אותו גל, אבל הורכב "בחצי שן" כך שהמזלגות בשני הקצוות בהפרש של 90°. עכשיו השגיאות לא מתבטלות אלא מצטברות: התנודה ביציאה כמעט כפולה. לכן מסמנים את מיקום המזלגות ואת השגם לפני פירוק, ושן רחבה בשגם מאפשרת הרכבה במצב אחד בלבד.' },
+  { title: 'מזלגות לא בפאזה: הפרש 90°', beta: 25, kind: 'out',
+    info: 'אותו גל הינע, אבל אחרי הפירוק הוא הורכב ברבע סיבוב מהמקום הנכון, ולכן המזלגות שבשני קצותיו בהפרש של 90°. עכשיו השגיאות לא מתבטלות אלא מצטברות, והתנודה ביציאה בערך כפולה. לכן מסמנים את מיקום המזלגות ואת השגם לפני פירוק, ושן רחבה בשגם מאפשרת הרכבה במצב אחד בלבד.' },
   { title: 'מפרק מהירות קבועה (CV)', beta: 35, kind: 'cv',
-    info: 'בהנעה קדמית הגלגל גם פונה בהיגוי, בזוויות של עד כ־45°. במפרק CV עם כדורים (רזפה) הכדורים מוחזקים בכלוב במישור שחוצה את הזווית בין שני הגלים, ולכן הגלגל מסתובב במהירות אחידה בכל זווית. בצד הגיר משתמשים לרוב במפרק טריפוד, שמאפשר גם שינוי אורך.' },
+    info: 'בהנעה קדמית הגלגל גם פונה בהיגוי, והמפרק שלידו עובד בזווית גדולה, עד כ־45° ויותר. במפרק CV עם כדורים (רזפה) הכלוב מחזיק את הכדורים במישור שחוצה את הזווית בין שני הגלים, ולכן הגלגל מסתובב במהירות אחידה בכל זווית. בצד הגיר משתמשים לרוב במפרק טריפוד, שמאפשר גם שינוי אורך.' },
 ];
 function angles(t1, S, b) {                                     // זוויות: כניסה, גל אמצעי, יציאה
   if (S.kind === 'cv') return [t1, null, t1];
@@ -135,101 +137,195 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 12, fill: o.fill || '#3d4657', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
-const COL = ['#5b6576', '#ea7a12', '#b42318'];
+const COL = ['#4b5565', '#b45309', '#b42318'];                 // כניסה, גל הינע, יציאה
+const TINT = ['#dfe3ea', '#fcd9a8', '#f7c4bd'];
+const INK = '#1c2333', BLUE = '#1d5fc4';
 
 /* =========================================================================
-   מבט צד: גלים, מפרקים ופסי סימון. מתחת: שעונים
+   תלת־ממד קטן: x ימינה, y למטה, z אל הצופה. מסתכלים מהצד, מעט מלמעלה.
+   כל חלק הוא גוף קמור, ולכן הצללית שלו היא המעטפת הקמורה של הנקודות המוטלות.
+   ========================================================================= */
+const ELEV = 20 * D2R, CE = Math.cos(ELEV), SE = Math.sin(ELEV), YC = 84;
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => mul(a, 1 / Math.hypot(...a));
+const proj = (p) => [p[0], YC + (p[1] - YC) * CE + p[2] * SE];
+const near = (v) => v[2] * CE - v[1] * SE;                      // כמה קרוב לצופה
+const pathOf = (pts) => 'M' + pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
+function hull(pts3) {
+  const p = pts3.map(proj).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (q) => { const h = []; for (const c of q) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (c[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (c[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(c); } h.pop(); return h; };
+  return pathOf([...half(p), ...half([...p].reverse())]);
+}
+const ring = (c, e1, e2, r, n = 16) => Array.from({ length: n }, (_, i) => add(add(c, e1, r * Math.cos(i * 2 * Math.PI / n)), e2, r * Math.sin(i * 2 * Math.PI / n)));
+
+// מזלג: O מרכז המפרק, a כיוון מהמפרק אל הגל, u כיוון הזרועות. k קנה מידה
+const Y = { r: 15, t: 4.5, w: 7, d: 21 };
+function yoke(out, O, a, u, k, fill) {
+  const v = cross(a, u), r = Y.r * k, t = Y.t * k / 2, w = Y.w * k, d = Y.d * k;
+  const at = (s, uu, vv) => add(add(add(O, a, s), u, uu), v, vv);
+  for (const sg of [1, -1]) {
+    const pts = [];
+    for (const h of [r - t, r + t]) {
+      pts.push(at(d, sg * h, w * 0.85), at(d, sg * h, -w * 0.85));
+      for (let i = 0; i <= 8; i++) { const q = i * Math.PI / 8; pts.push(at(-w * Math.sin(q), sg * h, w * Math.cos(q))); }
+    }
+    const z = sg * r * near(u);
+    out.push({ z, d: hull(pts), fill });
+    if (sg * near(u) > 0.08) out.push({ z: z + 0.1, d: hull(ring(at(0, sg * (r + t), 0), a, v, w * 0.58)), fill: '#fff' });   // מסב הצלב
+  }
+  const br = [], e = 2.2 * k;
+  for (const s of [d - e, d + e]) for (const uu of [-(r + t), r + t]) for (const vv of [-w * 0.85, w * 0.85]) br.push(at(s, uu, vv));
+  out.push({ z: 0.02, d: hull(br), fill });
+  out.push({ z: 0.01, d: hull([...ring(at(d + e, 0, 0), u, v, w * 1.2), ...ring(at(d + 8 * k, 0, 0), u, v, 6)]), fill });
+}
+function spider(out, O, ua, ub, k) {                              // הצלב: שני פינים ניצבים
+  for (const u of [ua, ub]) {
+    const e1 = unit(cross(u, Math.abs(u[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), e2 = cross(u, e1), r = (Y.r - Y.t / 2) * k;
+    out.push({ z: 0, d: hull([...ring(add(O, u, r), e1, e2, 3.1 * k, 10), ...ring(add(O, u, -r), e1, e2, 3.1 * k, 10)]), fill: '#ffd43b' });
+  }
+}
+function rod(out, p1, p2, w1, w2, col, fill, R = 6) {              // גל עגול עם פס סימון מלא, ופס מקווקו בצד הנגדי
+  const a = unit(add(p2, p1, -1)), e1 = cross(a, [0, 0, 1]);
+  out.push({ z: 0.03, d: hull([...ring(p1, e1, [0, 0, 1], R), ...ring(p2, e1, [0, 0, 1], R)]), fill });
+  for (const sg of [1, -1]) {
+    const q = mul(w1, sg * (R - 0.6)); if (near(q) <= 0) continue;
+    const A = proj(add(add(p1, a, 2), q)), B = proj(add(add(p2, a, -2), q));
+    out.push({ z: 0.04, d: `M${A[0].toFixed(1)},${A[1].toFixed(1)}L${B[0].toFixed(1)},${B[1].toFixed(1)}`, line: col, w: (sg > 0 ? 4 : 2) * Math.max(0.35, near(w1) * sg), dash: sg > 0 ? '' : '3 3' });
+  }
+}
+
+/* =========================================================================
+   הציור: גלים ומפרקים, ומתחת שעון לכל גל
    ========================================================================= */
 const ds = document.getElementById('ds');
+const ALT = {
+  single: 'מבט צד: גל הכניסה יוצא מהתיבה, ובקצהו מזלג. צלב צהוב מחבר אותו למזלג של גל היציאה, שנמצא בזווית. שני המזלגות ניצבים זה לזה ומסתובבים',
+  phase: 'גל הינע בין שני מפרקי צלב. המזלגות שבשני קצות גל ההינע באותו מישור, והיציאה מקבילה לכניסה',
+  out: 'גל הינע בין שני מפרקי צלב. המזלג בקצה אחד של גל ההינע מסובב ב־90 מעלות ביחס למזלג שבקצה השני',
+  cv: 'חתך במפרק כדורים בין גל מהגיר לבין הגלגל. הכדורים והכלוב נמצאים במישור שחוצה את הזווית בין שני הגלים',
+};
 let V = {};
-function shaft(p, x1, y1, x2, y2, col, w = 14) {
-  const g = el('g', {}, p), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) / D2R;
-  g.setAttribute('transform', `translate(${x1} ${y1}) rotate(${ang})`);
-  el('rect', { x: 0, y: -w / 2, width: L, height: w, rx: 3, fill: '#d9dee7', stroke: '#5b6576', 'stroke-width': 0.8 }, g);
-  const stripes = [0, 1].map(() => el('rect', { x: 4, width: L - 8, height: 3, rx: 1.5, fill: col }, g));
-  return { g, w, stripes };
-}
-function setStripe(sh, th) {                                  // פס על פני הגל: גובה לפי cos, נראה רק בצד הקרוב
-  sh.stripes.forEach((st, k) => { const a = th + k * Math.PI, y = (sh.w / 2 - 2) * Math.cos(a); st.setAttribute('y', y - 1.5); st.setAttribute('opacity', Math.sin(a) > 0 ? 1 : 0.15); });
-}
-function joint(p, x, y, kind) {
-  const g = el('g', { transform: `translate(${x} ${y})` }, p);
-  if (kind === 'cv') {
-    el('circle', { r: 17, fill: '#c9ced8', stroke: '#1c2333' }, g);
-    el('circle', { r: 11, fill: '#eef1f6', stroke: '#5b6576' }, g);
-    const balls = Array.from({ length: 6 }, () => el('circle', { r: 3.2, fill: '#8a94a6', stroke: '#1c2333', 'stroke-width': 0.6 }, g));
-    return { g, balls };
-  }
-  el('circle', { r: 13, fill: '#fff', stroke: '#1c2333' }, g);
-  const cross = el('g', {}, g);
-  el('rect', { x: -2.5, y: -11, width: 5, height: 22, rx: 2, fill: '#e59a3c', stroke: '#1c2333', 'stroke-width': 0.6 }, cross);
-  el('rect', { x: -11, y: -2.5, width: 22, height: 5, rx: 2, fill: '#e59a3c', stroke: '#1c2333', 'stroke-width': 0.6 }, cross);
-  return { g, cross };
-}
-function dial(p, x, y, name, col) {
-  const g = el('g', { transform: `translate(${x} ${y})` }, p);
-  el('circle', { r: 24, fill: '#fff', stroke: '#c3cad6', 'stroke-width': 1.5 }, g);
-  for (let k = 0; k < 12; k++) { const a = k * 30 * D2R; el('line', { x1: 21 * Math.sin(a), y1: -21 * Math.cos(a), x2: 24 * Math.sin(a), y2: -24 * Math.cos(a), stroke: '#9aa3b2' }, g); }
-  const ref = el('line', { x1: 0, y1: 0, x2: 0, y2: -20, stroke: '#c3cad6', 'stroke-width': 2, 'stroke-dasharray': '2 2' }, g);
-  const hand = el('line', { x1: 0, y1: 0, x2: 0, y2: -20, stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+function dial(p, x, name, col) {
+  const y = 176, g = el('g', { transform: `translate(${x} ${y})` }, p);
+  el('circle', { r: 20, fill: '#fff', stroke: '#8a94a6', 'stroke-width': 1.5 }, g);
+  for (let k = 0; k < 12; k++) { const a = k * 30 * D2R; el('line', { x1: 17 * Math.sin(a), y1: -17 * Math.cos(a), x2: 20 * Math.sin(a), y2: -20 * Math.cos(a), stroke: '#8a94a6' }, g); }
+  const ref = el('line', { x1: 0, y1: 0, x2: 0, y2: -18, stroke: '#4b5565', 'stroke-width': 1.5, 'stroke-dasharray': '3 2' }, g);
+  const hand = el('line', { x1: 0, y1: 0, x2: 0, y2: -16, stroke: col, 'stroke-width': 3.2, 'stroke-linecap': 'round' }, g);
   el('circle', { r: 3, fill: col }, g);
-  lbl(p, x, y + 36, name, { size: 8, bold: true, fill: '#1c2333' });
-  const val = lbl(p, x, y + 47, '', { size: 8, fill: col });
-  return { ref, hand, val };
+  lbl(p, x, y + 35, name, { bold: true, fill: INK });
+  return { ref, hand, val: lbl(p, x, y + 50, '', { fill: col, bold: true }) };
+}
+// מבט לאורך גל ההינע: עיגול הגל ושתי הזרועות של המזלג
+function yokeIcon(p, x, y, n) {
+  const g = el('g', { transform: `translate(${x} ${y})` }, p), t = el('g', {}, g);
+  el('rect', { x: -3, y: -13, width: 6, height: 26, fill: TINT[1], stroke: INK }, t);
+  el('rect', { x: -6, y: -15, width: 12, height: 5, rx: 1, fill: TINT[1], stroke: INK }, t); el('rect', { x: -6, y: 10, width: 12, height: 5, rx: 1, fill: TINT[1], stroke: INK }, t);
+  el('circle', { r: 6, fill: TINT[1], stroke: INK }, g);
+  lbl(g, 0, 4.2, n, { bold: true, fill: INK, halo: false });
+  return t;
 }
 function buildScene(S, b) {
-  ds.replaceChildren();
-  const y0 = 64, xj = 120;
-  el('rect', { x: 0, y: y0 - 22, width: 16, height: 44, rx: 4, fill: '#8a94a6' }, ds);
-  lbl(ds, 8, y0 + 34, S.kind === 'cv' ? 'גיר' : 'תיבה', { size: 8, bold: true, fill: '#1c2333' });
-  const sh = [shaft(ds, 16, y0, xj, y0, COL[0])];
-  const J = [];
-  if (S.kind === 'single' || S.kind === 'cv') {
-    const L = 170, x2 = xj + L * Math.cos(b), y2 = y0 + L * Math.sin(b);
-    sh.push(null, shaft(ds, xj, y0, x2, y2, COL[2]));
-    J.push(joint(ds, xj, y0, S.kind));
-    if (S.kind === 'cv') {
-      const w = el('g', { transform: `translate(${x2} ${y2}) rotate(${b / D2R})` }, ds);
-      el('rect', { x: -6, y: -34, width: 22, height: 68, rx: 7, fill: '#2b303b' }, w);
-      el('rect', { x: -2, y: -20, width: 14, height: 40, rx: 3, fill: '#9aa3b2' }, w);
-      lbl(ds, x2 + 26, y2 - 30, 'גלגל', { size: 8, bold: true, fill: '#1c2333', anchor: 'start' });
-    }
-  } else {
-    const L = 150, xm = xj + L * Math.cos(b), ym = y0 + L * Math.sin(b);
-    sh.push(shaft(ds, xj, y0, xm, ym, COL[1]), shaft(ds, xm, ym, Math.min(392, xm + 120), ym, COL[2]));
-    J.push(joint(ds, xj, y0, 'card'), joint(ds, xm, ym, 'card'));
-    el('rect', { x: Math.min(392, xm + 120) - 4, y: ym - 18, width: 12, height: 36, rx: 3, fill: '#8a94a6' }, ds);
-    lbl(ds, (xj + xm) / 2 + 22 * Math.sin(b) + 4, (y0 + ym) / 2 + 22 * Math.cos(b) + 3, 'גל הינע', { size: 8, fill: COL[1], bold: true });
-  }
-  // קשת הזווית
+  ds.replaceChildren(); ds.setAttribute('aria-label', `${ALT[S.kind]}. מתחת: שעון לכל גל, עם מחוג שמראה את זווית הסיבוב וההפרש מגל הכניסה`);
+  const one = S.kind === 'single' || S.kind === 'cv', k = one ? 1.35 : 1;
+  const xj = one ? 112 : 84, L = S.kind === 'cv' ? 105 : one ? 155 : 122;
+  const dy = L * Math.sin(b), y0 = YC - dy / 2, a1 = [1, 0, 0], a2 = [Math.cos(b), Math.sin(b), 0];
+  const J1 = [xj, y0, 0], J2 = add(J1, a2, L), sy = (y) => proj([0, y, 0])[1], yi = sy(y0);
+  V = { S, b, k, J1, J2, a1, a2, one, y0 };
+  const back = el('g', {}, ds);
+  el('rect', { x: 0, y: yi - 20, width: 15, height: 40, rx: 3, fill: '#8a94a6', stroke: INK }, back);
+  lbl(ds, 2, yi + 35, S.kind === 'cv' ? 'גיר' : 'תיבה', { bold: true, fill: INK, anchor: 'start' });
+  if (!one) { const ye = sy(J2[1]); el('rect', { x: 303, y: ye - 20, width: 15, height: 40, rx: 3, fill: '#8a94a6', stroke: INK }, back); if (ye < 100) lbl(ds, 318, ye + 35, 'סרן', { bold: true, fill: INK, anchor: 'end' }); else lbl(ds, 318, ye - 26, 'סרן', { bold: true, fill: INK, anchor: 'end' }); }
+  // הזווית: המשך ישר של גל הכניסה, וקשת אל הגל שבזווית
   if (b > 0.02) {
-    const r = 42, a2 = b;
-    el('path', { d: `M${xj + r},${y0} A${r},${r} 0 0 1 ${xj + r * Math.cos(a2)},${y0 + r * Math.sin(a2)}`, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.3 }, ds);
-    el('line', { x1: xj, y1: y0, x2: xj + 60, y2: y0, stroke: '#2f6fd6', 'stroke-dasharray': '3 2' }, ds);
-    lbl(ds, xj + r + 12, y0 + 14 * Math.sin(b) + 6, `β = ${Math.round(b / D2R)}°`, { size: 8.5, bold: true, fill: '#2f6fd6', anchor: 'start' });
+    const r = one ? 74 : 52, P = proj([xj + r, y0, 0]), Q = proj(add(J1, a2, r));
+    V.over = el('g', {}, ds);
+    el('line', { x1: xj + (S.kind === 'cv' ? 38 : 24 * k), y1: yi, x2: xj + r + 14, y2: yi, stroke: BLUE, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, V.over);
+    el('path', { d: `M${P}A${r},${r} 0 0 1 ${Q}`, fill: 'none', stroke: BLUE, 'stroke-width': 1.5 }, V.over);
+    const low = b < 16 * D2R;                                     // זווית קטנה: הכיתוב מעל הקו, כדי שלא ישב על הגל
+    lbl(V.over, low ? xj + r - 24 : xj + r + 18, low ? yi - 12 : yi + 4, `β = ${Math.round(b / D2R)}°`, { bold: true, fill: BLUE, anchor: 'start' });
   }
-  // שעונים
-  const yd = 172, names = ['גל הכניסה', 'גל הינע (אמצע)', S.kind === 'cv' ? 'הגלגל' : 'גל היציאה'];
-  const show = S.kind === 'single' || S.kind === 'cv' ? [0, 2] : [0, 1, 2];
-  const xs = show.length === 2 ? [130, 270] : [80, 200, 320];
-  const dials = [];
-  show.forEach((k, j) => (dials[k] = dial(ds, xs[j], yd, names[k], COL[k])));
-  V = { sh, J, dials, kind: S.kind };
+  V.pool = el('g', { stroke: INK, 'stroke-width': 1, 'stroke-linejoin': 'round' }, ds); V.paths = [];
+  if (S.kind === 'single') {
+    el('path', { d: `M${xj - 34},${yi + 51}L${xj - 36},${yi + 5}`, stroke: INK, fill: 'none' }, ds); lbl(ds, xj - 40, yi + 62, 'מזלג', { fill: INK, bold: true });
+    V.lead = el('path', { d: `M${xj + 2},${yi + 51}L${xj},${yi + 5}`, stroke: INK, fill: 'none' }, ds); el('circle', { cx: xj, cy: yi + 4, r: 2, fill: INK }, ds); lbl(ds, xj + 2, yi + 62, 'צלב', { fill: INK, bold: true });
+  }
+  if (S.kind === 'cv') buildCv(b, J1, J2);
+  if (!one) {
+    const ok = S.kind === 'phase';
+    lbl(ds, 316, 12, ok ? 'המזלגות באותו מישור' : 'המזלגות בהפרש 90°', { bold: true, fill: ok ? '#15803d' : '#b42318', anchor: 'end' });
+    V.icons = [yokeIcon(ds, 248, 35, '1'), yokeIcon(ds, 292, 35, '2')];
+    V.tags = [J1, J2].map((J, i) => { const p = proj(add(J, a2, i ? -38 : 38)); const g = el('g', { transform: `translate(${p[0]} ${p[1]})` }, ds); el('circle', { r: 7.5, fill: '#fff', stroke: INK }, g); lbl(g, 0, 4.2, `${i + 1}`, { bold: true, fill: INK, halo: false }); return g; });
+  }
+  const names = ['גל הכניסה', 'גל ההינע', S.kind === 'cv' ? 'הגלגל' : 'גל היציאה'], xs = one ? [62, null, 220] : [52, 160, 268];
+  V.dials = xs.map((x, i) => (x === null ? null : dial(ds, x, names[i], COL[i])));
+}
+// מפרק כדורים בחתך: הפעמון על גל הגלגל, הטבעת הפנימית על הגל מהגיר, והכדורים במישור חוצה הזווית
+function buildCv(b, J1, J2) {
+  const P = (p) => [p[0], p[1]], deg = b / D2R, [x, y] = P(J1), [x2, y2] = P(J2), h = deg / 2;
+  const g = el('g', { stroke: INK, 'stroke-width': 1, 'stroke-linejoin': 'round' }, ds);
+  V.cvBack = el('g', {}, g);
+  const o = el('g', { transform: `translate(${x} ${y}) rotate(${deg})` }, g);
+  el('path', { d: 'M-15,-31A34.4,34.4 0 0 1 29,-18.5L37,-6H46V6H37L29,18.5A34.4,34.4 0 0 1 -15,31L-12,24A26.8,26.8 0 1 0 -12,-24Z', fill: TINT[2] }, o);
+  const c = el('g', { transform: `translate(${x} ${y}) rotate(${h})` }, g);
+  el('rect', { x: -3.5, y: -23.5, width: 7, height: 47, rx: 3, fill: '#c7ced9' }, c);
+  V.inner = el('g', {}, g); el('circle', { cx: x, cy: y, r: 13.5, fill: TINT[0] }, V.inner);
+  V.balls = Array.from({ length: 6 }, () => el('circle', { r: 6, fill: '#ffd43b' }, g));
+  const e1 = [-Math.sin(b / 2), Math.cos(b / 2)], n = 46;
+  el('line', { x1: x - n * e1[0], y1: y - n * e1[1], x2: x + n * e1[0], y2: y + n * e1[1], stroke: BLUE, 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }, ds);
+  lbl(ds, x - n * e1[0] + 6, Math.max(12, y - n * e1[1] + 2), 'מישור הכדורים חוצה את הזווית', { fill: BLUE, bold: true, anchor: 'start' });
+  const w = el('g', { transform: `translate(${x2} ${y2}) rotate(${deg})`, stroke: INK }, ds);
+  el('rect', { x: 0, y: -26, width: 19, height: 52, rx: 6, fill: '#3b4252' }, w); el('rect', { x: -3, y: -15, width: 12, height: 30, rx: 2, fill: '#c7ced9' }, w);
+  V.e1 = e1;
+}
+function paint(list) {                                          // מהרחוק לקרוב
+  list.sort((p, q) => p.z - q.z);
+  while (V.paths.length < list.length) V.paths.push(el('path', {}, V.pool));
+  V.paths.forEach((e, i) => {
+    const q = list[i]; if (!q) { e.setAttribute('d', ''); return; }
+    e.setAttribute('d', q.d); e.setAttribute('fill', q.line ? 'none' : q.fill); e.setAttribute('stroke', q.line || INK);
+    e.setAttribute('stroke-width', q.line ? q.w.toFixed(1) : 1); e.setAttribute('stroke-dasharray', q.dash || '');
+  });
+}
+// כיווני הזרועות: הזרועות במזלג שאחרי הצלב תמיד ניצבות לזרועות שלפניו ולציר הגל שלו
+const turn = (e, th) => add(mul(e, Math.cos(th)), [0, 0, 1], Math.sin(th));
+const UP = [0, -1, 0];                                          // זווית 0: פס הסימון למעלה
+function arms(t1, S, b) {
+  const a1 = [1, 0, 0], a2 = [Math.cos(b), Math.sin(b), 0];
+  const inn = turn(UP, t1), m1 = unit(cross(a2, inn));
+  if (S.kind === 'single') return [inn, m1];
+  const m2 = S.kind === 'phase' ? m1 : unit(cross(a2, m1));       // לא בפאזה: המזלג השני ברבע סיבוב
+  return [inn, m1, m2, unit(cross(a1, m2))];
 }
 function drawScene(a, b) {
-  V.sh.forEach((s, k) => s && a[k] !== null && setStripe(s, a[k]));
-  V.J.forEach((j, k) => {
-    if (j.cross) { const th = k === 0 ? a[0] : a[1]; j.cross.setAttribute('transform', `scale(1 ${Math.max(0.12, Math.abs(Math.cos(th)))})`); }
-    if (j.balls) j.balls.forEach((bl, i) => { const ang = a[0] + i * Math.PI / 3; bl.setAttribute('cx', 13.8 * Math.cos(ang) * Math.cos(b / 2)); bl.setAttribute('cy', 13.8 * Math.sin(ang)); bl.setAttribute('opacity', Math.cos(ang) > -0.2 ? 1 : 0.45); });
-  });
-  V.dials.forEach((d, k) => {
-    if (!d || a[k] === null) return;
-    const deg = (a[k] / D2R) % 360, ref = (a[0] / D2R) % 360;
-    d.hand.setAttribute('transform', `rotate(${deg})`); d.ref.setAttribute('transform', `rotate(${ref})`);
-    const diff = (wrap(a[k] - a[0]) / D2R);
-    d.val.textContent = k === 0 ? `${Math.round(((deg % 360) + 360) % 360)}°` : `הפרש ${diff >= 0 ? '+' : ''}${diff.toFixed(1)}°`;
+  const { S, k, J1, J2, a1, a2, one } = V, e1 = UP, e2 = [Math.sin(b), -Math.cos(b), 0], list = [], D = (Y.d + 7) * k;
+  const back = mul(a1, -1), in0 = [15, J1[1], 0];
+  if (S.kind === 'cv') {
+    rod(list, in0, add(J1, a1, -11), turn(e1, a[0]), 0, COL[0], TINT[0]);
+    rod(list, add(J1, a2, 46), J2, turn(e2, a[2]), 0, COL[2], TINT[2]);
+    // בחתך אין הטיה: מציירים את הגלים במבט צד מלא
+    V.balls.forEach((bl, i) => { const q = a[0] + i * Math.PI / 3, c = 20 * Math.cos(q); bl.setAttribute('cx', J1[0] + c * V.e1[0]); bl.setAttribute('cy', J1[1] + c * V.e1[1]); bl.setAttribute('opacity', Math.sin(q) > -0.05 ? 1 : 0); });
+  } else {
+    const u = arms(a[0], S, b);
+    rod(list, in0, add(J1, back, D), turn(e1, a[0]), 0, COL[0], TINT[0]);
+    yoke(list, J1, back, u[0], k, TINT[0]); spider(list, J1, u[0], u[1], k); yoke(list, J1, a2, u[1], k, TINT[one ? 2 : 1]);
+    if (one) rod(list, add(J1, a2, D), J2, turn(e2, a[2]), 0, COL[2], TINT[2]);
+    else {
+      rod(list, add(J1, a2, D), add(J2, a2, -D), turn(e2, a[1]), 0, COL[1], TINT[1]);
+      yoke(list, J2, mul(a2, -1), u[2], k, TINT[1]); spider(list, J2, u[2], u[3], k); yoke(list, J2, a1, u[3], k, TINT[2]);
+      rod(list, add(J2, a1, D), [303, J2[1], 0], turn(e1, a[2]), 0, COL[2], TINT[2]);
+      const ph = a[1] / D2R; V.icons[0].setAttribute('transform', `rotate(${(ph + 90).toFixed(1)})`); V.icons[1].setAttribute('transform', `rotate(${(ph + (S.kind === 'phase' ? 90 : 0)).toFixed(1)})`);
+    }
+  }
+  paint(list);
+  V.dials.forEach((d, i) => {
+    if (!d) return;
+    const deg = (a[i] / D2R) % 360, diff = wrap(a[i] - a[0]) / D2R;
+    d.hand.setAttribute('transform', `rotate(${deg.toFixed(1)})`); d.ref.setAttribute('transform', `rotate(${((a[0] / D2R) % 360).toFixed(1)})`);
+    d.val.textContent = i === 0 ? `${Math.round((deg + 360) % 360)}°` : `הפרש ${diff > 0.05 ? '+' : ''}${(Math.abs(diff) < 0.05 ? 0 : diff).toFixed(1)}°`;
   });
 }
 
@@ -237,22 +333,25 @@ function drawScene(a, b) {
    הגרף: סל"ד לאורך שני סיבובים של גל הכניסה
    ========================================================================= */
 const gsvg = document.getElementById('g');
-const GW = { x0: 42, x1: 372, y0: 182, y1: 24 }, YMIN = 400, YMAX = 1800;
+const GW = { x0: 42, x1: 306, y0: 136, y1: 26 };
 let G = {};
 function buildGraph(S, b) {
   gsvg.replaceChildren();
-  const X = (deg) => GW.x0 + (GW.x1 - GW.x0) * deg / 720, Y = (n) => GW.y0 - (GW.y0 - GW.y1) * (clamp(n, YMIN, YMAX) - YMIN) / (YMAX - YMIN);
-  for (let n = YMIN; n <= YMAX; n += 200) { el('line', { x1: GW.x0, y1: Y(n), x2: GW.x1, y2: Y(n), stroke: n === 1000 ? '#c3cad6' : '#e9ecf2' }, gsvg); if (n % 400 === 0) lbl(gsvg, GW.x0 - 4, Y(n) + 3, fmt(n), { size: 7.5, anchor: 'end', halo: false }); }
-  for (let d = 0; d <= 720; d += 90) lbl(gsvg, X(d), GW.y0 + 11, `${d}°`, { size: 7.5, halo: false });
-  lbl(gsvg, GW.x1, GW.y0 + 23, 'זווית גל הכניסה', { size: 8, anchor: 'end' });
-  lbl(gsvg, GW.x0 - 4, GW.y1 - 9, 'סל"ד', { size: 8, anchor: 'end', bold: true });
-  const path = (k, col, w, dash) => { let d = ''; for (let deg = 0; deg <= 720; deg += 3) { const sp = speeds(deg * D2R, S, b)[k]; if (sp === null) return; d += `${d ? 'L' : 'M'}${X(deg).toFixed(1)},${Y(sp).toFixed(1)}`; } el('path', { d, fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': dash || '' }, gsvg); };
-  path(0, COL[0], 2, '5 3');
-  if (S.kind === 'phase' || S.kind === 'out') path(1, COL[1], 1.6);
-  path(2, COL[2], 2.4);
-  const lg = [[COL[0], 'כניסה'], ...(S.kind === 'phase' || S.kind === 'out' ? [[COL[1], 'גל הינע']] : []), [COL[2], S.kind === 'cv' ? 'גלגל' : 'יציאה']];
-  lg.forEach(([c, t], j) => { const x = GW.x1 - 4 - j * 72; el('rect', { x: x - 10, y: 6, width: 10, height: 8, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 14, 13.5, t, { size: 8, anchor: 'end' }); });
-  G = { X, Y, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dot: el('circle', { r: 4, fill: COL[2], stroke: '#fff', 'stroke-width': 1.5 }, gsvg) };
+  // אותו סולם לכל התרחישים באותה זווית, כדי שאפשר יהיה להשוות. מעל 30° הסולם גדל
+  const wide = b > 30.5 * D2R, YMIN = wide ? 400 : 600, YMAX = wide ? 2000 : 1400, two = S.kind === 'phase' || S.kind === 'out';
+  const X = (deg) => GW.x0 + (GW.x1 - GW.x0) * deg / 720, Yy = (n) => GW.y0 - (GW.y0 - GW.y1) * (clamp(n, YMIN, YMAX) - YMIN) / (YMAX - YMIN);
+  for (let n = YMIN; n <= YMAX; n += wide ? 400 : 200) { el('line', { x1: GW.x0, y1: Yy(n), x2: GW.x1, y2: Yy(n), stroke: '#dfe3ea' }, gsvg); lbl(gsvg, GW.x0 - 4, Yy(n) + 4, fmt(n), { anchor: 'end', halo: false }); }
+  for (let d = 0; d <= 720; d += 180) { el('line', { x1: X(d), y1: GW.y1, x2: X(d), y2: GW.y0, stroke: '#dfe3ea' }, gsvg); lbl(gsvg, X(d), GW.y0 + 15, `${d}°`, { halo: false }); }
+  lbl(gsvg, GW.x1, GW.y0 + 31, 'זווית גל הכניסה', { anchor: 'end' });
+  lbl(gsvg, 2, 12, 'סל"ד', { anchor: 'start', bold: true });
+  const path = (k, w, dash) => { let d = ''; for (let deg = 0; deg <= 720; deg += 3) d += `${d ? 'L' : 'M'}${X(deg).toFixed(1)},${Yy(speeds(deg * D2R, S, b)[k]).toFixed(1)}`; el('path', { d, fill: 'none', stroke: COL[k], 'stroke-width': w, 'stroke-dasharray': dash }, gsvg); };
+  if (two) path(1, 1.8, '2 3');
+  path(2, 2.6, '');
+  path(0, 2, '7 5');
+  const lg = [[0, 'כניסה', '7 4', 2], ...(two ? [[1, 'גל ההינע', '2 3', 2]] : []), [2, S.kind === 'cv' ? 'גלגל' : 'יציאה', '', 2.6]], xs = two ? [314, 236, 142] : [314, 220];
+  lg.forEach(([c, t, dash, w], j) => { el('line', { x1: xs[j] - 20, x2: xs[j], y1: 8, y2: 8, stroke: COL[c], 'stroke-width': w, 'stroke-dasharray': dash }, gsvg); lbl(gsvg, xs[j] - 24, 12, t, { fill: COL[c], bold: true, anchor: 'end' }); });
+  gsvg.setAttribute('aria-label', `גרף: סל"ד של כל גל לאורך שני סיבובים של גל הכניסה. הכניסה קבועה, 1,000 סל"ד. ${S.kind === 'single' || S.kind === 'out' ? 'היציאה עולה ויורדת פעמיים בכל סיבוב' : 'היציאה היא קו ישר על 1,000'}`);
+  G = { X, Y: Yy, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: INK, 'stroke-dasharray': '3 2' }, gsvg), dot: el('circle', { r: 5, fill: COL[2], stroke: '#fff', 'stroke-width': 1.5 }, gsvg) };
 }
 function drawGraph(t1, sp) {
   const deg = ((t1 / D2R) % 720 + 720) % 720, x = G.X(deg);
@@ -264,6 +363,8 @@ function drawGraph(t1, sp) {
 const q = new URLSearchParams(location.search);
 document.body.dataset.layout = q.get('layout') || 'sheet';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// בלי תנועה: לפי המכשיר או לפי כפתור הנגישות של האתר
+const calm = () => { try { return reduce || parent.document.documentElement.classList.contains('a11y-motion'); } catch { return reduce; } };
 let t1 = 0, playing = !(q.get('still') === '1' || reduce), cur = -1, beta = 25 * D2R;
 const betaIn = document.getElementById('beta');
 function rebuild() { const S = SC[cur]; buildScene(S, beta); buildGraph(S, beta); render(); }
@@ -272,7 +373,7 @@ function show(i) {
   cur = i; beta = SC[i].beta * D2R; betaIn.value = SC[i].beta; document.getElementById('betaOut').textContent = `${SC[i].beta}°`;
   document.getElementById('scTitle').textContent = SC[i].title;
   document.getElementById('scInfo').textContent = SC[i].info;
-  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
   rebuild();
 }
 betaIn.oninput = () => { beta = +betaIn.value * D2R; document.getElementById('betaOut').textContent = `${betaIn.value}°`; rebuild(); };
@@ -283,7 +384,7 @@ function render() {
   const S = SC[cur], a = angles(t1, S, beta), sp = speeds(t1, S, beta);
   drawScene(a, beta); drawGraph(t1, sp);
   const [lo, hi] = rangeOf(S), uneven = hi - lo > 2;
-  const name = uneven ? 'מהירות לא אחידה' : 'מהירות אחידה', color = uneven ? '#b42318' : '#16a34a';
+  const name = uneven ? 'מהירות לא אחידה' : 'מהירות אחידה', color = uneven ? '#b42318' : '#15803d';
   document.getElementById('phaseName').textContent = name; document.getElementById('phaseName').style.color = color;
   const diff = wrap(a[2] - a[0]) / D2R;
   const r = [
@@ -309,12 +410,12 @@ function render() {
 let last = performance.now();
 function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
-  if (playing) t1 = (t1 + (RPM / 60) * 2 * Math.PI * dt / 30) % (4 * Math.PI);          // מוצג לאט פי 30
+  if (playing) t1 = (t1 + (RPM / 60) * 2 * Math.PI * dt / 60) % (4 * Math.PI);          // מוצג לאט פי 60
   render();
   requestAnimationFrame(loop);
 }
 const playBtn = document.getElementById('play');
-function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; }
 playBtn.onclick = () => setPlaying(!playing);
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
 addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4' && e.target.tagName !== 'INPUT') show(+e.key - 1); });
@@ -323,10 +424,10 @@ addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4' && e.targe
 window.__sheet = {
   setPlaying, setLayer() {},
   jumpTo(t) { t1 = (+t * 2 * Math.PI) % (4 * Math.PI); render(); },
-  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(!calm()); } } },
 };
 const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
-t1 = q.has('t') ? +q.get('t') * D2R : playing ? 0 : 50 * D2R;
+t1 = q.has('t') ? +q.get('t') * D2R : playing ? 0 : 20 * D2R;
 setPlaying(playing);
 render();
 requestAnimationFrame(loop);
