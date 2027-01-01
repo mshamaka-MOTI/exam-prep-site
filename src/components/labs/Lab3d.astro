@@ -1,5 +1,8 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import Icon from '../Icon.astro';
+import { rotateById } from '../../lib/answer-order';
 // מעבדה תלת־ממדית כללית (Inkworks + three.js r169, public/labs/<dir>/). משמשת את Motor3dLab ו־Ev3dLab.
 // כמו Engine3dLab: לא נטען כלום מהמודל עד הלחיצה. קודם תמונה ("פוסטר") וכפתור, ורק אחרי הלחיצה נוצר ה־iframe.
 // בלי JavaScript, בהדפסה ובלי WebGL: התמונה וההסבר. התשובה לשאלת הניבוי לא נשמרת ולא נשלחת.
@@ -39,13 +42,16 @@ interface Props {
 }
 const p = Astro.props;
 const base = url(`/labs/${p.dir}/`);
+// גם דפי SVG שטוחים משתמשים בעטיפה הזאת. תלת־ממד רק כשיש בתיקייה מודל (אותו כלל כמו ב־labs-catalog.ts)
+const flat = !fs.existsSync(path.join(process.cwd(), 'public', 'labs', p.dir, 'js', 'mechanisms'));
+const options = rotateById(p.question.options, p.id);
 const W = p.posterW ?? 760, H = p.posterH ?? 560;
 const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
 const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
 const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
 ---
 
-<section class:list={['lab card l3d', { 'l3d-fit': p.fit }]} data-lab={p.id} data-l3d data-src={url(`/labs/${p.dir}/index.html?layout=figure${p.live ? '' : '&still=1'}`)} data-live={p.live ? '' : undefined} data-frame-title={p.frameTitle}
+<section class:list={['lab card l3d', { 'l3d-fit': p.fit }]} data-lab={p.id} data-l3d data-src={url(`/labs/${p.dir}/index.html?layout=figure${p.live ? '' : '&still=1'}`)} data-live={p.live ? '' : undefined} data-flat-page={flat ? '' : undefined} data-frame-title={p.frameTitle}
   data-right={p.question.right} data-wrong={p.question.wrong} data-step-title={p.stepTitle}>
   <h2>{p.stepTitle}</h2>
   <p class="lab-meta"><span class="chip">כ־{p.minutes} דקות</span> <span set:html={p.goal} /></p>
@@ -58,8 +64,8 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
       <figcaption class="l3d-cap muted" set:html={p.caption} />
     </figure>
     <div class="l3d-start no-print" data-js-only hidden style={`aspect-ratio:${W}/${H}`}>
-      <button type="button" class="btn btn-main l3d-load"><Icon name="play" /> הפעלת המודל התלת־ממדי</button>
-      <span class="l3d-size">המודל נטען רק אחרי הלחיצה (כ־<bdi dir="ltr">{p.sizeKB} KB</bdi>).</span>
+      <button type="button" class="btn btn-main l3d-load"><Icon name="play" /> {flat ? 'הפעלת האנימציה' : 'הפעלת המודל התלת־ממדי'}</button>
+      <span class="l3d-size">{flat ? 'האנימציה נטענת' : 'המודל נטען'} רק אחרי הלחיצה (כ־<bdi dir="ltr">{p.sizeKB} KB</bdi>).</span>
     </div>
     <div class="l3d-frame" hidden></div>
     <p class="l3d-nogl lab-fb" data-ok="false" hidden>הדפדפן או המחשב הזה לא תומכים בגרפיקה תלת־ממדית (WebGL), ולכן מוצגת תמונה.</p>
@@ -78,9 +84,9 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
     <div class="l3d-step" data-step="1" hidden>
       <p><b>{p.question.q}</b></p>
       <div class="lab-btns" role="group" aria-label="תשובות">
-        {p.question.options.map((o) => <button type="button" class="btn option" data-ans={o.ok ? '1' : '0'}>{o.label}</button>)}
+        {options.map((o) => <button type="button" class="btn option" data-ans={o.ok ? '1' : '0'}>{o.label}</button>)}
       </div>
-      <p class="lab-fb l3d-qfb" hidden></p>
+      <p class="lab-fb l3d-qfb" aria-live="polite" hidden></p>
       {NARRATION[p.id] && <div class="lab-btns"><button type="button" class="btn btn-main narr-continue" hidden>המשך ההסבר</button></div>}
     </div>
     <div class="l3d-step" data-step="2" hidden><p>{p.motionText}</p></div>
@@ -107,7 +113,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
   <slot />
 
   <p class="l3d-tools no-print" data-js-only hidden>
-    <a class="btn" href={base + 'index.html?layout=sheet'} target="_blank" rel="noopener">מסך מלא: המודל עם כל הלוחות <span aria-hidden="true">↗</span></a>
+    <a class="btn" href={base + 'index.html?layout=sheet'} target="_blank" rel="noopener">מסך מלא: {flat ? 'האנימציה' : 'המודל'} עם כל הלוחות <span aria-hidden="true">↗</span></a>
   </p>
 
   {practice.length > 0 && (
@@ -201,7 +207,7 @@ const practice = (p.practice[topicId] || []).filter((q) => !isHeld(q.id));
     root.querySelectorAll<HTMLElement>('[data-js-only]').forEach((el) => (el.hidden = false));
     const narr = root.querySelector<HTMLElement>('.narr');
     if (narr) mountNarration(narr, root);
-    if (!hasGL) {
+    if (!hasGL && !root.hasAttribute('data-flat-page')) {   // ציור SVG שטוח לא צריך WebGL
       $('.l3d-start').hidden = true;
       $('.l3d-tools').hidden = true;
       $('.l3d-nogl').hidden = false;

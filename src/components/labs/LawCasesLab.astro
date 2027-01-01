@@ -210,7 +210,8 @@ const head = which === 'labor' ? 'דיני עבודה במוסך' : which === 'm
       renderStep();
     };
     const startWalk = (c: Case, b: HTMLElement, rep: boolean, picker = '') => {
-      walk = { c, step: 0, picks: [], done: false, mistakes: 0 };
+      // בקובץ המקרים התשובה הנכונה כתובה ראשונה, ולכן מערבבים את סדר הבחירות בכל התחלה
+      walk = { c: { ...c, steps: c.steps.map((s) => ({ ...s, choices: shuffle(s.choices) })) }, step: 0, picks: [], done: false, mistakes: 0 };
       box = b; reportIt = rep;
       b.innerHTML = `${picker}<div class="lc-body"></div><div class="lc-nav"><button type="button" class="btn btn-main lc-next" hidden>לשלב הבא ←</button><button type="button" class="btn lc-again" hidden>מתחילים את המקרה מחדש</button></div>`;
       b.querySelector('.lc-next')!.addEventListener('click', () => {

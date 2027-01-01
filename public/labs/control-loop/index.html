@@ -208,7 +208,7 @@ const GX = 287, GY = 258;                                   // מרכז המד
   const s = dia;
   const defs = el('defs', {}, s);
   const mk = (id, c) => { const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs); el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c }, m); };
-  mk('ak', WIRE); mk('ag', '#9aa3b2'); mk('ar', RED); mk('av', VIO);
+  mk('ak', WIRE); mk('ag', '#9aa3b2'); mk('ar', RED); mk('av', VIO); mk('ab', BLU);
   const cp = el('clipPath', { id: 'scene' }, defs); el('rect', { x: 95, y: 130, width: 340, height: 150 }, cp);
 
   const box = (x, y, w, h, fill, stroke, role, name) => {
@@ -287,21 +287,25 @@ const GX = 287, GY = 258;                                   // מרכז המד
   // ---- הדוגמה: מנוע, מקרן ומאוורר ----
   D.fan = el('g', { transform: 'translate(-48 62)' }, s);
   const F = D.fan;
-  D.hoseT = el('path', { d: 'M202,196 C176,196 172,180 148,180', fill: 'none', stroke: '#ef4444', 'stroke-width': 8 }, F);
-  D.hoseB = el('path', { d: 'M148,256 C172,256 176,240 202,240', fill: 'none', stroke: '#60a5fa', 'stroke-width': 8 }, F);
+  D.hoseT = el('path', { d: 'M202,192 C188,192 188,178 172,178 H84', fill: 'none', stroke: '#ef4444', 'stroke-width': 8 }, F);
+  D.hoseB = el('path', { d: 'M84,258 H172 C188,258 188,244 202,244', fill: 'none', stroke: '#60a5fa', 'stroke-width': 8 }, F);
   D.eng = el('rect', { x: 202, y: 184, width: 66, height: 66, rx: 6, fill: '#fde2e2', stroke: '#3a4152', 'stroke-width': 1.6 }, F);
   for (let k = 0; k < 4; k++) el('rect', { x: 209 + k * 14, y: 176, width: 10, height: 8, rx: 1.5, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1 }, F);
   lbl(F, 235, 222, 'מנוע', { size: 14, bold: true, fill: INK, halo: false });
-  el('rect', { x: 120, y: 170, width: 28, height: 96, rx: 3, fill: '#e5e9f0', stroke: '#3a4152', 'stroke-width': 1.6 }, F);
-  for (let y = 177; y < 264; y += 8) el('line', { x1: 122, y1: y, x2: 146, y2: y, stroke: '#7b8494', 'stroke-width': 1.2 }, F);
-  lbl(F, 138, 283, 'מקרן', { fill: INK });
-  el('circle', { cx: 86, cy: 218, r: 30, fill: '#f4f6fa', stroke: '#5b6576', 'stroke-width': 1.6 }, F);
+  // המקרן בחזית (משמאל), והמאוורר בינו לבין המנוע: הוא מושך אוויר מבחוץ דרך המקרן
+  el('rect', { x: 56, y: 170, width: 28, height: 96, rx: 3, fill: '#e5e9f0', stroke: '#3a4152', 'stroke-width': 1.6 }, F);
+  for (let y = 177; y < 264; y += 8) el('line', { x1: 58, y1: y, x2: 82, y2: y, stroke: '#7b8494', 'stroke-width': 1.2 }, F);
+  lbl(F, 71, 283, 'מקרן', { fill: INK });
+  el('circle', { cx: 120, cy: 218, r: 28, fill: '#f4f6fa', stroke: '#5b6576', 'stroke-width': 1.6 }, F);
   D.blades = el('g', {}, F);
-  for (let k = 0; k < 5; k++) el('ellipse', { cx: 86, cy: 203, rx: 6, ry: 14, fill: '#64748b', transform: `rotate(${k * 72} 86 218)` }, D.blades);
-  el('circle', { cx: 86, cy: 218, r: 5, fill: WIRE }, F);
-  lbl(F, 82, 283, 'מאוורר', { fill: INK });
-  D.sens = el('circle', { cx: 176, cy: 189, r: 6, fill: VIO, stroke: '#fff', 'stroke-width': 1.6 }, F);
-  lbl(F, 176, 172, 'חיישן', { fill: VIO, bold: true });
+  for (let k = 0; k < 5; k++) el('ellipse', { cx: 120, cy: 204, rx: 5.6, ry: 13, fill: '#64748b', transform: `rotate(${k * 72} 120 218)` }, D.blades);
+  el('circle', { cx: 120, cy: 218, r: 5, fill: WIRE }, F);
+  lbl(F, 120, 283, 'מאוורר', { fill: INK });
+  D.air = el('g', {}, F);
+  el('path', { d: 'M156,226 H190', fill: 'none', stroke: BLU, 'stroke-width': 2.2, 'marker-end': 'url(#ab)' }, D.air);
+  lbl(D.air, 173, 243, 'אוויר', { fill: BLU });
+  D.sens = el('circle', { cx: 174, cy: 178, r: 6, fill: VIO, stroke: '#fff', 'stroke-width': 1.6 }, F);
+  lbl(F, 174, 201, 'חיישן', { fill: VIO, bold: true });
   D.fanChip = el('g', {}, s);
   D.fanChipR = el('rect', { x: 8, y: 206, width: 98, height: 21, rx: 5, fill: '#eef1f6', stroke: '#8a93a3' }, D.fanChip);
   D.fanChipT = lbl(D.fanChip, 57, 221, '', { bold: true, fill: INK, halo: false });
@@ -327,7 +331,8 @@ function buildGauge(S) {
   for (let v = lo; v <= hi; v += st) {
     const f = (v - lo) / (hi - lo), [x1, y1] = gaugeXY(f, 46), [x2, y2] = gaugeXY(f, 40), [xt, yt] = gaugeXY(f, 29);
     el('line', { x1, y1, x2, y2, stroke: '#5b6576', 'stroke-width': 1.4 }, D.gTicks);
-    if ((v - lo) % (2 * st) === 0) lbl(D.gTicks, xt, yt + 4.5, `${v}`, { size: 12.5, halo: false });
+    // בלי מספר ליד הערך הרצוי, כי המחט עומדת שם רוב הזמן והערך כתוב ממילא למטה
+    if (fan ? v !== 90 : v < 60 || v > 80) lbl(D.gTicks, xt, yt + 4.5, `${v}`, { size: 12.5, halo: false });
   }
   const mark = (v, c, w) => { const f = (v - lo) / (hi - lo), [x1, y1] = gaugeXY(f, 47), [x2, y2] = gaugeXY(f, 37); el('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': w }, D.gTicks); };
   if (fan) { mark(FAN.on, BLU, 2.6); mark(FAN.off, '#c2410c', 2.6); }
@@ -380,7 +385,8 @@ function drawDia(s, S, dt, wall) {
     D.hillTxt.textContent = s.L > 7.5 ? 'עלייה: צריך עוד גז' : s.L > 0.5 ? 'שיפוע משתנה' : '';
   } else {
     spin += s.ua / 100 * dt * 900;
-    D.blades.setAttribute('transform', `rotate(${spin % 360} 86 218)`);
+    D.blades.setAttribute('transform', `rotate(${spin % 360} 120 218)`);
+    D.air.style.display = s.on ? '' : 'none';
     const hot = clamp((s.Tc - 84) / 12, 0, 1);
     D.hoseT.setAttribute('stroke', mix('#f59e0b', '#dc2626', hot));
     D.hoseB.setAttribute('stroke', mix('#93c5fd', '#f59e0b', clamp(hot - s.ua / 200, 0, 1)));
@@ -424,7 +430,7 @@ function buildGraph(i) {
   lbl(gsvg, GW.x1, GW.o1 - 10, fan ? 'יציאת הבקר: 100 פועל, 0 כבוי' : 'יציאת הבקר: פתיחת המצערת', { anchor: 'end', fill: BRN, bold: true });
   for (let t = 0; t <= S.T; t += S.T > 40 ? 10 : 5) lbl(gsvg, X(t), GW.o0 + 16, `${t}`, { size: 12.5, halo: false });
   lbl(gsvg, (GW.x0 + GW.x1) / 2, GW.o0 + 33, 'זמן (s)', {});
-  if (fan) [[FAN.on, BLU, 'הפעלה ב־93°C'], [FAN.off, '#c2410c', 'כיבוי ב־87°C']].forEach(([v, c, t]) => { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: c, 'stroke-dasharray': '2 3' }, gsvg); lbl(gsvg, GW.x0 + 5, Y(v) + (v > 90 ? -5 : 15), t, { anchor: 'start', fill: c }); });
+  if (fan) [[FAN.on, BLU, 'הפעלה ב־93°C', 25.5], [FAN.off, '#c2410c', 'כיבוי ב־87°C', 40]].forEach(([v, c, t, tx]) => { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: c, 'stroke-dasharray': '2 3' }, gsvg); lbl(gsvg, X(tx), Y(v) + (v > 90 ? -5 : 15), t, { fill: c }); });
   let meas = '', back = '', out = '', dsp = '';
   tab.forEach((s, j) => { if (j % 2) return; const x = X(s.t); meas += `${x},${Y(s.y)} `; back = `${x},${Y(s.r)} ` + back; out += `${j ? 'L' : 'M'}${x},${YO(s.u)}`; });
   el('polygon', { points: meas + back, fill: '#fecaca', opacity: 0.75 }, gsvg);

@@ -253,15 +253,17 @@ function draw1(S) {
   K.pedZone.setAttribute('points', ped.map((p) => p.join(',')).join(' ')); K.carZone.setAttribute('points', car.map((p) => p.join(',')).join(' '));
   const cross = []; for (let i = 0; i < 4; i++) { const a = rect[i], c = rect[(i + 1) % 4], fa = f(a), fc = f(c); if ((fa >= 0) !== (fc >= 0)) { const t = fa / (fa - fc); cross.push([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]); } }
   if (cross.length >= 2) { K.line.setAttribute('x1', cross[0][0]); K.line.setAttribute('y1', cross[0][1]); K.line.setAttribute('x2', cross[1][0]); K.line.setAttribute('y2', cross[1][1]); K.line.setAttribute('opacity', 1); } else K.line.setAttribute('opacity', 0);
-  const cen = (poly) => poly.length ? [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length] : [-99, -99];
-  const c1 = cen(ped), c2 = cen(car); K.zl1.setAttribute('x', c1[0]); K.zl1.setAttribute('y', c1[1]); K.zl2.setAttribute('x', c2[0]); K.zl2.setAttribute('y', c2[1]);
+  // שמות האזורים בפינות שאין בהן דוגמאות, ורק כשהפינה באמת בצד הנכון של הקו
+  const c1 = [X1(0.48), Y1(2.24)], c2 = [X1(2.0), Y1(1.0)];
+  [[K.zl1, c1], [K.zl2, c2]].forEach(([e, c]) => { e.setAttribute('x', c[0]); e.setAttribute('y', c[1]); });
   K.wtxt.textContent = `w₁ = ${w[0].toFixed(2)} · w₂ = ${w[1].toFixed(2)} · b = ${b.toFixed(2)} · η = ${ETA1}`;
   PTS.forEach((p, i) => { const [a, c] = nx(p), ok = (w[0] * a + w[1] * c + b >= 0 ? 1 : -1) === p.y; K.dots[i].setAttribute('stroke', ok ? '#fff' : BAD); K.dots[i].setAttribute('stroke-width', ok ? 1 : 2.2); });
-  const zo = S.cur && S.cur.err ? 0 : 1; K.zl1.setAttribute('opacity', zo); K.zl2.setAttribute('opacity', zo);   // בזמן טעות רק ההודעה
+  const zo = S.cur && S.cur.err ? 0 : 1; K.zl1.setAttribute('opacity', f(c1) > 0 ? zo : 0); K.zl2.setAttribute('opacity', f(c2) < 0 ? zo : 0);   // בזמן טעות רק ההודעה
   if (S.cur) {
     const p = PTS[S.cur.i], x = X1(p.w), y = Y1(p.h);
     K.ring.setAttribute('cx', x); K.ring.setAttribute('cy', y); K.ring.setAttribute('stroke', S.cur.err ? BAD : OK); K.ring.setAttribute('opacity', 1);
-    K.tag.setAttribute('x', clamp(x, 120, 244)); K.tag.setAttribute('y', y < 84 ? y + 24 : y - 14); K.tag.setAttribute('fill', S.cur.err ? BAD : '#15803d');
+    // הודעת טעות: בתחתית השטח, במקום פנוי מנקודות. "נכון": ליד הנקודה עצמה
+    K.tag.setAttribute('x', S.cur.err ? 178 : x); K.tag.setAttribute('y', S.cur.err ? Y1(1.0) : y < 84 ? y + 24 : y - 14); K.tag.setAttribute('fill', S.cur.err ? BAD : '#15803d');
     K.tag.textContent = S.cur.err ? (p.y > 0 ? 'טעות: אמר "רכב". מתקנים' : 'טעות: אמר "הולך רגל". מתקנים') : 'נכון ✓';
   } else { K.ring.setAttribute('opacity', 0); K.tag.textContent = ''; }
 }
@@ -322,23 +324,25 @@ function draw2(S) {
 }
 function graph2(gd) {
   gsvg.replaceChildren(); const g = { x0: 30, x1: 326, y0: 126, y1: 30 }, maxL = 4;
-  const X = (n) => g.x0 + (g.x1 - g.x0) * n / NSTEP, Y = (L) => g.y0 - (g.y0 - g.y1) * Math.min(L, maxL) / maxL;
+  const X = (n) => g.x0 + (g.x1 - g.x0) * n / NSTEP, Y = (L) => g.y0 - (g.y0 - g.y1) * L / maxL;
+  // עקומה שיוצאת מהגרף נחתכת בקצה העליון, כדי שלא תיראה כאילו השגיאה מתייצבת
+  const cp = el('clipPath', { id: 'cg2' }, el('defs', {}, gsvg)); el('rect', { x: g.x0 - 3, y: g.y1 - 2, width: g.x1 - g.x0 + 6, height: g.y0 - g.y1 + 5 }, cp);
   for (let L = 0; L <= maxL; L += 1) { el('line', { x1: g.x0, y1: Y(L), x2: g.x1, y2: Y(L), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, g.x0 - 4, Y(L) + 4.5, `${L}`, { size: 12.5, anchor: 'end', halo: false }); }
   for (let n = 0; n <= NSTEP; n += 5) lbl(gsvg, X(n), g.y0 + 15, `${n}`, { size: 12.5, halo: false });
   lbl(gsvg, g.x1, g.y0 + 33, 'מספר הצעד', { size: 12.5, anchor: 'end', bold: true, fill: '#1c2333' });
   lbl(gsvg, 2, 13, 'השגיאה L', { size: 12.5, anchor: 'start', bold: true, fill: '#1c2333' });
   // עקומת רפאים של התרחיש השני, להשוואה
   const other = GD[gd === 1 ? 2 : 1];
-  el('polyline', { points: other.path.map((p, n) => `${X(n).toFixed(1)},${Y(loss(p)).toFixed(1)}`).join(' '), fill: 'none', stroke: '#c5cdd8', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, gsvg);
+  el('polyline', { points: other.path.map((p, n) => `${X(n).toFixed(1)},${Y(loss(p)).toFixed(1)}`).join(' '), fill: 'none', stroke: '#8792a3', 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'clip-path': 'url(#cg2)' }, gsvg);
   lbl(gsvg, g.x1 - 4, gd === 1 ? g.y1 + 13 : g.y0 - 30, gd === 1 ? `מקווקו: η = ${other.eta.toFixed(2)} (מתבדר)` : `מקווקו: η = ${other.eta.toFixed(2)}`, { size: 12.5, anchor: 'end' });
-  G = { X, Y, line: el('polyline', { fill: 'none', stroke: gd === 2 ? BAD : OK, 'stroke-width': 2.4 }, gsvg), dot: el('circle', { r: 4, fill: '#e8772e', stroke: '#fff', 'stroke-width': 1.3 }, gsvg), maxL, top: lbl(gsvg, g.x1 - 4, g.y1 - 4, '', { size: 12.5, anchor: 'end', bold: true, fill: BAD }) };
+  G = { X, Y, line: el('polyline', { fill: 'none', stroke: gd === 2 ? BAD : OK, 'stroke-width': 2.4, 'clip-path': 'url(#cg2)' }, gsvg), dot: el('circle', { r: 4, fill: '#e8772e', stroke: '#fff', 'stroke-width': 1.3 }, gsvg), maxL, top: lbl(gsvg, g.x1 - 4, g.y1 - 4, '', { size: 12.5, anchor: 'end', bold: true, fill: BAD }) };
   document.getElementById('gTitle').textContent = 'השגיאה בכל צעד';
 }
 function drawG2(S) {
   const pts = S.path.slice(0, S.n + 1).map((p, n) => [G.X(n), G.Y(loss(p))]);
   if (S.next) pts.push([G.X(S.n + S.ee), G.Y(loss(S.path[S.n]) + (loss(S.next) - loss(S.path[S.n])) * S.ee)]);
   G.line.setAttribute('points', pts.map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' '));
-  const lq = pts[pts.length - 1]; G.dot.setAttribute('cx', lq[0]); G.dot.setAttribute('cy', lq[1]);
+  const lq = pts[pts.length - 1]; G.dot.setAttribute('cx', lq[0]); G.dot.setAttribute('cy', Math.max(lq[1], G.Y(G.maxL)));
   const Lg = S.next ? loss(S.path[S.n]) + (loss(S.next) - loss(S.path[S.n])) * S.ee : S.L; G.top.textContent = Lg > G.maxL ? `↑ השגיאה ${Lg.toFixed(1)} ויוצאת מהגרף` : '';
 }
 

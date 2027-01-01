@@ -147,12 +147,15 @@ export function draw(s: Ml) {
   o.push(`<text x="6" y="${Y1 - 8}" class="ml-ax" text-anchor="end">לחץ P (bar מוחלט)</text>`);
   o.push(`<text x="${X1}" y="${H - 6}" class="ml-ax" text-anchor="start">אנתלפיה h (kJ/kg)</text>`);
   // פעמון הרוויה
-  const left: string[] = [], right: string[] = [];
-  for (let T = -26; T <= 101; T += 1) {
-    left.push(`${f1(sx(hf(T)))} ${f1(sy(pSat(T)))}`);
-    right.unshift(`${f1(sx(hg(T)))} ${f1(sy(pSat(T)))}`);
+  // הערכים מהטבלה, ועקומה חלקה שעוברת דרכם (Catmull-Rom), כדי שראש הפעמון לא ייראה שבור
+  const tab: [number, number, number, number][] = [[-26, pSat(-26), hf(-26), hg(-26)], ...SAT.filter((r) => r[0] > -26)] as [number, number, number, number][];
+  const dome = [...tab.map((r) => [sx(r[2]), sy(r[1])]), ...tab.slice(0, -1).reverse().map((r) => [sx(r[3]), sy(r[1])])];
+  let dd = `M${f1(dome[0][0])} ${f1(dome[0][1])}`;
+  for (let i = 0; i < dome.length - 1; i++) {
+    const a = dome[i - 1] ?? dome[i], b = dome[i], e = dome[i + 1], g = dome[i + 2] ?? e;
+    dd += `C${f1(b[0] + (e[0] - a[0]) / 6)} ${f1(b[1] + (e[1] - a[1]) / 6)} ${f1(e[0] - (g[0] - b[0]) / 6)} ${f1(e[1] - (g[1] - b[1]) / 6)} ${f1(e[0])} ${f1(e[1])}`;
   }
-  o.push(`<path d="M${left.join('L')}L${right.join('L')}" class="ml-dome"/>`);
+  o.push(`<path d="${dd}" class="ml-dome"/>`);
   o.push(`<text x="${f1(sx(176))}" y="${f1(sy(25))}" class="ml-reg" text-anchor="middle">נוזל</text>`);
   const midY = (sy(c.ph) + sy(c.pl)) / 2, tight = sy(c.pl) - sy(c.ph) < 90; // כשהקווים קרובים אין מקום לשורה שנייה
   o.push(`<text x="${f1(sx(324))}" y="${f1(midY - (tight ? 4 : 8))}" class="ml-reg" text-anchor="middle">תערובת</text>`);
@@ -195,7 +198,8 @@ export function draw(s: Ml) {
   for (const p of c.pts) {
     const x = sx(p.h), y = sy(p.p);
     // המספרים מוסטים לצדדים: 1 ו־2, וגם 4 ו־5, קרובים מאוד על הקו
-    const [dx, dy] = ({ 1: [-13, 17], 2: [13, 17], 3: [13, -15], 4: [13, -17], 5: [-13, -17], 6: [-14, 15] } as Record<number, number[]>)[p.n];
+    let [dx, dy] = ({ 1: [-13, 17], 2: [13, 17], 3: [13, -15], 4: [13, -17], 5: [-13, -17], 6: [-14, 15] } as Record<number, number[]>)[p.n];
+    dx = Math.min(dx, W - 11 - x);   // שהמספר לא ייחתך בשולי הציור
     o.push(`<path d="M${f1(x)} ${f1(y)}L${f1(x + dx)} ${f1(y + dy)}" class="ml-lead"/><circle cx="${f1(x)}" cy="${f1(y)}" r="4" class="ml-pt"/>`);
     o.push(badge(x + dx, y + dy, p.n));
   }
