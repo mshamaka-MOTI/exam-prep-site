@@ -1,6 +1,11 @@
 ---
 // מעבדה: מגדש טורבו בתלת־ממד (public/labs/turbo-3d/, מנגנון turbo3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+// התרשים השטוח: כל הדרך של הפליטה ושל האוויר, עם הצינור העוקף והדש שסוגר אותו.
+const PIPE = { exh: 'M140 240H26V40M100 240V145M100 95V40H0', air: 'M262 145V240H232M262 95V40H360' };
+const ar = (x: number, y: number, a: number, c: string) => `<path class="tu-ar ${c}" d="M10 0L-7 -7.5V7.5Z" transform="translate(${x} ${y}) rotate(${a})"/>`;
+const wheel = (x: number, c: string) => `<circle class="tu-wh ${c}" cx="${x}" cy="120" r="32"/>` + Array.from({ length: 12 }, (_, k) => `<path class="tu-bl" d="M0 -32Q5 -26 1 -21" transform="translate(${x} 120) rotate(${k * 30})"/>`).join('');
 ---
 <Lab3d
   id="turbo-3d"
@@ -14,7 +19,7 @@ import Lab3d from './Lab3d.astro';
   sizeKB={215}
   posterW={760}
   posterH={360}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: גלגל המדחס (בצד האוויר) וגלגל הטורבינה (בצד הפליטה) על ציר אחד, המסבים בבית המסבים, צינור הזנת השמן מלמעלה וצינור ההחזר הרחב מלמטה, שסתום ה־wastegate והמפעיל שלו עם צינור לחץ הגידוש, ושסתום השחרור על הצינור אל מצנן הביניים. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: גלגל המדחס (בצד האוויר) וגלגל הטורבינה (בצד הפליטה) על ציר אחד, המסבים בבית המסבים, צינור הזנת השמן מלמעלה וצינור ההחזר הרחב מלמטה, שסתום ה־wastegate והמפעיל שלו עם צינור לחץ הגידוש, ושסתום השחרור על הצינור אל מצנן הביניים. אפשר לסובב את המודל עם האצבע או עם העכבר. בטלפון מוצגות בכל שלב רק התוויות של החלקים שמדברים עליהם בשלב הזה."
   question={{
     q: 'הטורבו מעלה את הלחץ המוחלט ביניקה פי 2.5 (מ־100 ל־250 kPa). בלי מצנן ביניים, כמה אוויר נכנס לצילינדר בכל מילוי, לעומת מנוע בלי טורבו?',
     options: [{ label: 'פחות מפי 2.5', ok: true }, { label: 'בדיוק פי 2.5', ok: false }],
@@ -50,4 +55,93 @@ import Lab3d from './Lab3d.astro';
       { id: '737911/2024-spring/q06', t: 'מגדש טורבו ודרגת המילוי' },
     ],
   }}
-/>
+>
+  <Flat3d name="turbo" title="הצינור העוקף והדש שסוגר אותו" group="רגע בהאצה"
+    states={[{ b: 'עומס קל', at: 20 }, { b: 'השהיה', at: 65 }, { b: 'wastegate פתוח', at: 200 }, { b: 'שחרור הגז', at: 282 }]}>
+    <svg viewBox="0 0 360 372" role="img" aria-label="תרשים: הפליטה יוצאת מהמנוע ומתפצלת. דרך אחת עולה אל הטורבינה ויוצאת לצינור הפליטה. הדרך השנייה היא צינור עוקף, שמגיע ישר לצינור הפליטה, ודש סוגר אותו. הטורבינה מסובבת את המדחס, והמדחס דוחס אוויר דרך מצנן הביניים אל המנוע. צינור דק מביא את לחץ האוויר אל המפעיל. כשהלחץ גבוה מכוח הקפיץ, המוט עולה והדש נפתח." direction="rtl">
+      <path class="tu-o" d={PIPE.exh} /><path class="tu-o" d={PIPE.air + 'M272 168H300'} />
+      <path class="tu-i exh" d={PIPE.exh} /><path class="tu-i air" d={PIPE.air + 'M270 168H302'} />
+      <g set:html={wheel(100, 't') + wheel(262, 'c')} />
+      <rect class="tu-sh" x="132" y="114" width="98" height="12" /><rect class="tu-box" x="152" y="103" width="58" height="34" rx="4" />
+      <text class="m" x="181" y="125">מסבים</text>
+      <text class="m b tu-hl" x="100" y="125">טורבינה</text><text class="m b tu-hl" x="262" y="125">מדחס</text>
+      <rect class="tu-box" x="140" y="212" width="92" height="56" rx="5" /><text class="m b" x="186" y="245">מנוע</text>
+      <rect class="tu-box ic" x="242" y="188" width="40" height="24" rx="3" /><path class="tu-fin" d="M248 192V208M255 192V208M262 192V208M269 192V208M276 192V208" />
+      <text class="m" x="322" y="205">מצנן ביניים</text>
+      <text class="m" x="64" y="22">לצינור הפליטה</text><text class="m" x="316" y="22">אוויר מהמסנן</text>
+      <text class="m" x="56" y="82">מעקף</text>
+      <text class="m" x="181" y="78">מהירות הציר</text><text class="m b tu-n" x="181" y="94"></text>
+      {/* שסתום השחרור על צינור הלחץ */}
+      <path class="tu-bov" d="M300 157V179" /><text class="m" x="332" y="136">שסתום</text><text class="m" x="332" y="152">שחרור</text>
+      <g class="tu-bo off" set:html={ar(322, 168, 0, 'air')} />
+      {/* צינור הלחץ אל המפעיל, המפעיל, המוט והדש */}
+      <path class="tu-ho" d="M272 228H318V358H74V344" /><path class="tu-hi" d="M272 228H318V358H74V344" />
+      <rect class="tu-can" x="46" y="292" width="56" height="54" rx="5" /><path class="tu-pr" />
+      <path class="tu-sp" /><path class="tu-pl" /><path class="tu-rod" />
+      <text class="m" x="132" y="310">מפעיל</text>
+      <text class="m" x="62" y="222">דש</text>
+      <path class="tu-fl" d="M50 250V230M50 252L72 274" /><circle class="tu-pin" cx="50" cy="251" r="3.5" />
+      <g set:html={ar(124, 240, 180, 'exh') + ar(100, 192, 270, 'exh') + ar(100, 72, 270, 'exh') + ar(58, 40, 180, 'exh') + ar(330, 40, 180, 'air') + ar(262, 72, 90, 'air') + ar(252, 240, 180, 'air')} />
+      <g class="tu-by off" set:html={ar(78, 240, 180, 'exh') + ar(26, 190, 270, 'exh') + ar(26, 110, 270, 'exh')} />
+      <text x="308" y="290">{'לחץ גידוש: '}<tspan class="b tu-b"></tspan></text>
+      <text x="308" y="311">{'כוח הלחץ: '}<tspan class="b tu-f"></tspan></text>
+      <text x="308" y="332">{'כוח הקפיץ: \u2066168 N\u2069'}</text>
+      <text x="308" y="352" class="b tu-w"></text>
+    </svg>
+    <p slot="after" class="muted">חץ אדום: גזי פליטה. חץ כחול: אוויר. הצינור הדק הכחול מביא למפעיל את לחץ הגידוש. המספרים הם לדוגמה, כמו במודל.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .f3 .tu-o { fill: none; stroke: #1f2937; stroke-width: 23; stroke-linejoin: round; }
+  .f3 .tu-i { fill: none; stroke-width: 19.4; stroke-linejoin: round; }
+  .f3 .tu-i.exh { stroke: #fee2e2; } .f3 .tu-i.air { stroke: #dbeafe; }
+  .f3 .tu-wh { stroke: #1f2937; stroke-width: 2; } .f3 .tu-wh.t { fill: #fdba74; } .f3 .tu-wh.c { fill: #bfdbfe; }
+  .f3 .tu-bl { fill: none; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .tu-sh { fill: #94a3b8; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .tu-box { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.8; }
+  .f3 .tu-fin { stroke: #1d4ed8; stroke-width: 1.6; }
+  .f3 .tu-ar { stroke: #fff; stroke-width: 1.2; } .f3 .tu-ar.exh { fill: #b91c1c; } .f3 .tu-ar.air { fill: #1d4ed8; }
+  .f3 .tu-bov { stroke: #1f2937; stroke-width: 5; }
+  .f3 .tu-ho { fill: none; stroke: #1f2937; stroke-width: 7; stroke-linejoin: round; } .f3 .tu-hi { fill: none; stroke: #93c5fd; stroke-width: 4; stroke-linejoin: round; }
+  .f3 .tu-can { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .f3 .tu-pr { fill: #93c5fd; }
+  .f3 .tu-sp { fill: none; stroke: #b45309; stroke-width: 2.4; stroke-linejoin: round; }
+  .f3 .tu-pl { stroke: #1f2937; stroke-width: 4; } .f3 .tu-rod { stroke: #334155; stroke-width: 5; }
+  .f3 .tu-fl { fill: none; stroke: #0f766e; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .f3 .tu-pin { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .f3 .tu-w { fill: #0f766e; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  // המספרים לפני שהמודל נטען: אותם רגעים כמו ב־turbo3d.js, מנוע ב־3,000 סל"ד בערך
+  const TU = [
+    { b: 0, n: 48, w: 0, bov: false, t: 'מעט פליטה, ואין כמעט לחץ. הקפיץ במפעיל סוגר את הדש, וכל הפליטה עוברת בטורבינה.' },
+    { b: 70, n: 115, w: 0, bov: false, t: 'הגז לחוץ, והציר עדיין מאיץ. כוח הלחץ על הדיאפרגמה קטן מכוח הקפיץ, ולכן הדש סגור וכל הפליטה מסובבת את הטורבינה.' },
+    { b: 150, n: 159, w: 31, bov: false, t: 'כוח הלחץ עבר את כוח הקפיץ. המוט עולה והדש נפתח: חלק מהפליטה עובר במעקף ישר לצינור הפליטה, והטורבינה לא מאיצה יותר.' },
+    { b: 39, n: 133, w: 0, bov: true, t: 'המצערת נסגרה. שסתום השחרור מוציא את האוויר הדחוס, הלחץ יורד והקפיץ סוגר את הדש.' },
+  ];
+  flat3d('turbo', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const d = TU[s.k], num = (x: string) => parseFloat(x.replace(/^[^\d]*/, '')) || 0;
+    const b = s.live ? num(s.r('לחץ גידוש')) : d.b, f = s.live ? num(s.r('כוח על הדיאפרגמה')) : Math.round(d.b * 1.2);
+    const w = s.live ? num(s.r('wastegate')) : d.w, n = s.live ? num(s.r('מהירות הטורבו')) : d.n, bov = s.live ? s.r('שסתום שחרור') === 'פתוח' : d.bov;
+    // הדש והזרוע מסתובבים סביב הציר (50, 251). קצה הזרוע מזיז את המוט ואת הדיאפרגמה
+    const q = Math.min(38, w * 1.2), a = ((45 - q) * Math.PI) / 180, x = 50 + 32 * Math.cos(a), y = 251 + 32 * Math.sin(a), p = y + 55;
+    $('.tu-fl').setAttribute('transform', `rotate(${-q.toFixed(1)} 50 251)`);
+    $('.tu-rod').setAttribute('d', `M${x.toFixed(1)} ${y.toFixed(1)}L74 ${p.toFixed(1)}`);
+    $('.tu-pl').setAttribute('d', `M50 ${p.toFixed(1)}H98`);
+    $('.tu-pr').setAttribute('d', `M48 ${p.toFixed(1)}H100V344H48Z`);
+    $('.tu-pr').setAttribute('opacity', (0.15 + 0.85 * Math.min(1, b / 150)).toFixed(2));
+    const h = (p - 296) / 6;
+    $('.tu-sp').setAttribute('d', 'M54 295' + [1, 2, 3, 4, 5, 6].map((j) => `L${j % 2 ? 94 : 54} ${(295 + h * j).toFixed(1)}`).join(''));
+    $('.tu-by').classList.toggle('off', w < 3);
+    $('.tu-bo').classList.toggle('off', !bov);
+    $('.tu-bov').setAttribute('transform', bov ? 'translate(0 -18)' : '');
+    put($('.tu-b'), `\u2066${b} kPa\u2069`); put($('.tu-f'), `\u2066${f} N\u2069`);
+    put($('.tu-w'), w < 3 ? 'הדש סגור' : `הדש פתוח \u2066${w}%\u2069`);
+    put($('.tu-n'), `${n} אלף סל"ד`);
+    put($('.f3-t'), s.live && s.k === 2 && w < 3 ? 'הלחץ לא מגיע לסף: כוח הלחץ קטן מכוח הקפיץ, ולכן הדש נשאר סגור וכל הפליטה עוברת בטורבינה.' : d.t);
+  });
+</script>
