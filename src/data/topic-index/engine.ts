@@ -150,7 +150,7 @@ export const ENGINE: IndexBranch[] = [
         at: ['737923/chassis > חיישן זווית הגה (SAS)', '737913/steering-systems > כיול אחרי עבודה'], q: ['זווית הגה', 'זווית ההגה', 'SAS'], cur: ['a14s:2.6.1.1–2.6.1.2'] },
       { id: 'rain-light-sensor', title: 'חיישן גשם וחיישן אור', syn: 'מגבים|מגבים אוטומטיים|חיישן תאורה|rain sensor|light sensor|wipers',
         at: ['737913/body-systems > חיישן גשם ומגבים אוטומטיים', '737923/body-systems > חיישן גשם'], q: ['חיישן גשם', 'חיישן הגשם', 'מגבים'], cur: ['a14d:3', 't14e:1.4', 'x92d:11'] },
-      { id: 'resolver', title: 'רזולבר: מיקום הרוטור במנוע חשמלי', syn: 'חיישן מיקום רוטור|resolver', at: ['737923/hybrid-ev > Resolver'], q: ['Resolver', 'רזולבר', 'מיקום הרוטור'], cur: ['mH:4'] },
+      { id: 'resolver', title: 'רזולבר: מיקום הרוטור במנוע חשמלי', syn: 'ריסולבר|חיישן מיקום רוטור|חיישן זווית רוטור|כיול רזולבר|P0A3F|resolver', at: ['737919/electric-motors > הרזולבר: איך הוא עובד, ומה בודקים במוסך', '737923/hybrid-ev > Resolver'], labs: ['resolver', 'resolver-service'], q: ['Resolver', 'רזולבר', 'מיקום הרוטור'], cur: ['mH:4'] },
       { id: 'signals', title: 'אותות: אנלוגי, דיגיטלי ותדר', syn: 'אות אנלוגי|אות דיגיטלי|ממיר אנלוגי לדיגיטלי|ADC|DAC|A/D|analog|digital|frequency',
         at: ['737003/sensors-control > אותות', '737003/sensors-control > עוד מושגים בבקרה ובחיישנים'], q: ['אנלוגי', 'דיגיטלי', 'אות AC', 'אות DC'], cur: ['t14e:1.6–1.8', 't14b:3.5'] },
       { id: 'pwm', title: 'PWM: אפנון רוחב פולס', syn: 'מחזור עבודה|דיוטי סייקל|רוחב פולס|duty cycle|pulse width',
