@@ -35,21 +35,21 @@ const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] |
 const practice = PRACTICE[topicId] || [];
 const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
 // המעגל: כל מוליך מצויר מהפלוס אל ההארקה, ומעליו אותו קו עם נקודות שזזות בכיוון הזרם (מופיע רק כשיש זרם)
-const wire = (d: string, cls: string) => `<path d="${d}" class="st-w ${cls}"/><path d="${d}" class="st-f ${cls}"/>`;
+const wire = (d: string, cls: string) => `<path d="${d}" class="stl-w ${cls}"/><path d="${d}" class="stl-f ${cls}"/>`;
 const loops = (n: number, r: number, v = false) => `a${r} ${r} 0 0 1 ${v ? `0 ${2 * r}` : `${2 * r} 0`}`.repeat(n);
 const WIRES = [
   // כבל ראשי: מצבר ← הדק 30 ← מגע ראשי
-  wire('M30 54V34H366V70', 'st-big st-main'),
+  wire('M30 54V34H366V70', 'stl-big stl-main'),
   // פיקוד: מתג הצתה ← 86 ← סליל הממסר ← 85 ← הארקה
-  wire('M112 34V47', 'st-ctl'), wire('M112 73V128', 'st-ctl'), wire('M112 144V178', 'st-ctl st-neg'),
+  wire('M112 34V47', 'stl-ctl'), wire('M112 73V128', 'stl-ctl'), wire('M112 144V178', 'stl-ctl stl-neg'),
   // 30 ← מגע הממסר ← 87 ← הדק 50
-  wire('M206 34V123', 'st-rel'), wire('M206 149V186H256', 'st-rel'),
+  wire('M206 34V123', 'stl-rel'), wire('M206 149V186H256', 'stl-rel'),
   // סליל משיכה: הדק 50 ← הדק M (עבה)
-  wire(`M256 186V122H280${loops(5, 6)}H366`, 'st-pull'),
+  wire(`M256 186V122H280${loops(5, 6)}H366`, 'stl-pull'),
   // סליל החזקה: הדק 50 ← הארקה (דק)
-  wire(`M256 186H272${loops(6, 4)}H328V196`, 'st-hold'),
+  wire(`M256 186H272${loops(6, 4)}H328V196`, 'stl-hold'),
   // הדק M ← ליפוף השדה ← העוגן ← הארקה
-  wire(`M366 104V160${loops(4, 5, true)}V206`, 'st-big st-mot'), wire('M366 236V244', 'st-big st-mot st-neg'),
+  wire(`M366 104V160${loops(4, 5, true)}V206`, 'stl-big stl-mot'), wire('M366 236V244', 'stl-big stl-mot stl-neg'),
 ].join('');
 const FLY_N = 13, PIN_N = 13, ARM_N = 12; // קווי שיניים וחריצים שמראים את הסיבוב במבט מהצד
 const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
@@ -64,107 +64,107 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
   <Narration lab="starter" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 534" role="img" aria-labelledby="lab-st-t" class="st">
-        <title id="lab-st-t">למעלה, המעגל החשמלי: כבל עבה מהמצבר להדק 30 של הסולנואיד, מגע ראשי בין הדק 30 להדק M, ומהדק M אל ליפוף השדה, העוגן וההארקה. מתג ההצתה מפעיל את סליל הממסר (86, 85), ומגע הממסר (30, 87) מעביר מתח להדק 50. סליל המשיכה מחובר בין הדק 50 להדק M, וסליל ההחזקה בין הדק 50 להארקה. באמצע, המנגנון במבט מהצד: ליבה, ידית הסטה, מצמד חד־כיווני, גלגל שיניים וגלגל תנופה. למטה: גרף זרם ההתנעה</title>
+      <svg viewBox="0 0 420 534" role="img" aria-labelledby="lab-stl-t" class="stl">
+        <title id="lab-stl-t">למעלה, המעגל החשמלי: כבל עבה מהמצבר להדק 30 של הסולנואיד, מגע ראשי בין הדק 30 להדק M, ומהדק M אל ליפוף השדה, העוגן וההארקה. מתג ההצתה מפעיל את סליל הממסר (86, 85), ומגע הממסר (30, 87) מעביר מתח להדק 50. סליל המשיכה מחובר בין הדק 50 להדק M, וסליל ההחזקה בין הדק 50 להארקה. באמצע, המנגנון במבט מהצד: ליבה, ידית הסטה, מצמד חד־כיווני, גלגל שיניים וגלגל תנופה. למטה: גרף זרם ההתנעה</title>
 
         <!-- א. המעגל -->
-        <path d="M240 56H392V140H344V216H240Z" class="st-box" />
-        <rect x="94" y="110" width="128" height="52" rx="3" class="st-box" />
-        <rect x="344" y="150" width="72" height="90" rx="4" class="st-box st-motbox" />
-        <path d="M118 136H206" class="st-link" />
+        <path d="M240 56H392V140H344V216H240Z" class="stl-box" />
+        <rect x="94" y="110" width="128" height="52" rx="3" class="stl-box" />
+        <rect x="344" y="150" width="72" height="90" rx="4" class="stl-box stl-motbox" />
+        <path d="M118 136H206" class="stl-link" />
         <g set:html={WIRES} />
-        <g class="st-ink" set:html={battery(30, 70, { v: true, cells: 3 }) + ground(30, 92) + ground(112, 176) + ground(328, 194) + ground(366, 242)} />
-        <path d="M30 84V92" class="st-w st-neg" />
-        <g class="st-relcoil" set:html={coil(112, 136, { v: true })} />
-        {[[112, 34], [206, 34], [256, 186], [366, 122]].map(([x, y]) => <circle cx={x} cy={y} r="4" class="st-dot" />)}
+        <g class="stl-ink" set:html={battery(30, 70, { v: true, cells: 3 }) + ground(30, 92) + ground(112, 176) + ground(328, 194) + ground(366, 242)} />
+        <path d="M30 84V92" class="stl-w stl-neg" />
+        <g class="stl-relcoil" set:html={coil(112, 136, { v: true })} />
+        {[[112, 34], [206, 34], [256, 186], [366, 122]].map(([x, y]) => <circle cx={x} cy={y} r="4" class="stl-dot" />)}
         <!-- מגעים: מתג הצתה, ממסר, מגע ראשי -->
-        {[[112, 47], [112, 73], [206, 123], [206, 149]].map(([x, y]) => <circle cx={x} cy={y} r="2.6" class="st-pin" />)}
-        <line x1="112" y1="73" x2="124" y2="48" class="st-blade st-key" />
-        <line x1="206" y1="149" x2="218" y2="124" class="st-blade st-relblade" />
-        <circle cx="366" cy="70" r="3.6" class="st-pin" /><circle cx="366" cy="104" r="3.6" class="st-pin" />
-        <line x1="366" y1="104" x2="381" y2="72" class="st-blade st-mainblade" />
+        {[[112, 47], [112, 73], [206, 123], [206, 149]].map(([x, y]) => <circle cx={x} cy={y} r="2.6" class="stl-pin" />)}
+        <line x1="112" y1="73" x2="124" y2="48" class="stl-blade stl-key" />
+        <line x1="206" y1="149" x2="218" y2="124" class="stl-blade stl-relblade" />
+        <circle cx="366" cy="70" r="3.6" class="stl-pin" /><circle cx="366" cy="104" r="3.6" class="stl-pin" />
+        <line x1="366" y1="104" x2="381" y2="72" class="stl-blade stl-mainblade" />
         <!-- הדקים -->
-        {[[112, 110], [112, 162], [206, 110], [206, 162], [366, 56], [240, 186], [366, 140]].map(([x, y]) => <circle cx={x} cy={y} r="4" class="st-term" />)}
-        <circle cx="366" cy="221" r="15" class="st-arm-c" />
-        <text x="366" y="227" text-anchor="middle" class="st-s st-b st-nohalo" dir="ltr">M</text>
+        {[[112, 110], [112, 162], [206, 110], [206, 162], [366, 56], [240, 186], [366, 140]].map(([x, y]) => <circle cx={x} cy={y} r="4" class="stl-term" />)}
+        <circle cx="366" cy="221" r="15" class="stl-arm-c" />
+        <text x="366" y="227" text-anchor="middle" class="stl-s stl-b stl-nohalo" dir="ltr">M</text>
         <!-- צבת זרם -->
-        <rect x="285" y="24" width="12" height="20" rx="5" class="st-clamp" />
-        <text x="291" y="17" text-anchor="middle" class="st-s">צבת זרם</text>
+        <rect x="285" y="24" width="12" height="20" rx="5" class="stl-clamp" />
+        <text x="291" y="17" text-anchor="middle" class="stl-s">צבת זרם</text>
         <!-- שמות ומספרי הדקים -->
-        <text x="50" y="62" class="st-s st-b" dir="ltr">+</text>
-        <text x="50" y="82" class="st-s st-b st-e">מצבר</text>
-        <text x="126" y="65" class="st-s st-e">מתג הצתה</text>
-        <text x="159" y="103" text-anchor="middle" class="st-s">ממסר מתנע</text>
-        <text x="104" y="104" text-anchor="end" class="st-s st-b" dir="ltr">86</text>
-        <text x="104" y="178" text-anchor="end" class="st-s st-b" dir="ltr">85</text>
-        <text x="213" y="104" class="st-s st-b" dir="ltr">30</text>
-        <text x="200" y="180" text-anchor="end" class="st-s st-b" dir="ltr">87</text>
-        <text x="376" y="51" class="st-s st-b" dir="ltr">30</text>
-        <text x="234" y="180" text-anchor="end" class="st-s st-b" dir="ltr">50</text>
-        <text x="376" y="146" class="st-s st-b" dir="ltr">M</text>
-        <text x="248" y="74" class="st-s st-b st-e">סולנואיד</text>
-        <text x="354" y="93" class="st-s st-r">מגע ראשי</text>
-        <text x="310" y="111" text-anchor="middle" class="st-s st-tp">סליל משיכה</text>
-        <text x="301" y="174" text-anchor="middle" class="st-s st-th">סליל החזקה</text>
-        <text x="380" y="186" class="st-s st-e">שדה</text>
-        <text x="385" y="227" class="st-s st-e">עוגן</text>
-        <text x="336" y="238" class="st-s st-b st-r">מנוע DC טורי</text>
+        <text x="50" y="62" class="stl-s stl-b" dir="ltr">+</text>
+        <text x="50" y="82" class="stl-s stl-b stl-e">מצבר</text>
+        <text x="126" y="65" class="stl-s stl-e">מתג הצתה</text>
+        <text x="159" y="103" text-anchor="middle" class="stl-s">ממסר מתנע</text>
+        <text x="104" y="104" text-anchor="end" class="stl-s stl-b" dir="ltr">86</text>
+        <text x="104" y="178" text-anchor="end" class="stl-s stl-b" dir="ltr">85</text>
+        <text x="213" y="104" class="stl-s stl-b" dir="ltr">30</text>
+        <text x="200" y="180" text-anchor="end" class="stl-s stl-b" dir="ltr">87</text>
+        <text x="376" y="51" class="stl-s stl-b" dir="ltr">30</text>
+        <text x="234" y="180" text-anchor="end" class="stl-s stl-b" dir="ltr">50</text>
+        <text x="376" y="146" class="stl-s stl-b" dir="ltr">M</text>
+        <text x="248" y="74" class="stl-s stl-b stl-e">סולנואיד</text>
+        <text x="354" y="93" class="stl-s stl-r">מגע ראשי</text>
+        <text x="310" y="111" text-anchor="middle" class="stl-s stl-tp">סליל משיכה</text>
+        <text x="301" y="174" text-anchor="middle" class="stl-s stl-th">סליל החזקה</text>
+        <text x="380" y="186" class="stl-s stl-e">שדה</text>
+        <text x="385" y="227" class="stl-s stl-e">עוגן</text>
+        <text x="336" y="238" class="stl-s stl-b stl-r">מנוע DC טורי</text>
 
         <!-- מצב -->
-        <line x1="8" y1="262" x2="412" y2="262" class="st-sep" />
-        <text x="410" y="282" class="st-phase st-r"></text>
-        <text x="410" y="301" class="st-s st-phase2 st-r"></text>
+        <line x1="8" y1="262" x2="412" y2="262" class="stl-sep" />
+        <text x="410" y="282" class="stl-phase stl-r"></text>
+        <text x="410" y="301" class="stl-s stl-phase2 stl-r"></text>
 
         <!-- ב. המנגנון, במבט מהצד -->
-        <clipPath id="lab-st-fly"><rect x="26" y="392" width="20" height="46" /></clipPath>
-        <g class="st-ring">
-          <path d="M26 392H46V434L40 440 32 432 26 438Z" class="st-ring-teeth" />
-          <g clip-path="url(#lab-st-fly)">{seq(FLY_N).map(() => <line x1="26" x2="46" class="st-tl st-tl-fly" />)}</g>
+        <clipPath id="lab-stl-fly"><rect x="26" y="392" width="20" height="46" /></clipPath>
+        <g class="stl-ring">
+          <path d="M26 392H46V434L40 440 32 432 26 438Z" class="stl-ring-teeth" />
+          <g clip-path="url(#lab-stl-fly)">{seq(FLY_N).map(() => <line x1="26" x2="46" class="stl-tl stl-tl-fly" />)}</g>
         </g>
         <!-- סולנואיד: ליבה, סלילים ודסקית המגע -->
-        <rect x="196" y="312" width="106" height="44" rx="3" class="st-box" />
-        <rect x="302" y="314" width="40" height="40" rx="2" class="st-box" />
-        <path d="M204 318H294M204 350H294" class="st-band" />
-        <path d="M222 334H296" class="st-spring" />
-        <rect x="330" y="317" width="18" height="11" class="st-stud" /><rect x="330" y="340" width="18" height="11" class="st-stud" />
-        <path d="M348 346H362V380H340" class="st-strap" />
-        <g class="st-plunger">
-          <line x1="200" y1="334" x2="302" y2="334" class="st-rod" />
-          <rect x="302" y="317" width="6" height="34" rx="1.5" class="st-disc" />
-          <rect x="146" y="325" width="72" height="18" rx="2" class="st-core" />
+        <rect x="196" y="312" width="106" height="44" rx="3" class="stl-box" />
+        <rect x="302" y="314" width="40" height="40" rx="2" class="stl-box" />
+        <path d="M204 318H294M204 350H294" class="stl-band" />
+        <path d="M222 334H296" class="stl-spring" />
+        <rect x="330" y="317" width="18" height="11" class="stl-stud" /><rect x="330" y="340" width="18" height="11" class="stl-stud" />
+        <path d="M348 346H362V380H340" class="stl-strap" />
+        <g class="stl-plunger">
+          <line x1="200" y1="334" x2="302" y2="334" class="stl-rod" />
+          <rect x="302" y="317" width="6" height="34" rx="1.5" class="stl-disc" />
+          <rect x="146" y="325" width="72" height="18" rx="2" class="stl-core" />
         </g>
         <!-- מנוע, ציר, מצמד וגלגל שיניים -->
-        <line x1="22" y1="380" x2="196" y2="380" class="st-shaft" />
-        <rect x="196" y="360" width="144" height="40" rx="6" class="st-motor" />
-        <clipPath id="lab-st-arm"><rect x="206" y="368" width="42" height="30" /></clipPath>
-        <rect x="206" y="368" width="42" height="30" rx="2" class="st-arm" />
-        <g clip-path="url(#lab-st-arm)">{seq(ARM_N).map(() => <line x1="206" x2="248" class="st-tl st-tl-arm" />)}</g>
-        <g class="st-pinion-g">
-          <rect x="62" y="365" width="22" height="30" rx="1.5" class="st-pinion" />
-          {seq(PIN_N).map(() => <line x1="62" x2="84" class="st-tl st-tl-pin" />)}
-          <rect x="84" y="367" width="26" height="26" rx="3" class="st-clutch" />
-          <path d="M90 388l7-16M98 388l7-16" class="st-clutch-l" />
-          <rect x="110" y="370" width="5" height="20" class="st-collar" /><rect x="121" y="370" width="5" height="20" class="st-collar" />
+        <line x1="22" y1="380" x2="196" y2="380" class="stl-shaft" />
+        <rect x="196" y="360" width="144" height="40" rx="6" class="stl-motor" />
+        <clipPath id="lab-stl-arm"><rect x="206" y="368" width="42" height="30" /></clipPath>
+        <rect x="206" y="368" width="42" height="30" rx="2" class="stl-arm" />
+        <g clip-path="url(#lab-stl-arm)">{seq(ARM_N).map(() => <line x1="206" x2="248" class="stl-tl stl-tl-arm" />)}</g>
+        <g class="stl-pinion-g">
+          <rect x="62" y="365" width="22" height="30" rx="1.5" class="stl-pinion" />
+          {seq(PIN_N).map(() => <line x1="62" x2="84" class="stl-tl stl-tl-pin" />)}
+          <rect x="84" y="367" width="26" height="26" rx="3" class="stl-clutch" />
+          <path d="M90 388l7-16M98 388l7-16" class="stl-clutch-l" />
+          <rect x="110" y="370" width="5" height="20" class="stl-collar" /><rect x="121" y="370" width="5" height="20" class="stl-collar" />
         </g>
-        <line class="st-lever" x1="150" y1="334" x2="118" y2="380" />
-        <circle cx="138" cy="351.4" r="4.5" class="st-pivot" />
-        <text x="128" y="346" class="st-s st-r">ידית הסטה</text>
-        <text x="170" y="320" text-anchor="middle" class="st-s">ליבה</text>
-        <text x="352" y="329" class="st-s st-b" dir="ltr">30</text>
-        <text x="366" y="351" class="st-s st-b" dir="ltr">M</text>
-        <text x="294" y="389" text-anchor="middle" class="st-s st-b st-nohalo">מנוע</text>
-        <text x="62" y="418" class="st-s st-e st-clutch-t"></text>
-        <text x="54" y="439" class="st-s st-e">גלגל תנופה</text>
+        <line class="stl-lever" x1="150" y1="334" x2="118" y2="380" />
+        <circle cx="138" cy="351.4" r="4.5" class="stl-pivot" />
+        <text x="128" y="346" class="stl-s stl-r">ידית הסטה</text>
+        <text x="170" y="320" text-anchor="middle" class="stl-s">ליבה</text>
+        <text x="352" y="329" class="stl-s stl-b" dir="ltr">30</text>
+        <text x="366" y="351" class="stl-s stl-b" dir="ltr">M</text>
+        <text x="294" y="389" text-anchor="middle" class="stl-s stl-b stl-nohalo">מנוע</text>
+        <text x="62" y="418" class="stl-s stl-e stl-clutch-t"></text>
+        <text x="54" y="439" class="stl-s stl-e">גלגל תנופה</text>
 
         <!-- ג. גרף זרם -->
-        <rect x="6" y="446" width="408" height="86" rx="6" class="st-scr" />
-        <text x="406" y="462" class="st-s st-r">זרם בכבל הראשי (A), 4 שניות אחרונות</text>
-        <text x="12" y="462" class="st-s st-e st-imax"></text>
-        <path d="M44 524H406M44 500H406M44 476H406" class="st-grid" />
-        <text x="40" y="529" class="st-s" text-anchor="end" dir="ltr">0</text>
-        <text x="40" y="505" class="st-s" text-anchor="end" dir="ltr">200</text>
-        <text x="40" y="481" class="st-s" text-anchor="end" dir="ltr">400</text>
-        <path class="st-trace" d="" />
+        <rect x="6" y="446" width="408" height="86" rx="6" class="stl-scr" />
+        <text x="406" y="462" class="stl-s stl-r">זרם בכבל הראשי (A), 4 שניות אחרונות</text>
+        <text x="12" y="462" class="stl-s stl-e stl-imax"></text>
+        <path d="M44 524H406M44 500H406M44 476H406" class="stl-grid" />
+        <text x="40" y="529" class="stl-s" text-anchor="end" dir="ltr">0</text>
+        <text x="40" y="505" class="stl-s" text-anchor="end" dir="ltr">200</text>
+        <text x="40" y="481" class="stl-s" text-anchor="end" dir="ltr">400</text>
+        <path class="stl-trace" d="" />
       </svg>
       <figcaption class="lab-cap">
         <span><b>מעגל הפיקוד (כחול):</b> זרם קטן עובר במתג ההצתה ובסליל הממסר (הדקים 86 ו־85). הממסר סוגר מגע (30 ו־87) ומעביר מתח להדק 50 של הסולנואיד.</span>
@@ -173,16 +173,16 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
         <span><b>המצמד החד־כיווני:</b> מעביר מומנט מהמתנע לגלגל התנופה, ומחליק כשהמנוע הותנע ומסובב מהר יותר, כדי שלא יסובב את המתנע.</span>
         <span>הנקודות הלבנות מראות איפה עובר זרם, ולאיזה כיוון. התנועה באיור מואטת. הערכים לדוגמה, ובפועל בודקים לפי נתוני היצרן.</span>
       </figcaption>
-      <div class="meter st-ctl-box" aria-label="פקדים ומדידות">
+      <div class="meter stl-ctl-box" aria-label="פקדים ומדידות">
         <div class="meter-row" role="group" aria-label="מפתח">
-          <button type="button" class="btn st-keybtn" aria-pressed="false">התנעה (ST)</button>
-          <button type="button" class="btn st-stop">כיבוי מנוע</button>
+          <button type="button" class="btn stl-keybtn" aria-pressed="false">התנעה (ST)</button>
+          <button type="button" class="btn stl-stop">כיבוי מנוע</button>
         </div>
-        <table class="st-live" dir="rtl"><tbody>
-          <tr><td>מתח מצבר</td><td class="st-v-bat" dir="ltr"></td><td>מתח בהדק 30</td><td class="st-v-30" dir="ltr"></td></tr>
-          <tr><td>מתח בהדק 50</td><td class="st-v-50" dir="ltr"></td><td>מתח בהדק M</td><td class="st-v-m" dir="ltr"></td></tr>
-          <tr><td>זרם (צבת)</td><td class="st-v-i" dir="ltr"></td><td>הארקה: גוף ← מינוס</td><td class="st-v-g" dir="ltr"></td></tr>
-          <tr><td>סל"ד גל הארכובה</td><td class="st-v-n" dir="ltr"></td><td>מצמד</td><td class="st-v-c"></td></tr>
+        <table class="stl-live" dir="rtl"><tbody>
+          <tr><td>מתח מצבר</td><td class="stl-v-bat" dir="ltr"></td><td>מתח בהדק 30</td><td class="stl-v-30" dir="ltr"></td></tr>
+          <tr><td>מתח בהדק 50</td><td class="stl-v-50" dir="ltr"></td><td>מתח בהדק M</td><td class="stl-v-m" dir="ltr"></td></tr>
+          <tr><td>זרם (צבת)</td><td class="stl-v-i" dir="ltr"></td><td>הארקה: גוף ← מינוס</td><td class="stl-v-g" dir="ltr"></td></tr>
+          <tr><td>סל"ד גל הארכובה</td><td class="stl-v-n" dir="ltr"></td><td>מצמד</td><td class="stl-v-c"></td></tr>
         </tbody></table>
       </div>
     </figure>
@@ -202,7 +202,7 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
     </div>
   </div>
   {practice.length > 0 && (
-    <div class="st-practice">
+    <div class="stl-practice">
       <h3>שאלות לתרגול על מה שראיתם</h3>
       <ul>
         {practice.map((p) => <li><a href={qHash(p.id)}>{p.t}</a> <span class="muted">(<bdi dir="ltr">{p.id}</bdi>)</span></li>)}
@@ -291,7 +291,7 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
       while (st.hist.length && st.hist[0][0] < st.t - 4) st.hist.shift();
     };
 
-    const setOn = (sel: string, on: boolean) => svg.querySelectorAll(sel).forEach((e) => e.classList.toggle('st-on', on));
+    const setOn = (sel: string, on: boolean) => svg.querySelectorAll(sel).forEach((e) => e.classList.toggle('stl-on', on));
     const X = (t: number) => 44 + ((t - (st.t - 4)) / 4) * 362;
     const Y = (i: number) => 524 - (Math.min(i, 480) / 400) * 48;
     /** קווי שיניים על פני גליל במבט מהצד: רק החצי הקדמי נראה */
@@ -310,31 +310,31 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
       const touch = closed && !bounce;
       const p = bounce ? 0.8 : still() ? (closed ? 1 : 0) : st.pos;
       const big = touch && st.I > 30; // זרם ההתנעה עובר במגע הראשי
-      svg.classList.toggle('st-still', still());
-      q('.st-key').setAttribute('x2', st.key ? '112' : '124');
-      q('.st-relblade').setAttribute('x2', relay ? '206' : '218');
-      q('.st-mainblade').setAttribute('x2', touch ? '366' : '381');
-      setOn('.st-ctl', st.key);
-      setOn('.st-relcoil', st.key);
-      setOn('.st-rel', relay);
-      setOn('.st-hold', relay);
-      setOn('.st-pull', st.pull);
-      setOn('.st-main', big || (touch && st.I > 5));
-      setOn('.st-mot', big || st.pull);
-      svg.classList.toggle('st-bigflow', big);
-      q('.st-plunger').setAttribute('transform', `translate(${(22 * p).toFixed(1)} 0)`);
-      q('.st-lever').setAttribute('x1', (150 + 22 * p).toFixed(1));
-      q('.st-lever').setAttribute('x2', (118 - 36 * p).toFixed(1));
-      q('.st-pinion-g').setAttribute('transform', `translate(${(-36 * p).toFixed(1)} 0)`);
+      svg.classList.toggle('stl-still', still());
+      q('.stl-key').setAttribute('x2', st.key ? '112' : '124');
+      q('.stl-relblade').setAttribute('x2', relay ? '206' : '218');
+      q('.stl-mainblade').setAttribute('x2', touch ? '366' : '381');
+      setOn('.stl-ctl', st.key);
+      setOn('.stl-relcoil', st.key);
+      setOn('.stl-rel', relay);
+      setOn('.stl-hold', relay);
+      setOn('.stl-pull', st.pull);
+      setOn('.stl-main', big || (touch && st.I > 5));
+      setOn('.stl-mot', big || st.pull);
+      svg.classList.toggle('stl-bigflow', big);
+      q('.stl-plunger').setAttribute('transform', `translate(${(22 * p).toFixed(1)} 0)`);
+      q('.stl-lever').setAttribute('x1', (150 + 22 * p).toFixed(1));
+      q('.stl-lever').setAttribute('x2', (118 - 36 * p).toFixed(1));
+      q('.stl-pinion-g').setAttribute('transform', `translate(${(-36 * p).toFixed(1)} 0)`);
       // גלגל התנופה: 130 שיניים, רדיוס 150, ורואים רק את החלק העליון שלו. גלגל השיניים: 13 שיניים
-      svg.querySelectorAll<SVGLineElement>('.st-tl-fly').forEach((l, k) => {
+      svg.querySelectorAll<SVGLineElement>('.stl-tl-fly').forEach((l, k) => {
         const a = (15 + k * (360 / 130) + (st.ring % (360 / 130))) * (Math.PI / 180), y = (392 + 150 * (1 - Math.cos(a))).toFixed(1);
         l.setAttribute('y1', y); l.setAttribute('y2', y);
       });
-      teeth('.st-tl-pin', 380, 15, st.pin, -1);
-      teeth('.st-tl-arm', 383, 15, st.arm, -1);
+      teeth('.stl-tl-pin', 380, 15, st.pin, -1);
+      teeth('.stl-tl-arm', 383, 15, st.arm, -1);
       const slip = st.running && st.pos > 0.9;
-      svg.classList.toggle('st-slip', slip);
+      svg.classList.toggle('stl-slip', slip);
       // שורת מצב: מה רואים ושומעים. את התקלה מסיקים מהמדידות
       let ph = 'מנוחה', ph2 = 'לחצו על "התנעה"';
       if (st.key && !relay) { ph = 'שקט: אין קליק'; ph2 = 'הליבה לא זזה. בדקו אם יש מתח בהדק 50'; }
@@ -344,23 +344,23 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
       else if (closed && st.running) { ph = '3. המנוע הותנע, והמצמד מחליק'; ph2 = 'שחררו את המפתח: הקפיץ יחזיר את הליבה'; }
       else if (closed) { ph = st.m.n < 204 && st.closedT > 1.6 ? '2. המתנע מסובב, אבל לאט' : '2. המגע נסגר, והמתנע מסובב'; ph2 = 'רק סליל ההחזקה מחזיק את הליבה'; }
       else if (st.running) { ph = 'המנוע עובד'; ph2 = 'גלגל השיניים חזר למקומו'; }
-      q('.st-phase').textContent = ph;
-      q('.st-phase2').textContent = ph2;
-      q('.st-clutch-t').textContent = slip ? 'המצמד החד־כיווני מחליק' : 'גלגל שיניים ומצמד חד־כיווני';
+      q('.stl-phase').textContent = ph;
+      q('.stl-phase2').textContent = ph2;
+      q('.stl-clutch-t').textContent = slip ? 'המצמד החד־כיווני מחליק' : 'גלגל שיניים ומצמד חד־כיווני';
       // גרף
-      q('.st-trace').setAttribute('d', st.hist.map(([t, i], k) => `${k ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(i).toFixed(1)}`).join(''));
-      q('.st-imax').textContent = st.maxI > 1 ? `שיא: \u2066${Math.round(st.maxI)} A\u2069` : '';
+      q('.stl-trace').setAttribute('d', st.hist.map(([t, i], k) => `${k ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(i).toFixed(1)}`).join(''));
+      q('.stl-imax').textContent = st.maxI > 1 ? `שיא: \u2066${Math.round(st.maxI)} A\u2069` : '';
       // מדידות
       const v = (x: number) => `${x.toFixed(2)} V`;
-      q('.st-v-bat').textContent = v(st.m.vb);
-      q('.st-v-30').textContent = v(st.m.v30);
-      q('.st-v-50').textContent = v(st.m.v50);
-      q('.st-v-m').textContent = v(st.m.vm);
-      q('.st-v-i').textContent = st.chatter ? '0 ↔ 210 A' : `${Math.round(st.m.i)} A`;
-      q('.st-v-g').textContent = v(st.m.vg);
-      q('.st-v-n').textContent = String(Math.round(st.m.n));
-      q('.st-v-c').textContent = slip ? 'מחליק' : st.pos > 0.9 && closed ? 'נעול, מעביר מומנט' : '–';
-      const kb = q<HTMLElement>('.st-keybtn');
+      q('.stl-v-bat').textContent = v(st.m.vb);
+      q('.stl-v-30').textContent = v(st.m.v30);
+      q('.stl-v-50').textContent = v(st.m.v50);
+      q('.stl-v-m').textContent = v(st.m.vm);
+      q('.stl-v-i').textContent = st.chatter ? '0 ↔ 210 A' : `${Math.round(st.m.i)} A`;
+      q('.stl-v-g').textContent = v(st.m.vg);
+      q('.stl-v-n').textContent = String(Math.round(st.m.n));
+      q('.stl-v-c').textContent = slip ? 'מחליק' : st.pos > 0.9 && closed ? 'נעול, מעביר מומנט' : '–';
+      const kb = q<HTMLElement>('.stl-keybtn');
       kb.setAttribute('aria-pressed', String(st.key));
       kb.textContent = st.key ? 'שחרור המפתח' : 'התנעה (ST)';
     };
@@ -372,8 +372,8 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
     };
     requestAnimationFrame(loop);
 
-    q<HTMLElement>('.st-keybtn').addEventListener('click', () => { st.key = !st.key; if (st.key) st.maxI = 0; });
-    q<HTMLElement>('.st-stop').addEventListener('click', () => { st.running = false; st.key = false; });
+    q<HTMLElement>('.stl-keybtn').addEventListener('click', () => { st.key = !st.key; if (st.key) st.maxI = 0; });
+    q<HTMLElement>('.stl-stop').addEventListener('click', () => { st.running = false; st.key = false; });
 
     const reset = (s: Partial<typeof st> = {}) => {
       Object.assign(st, { key: false, fault: 'none', pos: 0, closedT: 0, crankOk: 0, running: false, n: 0, I: 0, hist: [], pull: false, maxI: 0 }, s);
@@ -457,76 +457,76 @@ const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
 </script>
 
 <style is:global>
-  .st text:not([dir="ltr"]) { direction: rtl; }
-  .st .st-s { font: 600 15.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; }
-  .st .st-b { font-weight: 700; }
-  .st .st-phase { font: 700 17px "IBM Plex Sans Hebrew", sans-serif; fill: #0f172a; }
-  .st .st-e { text-anchor: end; } /* עברית שמתחילה ב־x ונמשכת ימינה */
-  .st .st-r { text-anchor: start; } /* עברית שנגמרת ב־x מימין */
-  .st .st-nohalo { stroke: none; }
-  .st .st-tp { fill: #92400e; } .st .st-th { fill: #5b21b6; }
-  .st .st-box { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.3; }
-  .st .st-motbox { fill: #eef2ff; stroke: #818cf8; }
-  .st .st-link { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .stl text:not([dir="ltr"]) { direction: rtl; }
+  .stl .stl-s { font: 600 15.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; }
+  .stl .stl-b { font-weight: 700; }
+  .stl .stl-phase { font: 700 17px "IBM Plex Sans Hebrew", sans-serif; fill: #0f172a; }
+  .stl .stl-e { text-anchor: end; } /* עברית שמתחילה ב־x ונמשכת ימינה */
+  .stl .stl-r { text-anchor: start; } /* עברית שנגמרת ב־x מימין */
+  .stl .stl-nohalo { stroke: none; }
+  .stl .stl-tp { fill: #92400e; } .stl .stl-th { fill: #5b21b6; }
+  .stl .stl-box { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.3; }
+  .stl .stl-motbox { fill: #eef2ff; stroke: #818cf8; }
+  .stl .stl-link { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 4 3; }
   /* מוליכים: אדום = פלוס, כחול = פיקוד, אפור = הארקה. כשיש זרם הקו מתעבה, ונקודות זזות בכיוון הזרם */
-  .st .st-w { fill: none; stroke: #2563eb; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-  .st .st-w.st-big { stroke: #b91c1c; stroke-width: 4; }
-  .st .st-w.st-pull { stroke: #b45309; stroke-width: 3; }
-  .st .st-w.st-hold { stroke: #6d28d9; stroke-width: 1.6; }
-  .st .st-w.st-neg { stroke: #1f2937; }
-  .st .st-w.st-on { stroke-width: 4; }
-  .st .st-w.st-big.st-on { stroke-width: 5; }
-  .st .st-w.st-pull.st-on { stroke-width: 5; }
-  .st .st-w.st-hold.st-on { stroke-width: 3.2; }
-  .st.st-bigflow .st-w.st-big.st-on { stroke-width: 8; }
-  .st .st-f { display: none; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 10; }
-  .st .st-f.st-hold { stroke-width: 1.8; }
-  .st .st-f.st-on { display: inline; animation: st-flow 0.6s linear infinite; }
-  .st.st-bigflow .st-f.st-big.st-on { stroke-width: 4.4; animation-duration: 0.3s; }
-  .st.st-still .st-f.st-on { animation: none; }
-  @keyframes st-flow { to { stroke-dashoffset: -10.1; } }
-  .st .st-ink { color: #1f2937; }
-  .st .st-dot, .st .st-pin { fill: #1f2937; }
-  .st .st-term { fill: #fff; stroke: #1f2937; stroke-width: 1.8; }
-  .st .st-blade { stroke: #1f2937; stroke-width: 3; stroke-linecap: round; }
-  .st .st-mainblade { stroke-width: 5; }
-  .st .st-relcoil { color: #475569; }
-  .st .st-relcoil.st-on { color: #1d4ed8; } .st .st-relcoil.st-on rect { fill: #bfdbfe; stroke-width: 3; }
-  .st .st-clamp { fill: none; stroke: #1f2937; stroke-width: 3; }
-  .st .st-arm-c { fill: #fff; stroke: #1f2937; stroke-width: 2; }
-  .st .st-sep { stroke: #cbd5e1; }
+  .stl .stl-w { fill: none; stroke: #2563eb; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .stl .stl-w.stl-big { stroke: #b91c1c; stroke-width: 4; }
+  .stl .stl-w.stl-pull { stroke: #b45309; stroke-width: 3; }
+  .stl .stl-w.stl-hold { stroke: #6d28d9; stroke-width: 1.6; }
+  .stl .stl-w.stl-neg { stroke: #1f2937; }
+  .stl .stl-w.stl-on { stroke-width: 4; }
+  .stl .stl-w.stl-big.stl-on { stroke-width: 5; }
+  .stl .stl-w.stl-pull.stl-on { stroke-width: 5; }
+  .stl .stl-w.stl-hold.stl-on { stroke-width: 3.2; }
+  .stl.stl-bigflow .stl-w.stl-big.stl-on { stroke-width: 8; }
+  .stl .stl-f { display: none; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 10; }
+  .stl .stl-f.stl-hold { stroke-width: 1.8; }
+  .stl .stl-f.stl-on { display: inline; animation: stl-flow 0.6s linear infinite; }
+  .stl.stl-bigflow .stl-f.stl-big.stl-on { stroke-width: 4.4; animation-duration: 0.3s; }
+  .stl.stl-still .stl-f.stl-on { animation: none; }
+  @keyframes stl-flow { to { stroke-dashoffset: -10.1; } }
+  .stl .stl-ink { color: #1f2937; }
+  .stl .stl-dot, .stl .stl-pin { fill: #1f2937; }
+  .stl .stl-term { fill: #fff; stroke: #1f2937; stroke-width: 1.8; }
+  .stl .stl-blade { stroke: #1f2937; stroke-width: 3; stroke-linecap: round; }
+  .stl .stl-mainblade { stroke-width: 5; }
+  .stl .stl-relcoil { color: #475569; }
+  .stl .stl-relcoil.stl-on { color: #1d4ed8; } .stl .stl-relcoil.stl-on rect { fill: #bfdbfe; stroke-width: 3; }
+  .stl .stl-clamp { fill: none; stroke: #1f2937; stroke-width: 3; }
+  .stl .stl-arm-c { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .stl .stl-sep { stroke: #cbd5e1; }
   /* המנגנון */
-  .st .st-band { stroke: #c58a4a; stroke-width: 8; stroke-dasharray: 3 1.5; }
-  .st .st-spring { stroke: #475569; stroke-width: 9; stroke-dasharray: 1.6 4; }
-  .st .st-core { fill: #94a3b8; stroke: #334155; stroke-width: 1.3; }
-  .st .st-rod { stroke: #334155; stroke-width: 4; }
-  .st .st-disc { fill: #b45309; stroke: #78350f; }
-  .st .st-stud { fill: #b45309; stroke: #78350f; }
-  .st .st-strap { fill: none; stroke: #b45309; stroke-width: 4; stroke-linejoin: round; }
-  .st .st-lever { stroke: #334155; stroke-width: 6; stroke-linecap: round; }
-  .st .st-pivot { fill: #fff; stroke: #1f2937; stroke-width: 2; }
-  .st .st-motor { fill: #e0e7ff; stroke: #4338ca; stroke-width: 1.6; }
-  .st .st-arm { fill: #fff; stroke: #4338ca; stroke-width: 1.3; }
-  .st .st-shaft { stroke: #94a3b8; stroke-width: 7; }
-  .st .st-pinion { fill: #fcd9a8; stroke: #92400e; stroke-width: 1.5; }
-  .st .st-tl { stroke: #92400e; stroke-width: 1.8; }
-  .st .st-tl-arm { stroke: #4338ca; } .st .st-tl-fly { stroke: #475569; }
-  .st .st-clutch { fill: #fde68a; stroke: #92400e; stroke-width: 1.5; }
-  .st .st-clutch-l { fill: none; stroke: #92400e; stroke-width: 1.5; }
-  .st.st-slip .st-clutch { fill: #bbf7d0; stroke: #15803d; stroke-width: 3; }
-  .st.st-slip .st-clutch-t { fill: #166534; font-weight: 700; }
-  .st .st-collar { fill: #475569; }
-  .st .st-ring-teeth { fill: #e2e8f0; stroke: #475569; stroke-width: 1.5; stroke-linejoin: round; }
+  .stl .stl-band { stroke: #c58a4a; stroke-width: 8; stroke-dasharray: 3 1.5; }
+  .stl .stl-spring { stroke: #475569; stroke-width: 9; stroke-dasharray: 1.6 4; }
+  .stl .stl-core { fill: #94a3b8; stroke: #334155; stroke-width: 1.3; }
+  .stl .stl-rod { stroke: #334155; stroke-width: 4; }
+  .stl .stl-disc { fill: #b45309; stroke: #78350f; }
+  .stl .stl-stud { fill: #b45309; stroke: #78350f; }
+  .stl .stl-strap { fill: none; stroke: #b45309; stroke-width: 4; stroke-linejoin: round; }
+  .stl .stl-lever { stroke: #334155; stroke-width: 6; stroke-linecap: round; }
+  .stl .stl-pivot { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .stl .stl-motor { fill: #e0e7ff; stroke: #4338ca; stroke-width: 1.6; }
+  .stl .stl-arm { fill: #fff; stroke: #4338ca; stroke-width: 1.3; }
+  .stl .stl-shaft { stroke: #94a3b8; stroke-width: 7; }
+  .stl .stl-pinion { fill: #fcd9a8; stroke: #92400e; stroke-width: 1.5; }
+  .stl .stl-tl { stroke: #92400e; stroke-width: 1.8; }
+  .stl .stl-tl-arm { stroke: #4338ca; } .stl .stl-tl-fly { stroke: #475569; }
+  .stl .stl-clutch { fill: #fde68a; stroke: #92400e; stroke-width: 1.5; }
+  .stl .stl-clutch-l { fill: none; stroke: #92400e; stroke-width: 1.5; }
+  .stl.stl-slip .stl-clutch { fill: #bbf7d0; stroke: #15803d; stroke-width: 3; }
+  .stl.stl-slip .stl-clutch-t { fill: #166534; font-weight: 700; }
+  .stl .stl-collar { fill: #475569; }
+  .stl .stl-ring-teeth { fill: #e2e8f0; stroke: #475569; stroke-width: 1.5; stroke-linejoin: round; }
   /* הגרף */
-  .st .st-scr { fill: #f8fafc; stroke: #cbd5e1; }
-  .st .st-grid { stroke: #cbd5e1; stroke-dasharray: 4 3; }
-  .st .st-trace { fill: none; stroke: #b91c1c; stroke-width: 2.2; }
-  .st-keybtn, .st-stop { min-height: 44px; }
-  .st-live { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
-  .st-live td { padding: 2px 4px; border-bottom: 1px solid #334155; }
-  .st-live td:nth-child(even) { font-family: ui-monospace, Consolas, monospace; color: #fde68a; }
-  .st-practice { margin-top: 14px; }
-  .st-practice h3 { margin: 0 0 6px; font-size: 1.02rem; }
-  .st-practice ul { margin: 0; padding-inline-start: 1.2em; }
+  .stl .stl-scr { fill: #f8fafc; stroke: #cbd5e1; }
+  .stl .stl-grid { stroke: #cbd5e1; stroke-dasharray: 4 3; }
+  .stl .stl-trace { fill: none; stroke: #b91c1c; stroke-width: 2.2; }
+  .stl-keybtn, .stl-stop { min-height: 44px; }
+  .stl-live { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
+  .stl-live td { padding: 2px 4px; border-bottom: 1px solid #334155; }
+  .stl-live td:nth-child(even) { font-family: ui-monospace, Consolas, monospace; color: #fde68a; }
+  .stl-practice { margin-top: 14px; }
+  .stl-practice h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .stl-practice ul { margin: 0; padding-inline-start: 1.2em; }
   @media (min-width: 900px) { .lab-on[data-lab="starter"] .lab-grid { min-height: 680px; } }
 </style>
