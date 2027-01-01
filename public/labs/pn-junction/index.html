@@ -217,6 +217,7 @@ function carrier(parent, hole) {
   // חץ כיוון הזרם המוסכם
   K.iArrow = el('path', { d: '', fill: 'none', stroke: ORG, 'stroke-width': 2.4, 'marker-end': 'url(#arI)' }, cv);
   K.iTxt = lbl(cv, WL + 18, YL + 5, '', { fill: ORG, bold: true, anchor: 'start' });
+  K.eTxt = lbl(cv, WL + 18, YL + 21, '', { fill: COL.el, bold: true, anchor: 'start' });
   // סימול הדיודה מתחת לגביש
   const yS = 176, gS = el('g', {}, cv);
   el('path', { d: `M132,${yS}H208`, stroke: INK, 'stroke-width': 2 }, gS);
@@ -239,7 +240,7 @@ function drawSource(kind, vs) {
   const y = YW, line = (d, w = 1.8, c = '#3a4152') => el('path', { d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round' }, K.src);
   if (kind === 'none') {
     line(`M120,${y}H150L186,${y - 14}M192,${y}H220`);
-    [150, 192].forEach((x) => el('circle', { cx: x, cy: y, r: 3, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.6 }, K.src));
+    [150, 192].forEach((x) => el('circle', { cx: x, cy: y, r: 2.8, fill: INK }, K.src));
     K.srcTxt.textContent = 'המעגל פתוח: אין מקור מתח';
     return;
   }
@@ -252,11 +253,11 @@ function drawSource(kind, vs) {
     K.srcTxt.textContent = `מקור AC: ${vs >= 0 ? '' : '−'}${Math.abs(vs).toFixed(2)} V`;
     return;
   }
-  // סוללה: קו ארוך = פלוס. בממתח קדמי הפלוס פונה לצד P (שמאל)
-  const fwd = vs >= 0, xl = fwd ? 166 : 174, xs = fwd ? 174 : 166;
-  line(`M120,${y}H166M174,${y}H220`);
-  el('path', { d: `M${xl},${y - 14}V${y + 14}`, stroke: INK, 'stroke-width': 2 }, K.src);
-  el('path', { d: `M${xs},${y - 8}V${y + 8}`, stroke: INK, 'stroke-width': 4 }, K.src);
+  // סוללה (הסמל האחיד של האתר, src/lib/symbols.ts): קו ארוך = פלוס. בממתח קדמי הפלוס פונה לצד P (שמאל)
+  const fwd = vs >= 0, m = fwd ? 1 : -1, bar = (dx, h) => `M${170 + m * dx},${y - h}V${y + h}`;
+  line(`M120,${y}H163M177,${y}H220`);
+  el('path', { d: bar(-7, 13) + bar(2, 13), stroke: INK, 'stroke-width': 2 }, K.src);
+  el('path', { d: bar(-2.5, 7) + bar(6.5, 7), stroke: INK, 'stroke-width': 4 }, K.src);
   K.srcTxt.textContent = `מקור: ${Math.abs(vs).toFixed(2)} V, ${fwd ? 'פלוס ל־P' : 'פלוס ל־N'}`;
 }
 // חלקיקים שחוצים את הצומת (דיפוזיה, זרם קדמי או זליגה)
@@ -309,8 +310,8 @@ function drawJunction(S, d, vs, vd, i, wall) {
   K.lampTxt.textContent = glow > 0.1 ? 'המנורה דולקת' : 'המנורה כבויה';
   const vis = S.src !== 'none' && ma(i) > 0.05;
   K.wire.setAttribute('opacity', vis ? 1 : 0);
-  K.iArrow.setAttribute('d', ''); K.iTxt.textContent = '';
-  if (vis) { K.iArrow.setAttribute('d', `M${WL + 10},${YL + 22} V${YL - 26}`); K.iTxt.textContent = 'כיוון הזרם'; }
+  K.iArrow.setAttribute('d', ''); K.iTxt.textContent = ''; K.eTxt.textContent = '';
+  if (vis) { K.iArrow.setAttribute('d', `M${WL + 10},${YL + 22} V${YL - 26}`); K.iTxt.textContent = 'כיוון הזרם'; K.eTxt.textContent = 'אלקטרונים: הפוך'; }
 }
 let wpos = 0;
 function stepWire(dt, i) {
