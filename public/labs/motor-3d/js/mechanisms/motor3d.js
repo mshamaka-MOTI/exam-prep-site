@@ -61,7 +61,7 @@ const V_MID = [(V_IN[0] + V_OUT[0]) / 2, (V_IN[1] + V_OUT[1]) / 2];
 const V_LEN = Math.hypot(V_OUT[0] - V_IN[0], V_OUT[1] - V_IN[1]);
 const V_ANG = Math.atan2(V_OUT[1] - V_IN[1], V_OUT[0] - V_IN[0]);
 
-const LABELS = [[5, 3, 8, 1], [7, 4, 11], [6, 3, 4, 10], [5, 1, 2, 12], [7, 3, 9], [6, 11, 2]];
+const LABELS = [[5, 3, 8, 1], [7, 4, 11], [6, 3, 4, 10], [5, 1, 2, 12], [7, 10, 11, 9, 12], [6, 11, 2]];
 
 export default {
   id: 'motor3d',
