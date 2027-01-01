@@ -105,7 +105,7 @@ const FLOW = [[10, 84, 0], [110, 84, 0], [196, 142, 90], [160, 166, 180], [40, 2
       <figcaption class="lab-cap">
         <span><b>הטורבו "ממחזר" אנרגיה:</b> גזי הפליטה החמים מסובבים את הטורבינה, והמדחס על אותו ציר דוחס אוויר ליניקה. הציר מגיע למאות אלפי סל"ד ומשומן בשמן המנוע.</span>
         <span><b>בקרה:</b> המחשב משווה <b>לחץ רצוי</b> ל<b>לחץ בפועל</b> (חיישן MAP/גידוש) ומשנה את פתיחת ה־wastegate או את זווית להבי ה־VGT. במעבדה הזו פיקוד 100% סוגר את ה־wastegate עד הסוף, או סוגר את הלהבים למעבר צר, וכל האנרגיה הולכת לטורבינה.</span>
-        <span><b>צבעי הצינורות:</b> כחול הוא אוויר קר, כתום הוא אוויר דחוס וחם, ואדום הוא גזי פליטה.</span>
+        <span><b>צבעי הצינורות:</b> כחול הוא אוויר קר, כתום הוא אוויר דחוס וחם, ואדום הוא גזי פליטה. הסימן על כל גלגל מראה את הסיבוב, והסיבוב מואט מאוד.</span>
         <span>הלחץ בגרף הוא לחץ גידוש מעל האטמוספרה. הערכים לדוגמה.</span>
       </figcaption>
       <div class="meter tb-ctl" aria-label="פקדים">
@@ -159,7 +159,7 @@ const FLOW = [[10, 84, 0], [110, 84, 0], [196, 142, 90], [160, 166, 180], [40, 2
     type Fault = 'none' | 'leak' | 'wg-open' | 'wg-shut' | 'vgt-stuck';
     const st = {
       thr: 0.2, rpm: 2000, ctl: 'wg' as 'wg' | 'vgt', fault: 'none' as Fault,
-      n: 30000, boost: 0, duty: 40, ang: 0, t: 0, ph: 0, hide: false, paused: false, codes: new Set<string>(),
+      n: 30000, boost: 0, duty: 40, int: 40, ang: 0, t: 0, ph: 0, hide: false, paused: false, codes: new Set<string>(),
       low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [] as [number, number, number][], sawLag: false,
     };
     const NMAX = 200000;
@@ -169,8 +169,10 @@ const FLOW = [[10, 84, 0], [110, 84, 0], [196, 142, 90], [160, 166, 180], [40, 2
     const step = (dt: number) => {
       st.t += dt;
       const D = desired();
-      // בקר פשוט: מעלה פיקוד כשהלחץ חסר, מוריד כשהוא עודף
-      st.duty = clamp(st.duty + (D - st.boost) * 0.6 * dt, 0, 100);
+      // בקר PI: כשהלחץ חסר הפיקוד עולה מיד, וכשהלחץ מתקרב לרצוי הוא יורד, כדי שהלחץ לא יעבור אותו בהרבה
+      const e = D - st.boost, cmd = st.int + 0.9 * e;
+      if (!(cmd > 100 && e > 0) && !(cmd < 0 && e < 0)) st.int = clamp(st.int + 0.45 * e * dt, 0, 100);
+      st.duty = clamp(st.int + 0.9 * e, 0, 100);
       let close = st.duty / 100; // 1 = כל הגזים לטורבינה
       if (st.fault === 'wg-open') close = 0;
       if (st.fault === 'wg-shut') close = 1;
@@ -289,7 +291,7 @@ const FLOW = [[10, 84, 0], [110, 84, 0], [196, 142, 90], [160, 166, 180], [40, 2
     pause.addEventListener('click', () => { st.paused = !st.paused; pause.innerHTML = st.paused ? icon('play') + 'המשך' : icon('pause') + 'עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
 
     const reset = (s: Partial<typeof st> = {}) => {
-      Object.assign(st, { thr: 0.2, rpm: 2000, ctl: 'wg', fault: 'none', n: 30000, boost: 0, duty: 40, low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [], sawLag: false, hide: false }, s);
+      Object.assign(st, { thr: 0.2, rpm: 2000, ctl: 'wg', fault: 'none', n: 30000, boost: 0, duty: 40, int: 40, low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [], sawLag: false, hide: false }, s);
       st.codes = new Set();
       st.prevThr = st.thr;
       q<HTMLInputElement>('.tb-thr-in').value = String(Math.round(st.thr * 100));
