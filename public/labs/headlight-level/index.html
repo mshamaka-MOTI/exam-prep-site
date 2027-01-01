@@ -63,6 +63,14 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   body:not([data-layout="figure"]) main { flex: none; grid-template-rows: none; }
   body:not([data-layout="figure"]) .card svg { flex: none; }
 }
+/* מסך מלא במחשב ובמקרן: הכול נכנס לגובה המסך, וסרגל ההפעלה והמספרים נשארים גלויים */
+@media (min-width: 900px) {
+  /* הכרטיסים באותו גובה, והציורים מתכווצים למה שנשאר אחרי הכותרת, ההסבר, סרגל ההפעלה והמספרים */
+  body:not([data-layout="figure"]) #app { height: 100%; min-height: 620px; }
+  body:not([data-layout="figure"]) main { flex: 0 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  body:not([data-layout="figure"]) .card { display: flex; flex-direction: column; min-height: 0; }
+  body:not([data-layout="figure"]) .card svg { flex: 0 1 auto; min-height: 0; }
+}
 .bar .t, .reads dd { unicode-bidi: plaintext; } /* "0.3 s" משמאל לימין, "350 סל"ד" מימין לשמאל */
 </style>
 </head>
@@ -208,9 +216,10 @@ const big = lbl(cv, 4, 16, '', { size: 14, bold: true, fill: '#1c2333', anchor: 
 const sub = lbl(cv, 4, 33, '', { anchor: 'start' });
 const dazzle = lbl(cv, 316, 16, '', { size: 13, bold: true, fill: '#b91c1c', anchor: 'end' });
 
+/* השמות של שני הקווים מחוץ למסך, כדי שקו החיתוך לא יעבור עליהם. */
 /* המסך מלפנים, כמו שרואים אותו במכשיר הכיוון. כאן המידות אמיתיות: 1.8 פיקסלים לס"מ.
    קו החיתוך של אור נמוך (נסיעה בימין): ישר משמאל, ומהברך עולה ב־15° לצד השוליים. */
-const SCR = { x0: 4, x1: 316, y0: 202, y1: 279, mid: 160, k: 1.8 }, SY = (h) => 227 - h * SCR.k;
+const SCR = { x0: 72, x1: 316, y0: 202, y1: 279, mid: 194, k: 1.8 }, SY = (h) => 227 - h * SCR.k;
 lbl(cv, 316, 197, 'המסך מלפנים', { anchor: 'end', bold: true, fill: '#1c2333' });
 lbl(cv, 4, 197, 'צורת קו החיתוך', { anchor: 'start', fill: '#854d0e', bold: true });
 const scrClip = el('clipPath', { id: 'scrClip' }, el('defs', {}, cv)); el('rect', { x: SCR.x0, y: SCR.y0, width: SCR.x1 - SCR.x0, height: SCR.y1 - SCR.y0 }, scrClip);
@@ -221,11 +230,11 @@ el('line', { x1: SCR.mid, x2: SCR.mid, y1: SCR.y0, y2: SCR.y1, stroke: '#64748b'
 el('line', { x1: SCR.x0, x2: SCR.x1, y1: SY(0), y2: SY(0), stroke: '#b91c1c', 'stroke-width': 1.8 }, cv);
 el('line', { x1: SCR.x0, x2: SCR.x1, y1: SY(-12), y2: SY(-12), stroke: '#15803d', 'stroke-width': 1.8, 'stroke-dasharray': '6 3' }, cv);
 el('rect', { x: SCR.x0, y: SCR.y0, width: SCR.x1 - SCR.x0, height: SCR.y1 - SCR.y0, fill: 'none', stroke: '#1c2333', 'stroke-width': 1.6 }, cv);
-lbl(cv, 8, SY(0) + 14, 'גובה הפנס', { anchor: 'start', fill: '#b91c1c', bold: true });
-lbl(cv, 8, SY(-12) + 15, 'היעד', { anchor: 'start', fill: '#14532d', bold: true });
-lbl(cv, 4, 292, 'צד הנהגים ממול', { anchor: 'start', fill: '#1c2333' });
+lbl(cv, SCR.x0 - 5, SY(0) + 4, 'גובה הפנס', { anchor: 'end', fill: '#b91c1c', bold: true });
+lbl(cv, SCR.x0 - 5, SY(-12) + 4, 'היעד', { anchor: 'end', fill: '#14532d', bold: true });
+lbl(cv, SCR.x0, 292, 'צד הנהגים ממול', { anchor: 'start', fill: '#1c2333' });
 lbl(cv, 316, 292, 'צד השוליים', { anchor: 'end', fill: '#1c2333' });
-const ang15 = lbl(cv, 240, 0, '15°', { bold: true, fill: '#1c2333' });
+const ang15 = lbl(cv, 262, 0, '15°', { bold: true, fill: '#1c2333' });
 const shape = (h) => `M${SCR.x0 - 4},${SY(h)} H${SCR.mid} L${SCR.x1 + 4},${SY(h) - (SCR.x1 + 4 - SCR.mid) * Math.tan(15 * DEG)}`;
 function rot(p, ang) { const c = Math.cos(ang * DEG), s = Math.sin(ang * DEG); const dx = p.x - FW.x, dy = p.y - FW.y; return { x: FW.x + dx * c - dy * s, y: FW.y + dx * s + dy * c }; }
 function drawScene(st) {
