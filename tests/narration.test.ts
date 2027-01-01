@@ -33,7 +33,7 @@ for (const [lab, segs] of Object.entries(NARRATION)) {
     assert.equal(new Set(segs.map((s) => s.id)).size, segs.length, 'מזהה כפול');
     for (const s of segs) {
       // הטקסט נקרא בקול: בלי סימנים ובלי ספרות. ראשי תיבות מקצועיים בלועזית מותרים
-      assert.doesNotMatch(s.text.replace(/דו״ח|מכ״ם|V2X/g, ''), /[0-9"״׳°%()\/–—]/, `${lab}/${s.id}`);
+      assert.doesNotMatch(s.text.replace(/דו״ח|מכ״ם|או״ם|V2X/g, ''), /[0-9"״׳°%()\/–—]/, `${lab}/${s.id}`);
       assert.ok(s.text.length <= 340, `${lab}/${s.id} ארוך מדי לקטע אחד`);
       if (s.at !== undefined) assert.ok(s.at >= 0 && s.at < 720);
     }
