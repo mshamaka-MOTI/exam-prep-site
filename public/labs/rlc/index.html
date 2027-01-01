@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- © 2026 מוטי מרדכי שמכה, מוטיטק. כל הזכויות שמורות. אין להעתיק, להפיץ או להשתמש בלי אישור בכתב. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מתח וזרם בנגד, בסליל ובקבל: מקור מתח ישר</title>
+<meta name="description" content="אנימציה: סוללה, מתג, נגד, סליל וקבל. מה קורה למתח ולזרם מרגע סגירת המתג, ולמה בסליל המתח מופיע קודם ובקבל הזרם.">
+<style>
+/* מתח וזרם בנגד, בסליל ובקבל. ציור מקורי לאתר מוטיטק (קנבס ו־JavaScript, בלי ספריות). החישוב: js/model.js, הציור: js/parts.js, הסיפור: js/scenes.js */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #fff; color: #14223a; font: 15px/1.45 "IBM Plex Sans Hebrew", system-ui, "Segoe UI", Arial, sans-serif; }
+#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding-bottom: 4px; }
+header { padding: 8px 16px 0; }
+header h1 { margin: 0; font-size: 1.15rem; }
+header p { margin: 2px 0 0; color: #50607a; font-size: .88rem; }
+body[data-layout="figure"] header { display: none; }
+#box { flex: 1; min-height: 0; position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; }
+.bar button, .bar select { min-height: 44px; min-width: 44px; padding: 4px 10px; font: inherit; font-weight: 600; color: #14223a; background: #fff; border: 1px solid #7f8ca0; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.bar select { flex: 1 1 112px; min-width: 0; font-size: 16px; }
+.bar .primary { background: #1f5fc4; border-color: #1f5fc4; color: #fff; min-width: 96px; }
+#acts { display: contents; }
+.bar .act { background: #fff3cc; border-color: #b58100; }
+.bar .act[aria-pressed="true"] { background: #14223a; border-color: #14223a; color: #fff; }
+button:focus-visible, select:focus-visible { outline: 3px solid #1f5fc4; outline-offset: 2px; }
+.turn { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; font-weight: 600; padding: 0 4px; }
+.turn[hidden] { display: none; }
+.turn input { flex: 1; min-width: 0; height: 36px; accent-color: #1f5fc4; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+footer { padding: 0 16px 14px; font-size: .78rem; color: #50607a; }
+body[data-layout="figure"] footer { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>מתח וזרם בנגד, בסליל ובקבל: מקור מתח ישר</h1>
+    <p>לחצו על הפעלה. בסצנות של הסליל ושל הקבל אפשר להזיז את הזמן ביד, ולסגור שוב את המתג.</p>
+  </header>
+  <div id="box"><canvas id="cv" role="img" aria-label="מעגל חשמלי עם סוללה, מתג, נגד, סליל וקבל, פסי מתח על הרכיבים וגרף של המתח והזרם מרגע סגירת המתג"></canvas></div>
+  <div class="bar">
+    <button class="primary" id="play">▶ הפעלה</button>
+    <button id="prev" aria-label="הסצנה הקודמת">→</button>
+    <select id="scene" aria-label="סצנה"></select>
+    <button id="next" aria-label="הסצנה הבאה">←</button>
+    <span id="acts"></span>
+    <label class="turn" id="turn" hidden><span></span><input type="range" min="0" max="360" step="1" dir="ltr"></label>
+  </div>
+  <p class="sr" id="say" aria-live="polite"></p>
+  <footer>הנקודות הצהובות הן הזרם, בכיוון המקובל: מהפלוס אל המינוס. האלקטרונים עצמם נעים בכיוון ההפוך, והתנועה בציור מואטת מאוד. הרכיבים אידיאליים. הערכים לדוגמה: סוללה של 12 וולט, נגד של 10 אוהם, סליל של 0.1 הנרי וקבל של 4700 מיקרופאראד. הגרפים מחושבים מהערכים האלה. בסצנת הרכב הציור סכמטי.</footer>
+</div>
+<script type="module">
+import { Battery, draw, ORDER, INFO, UI } from './js/scenes.js';
+
+const q = new URLSearchParams(location.search);
+document.body.dataset.layout = q.get('layout') || 'sheet';
+const embedded = parent !== window;
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (embedded && parent.document.documentElement.classList.contains('a11y-motion')); } catch { return false; } };
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), box = $('box');
+const s = new Battery(reduced());
+if (q.has('still')) { s.seek(...UI.still); } else if (reduced()) s.command(ORDER[0]);
+$('scene').innerHTML = ORDER.map((m, i) => `<option value="${m}">${i + 1}. ${INFO[m][0]}</option>`).join('');
+
+let W = 0, H = 0;
+const size = () => {
+  const r = box.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+};
+new ResizeObserver(size).observe(box); size();
+
+let key = '', acts = '';
+function report() {
+  const k = `${s.state}|${s.done}`;
+  if (k === key) return;
+  key = k;
+  const [name, nick, txt] = INFO[s.mode], note = UI.note(s);
+  const m = [name, nick, s.free && note ? note : txt];
+  $('scene').value = s.mode;
+  const B = UI.buttons(s), names = B.map((b) => b[0]).join();
+  if (names !== acts) { acts = names; $('acts').replaceChildren(...B.map(([c]) => { const b = document.createElement('button'); b.className = 'act'; b.dataset.c = c; b.id = c; b.onclick = () => s.command(c); return b; })); }
+  B.forEach(([c, label, on], i) => { const b = $('acts').children[i]; b.textContent = label; if (on !== undefined) b.setAttribute('aria-pressed', !!on); });
+  if (!s.playing || s.free) $('say').textContent = `${m[0]}. ${m[2]}`;
+  if (!embedded) return;
+  parent.postMessage({ type: 'inkworks', phase: { k, name: m[0], nick: m[1], color: '#1f5fc4', text: m[2] }, formulaHtml: UI.formula(s), readouts: [] }, location.origin);
+}
+const turn = $('turn'), knob = turn.querySelector('input'); let held = false;
+const paintTurn = () => { const z = UI.slider(s); turn.hidden = !z; if (z) { turn.firstElementChild.textContent = z.label; if (!held) knob.value = z.value; knob.setAttribute('aria-valuetext', z.say); } };
+knob.oninput = () => { held = true; s.command(`a:${knob.value}`); }; knob.onchange = () => { held = false; };
+let shown = null;
+const paintBtn = () => { if (shown !== s.playing) { shown = s.playing; $('play').textContent = shown ? '❚❚ עצירה' : '▶ הפעלה'; } };
+const step = (d) => s.command(ORDER[(ORDER.indexOf(s.mode) + d + ORDER.length) % ORDER.length]);
+$('play').onclick = () => { if (!s.playing && s.done && !s.still) step(1); else s.play(!s.playing); };
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('scene').onchange = (e) => s.command(e.target.value);
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  s.still = reduced();
+  if (s.still) { s.playing = false; s.time = 1; } else s.update(dt);
+  if (W > 40 && H > 40) draw(ctx, W, H, s);
+  paintBtn(); paintTurn(); report();
+  requestAnimationFrame(frame);
+}
+// ממשק לדף השיעור (Lab3d)
+window.__sheet = {
+  setPlaying: (p) => s.play(p), setLayer() {},
+  jumpTo: () => {},
+  model: { command: (c) => s.command(c) },
+};
+requestAnimationFrame(frame);
+if (embedded) parent.postMessage({ type: 'inkworks-ready' }, location.origin);
+</script>
+<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:1px;z-index:2147483000;font:600 9px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+</body>
+</html>

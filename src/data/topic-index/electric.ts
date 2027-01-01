@@ -21,6 +21,8 @@ export const ELECTRIC: IndexBranch[] = [
         at: ['737001/electronics > טרנזיסטורים', '773701/components-sensors > טרנזיסטור', '737921/control > טרנזיסטור כמפסק'], q: ['טרנזיסטור', 'MOSFET', 'NPN', 'PNP'], cur: ['t13e:8.8'] },
       { id: 'passive-components', title: 'נגדים, קבלים ורכיבים פסיביים', syn: 'נגד משתנה|קבל|פוטנציומטר|LDR|resistor|capacitor|potentiometer',
         at: ['737001/electronics > עוד רכיבים פסיביים'], q: ['קבלים', 'הקבל', 'פוטנציומטר', 'LDR'], cur: ['t13e:8.1–8.2'] },
+      { id: 'rlc', title: 'סליל וקבל: מתח וזרם במתח ישר ובמתח חילופין', syn: 'משרן|השראות|קבוע זמן|טעינת קבל|היגב|הפרש מופע|קבל בזרם חילופין|RLC|LCR|inductor|reactance|phase|time constant',
+        at: ['737001/electronics > מתח ישר: מי מופיע קודם בנגד, בסליל ובקבל', '737001/electronics > מתח חילופין: מי מגיע לשיא קודם'], labs: ['rlc', 'rlc-ac'], cur: ['t13e:2.4–2.5', 't13e:8.2'] },
       { id: 'fuses', title: 'נתיכים', syn: 'פיוזים|פיוז|נתיך|צבעי נתיכים|קופסת פיוזים|fuse|fuse box',
         at: ['97006/fuses', '97006/electricity-basics > הנתיך: החוליה החלשה, בכוונה'], q: ['נתיך', 'נתיכ'], cur: ['t13e:8.4'] },
       { id: 'battery', title: 'מצבר עופרת־חומצה', syn: 'בטריה|בטרייה|סוללת 12 וולט|גיפור|אלקטרוליט|חומצה|קיבול|אמפר שעה|CCA|Ah|battery|lead acid',

@@ -18,7 +18,7 @@ export const LAB_CATEGORIES: LabCategory[] = [
   },
   {
     id: 'electric', title: 'חשמל ואלקטרוניקה', blurb: 'מעגלים, מדידות וסקופ, רכיבים, התנעה וטעינה, חיישנים ותקשורת ברכב.',
-    labs: ['ohm-power', 'resistor-net', 'wiring', 'circuit-diag', 'fault-sim', 'voltage-drop', 'scope', 'vref', 'comp-circuit', 'pn-junction', 'logic-gates', 'control-loop',
+    labs: ['ohm-power', 'resistor-net', 'rlc', 'rlc-ac', 'wiring', 'circuit-diag', 'fault-sim', 'voltage-drop', 'scope', 'vref', 'comp-circuit', 'pn-junction', 'logic-gates', 'control-loop',
       'lead-acid', 'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'knock-sensor', 'abs-3d', 'network-topo', 'cyber-gateway', 'obd-dlc', 'eps-3d', 'headlight-level', 'srs-airbag', 'can-arb', 'starter-solenoid', 'motor-types', 'em-wave', 'em-spectrum', 'em-mains'],
   },
   {
