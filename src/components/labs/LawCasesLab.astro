@@ -21,8 +21,8 @@ const head = which === 'labor' ? 'דיני עבודה במוסך' : which === 'm
   <Narration lab="law-cases" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-lc-t" class="wd lc">
-        <title id="lab-lc-t">עץ החלטות של המקרה: בכל שלב שאלה ועיגולי בחירה. בחירה נכונה בירוק, שגויה באדום, והדרך שנעשתה מודגשת בכחול</title>
+      <svg viewBox="0 0 360 470" role="group" aria-labelledby="lab-lc-t" class="wd lc">
+        <title id="lab-lc-t">עץ החלטות של המקרה: בכל שלב שאלה ועיגולי בחירה. בחירה נכונה בירוק עם ✓, שגויה באדום עם ✗, והדרך שנעשתה מודגשת בכחול</title>
         <g class="lc-tree"></g>
         <g class="lc-quiz" hidden>
           <rect x="70" y="120" width="200" height="130" rx="12" class="lc-card" transform="rotate(-8 170 185)" />
@@ -79,17 +79,19 @@ const head = which === 'labor' ? 'דיני עבודה במוסך' : which === 'm
   .lc .lc-box.wait { stroke-dasharray: 4 3; }
   .lc .lc-end { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.4; stroke-dasharray: 4 3; }
   .lc .lc-end.done { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.2; stroke-dasharray: none; }
-  .lc .lc-e { stroke: #cbd5e1; stroke-width: 1.4; stroke-dasharray: 3 3; }
+  .lc .lc-e { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 3 3; }
   .lc .lc-e.on { stroke: #2563eb; stroke-width: 4; stroke-dasharray: none; stroke-linecap: round; }
   .lc .lc-c { fill: #fff; stroke: #64748b; stroke-width: 1.6; }
   .lc .lc-c.cur { stroke: #2563eb; stroke-width: 2.2; }
-  .lc .lc-c.ok { fill: #16a34a; stroke: #14532d; }
-  .lc .lc-c.no { fill: #dc2626; stroke: #7f1d1d; }
-  .lc .lc-l { font: 700 13px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; pointer-events: none; }
-  .lc .lc-l.on-dark { fill: #fff; }
+  .lc .lc-c.ok { fill: #15803d; stroke: #14532d; }
+  .lc .lc-c.no { fill: #b91c1c; stroke: #7f1d1d; }
+  .lc .lc-tap { fill: transparent; }
+  .lc .lc-l { direction: rtl; font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; pointer-events: none; }
+  .lc .lc-l.on-dark { fill: #fff; stroke: none !important; }
   .lc .lc-hit { cursor: pointer; }
   .lc .lc-hit:hover .lc-c:not(.ok):not(.no), .lc .lc-hit:focus-visible .lc-c:not(.ok):not(.no) { fill: #dbeafe; }
   .lc .lc-hit:focus-visible { outline: none; }
+  .lc .lc-hit:focus-visible .lc-c { stroke: #111827; stroke-width: 4; }
   .lc .lc-card { fill: #fff; stroke: #94a3b8; stroke-width: 1.4; }
   .lc .lc-card-top { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
   .lc .lc-big { font: 700 72px "IBM Plex Sans Hebrew", sans-serif; fill: #1d4ed8; }
@@ -137,7 +139,7 @@ const head = which === 'labor' ? 'דיני עבודה במוסך' : which === 'm
       s += `<line x1="180" y1="66" x2="180" y2="${BOX(0)}" class="lc-e on"/>`;
       w.c.steps.forEach((st, i) => {
         const reached = i <= w.step;
-        const by = BOX(i), cy = CY(i), xs = choiceXs(st.choices.length);
+        const by = BOX(i), cy = CY(i), xs = choiceXs(st.choices.length).reverse(); // א מימין
         const okIdx = st.choices.findIndex((x) => x.ok);
         const passed = i < w.step || w.done;
         const cls = passed ? 'done' : i === w.step ? 'cur' : 'wait';
@@ -146,19 +148,19 @@ const head = which === 'labor' ? 'דיני עבודה במוסך' : which === 'm
         st.choices.forEach((_, k) => {
           const picked = w.picks[i]?.includes(k);
           const good = picked && k === okIdx;
-          s += `<line x1="180" y1="${by + 30}" x2="${xs[k]}" y2="${cy - 13}" class="lc-e${good ? ' on' : ''}"/>`;
+          s += `<line x1="180" y1="${by + 30}" x2="${xs[k]}" y2="${cy - 19}" class="lc-e${good ? ' on' : ''}"/>`;
         });
         st.choices.forEach((_, k) => {
           const picked = w.picks[i]?.includes(k);
           const c = picked ? (k === okIdx ? 'ok' : 'no') : i === w.step && !w.done ? 'cur' : '';
           const hit = reached && !passed ? ` class="lc-hit" data-k="${k}" tabindex="0" role="button" aria-label="בחירה ${L[k]}"` : '';
-          s += `<g${hit}><circle cx="${xs[k]}" cy="${cy}" r="13" class="lc-c ${c}"/><text x="${xs[k]}" y="${cy + 5}" text-anchor="middle" class="lc-l${picked ? ' on-dark' : ''}">${L[k]}</text></g>`;
+          s += `<g${hit}><circle cx="${xs[k]}" cy="${cy}" r="25" class="lc-tap"/><circle cx="${xs[k]}" cy="${cy}" r="19" class="lc-c ${c}"/><text x="${xs[k]}" y="${cy + 5}" text-anchor="middle" class="lc-l${picked ? ' on-dark' : ''}">${L[k]}${picked ? (k === okIdx ? ' ✓' : ' ✗') : ''}</text></g>`;
         });
         // מהבחירה הנכונה לשלב הבא או לקביעה
         if (passed) {
           const x = xs[okIdx];
           const ny = i === n - 1 ? 420 : BOX(i + 1);
-          s += `<line x1="${x}" y1="${cy + 13}" x2="180" y2="${ny}" class="lc-e on"/>`;
+          s += `<line x1="${x}" y1="${cy + 19}" x2="180" y2="${ny}" class="lc-e on"/>`;
         }
       });
       s += `<rect x="60" y="420" width="240" height="34" rx="8" class="lc-end${w.done ? ' done' : ''}"/>`;
