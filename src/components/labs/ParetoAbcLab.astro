@@ -8,7 +8,7 @@ import Icon from '../Icon.astro';
 // החישובים ב־src/lib/paretoAbc.ts. גבולות הקבוצות 80/15/5 מקובלים (השיעור לא קובע). המחסן לדוגמה, הזמנים והמחירים להמחשה.
 import '../../styles/labs.css';
 const ROWS = Array.from({ length: 10 }, (_, i) => i);
-const X0 = 226, SC = 1.96; // 0% ב־x=250, 100% ב־x=30
+const X0 = 190, SC = 1.6; // 0% ב־x=190, 100% ב־x=30
 const RY = (i: number) => 58 + i * 30;
 ---
 
@@ -28,10 +28,11 @@ const RY = (i: number) => 58 + i * 30;
         <!-- א. תרשים פארטו -->
         <g class="pa-v" data-v="pareto">
           <text x="350" y="22" class="wd-t wd-b pa-end">ניתוח פארטו: ערך החלפים במחסן</text>
-          <text x="350" y="46" class="wd-t wd-s pa-end pa-sm">חלק וערך</text>
-          <text x={X0} y="46" class="pa-ax pa-mid" direction="ltr">0%</text>
-          <text x={X0 - 50 * SC} y="46" class="pa-ax pa-mid" direction="ltr">50%</text>
-          <text x={X0 - 100 * SC} y="46" class="pa-ax pa-mid" direction="ltr">100%</text>
+          <text x="350" y="46" class="wd-t wd-s pa-end pa-sm">חלק וערך (₪)&rlm;</text>
+          <text x="168" y="46" class="wd-t pa-mid pa-sm">מצטבר</text><path d="M147 42 H132 M138 37 L132 42 L138 47" class="pa-dir" />
+          <text x="112" y="46" class="pa-ax pa-mid" direction="ltr">50%</text>
+          <text x="71" y="46" class="pa-ax pa-mid pa-limt" direction="ltr">80%</text>
+          <text x="34" y="46" class="pa-ax pa-mid pa-limt" direction="ltr">95%</text>
           <line x1={X0} y1="52" x2={X0} y2="358" class="pa-axis" />
           <line class="pa-lim" data-lim="a" x1={X0 - 80 * SC} y1="52" x2={X0 - 80 * SC} y2="358" />
           <line class="pa-lim" data-lim="b" x1={X0 - 95 * SC} y1="52" x2={X0 - 95 * SC} y2="358" />
@@ -39,16 +40,17 @@ const RY = (i: number) => 58 + i * 30;
             <g class={`pa-row lab-hot${i % 2 ? " pa-odd" : ""}`} data-part={`r${i}`} data-i={String(i)}>
               <rect x="20" y={RY(i)} width="336" height="28" class="pa-hit" />
               <rect x={X0} y={RY(i) + 6} width="0" height="16" class="pa-bar" />
-              <circle cx="240" cy={RY(i) + 14} r="9" class="pa-badge" />
-              <text x="240" y={RY(i) + 18.5} class="pa-cls pa-mid" direction="ltr">A</text>
-              <text x="350" y={RY(i) + 13} class="wd-t pa-end pa-name">חלק</text>
+              <circle cx="205" cy={RY(i) + 14} r="10" class="pa-badge" />
+              <text x="205" y={RY(i) + 18.5} class="pa-cls pa-mid" direction="ltr">A</text>
+              <text x="350" y={RY(i) + 11.5} class="wd-t pa-end pa-name">חלק</text>
               <text x="350" y={RY(i) + 26} class="pa-val pa-end" direction="ltr">0</text>
             </g>
           ))}
           <polyline class="pa-cum" points="0,0" />
           {ROWS.map((i) => <circle class="pa-dot" data-i={String(i)} r="3.5" cx="-10" cy="-10" />)}
-          <text x={X0 - 80 * SC} y="374" class="pa-ax pa-mid" direction="ltr">80%</text>
-          <text x={X0 - 95 * SC} y="374" class="pa-ax pa-mid" direction="ltr">95%</text>
+          <text x={X0} y="374" class="pa-ax pa-mid" direction="ltr">0%</text>
+          <text x={X0 - 50 * SC} y="374" class="pa-ax pa-mid" direction="ltr">50%</text>
+          <text x={X0 - 100 * SC} y="374" class="pa-ax pa-mid" direction="ltr">100%</text>
           <text x="350" y="374" class="wd-t wd-s pa-end pa-sm">קו: אחוז מצטבר</text>
           <!-- סיכום לפי קבוצות -->
           <text x="330" y="398" class="wd-t wd-s pa-mid pa-sm">קבוצה</text>
@@ -83,7 +85,7 @@ const RY = (i: number) => 58 + i * 30;
           {[['att', 'נוכחות במוסך'], ['worked', 'עבודה על רכבים'], ['done', 'שעות תקן שבוצעו']].map(([k, n], i) => (
             <g>
               <text x="350" y={308 + i * 28} class="wd-t pa-end pa-sm">{n}</text>
-              <rect x={X0 - 12} y={296 + i * 28} width="0" height="16" class={`pa-hbar pa-hbar-${k}`} data-h={k} />
+              <rect x={214} y={296 + i * 28} width="0" height="16" class={`pa-hbar pa-hbar-${k}`} data-h={k} />
               <text x="20" y={308 + i * 28} class="pa-num" direction="ltr" data-hv={k}>0</text>
             </g>
           ))}
@@ -137,23 +139,25 @@ const RY = (i: number) => 58 + i * 30;
   .pa [hidden] { display: none; }
   .pa .pa-end { text-anchor: end; }
   .pa .pa-mid { text-anchor: middle; }
-  .pa .pa-sm { font-size: 12.5px; }
-  .pa .pa-ax { font: 600 12.5px ui-monospace, Consolas, monospace; fill: #3f4b5e; }
+  .pa .pa-sm { font-size: 13px; }
+  .pa .pa-ax { font: 600 13px ui-monospace, Consolas, monospace; fill: #3f4b5e; }
+  .pa .pa-limt { fill: #6d28d9; font-weight: 700; }
+  .pa .pa-dir { fill: none; stroke: #1f2937; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .pa .pa-axis { stroke: #64748b; stroke-width: 1.2; }
-  .pa .pa-lim { stroke: #7c3aed; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .pa .pa-lim { stroke: #7c3aed; stroke-width: 1.6; stroke-dasharray: 4 3; }
   .pa .pa-hit { fill: transparent; }
-  .pa .pa-odd .pa-hit { fill: #f1f5f9; }
+  .pa .pa-odd .pa-hit { fill: #64748b; fill-opacity: 0.1; }
   .pa .pa-bar { fill: #94a3b8; }
   .pa [data-cls='A'] .pa-bar, .pa .pa-badge[data-cls='A'] { fill: #dc2626; }
-  .pa [data-cls='B'] .pa-bar, .pa .pa-badge[data-cls='B'] { fill: #d97706; }
+  .pa [data-cls='B'] .pa-bar, .pa .pa-badge[data-cls='B'] { fill: #b45309; }
   .pa [data-cls='C'] .pa-bar, .pa .pa-badge[data-cls='C'] { fill: #2563eb; }
   .pa [data-cls='A'] .pa-badge { fill: #dc2626; }
-  .pa [data-cls='B'] .pa-badge { fill: #d97706; }
+  .pa [data-cls='B'] .pa-badge { fill: #b45309; }
   .pa [data-cls='C'] .pa-badge { fill: #2563eb; }
   .pa .pa-badge { fill: #64748b; }
-  .pa .pa-cls { font: 700 12px ui-monospace, Consolas, monospace; fill: #fff; stroke: none !important; }
-  .pa .pa-name { font-size: 12.5px; }
-  .pa .pa-val { font: 600 10.5px ui-monospace, Consolas, monospace; fill: #3f4b5e; }
+  .pa .pa-cls { font: 700 13px ui-monospace, Consolas, monospace; fill: #fff; stroke: none !important; }
+  .pa .pa-name { font-size: 13px; }
+  .pa .pa-val { font: 500 13px "IBM Plex Sans Hebrew", system-ui, sans-serif; fill: #3f4b5e; }
   .pa .pa-ask .pa-val { fill: #b91c1c; }
   .pa .pa-cum { fill: none; stroke: #1e293b; stroke-width: 2; }
   .pa .pa-dot { fill: #fff; stroke: #1e293b; stroke-width: 2; }
@@ -184,7 +188,7 @@ const RY = (i: number) => 58 + i * 30;
 
   function init(root: HTMLElement) {
     const svg = root.querySelector<SVGSVGElement>('svg.pa')!;
-    const X0 = 226, SC = 1.96, RY = (i: number) => 58 + i * 30;
+    const X0 = 190, SC = 1.6, RY = (i: number) => 58 + i * 30;
     const nis = (n: number) => '₪' + Math.round(n).toLocaleString('en-US');
     const pc = (n: number, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString() + '%';
     const hh = (n: number) => `${Math.round(n * 100) / 100} h`;
@@ -218,7 +222,7 @@ const RY = (i: number) => 58 + i * 30;
         bar.setAttribute('x', String(X0 - r.share * SC)); bar.setAttribute('width', String(Math.max(0.5, r.share * SC)));
         g.querySelector('.pa-cls')!.textContent = hide ? '?' : r.cls;
         g.querySelector('.pa-name')!.textContent = r.name || '(בלי שם)';
-        g.querySelector('.pa-val')!.textContent = i === st.ask ? `${r.qty}×${nis(r.price)} = ?` : `${r.qty}×${nis(r.price)}=${nis(r.value)}`;
+        g.querySelector('.pa-val')!.textContent = i === st.ask ? `${r.qty}×${r.price.toLocaleString('en-US')} = ?` : `${r.qty}×${r.price.toLocaleString('en-US')}=${r.value.toLocaleString('en-US')}`;
         const cx = X0 - r.cum * SC, cy = RY(i) + 28;
         dot.setAttribute('cx', String(cx)); dot.setAttribute('cy', String(cy));
         pts.push(`${cx.toFixed(1)},${cy}`);
@@ -239,8 +243,8 @@ const RY = (i: number) => 58 + i * 30;
       set('total', nis(quoteTotal(Q.std, Q.rate, Q.parts)));
       const mx = Math.max(Q.att, Q.worked, Q.done, 1);
       (['att', 'worked', 'done'] as const).forEach((k) => {
-        const b = svg.querySelector(`[data-h="${k}"]`)!, w = (Q[k] / mx) * 160;
-        b.setAttribute('x', String(X0 - 12 - w)); b.setAttribute('width', String(Math.max(0.5, w)));
+        const b = svg.querySelector(`[data-h="${k}"]`)!, w = (Q[k] / mx) * 148;
+        b.setAttribute('x', String(214 - w)); b.setAttribute('width', String(Math.max(0.5, w)));
         svg.querySelector(`[data-hv="${k}"]`)!.textContent = hh(Q[k]);
       });
       svg.querySelector('[data-k="util"]')!.textContent = pc(utilization(Q.worked, Q.att));
