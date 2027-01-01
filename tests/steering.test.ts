@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CAR, SW_MAX, wheels, mismatch, dynamics, steerCamber, trail, scrub, kpiLift } from '../src/lib/steering.ts';
+import { START, top, front } from '../src/lib/steering-draw.ts';
 import { poses, bump, springForce, TYPES, FITS, SPRINGS, UNSPRUNG } from '../src/lib/linkage.ts';
 
 const D = Math.PI / 180;
@@ -39,6 +40,19 @@ test('בפנייה: קסטר נותן קמבר שלילי לגלגל החיצו�
   assert.ok(kpiLift(30, 12) > 3 && kpiLift(0, 12) === 0);
   assert.ok(trail(7) > 30 && trail(7) < 45);
   assert.ok(scrub(12, 75) > 0 && scrub(12, 40) < 0);
+});
+
+test('האיור: מרכז הסיבוב בתוך המסגרת בכל זווית הגה, גם בהיגוי מקביל וגם במהירות', () => {
+  for (let sw = -SW_MAX; sw <= SW_MAX; sw += 5) for (const ack of [0, 1]) for (const v of [0, 70]) {
+    const s = top({ ...START, sw, ack, v });
+    assert.ok(!/NaN|Infinity/.test(s), `${sw} ${ack} ${v}`);
+    const dots = [...s.matchAll(/<circle cx="([-\d.]+)" cy="[\d.]+" r="[\d.]+" class="(?:st-centre|st-c-in-f|st-c-out-f|st-real-c)"/g)].map((m) => Number(m[1]));
+    if (Math.abs(sw) >= 5) assert.ok(dots.length >= 1 && dots.every((x) => x >= 15 && x <= 405), `${sw} ${ack} ${v}: ${dots}`);
+  }
+});
+test('מבט מלפנים: בפנייה שמאלה הגלגל הפנימי מצויר מימין, ובפנייה ימינה משמאל', () => {
+  const x = (sw: number) => Number(/<rect x="(\d+)" y="92"[^>]*st-in"/.exec(front({ ...START, sw }))![1]);
+  assert.ok(x(200) > 130 && x(-200) < 130);
 });
 
 test('מתלים: נקודת המוצא בלי קמבר ובלי שינוי רוחב עקבה', () => {
