@@ -3,7 +3,8 @@ import Narration from './Narration.astro';
 import LabPractice from './LabPractice.astro';
 // מעבדה אינטראקטיבית: טופולוגיות רשת ברכב (אפיק, כוכב, טבעת) ונגדי הסיום ב־CAN.
 // לוחצים על חוט כדי לחתוך אותו, או על יחידה כדי להשבית אותה, ורואים מי נשאר בלי תקשורת.
-// באפיק: מכשיר מדידה בין CAN-H ל־CAN-L, עם נגדי סיום שאפשר לנתק ועם קצר.
+// באפיק מצוירים שני החוטים השזורים CAN-H ו־CAN-L, עם נגד סיום בין החוטים בכל קצה.
+// האוהמטר מחובר לקצה השמאלי של הקו הראשי. כשהקו הראשי חתוך נוסף אוהמטר שני בקצה הימני, כי כל צד נמדד לחוד.
 import '../../styles/labs.css';
 ---
 
@@ -16,19 +17,15 @@ import '../../styles/labs.css';
   <Narration lab="network-topo" auto />
   <div class="lab-grid">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 270" role="img" aria-labelledby="lab-nt-t">
-        <title id="lab-nt-t">יחידות בקרה ברכב מחוברות ברשת. חוט חתוך מסומן באדום, יחידה בלי תקשורת באפור</title>
+      <svg viewBox="0 0 360 282" role="img" aria-labelledby="lab-nt-t">
+        <title id="lab-nt-t">יחידות בקרה ברכב מחוברות ברשת</title>
         <g class="nt-wires"></g>
         <g class="nt-nodes"></g>
-        <g class="nt-meter" hidden>
-          <rect x="250" y="206" width="104" height="56" rx="8" class="nt-mbox" />
-          <text x="302" y="226" text-anchor="middle" class="nt-mt">CAN-H ↔ CAN-L</text>
-          <text x="302" y="252" text-anchor="middle" class="nt-mv" dir="ltr">60 Ω</text>
-        </g>
-        <text class="lab-t nt-status" x="10" y="262"></text>
+        <g class="nt-meter"></g>
+        <text class="lab-t nt-status" x="180" y="272" text-anchor="middle"></text>
       </svg>
       <div class="lab-controls" hidden>
-        <div class="nt-topos" role="radiogroup" aria-label="טופולוגיה">
+        <div class="nt-topos" role="group" aria-label="טופולוגיה">
           <button type="button" class="option" data-topo="bus">אפיק (CAN)</button>
           <button type="button" class="option" data-topo="star">כוכב</button>
           <button type="button" class="option" data-topo="ring">טבעת (MOST)</button>
@@ -41,7 +38,7 @@ import '../../styles/labs.css';
         <button type="button" class="btn nt-reset">איפוס</button>
       </div>
       <figcaption class="lab-cap">
-        <span><b>אפיק:</b> כל היחידות על אותו זוג חוטים. חיסכון בחיווט. נגד 120 Ω בכל קצה, ויחד 60 Ω.</span>
+        <span><b>אפיק:</b> כל היחידות על אותו זוג חוטים שזורים, <bdi dir="ltr">CAN-H</bdi> ו־<bdi dir="ltr">CAN-L</bdi>. חיסכון בחיווט. נגד <bdi dir="ltr">120 Ω</bdi> בכל קצה, ויחד <bdi dir="ltr">60 Ω</bdi>.</span>
         <span><b>כוכב:</b> כל יחידה בקו משלה ליחידה מרכזית (Gateway). חוט אחד נקרע: נופלת רק יחידה אחת. המרכז נופל: נופל הכול.</span>
         <span><b>טבעת:</b> המידע עובר מיחידה ליחידה בכיוון אחד. חוט אחד או יחידה אחת נופלים: כל הטבעת נופלת.</span>
       </figcaption>
@@ -85,6 +82,7 @@ import '../../styles/labs.css';
 <script>
   import { send } from '../../lib/track';
   import { mountHelp } from '../../lib/lab';
+  import { resistor } from '../../lib/symbols';
   const root = document.querySelector<HTMLElement>('[data-lab="network-topo"]');
   if (root) init(root);
 
@@ -109,81 +107,177 @@ import '../../styles/labs.css';
     const R = { l: true, r: true, short: false };
 
     // ---- גאומטריה לכל טופולוגיה ----
-    type Wire = { id: string; a: string; b: string; d: string };
-    const pos: Record<Topo, Record<string, [number, number]>> = {
-      bus: { ECM: [40, 60], TCM: [110, 60], ABS: [180, 60], BCM: [250, 60], SRS: [320, 60] },
-      star: { [HUB]: [180, 125], ECM: [180, 30], TCM: [300, 85], ABS: [260, 215], BCM: [100, 215], SRS: [60, 85] },
+    type Pt = [number, number];
+    type Wire = { id: string; a: string; b: string };
+    const pos: Record<Topo, Record<string, Pt>> = {
+      bus: { ECM: [62, 32], TCM: [121, 32], ABS: [180, 32], BCM: [239, 32], SRS: [298, 32] },
+      star: { [HUB]: [180, 130], ECM: [180, 30], TCM: [308, 88], ABS: [268, 218], BCM: [92, 218], SRS: [52, 88] },
       ring: {},
     };
-    NODES.forEach((n, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / NODES.length; pos.ring[n] = [180 + 95 * Math.cos(a), 125 + 90 * Math.sin(a)]; });
+    NODES.forEach((n, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / NODES.length; pos.ring[n] = [180 + 118 * Math.cos(a), 134 + 102 * Math.sin(a)]; });
+    // בטבעת MOST יושבות יחידות מולטימדיה, לא מחשב המנוע. המזהים הפנימיים נשארים אותו דבר
+    const RING_NAME: Record<string, string> = { ECM: 'רדיו', TCM: 'מגבר', ABS: 'מסך', BCM: 'ניווט', SRS: 'טלפון' };
+    const nameOf = (n: string) => (topo === 'ring' ? RING_NAME[n] : n);
     const wires = (t: Topo): Wire[] => {
-      const p = pos[t];
       if (t === 'bus') {
-        // קו ראשי ב־y=150 בין x=20 ל־340, ענפים לכל יחידה
-        const xs = NODES.map((n) => p[n][0]);
-        const w: Wire[] = NODES.map((n) => ({ id: 'stub-' + n, a: n, b: 'T' + n, d: `M${p[n][0]},${p[n][1] + 18} V150` }));
-        for (let i = 0; i < xs.length - 1; i++) w.push({ id: 'trunk-' + i, a: 'T' + NODES[i], b: 'T' + NODES[i + 1], d: `M${xs[i]},150 H${xs[i + 1]}` });
+        // קו ראשי לרוחב, וענף לכל יחידה. T = נקודת החיבור של הענף לקו הראשי
+        const w: Wire[] = NODES.map((n) => ({ id: 'stub-' + n, a: n, b: 'T' + n }));
+        for (let i = 0; i < NODES.length - 1; i++) w.push({ id: 'trunk-' + i, a: 'T' + NODES[i], b: 'T' + NODES[i + 1] });
         return w;
       }
-      if (t === 'star') return NODES.map((n) => ({ id: 'spoke-' + n, a: HUB, b: n, d: `M${p[HUB][0]},${p[HUB][1]} L${p[n][0]},${p[n][1]}` }));
-      return NODES.map((n, i) => { const m = NODES[(i + 1) % NODES.length]; return { id: 'ring-' + i, a: n, b: m, d: `M${p[n][0]},${p[n][1]} L${p[m][0]},${p[m][1]}` }; });
+      if (t === 'star') return NODES.map((n) => ({ id: 'spoke-' + n, a: HUB, b: n }));
+      return NODES.map((n, i) => ({ id: 'ring-' + i, a: n, b: NODES[(i + 1) % NODES.length] }));
     };
 
     // ---- מי מתקשר עם מי ----
+    // חתכים בקו הראשי מחלקים אותו לקטעים. הקצר מסומן בנקודת החיבור של ABS, ולכן הוא שייך לקטע שלה
+    type Part = { taps: string[]; l: boolean; r: boolean; short: boolean };
+    const parts = (): Part[] => {
+      const out: Part[] = [{ taps: [], l: true, r: false, short: false }];
+      NODES.forEach((n, i) => {
+        const p = out[out.length - 1];
+        p.taps.push(n);
+        if (n === 'ABS') p.short = R.short;
+        if (i === NODES.length - 1) p.r = true;
+        else if (cut.has('trunk-' + i)) out.push({ taps: [], l: false, r: false, short: false });
+      });
+      return out;
+    };
+    /** ההתנגדות בין CAN-H ל־CAN-L בקטע: נגדי הסיום שנשארו בו במקביל, או 0 כשיש בו קצר */
+    const ohms = (p: Part) => {
+      if (p.short) return 0;
+      const n = Number(p.l && R.l) + Number(p.r && R.r);
+      return n ? 120 / n : Infinity;
+    };
+    /** קבוצות היחידות שמתקשרות ביניהן באפיק. קטע בלי אף נגד סיום, או עם קצר, לא עובד */
+    const groups = () => parts()
+      .filter((p) => ohms(p) > 0 && ohms(p) < Infinity)
+      .map((p) => p.taps.filter((n) => !dead.has(n) && !cut.has('stub-' + n)))
+      .filter((g) => g.length > 1);
     const online = (): Set<string> => {
       const live = NODES.filter((n) => !dead.has(n));
       if (topo === 'ring') return cut.size || dead.size ? new Set() : new Set(NODES);
       if (topo === 'star') return dead.has(HUB) ? new Set() : new Set(live.filter((n) => !cut.has('spoke-' + n)));
-      // אפיק: קצר משבית הכול; חוסר בשני נגדי הסיום משבש את כולם
-      if (R.short || (!R.l && !R.r)) return new Set();
-      const adj = new Map<string, string[]>();
-      const add = (a: string, b: string) => { adj.set(a, [...(adj.get(a) ?? []), b]); adj.set(b, [...(adj.get(b) ?? []), a]); };
-      wires('bus').forEach((w) => { if (!cut.has(w.id)) add(w.a, w.b); });
-      // הקבוצה הגדולה ביותר של יחידות חיות שמחוברות זו לזו "מתקשרת"
-      let best = new Set<string>();
-      for (const s of live) {
-        const seen = new Set([s]); const q = [s];
-        while (q.length) { const c = q.shift()!; for (const nb of adj.get(c) ?? []) if (!seen.has(nb)) { seen.add(nb); q.push(nb); } }
-        const grp = new Set(live.filter((n) => seen.has(n)));
-        if (grp.size > best.size) best = grp;
-      }
-      return best.size > 1 ? best : new Set();
-    };
-    const ohms = () => {
-      if (R.short) return 0;
-      if (R.l && R.r) return 60;
-      if (R.l || R.r) return 120;
-      return Infinity;
+      return new Set(groups().flat());
     };
 
     // ---- ציור ----
+    const TY = 128, A = 6; // גובה הקו הראשי, וחצי המרחק בין CAN-H (למעלה) ל־CAN-L (למטה)
+    const f1 = (x: number) => x.toFixed(1);
+    const X = (x: number, y: number) => `<path class="nt-x" d="M${x - 6},${y - 6} L${x + 6},${y + 6} M${x + 6},${y - 6} L${x - 6},${y + 6}"/>`;
+    /** זוג שזור בין s0 ל־s1 סביב הציר c, עם קצוות ישרים באורך e. v: עומד. חתוך: רווח באמצע ו־✕ */
+    const pair = (s0: number, s1: number, c: number, turns: number, e: number, isCut: boolean, v = false) => {
+      const P = (s: number, o: number) => (v ? `${f1(c + o)},${f1(s)}` : `${f1(s)},${f1(c + o)}`);
+      const a = s0 + e, b = s1 - e;
+      const run = (sgn: number, u0: number, u1: number) => {
+        let d = '';
+        const step = (s: number, o: number) => { d += (d ? 'L' : 'M') + P(s, o); };
+        if (u0 === 0) step(s0, sgn * A);
+        const N = Math.max(4, Math.round((u1 - u0) * turns * 20));
+        for (let k = 0; k <= N; k++) { const u = u0 + ((u1 - u0) * k) / N; step(a + (b - a) * u, sgn * A * Math.cos(2 * Math.PI * turns * u)); }
+        if (u1 === 1) step(s1, sgn * A);
+        return d;
+      };
+      const seg = isCut ? [[0, 0.3], [0.7, 1]] : [[0, 1]];
+      const mid = (s0 + s1) / 2;
+      return seg.map(([p, q]) => `<path class="nt-l" d="${run(1, p, q)}"/><path class="nt-h" d="${run(-1, p, q)}"/>`).join('')
+        + (isCut ? (v ? X(c, mid) : X(mid, c)) : '');
+    };
+    /** קו יחיד (כוכב וטבעת): חיבור אחד בין שתי יחידות, עם חץ כיוון בטבעת */
+    const single = (p: Pt, q: Pt, isCut: boolean, arrow: boolean) => {
+      const at = (u: number): Pt => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u];
+      const line = (u0: number, u1: number) => { const [a, b] = [at(u0), at(u1)]; return `<path class="nt-s" d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])}"/>`; };
+      const [mx, my] = at(0.5), deg = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI;
+      if (isCut) return line(0, 0.4) + line(0.6, 1) + X(mx, my);
+      return line(0, 1) + (arrow ? `<path class="nt-arr" transform="translate(${f1(mx)} ${f1(my)}) rotate(${f1(deg)})" d="M-8,-8 L9,0 L-8,8 Z"/>` : '');
+    };
+    const wireBody = (w: Wire) => {
+      const c = cut.has(w.id), p = pos[topo];
+      if (topo === 'star') return { body: single(p[HUB], p[w.b], c, false), hit: `M${p[HUB]} L${p[w.b]}` };
+      if (topo === 'ring') return { body: single(p[w.a], p[w.b], c, true), hit: `M${p[w.a]} L${p[w.b]}` };
+      if (w.id.startsWith('stub')) {
+        const x = p[w.a][0];
+        // CAN-H מתחבר לחוט העליון, ו־CAN-L עובר מעליו בלי חיבור ומגיע לחוט התחתון
+        return { body: pair(50, TY - 14, x, 2, 4, c, true) + `<path class="nt-h" d="M${x - A},${TY - 14} V${TY - A}"/><path class="nt-l" d="M${x + A},${TY - 14} V${TY + A}"/>`, hit: `M${x},52 V${TY - 20}` };
+      }
+      const x0 = p[w.a.slice(1)][0], x1 = p[w.b.slice(1)][0];
+      return { body: pair(x0, x1, TY, 2, 11, c), hit: `M${x0 + 9},${TY} H${x1 - 9}` };
+    };
+    /** קצה הקו הראשי: נגד סיום בין שני החוטים. נגד שהוצא מצויר מקווקו ובלי חיבור */
+    const terminator = (side: 'l' | 'r') => {
+      const x = side === 'l' ? 18 : 342, tap = side === 'l' ? pos.bus.ECM[0] : pos.bus.SRS[0], has = R[side];
+      const gap = has ? 0 : 6;
+      const end = side === 'l' ? x + 8 : x - 8;
+      const h = has ? `M${tap},${TY - A} H${end} V${TY - 20} H${x}` : `M${tap},${TY - A} H${end}`;
+      const l = has ? `M${tap},${TY + A} H${end} V${TY + 20} H${x}` : `M${tap},${TY + A} H${end}`;
+      return `<path class="nt-h" d="${h}"/><path class="nt-l" d="${l}"/>`
+        + `<g class="nt-res ${has ? '' : 'off'}">${resistor(x, TY, { v: true, fill: has ? '#fef3c7' : '#fff', sw: 2.2 })}</g>`
+        + (!has ? `<circle class="nt-open" cx="${end}" cy="${TY - A}" r="2.6"/><circle class="nt-open" cx="${end}" cy="${TY + A}" r="2.6"/>` : '')
+        + `<text x="${side === 'l' ? 4 : 356}" y="${TY - 27}" text-anchor="${side === 'l' ? 'start' : 'end'}" class="nt-small ${has ? '' : 'nt-bad'}">${has ? '120 Ω' : 'מנותק'}</text>`;
+    };
+    /** אוהמטר עם שני בדקים. hx, lx: מקום הבדקים על CAN-H ועל CAN-L */
+    const meterBox = (x: number, hx: number, lx: number, value: number, note: string) =>
+      `<path class="nt-ph" d="M${hx},${TY - A} V192"/><path class="nt-pl" d="M${lx},${TY + A} V192"/><circle class="nt-dh" cx="${hx}" cy="${TY - A}" r="3.2"/><circle class="nt-dl" cx="${lx}" cy="${TY + A}" r="3.2"/>`
+      + `<rect x="${x}" y="192" width="166" height="56" rx="8" class="nt-mbox"/>`
+      + `<text x="${x + 83}" y="211" text-anchor="middle" class="nt-mt on-dark" direction="rtl">${note}</text>`
+      + `<text x="${x + 83}" y="238" text-anchor="middle" class="nt-mv on-dark" direction="ltr">${value === Infinity ? '∞ Ω' : `${value} Ω`}</text>`;
+
+    const TITLE: Record<Topo, string> = {
+      bus: 'אפיק CAN: חמש יחידות בקרה מחוברות בענפים לקו ראשי של שני חוטים שזורים, CAN-H ו־CAN-L. בכל קצה של הקו יש נגד סיום של 120 אוהם בין שני החוטים.',
+      star: 'רשת כוכב: חמש יחידות בקרה, וכל אחת מחוברת בקו משלה ליחידה המרכזית GW.',
+      ring: 'רשת טבעת: חמש יחידות מולטימדיה מחוברות במעגל, והחצים מראים שהמידע עובר בכיוון אחד.',
+    };
     const draw = () => {
+      // הציור נבנה מחדש בכל לחיצה, ולכן שומרים על המיקוד של המקלדת
+      const act = document.activeElement as SVGElement | null;
+      const keep = act && svg.contains(act) ? (act.dataset.w ? `[data-w="${act.dataset.w}"]` : act.dataset.n ? `[data-n="${act.dataset.n}"]` : '') : '';
       const p = pos[topo];
       const on = online();
-      svg.querySelector('.nt-wires')!.innerHTML = wires(topo).map((w) =>
-        `<path class="nt-w ${cut.has(w.id) ? 'cut' : ''} ${topo === 'bus' && R.short ? 'short' : ''}" data-w="${w.id}" d="${w.d}" tabindex="0" role="button" aria-label="חוט ${w.a}–${w.b}${cut.has(w.id) ? ' (חתוך)' : ''}"/>`).join('')
+      const list = wires(topo);
+      svg.querySelector('.nt-wires')!.innerHTML = (topo === 'bus' ? terminator('l') + terminator('r') : '')
+        + list.map((w) => {
+          const c = cut.has(w.id), { body, hit } = wireBody(w);
+          const what = w.id.startsWith('stub') ? `הענף של ${w.a}` : w.id.startsWith('trunk') ? `הקו הראשי בין ${w.a.slice(1)} ל־${w.b.slice(1)}` : `הקו בין ${nameOf(w.a)} ל־${nameOf(w.b)}`;
+          return `<g class="nt-w ${c ? 'cut' : ''}" data-w="${w.id}" tabindex="0" role="button" aria-pressed="${c}" aria-label="${what}${c ? ' (חתוך)' : ''}"><path class="nt-hit" d="${hit}"/>${body}</g>`;
+        }).join('')
         + (topo === 'bus'
-          ? `<path class="nt-w nt-tail" d="M20,150 H40 M320,150 H340"/><rect x="6" y="140" width="14" height="20" class="nt-res ${R.l ? '' : 'off'}"/><text x="13" y="176" text-anchor="middle" class="nt-small">120Ω</text>`
-          + `<rect x="340" y="140" width="14" height="20" class="nt-res ${R.r ? '' : 'off'}"/><text x="347" y="176" text-anchor="middle" class="nt-small">120Ω</text>`
+          ? NODES.map((n) => `<circle class="nt-dh" cx="${p[n][0] - A}" cy="${TY - A}" r="2.8"/><circle class="nt-dl" cx="${p[n][0] + A}" cy="${TY + A}" r="2.8"/>`).join('')
+            + `<text x="268.5" y="${TY - 14}" text-anchor="middle" class="nt-small nt-th" dir="ltr">CAN-H</text><text x="268.5" y="${TY + 27}" text-anchor="middle" class="nt-small nt-tl" dir="ltr">CAN-L</text>`
+            + (R.short ? `<path class="nt-short" d="M180,${TY - A} V${TY + A}"/><text x="180" y="${TY + 27}" text-anchor="middle" class="nt-small nt-bad">קצר</text>` : '')
           : '');
       const all = topo === 'star' ? [HUB, ...NODES] : NODES;
       svg.querySelector('.nt-nodes')!.innerHTML = all.map((n) => {
         const [x, y] = p[n];
-        const cls = dead.has(n) ? 'dead' : n === HUB ? (dead.has(HUB) ? 'dead' : 'hub') : on.has(n) ? 'on' : 'off';
-        return `<g class="nt-n ${cls}" data-n="${n}" tabindex="0" role="button" aria-label="יחידה ${n}${dead.has(n) ? ' (מושבתת)' : on.has(n) ? '' : ' (בלי תקשורת)'}"><rect x="${x - 26}" y="${y - 18}" width="52" height="36" rx="7"/><text x="${x}" y="${y + 5}" text-anchor="middle">${n}</text></g>`;
+        const cls = dead.has(n) ? 'dead' : n === HUB ? 'hub' : on.has(n) ? 'on' : 'off';
+        const mark = dead.has(n) ? `<path class="nt-dx" d="M${x - 24},${y - 16} L${x + 24},${y + 16} M${x + 24},${y - 16} L${x - 24},${y + 16}"/>`
+          : n === HUB ? '' : `<circle class="nt-b" cx="${x + 23}" cy="${y - 16}" r="7.5"/><path class="nt-bm" d="${on.has(n) ? `M${x + 19.5},${y - 16} l2.6,3 l4.8,-5.6` : `M${x + 20.2},${y - 18.8} l5.6,5.6 m0,-5.6 l-5.6,5.6`}"/>`;
+        return `<g class="nt-n ${cls}" data-n="${n}" tabindex="0" role="button" aria-pressed="${dead.has(n)}" aria-label="יחידה ${nameOf(n)}${dead.has(n) ? ' (מושבתת)' : n === HUB || on.has(n) ? '' : ' (בלי תקשורת)'}"><rect x="${x - 26}" y="${y - 18}" width="52" height="36" rx="7"/><text x="${x}" y="${y + 5}" text-anchor="middle">${nameOf(n)}</text>${mark}</g>`;
       }).join('');
-      const meter = svg.querySelector<SVGGElement>('.nt-meter')!;
-      meter.toggleAttribute('hidden', topo !== 'bus');
-      const o = ohms();
-      svg.querySelector('.nt-mv')!.textContent = o === Infinity ? '∞ (נתק)' : `${o} Ω`;
+
+      // האוהמטר מופיע רק באפיק. כשהקו הראשי חתוך, כל צד נמדד לחוד מהקצה שלו
+      const ps = parts(), split = ps.length > 1;
+      svg.querySelector<SVGGElement>('.nt-meter')!.innerHTML = topo !== 'bus' ? ''
+        : meterBox(8, 34, 46, ohms(ps[0]), split ? 'הצד השמאלי' : 'CAN-H ↔ CAN-L')
+          + (split ? meterBox(186, 314, 326, ohms(ps[ps.length - 1]), 'הצד הימני')
+            : '<text x="269" y="216" text-anchor="middle" class="nt-small" direction="rtl">מודדים התנגדות</text><text x="269" y="234" text-anchor="middle" class="nt-small" direction="rtl">כשהמצבר מנותק</text>');
+      svg.querySelector('title')!.textContent = TITLE[topo] + (cut.size ? ' איקס אדום מסמן חוט חתוך.' : '') + (on.size < NODES.length ? ' יחידה בלי תקשורת מסומנת באפור ובאיקס.' : '');
       $('.nt-bus-ctl').hidden = topo !== 'bus';
-      const n = on.size;
-      svg.querySelector('.nt-status')!.textContent = n === NODES.length ? 'כל היחידות מתקשרות' : n === 0 ? 'אין תקשורת ברשת' : `מתקשרות ${n} מתוך ${NODES.length} יחידות`;
-      root.querySelectorAll<HTMLElement>('[data-topo]').forEach((b) => (b.dataset.state = b.dataset.topo === topo ? 'picked' : ''));
+      const n = on.size, gs = topo === 'bus' ? groups() : [];
+      const noTerm = topo === 'bus' && n > 0 && ps.some((q) => ohms(q) === 120);
+      svg.querySelector('.nt-status')!.textContent = '\u202B' + (n === 0 ? 'אין תקשורת ברשת'
+        : gs.length > 1 ? 'הרשת נחלקה: כל צד מתקשר לבדו, ייתכנו תקלות'
+          : (n === NODES.length ? 'כל היחידות מתקשרות' : `מתקשרות ${n} מתוך ${NODES.length} יחידות`) + (noTerm ? ', ייתכנו תקלות' : '')) + '\u202C';
+      root.querySelectorAll<HTMLElement>('[data-topo]').forEach((b) => { b.dataset.state = b.dataset.topo === topo ? 'picked' : ''; b.setAttribute('aria-pressed', String(b.dataset.topo === topo)); });
       root.querySelectorAll<HTMLInputElement>('[data-r]').forEach((c) => (c.checked = R[c.dataset.r as keyof typeof R]));
       // חיבור אירועים מחדש
-      svg.querySelectorAll<SVGElement>('[data-w]').forEach((el) => { const f = () => { const id = el.dataset.w!; cut.has(id) ? cut.delete(id) : cut.add(id); draw(); }; el.addEventListener('click', f); el.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); f(); } }); });
-      svg.querySelectorAll<SVGElement>('[data-n]').forEach((el) => { const f = () => { const id = el.dataset.n!; dead.has(id) ? dead.delete(id) : dead.add(id); draw(); }; el.addEventListener('click', f); el.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter' || (e as KeyboardEvent).key === ' ') { e.preventDefault(); f(); } }); });
+      const bind = (el: SVGElement, set: () => Set<string>, id: string) => {
+        const f = () => { const s = set(); s.has(id) ? s.delete(id) : s.add(id); draw(); };
+        el.addEventListener('click', f);
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } });
+      };
+      svg.querySelectorAll<SVGElement>('[data-w]').forEach((el) => bind(el, () => cut, el.dataset.w!));
+      svg.querySelectorAll<SVGElement>('[data-n]').forEach((el) => bind(el, () => dead, el.dataset.n!));
+      if (keep) svg.querySelector<SVGElement>(keep)?.focus();
     };
     const reset = () => { cut = new Set(); dead = new Set(); R.l = R.r = true; R.short = false; draw(); };
     const setTopo = (t: Topo) => { topo = t; cut = new Set(); dead = new Set(); draw(); };
@@ -236,17 +330,17 @@ import '../../styles/labs.css';
         id: 'bus-120', title: 'מדידה של 120 Ω', setup: () => { setTopo('bus'); reset(); R.r = false; draw(); },
         prompt: 'המכשיר מראה <b>120 Ω</b>. מה התקלה?',
         options: [
-          { t: 'נגד סיום אחד חסר או נתק בקו לכיוונו', ok: true, why: 'נכון! נשאר רק נגד אחד. בודקים את היחידה שבקצה (לפעמים הנגד בתוכה) ואת החיווט אליה.' },
+          { t: 'נגד סיום אחד חסר או נתק בקו לכיוונו', ok: true, why: 'נכון! נשאר רק נגד אחד. נסו גם לחתוך את הקו הראשי: כל צד מראה 120 Ω, כי בכל צד נשאר נגד אחד. בודקים את היחידה שבקצה (לפעמים הנגד בתוכה) ואת החיווט אליה.' },
           { t: 'קצר בין CAN-H ל־CAN-L', why: 'קצר נותן קרוב ל־0 Ω. נסו לסמן "קצר" ולראות.' },
           { t: 'הכול תקין', why: 'תקין זה 60 Ω. ב־120 Ω התקשורת אולי עובדת, אבל יש החזרות אות ותקלות לסירוגין.' },
         ],
       },
       {
         id: 'bus-cut', title: 'אפיק: נתק בקו', setup: () => { setTopo('bus'); reset(); },
-        prompt: 'חתכו את <b>הענף</b> של יחידה אחת (החוט האנכי מעליה). מה קרה לשאר?',
+        prompt: 'חתכו את <b>הענף</b> של יחידה אחת: זוג החוטים שיורד ממנה אל הקו הראשי. מה קרה לשאר?',
         options: [
           { t: 'רק היחידה הזו נותקה, השאר ממשיכות', ok: true, why: 'נכון! ענף קרוע מנתק רק את היחידה שעליו. אבל קצר בקו הראשי, או נתק בקו הראשי, משפיעים על הרבה יחידות.' },
-          { t: 'כל הרשת נפלה', why: 'נסו: חתכו חוט אנכי אחד ובדקו את שורת המצב. באפיק השאר ממשיכות על הקו הראשי.' },
+          { t: 'כל הרשת נפלה', why: 'נסו: חתכו ענף אחד, שיורד מיחידה אל הקו הראשי, ובדקו את שורת המצב. באפיק השאר ממשיכות על הקו הראשי.' },
         ],
       },
       {
@@ -314,26 +408,46 @@ import '../../styles/labs.css';
 </script>
 
 <style is:global>
-  [data-lab='network-topo'] .nt-w { fill: none; stroke: #1e40af; stroke-width: 5; cursor: pointer; stroke-linecap: round; }
-  [data-lab='network-topo'] .nt-w:hover, [data-lab='network-topo'] .nt-w:focus-visible { stroke-width: 8; outline: none; }
-  [data-lab='network-topo'] .nt-w.cut { stroke: #dc2626; stroke-dasharray: 6 6; }
-  [data-lab='network-topo'] .nt-w.short { stroke: #f59e0b; }
-  [data-lab='network-topo'] .nt-n { cursor: pointer; }
+  [data-lab='network-topo'] .nt-w { cursor: pointer; outline: none; }
+  [data-lab='network-topo'] .nt-hit { fill: none; stroke: transparent; stroke-width: 30; }
+  [data-lab='network-topo'] .nt-w:hover .nt-hit { stroke: rgba(37, 99, 235, .1); }
+  [data-lab='network-topo'] .nt-w:focus-visible .nt-hit { stroke: rgba(37, 99, 235, .28); }
+  [data-lab='network-topo'] :is(.nt-h, .nt-l, .nt-s) { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  [data-lab='network-topo'] .nt-h { stroke: #ea580c; }
+  [data-lab='network-topo'] .nt-l { stroke: #059669; }
+  [data-lab='network-topo'] .nt-s { stroke: #1e40af; stroke-width: 4.5; }
+  [data-lab='network-topo'] .nt-arr { fill: #1e40af; }
+  [data-lab='network-topo'] .nt-dh { fill: #c2410c; }
+  [data-lab='network-topo'] .nt-dl { fill: #047857; }
+  [data-lab='network-topo'] .nt-x { fill: none; stroke: #dc2626; stroke-width: 3.6; stroke-linecap: round; }
+  [data-lab='network-topo'] .nt-short { fill: none; stroke: #dc2626; stroke-width: 6; stroke-linecap: round; }
+  [data-lab='network-topo'] .nt-open { fill: #fff; stroke: #475569; stroke-width: 1.6; }
+  [data-lab='network-topo'] .nt-res { color: #78350f; }
+  [data-lab='network-topo'] .nt-res.off { color: #94a3b8; }
+  [data-lab='network-topo'] .nt-res.off rect { stroke-dasharray: 3 3; }
+  [data-lab='network-topo'] .nt-n { cursor: pointer; outline: none; }
   [data-lab='network-topo'] .nt-n rect { fill: #dcfce7; stroke: #15803d; stroke-width: 2; }
   [data-lab='network-topo'] .nt-n.hub rect { fill: #e0e7ff; stroke: #3730a3; }
-  [data-lab='network-topo'] .nt-n.off rect { fill: #e5e7eb; stroke: #9ca3af; }
-  [data-lab='network-topo'] .nt-n.dead rect { fill: #fee2e2; stroke: #dc2626; stroke-dasharray: 4 3; }
-  [data-lab='network-topo'] .nt-n text { font: 700 12px sans-serif; fill: #1f2937; pointer-events: none; }
-  [data-lab='network-topo'] .nt-n:focus-visible rect { stroke-width: 4; }
-  [data-lab='network-topo'] .nt-res { fill: #fde68a; stroke: #92400e; }
-  [data-lab='network-topo'] .nt-res.off { fill: none; stroke-dasharray: 3 2; }
-  [data-lab='network-topo'] .nt-small { font: 9px sans-serif; fill: #374151; }
+  [data-lab='network-topo'] .nt-n.off rect { fill: #e5e7eb; stroke: #6b7280; stroke-dasharray: 4 3; }
+  [data-lab='network-topo'] .nt-n.dead rect { fill: #fee2e2; stroke: #dc2626; }
+  [data-lab='network-topo'] .nt-n text { font-family: "IBM Plex Sans Hebrew", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2937; stroke: none; pointer-events: none; }
+  [data-lab='network-topo'] .nt-n:focus-visible rect { stroke: #1d4ed8; stroke-width: 4; stroke-dasharray: none; }
+  [data-lab='network-topo'] .nt-b { fill: #15803d; stroke: #fff; stroke-width: 1.5; }
+  [data-lab='network-topo'] .nt-n.off .nt-b { fill: #4b5563; }
+  [data-lab='network-topo'] .nt-bm { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  [data-lab='network-topo'] .nt-dx { stroke: #dc2626; stroke-width: 2.2; opacity: .75; }
+  [data-lab='network-topo'] .nt-small { font-family: "IBM Plex Sans Hebrew", sans-serif; font-size: 13px; font-weight: 600; fill: #334155; }
+  [data-lab='network-topo'] .nt-th { fill: #c2410c; font-weight: 700; }
+  [data-lab='network-topo'] .nt-tl { fill: #047857; font-weight: 700; }
+  [data-lab='network-topo'] .nt-bad { fill: #b91c1c; font-weight: 700; }
+  [data-lab='network-topo'] .nt-ph, [data-lab='network-topo'] .nt-pl { fill: none; stroke: #dc2626; stroke-width: 2; }
+  [data-lab='network-topo'] .nt-pl { stroke: #111827; }
   [data-lab='network-topo'] .nt-mbox { fill: #111827; }
-  [data-lab='network-topo'] .nt-mt { font: 10px sans-serif; fill: #d1d5db; stroke: none; }
-  [data-lab='network-topo'] .nt-mv { stroke: none; }
-  [data-lab='network-topo'] .nt-tail { cursor: default; pointer-events: none; }
-  [data-lab='network-topo'] .nt-mv { font: 700 16px monospace; fill: #4ade80; }
-  [data-lab='network-topo'] .nt-status { font-size: 13px; }
+  [data-lab='network-topo'] .nt-mt { font-family: "IBM Plex Sans Hebrew", sans-serif; font-size: 13px; font-weight: 600; fill: #e5e7eb; stroke: none; }
+  [data-lab='network-topo'] .nt-mv { font-family: monospace; font-size: 21px; font-weight: 700; fill: #4ade80; stroke: none; }
+  [data-lab='network-topo'] .nt-status { font-size: 14px; }
   [data-lab='network-topo'] .nt-topos, [data-lab='network-topo'] .nt-bus-ctl { display: flex; flex-wrap: wrap; gap: 6px 12px; flex-basis: 100%; }
-  [data-lab='network-topo'] .nt-topos .option { padding: 4px 10px; width: auto; flex: 1 1 auto; text-align: center; }
+  [data-lab='network-topo'] .nt-topos .option { padding: 4px 10px; min-height: 44px; width: auto; flex: 1 1 auto; text-align: center; }
+  [data-lab='network-topo'] .nt-bus-ctl label { min-height: 44px; flex: 1 1 140px; }
+  [data-lab='network-topo'] .nt-bus-ctl[hidden] { display: none; }
 </style>
