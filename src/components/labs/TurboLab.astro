@@ -1,11 +1,16 @@
 ---
 import Narration from './Narration.astro';
 import LabPractice from './LabPractice.astro';
+import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: מגדש טורבו. טורבינה ומדחס על ציר אחד, השהיית טורבו, בקרת לחץ ב־wastegate או ב־VGT,
 // מצנן ביניים, שסתום שחרור, נתונים חיים (לחץ רצוי מול בפועל) ותקלות: דליפת לחץ, wastegate תקוע, להבי VGT תקועים.
 // המודל פשוט ומואץ; הלחצים, המהירויות והספים לדוגמה בלבד.
 import '../../styles/labs.css';
 const BL = [0, 45, 90, 135, 180, 225, 270, 315];
+const CX = 196, TX = 300, CY = 84; // מרכזי המדחס והטורבינה
+const VANES = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324];
+// חץ כיוון זרימה על צינור: מיקום וזווית (0 = ימינה)
+const FLOW = [[10, 84, 0], [110, 84, 0], [196, 142, 90], [160, 166, 180], [40, 236, 90], [66, 250, 0], [112, 250, 0], [300, 290, -90], [300, 190, -90], [300, 142, -90], [404, 84, 0]];
 ---
 
 <section class="lab card" data-lab="turbo" data-step-title="התנסות: מגדש טורבו">
@@ -17,69 +22,90 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
   <Narration lab="turbo" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 400" role="img" aria-labelledby="lab-tb-t" class="tb">
-        <title id="lab-tb-t">מערכת טורבו: מסנן אוויר, מדחס, מצנן ביניים, מצערת, סעפת יניקה, מנוע, סעפת פליטה, טורבינה עם שסתום עקיפה, וגרף לחץ גידוש רצוי מול בפועל</title>
-        <!-- צנרת: אוויר קר (כחול), אוויר דחוס חם (כתום), פליטה (אדום) -->
-        <path id="tb-p-air" d="M58 78 H222" class="tb-pipe tb-cold" />
-        <path id="tb-p-hot" d="M250 118 V156 H128" class="tb-pipe tb-hot" />
-        <path id="tb-p-ic" d="M48 170 V214 H150" class="tb-pipe tb-cold2" />
-        <path id="tb-p-ex" d="M272 236 H330 V118" class="tb-pipe tb-ex" />
-        <path id="tb-p-out" d="M358 90 H414" class="tb-pipe tb-ex" />
-        <path d="M330 150 H376 V96" class="tb-pipe tb-ex tb-bypass" />
-        <path class="tb-leak" d="M150 214 l8 -12 M154 216 l12 -6 M150 218 l12 2" />
-        <!-- מסנן אוויר -->
-        <rect x="14" y="58" width="44" height="40" rx="6" class="tb-filter" />
-        <text x="36" y="114" text-anchor="middle" class="tb-s">מסנן</text>
-        <!-- מצנן ביניים -->
-        <rect x="34" y="140" width="94" height="32" rx="4" class="tb-ic" />
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <line x1={42 + k * 11} x2={42 + k * 11} y1="144" y2="168" class="tb-fin" />)}
-        <text x="81" y="190" text-anchor="middle" class="tb-s">מצנן ביניים</text>
-        <!-- מצערת ושסתום שחרור -->
-        <circle cx="120" cy="214" r="9" class="tb-thr" />
-        <line x1="112" y1="214" x2="128" y2="214" class="tb-thr-plate" />
-        <rect x="88" y="222" width="18" height="14" rx="3" class="tb-bov" />
-        <text x="97" y="250" text-anchor="middle" class="tb-s">שסתום שחרור</text>
-        <!-- מנוע -->
-        <rect x="150" y="204" width="122" height="20" rx="4" class="tb-man" />
-        <rect x="150" y="226" width="122" height="62" rx="6" class="tb-eng" />
-        {[0, 1, 2, 3].map((k) => <rect x={160 + k * 28} y="234" width="20" height="46" rx="3" class="tb-cyl" />)}
-        <text x="211" y="300" text-anchor="middle" class="tb-s">מנוע</text>
-        <!-- מדחס, ציר, טורבינה -->
-        <rect x="272" y="80" width="40" height="20" rx="4" class="tb-brg" />
-        <line x1="250" y1="90" x2="330" y2="90" class="tb-shaft" />
-        <circle cx="250" cy="90" r="28" class="tb-hc" />
-        <g class="tb-wheel tb-cw">{BL.map((a) => <path d="M250 90 Q 266 80 274 90" transform={`rotate(${a} 250 90)`} />)}<rect x="245.5" y="64" width="9" height="21" rx="3" class="rot-mark" /></g>
-        <circle cx="330" cy="90" r="28" class="tb-ht" />
-        <g class="tb-wheel tb-tw">{BL.map((a) => <path d="M330 90 Q 346 80 354 90" transform={`rotate(${a} 330 90)`} />)}<rect x="325.5" y="64" width="9" height="21" rx="3" class="rot-mark on-red" /></g>
-        <text x="250" y="44" text-anchor="middle" class="tb-s">מדחס</text>
-        <text x="330" y="44" text-anchor="middle" class="tb-s">טורבינה</text>
-        <text x="292" y="74" text-anchor="middle" class="tb-s">ציר</text>
-        <!-- wastegate -->
-        <line x1="368" y1="108" x2="384" y2="108" class="tb-wg" />
-        <rect x="384" y="112" width="28" height="22" rx="4" class="tb-act" />
-        <text x="377" y="148" text-anchor="middle" class="tb-s tb-act-l">wastegate</text>
-        <text x="398" y="78" text-anchor="middle" class="tb-s">פליטה</text>
-        <!-- שעון לחץ -->
-        <g transform="translate(350 214)">
-          <circle r="38" class="tb-gauge" />
-          <path d="M-30 18 A34 34 0 1 1 30 18" class="tb-garc" />
-          <line x1="0" y1="0" x2="0" y2="-30" class="tb-needle" />
-          <text y="19" text-anchor="middle" class="tb-gv" dir="ltr">0</text>
-          <text y="34" text-anchor="middle" class="tb-s" dir="ltr">kPa</text>
-        </g>
-        <!-- גרף -->
-        <rect x="10" y="312" width="400" height="82" rx="8" class="tb-scr" />
-        <text x="400" y="326" class="tb-s">לחץ גידוש · 10 שניות אחרונות</text>
-        <text x="20" y="326" class="tb-s tb-dtc" dir="ltr"></text>
-        <path d="M40 386 H400 M40 352 H400" class="tb-grid" />
-        <path class="tb-des" d="" />
-        <path class="tb-act-line" d="" />
-        <text x="400" y="390" class="tb-s"><tspan class="tb-k1">┅ רצוי</tspan>  <tspan class="tb-k2">━ בפועל</tspan></text>
+      <svg viewBox="0 0 420 480" role="img" aria-labelledby="lab-tb-t" class="tb">
+        <title id="lab-tb-t">מערכת טורבו. האוויר עובר במסנן, במדחס, במצנן הביניים ובמצערת אל סעפת היניקה והמנוע. גזי הפליטה עולים מהמנוע אל הטורבינה, שיושבת על ציר אחד עם המדחס, ויוצאים לצינור הפליטה. צינור עוקף עם דש wastegate מחבר בין הצינור שלפני הטורבינה לצינור שאחריה. במצב VGT יש במקומו להבים נעים סביב הטורבינה. מחשב המנוע מקבל את הלחץ מחיישן בסעפת ומפעיל את הבקרה. מתחת: גרף לחץ גידוש רצוי מול בפועל</title>
+        <!-- צנרת: אוויר קר (כחול), אוויר דחוס חם (כתום), פליטה (אדום). הנקודות נעות לפי הקווים האלה -->
+        <path d="M0 84 L18 84" class="tb-pipe tb-cold" />
+        <path id="tb-p-by" d="M300 160 L372 160 L372 84" class="tb-pipe tb-ex tb-bypass" />
+        <path id="tb-p-air" d="M58 84 L162 84" class="tb-pipe tb-cold" />
+        <path id="tb-p-hot" d="M196 116 L196 166 L128 166" class="tb-pipe tb-hot" />
+        <path id="tb-p-ic" d="M40 182 L40 250 L158 250" class="tb-pipe tb-cold2" />
+        <path id="tb-p-ex" d="M278 336 L300 336 L300 122" class="tb-pipe tb-ex" />
+        <path id="tb-p-out" d="M338 84 L420 84" class="tb-pipe tb-ex" />
+        <!-- חיווט: חיישן, מחשב, מפעיל -->
+        <path d="M288 216 H346 V240 M402 240 V134" class="tb-sig" />
+        {FLOW.map(([x, y, a]) => <path d="M-3 -4 L3 0 L-3 4" transform={`translate(${x} ${y}) rotate(${a})`} class="tb-chev" />)}
+        <path d="M-3 -4 L3 0 L-3 4" transform="translate(338 160)" class="tb-chev tb-by-chev" />
         <g class="tb-dots"></g>
+        <!-- מסנן אוויר -->
+        <rect x="18" y="62" width="40" height="44" rx="5" class="tb-filter" />
+        <path d="M26 68 V100 M34 68 V100 M42 68 V100 M50 68 V100" class="tb-pleat" />
+        <text x="42" y="126" text-anchor="middle" class="tb-s">מסנן אוויר</text>
+        <!-- מצנן ביניים -->
+        <rect x="24" y="148" width="104" height="36" rx="4" class="tb-ic" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <line x1={34 + k * 12} x2={34 + k * 12} y1="153" y2="179" class="tb-fin" />)}
+        <text x="102" y="204" text-anchor="middle" class="tb-s">מצנן ביניים</text>
+        <!-- דליפה בצינור שבין המצנן למצערת -->
+        <g class="tb-leak"><path d="M35 209 L43 213 L37 217 L45 222" class="tb-hole" /><path d="M30 210 L14 202 M30 216 H10 M30 222 L14 230" /></g>
+        <text x="74" y="230" text-anchor="middle" class="tb-s tb-leak-t">דליפה</text>
+        <!-- מצערת ושסתום שחרור -->
+        <circle cx="132" cy="250" r="10" class="tb-thr" />
+        <line x1="123" y1="250" x2="141" y2="250" class="tb-thr-plate" />
+        <text x="128" y="234" text-anchor="middle" class="tb-s">מצערת</text>
+        <path d="M90 255 V262" class="tb-stem" />
+        <rect x="80" y="260" width="20" height="14" rx="3" class="tb-bov" />
+        <path d="M76 264 L62 260 M76 270 L62 274 M104 264 L118 260 M104 270 L118 274" class="tb-bov-air" />
+        <text x="84" y="292" text-anchor="middle" class="tb-s tb-bov-t">שסתום שחרור</text>
+        <!-- מנוע: יניקה מלמעלה, פליטה מלמטה -->
+        <rect x="158" y="239" width="122" height="22" rx="4" class="tb-man" />
+        <rect x="158" y="263" width="122" height="64" rx="5" class="tb-eng" />
+        {[0, 1, 2, 3].map((k) => <rect x={167 + k * 27} y="268" width="22" height="34" rx="3" class="tb-cyl" />)}
+        <text x="219" y="320" text-anchor="middle" class="tb-s">מנוע</text>
+        <rect x="158" y="329" width="122" height="14" rx="4" class="tb-exman" />
+        <!-- חיישן לחץ על סעפת היניקה -->
+        <path d="M250 222 V239" class="tb-stem" />
+        <rect x="212" y="196" width="76" height="27" rx="5" class="tb-map" />
+        <text x="250" y="215" text-anchor="middle" class="tb-s tb-gv" dir="ltr"></text>
+        <text x="250" y="190" text-anchor="middle" class="tb-s">חיישן לחץ</text>
+        <!-- מדחס, ציר, טורבינה -->
+        <rect x="226" y="75" width="38" height="18" rx="3" class="tb-brg" />
+        <line x1={CX} y1={CY} x2={TX} y2={CY} class="tb-shaft" />
+        <circle cx={CX} cy={CY} r="34" class="tb-hc" />
+        <g class="tb-wheel tb-cw">{BL.map((a) => <path d={`M${CX} ${CY} q 16 -10 25 0`} transform={`rotate(${a} ${CX} ${CY})`} />)}<rect x={CX - 4} y={CY - 24} width="8" height="18" rx="3" class="rot-mark" /></g>
+        <circle cx={TX} cy={CY} r="40" class="tb-ht" />
+        <g class="tb-vanes">{VANES.map((a) => <g transform={`rotate(${a} ${TX} ${CY})`}><path d={`M${TX - 8} ${CY - 31} H${TX + 8}`} class="tb-vane" /></g>)}</g>
+        <g class="tb-wheel tb-tw">{BL.map((a) => <path d={`M${TX} ${CY} q 13 -9 21 0`} transform={`rotate(${a} ${TX} ${CY})`} />)}<rect x={TX - 4} y={CY - 21} width="8" height="16" rx="3" class="rot-mark on-red" /></g>
+        <text x={CX} y="38" text-anchor="middle" class="tb-s">מדחס</text>
+        <text x={TX} y="32" text-anchor="middle" class="tb-s">טורבינה</text>
+        <text x="246" y="68" text-anchor="middle" class="tb-s">ציר</text>
+        <text x="390" y="70" text-anchor="middle" class="tb-s">פליטה</text>
+        <!-- wastegate: דש בצינור העוקף, והמפעיל שמזיז אותו -->
+        <path d="M390 122 H364" class="tb-rod tb-wg-rod" /><path d="M390 122 L338 98" class="tb-rod tb-vgt-rod" />
+        <line x1="363" y1="122" x2="381" y2="122" class="tb-wg" />
+        <circle cx="363" cy="122" r="3" class="tb-wg-pin" />
+        <rect x="390" y="110" width="25" height="24" rx="4" class="tb-act" />
+        <text x="354" y="186" text-anchor="middle" class="tb-s tb-act-l">wastegate</text>
+        <text x="354" y="205" text-anchor="middle" class="tb-s tb-act-v"></text>
+        <!-- מחשב מנוע -->
+        <rect x="318" y="240" width="97" height="50" rx="6" class="tb-ecu" />
+        <text x="366" y="260" text-anchor="middle" class="tb-s">מחשב מנוע</text>
+        <text x="366" y="281" text-anchor="middle" class="tb-s tb-cmd"></text>
+        <!-- גרף -->
+        <rect x="5" y="354" width="410" height="121" rx="8" class="tb-scr" />
+        <text x="405" y="373" class="tb-s">לחץ גידוש, 10 שניות אחרונות</text>
+        <text x="14" y="373" class="tb-s tb-dtc" dir="ltr"></text>
+        <path d="M405 389 H379" class="tb-des" /><text x="373" y="394" class="tb-s">רצוי</text>
+        <path d="M325 389 H299" class="tb-act-line" /><text x="293" y="394" class="tb-s">בפועל</text>
+        <text x="14" y="394" class="tb-s" dir="ltr">kPa</text>
+        <path d="M46 466 H405 M46 440.2 H405 M46 414.3 H405" class="tb-grid" />
+        <text x="40" y="471" text-anchor="end" class="tb-s" dir="ltr">0</text><text x="40" y="445" text-anchor="end" class="tb-s" dir="ltr">100</text><text x="40" y="419" text-anchor="end" class="tb-s" dir="ltr">200</text>
+        <path class="tb-des tb-des-l" d="" />
+        <path class="tb-act-line tb-act-g" d="" />
       </svg>
       <figcaption class="lab-cap">
         <span><b>הטורבו "ממחזר" אנרגיה:</b> גזי הפליטה החמים מסובבים את הטורבינה, והמדחס על אותו ציר דוחס אוויר ליניקה. הציר מגיע למאות אלפי סל"ד ומשומן בשמן המנוע.</span>
-        <span><b>בקרה:</b> המחשב משווה <b>לחץ רצוי</b> ל<b>לחץ בפועל</b> (חיישן MAP/גידוש) ומשנה את פתיחת ה־wastegate או את זווית להבי ה־VGT. ב"פיקוד" 100% כל הגזים עוברים בטורבינה.</span>
+        <span><b>בקרה:</b> המחשב משווה <b>לחץ רצוי</b> ל<b>לחץ בפועל</b> (חיישן MAP/גידוש) ומשנה את פתיחת ה־wastegate או את זווית להבי ה־VGT. במעבדה הזו פיקוד 100% סוגר את ה־wastegate עד הסוף, או סוגר את הלהבים למעבר צר, וכל האנרגיה הולכת לטורבינה.</span>
+        <span><b>צבעי הצינורות:</b> כחול הוא אוויר קר, כתום הוא אוויר דחוס וחם, ואדום הוא גזי פליטה.</span>
         <span>הלחץ בגרף הוא לחץ גידוש מעל האטמוספרה. הערכים לדוגמה.</span>
       </figcaption>
       <div class="meter tb-ctl" aria-label="פקדים">
@@ -88,7 +114,7 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
         <div class="meter-row" role="group" aria-label="סוג בקרה">
           <button type="button" class="btn" data-ctl="wg" aria-pressed="true">wastegate</button>
           <button type="button" class="btn" data-ctl="vgt" aria-pressed="false">VGT (להבים)</button>
-          <button type="button" class="btn tb-pause" aria-pressed="false">⏸ עצירה</button>
+          <button type="button" class="btn tb-pause" aria-pressed="false"><Icon name="pause" /> עצירה</button>
         </div>
         <table class="tb-live" dir="rtl"><tbody>
           <tr><td>לחץ רצוי</td><td class="tb-v-des" dir="ltr"></td><td>לחץ בפועל</td><td class="tb-v-act" dir="ltr"></td></tr>
@@ -107,7 +133,7 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
         <button type="button" class="btn lab-new" hidden>מספרים חדשים</button>
         <button type="button" class="btn lab-prev">→ הקודם</button>
         <button type="button" class="btn lab-next">המשך ←</button>
-        <button type="button" class="btn lab-speak" aria-pressed="false" hidden>🔊 הקרא לי</button>
+        <button type="button" class="btn lab-speak" aria-pressed="false" hidden><Icon name="volume" /> הקרא לי</button>
       </div>
       <p class="lab-fb" hidden></p>
     </div>
@@ -122,6 +148,7 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
 </section>
 
 <script>
+  import { icon } from '../../lib/icons';
   import { runLab, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="turbo"]');
   if (root) init(root);
@@ -132,7 +159,7 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
     type Fault = 'none' | 'leak' | 'wg-open' | 'wg-shut' | 'vgt-stuck';
     const st = {
       thr: 0.2, rpm: 2000, ctl: 'wg' as 'wg' | 'vgt', fault: 'none' as Fault,
-      n: 30000, boost: 0, duty: 40, ang: 0, t: 0, paused: false, codes: new Set<string>(),
+      n: 30000, boost: 0, duty: 40, ang: 0, t: 0, ph: 0, hide: false, paused: false, codes: new Set<string>(),
       low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [] as [number, number, number][], sawLag: false,
     };
     const NMAX = 200000;
@@ -169,52 +196,71 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
       if (st.high > 3) st.codes.add('P0234');
       if (D >= 60 && st.boost < D - 20 && st.fault === 'none') st.sawLag = true;
       st.ang = (st.ang + (st.n / 60) * dt * 0.02 * 360) % 360;
+      st.ph += dt * (20 + st.n / 2500); // דרך שהחלקיקים עברו בצנרת
       st.hist.push([st.t, D, st.boost]);
       while (st.hist.length && st.hist[0][0] < st.t - 10) st.hist.shift();
     };
 
-    const X = (t: number) => 40 + ((t - (st.t - 10)) / 10) * 360;
-    const Y = (v: number) => 386 - (Math.min(v, 240) / 240) * 68;
+    const X = (t: number) => 46 + ((t - (st.t - 10)) / 10) * 359;
+    const Y = (v: number) => 466 - (Math.min(v, 240) / 240) * 62;
+    const pts = (p: Element) => (p.getAttribute('d')!.match(/[\d.]+/g) ?? []).map(Number);
+    const PIPES = ([['tb-p-air', 'tb-da'], ['tb-p-hot', 'tb-dh'], ['tb-p-ic', 'tb-da'], ['tb-p-ex', 'tb-de'], ['tb-p-out', 'tb-de'], ['tb-p-by', 'tb-de']] as const)
+      .map(([id, cls]) => ({ id, cls, v: pts(svg.querySelector('#' + id)!) }));
+    // נקודה במרחק s לאורך צינור שבנוי מקטעים ישרים
+    const along = (v: number[], s: number) => {
+      for (let i = 2; i < v.length; i += 2) {
+        const [x, y, X, Yy] = v.slice(i - 2, i + 2), l = Math.abs(X - x) + Math.abs(Yy - y);
+        if (s <= l) return [x + ((X - x) * s) / l, y + ((Yy - y) * s) / l];
+        s -= l;
+      }
+      return null;
+    };
     const paint = () => {
       const r = still() ? 0 : st.ang;
-      svg.querySelector('.tb-cw')!.setAttribute('transform', `rotate(${r} 250 90)`);
-      svg.querySelector('.tb-tw')!.setAttribute('transform', `rotate(${r} 330 90)`);
+      svg.querySelector('.tb-cw')!.setAttribute('transform', `rotate(${r} 196 84)`);
+      svg.querySelector('.tb-tw')!.setAttribute('transform', `rotate(${r} 300 84)`);
       const D = desired();
       let close = st.duty / 100;
       if (st.fault === 'wg-open') close = 0; else if (st.fault === 'wg-shut' || st.fault === 'vgt-stuck') close = st.fault === 'wg-shut' ? 1 : 0.15;
-      const wg = svg.querySelector('.tb-wg')!;
-      wg.setAttribute('transform', st.ctl === 'wg' ? `rotate(${-70 * (1 - close)} 368 108)` : '');
-      svg.classList.toggle('tb-vgt', st.ctl === 'vgt');
-      svg.classList.toggle('tb-leaking', st.fault === 'leak');
+      // במשימת התקלה האקראית מצב הדש והדליפה מוסתרים עד התשובה, כדי שהאבחון יהיה מהנתונים
+      const vgt = st.ctl === 'vgt', pct = Math.round((1 - close) * 100);
+      svg.querySelector('.tb-wg')!.setAttribute('transform', `rotate(${-75 * (1 - close)} 363 122)`);
+      svg.querySelectorAll('.tb-vane').forEach((v) => v.setAttribute('transform', `rotate(${8 + 52 * (1 - close)} 300 53)`));
+      svg.classList.toggle('tb-vgt', vgt);
+      svg.classList.toggle('tb-hide', st.hide);
+      svg.classList.toggle('tb-by-open', !vgt && !st.hide && close < 0.95);
+      svg.classList.toggle('tb-leaking', st.fault === 'leak' && !st.hide);
       svg.classList.toggle('tb-bov-open', st.bov > 0.05);
-      svg.querySelector('.tb-act-l')!.textContent = st.ctl === 'vgt' ? 'מפעיל VGT' : 'wastegate';
-      svg.querySelector('.tb-thr-plate')!.setAttribute('transform', `rotate(${-80 * st.thr} 120 214)`);
-      svg.querySelector('.tb-needle')!.setAttribute('transform', `rotate(${-120 + Math.min(st.boost, 240)})`);
-      svg.querySelector('.tb-gv')!.textContent = String(Math.round(st.boost));
+      svg.querySelector('.tb-act-l')!.textContent = vgt ? 'להבי VGT' : 'wastegate';
+      svg.querySelector('.tb-act-v')!.textContent = st.hide ? 'מצב לא ידוע' : vgt ? (pct < 10 ? 'מעבר צר' : pct > 80 ? 'פתוחים' : `פתיחה ${pct}%`) : pct < 5 ? 'סגור' : pct > 95 ? 'פתוח' : `פתוח ${pct}%`;
+      svg.querySelector('.tb-cmd')!.textContent = `פיקוד ${Math.round(st.duty)}%`;
+      svg.querySelector('.tb-bov-t')!.textContent = st.bov > 0.05 ? 'השסתום פתוח' : 'שסתום שחרור';
+      svg.querySelector('.tb-thr-plate')!.setAttribute('transform', `rotate(${-84 + 84 * st.thr} 132 250)`);
+      svg.querySelector('.tb-gv')!.textContent = `${Math.round(st.boost)} kPa`;
       const mk = (i: 1 | 2) => st.hist.map(([t, d, a], k) => `${k ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(i === 1 ? d : a).toFixed(1)}`).join('');
-      svg.querySelector('.tb-des')!.setAttribute('d', mk(1));
-      svg.querySelector('.tb-act-line')!.setAttribute('d', mk(2));
+      svg.querySelector('.tb-des-l')!.setAttribute('d', mk(1));
+      svg.querySelector('.tb-act-g')!.setAttribute('d', mk(2));
       svg.querySelector('.tb-dtc')!.textContent = [...st.codes].join(' ') || 'אין קודים';
       svg.classList.toggle('tb-bad', st.codes.size > 0);
       // נתונים חיים
       const maf = (st.rpm / 1000) * (4 + 26 * st.thr) * (1 + (st.fault === 'leak' ? st.boost / 0.5 : st.boost) / 100);
       q('.tb-v-des').textContent = `${D} kPa`;
       q('.tb-v-act').textContent = `${Math.round(st.boost)} kPa`;
-      q('.tb-v-n').textContent = `${Math.round(st.n / 1000)}k rpm`;
-      q('.tb-v-duty').textContent = st.fault === 'wg-open' || st.fault === 'wg-shut' || st.fault === 'vgt-stuck' ? `${Math.round(st.duty)}% (המפעיל לא זז)` : `${Math.round(st.duty)}%`;
+      q('.tb-v-n').textContent = `${Math.round(st.n / 1000)},000 rpm`;
+      q('.tb-v-duty').textContent = !st.hide && (st.fault === 'wg-open' || st.fault === 'wg-shut' || st.fault === 'vgt-stuck') ? `${Math.round(st.duty)}% (המפעיל לא זז)` : `${Math.round(st.duty)}%`;
       q('.tb-v-maf').textContent = `${maf.toFixed(0)} g/s`;
       q('.tb-v-iat').textContent = `${Math.round(30 + st.boost * 0.15)} °C`;
       q('.tb-thrv').textContent = `${Math.round(st.thr * 100)}%`;
       q('.tb-rpmv').textContent = String(st.rpm);
       root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ctl === st.ctl)));
       // חלקיקים לאורך הצנרת: מהירות לפי זרימה
-      const speed = 20 + st.n / 2500;
       let d = '';
-      for (const [id, cls] of [['tb-p-air', 'tb-da'], ['tb-p-hot', 'tb-dh'], ['tb-p-ic', 'tb-da'], ['tb-p-ex', 'tb-de'], ['tb-p-out', 'tb-de']] as const) {
-        const p = svg.querySelector<SVGPathElement>('#' + id)!, L = p.getTotalLength();
-        for (let k = 0; k < Math.max(2, L / 26); k++) {
-          const pt = p.getPointAtLength((k * 26 + st.t * speed) % L);
-          d += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2.4" class="${cls}"/>`;
+      for (const { id, cls, v } of PIPES) {
+        if (id === 'tb-p-by' && !svg.classList.contains('tb-by-open')) continue;
+        for (let s = st.ph % 24; ; s += 24) {
+          const pt = along(v, s);
+          if (!pt) break;
+          d += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="2.6" class="${cls}"/>`;
         }
       }
       svg.querySelector('.tb-dots')!.innerHTML = still() ? '' : d;
@@ -231,12 +277,19 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
 
     q<HTMLInputElement>('.tb-thr-in').addEventListener('input', (e) => { st.thr = Number((e.target as HTMLInputElement).value) / 100; after(); });
     q<HTMLInputElement>('.tb-rpm-in').addEventListener('input', (e) => { st.rpm = Number((e.target as HTMLInputElement).value); after(); });
-    root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((b) => b.addEventListener('click', () => { st.ctl = b.dataset.ctl as 'wg'; if (st.fault === 'wg-open' || st.fault === 'wg-shut' || st.fault === 'vgt-stuck') st.fault = st.ctl === 'vgt' ? 'vgt-stuck' : 'wg-open'; after(); }));
+    let wgFault: Fault = 'wg-open';
+    root.querySelectorAll<HTMLElement>('[data-ctl]').forEach((b) => b.addEventListener('click', () => { 
+      st.ctl = b.dataset.ctl as 'wg';
+      // תקלת מפעיל עוברת לסוג הבקרה שנבחר, וחוזרת בדיוק כמו שהייתה
+      if (st.ctl === 'vgt' && (st.fault === 'wg-open' || st.fault === 'wg-shut')) { wgFault = st.fault; st.fault = 'vgt-stuck'; }
+      else if (st.ctl === 'wg' && st.fault === 'vgt-stuck') st.fault = wgFault;
+      after();
+    }));
     const pause = q<HTMLElement>('.tb-pause');
-    pause.addEventListener('click', () => { st.paused = !st.paused; pause.textContent = st.paused ? '▶ המשך' : '⏸ עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
+    pause.addEventListener('click', () => { st.paused = !st.paused; pause.innerHTML = st.paused ? icon('play') + 'המשך' : icon('pause') + 'עצירה'; pause.setAttribute('aria-pressed', String(st.paused)); });
 
     const reset = (s: Partial<typeof st> = {}) => {
-      Object.assign(st, { thr: 0.2, rpm: 2000, ctl: 'wg', fault: 'none', n: 30000, boost: 0, duty: 40, low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [], sawLag: false }, s);
+      Object.assign(st, { thr: 0.2, rpm: 2000, ctl: 'wg', fault: 'none', n: 30000, boost: 0, duty: 40, low: 0, high: 0, bov: 0, prevThr: 0.2, hist: [], sawLag: false, hide: false }, s);
       st.codes = new Set();
       st.prevThr = st.thr;
       q<HTMLInputElement>('.tb-thr-in').value = String(Math.round(st.thr * 100));
@@ -302,13 +355,14 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
       },
       {
         id: 'mystery', title: 'מה התקלה?',
-        setup: () => { mystery = FAULTS[Math.floor(Math.random() * FAULTS.length)]; reset({ thr: 0.3, rpm: 2500, fault: mystery }); },
-        prompt: () => 'תקלה אקראית. סעו בגז מלא בכמה סל"ד, והשוו לחץ רצוי ובפועל, פיקוד, מהירות טורבו ו־MAF. מה התקלה?',
+        setup: () => { mystery = FAULTS[Math.floor(Math.random() * FAULTS.length)]; reset({ thr: 0.3, rpm: 2500, fault: mystery, hide: true }); },
+        prompt: () => 'תקלה אקראית. סעו בגז מלא בכמה סל"ד, והשוו לחץ רצוי ובפועל, פיקוד, מהירות טורבו ו־MAF. התקלה לא מסומנת בציור עד שתענו. מה התקלה?',
         explore: (box) => {
           const opts: [Fault, string][] = [['leak', 'דליפת לחץ אחרי המדחס'], ['wg-open', 'wastegate תקוע פתוח'], ['wg-shut', 'wastegate תקוע סגור']];
           box.innerHTML = `<div class="lab-opts">${opts.map(([v, t]) => `<button type="button" class="option" data-v="${v}">${t}</button>`).join('')}</div>`;
           box.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
             const ok = b.dataset.v === mystery;
+            st.hide = false; paint(); // אחרי התשובה מראים את התקלה בציור
             const why = { leak: 'לחץ נמוך, אבל מהירות הטורבו וה־MAF גבוהים: האוויר נדחס ובורח.', 'wg-open': 'לחץ נמוך ומהירות טורבו נמוכה למרות פיקוד 100%: הפליטה עוקפת את הטורבינה.', 'wg-shut': 'בסל"ד גבוה הלחץ עובר את הרצוי למרות פיקוד 0%: הדש לא נפתח.' }[mystery as 'leak'];
             lab.feedback(ok, (ok ? 'נכון. ' : 'לא בדיוק. ') + why);
             lab.report(ok);
@@ -332,16 +386,33 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
 
 <style is:global>
   .tb text:not([dir="ltr"]) { direction: rtl; }
-  .tb .tb-pipe { fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .tb .tb-pipe { fill: none; stroke-width: 12; stroke-linejoin: round; }
   .tb .tb-cold { stroke: #bfdbfe; }
   .tb .tb-cold2 { stroke: #93c5fd; }
   .tb .tb-hot { stroke: #fdba74; }
   .tb .tb-ex { stroke: #fca5a5; }
-  .tb .tb-bypass { stroke-width: 7; opacity: 0.8; }
-  .tb.tb-vgt .tb-bypass, .tb.tb-vgt .tb-wg { display: none; }
+  .tb .tb-chev { fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tb .tb-by-chev { display: none; }
+  .tb.tb-by-open .tb-by-chev { display: inline; }
+  .tb .tb-vanes, .tb .tb-vgt-rod { display: none; }
+  .tb.tb-vgt .tb-vanes, .tb.tb-vgt .tb-vgt-rod { display: inline; }
+  .tb.tb-vgt :is(.tb-bypass, .tb-wg, .tb-wg-pin, .tb-wg-rod), .tb.tb-hide :is(.tb-wg, .tb-vanes) { display: none; }
+  .tb .tb-vane { stroke: #7f1d1d; stroke-width: 4; stroke-linecap: round; }
+  .tb .tb-rod { fill: none; stroke: #334155; stroke-width: 2.5; }
+  .tb .tb-wg-pin { fill: #111827; }
   .tb .tb-da { fill: #1d4ed8; } .tb .tb-dh { fill: #c2410c; } .tb .tb-de { fill: #991b1b; }
-  .tb .tb-leak { stroke: #2563eb; stroke-width: 2; fill: none; opacity: 0; }
-  .tb.tb-leaking .tb-leak { opacity: 1; }
+  .tb .tb-leak { stroke: #1d4ed8; stroke-width: 2.5; stroke-linecap: round; fill: none; display: none; }
+  .tb .tb-hole { stroke: #dc2626; stroke-width: 3; }
+  .tb .tb-leak-t { display: none; fill: #b91c1c; }
+  .tb.tb-leaking .tb-leak, .tb.tb-leaking .tb-leak-t { display: inline; }
+  .tb .tb-pleat { stroke: #94a3b8; stroke-width: 2; }
+  .tb .tb-stem { stroke: #475569; stroke-width: 4; }
+  .tb .tb-sig { fill: none; stroke: #6d28d9; stroke-width: 2; stroke-dasharray: 5 3; }
+  .tb .tb-ecu { fill: #ede9fe; stroke: #6d28d9; stroke-width: 1.5; }
+  .tb .tb-map { fill: #ecfdf5; stroke: #047857; stroke-width: 1.5; }
+  .tb .tb-exman { fill: #fca5a5; stroke: #b91c1c; }
+  .tb .tb-bov-air { display: none; stroke: #b45309; stroke-width: 2.5; stroke-linecap: round; }
+  .tb.tb-bov-open .tb-bov-air { display: inline; }
   .tb .tb-filter { fill: #f1f5f9; stroke: #64748b; }
   .tb .tb-ic { fill: #e0f2fe; stroke: #0369a1; }
   .tb .tb-fin { stroke: #7dd3fc; }
@@ -358,24 +429,19 @@ const BL = [0, 45, 90, 135, 180, 225, 270, 315];
   .tb .tb-ht { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; }
   .tb .tb-wheel path { fill: none; stroke-width: 3; }
   .tb .tb-cw path { stroke: #1d4ed8; } .tb .tb-tw path { stroke: #b91c1c; }
-  .tb .tb-wg { stroke: #111827; stroke-width: 4; stroke-linecap: round; }
+  .tb .tb-wg { stroke: #111827; stroke-width: 5; stroke-linecap: round; }
   .tb .tb-act { fill: #e5e7eb; stroke: #475569; }
-  .tb .tb-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
-  .tb .tb-gauge { fill: #0f172a; }
-  .tb .tb-garc { fill: none; stroke: #334155; stroke-width: 4; }
-  .tb .tb-needle { stroke: #f59e0b; stroke-width: 3; stroke-linecap: round; transition: transform 0.15s; }
-  .tb .tb-gv { font: 700 16px ui-monospace, Consolas, monospace; fill: #f8fafc; stroke: #0f172a; }
-  .tb .tb-gauge + .tb-garc ~ .tb-s { fill: #e2e8f0; stroke: #0f172a; }
+  .tb .tb-s { font-family: "IBM Plex Sans Hebrew", sans-serif; font-size: 16px; font-weight: 600; fill: #334155; }
   .tb .tb-scr { fill: #f8fafc; stroke: #cbd5e1; }
   .tb .tb-grid { stroke: #e2e8f0; stroke-dasharray: 4 3; }
-  .tb .tb-des { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 5 4; }
-  .tb .tb-act-line { fill: none; stroke: #ea580c; stroke-width: 2.5; }
-  .tb .tb-k1 { fill: #64748b; } .tb .tb-k2 { fill: #ea580c; }
-  .tb .tb-dtc { font-family: ui-monospace, Consolas, monospace; }
-  .tb.tb-bad .tb-dtc { fill: #dc2626; font-weight: 700; }
+  .tb .tb-des { fill: none; stroke: #334155; stroke-width: 2; stroke-dasharray: 5 4; }
+  .tb .tb-act-line { fill: none; stroke: #c2410c; stroke-width: 3; }
+  .tb.tb-bad .tb-dtc { font-family: ui-monospace, Consolas, monospace; fill: #b91c1c; font-weight: 700; }
+  .tb-ctl .btn { min-height: 44px; }
+  .tb-ctl .lab-theta { min-height: 44px; }
   .tb-ctl .tb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .tb-live { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
   .tb-live td { padding: 2px 4px; border-bottom: 1px solid #334155; }
   .tb-live td:nth-child(even) { font-family: ui-monospace, Consolas, monospace; color: #fde68a; }
-  @media (min-width: 900px) { .lab-on[data-lab="turbo"] .lab-grid { min-height: 680px; } }
+  @media (min-width: 900px) { .lab-on[data-lab="turbo"] .lab-grid { min-height: 710px; } }
 </style>
