@@ -4,6 +4,7 @@ import Narration from './Narration.astro';
 // ידית ההסטה דוחפת את גלגל השיניים (pinion) אל גלגל התנופה (ring gear), והמצמד החד־כיווני (overrunning clutch) מחליק כשהמנוע הותנע.
 // מודל פשוט: מעגל טורי של התנגדות פנימית של המצבר, כבל פלוס, מגעים, הארקה ומנוע. הערכים לדוגמה בלבד.
 // הקשר לאבחון: קליק בלי סיבוב, מפל מתח בכבל הראשי ובהארקה, וזרם התנעה. איור מקורי.
+import { battery, coil, ground } from '../../lib/symbols';
 import '../../styles/labs.css';
 const PRACTICE: Record<string, { id: string; t: string }[]> = {
   '773701/electric-circuits': [
@@ -33,7 +34,25 @@ const PRACTICE: Record<string, { id: string; t: string }[]> = {
 const topicId = (Astro.url.pathname.match(/\/topic\/([^/]+\/[^/]+)/) || [])[1] || '';
 const practice = PRACTICE[topicId] || [];
 const qHash = (id: string) => '#q-' + id.replace(/\//g, '-');
-const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
+// המעגל: כל מוליך מצויר מהפלוס אל ההארקה, ומעליו אותו קו עם נקודות שזזות בכיוון הזרם (מופיע רק כשיש זרם)
+const wire = (d: string, cls: string) => `<path d="${d}" class="st-w ${cls}"/><path d="${d}" class="st-f ${cls}"/>`;
+const loops = (n: number, r: number, v = false) => `a${r} ${r} 0 0 1 ${v ? `0 ${2 * r}` : `${2 * r} 0`}`.repeat(n);
+const WIRES = [
+  // כבל ראשי: מצבר ← הדק 30 ← מגע ראשי
+  wire('M30 54V34H366V70', 'st-big st-main'),
+  // פיקוד: מתג הצתה ← 86 ← סליל הממסר ← 85 ← הארקה
+  wire('M112 34V47', 'st-ctl'), wire('M112 73V128', 'st-ctl'), wire('M112 144V178', 'st-ctl st-neg'),
+  // 30 ← מגע הממסר ← 87 ← הדק 50
+  wire('M206 34V123', 'st-rel'), wire('M206 149V186H256', 'st-rel'),
+  // סליל משיכה: הדק 50 ← הדק M (עבה)
+  wire(`M256 186V122H280${loops(5, 6)}H366`, 'st-pull'),
+  // סליל החזקה: הדק 50 ← הארקה (דק)
+  wire(`M256 186H272${loops(6, 4)}H328V196`, 'st-hold'),
+  // הדק M ← ליפוף השדה ← העוגן ← הארקה
+  wire(`M366 104V160${loops(4, 5, true)}V206`, 'st-big st-mot'), wire('M366 236V244', 'st-big st-mot st-neg'),
+].join('');
+const FLY_N = 13, PIN_N = 13, ARM_N = 12; // קווי שיניים וחריצים שמראים את הסיבוב במבט מהצד
+const seq = (n: number) => Array.from({ length: n }, (_, k) => k);
 ---
 
 <section class="lab card" data-lab="starter" data-step-title="התנסות: המתנע">
@@ -45,109 +64,118 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
   <Narration lab="starter" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 430" role="img" aria-labelledby="lab-st-t" class="st">
-        <title id="lab-st-t">מעגל המתנע: מצבר, מתג הצתה, ממסר מתנע, סולנואיד עם סליל משיכה וסליל החזקה ומגע ראשי, מנוע DC טורי, ידית הסטה, גלגל שיניים עם מצמד חד־כיווני וגלגל תנופה. למטה: גרף זרם ההתנעה</title>
-        <!-- גלגל תנופה -->
-        <g class="st-ring">
-          <circle cx="92" cy="236" r="76" class="st-ring-teeth" />
-          <circle cx="92" cy="236" r="62" class="st-ring-disc" />
-          <rect x="87" y="177" width="10" height="54" rx="3" class="rot-mark" />
-          <circle cx="92" cy="236" r="9" class="st-hub" />
-        </g>
-        <text x="92" y="330" text-anchor="middle" class="st-s st-b">גלגל תנופה (ring gear)</text>
-        <!-- מצבר והארקות -->
-        <rect x="14" y="28" width="60" height="40" rx="5" class="st-bat" />
-        <text x="44" y="53" text-anchor="middle" class="st-s st-b">מצבר</text>
-        <text x="62" y="25" text-anchor="middle" class="st-s" dir="ltr">+</text>
-        <path d="M28 68 V86" class="st-w" />
-        <path d="M18 86 H38 M22 90 H34 M26 94 H30" class="st-gnd" />
-        <!-- כבל ראשי -->
-        <path d="M60 28 V14 H404 V46 H396" class="st-w st-big st-main" />
-        <path d="M396 96 H404 V150" class="st-w st-big st-mot" />
-        <!-- מתג הצתה -->
-        <path d="M74 40 H96" class="st-w st-ctl" />
-        <circle cx="96" cy="40" r="2.5" class="st-pin" />
-        <circle cx="126" cy="40" r="2.5" class="st-pin" />
-        <line x1="96" y1="40" x2="123" y2="28" class="st-key" />
-        <text x="111" y="58" text-anchor="middle" class="st-s">מתג הצתה</text>
-        <text x="111" y="74" text-anchor="middle" class="st-s" dir="ltr">ST</text>
-        <!-- ממסר מתנע -->
-        <rect x="146" y="24" width="72" height="62" rx="5" class="st-box" />
-        <path d="M126 40 H138 V64 H156" class="st-w st-ctl" />
-        <rect x="156" y="56" width="22" height="16" rx="2" class="st-coil st-relcoil" />
-        <path d="M178 64 H190 V96" class="st-w st-ctl" />
-        <path d="M180 96 H200 M184 100 H196 M188 104 H192" class="st-gnd" />
-        <path d="M190 14 V30" class="st-w st-rel" />
-        <line x1="190" y1="30" x2="204" y2="44" class="st-relblade" />
-        <circle cx="206" cy="40" r="2.5" class="st-pin" />
-        <text x="182" y="98" text-anchor="start" class="st-s">ממסר מתנע</text>
-        <!-- פיקוד לסולנואיד (הדק 50) -->
-        <path d="M206 40 H232 V22 H266 V30" class="st-w st-rel" />
-        <text x="266" y="27" text-anchor="end" class="st-s st-b" dir="ltr">50</text>
-        <!-- סולנואיד -->
-        <rect x="250" y="30" width="134" height="80" rx="6" class="st-box" />
-        <rect x="262" y="36" width="90" height="18" rx="3" class="st-pull" />
-        <text x="307" y="49" text-anchor="middle" class="st-s st-b">סליל משיכה</text>
-        <rect x="262" y="86" width="90" height="18" rx="3" class="st-hold" />
-        <text x="307" y="99" text-anchor="middle" class="st-s st-b">סליל החזקה</text>
-        <g class="st-plunger">
-          <rect x="236" y="59" width="100" height="22" rx="3" class="st-core" />
-          <line x1="336" y1="70" x2="348" y2="70" class="st-rod" />
-          <rect x="348" y="38" width="6" height="66" rx="2" class="st-disc" />
-        </g>
-        <rect x="384" y="40" width="12" height="12" rx="2" class="st-stud" />
-        <rect x="384" y="90" width="12" height="12" rx="2" class="st-stud" />
-        <text x="398" y="64" text-anchor="end" class="st-s st-b" dir="ltr">30</text>
-        <text x="398" y="86" text-anchor="end" class="st-s st-b" dir="ltr">M</text>
-        <text x="317" y="124" text-anchor="middle" class="st-s">סולנואיד · מגע ראשי מימין</text>
-        <!-- ידית הסטה -->
-        <line class="st-lever" x1="236" y1="70" x2="228" y2="196" />
-        <circle cx="232" cy="136" r="4" class="st-pivot" />
-        <text x="218" y="150" text-anchor="start" class="st-s">ידית הסטה</text>
-        <!-- מנוע -->
-        <rect x="250" y="150" width="134" height="86" rx="10" class="st-motor" />
-        <rect x="262" y="156" width="110" height="10" rx="3" class="st-field" />
-        <rect x="262" y="220" width="110" height="10" rx="3" class="st-field" />
-        <g class="st-arm">
-          <circle cx="317" cy="193" r="24" class="st-arm-c" />
-          <line x1="293" y1="193" x2="341" y2="193" class="st-arm-l" />
-          <line x1="317" y1="169" x2="317" y2="217" class="st-arm-l" />
-        </g>
-        <text x="317" y="250" text-anchor="middle" class="st-s st-b">מנוע DC טורי</text>
-        <path d="M384 226 H404 V256" class="st-w st-mot" />
-        <path d="M394 256 H414 M398 260 H410 M402 264 H406" class="st-gnd" />
-        <!-- ציר, מצמד וגלגל שיניים -->
-        <line x1="148" y1="193" x2="250" y2="193" class="st-shaft" />
-        <g class="st-pinion-g">
-          <rect x="181" y="181" width="20" height="24" rx="2" class="st-pinion" />
-          <g class="st-pin-teeth"><path d="M183 179 h4 M190 179 h4 M197 179 h3 M183 207 h4 M190 207 h4 M197 207 h3" /></g>
-          <rect x="201" y="183" width="22" height="20" rx="3" class="st-clutch" />
-          <rect x="223" y="186" width="6" height="14" class="st-collar" />
-        </g>
-        <text x="212" y="222" text-anchor="middle" class="st-s">גלגל שיניים</text>
-        <text x="212" y="238" text-anchor="middle" class="st-s st-clutch-t">ומצמד חד־כיווני</text>
+      <svg viewBox="0 0 420 534" role="img" aria-labelledby="lab-st-t" class="st">
+        <title id="lab-st-t">למעלה, המעגל החשמלי: כבל עבה מהמצבר להדק 30 של הסולנואיד, מגע ראשי בין הדק 30 להדק M, ומהדק M אל ליפוף השדה, העוגן וההארקה. מתג ההצתה מפעיל את סליל הממסר (86, 85), ומגע הממסר (30, 87) מעביר מתח להדק 50. סליל המשיכה מחובר בין הדק 50 להדק M, וסליל ההחזקה בין הדק 50 להארקה. באמצע, המנגנון במבט מהצד: ליבה, ידית הסטה, מצמד חד־כיווני, גלגל שיניים וגלגל תנופה. למטה: גרף זרם ההתנעה</title>
+
+        <!-- א. המעגל -->
+        <path d="M240 56H392V140H344V216H240Z" class="st-box" />
+        <rect x="94" y="110" width="128" height="52" rx="3" class="st-box" />
+        <rect x="344" y="150" width="72" height="90" rx="4" class="st-box st-motbox" />
+        <path d="M118 136H206" class="st-link" />
+        <g set:html={WIRES} />
+        <g class="st-ink" set:html={battery(30, 70, { v: true, cells: 3 }) + ground(30, 92) + ground(112, 176) + ground(328, 194) + ground(366, 242)} />
+        <path d="M30 84V92" class="st-w st-neg" />
+        <g class="st-relcoil" set:html={coil(112, 136, { v: true })} />
+        {[[112, 34], [206, 34], [256, 186], [366, 122]].map(([x, y]) => <circle cx={x} cy={y} r="4" class="st-dot" />)}
+        <!-- מגעים: מתג הצתה, ממסר, מגע ראשי -->
+        {[[112, 47], [112, 73], [206, 123], [206, 149]].map(([x, y]) => <circle cx={x} cy={y} r="2.6" class="st-pin" />)}
+        <line x1="112" y1="73" x2="124" y2="48" class="st-blade st-key" />
+        <line x1="206" y1="149" x2="218" y2="124" class="st-blade st-relblade" />
+        <circle cx="366" cy="70" r="3.6" class="st-pin" /><circle cx="366" cy="104" r="3.6" class="st-pin" />
+        <line x1="366" y1="104" x2="381" y2="72" class="st-blade st-mainblade" />
+        <!-- הדקים -->
+        {[[112, 110], [112, 162], [206, 110], [206, 162], [366, 56], [240, 186], [366, 140]].map(([x, y]) => <circle cx={x} cy={y} r="4" class="st-term" />)}
+        <circle cx="366" cy="221" r="15" class="st-arm-c" />
+        <text x="366" y="227" text-anchor="middle" class="st-s st-b st-nohalo" dir="ltr">M</text>
+        <!-- צבת זרם -->
+        <rect x="285" y="24" width="12" height="20" rx="5" class="st-clamp" />
+        <text x="291" y="17" text-anchor="middle" class="st-s">צבת זרם</text>
+        <!-- שמות ומספרי הדקים -->
+        <text x="50" y="62" class="st-s st-b" dir="ltr">+</text>
+        <text x="50" y="82" class="st-s st-b st-e">מצבר</text>
+        <text x="126" y="65" class="st-s st-e">מתג הצתה</text>
+        <text x="159" y="103" text-anchor="middle" class="st-s">ממסר מתנע</text>
+        <text x="104" y="104" text-anchor="end" class="st-s st-b" dir="ltr">86</text>
+        <text x="104" y="178" text-anchor="end" class="st-s st-b" dir="ltr">85</text>
+        <text x="213" y="104" class="st-s st-b" dir="ltr">30</text>
+        <text x="200" y="180" text-anchor="end" class="st-s st-b" dir="ltr">87</text>
+        <text x="376" y="51" class="st-s st-b" dir="ltr">30</text>
+        <text x="234" y="180" text-anchor="end" class="st-s st-b" dir="ltr">50</text>
+        <text x="376" y="146" class="st-s st-b" dir="ltr">M</text>
+        <text x="248" y="74" class="st-s st-b st-e">סולנואיד</text>
+        <text x="354" y="93" class="st-s st-r">מגע ראשי</text>
+        <text x="310" y="111" text-anchor="middle" class="st-s st-tp">סליל משיכה</text>
+        <text x="301" y="174" text-anchor="middle" class="st-s st-th">סליל החזקה</text>
+        <text x="380" y="186" class="st-s st-e">שדה</text>
+        <text x="385" y="227" class="st-s st-e">עוגן</text>
+        <text x="336" y="238" class="st-s st-b st-r">מנוע DC טורי</text>
+
         <!-- מצב -->
-        <text x="410" y="290" text-anchor="start" class="st-phase st-b"></text>
-        <text x="410" y="306" text-anchor="start" class="st-s st-phase2"></text>
-        <!-- גרף זרם -->
-        <rect x="10" y="342" width="400" height="82" rx="8" class="st-scr" />
-        <text x="400" y="356" class="st-s" text-anchor="start">זרם (A) בכבל הראשי · צבת זרם · 4 שניות</text>
-        <text x="16" y="356" class="st-s st-imax" dir="ltr"></text>
-        <path d="M40 416 H400 M40 392 H400 M40 368 H400" class="st-grid" />
-        <text x="36" y="419" class="st-s" text-anchor="end" dir="ltr">0</text>
-        <text x="36" y="395" class="st-s" text-anchor="end" dir="ltr">200</text>
-        <text x="36" y="371" class="st-s" text-anchor="end" dir="ltr">400</text>
+        <line x1="8" y1="262" x2="412" y2="262" class="st-sep" />
+        <text x="410" y="282" class="st-phase st-r"></text>
+        <text x="410" y="301" class="st-s st-phase2 st-r"></text>
+
+        <!-- ב. המנגנון, במבט מהצד -->
+        <clipPath id="lab-st-fly"><rect x="26" y="392" width="20" height="46" /></clipPath>
+        <g class="st-ring">
+          <path d="M26 392H46V434L40 440 32 432 26 438Z" class="st-ring-teeth" />
+          <g clip-path="url(#lab-st-fly)">{seq(FLY_N).map(() => <line x1="26" x2="46" class="st-tl st-tl-fly" />)}</g>
+        </g>
+        <!-- סולנואיד: ליבה, סלילים ודסקית המגע -->
+        <rect x="196" y="312" width="106" height="44" rx="3" class="st-box" />
+        <rect x="302" y="314" width="40" height="40" rx="2" class="st-box" />
+        <path d="M204 318H294M204 350H294" class="st-band" />
+        <path d="M222 334H296" class="st-spring" />
+        <rect x="330" y="317" width="18" height="11" class="st-stud" /><rect x="330" y="340" width="18" height="11" class="st-stud" />
+        <path d="M348 346H362V380H340" class="st-strap" />
+        <g class="st-plunger">
+          <line x1="200" y1="334" x2="302" y2="334" class="st-rod" />
+          <rect x="302" y="317" width="6" height="34" rx="1.5" class="st-disc" />
+          <rect x="146" y="325" width="72" height="18" rx="2" class="st-core" />
+        </g>
+        <!-- מנוע, ציר, מצמד וגלגל שיניים -->
+        <line x1="22" y1="380" x2="196" y2="380" class="st-shaft" />
+        <rect x="196" y="360" width="144" height="40" rx="6" class="st-motor" />
+        <clipPath id="lab-st-arm"><rect x="206" y="368" width="42" height="30" /></clipPath>
+        <rect x="206" y="368" width="42" height="30" rx="2" class="st-arm" />
+        <g clip-path="url(#lab-st-arm)">{seq(ARM_N).map(() => <line x1="206" x2="248" class="st-tl st-tl-arm" />)}</g>
+        <g class="st-pinion-g">
+          <rect x="62" y="365" width="22" height="30" rx="1.5" class="st-pinion" />
+          {seq(PIN_N).map(() => <line x1="62" x2="84" class="st-tl st-tl-pin" />)}
+          <rect x="84" y="367" width="26" height="26" rx="3" class="st-clutch" />
+          <path d="M90 388l7-16M98 388l7-16" class="st-clutch-l" />
+          <rect x="110" y="370" width="5" height="20" class="st-collar" /><rect x="121" y="370" width="5" height="20" class="st-collar" />
+        </g>
+        <line class="st-lever" x1="150" y1="334" x2="118" y2="380" />
+        <circle cx="138" cy="351.4" r="4.5" class="st-pivot" />
+        <text x="128" y="346" class="st-s st-r">ידית הסטה</text>
+        <text x="170" y="320" text-anchor="middle" class="st-s">ליבה</text>
+        <text x="352" y="329" class="st-s st-b" dir="ltr">30</text>
+        <text x="366" y="351" class="st-s st-b" dir="ltr">M</text>
+        <text x="294" y="389" text-anchor="middle" class="st-s st-b st-nohalo">מנוע</text>
+        <text x="62" y="418" class="st-s st-e st-clutch-t"></text>
+        <text x="54" y="439" class="st-s st-e">גלגל תנופה</text>
+
+        <!-- ג. גרף זרם -->
+        <rect x="6" y="446" width="408" height="86" rx="6" class="st-scr" />
+        <text x="406" y="462" class="st-s st-r">זרם בכבל הראשי (A), 4 שניות אחרונות</text>
+        <text x="12" y="462" class="st-s st-e st-imax"></text>
+        <path d="M44 524H406M44 500H406M44 476H406" class="st-grid" />
+        <text x="40" y="529" class="st-s" text-anchor="end" dir="ltr">0</text>
+        <text x="40" y="505" class="st-s" text-anchor="end" dir="ltr">200</text>
+        <text x="40" y="481" class="st-s" text-anchor="end" dir="ltr">400</text>
         <path class="st-trace" d="" />
       </svg>
       <figcaption class="lab-cap">
-        <span><b>שני מעגלים:</b> זרם פיקוד קטן (מתג ההצתה, סליל הממסר, הדק 50) מפעיל זרם גדול של מאות אמפר (הדק 30 ← מגע ראשי ← הדק M ← המנוע). הדק 30 הוא פלוס ישיר מהמצבר, הדק 50 הוא פיקוד ההתנעה.</span>
-        <span><b>הסולנואיד:</b> בהתחלה <b>סליל המשיכה</b> ו<b>סליל ההחזקה</b> מושכים יחד את הליבה. כשהמגע הראשי נסגר, לשני קצות סליל המשיכה יש אותו מתח, והוא מפסיק להוליך. נשאר רק סליל ההחזקה, שצורך פחות זרם.</span>
+        <span><b>מעגל הפיקוד (כחול):</b> זרם קטן עובר במתג ההצתה ובסליל הממסר (הדקים 86 ו־85). הממסר סוגר מגע (30 ו־87) ומעביר מתח להדק 50 של הסולנואיד.</span>
+        <span><b>המעגל הראשי (אדום):</b> זרם של מאות אמפר עובר מהמצבר להדק 30, דרך המגע הראשי להדק M, ומשם לליפוף השדה ולעוגן, שמחוברים בטור. הזרם חוזר למינוס המצבר דרך ההארקה (סימן שלושת הקווים).</span>
+        <span><b>סליל המשיכה</b> מחובר בין הדק 50 להדק M, ו<b>סליל ההחזקה</b> בין הדק 50 להארקה. בהתחלה שניהם מושכים יחד את הליבה. כשהמגע הראשי נסגר, בשני קצות סליל המשיכה יש כמעט אותו מתח, ולכן הוא מפסיק להוליך. נשאר סליל ההחזקה, שצורך פחות זרם.</span>
         <span><b>המצמד החד־כיווני:</b> מעביר מומנט מהמתנע לגלגל התנופה, ומחליק כשהמנוע הותנע ומסובב מהר יותר, כדי שלא יסובב את המתנע.</span>
-        <span>הערכים לדוגמה. בפועל בודקים לפי נתוני היצרן.</span>
+        <span>הנקודות הלבנות מראות איפה עובר זרם, ולאיזה כיוון. התנועה באיור מואטת. הערכים לדוגמה, ובפועל בודקים לפי נתוני היצרן.</span>
       </figcaption>
       <div class="meter st-ctl-box" aria-label="פקדים ומדידות">
         <div class="meter-row" role="group" aria-label="מפתח">
-          <button type="button" class="btn st-keybtn" aria-pressed="false">🔑 התנעה (ST)</button>
+          <button type="button" class="btn st-keybtn" aria-pressed="false">התנעה (ST)</button>
           <button type="button" class="btn st-stop">כיבוי מנוע</button>
         </div>
         <table class="st-live" dir="rtl"><tbody>
@@ -196,7 +224,7 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
       key: false, fault: 'none' as Fault, pos: 0, t: 0, closedT: 0, crankOk: 0, running: false,
       n: 0, ring: 0, pin: 0, arm: 0, I: 0, rc: 0.0015,
       vb: 12.6, v30: 12.6, v50: 0, vm: 0, vg: 0, hist: [] as [number, number][],
-      m: { vb: 12.6, v30: 12.6, v50: 0, vm: 0, vg: 0, i: 0, n: 0 }, sawSlip: false, sawPullOff: false, chatter: false, maxI: 0,
+      m: { vb: 12.6, v30: 12.6, v50: 0, vm: 0, vg: 0, i: 0, n: 0 }, pull: false, chatter: false, maxI: 0, wave: 0,
     };
     const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
     const R = () => ({
@@ -212,30 +240,33 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
       st.t += dt;
       const r = R();
       const relay = st.key && st.fault !== 'relay';
-      // לפני סגירת המגע: סליל המשיכה (כ־40 A) וסליל ההחזקה (כ־12 A) מקבלים מתח דרך הממסר
+      // לפני סגירת המגע: סליל המשיכה (כ־40 A, דרך המנוע) וסליל ההחזקה (כ־12 A) מקבלים מתח דרך הממסר
       const closed = st.pos >= 0.98;
       // בדיקה אם המצבר מחזיק את המתח כשהמגע סגור (מצבר חלש: הסליל משתחרר ונוקש שוב ושוב)
       const iClosedEst = (r.E / (r.ri + r.rc + r.rg + r.rcon + 0.014) + 160 * r.load) / 2;
       st.chatter = relay && r.E - iClosedEst * r.ri < 7.5;
-      const target = relay ? 1 : 0;
-      if (still()) st.pos = target;
-      else st.pos = clamp(st.pos + Math.sign(target - st.pos) * dt * 7);
+      st.pos = clamp(st.pos + (relay ? 1.2 : -4) * dt); // מואט: בפועל הליבה נמשכת בעשיריות שנייה
+      st.wave += (st.n / 30) * 2 * Math.PI * dt;
       let I = 0;
       if (closed && relay && !st.chatter) {
         st.closedT += dt;
         const istall = r.E / (r.ri + r.rc + r.rg + r.rcon + 0.014);
         let iload = 160 * r.load;
-        if (!st.running) iload += 35 * r.load * Math.sin(st.t * Math.PI * 2 * Math.max(1, st.n / 30));
+        if (!st.running) iload += 35 * r.load * Math.sin(st.wave); // גל לכל דחיסה: 4 צילינדרים, 2 דחיסות בסיבוב
         if (st.running) iload = 45; // המצמד מחליק: המתנע מסתובב בלי עומס
         I = Math.min(istall, iload + (istall - iload) * Math.exp(-st.closedT / 0.12));
       } else st.closedT = 0;
       if (st.chatter) I = Math.sin(st.t * 38) > 0 ? 210 : 0;
       st.I = I;
-      const pullI = relay && !closed ? 52 : relay ? 12 : 0;
-      st.vb = r.E - (I + pullI) * r.ri;
+      // סליל המשיכה מוליך כל עוד יש הפרש מתח בין הדק 50 להדק M: לפני הסגירה, וגם כשהמגע שרוף והדק M נשאר כמעט בלי מתח
+      const made = closed && (!st.chatter || I > 0);
+      st.pull = relay && (!made || st.fault === 'contacts');
+      const coilsI = (relay ? 12 : 0) + (st.pull ? 40 : 0);
+      st.vb = r.E - (I + coilsI) * r.ri;
       st.v30 = st.vb - I * r.rc;
       st.v50 = relay ? st.vb - 0.15 : 0;
-      st.vm = closed && relay ? st.v30 - I * r.rcon : relay ? 1.2 : 0;
+      // מגע שרוף: הזרם של סליל המשיכה ומעט הזרם שעובר במגע, על התנגדות המנוע העומד
+      st.vm = !relay ? 0 : !made ? 1.2 : st.fault === 'contacts' ? (I + 40) * (0.014 + r.rg) : st.v30 - I * r.rcon;
       st.vg = I * r.rg;
       const vmot = st.vm - st.vg;
       // סל"ד התנעה: יורד כשהמתח על המנוע נמוך או כשהעומס גבוה
@@ -245,15 +276,12 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
       else st.n += (nCrank - st.n) * clamp(dt * 6);
       if (!st.running && nCrank > 150 && closed && st.fault === 'none') st.crankOk += dt; else st.crankOk = 0;
       if (st.crankOk > 1.5) st.running = true;
-      if (st.running && closed) st.sawSlip = true;
-      if (closed && relay) st.sawPullOff = true;
-      // סיבוב לתצוגה
-      const ringDeg = st.n * 0.6 * dt;
-      st.ring = (st.ring - ringDeg) % 360;
-      const engaged = st.pos > 0.9;
-      if (engaged && !st.running) st.pin = (st.pin + ringDeg * 6) % 360;
-      else if (st.running && engaged) st.pin = (st.pin + 160 * dt) % 360;
-      st.arm = st.pin;
+      // סיבוב לתצוגה, מואט. גלגל השיניים המשולב תמיד מסתובב עם גלגל התנופה (פי 10). כשהמצמד מחליק, רק העוגן איטי יותר
+      const ringDeg = Math.min(st.n, 300) * 0.15 * dt, engaged = st.pos > 0.9;
+      st.ring = (st.ring + ringDeg) % 360;
+      const slow = relay && !engaged ? 60 * dt : 0; // בזמן ההשתלבות העוגן מסתובב לאט, דרך סליל המשיכה
+      st.pin = (st.pin + (engaged ? ringDeg * 10 : slow)) % 360;
+      st.arm = (st.arm + (engaged ? (st.running ? 120 * dt : ringDeg * 10) : slow)) % 360;
       // מדידות: ממוצע של חצי שנייה, כמו במודד
       const k = clamp(dt / 0.4);
       st.m.vb += (st.vb - st.m.vb) * k; st.m.v30 += (st.v30 - st.m.v30) * k; st.m.v50 += (st.v50 - st.m.v50) * k;
@@ -264,54 +292,64 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
     };
 
     const setOn = (sel: string, on: boolean) => svg.querySelectorAll(sel).forEach((e) => e.classList.toggle('st-on', on));
-    const X = (t: number) => 40 + ((t - (st.t - 4)) / 4) * 360;
-    const Y = (i: number) => 416 - (Math.min(i, 480) / 400) * 48;
+    const X = (t: number) => 44 + ((t - (st.t - 4)) / 4) * 362;
+    const Y = (i: number) => 524 - (Math.min(i, 480) / 400) * 48;
+    /** קווי שיניים על פני גליל במבט מהצד: רק החצי הקדמי נראה */
+    const teeth = (sel: string, yc: number, rad: number, deg: number, dir: number) => {
+      const ls = svg.querySelectorAll<SVGLineElement>(sel);
+      ls.forEach((l, k) => {
+        const a = ((k * 360) / ls.length + deg) * (Math.PI / 180), y = (yc + dir * rad * Math.sin(a)).toFixed(1);
+        l.style.display = Math.cos(a) > 0.15 ? '' : 'none';
+        l.setAttribute('y1', y); l.setAttribute('y2', y);
+      });
+    };
     const paint = () => {
-      const r = R();
       const relay = st.key && st.fault !== 'relay';
       const closed = st.pos >= 0.98 && relay;
-      const p = st.pos;
+      const bounce = st.chatter && closed && st.I === 0 && !still(); // נקישות: הליבה קופצת חזרה והמגע נפתח
+      const touch = closed && !bounce;
+      const p = bounce ? 0.8 : still() ? (closed ? 1 : 0) : st.pos;
+      const big = touch && st.I > 30; // זרם ההתנעה עובר במגע הראשי
       svg.classList.toggle('st-still', still());
-      q('.st-key').setAttribute('x2', st.key ? '126' : '123');
-      q('.st-key').setAttribute('y2', st.key ? '40' : '28');
-      q('.st-relblade').setAttribute('x2', relay ? '206' : '204');
-      q('.st-relblade').setAttribute('y2', relay ? '40' : '44');
-      q('.st-relblade').classList.toggle('st-open', !relay);
+      q('.st-key').setAttribute('x2', st.key ? '112' : '124');
+      q('.st-relblade').setAttribute('x2', relay ? '206' : '218');
+      q('.st-mainblade').setAttribute('x2', touch ? '366' : '381');
       setOn('.st-ctl', st.key);
       setOn('.st-relcoil', st.key);
       setOn('.st-rel', relay);
       setOn('.st-hold', relay);
-      setOn('.st-pull', relay && !closed);
-      setOn('.st-main', closed && st.I > 30);
-      setOn('.st-mot', closed && st.I > 30);
-      svg.classList.toggle('st-bigflow', st.I > 250);
-      q('.st-plunger').setAttribute('transform', `translate(${30 * p} 0)`);
-      const topX = 236 + 30 * p, botX = 228.5 - 26.4 * p;
-      q('.st-lever').setAttribute('x1', topX.toFixed(1));
-      q('.st-lever').setAttribute('x2', botX.toFixed(1));
-      q('.st-pinion-g').setAttribute('transform', `translate(${(-26.4 * p).toFixed(1)} 0)`);
-      if (!still()) {
-        q('.st-ring').setAttribute('transform', `rotate(${st.ring.toFixed(1)} 92 236)`);
-        q('.st-arm').setAttribute('transform', `rotate(${st.arm.toFixed(1)} 317 193)`);
-        q('.st-pin-teeth').setAttribute('transform', `translate(${((st.pin / 36) % 7).toFixed(1)} 0)`);
-      }
+      setOn('.st-pull', st.pull);
+      setOn('.st-main', big || (touch && st.I > 5));
+      setOn('.st-mot', big || st.pull);
+      svg.classList.toggle('st-bigflow', big);
+      q('.st-plunger').setAttribute('transform', `translate(${(22 * p).toFixed(1)} 0)`);
+      q('.st-lever').setAttribute('x1', (150 + 22 * p).toFixed(1));
+      q('.st-lever').setAttribute('x2', (118 - 36 * p).toFixed(1));
+      q('.st-pinion-g').setAttribute('transform', `translate(${(-36 * p).toFixed(1)} 0)`);
+      // גלגל התנופה: 130 שיניים, רדיוס 150, ורואים רק את החלק העליון שלו. גלגל השיניים: 13 שיניים
+      svg.querySelectorAll<SVGLineElement>('.st-tl-fly').forEach((l, k) => {
+        const a = (15 + k * (360 / 130) + (st.ring % (360 / 130))) * (Math.PI / 180), y = (392 + 150 * (1 - Math.cos(a))).toFixed(1);
+        l.setAttribute('y1', y); l.setAttribute('y2', y);
+      });
+      teeth('.st-tl-pin', 380, 15, st.pin, -1);
+      teeth('.st-tl-arm', 383, 15, st.arm, -1);
       const slip = st.running && st.pos > 0.9;
       svg.classList.toggle('st-slip', slip);
-      // שורת מצב
-      let ph = 'מנוחה', ph2 = 'לחצו על "התנעה" במפתח';
-      if (st.key && !relay) { ph = 'שקט: אין קליק'; ph2 = 'הממסר לא סוגר, אין מתח בהדק 50'; }
-      else if (st.chatter) { ph = 'נקישות חוזרות (רתרות)'; ph2 = 'המתח נופל, סליל ההחזקה משתחרר ונמשך שוב'; }
-      else if (relay && !closed) { ph = '1. שני הסלילים מושכים'; ph2 = 'הליבה זזה, ידית ההסטה דוחפת את גלגל השיניים'; }
-      else if (closed && st.fault === 'contacts') { ph = 'קליק, ואין סיבוב'; ph2 = 'המגע הראשי סגור אבל שרוף: הזרם לא עובר'; }
-      else if (closed && st.running) { ph = '3. המנוע הותנע: המצמד מחליק'; ph2 = 'שחררו את המפתח: הקפיץ מחזיר את הליבה והגלגל'; }
-      else if (closed) { ph = st.n < 150 ? '2. מסובב, אבל לאט' : '2. מגע סגור: המתנע מסובב'; ph2 = 'רק סליל ההחזקה מחזיק את הליבה'; }
+      // שורת מצב: מה רואים ושומעים. את התקלה מסיקים מהמדידות
+      let ph = 'מנוחה', ph2 = 'לחצו על "התנעה"';
+      if (st.key && !relay) { ph = 'שקט: אין קליק'; ph2 = 'הליבה לא זזה. בדקו אם יש מתח בהדק 50'; }
+      else if (st.chatter) { ph = 'נקישות חוזרות'; ph2 = 'הליבה נמשכת, קופצת חזרה ונמשכת שוב'; }
+      else if (relay && !closed) { ph = '1. שני הסלילים מושכים'; ph2 = 'הליבה נמשכת, והידית דוחפת את גלגל השיניים'; }
+      else if (closed && st.fault === 'contacts') { ph = 'קליק אחד, והמנוע לא מסתובב'; ph2 = 'השוו את המתח בהדק 30 ובהדק M'; }
+      else if (closed && st.running) { ph = '3. המנוע הותנע, והמצמד מחליק'; ph2 = 'שחררו את המפתח: הקפיץ יחזיר את הליבה'; }
+      else if (closed) { ph = st.m.n < 204 && st.closedT > 1.6 ? '2. המתנע מסובב, אבל לאט' : '2. המגע נסגר, והמתנע מסובב'; ph2 = 'רק סליל ההחזקה מחזיק את הליבה'; }
       else if (st.running) { ph = 'המנוע עובד'; ph2 = 'גלגל השיניים חזר למקומו'; }
       q('.st-phase').textContent = ph;
       q('.st-phase2').textContent = ph2;
-      q('.st-clutch-t').textContent = slip ? 'מצמד חד־כיווני: מחליק' : 'ומצמד חד־כיווני';
+      q('.st-clutch-t').textContent = slip ? 'המצמד החד־כיווני מחליק' : 'גלגל שיניים ומצמד חד־כיווני';
       // גרף
       q('.st-trace').setAttribute('d', st.hist.map(([t, i], k) => `${k ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(i).toFixed(1)}`).join(''));
-      q('.st-imax').textContent = st.maxI > 1 ? `max ${Math.round(st.maxI)} A` : '';
+      q('.st-imax').textContent = st.maxI > 1 ? `שיא: \u2066${Math.round(st.maxI)} A\u2069` : '';
       // מדידות
       const v = (x: number) => `${x.toFixed(2)} V`;
       q('.st-v-bat').textContent = v(st.m.vb);
@@ -324,8 +362,7 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
       q('.st-v-c').textContent = slip ? 'מחליק' : st.pos > 0.9 && closed ? 'נעול, מעביר מומנט' : '–';
       const kb = q<HTMLElement>('.st-keybtn');
       kb.setAttribute('aria-pressed', String(st.key));
-      kb.textContent = st.key ? '🔑 שחרור המפתח' : '🔑 התנעה (ST)';
-      void r;
+      kb.textContent = st.key ? 'שחרור המפתח' : 'התנעה (ST)';
     };
     let last = 0;
     const loop = (now: number) => {
@@ -339,7 +376,7 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
     q<HTMLElement>('.st-stop').addEventListener('click', () => { st.running = false; st.key = false; });
 
     const reset = (s: Partial<typeof st> = {}) => {
-      Object.assign(st, { key: false, fault: 'none', pos: 0, closedT: 0, crankOk: 0, running: false, n: 0, I: 0, hist: [], sawSlip: false, sawPullOff: false, maxI: 0 }, s);
+      Object.assign(st, { key: false, fault: 'none', pos: 0, closedT: 0, crankOk: 0, running: false, n: 0, I: 0, hist: [], pull: false, maxI: 0 }, s);
       st.m = { vb: 12.6, v30: 12.6, v50: 0, vm: 0, vg: 0, i: 0, n: 0 };
     };
     const FAULTS: Fault[] = ['relay', 'contacts', 'cable', 'ground', 'drag', 'battery'];
@@ -350,7 +387,7 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
       {
         id: 'coils', title: 'שני הסלילים',
         setup: () => reset(),
-        prompt: () => 'לחצו על <b>התנעה</b> ועקבו אחרי הסלילים (הם נצבעים כשעובר בהם זרם). כשהמגע הראשי נסגר, איזה סליל מפסיק להוליך, ולמה?',
+        prompt: () => 'לחצו על <b>התנעה</b> ועקבו אחרי הסלילים (כשעובר בסליל זרם, הקו מתעבה ורואים בו נקודות זזות). כשהמגע הראשי נסגר, איזה סליל מפסיק להוליך, ולמה?',
         options: [
           { t: 'סליל המשיכה: שני הקצוות שלו (הדק 50 והדק M) מקבלים עכשיו אותו מתח', ok: true, why: 'נכון. סליל המשיכה מחובר בין הדק 50 להדק M. כשהמגע סגור, גם הדק M מחובר למצבר, ואין הפרש מתח על הסליל. סליל ההחזקה מחובר להארקה, ולכן ממשיך להחזיק את הליבה. כך הסולנואיד צורך פחות זרם ומתחמם פחות.' },
           { t: 'סליל ההחזקה, כי סליל המשיכה חזק יותר', why: 'הפוך: סליל ההחזקה מחובר בין הדק 50 להארקה, ולכן תמיד יש עליו מתח כשמחזיקים את המפתח. סליל המשיכה הוא שמפסיק.' },
@@ -372,7 +409,7 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
         setup: () => reset({ fault: 'contacts' }),
         prompt: () => 'נהג מתלונן: "<b>שומעים קליק אחד, והמתנע לא מסתובב</b>". לחצו על התנעה והחזיקו. קראו את המתח בהדקים 30, 50 ו־M ואת הזרם. מה התקלה?',
         options: [
-          { t: 'מגעי הסולנואיד הראשיים שרופים', ok: true, why: 'נכון. בהדק 30 יש מתח מלא, ובהדק 50 יש פיקוד (שמענו את הליבה נמשכת), אבל בהדק M כמעט אין מתח והזרם קטן. המגע סגור, אבל ההתנגדות שלו גבוהה. מחליפים את המגעים או את הסולנואיד.' },
+          { t: 'מגעי הסולנואיד הראשיים שרופים', ok: true, why: 'נכון. בהדק 30 יש מתח מלא, ובהדק 50 יש פיקוד (שמענו את הליבה נמשכת), אבל בהדק M כמעט אין מתח והזרם בכבל הראשי קטן. המגע סגור, אבל ההתנגדות שלו גבוהה. שימו לב: סליל המשיכה ממשיך להוליך, כי הדק M לא קיבל את מתח המצבר. מחליפים את המגעים או את הסולנואיד.' },
           { t: 'המצבר ריק', why: 'במצבר ריק המתח בהדק 30 היה נופל מאוד בזמן ההפעלה, או שהליבה הייתה נוקשת שוב ושוב. כאן המתח נשאר גבוה כי כמעט לא עובר זרם.' },
           { t: 'ממסר המתנע לא סוגר', why: 'אז לא היה מתח בהדק 50, והסולנואיד לא היה נוקש בכלל. כאן יש מתח בהדק 50.' },
         ],
@@ -421,50 +458,70 @@ const TEETH = Array.from({ length: 36 }, (_, k) => k * 10);
 
 <style is:global>
   .st text:not([dir="ltr"]) { direction: rtl; }
-  .st .st-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  .st .st-s { font: 600 15.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; }
   .st .st-b { font-weight: 700; }
-  .st .st-phase { font: 700 16px "IBM Plex Sans Hebrew", sans-serif; fill: #0f172a; }
-  .st .st-w { fill: none; stroke: #64748b; stroke-width: 2; stroke-linejoin: round; }
-  .st .st-big { stroke-width: 6; stroke: #94a3b8; }
-  .st .st-w.st-on { stroke: #2563eb; stroke-dasharray: 6 5; animation: st-flow 0.6s linear infinite; }
-  .st .st-big.st-on { stroke: #dc2626; stroke-dasharray: 10 6; animation-duration: 0.35s; }
-  .st.st-bigflow .st-big.st-on { stroke-width: 8; }
-  .st.st-still .st-on { animation: none; stroke-dasharray: none; }
-  @keyframes st-flow { to { stroke-dashoffset: -22; } }
-  .st .st-gnd { stroke: #334155; stroke-width: 2; fill: none; }
-  .st .st-bat { fill: #f1f5f9; stroke: #334155; stroke-width: 2; }
-  .st .st-box { fill: #f8fafc; stroke: #475569; stroke-width: 1.5; }
-  .st .st-pin { fill: #0f172a; }
-  .st .st-key, .st .st-relblade { stroke: #0f172a; stroke-width: 3; stroke-linecap: round; }
-  .st .st-coil { fill: #e2e8f0; stroke: #475569; }
-  .st .st-coil.st-on { fill: #bfdbfe; stroke: #1d4ed8; }
-  .st .st-pull { fill: #fef3c7; stroke: #b45309; stroke-width: 1.5; }
-  .st .st-pull.st-on { fill: #fbbf24; stroke: #92400e; stroke-width: 2.5; }
-  .st .st-hold { fill: #ede9fe; stroke: #6d28d9; stroke-width: 1.5; }
-  .st .st-hold.st-on { fill: #a78bfa; stroke: #4c1d95; stroke-width: 2.5; }
-  .st .st-core { fill: #64748b; }
+  .st .st-phase { font: 700 17px "IBM Plex Sans Hebrew", sans-serif; fill: #0f172a; }
+  .st .st-e { text-anchor: end; } /* עברית שמתחילה ב־x ונמשכת ימינה */
+  .st .st-r { text-anchor: start; } /* עברית שנגמרת ב־x מימין */
+  .st .st-nohalo { stroke: none; }
+  .st .st-tp { fill: #92400e; } .st .st-th { fill: #5b21b6; }
+  .st .st-box { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.3; }
+  .st .st-motbox { fill: #eef2ff; stroke: #818cf8; }
+  .st .st-link { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+  /* מוליכים: אדום = פלוס, כחול = פיקוד, אפור = הארקה. כשיש זרם הקו מתעבה, ונקודות זזות בכיוון הזרם */
+  .st .st-w { fill: none; stroke: #2563eb; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .st .st-w.st-big { stroke: #b91c1c; stroke-width: 4; }
+  .st .st-w.st-pull { stroke: #b45309; stroke-width: 3; }
+  .st .st-w.st-hold { stroke: #6d28d9; stroke-width: 1.6; }
+  .st .st-w.st-neg { stroke: #1f2937; }
+  .st .st-w.st-on { stroke-width: 4; }
+  .st .st-w.st-big.st-on { stroke-width: 5; }
+  .st .st-w.st-pull.st-on { stroke-width: 5; }
+  .st .st-w.st-hold.st-on { stroke-width: 3.2; }
+  .st.st-bigflow .st-w.st-big.st-on { stroke-width: 8; }
+  .st .st-f { display: none; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 10; }
+  .st .st-f.st-hold { stroke-width: 1.8; }
+  .st .st-f.st-on { display: inline; animation: st-flow 0.6s linear infinite; }
+  .st.st-bigflow .st-f.st-big.st-on { stroke-width: 4.4; animation-duration: 0.3s; }
+  .st.st-still .st-f.st-on { animation: none; }
+  @keyframes st-flow { to { stroke-dashoffset: -10.1; } }
+  .st .st-ink { color: #1f2937; }
+  .st .st-dot, .st .st-pin { fill: #1f2937; }
+  .st .st-term { fill: #fff; stroke: #1f2937; stroke-width: 1.8; }
+  .st .st-blade { stroke: #1f2937; stroke-width: 3; stroke-linecap: round; }
+  .st .st-mainblade { stroke-width: 5; }
+  .st .st-relcoil { color: #475569; }
+  .st .st-relcoil.st-on { color: #1d4ed8; } .st .st-relcoil.st-on rect { fill: #bfdbfe; stroke-width: 3; }
+  .st .st-clamp { fill: none; stroke: #1f2937; stroke-width: 3; }
+  .st .st-arm-c { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .st .st-sep { stroke: #cbd5e1; }
+  /* המנגנון */
+  .st .st-band { stroke: #c58a4a; stroke-width: 8; stroke-dasharray: 3 1.5; }
+  .st .st-spring { stroke: #475569; stroke-width: 9; stroke-dasharray: 1.6 4; }
+  .st .st-core { fill: #94a3b8; stroke: #334155; stroke-width: 1.3; }
   .st .st-rod { stroke: #334155; stroke-width: 4; }
-  .st .st-disc { fill: #b45309; }
-  .st .st-stud { fill: #92400e; }
-  .st .st-lever { stroke: #334155; stroke-width: 5; stroke-linecap: round; }
-  .st .st-pivot { fill: #0f172a; }
-  .st .st-motor { fill: #e0e7ff; stroke: #4338ca; stroke-width: 2; }
-  .st .st-field { fill: #c7d2fe; stroke: #4338ca; }
-  .st .st-arm-c { fill: #c7d2fe; stroke: #4338ca; stroke-width: 2; }
-  .st .st-arm-l { stroke: #4338ca; stroke-width: 3; }
-  .st .st-shaft { stroke: #64748b; stroke-width: 6; }
-  .st .st-pinion { fill: #d97706; stroke: #92400e; stroke-width: 1.5; }
-  .st .st-pin-teeth path { stroke: #92400e; stroke-width: 3; }
+  .st .st-disc { fill: #b45309; stroke: #78350f; }
+  .st .st-stud { fill: #b45309; stroke: #78350f; }
+  .st .st-strap { fill: none; stroke: #b45309; stroke-width: 4; stroke-linejoin: round; }
+  .st .st-lever { stroke: #334155; stroke-width: 6; stroke-linecap: round; }
+  .st .st-pivot { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .st .st-motor { fill: #e0e7ff; stroke: #4338ca; stroke-width: 1.6; }
+  .st .st-arm { fill: #fff; stroke: #4338ca; stroke-width: 1.3; }
+  .st .st-shaft { stroke: #94a3b8; stroke-width: 7; }
+  .st .st-pinion { fill: #fcd9a8; stroke: #92400e; stroke-width: 1.5; }
+  .st .st-tl { stroke: #92400e; stroke-width: 1.8; }
+  .st .st-tl-arm { stroke: #4338ca; } .st .st-tl-fly { stroke: #475569; }
   .st .st-clutch { fill: #fde68a; stroke: #92400e; stroke-width: 1.5; }
-  .st.st-slip .st-clutch { fill: #bbf7d0; stroke: #15803d; stroke-width: 2.5; }
+  .st .st-clutch-l { fill: none; stroke: #92400e; stroke-width: 1.5; }
+  .st.st-slip .st-clutch { fill: #bbf7d0; stroke: #15803d; stroke-width: 3; }
+  .st.st-slip .st-clutch-t { fill: #166534; font-weight: 700; }
   .st .st-collar { fill: #475569; }
-  .st .st-ring-teeth { fill: none; stroke: #475569; stroke-width: 10; stroke-dasharray: 5 5; }
-  .st .st-ring-disc { fill: #f8fafc; stroke: #94a3b8; stroke-width: 2; }
-  .st .st-hub { fill: #475569; }
+  .st .st-ring-teeth { fill: #e2e8f0; stroke: #475569; stroke-width: 1.5; stroke-linejoin: round; }
+  /* הגרף */
   .st .st-scr { fill: #f8fafc; stroke: #cbd5e1; }
-  .st .st-grid { stroke: #e2e8f0; stroke-dasharray: 4 3; }
-  .st .st-trace { fill: none; stroke: #dc2626; stroke-width: 2; }
-  .st .st-imax { font-family: ui-monospace, Consolas, monospace; }
+  .st .st-grid { stroke: #cbd5e1; stroke-dasharray: 4 3; }
+  .st .st-trace { fill: none; stroke: #b91c1c; stroke-width: 2.2; }
+  .st-keybtn, .st-stop { min-height: 44px; }
   .st-live { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.82rem; }
   .st-live td { padding: 2px 4px; border-bottom: 1px solid #334155; }
   .st-live td:nth-child(even) { font-family: ui-monospace, Consolas, monospace; color: #fde68a; }
