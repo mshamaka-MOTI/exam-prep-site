@@ -6,12 +6,17 @@ import Icon from '../Icon.astro';
 // מעגל מקורי: מאוורר רדיאטור (כ־19 A) דרך מתג, נתיך, חוט פלוס באורך 3 m, מחבר C1, חוט הארקה ונקודת הארקה G1.
 // מודד וירטואלי (שני בדקים חופשיים) וצבת זרם. המתחים מחושבים ממעגל טורי: I = E / ΣR.
 import '../../styles/labs.css';
-import Wire from './Wire.astro';
+import '../../styles/circuit-kit.css';
+import { fuse, battery, round } from '../../lib/symbols';
+import { glows, dots, pin, blades, type Flow } from '../../lib/circuit-kit';
 const pins: [string, number, number, string][] = [
-  ['bp', 50, 142, 'B1 פלוס'], ['sw', 128, 40, 'אחרי המתג S1'], ['f1', 174, 40, 'אחרי הנתיך F1'],
-  ['c1a', 242, 40, 'C1 כניסה'], ['c1b', 284, 40, 'C1 יציאה'], ['lp', 310, 104, 'M1 פלוס'], ['ln', 310, 178, 'M1 הארקה'],
-  ['g', 230, 232, 'עין ההארקה G1'], ['body', 190, 272, 'גוף הרכב'], ['bn', 50, 218, 'B1 מינוס'],
+  ['bp', 40, 120, 'B1 פלוס'], ['sw', 122, 60, 'אחרי המתג S1'], ['f1', 180, 60, 'אחרי הנתיך F1'],
+  ['c1a', 240, 60, 'C1 כניסה'], ['c1b', 286, 60, 'C1 יציאה'], ['lp', 322, 116, 'M1 פלוס'], ['ln', 322, 202, 'M1 הארקה'],
+  ['g', 190, 250, 'עין ההארקה G1'], ['body', 120, 296, 'גוף הרכב'], ['bn', 40, 230, 'B1 מינוס'],
 ];
+const flow: Flow[] = [['i', 'M40 176V60H322V160', [56, 60, 0]], ['i', 'M322 160V250H190V296H40V176', [80, 296, 180]]];
+// גרף המתח לאורך המעגל (במדידה חופשית): מקום אופקי לכל נקודת מדידה, לפי הסדר
+const GX = [28, 58, 88, 134, 162, 182, 246, 276, 308, 336];
 ---
 
 <section class="lab card" data-lab="voltage-drop" data-step-title="התנסות: נפילת מתח">
@@ -23,77 +28,59 @@ const pins: [string, number, number, string][] = [
   <Narration lab="voltage-drop" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 300" role="img" aria-labelledby="lab-vd-t" class="wd vd">
+      <svg viewBox="0 0 360 322" role="img" aria-labelledby="lab-vd-t" class="ck vd">
         <title id="lab-vd-t">מעגל מאוורר רדיאטור: מצבר B1, מתג S1, נתיך F1, חוט פלוס באורך 3 מטר, מחבר C1, מאוורר M1, חוט הארקה, נקודת הארקה G1 בגוף הרכב, ורצועת הארקה חזרה למינוס המצבר</title>
-        <!-- גוף הרכב -->
-        <line x1="30" y1="272" x2="340" y2="272" class="vd-body" />
-        <text x="338" y="292" text-anchor="end" class="wd-t wd-s">גוף הרכב (שלדה)</text>
+        <path d="M16 296H344" class="ck-body" /><text x="344" y="317" class="ck-t ck-s ck-rtl">גוף הרכב (שלדה)</text>
+        <g set:html={glows(flow)} />
+        <path d="M40 164V60H76" class="ck-w ck-feed" /><path d="M108 60H322V142" class="ck-w ck-sw" />
+        <path d="M322 178V250H190V296M40 188V296" class="ck-w ck-gnd" />
+        <g set:html={dots(flow)} />
         <!-- מצבר -->
-        <rect x="26" y="150" width="48" height="56" rx="4" class="wd-box lab-hot" data-part="bat" />
-        <text x="50" y="176" text-anchor="middle" class="wd-t wd-b">B1</text>
-        <text x="50" y="192" text-anchor="middle" class="wd-t wd-s">12.6 V</text>
-        <text x="60" y="162" class="wd-t wd-b">+</text>
-        <text x="60" y="203" class="wd-t wd-b">−</text>
-        <!-- פלוס: מצבר → מתג → נתיך -->
-        <Wire pts="50,150 50,40 82,40" code="rt" thick />
-        <circle cx="82" cy="40" r="3" class="wd-splice" />
-        <circle cx="118" cy="40" r="3" class="wd-splice" />
-        <line x1="82" y1="40" x2="114" y2="26" class="wd-w wd-thick vd-lever" />
-        <text x="100" y="18" text-anchor="middle" class="wd-t wd-b">S1</text>
-        <Wire pts="118,40 140,40" code="rt" thick />
-        <rect x="140" y="32" width="26" height="16" class="wd-fuse lab-hot" data-part="f1" />
-        <line x1="140" y1="48" x2="166" y2="32" class="wd-w" />
-        <text x="153" y="24" text-anchor="middle" class="wd-t">F1 30A</text>
-        <!-- חוט הפלוס הארוך -->
-        <Wire pts="166,40 250,40" code="rt" thick />
-        <text x="208" y="60" text-anchor="middle" class="wd-t wd-c vd-sec">rt 4.0 · 3 m</text>
-        <g class="lab-hot" data-part="clamp">
-          <circle cx="208" cy="40" r="9" class="vd-clamp" />
-          <text x="208" y="25" text-anchor="middle" class="wd-t wd-s">A</text>
-        </g>
-        <!-- מחבר -->
-        <rect x="250" y="30" width="24" height="20" class="wd-box lab-hot" data-part="c1" />
-        <line x1="262" y1="30" x2="262" y2="50" class="wd-w" />
-        <text x="262" y="22" text-anchor="middle" class="wd-t wd-b">C1</text>
-        <Wire pts="274,40 310,40 310,116" code="rt" thick />
+        <g class="ck-sy" set:html={battery(40, 176, { v: true }) + fuse(151, 60)} />
+        <text x="62" y="170" class="ck-t ck-b">B1 מצבר</text><text x="62" y="187" class="ck-t">12.6 V</text><text x="22" y="164" class="ck-t ck-b ck-mid">+</text>
+        <!-- מתג -->
+        <g class="ck-w ck-gnd"><circle cx="82" cy="60" r="2" /><circle cx="102" cy="60" r="2" /><path d="M76 60H82M102 60H108" /><path d="M82 60L101 48" class="vd-lever" /></g>
+        <text x="92" y="38" class="ck-t ck-b ck-mid">S1</text><text x="151" y="38" class="ck-t ck-mid">F1 30A</text>
+        <!-- החוט הארוך וצבת הזרם -->
+        <text x="210" y="86" class="ck-t ck-mid vd-sec">4.0 mm² · 3 m</text>
+        <rect x="202" y="49" width="16" height="22" rx="8" class="vd-clampr" /><text x="210" y="38" class="ck-t ck-b ck-mid">A</text>
+        <!-- מחבר: שקע ותקע -->
+        <rect x="249" y="46" width="28" height="28" rx="2" class="ck-box" /><path d="M259 52a8 8 0 0 1 0 16M268 60H277M249 60H259" class="ck-w ck-gnd vd-thin" />
+        <text x="263" y="38" class="ck-t ck-b ck-mid">C1</text>
         <!-- מאוורר -->
-        <circle cx="310" cy="140" r="24" class="wd-box lab-hot" data-part="m1" />
-        <g class="vd-fan">
-          <ellipse cx="310" cy="129" rx="4.5" ry="10" class="rot-mark" />
-          <ellipse cx="310" cy="129" rx="4.5" ry="10" class="vd-blade" transform="rotate(120 310 140)" />
-          <ellipse cx="310" cy="129" rx="4.5" ry="10" class="vd-blade" transform="rotate(240 310 140)" />
-          <circle cx="310" cy="140" r="3.5" class="wd-splice" />
-        </g>
-        <text x="280" y="138" text-anchor="end" class="wd-t wd-b">M1</text>
-        <text x="280" y="152" text-anchor="end" class="wd-t wd-s">מאוורר</text>
+        <path d="M304 160H264" class="ck-link" /><g class="ck-sy" set:html={round(322, 160, 'M', { r: 18 })} />
+        <g transform="translate(258 160)"><g class="vd-bl" set:html={blades(23)} /></g>
+        <text x="226" y="156" class="ck-t ck-b ck-end">M1</text><text x="226" y="173" class="ck-t ck-end">מאוורר</text>
         <!-- הארקה -->
-        <Wire pts="310,164 310,232 236,232" code="br" thick />
-        <text x="304" y="214" text-anchor="end" class="wd-t wd-c">br 2.5 · 1 m</text>
-        <circle cx="230" cy="232" r="6" class="vd-eye" />
-        <line x1="230" y1="238" x2="230" y2="272" class="vd-bolt" />
-        <g class="lab-hot" data-part="g1">
-          <circle cx="252" cy="256" r="13" class="wd-gnd" />
-          <text x="252" y="261" text-anchor="middle" class="wd-t wd-b">G1</text>
+        <text x="256" y="242" class="ck-t ck-mid">2.5 mm² · 1 m</text>
+        <text x="176" y="255" class="ck-t ck-b ck-end">G1</text><circle cx="190" cy="296" r="5" class="ck-bolt" /><circle cx="40" cy="296" r="5" class="ck-bolt" />
+        <text x="54" y="270" class="ck-t ck-s">רצועת הארקה</text>
+
+        <!-- גרף: המתח לאורך הדרך -->
+        <g class="vd-graph" hidden>
+          <text x="348" y="346" class="ck-t ck-b ck-rtl">המתח בכל נקודה, מול מינוס המצבר</text>
+          <rect x={GX[0]} y="358" width={GX[5] - GX[0]} height="98" class="vd-band" /><rect x={GX[6]} y="358" width={GX[9] - GX[6]} height="98" class="vd-band" />
+          <path d={`M${GX[0]} 358V456H${GX[9]}`} class="vd-axis" />
+          <path class="vd-line" d="" /><text x="34" y="384" class="ck-t ck-s">12.6 V</text><text x="34" y="451" class="ck-t ck-s">0 V</text>
+          {[['S1', 0], ['F1', 1], ['חוט', 2], ['C1', 3], ['M1', 5], ['G1', 7]].map(([t, k]) => <text x={(GX[+k] + GX[+k + 1]) / 2} y="472" class="ck-t ck-mid">{t}</text>)}
+          <text x="105" y="492" class="ck-t ck-mid">צד הפלוס</text><text x="105" y="509" class="ck-t ck-b ck-mid" data-gd="p">0</text>
+          <text x="214" y="492" class="ck-t ck-mid">מאוורר</text><text x="214" y="509" class="ck-t ck-b ck-mid" data-gd="m">0</text>
+          <text x="291" y="492" class="ck-t ck-mid">צד ההארקה</text><text x="291" y="509" class="ck-t ck-b ck-mid" data-gd="n">0</text>
         </g>
-        <!-- רצועת הארקה למצבר -->
-        <Wire pts="50,206 50,272" code="br" thick />
-        <text x="58" y="246" class="wd-t wd-s">רצועת הארקה</text>
-        <!-- נקודות מדידה -->
-        {pins.map(([id, x, y, name]) => (
-          <circle class="wd-pin" data-pin={id} data-name={name} cx={x} cy={y} r="5"><title>{name}</title></circle>
-        ))}
-        <circle class="wd-probe" data-probe="red" r="8" cx="-20" cy="-20" />
-        <circle class="wd-probe" data-probe="black" r="8" cx="-20" cy="-20" />
+        <g set:html={pins.map(([id, x, y, n]) => pin(id, x, y, n, 20)).join('')} />
+        <circle class="wd-probe" data-probe="red" r="9" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="black" r="9" cx="-20" cy="-20" />
       </svg>
       <figcaption class="lab-cap">
+        <span><b>הצבעים:</b> <i class="ck-key ck-feed"></i>אדום: מהמצבר. <i class="ck-key ck-sw"></i>כחול: פלוס אחרי המתג. <i class="ck-key ck-gnd"></i>שחור: צד ההארקה, חזרה למינוס. הנקודות והחצים הכתומים מראים את כיוון הזרם.</span>
         <span><b>נפילת מתח</b> = המתח שהולך לאיבוד על קטע במעגל (חוט, מחבר, מתג, הארקה). מודדים אותה <b>בעומס</b>: הבדק האדום בתחילת הקטע, השחור בסופו.</span>
         <span><b>כלל אצבע</b> (בזרם גבוה): עד <bdi dir="ltr">0.5 V</bdi> בכל צד הפלוס, עד <bdi dir="ltr">0.2 V</bdi> בצד ההארקה, ועד <bdi dir="ltr">0.1 V</bdi> על מחבר או מתג אחד.</span>
-        <span>העיגול הכתום על החוט הוא <b>צבת זרם</b>: מודדת את הזרם בלי לנתק את החוט.</span>
+        <span>הטבעת הכתומה על החוט היא <b>צבת זרם</b>: מודדת את הזרם בלי לנתק את החוט.</span>
       </figcaption>
     </figure>
 
     <div class="lab-side" data-js-only hidden>
-      <div class="meter" aria-label="מודד">
+      <div class="meter ck-meter" aria-label="מודד">
         <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
         <p class="meter-hint">בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.</p>
         <div class="meter-row">
@@ -131,8 +118,18 @@ const pins: [string, number, number, string][] = [
   }} />
 </section>
 
+<style is:global>
+  .vd-thin { stroke-width: 2; }
+  .vd-clampr { fill: none; stroke: #c2410c; stroke-width: 3.5; }
+  .vd-spin .vd-bl { animation: vd-rot var(--vd-t, 0.2s) linear infinite; }
+  .vd-band { fill: #f1f5f9; }
+  .vd-axis { fill: none; stroke: #64748b; stroke-width: 1.6; }
+  .vd-line { fill: none; stroke: #b91c1c; stroke-width: 3; stroke-linejoin: round; }
+</style>
+
 <script>
   import { runLab, near, pick, fmt, still, type Task } from '../../lib/lab';
+  import { setFlow } from '../../lib/circuit-kit';
   const root = document.querySelector<HTMLElement>('[data-lab="voltage-drop"]');
   if (root) init(root);
 
@@ -163,33 +160,44 @@ const pins: [string, number, number, string][] = [
     const r1 = (x: number) => Math.round(x * 10) / 10;
 
     const name = (p: string) => svg.querySelector<SVGElement>(`[data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר';
+    // גרף המתח לאורך הדרך: רק במדידה חופשית, כי במשימות הוא היה מגלה את התשובה
+    let graph = false;
+    const GX = [28, 58, 88, 134, 162, 182, 246, 276, 308, 336];
+    const paintGraph = () => {
+      svg.setAttribute('viewBox', graph ? '0 0 360 516' : '0 0 360 322');
+      svg.querySelector('.vd-graph')!.toggleAttribute('hidden', !graph);
+      if (!graph) return;
+      svg.querySelector('.vd-line')!.setAttribute('d', ORDER.map((p, k) => `${k ? 'L' : 'M'}${GX[k]} ${(456 - (V(p) / E) * 94).toFixed(1)}`).join(''));
+      ([['p', 'bp', 'lp'], ['m', 'lp', 'ln'], ['n', 'ln', 'bn']] as const).forEach(([k, a, b]) => (svg.querySelector(`[data-gd="${k}"]`)!.textContent = `${drop(a, b).toFixed(2)} V`));
+    };
     const paint = () => {
       read.textContent = probe.red && probe.black ? `${drop(probe.red, probe.black).toFixed(2)} V` : '--- V';
       amp.textContent = `${I().toFixed(1)} A`;
       (['red', 'black'] as const).forEach((c) => {
         const b = root.querySelector<HTMLElement>(`[data-use="${c}"]`)!;
         b.setAttribute('aria-pressed', String(use === c));
-        b.querySelector('span')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
+        b.querySelector('span:last-child')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
         const dot = svg.querySelector(`[data-probe="${c}"]`)!;
-        const pin = svg.querySelector<SVGCircleElement>(`[data-pin="${probe[c]}"]`);
-        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
-        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+        const pin = svg.querySelector<SVGElement>(`[data-pin="${probe[c]}"]`);
+        dot.setAttribute('cx', pin?.dataset.x ?? '-20');
+        dot.setAttribute('cy', pin?.dataset.y ?? '-20');
       });
       const sw = root.querySelector<HTMLElement>('[data-sw="on"]')!;
       sw.setAttribute('aria-pressed', String(st.on));
       sw.querySelector('b')!.textContent = st.on ? 'פועל' : 'כבוי';
       const lever = svg.querySelector('.vd-lever')!;
-      lever.setAttribute('x2', st.on ? '118' : '114');
-      lever.setAttribute('y2', st.on ? '40' : '26');
-      svg.querySelector('.vd-sec')!.textContent = `rt ${st.sec.toFixed(1)} · 3 m`;
-      svg.classList.toggle('wd-run', st.on);
+      lever.setAttribute('d', st.on ? 'M82 60H102' : 'M82 60L101 48');
+      svg.querySelector('.vd-sec')!.textContent = `${st.sec.toFixed(1)} mm² · 3 m`;
+      setFlow(svg, 'i', I());
+      svg.classList.toggle('ck-still', still());
+      paintGraph();
       const vFan = drop('lp', 'ln');
       svg.classList.toggle('vd-spin', st.on && !still());
       (svg as SVGSVGElement).style.setProperty('--vd-t', `${(0.18 * 12 / Math.max(vFan, 1)).toFixed(3)}s`);
     };
     root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paint(); }));
     root.querySelector<HTMLElement>('[data-sw="on"]')!.addEventListener('click', () => { st.on = !st.on; paint(); });
-    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+    svg.querySelectorAll<SVGElement>('.ck-pin').forEach((el) => {
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'נקודת מדידה ' + el.dataset.name);
@@ -321,7 +329,7 @@ const pins: [string, number, number, string][] = [
       },
     ];
     const lab = runLab(root, 'voltage-drop', tasks, {
-      onShow: (t) => { if (!t.setup) paint(); },
+      onShow: (t) => { graph = t.id === 'explore'; paint(); },
       speakFix: (s) => s.replace(/Ω/g, ' אוהם').replace(/mm²/g, ' ממ"ר').replace(/(\d) V\b/g, '$1 וולט').replace(/(\d) A\b/g, '$1 אמפר').replace(/(\d) W\b/g, '$1 וואט'),
     });
   }
