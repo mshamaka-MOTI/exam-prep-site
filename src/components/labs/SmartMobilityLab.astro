@@ -2,9 +2,10 @@
 import Narration from './Narration.astro';
 import LabPractice from './LabPractice.astro';
 import Icon from '../Icon.astro';
+import { ground } from '../../lib/symbols';
 // מעבדה אינטראקטיבית: תחבורה חכמה וסביבה (שיעור 737003/smart-mobility). איורים מקוריים.
 // שבעה מבטים: מסלול עם הקילומטר הראשון והאחרון, גרף תעריפים ונקודת איזון, נסיעה משותפת (carpool),
-// טעינה ביתית (מפסק פחת, עמדה, שקע, סוללה), חזית מחברי טעינה, גרף תקני יורו עם start-stop, ורכב אוטונומי ואחריות.
+// טעינה ביתית (מפסק זרם, מפסק פחת, עמדה, מטען ברכב, סוללה, שקע), חזית מחברי טעינה, גרף תקני יורו עם start-stop, ורכב אוטונומי ואחריות.
 // החישובים ב־src/lib/smartMobility.ts (נבדקים ב־tests/smart-mobility.test.ts).
 // להמחשה בלבד: גודל המלבנים בגרף יורו (לא בקנה מידה), ועמודות הפליטה לק"מ ב־start-stop. השיעור לא נותן מספרים.
 import '../../styles/labs.css';
@@ -23,13 +24,13 @@ const houses = [290, 210, 130, 50];
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
       <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-sm-t" class="sm">
-        <title id="lab-sm-t">איור לפי המשימה: מסלול מהבית לעבודה, גרף תעריפים, נסיעה משותפת, מעגל טעינה ביתית, מחברי טעינה, גרף תקני יורו, או רכב אוטונומי בתאונה</title>
+        <title id="lab-sm-t">איור לפי המשימה: מסלול מהבית לעבודה, גרף תעריפים, נסיעה משותפת, מעגל טעינה ביתית מהרשת דרך מפסק זרם, מפסק פחת ועמדה אל המטען שברכב ואל הסוללה, מחברי טעינה, גרף תקני יורו, או רכב אוטונומי בתאונה</title>
 
         <!-- מסלול: הקילומטר הראשון והאחרון -->
         <g class="sm-v" data-v="trip">
-          <text x="8" y="24" class="wd-t wd-b">מהבית לעבודה בלי רכב פרטי</text>
-          <circle cx="328" cy="40" r="17" class="sm-sign" /><text x="328" y="45" class="sm-num" text-anchor="middle">25</text>
-          <text x="328" y="74" class="wd-t wd-s" text-anchor="middle">קמ"ש</text>
+          <text x="352" y="24" class="wd-t wd-b sm-r">מהבית לעבודה בלי רכב פרטי</text>
+          <circle cx="328" cy="54" r="17" class="sm-sign" /><text x="328" y="59" class="sm-num" text-anchor="middle">25</text>
+          <text x="328" y="88" class="wd-t wd-s" text-anchor="middle">קמ"ש</text>
           <!-- הקילומטר הראשון -->
           <g class="lab-hot" data-part="first">
             <line x1="296" y1={R1} x2="66" y2={R1} class="sm-hit" />
@@ -63,7 +64,7 @@ const houses = [290, 210, 130, 50];
             <rect x="34" y={R1 - 38} width="32" height="52" class="sm-hitr" />
             <line x1="50" y1={R1 - 22} x2="50" y2={R1 + 10} class="wd-w" /><rect x="38" y={R1 - 36} width="24" height="15" rx="2" class="sm-stop" />
           </g>
-          <text x="50" y={R1 + 30} class="wd-t wd-s" text-anchor="middle">תחנה</text>
+          <text x="50" y={R1 - 46} class="wd-t wd-s" text-anchor="middle">תחנה</text>
           <g class="lab-hot" data-part="stopB">
             <rect x="306" y={R3 - 38} width="34" height="52" class="sm-hitr" />
             <line x1="322" y1={R3 - 22} x2="322" y2={R3 + 10} class="wd-w" /><rect x="310" y={R3 - 36} width="24" height="15" rx="2" class="sm-stop" />
@@ -80,7 +81,7 @@ const houses = [290, 210, 130, 50];
 
         <!-- גרף תעריפים -->
         <g class="sm-v" data-v="tariff" hidden>
-          <text x="8" y="24" class="wd-t wd-b">עלות מול משך הנסיעה</text>
+          <text x="352" y="24" class="wd-t wd-b sm-r">עלות מול משך הנסיעה</text>
           <line x1="326" y1="42" x2="348" y2="42" class="sm-la" /><text x="320" y="47" class="wd-t" text-anchor="end">חברה א׳</text>
           <text x="248" y="47" class="sm-num" text-anchor="end" direction="ltr" data-leg="a"></text>
           <line x1="326" y1="66" x2="348" y2="66" class="sm-lb" /><text x="320" y="71" class="wd-t" text-anchor="end">חברה ב׳</text>
@@ -103,7 +104,7 @@ const houses = [290, 210, 130, 50];
 
         <!-- נסיעה משותפת -->
         <g class="sm-v" data-v="carpool" hidden>
-          <text x="8" y="24" class="wd-t wd-b">נסיעה לעבודה: כל אחד לבד, או ביחד</text>
+          <text x="352" y="24" class="wd-t wd-b sm-r">נסיעה לעבודה: כל אחד לבד, או ביחד</text>
           {houses.map((x, i) => (
             <g data-house={String(i)}>
               <polygon points={`${x - 18},70 ${x},52 ${x + 18},70`} class="sm-roof" />
@@ -125,34 +126,59 @@ const houses = [290, 210, 130, 50];
           <text x="350" y="454" class="wd-t" text-anchor="end">חיסכון לכל אחד</text><text x="10" y="454" class="sm-num" direction="ltr" data-cp="saved"></text>
         </g>
 
-        <!-- טעינה ביתית -->
+        <!-- טעינה ביתית: L ו־N מהרשת, מפסק זרם, מפסק פחת, עמדה, מטען ברכב (AC ל־DC) וסוללה. הארקה PE לגוף הרכב -->
         <g class="sm-v" data-v="charge" hidden>
-          <text x="8" y="24" class="wd-t wd-b">טעינה ביתית: מהרשת אל הסוללה</text>
-          <rect x="14" y="44" width="64" height="40" class="wd-box" /><text x="46" y="69" class="wd-t" text-anchor="middle">רשת</text>
-          <line x1="78" y1="64" x2="126" y2="64" class="sm-cable" />
-          <rect x="126" y="36" width="106" height="88" class="wd-box wd-relay" /><text x="179" y="54" class="wd-t wd-s" text-anchor="middle">לוח חשמל</text>
+          <text x="352" y="20" class="wd-t wd-b sm-r">טעינה ביתית: מהרשת אל הסוללה</text>
+          <rect x="52" y="30" width="186" height="120" rx="4" class="wd-box wd-relay" /><text x="104" y="47" class="wd-t wd-s" text-anchor="middle">לוח חשמל</text>
           <g class="lab-hot" data-part="rcd">
-            <rect x="146" y="62" width="66" height="48" rx="4" class="sm-dev" />
-            <text x="179" y="82" class="wd-t wd-s" text-anchor="middle">מפסק פחת</text>
-            <text x="179" y="101" class="sm-num" text-anchor="middle">0.03 A</text>
+            <rect x="148" y="40" width="84" height="104" rx="4" class="sm-dev" />
           </g>
-          <line x1="232" y1="84" x2="262" y2="84" class="sm-cable" />
           <g class="lab-hot" data-part="wallbox">
-            <rect x="262" y="44" width="84" height="84" rx="6" class="sm-dev" />
-            <text x="304" y="72" class="wd-t" text-anchor="middle">עמדת</text><text x="304" y="90" class="wd-t" text-anchor="middle">טעינה</text>
-            <text x="304" y="114" class="sm-num" text-anchor="middle">AC</text>
+            <rect x="268" y="40" width="82" height="110" rx="6" class="sm-dev" />
           </g>
-          <line x1="179" y1="124" x2="179" y2="150" class="sm-cable" />
           <g class="lab-hot" data-part="socket">
-            <rect x="148" y="150" width="62" height="40" rx="6" class="sm-dev" />
-            <circle cx="170" cy="170" r="3.5" class="sm-pin" /><circle cx="188" cy="170" r="3.5" class="sm-pin" />
+            <rect x="56" y="166" width="62" height="36" rx="6" class="sm-dev" />
+            <circle cx="78" cy="184" r="3.5" class="sm-pin" /><circle cx="96" cy="184" r="3.5" class="sm-pin" />
           </g>
-          <text x="216" y="166" class="wd-t wd-s">שקע ביתי</text><text x="216" y="184" class="wd-t wd-s">רק בחירום</text>
-          <path d="M304 128 V 256" class="sm-cable" /><path d="M304 128 V 256" class="sm-flow" />
-          <path d="M30 300 L30 276 Q34 262 56 258 L92 230 Q100 224 116 224 L236 224 Q252 224 264 234 L296 256 Q330 260 334 278 L334 300 Z" class="sm-car" />
-          <circle cx="92" cy="302" r="15" class="sm-wheel" /><circle cx="276" cy="302" r="15" class="sm-wheel" />
-          <rect x="110" y="248" width="140" height="22" rx="3" class="sm-batt" /><rect x="112" y="250" width="40" height="18" class="sm-battf" data-bat />
-          <text x="180" y="290" class="wd-t wd-s" text-anchor="middle">סוללה</text>
+          <text x="126" y="181" class="wd-t wd-s">שקע ביתי</text><text x="126" y="197" class="wd-t wd-s">רק בחירום</text>
+          <!-- רשת -->
+          <path d="M24 68 V60 H100 M24 104 V112 H160 M118 60 H160" class="sm-w" />
+          <circle cx="24" cy="86" r="18" class="sm-src" /><path d="M14 86 q5 -9 10 0 t10 0" class="sm-w" />
+          <text x="24" y="134" class="wd-t" text-anchor="middle">רשת</text>
+          <text x="45" y="55" class="sm-num" text-anchor="middle">L</text><text x="45" y="107" class="sm-num" text-anchor="middle">N</text>
+          <!-- מפסק זרם: מגע וצלב -->
+          <path d="M100 60 H119 M96.5 56.5 l7 7 M103.5 56.5 l-7 7" class="sm-w" /><circle cx="118" cy="60" r="2.4" class="sm-pin" />
+          <text x="117" y="80" class="wd-t wd-s" text-anchor="middle">מפסק</text><text x="117" y="95" class="wd-t wd-s" text-anchor="middle">זרם</text>
+          <!-- מעגל השקע: יוצא מהלוח בנפרד -->
+          <path d="M78 60 V166 M96 112 V166" class="sm-w sm-thin" /><circle cx="78" cy="60" r="3" class="sm-pin" /><circle cx="96" cy="112" r="3" class="sm-pin" />
+          <rect x="64" y="122" width="46" height="20" rx="2" class="sm-src" /><text x="87" y="136" class="wd-t wd-s" text-anchor="middle">מפסק</text>
+          <!-- מפסק פחת: שני מגעים יחד, וחיישן שמקיף את L ואת N -->
+          <g data-rcd="on"><path d="M160 60 H179 M160 112 H179" class="sm-w" /><path d="M169 60 V112" class="sm-link" /></g>
+          <g data-rcd="off" hidden><path d="M160 60 L176 48 M160 112 L176 100" class="sm-w sm-trip" /><path d="M168 54 V106" class="sm-link" /></g>
+          {[60, 112].map((y) => <><circle cx="160" cy={y} r="2.4" class="sm-pin" /><circle cx="178" cy={y} r="2.4" class="sm-pin" /></>)}
+          <path d="M178 60 H334 V250 M178 112 H314 V250" class="sm-w" />
+          <ellipse cx="225" cy="86" rx="5" ry="34" class="sm-tor" />
+          <text x="194" y="77" class="wd-t wd-s" text-anchor="middle">מפסק</text><text x="195" y="91" class="wd-t wd-s" text-anchor="middle">פחת</text><text x="195" y="106" class="wd-t sm-tript" text-anchor="middle" data-rcd-t>ניתק</text>
+          <text x="190" y="136" class="sm-num" text-anchor="middle" direction="ltr">0.03 A</text>
+          <!-- עמדה -->
+          <text x="298" y="80" class="wd-t" text-anchor="middle">עמדת</text><text x="298" y="96" class="wd-t" text-anchor="middle">טעינה</text>
+          <!-- הארקה -->
+          <g set:html={ground(254, 126, { cls: 'sm-pe' })} /><path d="M254 126 H292 V226" class="sm-pel" /><circle cx="292" cy="226" r="3" class="sm-peb" />
+          <text x="284" y="172" class="wd-t wd-s" text-anchor="end">הארקה</text>
+          <text x="346" y="180" class="sm-num sm-ac" text-anchor="middle">AC</text>
+          <text x="284" y="196" class="wd-t wd-s" text-anchor="end">כבל טעינה</text>
+          <!-- הרכב -->
+          <path d="M14 302 V266 Q16 252 34 248 L72 240 L100 214 Q106 208 118 208 H226 Q238 208 246 214 L272 226 L330 236 Q346 240 346 256 V302 Z" class="sm-car" />
+          <path d="M334 200 V250 M314 200 V250" class="sm-w" /><path d="M292 200 V226" class="sm-pel" /><circle cx="292" cy="230" r="3" class="sm-peb" />
+          <circle cx="62" cy="304" r="16" class="sm-wheel" /><circle cx="298" cy="306" r="14" class="sm-wheel" />
+          <rect x="258" y="250" width="84" height="38" rx="4" class="sm-obc" />
+          <text x="300" y="265" class="wd-t" text-anchor="middle">מטען ברכב</text><text x="300" y="282" class="sm-num" text-anchor="middle" direction="ltr">DC ← AC</text>
+          <path d="M258 258 H200" class="sm-w sm-plus" /><path d="M258 282 H200" class="sm-w" />
+          <text x="238" y="253" class="sm-num" text-anchor="middle">+</text><text x="238" y="298" class="sm-num" text-anchor="middle">−</text>
+          <text x="229" y="275" class="sm-num sm-dc" text-anchor="middle">DC</text>
+          <rect x="92" y="250" width="108" height="40" rx="3" class="sm-batt" /><rect x="95" y="253" width="40" height="34" class="sm-battf" data-bat />
+          <text x="146" y="240" class="wd-t" text-anchor="middle">סוללה</text>
+          <g class="sm-flow"><path d="M24 60 H334 V250" /><path d="M258 258 H200" /><path d="M200 282 H258" /></g>
           <rect x="14" y="328" width="332" height="134" rx="8" class="sm-scr" />
           <text x="334" y="352" class="sm-scr-t" text-anchor="end">מתח</text><text x="28" y="352" class="sm-scr-v" direction="ltr" data-ch="u"></text>
           <text x="334" y="377" class="sm-scr-t" text-anchor="end">זרם</text><text x="28" y="377" class="sm-scr-v" direction="ltr" data-ch="i"></text>
@@ -163,8 +189,8 @@ const houses = [290, 210, 130, 50];
 
         <!-- מחברי טעינה -->
         <g class="sm-v" data-v="plug" hidden>
-          <text x="8" y="24" class="wd-t wd-b">חזית שלושה מחברי טעינה</text>
-          <text x="8" y="50" class="wd-t wd-s">מסתכלים על הפינים: כמה יש, ואיפה הם.</text>
+          <text x="352" y="24" class="wd-t wd-b sm-r">חזית שלושה מחברי טעינה</text>
+          <text x="352" y="50" class="wd-t wd-s sm-r">מסתכלים על הפינים: כמה יש, ואיפה הם.</text>
           <g class="lab-hot sm-plugg" data-part="t1">
             <circle r="44" class="sm-hitr" /><circle r="40" class="sm-plug" />
             <circle cx="-14" cy="-12" r="7" class="sm-pinhole" /><circle cx="14" cy="-12" r="7" class="sm-pinhole" /><circle cx="0" cy="18" r="8" class="sm-pinhole" />
@@ -194,7 +220,7 @@ const houses = [290, 210, 130, 50];
 
         <!-- תקני יורו ו־start-stop -->
         <g class="sm-v" data-v="euro" hidden>
-          <text x="8" y="24" class="wd-t wd-b">תקני יורו לרכב דיזל</text>
+          <text x="352" y="24" class="wd-t wd-b sm-r">תקני יורו לרכב דיזל</text>
           <rect x="60" y="70" width="262" height="180" class="sm-eu" /><text x="316" y="88" class="sm-num" text-anchor="end">Euro 3</text>
           <rect x="60" y="138" width="166" height="112" class="sm-eu" /><text x="220" y="156" class="sm-num" text-anchor="end">Euro 4</text>
           <rect x="60" y="206" width="106" height="44" class="sm-eu" /><text x="160" y="224" class="sm-num" text-anchor="end">Euro 5</text>
@@ -224,9 +250,9 @@ const houses = [290, 210, 130, 50];
 
         <!-- רכב אוטונומי ואחריות -->
         <g class="sm-v" data-v="auto" hidden>
-          <text x="8" y="24" class="wd-t wd-b">רכב אוטונומי: מי משלם על התאונה?</text>
+          <text x="352" y="24" class="wd-t wd-b sm-r">רכב אוטונומי: מי משלם על התאונה?</text>
           <rect x="170" y="86" width="24" height="12" rx="3" class="sm-dev" />
-          <text x="204" y="80" class="wd-t wd-s">מערכת נהיגה אוטונומית</text>
+          <text x="182" y="76" class="wd-t wd-s" text-anchor="middle">מערכת נהיגה אוטונומית</text>
           <path d="M40 200 L40 176 Q44 162 66 158 L102 130 Q110 124 126 124 L236 124 Q252 124 264 134 L296 156 Q326 160 330 178 L330 200 Z" class="sm-car" />
           <ellipse cx="100" cy="210" rx="19" ry="10" class="sm-flat" /><circle cx="280" cy="202" r="15" class="sm-wheel" />
           <path d="M100 178 l5 12 l12 -6 l-5 12 l13 3 l-13 4 l6 11 l-12 -5 l-3 13 l-4 -13 l-12 6 l5 -12 l-13 -4 l13 -3 l-6 -12 l12 6 Z" class="sm-burst" transform="translate(0 6) scale(0.8) translate(25 40)" />
@@ -237,8 +263,8 @@ const houses = [290, 210, 130, 50];
           <text x="265" y="348" class="wd-t wd-b" text-anchor="middle">חברת הביטוח</text><text x="265" y="372" class="wd-t wd-s" text-anchor="middle">הרכב המבוטח</text>
           <rect x="20" y="320" width="150" height="68" rx="8" class="sm-dev" />
           <text x="95" y="348" class="wd-t wd-b" text-anchor="middle">היצרן</text><text x="95" y="372" class="wd-t wd-s" text-anchor="middle">אחריות מוצר</text>
-          <text x="180" y="430" class="wd-t" text-anchor="middle">אין תשובה אחת נכונה:</text>
-          <text x="180" y="452" class="wd-t" text-anchor="middle">כותבים טיעון ומדגימים.</text>
+          <text x="180" y="430" class="wd-t sm-r" text-anchor="middle">אין תשובה אחת נכונה:</text>
+          <text x="180" y="452" class="wd-t sm-r" text-anchor="middle">כותבים טיעון ומדגימים.</text>
         </g>
       </svg>
       <figcaption class="lab-cap">
@@ -246,12 +272,13 @@ const houses = [290, 210, 130, 50];
         <span><b>תעריף:</b> פתיחה + מחיר לדקה · דקות. בנקודת האיזון העלויות שוות. לפניה משתלמת הפתיחה הזולה, ואחריה הדקה הזולה.</span>
         <span><b>carpool:</b> לבד = מרחק הלוך וחזור · מחיר לק"מ · ימי עבודה. ארבעה ביחד: כל אחד משלם רבע.</span>
         <span><b>קוט"ש (kWh):</b> יחידת אנרגיה. <bdi dir="ltr">E = U · I · t</bdi> (ב־Wh, חלקי 1000 ל־kWh). טווח = אנרגיה · ק"מ לקוט"ש.</span>
-        <span><b>טעינה ביתית:</b> שקע רגיל רק בחירום (עד שעתיים ו־10 A), רכב אחד לכל נקודה, מפסק פחת שמנתק מעל <bdi dir="ltr">0.03 A</bdi>. <b>CCS2</b> = Type 2 ועוד שני פינים גדולים ל־DC.</span>
+        <span><b>טעינה ביתית:</b> שקע רגיל רק בחירום (עד שעתיים ו־10 A), רכב אחד לכל נקודה, מפסק פחת שמנתק מעל <bdi dir="ltr">0.03 A</bdi>. הכבל מביא <b>AC</b>, ו<b>המטען שברכב</b> הופך אותו ל־<b>DC</b> לסוללה. <b>CCS2</b> = Type 2 ועוד שני פינים גדולים ל־DC.</span>
         <span><b>יורו:</b> NOx ו־PM בגרם לק"מ. תקן חדש = מלבן קטן יותר. <b>start-stop</b> מכבה את המנוע בעמידה. גודל המלבנים ועמודות הפליטה להמחשה.</span>
       </figcaption>
     </figure>
 
     <div class="lab-side" data-js-only hidden>
+      <h3 class="sm-topic"></h3>
       <ol class="lab-dots" aria-label="משימות"></ol>
       <p class="lab-prompt" aria-live="polite"></p>
       <div class="lab-input"></div>
@@ -280,6 +307,8 @@ const houses = [290, 210, 130, 50];
 </section>
 
 <style is:global>
+  .sm-topic { margin: 0 0 6px; font-size: 1rem; }
+  .lab-dots .sm-first { margin-inline-start: 12px; }
   .sm .sm-v[hidden], .sm [hidden] { display: none; }
   .sm .sm-num { font: 700 13px ui-monospace, Consolas, monospace; fill: #1f2937; }
   .sm .sm-q { font: 700 22px ui-monospace, Consolas, monospace; fill: #ea580c; }
@@ -310,7 +339,20 @@ const houses = [290, 210, 130, 50];
   .sm .sm-dev { fill: #f1f5f9; stroke: #1f2937; stroke-width: 1.4; }
   .sm .sm-hl .sm-dev { stroke: #ea580c; stroke-width: 3.5; fill: #ffedd5; }
   .sm .sm-cable { stroke: #1f2937; stroke-width: 4; fill: none; }
-  .sm .sm-flow { stroke: #facc15; stroke-width: 2.5; fill: none; stroke-dasharray: 6 8; opacity: 0; }
+  .sm .sm-r { direction: rtl; }
+  .sm .sm-w { stroke: #1f2937; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+  .sm .sm-thin { stroke-width: 1.6; }
+  .sm .sm-plus { stroke: #dc2626; }
+  .sm .sm-link { stroke: #1f2937; stroke-width: 1.2; stroke-dasharray: 3 3; fill: none; }
+  .sm .sm-trip { stroke: #b91c1c; }
+  .sm .sm-tript { fill: #b91c1c; font-weight: 700; }
+  .sm .sm-tor { fill: none; stroke: #475569; stroke-width: 3; }
+  .sm .sm-src { fill: #fff; stroke: #1f2937; stroke-width: 1.6; }
+  .sm .sm-obc { fill: #fff; stroke: #1f2937; stroke-width: 2; }
+  .sm .sm-pel { stroke: #15803d; stroke-width: 2.4; stroke-dasharray: 7 4; fill: none; }
+  .sm .sm-pe { color: #15803d; } .sm .sm-peb { fill: #15803d; }
+  .sm .sm-ac { fill: #1d4ed8; } .sm .sm-dc { fill: #b91c1c; }
+  .sm .sm-flow { stroke: #facc15; stroke-width: 2.6; fill: none; stroke-dasharray: 6 8; opacity: 0; }
   .sm.sm-charging .sm-flow { opacity: 1; animation: sm-flow 0.8s linear infinite; }
   @keyframes sm-flow { to { stroke-dashoffset: -14; } }
   .sm .sm-car { fill: #dbeafe; stroke: #1e3a8a; stroke-width: 1.5; }
@@ -321,6 +363,7 @@ const houses = [290, 210, 130, 50];
   .sm .sm-battf { fill: #16a34a; }
   .sm .sm-pin { fill: #1f2937; }
   .sm .sm-scr { fill: #111827; }
+  .sm .sm-scr-t, .sm .sm-scr-v { stroke: none; }
   .sm .sm-scr-t { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #a7f3d0; }
   .sm .sm-scr-v { font: 700 15px ui-monospace, Consolas, monospace; fill: #a7f3d0; }
   .sm .sm-plug { fill: #e5e7eb; stroke: #1f2937; stroke-width: 1.6; }
@@ -437,8 +480,11 @@ const houses = [290, 210, 130, 50];
       $('[data-ch="t"]').textContent = `${fmt(h * st.p)} / ${h} h`;
       $('[data-ch="e"]').textContent = st.chShow === 'none' ? '? kWh' : `${fmt(E)} kWh`;
       $('[data-ch="s"]').textContent = st.chShow === 'all' ? `${fmt(rangeKm(E, kpk))} km  (${kpk} km/kWh)` : `? km  (${kpk} km/kWh)`;
-      $('[data-bat]').setAttribute('width', String(Math.min(136, 30 + 106 * st.p)));
+      $('[data-bat]').setAttribute('width', String(Math.min(102, 24 + 78 * st.p)));
       $$<SVGElement>('[data-part="rcd"],[data-part="wallbox"],[data-part="socket"]').forEach((g) => g.classList.toggle('sm-hl', g.dataset.part === st.hl));
+      const off = rcdTrips(st.leak);                       // זרם דלף מעל 0.03 A: מפסק הפחת פותח את שני המגעים
+      $('[data-rcd="on"]').toggleAttribute('hidden', off); $('[data-rcd="off"]').toggleAttribute('hidden', !off);
+      $('[data-rcd-t]').toggleAttribute('hidden', !off);
       // מחברים
       st.order.forEach((k, idx) => {
         $(`[data-part="${k}"]`).setAttribute('transform', `translate(${290 - idx * 110} 176)`);
@@ -475,7 +521,7 @@ const houses = [290, 210, 130, 50];
     };
     const view = (v: View, s: Partial<typeof st> = {}) => {
       cancelAnimationFrame(raf); svg.classList.remove('sm-charging');
-      Object.assign(st, { v, p: 0, hl: '', min: null }, s);
+      Object.assign(st, { v, p: 0, hl: '', min: null, leak: 0 }, s);
       paint();
     };
 
@@ -746,7 +792,7 @@ const houses = [290, 210, 130, 50];
               if (a === 'ride') animate('ride', Math.min(4, 0.6 * tripMinutes(st.km1)));
               if (a === 'newtar') { st.tar = randomTariffs(); st.min = 1; paint(); build(); }
               if (a === 'pool') { st.pool = !st.pool; paint(); }
-              if (a === 'charge') animate('charge');
+              if (a === 'charge' && !rcdTrips(st.leak)) animate('charge'); // מפסק פחת פתוח: אין טעינה
               if (a === 'hour') { cancelAnimationFrame(raf); st.p = st.p >= 1 ? 0 : Math.min(1, st.p + 1 / st.ch.h); paint(); }
               if (a === 'ss') { st.ss = !st.ss; paint(); build(); }
               result();
@@ -763,9 +809,17 @@ const houses = [290, 210, 130, 50];
       },
     ];
 
+    // המשימות מסודרות לפי נושא: כותרת מעל הנקודות, ורווח בין הנושאים
+    const TOPICS: [string, string[]][] = [
+      ['קורקינט ואופניים: זמן ועלות', ['mile', 'time', 'breakeven', 'which']], ['נסיעה משותפת', ['carpool']],
+      ['טעינת רכב חשמלי', ['energy', 'range', 'rule', 'ccs']], ['תקני פליטה', ['euro']], ['רכב אוטונומי ואחריות', ['insure']], ['ניסוי חופשי', ['explore']],
+    ];
+    const head = root.querySelector<HTMLElement>('.sm-topic')!;
     const lab = runLab(root, 'smart-mobility', tasks, {
+      onShow: (t) => { const k = TOPICS.findIndex(([, ids]) => ids.includes(t.id)); head.textContent = `נושא ${k + 1} מתוך ${TOPICS.length}: ${TOPICS[k][0]}`; },
       speakFix: (s) => s.replace(/kWh/g, 'קילוואט שעה').replace(/\bkm\b/g, 'קילומטר').replace(/₪/g, 'שקלים').replace(/NOx/g, 'נוקס').replace(/start-stop/g, 'סטארט סטופ'),
     });
+    root.querySelectorAll('.lab-dots li').forEach((li, i) => li.classList.toggle('sm-first', i > 0 && TOPICS.some(([, ids]) => ids[0] === tasks[i].id)));
     // אחרי בדיקה: מגלים את שמות הצירים, ומפעילים את start-stop
     root.querySelector('.lab-check')!.addEventListener('click', () => {
       if (lab.current().id !== 'euro' || !root.querySelector('.lab-opts [data-state="right"]')) return;
