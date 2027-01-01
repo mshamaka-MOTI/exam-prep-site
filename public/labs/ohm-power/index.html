@@ -199,9 +199,11 @@ function buildCircuit(i) {
   const S = SC[i], P = LOOP.map((p) => p.join(',')).join(' ');
   csvg.innerHTML = '';
   C = { dots: [] };
-  // החוט: בתרחיש 4 הוא מתחמם ומשנה צבע
+  // החוט: בתרחיש 4 הוא מתחמם, וההילה סביבו מתחזקת
   C.wireGlow = el('polyline', { points: P, fill: 'none', stroke: '#f97316', 'stroke-width': 9, 'stroke-linejoin': 'round', opacity: 0 }, csvg);
-  C.wire = el('polyline', { points: P, ...W2, 'stroke-width': 2.4 }, csvg);
+  // אדום: מהפלוס עד הצרכן. שחור: חזרה למינוס. אותם צבעים כמו בשאר תרשימי האתר
+  el('polyline', { points: P, ...W2, 'stroke-width': 2.4 }, csvg);
+  el('path', { d: 'M44 98V46H232V103', ...W2, stroke: '#b91c1c', 'stroke-width': 2.4 }, csvg);
   // מצבר (הסמל האחיד של האתר, src/lib/symbols.ts): קו ארוך = פלוס
   const bat = el('g', { transform: 'translate(44 118)' }, csvg);
   el('path', { d: 'M0 -20V-7M0 7V20M-13 -7H13M-13 2H13', ...W2 }, bat);
@@ -262,7 +264,6 @@ function drawCircuit(dt, S, st) {
     C.loadLbl.textContent = st.blown ? `דורש ${st.Ireq} A` : `${st.Ireq} A`;
     const h = st.Pw / 20;
     C.wireGlow.setAttribute('opacity', (h * 0.85).toFixed(2));
-    C.wire.setAttribute('stroke', h > 0.6 ? '#b42318' : h > 0.2 ? '#c2410c' : '#1c2333');
     C.fuse.setAttribute('d', st.blown ? 'M78 46H86L88 49M106 46H98L96 43' : 'M78 46H106');
     C.fuse.setAttribute('stroke', st.blown ? '#b42318' : INK);
     C.fuseLbl.textContent = st.blown ? 'הנתיך נשרף' : `נתיך ${FUSE} A`; C.fuseLbl.setAttribute('fill', st.blown ? '#b42318' : INK);

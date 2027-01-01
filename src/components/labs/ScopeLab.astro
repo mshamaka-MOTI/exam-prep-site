@@ -34,7 +34,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
         {grid.slice(0, 9).map((i) => <line x1="10" y1={10 + i * 40} x2="410" y2={10 + i * 40} class="scope-grid" />)}
         <line x1="10" y1="290" x2="410" y2="290" class="scope-zero" />
         <g clip-path="url(#scope-clip)"><polyline class="scope-trace" points="10,290 410,290" /></g>
-        <text x="14" y="286" class="scope-t scope-zero-t">0 V</text>
+        <text x="14" y="307" class="scope-t scope-zero-t">0 V</text>
         <g class="scope-per" hidden><path d="" /><text y="39" text-anchor="middle" class="scope-t">T</text></g>
         <text x="404" y="26" text-anchor="end" class="scope-t scope-read"></text>
 
@@ -186,7 +186,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
       const span = st.tdiv * 10, N = 1200, zero = st.sig === 'ind' ? 170 : 290, pts: string[] = [];
       const zl = root.querySelector('.scope-zero')!;
       zl.setAttribute('y1', String(zero)); zl.setAttribute('y2', String(zero));
-      root.querySelector('.scope-zero-t')!.setAttribute('y', String(zero - 4));
+      root.querySelector('.scope-zero-t')!.setAttribute('y', String(zero + 17));
       for (let i = 0; i <= N; i++) {
         const t = (span * i) / N;
         const y = zero - (V(t) / st.vdiv) * 40;
@@ -341,6 +341,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
 <style is:global>
   .lab-fig svg.scope { background: var(--figure-bg, #fff); } .scope [hidden] { display: none; }
   .scope .scope-t { font-size: 16px; }
+  .scope .scope-zero-t { stroke-width: 7px; paint-order: stroke; }
   .scope-per path { stroke: #fbbf24; stroke-width: 1.6; fill: none; stroke-dasharray: 4 3; } .scope .scope-per text { fill: #fbbf24; font-weight: 700; }
   .sc-t { font: 600 15.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1e293b; } .sc-b { font-weight: 700; } .sc-q { font: 700 34px sans-serif; fill: #1e293b; }
   .sc-ecu { fill: #e2e8f0; stroke: #334155; stroke-width: 1.6; } .sc-body { fill: #fff; stroke: #334155; stroke-width: 1.6; }

@@ -16,8 +16,8 @@ export const PINS: Pin[] = [
   { n: 1, name: 'לשימוש היצרן', short: '', group: 'oem', role: OEM },
   { n: 2, name: 'J1850 Bus+', short: 'J1850', group: 'j1850', role: 'קו התקשורת החיובי של <b>SAE J1850</b> (בשיטות PWM ו־VPW). היה ברכבים אמריקאיים (פורד, GM) עד שה־CAN נעשה חובה ב־2008.' },
   { n: 3, name: 'לשימוש היצרן', short: '', group: 'oem', role: OEM },
-  { n: 4, name: 'הארקת שלדה', short: 'הארקה', group: 'ground', role: '<b>הארקת שלדה</b> (Chassis ground): מחוברת לגוף הרכב. דרכה עובר זרם ההזנה של הסורק.' },
-  { n: 5, name: 'הארקת אות', short: 'הארקה', group: 'ground', role: '<b>הארקת אות</b> (Signal ground): הארקה "נקייה" שמחוברת למחשבים, וממנה מודדים את מתחי התקשורת. אם היא חסרה, הסורק עלול לא לתקשר.' },
+  { n: 4, name: 'הארקת שלדה', short: 'הארקת שלדה', group: 'ground', role: '<b>הארקת שלדה</b> (Chassis ground): מחוברת לגוף הרכב. דרכה עובר זרם ההזנה של הסורק.' },
+  { n: 5, name: 'הארקת אות', short: 'הארקת אות', group: 'ground', role: '<b>הארקת אות</b> (Signal ground): הארקה "נקייה" שמחוברת למחשבים, וממנה מודדים את מתחי התקשורת. אם היא חסרה, הסורק עלול לא לתקשר.' },
   { n: 6, name: 'CAN High', short: 'CAN‑H', group: 'can', role: '<b>CAN High</b>: הקו העליון של רשת CAN. במנוחה (ביט 1, רצסיבי) כ־2.5 V, ובביט 0 (דומיננטי) כ־3.5 V. מודד רגיל מראה ממוצע של כ־2.6–2.7 V.' },
   { n: 7, name: 'קו K', short: 'K', group: 'kline', role: '<b>קו K</b> (K-line): תקשורת סדרתית ישנה בחוט אחד, בתקן ISO 9141-2 או KWP2000 (ISO 14230). ברכבים מ־2008 ואילך התקשורת לפי התקן היא ב־CAN.' },
   { n: 8, name: 'לשימוש היצרן', short: '', group: 'oem', role: OEM },
@@ -125,7 +125,7 @@ export function draw(sel: number, probes: [number, number] | null) {
   const tag = (n: number, up: boolean, lvl: number) => {
     const p = PINS[n - 1], { x, y } = pinXY(n), ty = up ? (lvl ? 30 : 54) : (lvl ? 242 : 220);
     const y0 = up ? y - SH / 2 - 2 : y + SH / 2 + 2, y1 = up ? ty + 5 : ty - 15;
-    return `<line x1="${x}" y1="${f1(y0)}" x2="${x}" y2="${f1(y1)}" class="od-lead"/><text x="${x}" y="${ty}" class="od-tag${/[A-Z+]/.test(p.short) ? ' od-ltr' : ''}" fill="${p.group === 'oem' ? '#334155' : GROUPS[p.group].fill}" text-anchor="middle">${p.short}</text>`;
+    return `<line x1="${x}" y1="${f1(y0)}" x2="${x}" y2="${f1(y1)}" class="od-lead"/><text x="${p.n === 4 ? x - 9 : x}" y="${ty}" class="od-tag${/[A-Z+]/.test(p.short) ? ' od-ltr' : ''}" fill="${p.group === 'oem' ? '#334155' : GROUPS[p.group].fill}" text-anchor="middle">${p.short}</text>`;
   };
   o.push(tag(2, true, 0), tag(4, true, 0), tag(5, true, 1), tag(6, true, 0), tag(7, true, 1));
   o.push(tag(10, false, 0), tag(14, false, 0), tag(15, false, 1), tag(16, false, 0));

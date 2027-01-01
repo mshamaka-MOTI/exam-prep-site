@@ -48,7 +48,7 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
         <g class="ca-bus">
           <line x1="8" y1={BUS - 10} x2="352" y2={BUS - 10} class="wd-link" />
           <text x="102" y={BUS + 15} class="wd-t wd-b" text-anchor="end">הקו</text>
-          <text x="102" y={BUS + 31} class="wd-t wd-s" text-anchor="end">מה שכולם קוראים</text>
+          <text x="102" y={BUS + 31} class="wd-t wd-s" text-anchor="end">כולם קוראים</text>
           {cols.map((i) => (
             <g class="ca-cell ca-buscell" data-i={String(i)}>
               <rect x={X0 + i * W + 1} y={BUS + 4} width={W - 2} height="26" rx="3" />
@@ -69,7 +69,7 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
         <text x="8" y={vy(1.5) + 20} class="wd-t ca-l" direction="ltr">CAN-L</text>
         <polyline class="ca-wave ca-wave-h" points="" />
         <polyline class="ca-wave ca-wave-l" points="" />
-        <text x="102" y="420" class="wd-t wd-s" text-anchor="end">הפרש</text>
+        <text x="102" y="420" class="wd-t wd-s" text-anchor="end">הפרש (V)</text>
         {cols.map((i) => <text x={X0 + i * W + W / 2} y="420" class="wd-t ca-mid ca-diff" data-i={String(i)} direction="ltr"></text>)}
         <text x="352" y="450" class="wd-t wd-s" text-anchor="end">אפור: עוד לא שודר, או שהמחשב כבר רק מקשיב</text>
       </svg>
@@ -122,8 +122,8 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
 
 <style>
   .ca .ca-mid { text-anchor: middle; }
-  .ca .ca-num { font-size: 11px; }
-  .ca .ca-cur { fill: #facc15; opacity: 0.28; pointer-events: none; }
+  .ca .ca-num { font-size: 13px; }
+  .ca .ca-cur { fill: #facc15; fill-opacity: 0.12; stroke: #b45309; stroke-width: 2; pointer-events: none; }
   .ca .ca-cur[hidden] { display: none; }
   .ca .ca-row { fill: #f8fafc; stroke: #cbd5e1; }
   .ca .ca-node.won .ca-row { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
@@ -132,7 +132,7 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
   .ca .ca-cell rect { fill: #fff; stroke: #94a3b8; }
   .ca .ca-bit { font: 700 14px ui-monospace, Consolas, monospace; fill: #1f2937; }
   .ca .ca-cell.pending rect { fill: #f8fafc; stroke: #e2e8f0; }
-  .ca .ca-cell.pending .ca-bit, .ca .ca-cell.idle .ca-bit { fill: #94a3b8; font-weight: 600; }
+  .ca .ca-cell.pending .ca-bit, .ca .ca-cell.idle .ca-bit { fill: #64748b; font-weight: 600; }
   .ca .ca-cell.idle rect { fill: #f1f5f9; stroke: #e2e8f0; }
   .ca .ca-cell.d0 rect { fill: #dbeafe; stroke: #1d4ed8; }
   .ca .ca-cell.lost rect { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
@@ -143,10 +143,10 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
   .ca .ca-grid { stroke: #cbd5e1; stroke-dasharray: 3 3; }
   .ca .ca-wave { fill: none; stroke-width: 3; stroke-linejoin: round; }
   .ca .ca-wave-h { stroke: #ea580c; }
-  .ca .ca-wave-l { stroke: #2563eb; }
+  .ca .ca-wave-l { stroke: #15803d; }
   .ca .ca-h { fill: #c2410c; font-weight: 700; }
-  .ca .ca-l { fill: #1d4ed8; font-weight: 700; }
-  .ca .ca-diff { font-size: 12px; }
+  .ca .ca-l { fill: #15803d; font-weight: 700; }
+  .ca .ca-diff { font-size: 13px; }
   .ca-ctl .ca-read { font-size: 1.15rem; font-family: inherit; }
   .ca-ctl .ca-status { min-height: 3.2em; color: #f8fafc; font-size: 0.92rem; }
   .ca-ctl .ca-status b { color: #fde68a; }
@@ -370,7 +370,7 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
         id: 'dom-volt', title: 'מתחים בביט דומיננטי',
         setup: () => setIds([0x0a8, 0x0a0, 0x3f0], 11),
         options: [
-          { t: 'CAN-H כ־' + b('3.5 V') + ', CAN-L כ־' + b('1.5 V'), ok: true, why: 'נכון! ההפרש כ־2 V. באיור: בכל ביט 0 הקו הכתום עולה והכחול יורד.' },
+          { t: 'CAN-H כ־' + b('3.5 V') + ', CAN-L כ־' + b('1.5 V'), ok: true, why: 'נכון! ההפרש כ־2 V. באיור: בכל ביט 0 הקו הכתום עולה והירוק יורד.' },
           { t: 'שני החוטים כ־' + b('2.5 V'), why: 'לא. זה המצב הרצסיבי (1): שני החוטים באותו מתח, והפרש 0.' },
           { t: 'CAN-H כ־' + b('1.5 V') + ', CAN-L כ־' + b('3.5 V'), why: 'הפוך. בביט דומיננטי CAN-H עולה ו־CAN-L יורד.' },
           { t: 'CAN-H כ־' + b('5 V') + ', CAN-L כ־' + b('0 V'), why: 'לא. ב־CAN מהיר החוטים זזים רק כוולט אחד מ־2.5 V: עד 3.5 V ועד 1.5 V.' },
