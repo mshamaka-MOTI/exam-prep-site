@@ -89,6 +89,8 @@ const escText = (phi) => (escOS(phi) ? 'בולם קדמי חיצוני (ימני
 
 const C = { straight: '#7b8494', brake: '#e5482f', turn: '#2f7de1', os: '#d98e04', us: '#9333ea', hill: '#16a34a', x: '#e5482f', y: '#16a34a', z: '#2f7de1' };
 
+const LABELS = [[1, 2, 3, 4, 5], [1, 3, 5], [1, 2, 4, 5], [1, 4, 5], [1, 4, 5], [1, 3, 5]];
+
 export default {
   id: 'imu3d',
   meta: {
@@ -163,7 +165,8 @@ export default {
   layers: [{ key: 'axes', label: 'צירים', on: true }, { key: 'grid', label: 'רשת', on: true }, { key: 'path', label: 'מסלולים', on: true }],
   view: { target: [0, 0.15, 0], dir: [1.3, 0.5, -0.8], radius: 0.6, radiusCompact: 0.5, radiusFigure: 0.56, minDist: 0.8, maxDist: 12,
     box: [[-0.5, 0, -0.6], [0.5, 0.6, 0.45]] },
-  compactCallouts: [1, 2, 3, 4],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 20, label: 'נסיעה ישרה' },
     { at: 60, label: 'בלימה' },
@@ -511,6 +514,7 @@ export default {
         { n: 2, name: 'ציר X (אורך): גלגול, Roll', short: 'X: גלגול', at: (v) => wp(AX.g, v, [0, AX.len + 0.05, 0]) },
         { n: 3, name: 'ציר Y (רוחב): עלרוד, Pitch', short: 'Y: עלרוד', at: (v) => wp(AY.g, v, [0, AY.len + 0.05, 0]) },
         { n: 4, name: 'ציר Z (אנכי): סבסוב, Yaw', short: 'Z: סבסוב', at: (v) => wp(AZ.g, v, [0, AZ.len + 0.05, 0]) },
+        { n: 5, name: 'חזית הרכב', at: (v) => wp(inner, v, [0, 0.11, -0.44]) },
       ],
       readouts: [
         { label: 'מצב', value: ({ phi }) => ['נסיעה ישרה', 'בלימה', 'פנייה שמאלה', 'היגוי־יתר', 'תת־היגוי', 'עלייה ועצירה'][phaseIdx(phi)] },

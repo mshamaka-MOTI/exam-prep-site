@@ -61,6 +61,8 @@ const V_MID = [(V_IN[0] + V_OUT[0]) / 2, (V_IN[1] + V_OUT[1]) / 2];
 const V_LEN = Math.hypot(V_OUT[0] - V_IN[0], V_OUT[1] - V_IN[1]);
 const V_ANG = Math.atan2(V_OUT[1] - V_IN[1], V_OUT[0] - V_IN[0]);
 
+const LABELS = [[5, 3, 8, 1], [7, 4, 11], [6, 3, 4, 10], [5, 1, 2, 12], [7, 3, 9], [6, 11, 2]];
+
 export default {
   id: 'motor3d',
   meta: {
@@ -129,7 +131,8 @@ export default {
   layers: [{ key: 'casing', label: 'בית המנוע', on: true }, { key: 'flow', label: 'זרם בכבלים', on: true }],
   view: { target: [-0.25, 0.1, 0], dir: [9, 2.6, -3.4], radius: 1.85, radiusCompact: 2.1, radiusFigure: 1.75, minDist: 3.5, maxDist: 20,
     box: [[-1.9, -1.3, -1.3], [0.7, 1.4, 1.3]] },
-  compactCallouts: [3, 5, 8, 10],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 30, label: 'U בשיא' },
     { at: 90, label: 'W הפוך בשיא' },
@@ -291,17 +294,17 @@ export default {
         if (key === 'flow') flow.visible = on;
       },
       callouts: [
-        { n: 1, name: 'סטטור (פחי פלדה)', at: (v) => v.copy(at(300, (R_SLOT + R_OUT) / 2, LEN / 2)) },
-        { n: 2, name: 'רוטור (פחי פלדה)', at: (v) => rotor.localToWorld(v.set(LEN / 2, 0.26, 0.0)) },
-        { n: 3, name: 'זוג מגנטים בצורת V: קוטב N', at: (v) => magPt(0, v) },
-        { n: 4, name: 'זוג מגנטים בצורת V: קוטב S', at: (v) => magPt(1, v) },
-        { n: 5, name: 'מוטות נחושת, פאזה U', at: (v) => slotPt(kU, v) },
-        { n: 6, name: 'מוטות נחושת, פאזה V', at: (v) => slotPt(kV, v) },
-        { n: 7, name: 'מוטות נחושת, פאזה W', at: (v) => slotPt(kW, v) },
-        { n: 8, name: 'שן בסטטור: אדום = N, כחול = S', at: (v) => v.copy(at(SLOTS[40].a + PITCH / 2, R_BORE + 0.04, LEN / 2 + 0.008)) },
+        { n: 1, name: 'סטטור (פחי פלדה)', short: 'סטטור', at: (v) => v.copy(at(300, (R_SLOT + R_OUT) / 2, LEN / 2)) },
+        { n: 2, name: 'רוטור (פחי פלדה)', short: 'רוטור', at: (v) => rotor.localToWorld(v.set(LEN / 2, 0.26, 0.0)) },
+        { n: 3, name: 'זוג מגנטים בצורת V: קוטב N', short: 'מגנטים: N', at: (v) => magPt(0, v) },
+        { n: 4, name: 'זוג מגנטים בצורת V: קוטב S', short: 'מגנטים: S', at: (v) => magPt(1, v) },
+        { n: 5, name: 'מוטות נחושת, פאזה U', short: 'פאזה U', at: (v) => slotPt(kU, v) },
+        { n: 6, name: 'מוטות נחושת, פאזה V', short: 'פאזה V', at: (v) => slotPt(kV, v) },
+        { n: 7, name: 'מוטות נחושת, פאזה W', short: 'פאזה W', at: (v) => slotPt(kW, v) },
+        { n: 8, name: 'שן בסטטור: אדום = N, כחול = S', short: 'שן: N או S', at: (v) => v.copy(at(SLOTS[40].a + PITCH / 2, R_BORE + 0.04, LEN / 2 + 0.008)) },
         { n: 9, name: 'ציר המנוע', at: (v) => v.set(0.9, 0, 0) },
-        { n: 10, name: 'מהפך (Inverter)', at: (v) => inv.localToWorld(v.set(0, 0.13, -0.45)) },
-        { n: 11, name: 'כבלי מתח גבוה U, V, W', at: (v) => v.set(-0.85, 1.2, 0.13) },
+        { n: 10, name: 'מהפך (Inverter)', short: 'מהפך', at: (v) => inv.localToWorld(v.set(0, 0.13, -0.45)) },
+        { n: 11, name: 'כבלי מתח גבוה U, V, W', short: 'כבלים U, V, W', at: (v) => v.set(-0.85, 1.2, 0.13) },
         { n: 12, name: 'מיסב', at: (v) => v.set(0.62, -0.24, 0) },
       ],
       readouts: [

@@ -88,6 +88,8 @@ const symptom = (st) => {
   return 'אין';
 };
 
+const LABELS = [[9, 8, 7, 6, 5], [1, 2, 11, 10], [1, 2, 3, 4], [5, 4, 6, 12]];
+
 export default {
   id: 'clutch3d',
   meta: {
@@ -163,7 +165,8 @@ export default {
   layers: [{ key: 'casing', label: 'מכסה המצמד', on: true }, { key: 'flow', label: 'הפעלה הידראולית', on: true }],
   view: { target: [0.1, -0.35, 0.35], dir: [-2.6, 1.3, 4.2], radius: 1.1, radiusCompact: 1.45, radiusFigure: 1.0, minDist: 3, maxDist: 20,
     box: [[-1, -1.5, -1], [1, 1, 1.2]] },
-  compactCallouts: [1, 2, 3, 4, 5, 10],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 20, label: 'מנותק' },
     { at: 150, label: 'החלקה' },
@@ -364,18 +367,18 @@ export default {
         if (key === 'flow') flow.visible = on;
       },
       callouts: [
-        { n: 1, name: 'גלגל תנופה (Flywheel)', at: (v) => v.set(0.58, 0.8, 0.2) },
-        { n: 2, name: 'דיסקת מצמד עם רפידות (Friction disc)', at: (v) => v.set(0.5, 0.3, 0.6) },
-        { n: 3, name: 'לוחית לחץ (טס לחץ, Pressure plate)', at: (v) => v.set(0.42, -0.55, 0.45) },
-        { n: 4, name: 'קפיץ צלחת (קפיץ שמש, Diaphragm spring)', at: (v) => v.set(0.27, 0.4, 0.08) },
-        { n: 5, name: 'מסב שחרור (מסב לחץ, Release bearing)', at: (v) => v.set(0.12, 0.15, 0.06) },
-        { n: 6, name: 'מזלג ההתרה (Release fork)', at: (v) => v.set(-0.02, -0.55, 0.03) },
-        { n: 7, name: 'צילינדר עבד (Slave cylinder)', at: (v) => v.set(0.18, -0.72, 0.04) },
-        { n: 8, name: 'משאבה מפעילה (צילינדר אדון, Master cylinder)', at: (v) => v.set(0.2, -0.95, 1.04) },
-        { n: 9, name: 'דוושת המצמד', at: (v) => v.set(-0.2, -1.37, 1.0) },
-        { n: 10, name: 'גל המבוא לתיבה (Input shaft)', at: (v) => v.set(-1.0, 0.06, 0) },
-        { n: 11, name: 'קפיצי פיתול בדסקה', at: (v) => v.set(0.45, 0.28, 0.02) },
-        { n: 12, name: 'מכסה המצמד: נקודת המשען של הקפיץ', at: (v) => v.set(0.27, -0.6, -0.05) },
+        { n: 1, name: 'גלגל תנופה (Flywheel)', short: 'גלגל תנופה', at: (v) => v.set(0.58, 0.8, 0.2) },
+        { n: 2, name: 'דיסקת מצמד עם רפידות (Friction disc)', short: 'דיסקת מצמד', at: (v) => v.set(0.5, 0.3, 0.6) },
+        { n: 3, name: 'לוחית לחץ (טס לחץ, Pressure plate)', short: 'לוחית לחץ', at: (v) => v.set(0.42, -0.55, 0.45) },
+        { n: 4, name: 'קפיץ צלחת (קפיץ שמש, Diaphragm spring)', short: 'קפיץ צלחת', at: (v) => v.set(0.27, 0.4, 0.08) },
+        { n: 5, name: 'מסב שחרור (מסב לחץ, Release bearing)', short: 'מסב שחרור', at: (v) => v.set(0.12, 0.15, 0.06) },
+        { n: 6, name: 'מזלג ההתרה (Release fork)', short: 'מזלג', at: (v) => v.set(-0.02, -0.55, 0.03) },
+        { n: 7, name: 'צילינדר עבד (Slave cylinder)', short: 'צילינדר עבד', at: (v) => v.set(0.18, -0.72, 0.04) },
+        { n: 8, name: 'משאבה מפעילה (צילינדר אדון, Master cylinder)', short: 'משאבה', at: (v) => v.set(0.2, -0.95, 1.04) },
+        { n: 9, name: 'דוושת המצמד', short: 'דוושה', at: (v) => v.set(-0.2, -1.37, 1.0) },
+        { n: 10, name: 'גל המבוא לתיבה (Input shaft)', short: 'גל המבוא', at: (v) => v.set(-1.0, 0.06, 0) },
+        { n: 11, name: 'קפיצי פיתול בדסקה', short: 'קפיצי פיתול', at: (v) => v.set(0.45, 0.28, 0.02) },
+        { n: 12, name: 'מכסה המצמד: נקודת המשען של הקפיץ', short: 'מכסה', at: (v) => v.set(0.27, -0.6, -0.05) },
       ],
       readouts: [
         { label: 'זמן', value: ({ phi }) => `${(phi / DEG_PER_S).toFixed(1)} מתוך 10 שניות` },

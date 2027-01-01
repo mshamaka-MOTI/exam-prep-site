@@ -82,6 +82,8 @@ const X_TIP = R_OUT + AIR;
 const ZOOM = [1.16, 0.8, 0.1];                    // מרכז ההגדלה של שכבת ההול
 const ECU = [1.38, -0.58, 0];
 
+const LABELS = [[1, 2, 3, 4], [12, 11, 5, 3], [12, 1, 9, 10], [2, 1, 8]];
+
 export default {
   id: 'abs3d',
   meta: {
@@ -151,13 +153,16 @@ export default {
   layers: [{ key: 'zoom', label: 'הגדלה', on: true }, { key: 'field', label: 'שדה מגנטי', on: true }, { key: 'brake', label: 'דיסק וקליפר', on: true }],
   view: { target: [0.42, 0.12, -0.1], dir: [2.2, 1.5, 7], radius: 1.1, radiusCompact: 1.75, radiusFigure: 1.0, minDist: 3, maxDist: 20,
     box: [[-0.8, -0.8, -0.4], [1.66, 1.28, 0.2]] },
-  compactCallouts: [1, 3, 6, 9],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 40, label: 'נסיעה' },
     { at: 106, label: 'הגלגל עומד להינעל' },
     { at: 183, label: 'ABS מוריד לחץ' },
     { at: 320, label: 'עצירה' },
   ],
+  // לתרשים השטוח שבדף (Abs3dLab.astro): כמה זוגות קטבים עברו מול החיישן
+  flat: (s) => (Z * angAt(s.theta)) / (2 * Math.PI),
   formula: ({ s }) => {
     const w = wheelAt(s.theta, s.rate), v = w / 3.6;
     return { html: `<span dir="ltr" class="formula">f = z · v ÷ (π · d) = 48 · ${v.toFixed(1)} ÷ (π · 0.65) = ${Math.round(freqAt(s.theta, s.rate))} Hz <bdi>(48 זוגות קטבים, גלגל בקוטר 0.65 מ')</bdi></span>` };
@@ -366,18 +371,18 @@ export default {
         if (key === 'brake') { disc.visible = on; brake.visible = on; }
       },
       callouts: [
-        { n: 1, name: 'טבעת מגנטית רב־קוטבית', at: (v) => v.set(R_MID * Math.cos(115 * D2R), R_MID * Math.sin(115 * D2R), T_RING / 2) },
-        { n: 2, name: 'קטבי N ו־S לסירוגין', at: (v) => v.set(R_MID * Math.cos(205 * D2R), R_MID * Math.sin(205 * D2R), T_RING / 2) },
-        { n: 3, name: 'חיישן מהירות גלגל (אקטיבי)', at: (v) => v.set(X_TIP + 0.17, 0.07, 0) },
-        { n: 4, name: 'שבב הול (בלי מגנט)', at: (v) => v.set(X_TIP, -0.03, 0.03) },
+        { n: 1, name: 'טבעת מגנטית רב־קוטבית', short: 'טבעת', at: (v) => v.set(R_MID * Math.cos(115 * D2R), R_MID * Math.sin(115 * D2R), T_RING / 2) },
+        { n: 2, name: 'קטבי N ו־S לסירוגין', short: 'קטבים', at: (v) => v.set(R_MID * Math.cos(205 * D2R), R_MID * Math.sin(205 * D2R), T_RING / 2) },
+        { n: 3, name: 'חיישן מהירות גלגל (אקטיבי)', short: 'חיישן', at: (v) => v.set(X_TIP + 0.17, 0.07, 0) },
+        { n: 4, name: 'שבב הול (בלי מגנט)', short: 'שבב הול', at: (v) => v.set(X_TIP, -0.03, 0.03) },
         { n: 5, name: 'מרווח אוויר', at: (v) => v.set(R_OUT + AIR / 2, -0.07, 0) },
-        { n: 6, name: 'שכבת הול (הגדלה)', at: (v) => zoom.localToWorld(v.set(0.2, 0.012, -0.12)) },
-        { n: 7, name: 'השדה מתהפך: ⊗ נכנס, ⊙ יוצא', at: (v) => zoom.localToWorld(v.set(0.18, 0.02, -0.1)) },
-        { n: 8, name: 'מתח הול: − ו־+ מתחלפים', at: (v) => zoom.localToWorld(v.set(-0.1, 0, 0.17)) },
-        { n: 9, name: 'יחידת ABS (מחשב ושסתומים)', at: (v) => v.set(ECU[0] + 0.05, ECU[1] - 0.14, ECU[2] + 0.15) },
-        { n: 10, name: 'שני חוטים: הזנה ואות זרם', at: (v) => v.set(1.5, -0.2, 0.03) },
-        { n: 11, name: 'מסב הגלגל (הטבעת באטם שלו)', at: (v) => v.set(-0.1, 0.17, 0.03) },
-        { n: 12, name: 'דיסק בלם וקליפר', at: (v) => v.set(0.66 * Math.cos(CAL_A), 0.66 * Math.sin(CAL_A), -0.14) },
+        { n: 6, name: 'שכבת הול (הגדלה)', short: 'שכבת הול', at: (v) => zoom.localToWorld(v.set(0.2, 0.012, -0.12)) },
+        { n: 7, name: 'השדה מתהפך: ⊗ נכנס, ⊙ יוצא', short: '⊗ נכנס, ⊙ יוצא', at: (v) => zoom.localToWorld(v.set(0.18, 0.02, -0.1)) },
+        { n: 8, name: 'מתח הול: − ו־+ מתחלפים', short: 'מתח הול', at: (v) => zoom.localToWorld(v.set(-0.1, 0, 0.17)) },
+        { n: 9, name: 'יחידת ABS (מחשב ושסתומים)', short: 'יחידת ABS', at: (v) => v.set(ECU[0] + 0.05, ECU[1] - 0.14, ECU[2] + 0.15) },
+        { n: 10, name: 'שני חוטים: הזנה ואות זרם', short: 'חוטים', at: (v) => v.set(1.5, -0.2, 0.03) },
+        { n: 11, name: 'מסב הגלגל (הטבעת באטם שלו)', short: 'מסב', at: (v) => v.set(-0.1, 0.17, 0.03) },
+        { n: 12, name: 'דיסק בלם וקליפר', short: 'בלם', at: (v) => v.set(0.66 * Math.cos(CAL_A), 0.66 * Math.sin(CAL_A), -0.14) },
       ],
       readouts: [
         { label: 'מצב', value: ({ phase }) => ['נסיעה', 'בלימה חזקה', 'ABS פועל', 'עצירה'][phase] },

@@ -1,6 +1,13 @@
 ---
 // מעבדה: הרכב החשמלי בתלת־ממד (public/labs/ev-3d/, מנגנון ev3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+import { battery } from '../../lib/symbols';
+// התרשים השטוח: תרשים בלוקים. שני קווים = זרם ישר (DC), שלושה קווים = חילופין תלת־פאזי, וקו כפול עם ~ = רשת.
+// סמל ממיר (IEC): ריבוע עם אלכסון, ובכל צד סוג הזרם. d = ישר, a = חילופין
+const KIND = { d: 'M-9 -3H9M-9 3H-4M-2 3H3M5 3H9', a: 'M-9 1q4.5 -9 9 0t9 0' };
+const conv = (x: number, y: number, l: 'a' | 'd', r: 'a' | 'd') => `<rect class="ev-box" x="${x - 30}" y="${y - 27}" width="60" height="54" rx="4"/><path class="ev-ln" d="M${x - 30} ${y + 27}L${x + 30} ${y - 27}"/><path class="ev-ln" d="${KIND[l]}" transform="translate(${x - 14} ${y - 12})"/><path class="ev-ln" d="${KIND[r]}" transform="translate(${x + 14} ${y + 13})"/>`;
+const tri = (x: number, y: number, a: number) => `<path class="ev-ar" d="M9 0L-6 -9V9Z" transform="translate(${x} ${y}) rotate(${a})"/>`;
 ---
 <Lab3d
   id="ev-3d"
@@ -14,7 +21,7 @@ import Lab3d from './Lab3d.astro';
   sizeKB={205}
   posterW={760}
   posterH={470}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: סוללת המתח הגבוה ברצפה, המהפך, מנוע ההנעה ותיבת ההפחתה בציר האחורי, המטען המובנה (OBC, On-Board Charger) ושקע הטעינה, ממיר ה־DC/DC ומצבר ה־12 וולט. הכבלים הכתומים הם כבלי מתח גבוה. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: סוללת המתח הגבוה ברצפה, המהפך, מנוע ההנעה ותיבת ההפחתה בציר האחורי, המטען המובנה (OBC, On-Board Charger) ושקע הטעינה, ממיר ה־DC/DC ומצבר ה־12 וולט. הכבלים הכתומים הם כבלי מתח גבוה. אפשר לסובב את המודל עם האצבע או עם העכבר. בטלפון מוצגות בכל שלב רק התוויות של החלקים שמדברים עליהם בשלב הזה."
   question={{
     q: 'הנהג מרים את הרגל מדוושת ההאצה בירידה. לאן זורמת האנרגיה?',
     options: [{ label: 'מהגלגלים, דרך המנוע והמהפך, אל הסוללה', ok: true }, { label: 'מהסוללה אל המנוע, כדי לבלום', ok: false }],
@@ -50,4 +57,74 @@ import Lab3d from './Lab3d.astro';
       { id: '97007/2022-spring-a/q23', t: 'P0A7E: סוללת HV חמה מדי' },
     ],
   }}
-/>
+>
+  <Flat3d name="ev" title="תרשים הבלוקים: איפה DC ואיפה AC" group="מצב הנסיעה"
+    states={[{ b: 'האצה', at: 30 }, { b: 'שיוט', at: 135 }, { b: 'בלימה רגנרטיבית', at: 215 }, { b: 'טעינה', at: 315 }]}>
+    <svg viewBox="0 0 360 306" role="img" aria-label="תרשים בלוקים: סוללת המתח הגבוה מחוברת בזרם ישר למהפך, לממיר DC/DC ולמטען המובנה. בין המהפך למנוע יש זרם חילופין בשלוש פאזות, והמנוע מסובב את הגלגלים דרך תיבת ההפחתה. המטען המובנה מקבל זרם חילופין מהרשת. ממיר DC/DC מזין את מצבר 12 וולט. המסלול שעובד בכל מצב מודגש, עם חיצים." direction="rtl">
+      <g class="ev-f" data-f="0 1" set:html={`<path d="M92 159H200M260 159H296M322 185V222"/>`} />
+      <g class="ev-f re" data-f="2" set:html={`<path d="M92 159H200M260 159H296M322 185V222"/>`} />
+      <g class="ev-f re" data-f="3" set:html={`<path d="M290 65H260M200 65H138V159H92"/>`} />
+      <path class="ev-w pos" d="M92 150H200M130 150V56H200M130 150V226" />
+      <path class="ev-w neg" d="M92 168H200M146 168V74H200M146 168V226" />
+      <path class="ev-w neg" d="M108 262H76" /><path class="ev-w pos" d="M108 244H76" />
+      <circle class="ev-n pos" cx="130" cy="150" r="4" /><circle class="ev-n" cx="146" cy="168" r="4" />
+      <path class="ev-w ph u" d="M260 145H300" /><path class="ev-w ph v" d="M260 159H296" /><path class="ev-w ph w" d="M260 173H300" />
+      <path class="ev-w ph ac" d="M260 56H290M260 74H290" />
+      <path class="ev-sh" d="M322 185V222" />
+      <rect class="ev-box hv" x="12" y="126" width="80" height="66" rx="5" />
+      <g set:html={battery(52, 177, { cells: 3 })} />
+      <text class="m b" x="52" y="143">סוללה</text><text class="m" x="52" y="159" direction="ltr">400 V</text>
+      <g set:html={conv(230, 159, 'd', 'a') + conv(230, 65, 'd', 'a') + conv(138, 253, 'd', 'd')} />
+      <circle class="ev-box" cx="322" cy="159" r="26" /><text class="m b" x="322" y="158">מנוע</text><text class="m" x="322" y="174" direction="ltr">3~</text>
+      <rect class="ev-box" x="290" y="222" width="64" height="46" rx="4" /><text class="m" x="322" y="242">הפחתה</text><text class="m" x="322" y="259">וגלגלים</text>
+      <rect class="ev-box" x="290" y="38" width="64" height="54" rx="4" /><text class="m" x="322" y="61">רשת</text><text class="m" x="322" y="79" direction="ltr">230 V</text>
+      <rect class="ev-box" x="12" y="226" width="64" height="54" rx="4" /><text class="m" x="44" y="249">מצבר</text><text class="m" x="44" y="267" direction="ltr">12 V</text>
+      <text class="m b" x="230" y="124">מהפך</text><text class="m b" x="230" y="31">מטען מובנה</text><text class="m b" x="138" y="297">{'ממיר \u2066DC/DC\u2069'}</text>
+      <text class="m ev-dc" x="176" y="142" direction="ltr">DC</text><text class="m ev-ac" x="278" y="136" direction="ltr">AC</text>
+      <text class="m ev-dc" x="176" y="48" direction="ltr">DC</text><text class="m ev-ac" x="275" y="48" direction="ltr">AC</text><text class="m ev-dc" x="92" y="239" direction="ltr">DC</text>
+      <g class="ev-a" data-f="0 1" set:html={tri(112, 159, 0) + tri(178, 159, 0) + tri(280, 159, 0) + tri(322, 205, 90)} />
+      <g class="ev-a" data-f="2" set:html={tri(110, 159, 180) + tri(178, 159, 180) + tri(278, 159, 180) + tri(322, 202, 270)} />
+      <g class="ev-a" data-f="3" set:html={tri(275, 65, 180) + tri(176, 65, 180) + tri(138, 112, 90) + tri(110, 159, 180)} />
+      <g class="ev-sm" set:html={tri(138, 205, 90) + tri(91, 253, 180)} />
+      <text class="m b ev-m" x="60" y="88"></text><text class="m big ev-p" x="60" y="110" direction="ltr"></text>
+    </svg>
+    <p slot="after" class="muted"><span class="ev-dc">DC</span> הוא זרם ישר, ו־<span class="ev-ac">AC</span> הוא זרם חילופין. בטעינה מהירה (DC) הזרם מגיע מהעמדה ישר לסוללה, ולא דרך המטען המובנה. ממיר <bdi dir="ltr">DC/DC</bdi> מזין את מערכת <bdi dir="ltr">12 V</bdi> בכל המצבים.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .f3 .ev-box { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.8; }
+  .f3 .ev-box.hv { fill: #ffedd5; stroke: #c2410c; stroke-width: 2.2; }
+  .f3 .ev-ln { fill: none; stroke: #1f2937; stroke-width: 1.6; stroke-linecap: round; }
+  .f3 .ev-w { fill: none; stroke-width: 2.4; }
+  .f3 .ev-w.pos { stroke: #b91c1c; } .f3 .ev-w.neg { stroke: #1f2937; }
+  .f3 .ev-w.u { stroke: #b45309; } .f3 .ev-w.v { stroke: #0f766e; } .f3 .ev-w.w { stroke: #7c3aed; } .f3 .ev-w.ac { stroke: #6d28d9; }
+  .f3 .ev-n { fill: #1f2937; } .f3 .ev-n.pos { fill: #b91c1c; }
+  .f3 .ev-sh { stroke: #64748b; stroke-width: 7; }
+  .f3 .ev-f path { fill: none; stroke: #fdba74; stroke-width: 30; stroke-linejoin: round; }
+  .f3 .ev-f.re path { stroke: #86efac; }
+  .f3 [data-m='1'] .ev-f path { stroke-width: 14; }
+  .f3 .ev-ar { fill: #1f2937; stroke: #fff; stroke-width: 1.5; }
+  .f3 .ev-sm .ev-ar { fill: #475569; }
+  .f3 .ev-dc { fill: #9f1239; color: #9f1239; font-weight: 800; } .f3 .ev-ac { fill: #6d28d9; color: #6d28d9; font-weight: 800; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  // ההספקים לפני שהמודל נטען: אותם רגעים כמו ב־ev3d.js, מהירות מרבית 60 קמ"ש
+  const EV = [
+    { p: '55.9 kW', m: 'פריקה', t: 'הסוללה נותנת זרם ישר. המהפך הופך אותו לחילופין תלת־פאזי, והמנוע מסובב את הגלגלים דרך תיבת ההפחתה.' },
+    { p: '7.0 kW', m: 'פריקה', t: 'אותו מסלול כמו בהאצה, בהספק קטן: צריך רק להתגבר על התנגדות האוויר והגלגול.' },
+    { p: '26.6 kW', m: 'טעינה', t: 'הגלגלים מסובבים את המנוע, והוא עובד כגנרטור ומייצר חילופין. המהפך מיישר אותו לזרם ישר, והסוללה נטענת.' },
+    { p: '11.0 kW', m: 'טעינה', t: 'הרשת נותנת זרם חילופין. המטען המובנה הופך אותו לזרם ישר וטוען את הסוללה. המהפך והמנוע לא עובדים.' },
+  ];
+  flat3d('ev', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const r = s.r('הספק סוללה'), d = EV[s.k], on = !s.live || parseFloat(r) > 0;
+    $('svg').setAttribute('data-m', String(s.k));
+    fig.querySelectorAll<SVGElement>('[data-f]').forEach((g) => g.classList.toggle('off', !on || !g.dataset.f!.split(' ').includes(String(s.k))));
+    put($('.ev-p'), s.live ? r.replace(/ [א-ת]+$/, '') : d.p);
+    put($('.ev-m'), !on ? 'אין זרימה' : s.live ? (r.includes('טעינה') ? 'טעינה' : 'פריקה') : d.m);
+    put($('.f3-t'), on ? d.t : 'עכשיו אין כמעט הספק במתח הגבוה.');
+  });
+</script>

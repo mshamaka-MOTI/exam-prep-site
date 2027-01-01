@@ -1,6 +1,9 @@
 ---
 // מעבדה: בלם אוויר בתלת־ממד, תא בלימה כפול (public/labs/airbrake-3d/, מנגנון airbrake3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+// התרשים השטוח: חתך של התא הכפול, ומעליו שני מסלולי האוויר מהמכל. ציר התא ב־y = 236. המידות סכמטיות, והמהלך מוגדל.
+const ar = (x: number, y: number, a: number) => `<path class="br-ar" d="M9 0L-6 -7.5V7.5Z" transform="translate(${x} ${y}) rotate(${a})"/>`;
 ---
 <Lab3d
   id="airbrake-3d"
@@ -14,7 +17,7 @@ import Lab3d from './Lab3d.astro';
   sizeKB={210}
   posterW={760}
   posterH={470}
-  partsText="המודל עומד במקום, וחצי מבית התא הוסר כדי לראות פנימה. מצאו כל חלק לפי התווית שלו: תא השירות עם הממברנה, הצלחת והקפיץ המחזיר, ותא המקסי עם הבוכנה, הקפיץ החזק ובורג השחרור. עקבו אחרי מוט הדחיפה (זרוע ההפעלה) אל המגבר (Slack Adjuster), אל המפתח (S־cam) ואל הסנדלים בתוף. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום, וחצי מבית התא הוסר כדי לראות פנימה. מצאו כל חלק לפי התווית שלו: תא השירות עם הממברנה, הצלחת והקפיץ המחזיר, ותא המקסי עם הבוכנה, הקפיץ החזק ובורג השחרור. עקבו אחרי מוט הדחיפה (זרוע ההפעלה) אל המגבר (Slack Adjuster), אל המפתח (S־cam) ואל הסנדלים בתוף. אפשר לסובב את המודל עם האצבע או עם העכבר. בטלפון מוצגות בכל שלב רק התוויות של החלקים שמדברים עליהם בשלב הזה."
   question={{
     q: 'בנסיעה נקרע הצינור שמוביל אוויר לתא המקסי. מה יקרה לבלם בגלגל הזה?',
     options: [{ label: 'הקפיץ החזק יתפשט, והבלם ייבלם', ok: true }, { label: 'הבלם ישתחרר, כי אין אוויר שילחץ על הממברנה', ok: false }],
@@ -44,4 +47,100 @@ import Lab3d from './Lab3d.astro';
       { id: '737001/2022-spring/q11', t: 'מייבש אוויר ולחץ בתאי הבלימה' },
     ],
   }}
-/>
+>
+  <Flat3d name="airbrake" title="חתך שטוח: לאן האוויר נכנס, ומי דוחף את המוט" group="מצב הבלם"
+    states={[{ b: 'שחרור החניה', at: 60 }, { b: 'בלימת שירות', at: 132 }, { b: 'צינור קרוע', at: 230 }, { b: 'חניה', at: 315 }]}>
+    <svg viewBox="0 0 360 360" role="img" aria-label="חתך של תא בלימה כפול. משמאל תא השירות: האוויר נכנס מימין לממברנה ודוחף אותה ואת המוט שמאלה, אל הבלם. מימין תא המקסי: האוויר נכנס משמאל לבוכנה ומכווץ את הקפיץ החזק. בלי אוויר הקפיץ דוחף את הבוכנה, את מוט הקפיץ ואת הממברנה שמאלה, והבלם בולם. מעל התא: מכל האוויר, שסתום הרגל שמזין את תא השירות, וידית המקסי שמזינה את תא המקסי." direction="rtl">
+      <path class="br-o" d="M180 40V56M110 86V56H250V86M110 118V160H146V178M250 118V160H196V178" />
+      <path class="br-i" d="M180 40V56M110 86V56H250V86" />
+      <path class="br-i br-ls" d="M110 118V160H146V180" /><path class="br-i br-lm" d="M250 118V160H196V180" />
+      <rect class="br-box" x="130" y="10" width="100" height="32" rx="16" /><text class="m b" x="180" y="31">{'מכל \u20668 bar\u2069'}</text>
+      <rect class="br-box br-vs" x="62" y="84" width="96" height="36" rx="5" /><text class="m" x="110" y="107">שסתום רגל</text>
+      <rect class="br-box br-vm" x="202" y="84" width="96" height="36" rx="5" /><text class="m" x="250" y="107">ידית מקסי</text>
+      <rect class="br-hs" x="68" y="180" width="96" height="112" rx="8" /><rect class="br-hs" x="170" y="180" width="172" height="112" rx="8" />
+      <path class="br-as" /><path class="br-am" />
+      <path class="br-rs" /><path class="br-sp" />
+      <path class="br-rod" /><path class="br-pr" />
+      <path class="br-di" /><path class="br-pt" />
+      <rect class="br-wall" x="162" y="180" width="10" height="46" /><rect class="br-wall" x="162" y="246" width="10" height="46" />
+      <path class="br-bolt" d="M334 236H354M354 228V244" />
+      <g class="br-a off" data-a="s" set:html={ar(110, 140, 90) + ar(146, 170, 90)} />
+      <g class="br-a off" data-a="r" set:html={ar(110, 142, 270) + ar(146, 168, 270)} />
+      <g class="br-a off" data-a="m" set:html={ar(250, 140, 90) + ar(196, 170, 90)} />
+      <g class="br-a off" data-a="p" set:html={ar(250, 142, 270) + ar(196, 168, 270)} />
+      <g class="br-tear off"><rect class="br-gap" x="214" y="150" width="20" height="20" /><path class="br-zz" d="M214 151l4 5l-5 4l5 4l-4 5M234 151l-4 5l5 4l-5 4l4 5" /><path class="br-ar br-out" d="M9 0L-6 -7.5V7.5Z" transform="translate(224 142) rotate(270)" /><text class="m b br-red" x="300" y="150">קרע: האוויר</text><text class="m b br-red" x="300" y="167">בורח החוצה</text></g>
+      <path class="br-push" /><path class="br-ar br-brake" d="M9 0L-6 -7.5V7.5Z" />
+      <text class="m b" x="110" y="312">תא שירות</text><text class="m br-ps" x="110" y="330" direction="ltr"></text>
+      <text class="m b" x="256" y="312">תא מקסי</text><text class="m br-pm" x="256" y="330" direction="ltr"></text>
+      <text class="m" x="33" y="210">אל</text><text class="m" x="33" y="225">המגבר</text>
+      <text class="m b br-st" x="180" y="352"></text>
+    </svg>
+    <p slot="after" class="muted">תכלת: אוויר בלחץ. בתא השירות הלחץ בולם, ובתא המקסי הלחץ משחרר. המוט דוחף את המגבר (<bdi dir="ltr">Slack Adjuster</bdi>), והמגבר מסובב את המפתח.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .f3 .br-o { fill: none; stroke: #1f2937; stroke-width: 9; stroke-linejoin: round; }
+  .f3 .br-i { fill: none; stroke: #7dd3fc; stroke-width: 5.6; stroke-linejoin: round; }
+  .f3 .br-i.empty { stroke: #fff; }
+  .f3 .br-box { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.8; } .f3 .br-box.on { stroke: #0369a1; stroke-width: 3.4; fill: #e0f2fe; }
+  .f3 .br-hs { fill: #fff; stroke: #1f2937; stroke-width: 3; }
+  .f3 .br-as, .f3 .br-am { fill: #7dd3fc; }
+  .f3 .br-wall { fill: #94a3b8; stroke: #1f2937; stroke-width: 1.4; }
+  .f3 .br-rs { fill: none; stroke: #64748b; stroke-width: 2; stroke-linejoin: round; }
+  .f3 .br-sp { fill: none; stroke: #b45309; stroke-width: 5; stroke-linejoin: round; }
+  .f3 .br-rod { stroke: #64748b; stroke-width: 12; } .f3 .br-pr { stroke: #475569; stroke-width: 9; }
+  .f3 .br-di { fill: none; stroke: #111827; stroke-width: 4.5; stroke-linejoin: round; } .f3 .br-pt { stroke: #111827; stroke-width: 9; }
+  .f3 .br-bolt { stroke: #1f2937; stroke-width: 4; }
+  .f3 .br-ar { fill: #0c4a6e; stroke: #fff; stroke-width: 1.2; }
+  .f3 .br-ar.br-brake { fill: #b91c1c; }
+  .f3 .br-gap { fill: #fff; } .f3 .br-zz { fill: none; stroke: #b91c1c; stroke-width: 2.4; } .f3 .br-ar.br-out { fill: #b91c1c; }
+  .f3 .br-red { fill: #b91c1c; }
+  .f3 .br-st { font-size: 15px; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  // הלחצים לפני שהמודל נטען: אותם רגעים כמו ב־airbrake3d.js, לחץ דוושה 5 bar
+  const BR = [
+    { pm: 8, ps: 0, t: 'תא המקסי מלא אוויר. הלחץ דוחף את הבוכנה ימינה ומכווץ את הקפיץ החזק. תא השירות ריק, המוט בפנים, והבלם משוחרר.' },
+    { pm: 8, ps: 5, t: 'הנהג לוחץ על הדוושה. האוויר נכנס לתא השירות, מימין לממברנה, ודוחף אותה ואת המוט שמאלה. הקפיץ החזק נשאר מכווץ.' },
+    { pm: 0.1, ps: 0, t: 'הצינור של תא המקסי נקרע והלחץ ירד. הקפיץ החזק דוחף את הבוכנה ואת מוט הקפיץ שמאלה, והם דוחפים את הממברנה ואת המוט. הבלם בולם בלי שהנהג נגע בדוושה.' },
+    { pm: 0, ps: 0, t: 'הנהג משך את ידית המקסי והאוויר יצא. הקפיץ החזק מחזיק את הבלם, בדיוק כמו בתקלה.' },
+  ];
+  const clamp = (x: number) => Math.max(0, Math.min(1, x));
+  const zig = (x0: number, x1: number, y: number, h: number, n: number) => `M${x0} ${y}` + Array.from({ length: n }, (_, j) => `L${(x0 + ((x1 - x0) * (j + 0.5)) / n).toFixed(1)} ${y + (j % 2 ? h : -h)}`).join('') + `L${x1} ${y}`;
+  let last = 0;
+  flat3d('airbrake', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const d = BR[s.k], pm = s.live ? parseFloat(s.r('לחץ בתא המקסי')) : d.pm, ps = s.live ? parseFloat(s.r('לחץ בתא השירות')) : d.ps;
+    // u: כמה הקפיץ החזק התפשט (מכווץ מעל 5.5 bar, דוחף עד הסוף מתחת ל־4.5). x: מהלך המוט
+    const u = clamp((10.7 - pm * 1.94) / 2), x = Math.max(u, clamp((ps * 1.94 - 0.5) / 0.5));
+    const pist = 262 - 56 * u, tip = pist - 88, dia = 146 - 30 * x, C = 236, xs = Math.min(dia, 150);
+    $('.br-pt').setAttribute('d', `M${pist} 184V288`);
+    $('.br-rod').setAttribute('d', `M${tip} ${C}H${pist}`);
+    $('.br-sp').setAttribute('d', zig(pist + 6, 338, C, 42, 8));
+    $('.br-di').setAttribute('d', `M153 182C153 200 ${xs} 196 ${xs} 208V264C${xs} 276 153 272 153 290`);
+    $('.br-rs').setAttribute('d', zig(70, xs - 3, C, 22, 6));
+    $('.br-pr').setAttribute('d', `M${xs - 112} ${C}H${xs}`);
+    $('.br-as').setAttribute('d', ps > 0.05 ? `M153 182C153 200 ${xs} 196 ${xs} 208V264C${xs} 276 153 272 153 290H163V182Z` : '');
+    $('.br-am').setAttribute('d', pm > 0.15 ? `M172 182H${pist}V290H172Z` : '');
+    $('.br-am').setAttribute('opacity', (0.3 + 0.7 * clamp(pm / 6)).toFixed(2));
+    const on = x > 0.9;
+    $('.br-brake').setAttribute('transform', `translate(18 ${C + 22}) rotate(180) scale(1.25)`);
+    $('.br-brake').classList.toggle('off', !on);
+    $('.br-ls').classList.toggle('empty', ps < 0.05); $('.br-lm').classList.toggle('empty', s.k === 3 || pm < 0.15);
+    $('.br-vs').classList.toggle('on', ps > 0.05); $('.br-vm').classList.toggle('on', s.k < 3 && pm > 0.15);
+    // חיצי האוויר: רק כשהאוויר זורם. בשחרור הדוושה הוא יוצא
+    const out = s.live && ps < last; last = ps;
+    $('[data-a="s"]').classList.toggle('off', ps < 0.05 || out);
+    $('[data-a="r"]').classList.toggle('off', ps < 0.05 || !out);
+    $('[data-a="m"]').classList.toggle('off', s.k > 0 || pm < 0.15 || (s.live && pm > 7.9));
+    $('[data-a="p"]').classList.toggle('off', s.k !== 3);
+    const torn = s.k === 2 && pm < 7.9;
+    $('.br-tear').classList.toggle('off', !torn);
+    put($('.br-ps'), `${ps.toFixed(1)} bar`); put($('.br-pm'), `${pm.toFixed(1)} bar`);
+    put($('.br-st'), ps > 0.3 ? 'הבלם בולם: כוח האוויר' : on ? 'הבלם בולם: כוח הקפיץ' : u > 0 ? 'הקפיץ זז' : 'הבלם משוחרר');
+    put($('.f3-t'), s.live && s.k === 1 && ps < 0.05 ? 'הדוושה לא לחוצה. תא השירות ריק, הקפיץ המחזיר דוחף את הממברנה ימינה, והבלם משוחרר.' : s.live && s.k === 0 && u > 0 ? 'האוויר מתחיל למלא את תא המקסי. עד שהלחץ מגיע לכ־\u20665.5 bar\u2069 הקפיץ החזק עדיין לא מכווץ לגמרי.' : d.t);
+  });
+</script>

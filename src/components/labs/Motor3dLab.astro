@@ -1,6 +1,12 @@
 ---
 // מעבדה: המנוע החשמלי בתלת־ממד (public/labs/motor-3d/, מנגנון motor3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+// התרשים השטוח: זוג קטבים אחד (רבע מההיקף) פרוס לקו ישר: 360° חשמליות = 336 יחידות, 28 לכל חריץ.
+// הליפוף כמו ב־motor3d.js: שני חריצים לכל פאזה בכל קוטב
+const BELT = ['U', 'U', 'W', 'W', 'V', 'V', 'U', 'U', 'W', 'W', 'V', 'V'];
+const X0 = 12, P = 28;
+const mag = (c: number, d: 1 | -1) => `M${c + 12 * d} 190L${c + 18 * d} 199L${c + 68 * d} 168L${c + 62 * d} 159Z`;
 ---
 <Lab3d
   id="motor-3d"
@@ -14,7 +20,7 @@ import Lab3d from './Lab3d.astro';
   sizeKB={205}
   posterW={760}
   posterH={470}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: הסטטור עם 48 חריצים, ובכל חריץ 4 מוטות נחושת (בגוון הפאזה: U, V או W). השיניים שבין החריצים צבועות לפי הקוטב שנוצר בהן: אדום צפוני (N), כחול דרומי (S). ברוטור 8 קטבים, ובכל קוטב זוג מגנטים בצורת V. מצאו גם את הציר, המיסב והמהפך עם שלושת הכבלים. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: הסטטור עם 48 חריצים, ובכל חריץ 4 מוטות נחושת (בגוון הפאזה: U, V או W). השיניים שבין החריצים צבועות לפי הקוטב שנוצר בהן: אדום צפוני (N), כחול דרומי (S). ברוטור 8 קטבים, ובכל קוטב זוג מגנטים בצורת V. מצאו גם את הציר, המיסב והמהפך עם שלושת הכבלים. אפשר לסובב את המודל עם האצבע או עם העכבר. בטלפון מוצגות בכל שלב רק התוויות של החלקים שמדברים עליהם בשלב הזה."
   question={{
     q: 'אם המהפך מכפיל את התדר (למשל מ־50 ל־100 הרץ), מה יקרה למהירות המנוע?',
     options: [{ label: 'גם היא תוכפל', ok: true }, { label: 'היא לא תשתנה, רק המומנט יגדל', ok: false }],
@@ -48,4 +54,90 @@ import Lab3d from './Lab3d.astro';
       { id: '737921/2024-spring/q13', t: 'מנועים חשמליים ברכב היברידי: סינכרוני מול אסינכרוני' },
     ],
   }}
-/>
+>
+  <Flat3d name="motor" title="מקרוב: זוג קטבים אחד" group="איזו פאזה בשיא"
+    states={[{ b: 'U+', at: 30 }, { b: 'W−', at: 90 }, { b: 'V+', at: 150 }, { b: 'U−', at: 210 }, { b: 'W+', at: 270 }, { b: 'V−', at: 330 }]}>
+    <svg viewBox="0 0 360 318" role="img" aria-label="תרשים: רבע מהמנוע פרוס לקו ישר. למעלה הסטטור: שנים עשר חריצים עם מוליכים של הפאזות U, W ו־V, ובכל מוליך כיוון הזרם. על כל שן כתוב אם היא עכשיו קוטב N או S. מתחת למרווח האוויר נע הרוטור, עם קוטב N וקוטב S של מגנטים בצורת V. קוטב N של הרוטור נמשך אל השיניים שהן S. למטה עוצמת הזרם בכל פאזה." direction="rtl">
+      <defs><clipPath id="mo-c"><rect x={X0} y="30" width="336" height="186" /></clipPath></defs>
+      <text x="348" y="20" class="b">סטטור (עומד)</text><text x="12" y="20" text-anchor="end">{'\u2299 אלינו, \u2297 מאיתנו'}</text>
+      <g clip-path="url(#mo-c)">
+        <rect class="mo-fe" x={X0} y="30" width="336" height="24" />
+        {Array.from({ length: 13 }, (_, j) => <g class="mo-t" data-j={j % 12}><path d={`M${X0 + j * P - 7} 54V118H${X0 + j * P - 10}V126H${X0 + j * P + 10}V118H${X0 + j * P + 7}V54Z`} />{j > 0 && j < 12 && <text class="m" x={X0 + j * P} y="118"></text>}</g>)}
+        {BELT.map((ph, k) => <g class={`mo-s ${ph}`} data-s={k}><rect x={X0 + (k + 0.5) * P - 6.5} y="56" width="13" height="56" /><text class="m" x={X0 + (k + 0.5) * P} y="74">{ph}</text><circle cx={X0 + (k + 0.5) * P} cy="96" r="5.6" /><path class="x" d={`M${X0 + (k + 0.5) * P - 4} 92l8 8m0 -8l-8 8`} /><circle class="o" cx={X0 + (k + 0.5) * P} cy="96" r="2.2" /></g>)}
+        <g class="mo-r">
+          {[-1, 0, 1].flatMap((m) => [{ c: m * 336, n: true }, { c: m * 336 + 168, n: false }]).map(({ c, n }) => (
+            <g class={n ? 'mo-n' : 'mo-z'}>
+              <rect class="mo-fe" x={c - 84} y="138" width="168" height="78" />
+              <path class="mo-mg" d={mag(c, 1)} /><path class="mo-mg" d={mag(c, -1)} />
+              <text class="m big" x={c} y="166">{n ? 'N' : 'S'}</text>
+            </g>
+          ))}
+        </g>
+      </g>
+      <text x="348" y="237" class="b">רוטור (נע)</text><path class="mo-ar" d="M150 229h76v-5l12 8l-12 8v-5h-76Z" />
+      {['U', 'V', 'W'].map((ph, i) => (
+        <g class={`mo-i ${ph}`} transform={`translate(${66 + i * 114} 0)`}>
+          <text class="m" x="0" y="270" direction="ltr"></text>
+          <path class="mo-ax" d="M-46 290H46M0 281V299" /><rect y="284" height="12" />
+        </g>
+      ))}
+    </svg>
+    <p slot="after" class="muted">במנוע השלם יש ארבעה זוגות כאלה, זה ליד זה במעגל. הפסים למטה הם הזרם בכל פאזה: ימינה חיובי, שמאלה שלילי. כשהעומס גדל, המהפך מגדיל את הזרם, והקטבים בסטטור מושכים חזק יותר.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .f3 .mo-fe { fill: #e2e8f0; stroke: #475569; stroke-width: 1.4; }
+  .f3 .mo-t path { fill: #e2e8f0; stroke: #475569; stroke-width: 1.4; }
+  .f3 .mo-t.n path { fill: #dc2626; } .f3 .mo-t.z path { fill: #2563eb; } .f3 .mo-t.wk path { fill-opacity: 0.55; }
+  .f3 .mo-t text { fill: #fff; font-weight: 800; }
+  .f3 .mo-s rect { stroke: #1f2937; stroke-width: 1; }
+  .f3 .U rect { fill: #fcd34d; } .f3 .V rect { fill: #5eead4; } .f3 .W rect { fill: #c4b5fd; }
+  .f3 .mo-s circle { fill: #fff; stroke: #1f2937; stroke-width: 1.3; } .f3 .mo-s circle.o { fill: #1f2937; }
+  .f3 .mo-s .x { stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .mo-n .mo-mg { fill: #dc2626; } .f3 .mo-z .mo-mg { fill: #2563eb; }
+  .f3 .mo-n text { fill: #b91c1c; } .f3 .mo-z text { fill: #1d4ed8; }
+  .f3 .mo-mg { stroke: #1f2937; stroke-width: 1.4; }
+  .f3 .mo-ar { fill: #1f2937; }
+  .f3 .mo-ax { stroke: #64748b; stroke-width: 1.4; } .f3 .mo-i rect { stroke: #1f2937; stroke-width: 1.2; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  // אותו חישוב כמו ב־motor3d.js, לזוג קטבים אחד: הזרמים בחריצים קובעים את הקוטב של כל שן
+  const OFF: Record<string, number> = { U: 0, V: 120, W: 240 };
+  const BELT: [string, number][] = [['U', 1], ['U', 1], ['W', -1], ['W', -1], ['V', 1], ['V', 1], ['U', -1], ['U', -1], ['W', 1], ['W', 1], ['V', -1], ['V', -1]];
+  const cur = (ph: string, th: number) => Math.cos(((th - 30 - OFF[ph]) * Math.PI) / 180);
+  function teeth(th: number) {
+    let acc = 0;
+    const F = BELT.map(([ph, s]) => { const f = acc; acc += s * cur(ph, th); return f; }), mean = F.reduce((a, b) => a + b, 0) / 12;
+    return F.map((f) => f - mean);
+  }
+  /** הזווית החשמלית של מרכז הקוטב הצפוני בסטטור */
+  const peak = (F: number[]) => { let c = 0, s = 0; F.forEach((f, j) => { c += f * Math.cos((j * Math.PI) / 6); s += f * Math.sin((j * Math.PI) / 6); }); return (Math.atan2(s, c) * 180) / Math.PI; };
+  const TXT = ['פאזה U בשיא. השיניים נחלקות לחמש N וחמש S, וקוטב N של הרוטור נמשך אל השיניים שהן S.', 'פאזה W בשיא, בכיוון ההפוך. השיניים לא זזו, אבל הקטבים התקדמו, והרוטור אחריהם.', 'פאזה V בשיא. הקטבים התקדמו שוב באותו כיוון.', 'פאזה U בשיא, בכיוון ההפוך. כל שן שהייתה N היא עכשיו S, ולהפך.', 'פאזה W בשיא. הקטבים ממשיכים להתקדם ברציפות.', 'פאזה V בשיא, בכיוון ההפוך. בסוף המחזור הרוטור התקדם זוג קטבים אחד, כלומר רבע סיבוב.'];
+  flat3d('motor', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const th = ((s.v % 360) + 360) % 360, F = teeth(th), max = Math.max(...F.map(Math.abs));
+    fig.querySelectorAll<SVGElement>('.mo-t').forEach((g) => {
+      const f = F[Number(g.dataset.j)] / max, on = Math.abs(f) > 0.2;
+      g.setAttribute('class', `mo-t ${on ? (f > 0 ? 'n' : 'z') : ''}`);
+      put(g.querySelector('text'), on ? (f > 0 ? 'N' : 'S') : '');
+    });
+    fig.querySelectorAll<SVGElement>('.mo-s').forEach((g, k) => {
+      const i = BELT[k][1] * cur(BELT[k][0], th), on = Math.abs(i) > 0.05;
+      g.querySelector('.x')!.classList.toggle('off', !(on && i > 0));
+      g.querySelector('.o')!.classList.toggle('off', !(on && i < 0));
+    });
+    const d = Math.sign(((peak(teeth(th + 5)) - peak(F) + 540) % 360) - 180) || 1;
+    const n = (((peak(F) + 180 - d * 30) % 360) + 360) % 360;   // קוטב N של הרוטור: מאחורי קוטב S של הסטטור
+    $('.mo-r').setAttribute('transform', `translate(${(12 + (n * 336) / 360).toFixed(1)} 0)`);
+    $('.mo-ar').setAttribute('transform', d > 0 ? '' : 'rotate(180 194 232)');
+    ['U', 'V', 'W'].forEach((ph) => {
+      const g = $(`.mo-i.${ph}`), i = cur(ph, th), b = g.querySelector('rect')!;
+      put(g.querySelector('text'), `${ph} ${i >= 0 ? '+' : '−'}${Math.round(Math.abs(i) * 100)}%`);
+      b.setAttribute('x', String(i >= 0 ? 0 : 44 * i)); b.setAttribute('width', String(Math.abs(44 * i)));
+    });
+    put($('.f3-t'), TXT[Math.floor(th / 60)]);
+  }, (sheet) => sheet.state.theta);
+</script>

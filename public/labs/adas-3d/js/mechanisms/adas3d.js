@@ -77,6 +77,8 @@ const kmh = (ms) => Math.round(ms * 3.6);
 
 const C = { cruise: '#2f7de1', follow: '#d98e04', free: '#16a34a', lks: '#e5482f', sig: '#7c3aed', radar: '#2f7de1', cam: '#16a34a', warn: '#f59e0b' };
 
+const LABELS = [[1, 2, 5], [1, 3, 5, 6], [1, 3, 4], [2, 4], [2, 4, 7]];
+
 export default {
   id: 'adas3d',
   meta: {
@@ -147,7 +149,8 @@ export default {
   layers: [{ key: 'radar', label: 'אלומת מכ"ם', on: true }, { key: 'cam', label: 'שדה מצלמה', on: true }],
   view: { target: [0, 0, -1.7], dir: [0.5, 1.0, 1.3], radius: 2.3, radiusCompact: 2.8, radiusFigure: 2.0, minDist: 1, maxDist: 14,
     box: [[-1, 0, -6], [1, 0.3, 1]] },
-  compactCallouts: [1, 2, 3, 4],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 30, label: 'שיוט' },
     { at: 150, label: 'שומר מרווח' },
@@ -312,10 +315,10 @@ export default {
         if (key === 'cam') cam.visible = on;
       },
       callouts: [
-        { n: 1, name: 'מכ"ם קדמי (77 GHz)', at: (v) => v.set(ego.g.position.x, 0.09, -0.43) },
-        { n: 2, name: 'מצלמה בשמשה', at: (v) => v.set(ego.g.position.x, 0.23, -0.13) },
+        { n: 1, name: 'מכ"ם קדמי (77 GHz)', short: 'מכ"ם קדמי', at: (v) => v.set(ego.g.position.x, 0.09, -0.43) },
+        { n: 2, name: 'מצלמה בשמשה', short: 'מצלמה', at: (v) => v.set(ego.g.position.x, 0.23, -0.13) },
         { n: 3, name: 'הרכב שלפנים', at: (v) => v.set(lead.g.position.x, 0.22, lead.g.position.z) },
-        { n: 4, name: 'סימוני הנתיב שהמצלמה רואה', at: (v) => v.set(seenR.position.x, 0.01, -1.6) },
+        { n: 4, name: 'סימוני הנתיב שהמצלמה רואה', short: 'סימוני הנתיב', at: (v) => v.set(seenR.position.x, 0.01, -1.6) },
         { n: 5, name: 'אלומת המכ"ם', at: (v) => v.set(ego.g.position.x + 0.25, 0.1, -3.2) },
         { n: 6, name: 'אורות בלימה', at: (v) => v.set(ego.g.position.x + 0.13, 0.12, 0.4) },
         { n: 7, name: 'פנס איתות', at: (v) => v.set(ego.g.position.x - 0.17, 0.12, -0.39) },

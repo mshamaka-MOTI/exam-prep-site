@@ -59,6 +59,8 @@ const rowAt = (phi) => TAB[Math.round(mod(phi, 360) * 4)];
 const C = { idle: '#7b8494', lag: '#d98e04', boost: '#e5482f', lift: '#2f7de1',
   air: '#2f7de1', exh: '#e5482f', oil: '#a16207', want: '#7b8494', n: '#b91c1c', wg: '#0d9488' };
 
+const LABELS = [[2, 1, 4, 5, 11], [9, 6, 3, 1], [13, 10, 11, 14], [8, 12, 7]];
+
 export default {
   id: 'turbo3d',
   meta: {
@@ -129,7 +131,8 @@ export default {
   layers: [{ key: 'casing', label: 'בתי הטורבו', on: true }, { key: 'flow', label: 'זרימה', on: true }],
   view: { target: [0, 0.05, 0], dir: [3.2, 2.2, 7], radius: 1.3, radiusCompact: 1.7, radiusFigure: 1.1, minDist: 3, maxDist: 20,
     box: [[-1.4, -1.1, -0.8], [1.5, 1.3, 0.8]] },
-  compactCallouts: [1, 2, 4, 9],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 20, label: 'עומס קל' },
     { at: 65, label: 'השהיית טורבו' },
@@ -308,20 +311,20 @@ export default {
         if (key === 'flow') flow.visible = on;
       },
       callouts: [
-        { n: 1, name: 'גלגל המדחס', at: (v) => v.set(XC - 0.02, 0.26, 0.12) },
-        { n: 2, name: 'גלגל הטורבינה', at: (v) => v.set(XT + 0.02, 0.22, 0.12) },
+        { n: 1, name: 'גלגל המדחס', short: 'מדחס', at: (v) => v.set(XC - 0.02, 0.26, 0.12) },
+        { n: 2, name: 'גלגל הטורבינה', short: 'טורבינה', at: (v) => v.set(XT + 0.02, 0.22, 0.12) },
         { n: 3, name: 'ציר משותף', at: (v) => v.set(-0.08, 0.04, 0.03) },
-        { n: 4, name: 'מסבים משומנים בשמן המנוע', at: (v) => v.set(0.17, 0.075, 0.04) },
-        { n: 5, name: 'הזנת שמן מהמנוע', at: (v) => v.set(0, 0.7, 0.04) },
-        { n: 6, name: 'החזר שמן לאגן', at: (v) => v.set(0, -0.6, 0.06) },
-        { n: 7, name: 'כניסת אוויר מהמסנן', at: (v) => v.set(1.2, 0.2, 0) },
-        { n: 8, name: 'אוויר דחוס אל מצנן הביניים', at: (v) => v.set(0.45, 1.1, -0.62) },
-        { n: 9, name: 'פליטה מהסעפת', at: (v) => v.set(-0.45, -0.9, 0.53) },
-        { n: 10, name: 'שסתום wastegate', at: (v) => v.set(-0.8, -0.2, 0.15) },
-        { n: 11, name: 'מפעיל: דיאפרגמה וקפיץ', at: (v) => v.set(0.15, -0.38, 0.68) },
-        { n: 12, name: 'שסתום שחרור (blow-off)', at: (v) => v.set(0.67, 0.92, -0.6) },
-        { n: 13, name: 'אל צינור הפליטה', at: (v) => v.set(-1.2, 0.19, 0) },
-        { n: 14, name: 'צינור לחץ הגידוש למפעיל', at: (v) => v.set(0.6, 0.12, 0.45) },
+        { n: 4, name: 'מסבים משומנים בשמן המנוע', short: 'מסבים', at: (v) => v.set(0.17, 0.075, 0.04) },
+        { n: 5, name: 'הזנת שמן מהמנוע', short: 'הזנת שמן', at: (v) => v.set(0, 0.7, 0.04) },
+        { n: 6, name: 'החזר שמן לאגן', short: 'החזר שמן', at: (v) => v.set(0, -0.6, 0.06) },
+        { n: 7, name: 'כניסת אוויר מהמסנן', short: 'כניסת אוויר', at: (v) => v.set(1.2, 0.2, 0) },
+        { n: 8, name: 'אוויר דחוס אל מצנן הביניים', short: 'למצנן הביניים', at: (v) => v.set(0.45, 1.1, -0.62) },
+        { n: 9, name: 'פליטה מהסעפת', short: 'פליטה מהמנוע', at: (v) => v.set(-0.45, -0.9, 0.53) },
+        { n: 10, name: 'שסתום wastegate', short: 'דש wastegate', at: (v) => v.set(-0.8, -0.2, 0.15) },
+        { n: 11, name: 'מפעיל: דיאפרגמה וקפיץ', short: 'מפעיל', at: (v) => v.set(0.15, -0.38, 0.68) },
+        { n: 12, name: 'שסתום שחרור (blow-off)', short: 'שסתום שחרור', at: (v) => v.set(0.67, 0.92, -0.6) },
+        { n: 13, name: 'אל צינור הפליטה', short: 'לצינור הפליטה', at: (v) => v.set(-1.2, 0.19, 0) },
+        { n: 14, name: 'צינור לחץ הגידוש למפעיל', short: 'צינור לחץ', at: (v) => v.set(0.6, 0.12, 0.45) },
       ],
       readouts: [
         { label: 'זמן', value: ({ phi }) => `${(phi / DEG_PER_S).toFixed(1)} מתוך 10 שניות` },
