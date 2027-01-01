@@ -85,7 +85,7 @@ body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע ב�
       <svg id="ws" viewBox="0 0 320 290" role="img" aria-label="למעלה: השמשה הקדמית במבט הנהג, עם כביש מאחוריה, פתחי אוורור בלוח המחוונים שנושפים אוויר על הזכוכית, ושכבת אדים. למטה: חתך מוגדל של הזכוכית, בחוץ משמאל ובתוך הרכב מימין, עם טמפרטורה, לחות ונקודת טל בכל צד. טיפות נוצרות בצד שבו הזכוכית קרה מנקודת הטל"></svg>
     </section>
     <section class="card">
-      <h2><span id="scTitle"></span><small>טמפרטורות (°C) לאורך הזמן</small></h2>
+      <h2><span id="scTitle"></span><small>טמפרטורות (⁦°C⁩) לאורך הזמן</small></h2>
       <svg id="g" viewBox="0 0 320 212" role="img" aria-label="גרף: הקו השחור הוא טמפרטורת הזכוכית, הקו הכחול המקווקו הוא נקודת הטל של האוויר בתא, הקו הכתום המקווקו הוא נקודת הטל של האוויר בחוץ. כשהזכוכית מתחת לאחד מהם נוצרים אדים באותו צד. השטח האפור למטה הוא כמות האדים"></svg>
       <p class="info" id="scInfo"></p>
     </section>
@@ -186,7 +186,7 @@ const ws = document.getElementById('ws');
 const W = {};
 const GLASS = 'M46,6 L274,6 L305,94 L15,94 Z';
 const INK = '#1c2333', BLUE = '#1d4ed8', ORG = '#b0420a', GREEN = '#15803d';
-const Y0 = 126, GX0 = 137, GX1 = 183;                          // החתך המוגדל: ראש החתך, הפן החיצוני והפן הפנימי של הזכוכית
+const Y0 = 126, GX0 = 130, GX1 = 190;                          // החתך המוגדל: ראש החתך, הפן החיצוני והפן הפנימי של הזכוכית
 (function build() {
   const s = ws;
   const defs = el('defs', {}, s);
@@ -224,7 +224,7 @@ const Y0 = 126, GX0 = 137, GX1 = 183;                          // החתך המ�
   const col = (side) => Array.from({ length: 12 }, (_, i) => el('path', { fill: '#5aa2e6', stroke: '#1e4f9c', 'stroke-width': 1, 'data-y': Y0 + 9 + i * 13.3, 'data-s': side }, s));
   W.dropsOut = col(-1); W.dropsIn = col(1);
   lbl(s, 160, Y0 + 62, 'זכוכית', { bold: true, fill: INK });
-  W.gT = lbl(s, 160, Y0 + 82, '', { size: 14, bold: true, fill: INK });
+  W.gT = lbl(s, 160, Y0 + 82, '', { size: 13.5, bold: true, fill: INK });
   const side = (x, name, c) => {
     lbl(s, x, Y0 + 20, name, { size: 14.5, bold: true, fill: INK });
     const o = { T: lbl(s, x, Y0 + 46, ''), rh: lbl(s, x, Y0 + 65, '') };
@@ -256,8 +256,8 @@ function drawWs(s, S) {
   W.mode.textContent = !J.on ? 'המפוח כבוי' : J.onGlass ? `אוויר על השמשה: ${J.T.toFixed(0)}°C${J.dried ? ', עם מזגן' : ', בלי מזגן'}` : `האוויר מופנה לנוסעים: ${J.T.toFixed(0)}°C`;
   // החתך: אוויר מהפתח עולה לאורך הפן הפנימי
   W.airIn.forEach((p, i) => {
-    const u = (wall * 0.5 + i / 4) % 1, y = 284 - u * 150;
-    p.setAttribute('d', `M208,${y} v-20 m-5,7 l5,-7 l5,7`);
+    const u = (wall * 0.5 + i / 4) % 1, y = 284 - u * 134;                   // החץ נשאר בתוך החתך
+    p.setAttribute('d', `M212,${y} v-20 m-5,7 l5,-7 l5,7`);
     p.setAttribute('stroke', jc);
     p.setAttribute('opacity', J.on && J.onGlass ? Math.min(1, 4 * u, 4 * (1 - u)) : 0);
   });

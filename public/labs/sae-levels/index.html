@@ -249,6 +249,9 @@ function build() {
   D.haz = [el('rect', { x: 113, y: -36, width: 11, height: 7, rx: 2, fill: '#f59e0b', stroke: '#1c2333', 'stroke-width': 1 }, c), el('rect', { x: -125, y: -46, width: 9, height: 12, rx: 2, fill: '#f59e0b', stroke: '#1c2333', 'stroke-width': 1 }, c)];
   D.rain = el('g', {}, cv);
   for (let i = 0; i < 46; i++) { const x = (i * 53) % 330, y = 108 + (i * 37) % 118; P(D.rain, `M${x},${y} l-4,11`, { stroke: '#3b82c4', 'stroke-width': 1.6 }); }
+  // הציור נשאר במסגרת שלו גם כשהכרטיס רחב ממנו (מעקה וקרן החיישן)
+  const clip = el('clipPath', { id: 'frame' }); el('rect', { x: 0, y: 0, width: 320, height: 262 }, clip);
+  const all = el('g', { 'clip-path': 'url(#frame)' }); all.append(...cv.childNodes); cv.append(clip, all);
   cv.setAttribute('aria-label', S.all ? 'רכב גדול מהצד, והנהג נראה בתוכו. בכל רמה, מ־0 עד 5, רואים מה הוא עושה: מחזיק בהגה ומסתכל על הדרך, קורא, או שאין נהג ויש רק נוסע מאחור' : 'רכב גדול מהצד בכביש, והנהג נראה בתוכו: מסתכל על הדרך, מסתכל בטלפון, קורא, או שאין נהג. למעלה חלונית עם ההודעה של המערכת, ומתחתיה פס ירוק שהוא ה־ODD וסימן של מקום הרכב עליו');
 }
 function draw(t) {
@@ -314,7 +317,7 @@ function buildGraph() {
   gsvg.replaceChildren(); G = {};
   const S = SC[cur], title = document.getElementById('gTitle');
   if (S.all) {
-    title.textContent = 'לפי התקן SAE J3016';
+    title.textContent = iso('לפי התקן SAE J3016');
     gsvg.setAttribute('aria-label', 'טבלה של שש הרמות. רמה 0: הנהג נוהג, מפקח ומגבה. רמה 1: הנהג והמערכת נוהגים יחד, הנהג מפקח ומגבה. רמה 2: המערכת נוהגת, הנהג מפקח ומגבה. רמה 3: המערכת נוהגת ומפקחת, הנהג מגבה. רמות 4 ו־5: המערכת עושה הכול, וברמה 5 ללא הגבלת ODD');
     const CX2 = [248, 188, 128, 42];
     ['נוהג', 'מפקח', 'גיבוי', 'ODD'].forEach((h, i) => lbl(gsvg, CX2[i], 15, h, { bold: true, fill: '#1c2333' })); lbl(gsvg, 296, 15, 'רמה', { bold: true, fill: '#1c2333' });
@@ -378,7 +381,7 @@ const q = new URLSearchParams(location.search);
 document.body.dataset.layout = q.get('layout') || 'sheet';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
-const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*(?:\s[A-Z][a-z]+)*|\d[\d.,]*(?:\s?km\/h)?/g, (m) => I(m)))).join('');
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*(?:\s[A-Z][A-Za-z0-9]+)*|\d[\d.,]*(?:\s?km\/h)?/g, (m) => I(m.replace(/ /g, '\u00A0'))))).join('');
 function show(i) {
   if (i === cur) return;
   cur = i; time = 0;

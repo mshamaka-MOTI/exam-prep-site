@@ -59,6 +59,13 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   .reads dd { font-size: .9rem; }
   /* בתוך השיעור הקריאות מופיעות ממילא מתחת למודל */
   body[data-layout="figure"] .reads { display: none; }
+  /* שני הציורים מתחלקים בגובה המסגרת, ומתחת לגרף רואים רק את השלב הנוכחי */
+  body[data-layout="figure"] main { display: flex; flex-direction: column; }
+  body[data-layout="figure"] .card { flex: 236 1 32px; }
+  body[data-layout="figure"] .card + .card { flex: 166 1 122px; }
+  body[data-layout="figure"] .card svg { flex: 1 1 0; min-height: 0; }
+  body[data-layout="figure"] .steps { flex: 0 0 86px; }
+  body[data-layout="figure"] .steps li:not(.now) { display: none; }
 }
 /* מסך מלא בטלפון: הדף נגלל והציורים נשארים ברוחב מלא, במקום להתכווץ לגובה המסך */
 @media (max-width: 639px) {
@@ -308,7 +315,7 @@ function buildCircuit(i) {
     lbl(top, 104, 183, 'CAN-L', { size: 12.5, bold: true, fill: '#146c33' });
     [86, 246].forEach((x) => { el('rect', { x: x - 22, y: 98, width: 44, height: 28, rx: 3, fill: '#eef2f7', stroke: '#5b6576', 'stroke-width': 1.6 }, top); lbl(top, x, 116, 'יחידה', { fill: INK, halo: false }); });
     resistor(top, 'T1', 36, 112, true, '', '', { x: 36, y: -50 });
-    resistor(top, 'T2', 286, 122, true, '', '', { x: 286, y: -50 });
+    resistor(top, 'T2', 286, 112, true, '', '', { x: 286, y: -50 });
     lbl(top, 38, 183, '120 Ω', { size: 12.5, bold: true, fill: INK }); lbl(top, 284, 183, '120 Ω', { size: 12.5, bold: true, fill: INK });
     C.gap = el('g', { opacity: 0 }, top);
     el('path', { d: 'M279 79l14 12M293 79l-14 12', stroke: '#b42318', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, C.gap);

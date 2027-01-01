@@ -211,7 +211,7 @@ function pipe(p, pts, col, w) {
   el('path', { d: 'M140,86 C160,66 190,58 232,58 L234,86 Z', fill: '#d5e0f0', stroke: '#3a4152', 'stroke-width': 1 }, k);
   el('path', { d: 'M242,58 C274,58 298,66 316,84 L242,86 Z', fill: '#d5e0f0', stroke: '#3a4152', 'stroke-width': 1 }, k);
   el('rect', { x: 40, y: 104, width: 10, height: 6, rx: 2, fill: '#fff7c2', stroke: '#3a4152', 'stroke-width': 0.8 }, k);
-  C.lampGlow = el('circle', { cx: 366, cy: 103, r: 13, fill: '#ff3b30', opacity: 0 }, k);
+  C.lampGlow = el('circle', { cx: 366, cy: 103, r: 10, fill: '#ff3b30', opacity: 0 }, k);
   C.lamp = el('rect', { x: 361, y: 97, width: 10, height: 12, rx: 2, fill: '#7a1f1f', stroke: '#3a4152', 'stroke-width': 1 }, k);
   C.lampT = lbl(k, 352, 79, '', { anchor: 'end', bold: true, fill: '#b42318' }); C.lampT.setAttribute('x', 372); C.lampT.setAttribute('y', 44);
   // סוללה ברצפה, מנוע־גנרטור בסרן הקדמי, כבל מתח גבוה
@@ -245,15 +245,18 @@ function pipe(p, pts, col, w) {
   el('rect', { x: 6, y: 48, width: 146, height: 20, rx: 10, fill: '#fbbf24', stroke: '#92400e' }, C.absChip);
   lbl(C.absChip, 79, 62.5, 'ABS פעיל: אין רגנרציה', { bold: true, fill: '#1c2333', halo: false });
   // שתי הדרכים, מימין לשמאל: דוושה ← מחשב ← (גנרטור ← ממיר ← סוללה) וגם (מגבר ← בלמים)
-  C.pPed = pipe(s, [[272, 238], [258, 238]], '#6d28d9', 2.4);
-  C.pG = pipe(s, [[210, 238], [202, 238], [202, 216], [190, 216]], '#6d28d9', 2.4);
-  C.pB = pipe(s, [[210, 238], [202, 238], [202, 260], [190, 260]], '#6d28d9', 2.4);
-  C.pInv = pipe(s, [[132, 216], [114, 216]], '#15803d', 5);
-  C.pBat = pipe(s, [[78, 216], [60, 216]], '#15803d', 5);
-  C.pHyd = pipe(s, [[112, 260], [60, 260]], '#c2410c', 5);
-  C.nPed = node(s, 272, 220, 66, 'דוושת בלם'); C.nEcu = node(s, 210, 220, 48, 'מחשב'); C.nEcu.t.setAttribute('y', 242.5);
-  C.nGen = node(s, 132, 198, 58, 'גנרטור'); C.nInv = node(s, 78, 198, 36, 'ממיר'); C.nInv.t.setAttribute('y', 220.5); C.nBat = node(s, 3, 198, 57, 'סוללה');
-  C.nBst = node(s, 112, 242, 78, 'מגבר חשמלי'); C.nBrk = node(s, 3, 242, 57, 'בלמים');
+  C.pPed = pipe(s, [[264, 238], [250, 238]], '#6d28d9', 2.4);
+  C.pG = pipe(s, [[203, 238], [195, 238], [195, 216], [184, 216]], '#6d28d9', 2.4);
+  C.pB = pipe(s, [[203, 238], [195, 238], [195, 260], [184, 260]], '#6d28d9', 2.4);
+  C.pInv = pipe(s, [[126, 216], [110, 216]], '#15803d', 5);
+  C.pBat = pipe(s, [[74, 216], [59, 216]], '#15803d', 5);
+  C.pHyd = pipe(s, [[95, 260], [59, 260]], '#c2410c', 5);
+  C.nPed = node(s, 264, 220, 74, 'דוושת בלם'); C.nEcu = node(s, 203, 220, 47, 'מחשב'); C.nEcu.t.setAttribute('y', 242.5);
+  C.nGen = node(s, 126, 198, 58, 'גנרטור'); C.nInv = node(s, 74, 198, 36, 'ממיר'); C.nInv.t.setAttribute('y', 220.5); C.nBat = node(s, 3, 198, 56, 'סוללה');
+  C.nBst = node(s, 95, 242, 89, 'מגבר חשמלי'); C.nBrk = node(s, 3, 242, 56, 'בלמים');
+  // הכביש נחתך במסגרת הציור גם כשהכרטיס רחב ממנו
+  const clip = el('clipPath', { id: 'frame' }); el('rect', { x: 0, y: 0, width: 340, height: 290 }, clip);
+  const all = el('g', { 'clip-path': 'url(#frame)' }); all.append(...s.childNodes); s.append(clip, all);
 })();
 let roll = 0, road = 0;
 function drawCar(s, S, dt, wall) {
@@ -281,7 +284,7 @@ function drawCar(s, S, dt, wall) {
   const soc = S.pLim < CAR.pGen ? 0.97 : 0.62;
   C.soc.setAttribute('width', 108 * soc);
   C.socTxt.textContent = `${Math.round(soc * 100)}%`;
-  C.lamp.setAttribute('fill', s.lamp ? '#ff3b30' : '#7a1f1f'); C.lampGlow.setAttribute('opacity', s.lamp ? 0.35 : 0);
+  C.lamp.setAttribute('fill', s.lamp ? '#ff3b30' : '#7a1f1f'); C.lampGlow.setAttribute('opacity', s.lamp ? 0.45 : 0);
   C.lampT.textContent = s.lamp ? 'פנס בלם דולק' : '';
   C.absChip.setAttribute('opacity', s.absOn ? 1 : 0);
   // התרשים
