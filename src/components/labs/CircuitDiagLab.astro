@@ -214,7 +214,7 @@ const FC: Record<number, string> = { 5: '#fdba74', 7.5: '#d6a77a', 10: '#fca5a5'
           <text x="80" y="231" class="ck-t ck-b ck-end">R1</text>
           <text x="190" y="229" class="ck-t ck-b ck-mid">מחשב מנוע</text>
           <path d="M206 330H246" class="ck-link" />
-          <g class="ck-sy" set:html={round(190, 330, 'M', { r: 16 })} /><g transform="translate(250 330)"><g data-fan set:html={blades(19)} /></g>
+          <g class="ck-sy" set:html={round(190, 330, 'M', { r: 16 })} /><g transform="translate(240 330)"><g data-fan set:html={blades(19)} /></g>
           <text x="352" y="326" class="ck-t ck-b ck-rtl">מאוורר</text><text x="352" y="343" class="ck-t ck-rtl" data-fan-t>עומד</text>
           <text x="204" y="403" class="ck-t ck-b">G2</text><circle cx="190" cy="430" r="5" class="ck-bolt" /><circle cx="22" cy="430" r="5" class="ck-bolt" />
           <text x="344" y="452" class="ck-t ck-s ck-rtl">גוף הרכב</text>
@@ -228,8 +228,8 @@ const FC: Record<number, string> = { 5: '#fdba74', 7.5: '#d6a77a', 10: '#fca5a5'
           <rect x="38" y="68" width="128" height="106" rx="4" class="ck-relay" /><rect x="206" y="68" width="124" height="106" rx="4" class="ck-relay" />
           <g set:html={glows(flowE)} />
           <path d="M18 238V50H296V106M72 50V106M116 50V84M256 50V84" class="ck-w ck-feed" />
-          <path d="M150 120V268H172M222 120V268H200" class="ck-w ck-sw" />
-          <path d="M18 262V414M116 156V348H256V156M186 348V414M72 134V302M72 334V414M296 134V302M296 334V414" class="ck-w ck-gnd" />
+          <path d="M150 120V268H172M222 120V268H200M72 134V302M296 134V302" class="ck-w ck-sw" />
+          <path d="M18 262V414M116 156V348H256V156M186 348V414M72 334V414M296 334V414" class="ck-w ck-gnd" />
           {[72, 116, 256].map((x) => <circle cx={x} cy="50" r="3.5" class="ck-dot-feed" />)}
           <g set:html={dots(flowE)} />
           <g class="ck-sy" set:html={battery(18, 250, V) + fuse(45, 50) + coil(72, 120, V) + coil(296, 120, V) + round(186, 268, 'M', { r: 16 }) + arms('SU', 72, 318) + arms('SD', 296, 318)} />
@@ -758,7 +758,7 @@ const FC: Record<number, string> = { 5: '#fdba74', 7.5: '#d6a77a', 10: '#fca5a5'
         check: () => {
           if (!st.on) return [false, 'מפל מתח מודדים <b>כשהמעגל עובד</b>: בלי זרם תמדדו 0 גם על הארקה רקובה. הדליקו את המתג.'];
           const okP = ['GJ', 'L1n', 'L2n', 'G1'].includes(probe.red) && ['GND', 'Bm'].includes(probe.black);
-          if (okP) return [true, `נכון! ${fmtV(V(probe.red) - V(probe.black))}: קרוב לאפס, כלומר ההארקה תקינה. בתקלה תראו כאן עשירית וולט ויותר (בהארקות של מעגלי חיישנים, לרוב מעל כ־0.2 V כבר חשוד).`];
+          if (okP) return [true, `נכון! ${fmtV(V(probe.red) - V(probe.black))}: קרוב לאפס, כלומר ההארקה תקינה. בצד ההארקה של צרכן תקין עד כ־0.2 V. בהארקה של חיישנים תקין רק כמה מיליוולט.`];
           return [false, 'האדום צריך להיות בצד המינוס של הפנסים (הצומת או G1), והשחור על גוף הרכב. כך המודד מראה רק את מה שנופל בדרך להארקה.'];
         },
       },
