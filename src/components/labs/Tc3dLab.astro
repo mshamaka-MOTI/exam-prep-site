@@ -2,6 +2,18 @@
 // מעבדה: ממיר מומנט בתלת־ממד (public/labs/tc-3d/, מנגנון tc3d.js). הכול דרך Lab3d.
 // אותה מעבדה בכמה נושאים: בכל דף מקשרים רק לשאלות שמוצגות בו (המפתח הוא מזהה הנושא).
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+// התרשים השטוח: שלוש שורות הלהבים ליד הציר, פרוסות לקו ישר. השמן יורד מהטורבינה, עובר בסטטור ונכנס למשאבה. כיוון הסיבוב של המנוע: ימינה.
+const X = [26, 88, 150, 212];
+const ARC = (a: number, b: number) => { const p = (d: number, r: number) => `${(80 + r * Math.cos(d * Math.PI / 180)).toFixed(1)} ${(62 + r * Math.sin(d * Math.PI / 180)).toFixed(1)}`; const big = b - a > 180 ? 1 : 0;
+  return `M${p(a, 50)}A50 50 0 ${big} 1 ${p(b, 50)}L${p(b, 17)}A17 17 0 ${big} 0 ${p(a, 17)}Z`; };
+// מסלולי השמן בכל מצב, ביחס ללהב: נעול = פוגע בצד הקעור ומופנה אל המשאבה; חופשי = פוגע בגב הלהב; הפוך = סטטור תקול
+const OIL: Record<string, { xs: number[]; d: (x: number) => string[] }> = {
+  stall: { xs: X, d: (x) => [`M${x + 66} 204C${x + 48} 224 ${x + 6} 240 ${x + 6} 264C${x + 6} 282 ${x + 24} 302 ${x + 42} 319`] },
+  acc: { xs: X, d: (x) => [`M${x + 40} 204C${x + 36} 232 ${x + 10} 244 ${x + 10} 266C${x + 10} 284 ${x + 26} 302 ${x + 42} 319`] },
+  free: { xs: [...X.slice(1), 274], d: (x) => [`M${x - 36} 204L${x - 10} 242`, `M${x - 22} 290L${x - 4} 317`] },
+  rev: { xs: X, d: (x) => [`M${x + 62} 204L${x + 12} 248`, `M${x + 10} 288L${x - 12} 317`] },
+};
 ---
 <Lab3d
   id="tc-3d"
@@ -15,7 +27,7 @@ import Lab3d from './Lab3d.astro';
   sizeKB={200}
   posterW={760}
   posterH={360}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: המשאבה (Impeller, כחולה) מחוברת למכסה ולמנוע, והטורבינה (Turbine, בצבע זהב) מולה מחוברת לגל הכניסה של התיבה. ביניהן, ליד הציר, הסטטור (Stator, ירוק) על מצמד חד־כיווני (מצבט חופשי) עם גלילי נעילה צהובים, שיושב על צינור תמיכה קבוע. בין הטורבינה למכסה הקדמי נמצאת לוחית מצמד הגישור (TCC) עם רפידה. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: המשאבה (Impeller, כחולה) מחוברת למכסה ולמנוע, והטורבינה (Turbine, בצבע זהב) מולה מחוברת לגל הכניסה של התיבה. ביניהן, ליד הציר, הסטטור (Stator, ירוק) על מצמד חד־כיווני (מצבט חופשי) עם גלילי נעילה צהובים, שיושב על צינור תמיכה קבוע. בין הטורבינה למכסה הקדמי נמצאת לוחית מצמד הגישור (TCC) עם רפידה. אפשר לסובב את המודל עם האצבע או עם העכבר. בטלפון מוצגות בכל שלב רק התוויות של החלקים שמדברים עליהם בשלב הזה."
   question={{
     q: 'הרכב עומד ברמזור בהילוך D, הנהג לוחץ על הבלם ונותן גז. הטורבינה עומדת. המומנט שמגיע לגל הכניסה של התיבה, לעומת המומנט של המנוע:',
     options: [{ label: 'גדול יותר, בערך פי 2', ok: true }, { label: 'קטן יותר, כי יש 100% החלקה', ok: false }],
@@ -55,4 +67,97 @@ import Lab3d from './Lab3d.astro';
       { id: '737921/practice/tr-08', t: 'תפקיד הסטטור בממיר המומנט' },
     ],
   }}
-/>
+>
+  <Flat3d name="tc" title="מקרוב: השמן בין הטורבינה, הסטטור והמשאבה" group="מצב הממיר"
+    states={[{ b: 'עצירה', at: 30 }, { b: 'האצה', at: 120 }, { b: 'צימוד', at: 235 }, { b: 'מצמד גישור סגור', at: 320 }]}>
+    <svg viewBox="0 0 360 388" role="img" aria-label="תרשים בשני חלקים. למעלה חתך קטן של הממיר: משאבה P, טורבינה T וסטטור S ביניהן, והשמן מסתובב במעגל. למטה הלהבים פרוסים לקו ישר: השמן יוצא מהטורבינה, עובר בין להבי הסטטור ונכנס למשאבה. כשהסטטור נעול השמן פוגע בצד הקעור שלו ומופנה בכיוון הסיבוב של המשאבה. כשהסטטור חופשי השמן פוגע בגב הלהבים ומסובב אותו." direction="rtl">
+      <path class="tc-p" d={ARC(112, 268)} /><path class="tc-t" d={ARC(272, 428)} /><path class="tc-s" d={ARC(72, 108)} />
+      <path class="tc-loop" d="M67 92A33 33 0 0 1 70 30" /><path class="tc-loop" d="M90 30A33 33 0 0 1 93 92" />
+      <path class="tc-tip" d="M7 0L-5 -6V6Z" transform="translate(76 29) rotate(-8)" /><path class="tc-tip" d="M7 0L-5 -6V6Z" transform="translate(88 95) rotate(160)" />
+      <text class="m b" x="40" y="67" direction="ltr">P</text><text class="m b" x="120" y="67" direction="ltr">T</text><text class="m b" x="80" y="107" direction="ltr">S</text>
+      <path class="tc-cover" d="M152 14V110" /><path class="tc-tcc" d="M140 26V98" />
+      <text class="m" x="146" y="127" direction="ltr">TCC</text>
+      <path class="tc-look" d="M50 84H112V116H50Z" /><path class="ld" d="M80 116V134" />
+      <text x="350" y="26" class="b">{'הגברת מומנט: '}<tspan class="tc-tr"></tspan></text>
+      <text x="350" y="50">{'החלקה: '}<tspan class="tc-sl"></tspan></text>
+      <text x="350" y="74">{'סטטור: '}<tspan class="tc-st"></tspan></text>
+      <text x="350" y="98">{'מצמד גישור: '}<tspan class="tc-cc"></tspan></text>
+      <path class="tc-sep" d="M8 134H352" />
+      {X.concat(274).map((x) => <path class="tc-b t" d={`M${x - 12} 150C${x + 14} 164 ${x + 14} 184 ${x - 18} 199`} />)}
+      <g class="tc-sg">{X.concat(274).map((x) => <path class="tc-b s" d={`M${x + 4} 241C${x - 13} 254 ${x - 13} 274 ${x + 8} 288`} />)}</g>
+      {X.concat(274).map((x) => <path class="tc-b p" d={`M${x - 8} 328C${x + 2} 342 ${x + 4} 360 ${x} 378`} />)}
+      {Object.entries(OIL).map(([k, o]) => <g class="tc-oil off" data-oil={k}>{o.xs.flatMap(o.d).map((d) => <path d={d} marker-end="url(#tc-m)" />)}</g>)}
+      <text class="m b tc-no off" x="134" y="226">כמעט אין זרימה במעגל</text>
+      <defs><marker id="tc-m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a3412" /></marker></defs>
+      <rect x="292" y="140" width="68" height="248" fill="#fff" />
+      <text x="354" y="164" class="b">{'טורבינה T'}</text><text x="354" y="182" class="tc-tt"></text>
+      <text x="354" y="254" class="b">{'סטטור S'}</text><text x="354" y="272" class="tc-s2"></text>
+      <text x="354" y="342" class="b">{'משאבה P'}</text><text x="354" y="360">עם המנוע</text>
+      <path class="tc-v" data-v="t" /><path class="tc-v" data-v="s" /><path class="tc-v" data-v="p" />
+      <path class="tc-lock" d="M296 288H352M300 288l-6 8M312 288l-6 8M324 288l-6 8M336 288l-6 8M348 288l-6 8" />
+    </svg>
+    <p slot="after" class="muted">החיצים החומים הם השמן, והחיצים השחורים הם כיוון הסיבוב והמהירות של כל גלגל. הלהבים מצוירים פרוסים לקו ישר, כמו שרואים אותם מהציר.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .f3 .tc-p { fill: #93c5fd; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .tc-t { fill: #fcd34d; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .tc-s { fill: #fca5a5; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 [data-st='free'] .tc-s { fill: #86efac; }
+  .f3 .tc-loop { fill: none; stroke: #9a3412; stroke-width: 2.6; }
+  .f3 .tc-tip { fill: #9a3412; }
+  .f3 [data-cc='1'] .tc-loop, .f3 [data-cc='1'] .tc-tip { opacity: 0.25; }
+  .f3 .tc-cover { stroke: #1f2937; stroke-width: 5; } .f3 .tc-tcc { stroke: #64748b; stroke-width: 5; }
+  .f3 [data-cc='1'] .tc-tcc { stroke: #0f766e; stroke-width: 7; }
+  .f3 .tc-look { fill: none; stroke: #475569; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .f3 .tc-sep { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .f3 .tc-b { fill: none; stroke-width: 8; stroke-linecap: round; }
+  .f3 .tc-b.t { stroke: #d97706; } .f3 .tc-b.p { stroke: #2563eb; } .f3 .tc-b.s { stroke: #dc2626; }
+  .f3 [data-st='free'] .tc-b.s { stroke: #16a34a; }
+  .f3 .tc-oil path { fill: none; stroke: #9a3412; stroke-width: 4; stroke-linejoin: round; }
+  .f3 .tc-oil[data-oil='acc'] path { stroke-width: 2.8; }
+  .f3 .tc-v { fill: #1f2937; }
+  .f3 .tc-lock { fill: none; stroke: #b91c1c; stroke-width: 2.2; }
+  .f3 [data-st='free'] .tc-lock, .f3 [data-st='rev'] .tc-lock { display: none; }
+  .f3 .tc-tr, .f3 .tc-sl { font-weight: 800; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  // המספרים לפני שהמודל נטען: אותם רגעים כמו ב־tc3d.js, דוושת גז 0.7
+  const TC = [
+    { tr: '×2.20', sl: 100, st: 'נעול', cc: 'פתוח', t: 'הטורבינה עומדת. השמן יוצא ממנה אחורה, פוגע בצד הקעור של להבי הסטטור ומנסה לסובב אותו אחורה. המצמד החד־כיווני נועל אותו, ולכן הסטטור מפנה את השמן אל המשאבה בכיוון הסיבוב שלה. כך המומנט גדל.' },
+    { tr: '×1.49', sl: 49, st: 'נעול', cc: 'פתוח', t: 'הטורבינה כבר מסתובבת, והשמן יוצא ממנה כמעט ישר. הסטטור עדיין נעול, אבל השמן מסתובב בו פחות, ולכן הגברת המומנט קטנה.' },
+    { tr: '×1.00', sl: 12, st: 'חופשי', cc: 'פתוח', t: 'הטורבינה כמעט במהירות המשאבה. השמן יוצא ממנה קדימה, פוגע בגב של להבי הסטטור ומסובב אותו. המצמד החד־כיווני משתחרר, ואין יותר הגברת מומנט.' },
+    { tr: '×1.00', sl: 0, st: 'חופשי', cc: 'סגור', t: 'מצמד הגישור מחבר את הטורבינה למכסה ולמנוע. המשאבה והטורבינה באותה מהירות, ולכן השמן כמעט לא זורם ביניהן, ואין החלקה.' },
+  ];
+  const arrow = (y: number, len: number) => (len < 6 ? '' : `M296 ${y - 2}h${len - 8}v-5l11 7l-11 7v-5h-${len - 8}Z`);
+  flat3d('tc', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const d = TC[s.k], st = s.r('סטטור'), cc = s.r('מצמד הגישור (TCC)');
+    const rev = st.includes('הפוך'), free = st ? st.includes('חופשי') || rev : d.st === 'חופשי';
+    const slip = s.live ? parseFloat(s.r('החלקה')) : d.sl, shut = s.live ? cc === 'נעול' : s.k === 3;
+    const svg = $('svg');
+    svg.setAttribute('data-st', free && !rev ? 'free' : rev ? 'rev' : 'lock');
+    svg.setAttribute('data-cc', shut ? '1' : '0');
+    const oil = shut ? '' : rev ? 'rev' : free ? 'free' : slip > 75 ? 'stall' : 'acc';
+    fig.querySelectorAll<SVGElement>('.tc-oil').forEach((g) => g.classList.toggle('off', g.dataset.oil !== oil));
+    $('.tc-no').classList.toggle('off', !shut);
+    put($('.tc-tr'), `\u2066${s.live ? s.r('הגברת מומנט').split(':')[0] : d.tr}\u2069`);
+    put($('.tc-sl'), `\u2066${Math.round(slip)}%\u2069`);
+    const stText = rev ? 'מסתובב הפוך' : free ? 'חופשי' : 'נעול';
+    put($('.tc-st'), stText); put($('.tc-s2'), rev ? 'הפוך!' : free ? 'חופשי' : 'נעול');
+    put($('.tc-cc'), !s.live ? d.cc : shut ? 'סגור' : cc.includes('מחליק') ? 'מחליק' : cc.includes('נסגר') ? 'נסגר' : 'פתוח');
+    put($('.tc-tt'), slip > 99 ? 'עומדת' : 'עם התיבה');
+    const nt = 54 * (1 - slip / 100);
+    $('[data-v="p"]').setAttribute('d', arrow(374, 54));
+    $('[data-v="t"]').setAttribute('d', arrow(196, nt));
+    const v = $('[data-v="s"]');
+    v.setAttribute('d', free ? arrow(286, rev ? 34 : Math.max(14, nt * 0.85)) : '');
+    v.setAttribute('transform', rev ? 'rotate(180 322 286)' : '');
+    $('.tc-tcc').setAttribute('transform', shut ? 'translate(6 0)' : '');
+    put($('.f3-t'), rev ? 'תקלה: המצמד החד־כיווני של הסטטור מחליק. השמן מסובב את הסטטור אחורה, ולא מופנה אל המשאבה בכיוון הסיבוב. אין הגברת מומנט, והזינוק חלש.'
+      : cc.includes('מחליק') ? 'תקלה: יש פיקוד נעילה, אבל מצמד הגישור מחליק. יש עדיין הפרש מהירויות, ולכן השמן ממשיך לזרום ולהתחמם.' : cc.includes('נסגר') ? 'מצמד הגישור נסגר: הוא מתחיל לחבר את הטורבינה למכסה, וההחלקה יורדת.' : d.t);
+  });
+</script>

@@ -69,6 +69,8 @@ function setFault(f, k) {
 // כפתורי התקלות מקבלים מצב לחוץ אחרי שהדף נבנה
 setTimeout(() => setFault(fault, ['ok', 'tcc', 'stator'].indexOf(fault)), 0);
 
+const LABELS = [[1, 3, 2, 5], [11, 1, 3, 2], [3, 4, 2], [8, 2, 5, 7]];
+
 export default {
   id: 'tc3d',
   meta: {
@@ -144,7 +146,8 @@ export default {
   layers: [{ key: 'casing', label: 'בית הממיר', on: true }, { key: 'flow', label: 'זרימת השמן', on: true }],
   view: { target: [-0.2, -0.22, 0], dir: [1.1, 1.4, 5], radius: 1.05, radiusCompact: 1.35, radiusFigure: 0.98, minDist: 3, maxDist: 20,
     box: [[-1.3, -1, -1], [0.85, 1, 1]] },
-  compactCallouts: [1, 2, 3, 4, 5],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 30, label: 'עצירה בהילוך' },
     { at: 120, label: 'האצה' },
@@ -339,17 +342,17 @@ export default {
         if (key === 'flow') flow.visible = on;
       },
       callouts: [
-        { n: 1, name: 'משאבה (Impeller): מסתובבת עם המנוע', short: 'משאבה (Impeller)', at: (v) => v.set(-0.12, R + 0.16, 0.06) },
-        { n: 2, name: 'טורבינה (Turbine): מסובבת את התיבה', short: 'טורבינה (Turbine)', at: (v) => v.set(0.12, R + 0.16, -0.06) },
-        { n: 3, name: 'סטטור (Stator)', at: (v) => v.set(0, 0, R - (r + rc) / 2 + 0.02) },
-        { n: 4, name: 'מצמד חד־כיווני (מצבט חופשי)', at: (v) => v.set(0.05, -0.19, 0) },
-        { n: 5, name: 'מצמד גישור (TCC, Torque Converter Clutch)', at: (v) => v.set(0.36, 0.7, 0) },
-        { n: 6, name: 'מכסה קדמי: מחובר למשאבה', at: (v) => v.set(0.4, 0.45, 0.25) },
-        { n: 7, name: 'מהמנוע: לוח גמיש וגלגל שיניים', at: (v) => v.set(0.5, -0.9, 0.2) },
-        { n: 8, name: 'גל הכניסה לתיבה', at: (v) => v.set(-1.15, 0.07, 0) },
-        { n: 9, name: 'צינור תמיכה קבוע של הסטטור', at: (v) => v.set(-0.75, -0.1, 0.03) },
-        { n: 10, name: 'צוואר המשאבה: מניע את משאבת השמן', at: (v) => v.set(-0.5, 0.17, 0) },
-        { n: 11, name: 'שמן ATF במעגל', at: (v) => v.set(-0.08, -(R + 0.09), 0.05) },
+        { n: 1, name: 'משאבה (Impeller): מסתובבת עם המנוע', short: 'משאבה', at: (v) => v.set(-0.12, R + 0.16, 0.06) },
+        { n: 2, name: 'טורבינה (Turbine): מסובבת את התיבה', short: 'טורבינה', at: (v) => v.set(0.12, R + 0.16, -0.06) },
+        { n: 3, name: 'סטטור (Stator)', short: 'סטטור', at: (v) => v.set(0, 0, R - (r + rc) / 2 + 0.02) },
+        { n: 4, name: 'מצמד חד־כיווני (מצבט חופשי)', short: 'מצמד חד־כיווני', at: (v) => v.set(0.05, -0.19, 0) },
+        { n: 5, name: 'מצמד גישור (TCC, Torque Converter Clutch)', short: 'מצמד גישור', at: (v) => v.set(0.36, 0.7, 0) },
+        { n: 6, name: 'מכסה קדמי: מחובר למשאבה', short: 'מכסה קדמי', at: (v) => v.set(0.4, 0.45, 0.25) },
+        { n: 7, name: 'מהמנוע: לוח גמיש וגלגל שיניים', short: 'מהמנוע', at: (v) => v.set(0.5, -0.9, 0.2) },
+        { n: 8, name: 'גל הכניסה לתיבה', short: 'גל הכניסה', at: (v) => v.set(-1.15, 0.07, 0) },
+        { n: 9, name: 'צינור תמיכה קבוע של הסטטור', short: 'תמיכת הסטטור', at: (v) => v.set(-0.75, -0.1, 0.03) },
+        { n: 10, name: 'צוואר המשאבה: מניע את משאבת השמן', short: 'צוואר המשאבה', at: (v) => v.set(-0.5, 0.17, 0) },
+        { n: 11, name: 'שמן ATF במעגל', short: 'שמן ATF', at: (v) => v.set(-0.08, -(R + 0.09), 0.05) },
       ],
       readouts: [
         { label: 'זמן', value: ({ phi }) => `${(phi / DEG_PER_S).toFixed(1)} מתוך 10 שניות` },
