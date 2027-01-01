@@ -4,7 +4,7 @@
 // דו־ממד (SVG + JS). הדיאגרמה מצוירת כבר בשרת (src/lib/mollier.ts), ולכן גם בלי JavaScript רואים את המחזור.
 import Lesson2d from './Lesson2d.astro';
 import Icon from '../Icon.astro';
-import { START, draw, cycle, PARTS, psi, W, H, type Part } from '../../lib/mollier';
+import { START, draw, drawCircuit, cycle, PARTS, psi, W, H, CW, CH, type Part } from '../../lib/mollier';
 const practice = {
   '97007/air-conditioning': [
     { id: '97007/practice/ac-01', t: 'מזגן: שני השעונים נמוכים' },
@@ -29,7 +29,7 @@ const r0 = (n: number) => Math.round(n);
   stepTitle="התנסות: מחזור הקירור בדיאגרמת מולייר"
   minutes={8}
   goal="עוקבים אחרי הקרר במחזור הקירור על <b>דיאגרמת מולייר</b> (לחץ מול אנתלפיה), ומזהים את <b>ארבעת השלבים</b>: מדחס, מעבה, שסתום התפשטות ומאייד. רואים איפה הקרר <b>נוזל</b>, <b>גז</b> או <b>תערובת</b>, ואיפה הוא <b>חם</b> ואיפה <b>קר</b>."
-  partsText="ציר X: <b>אנתלפיה</b> h, כמות האנרגיה בכל ק&quot;ג קרר. ציר Y: <b>לחץ</b> P (בסולם לוגריתמי). <b>הפעמון</b> מפריד בין <b>נוזל</b> (משמאל), <b>תערובת נוזל וגז</b> (בפנים) ו<b>גז</b> (מימין). המחזור הוא ארבעה קווים, כל רכיב בצבע שלו: <b class='ml-c-comp'>מדחס</b>, <b class='ml-c-cond'>מעבה</b>, <b class='ml-c-valve'>שסתום התפשטות</b> ו<b class='ml-c-evap'>מאייד</b>. הקו העליון הוא <b>הלחץ הגבוה</b>, והתחתון <b>הלחץ הנמוך</b>. המספרים 1–6 הם הנקודות מהטבלה בשיעור."
+  partsText="ציר X: <b>אנתלפיה</b> h, כמות האנרגיה בכל ק&quot;ג קרר. ציר Y: <b>לחץ</b> P (בסולם לוגריתמי). <b>הפעמון</b> מפריד בין <b>נוזל</b> (משמאל), <b>תערובת נוזל וגז</b> (בפנים) ו<b>גז</b> (מימין). המחזור הוא ארבעה קווים, כל רכיב בצבע שלו: <b class='ml-c-comp'>מדחס</b>, <b class='ml-c-cond'>מעבה</b>, <b class='ml-c-valve'>שסתום התפשטות</b> ו<b class='ml-c-evap'>מאייד</b>. הקו העליון הוא <b>הלחץ הגבוה</b>, והתחתון <b>הלחץ הנמוך</b>. המספרים 1–6 הם הנקודות מהטבלה בשיעור. מתחת לדיאגרמה מצויר <b>מעגל הקירור</b> עצמו, עם אותם צבעים ואותם מספרים."
   question={{
     q: 'באיזה רכיב הקרר הופך מגז לנוזל?',
     options: [
@@ -41,7 +41,7 @@ const r0 = (n: number) => Math.round(n);
     right: 'נכון. במעבה הגז החם מוסר חום לאוויר שבחוץ ומתעבה לנוזל, בלחץ גבוה. בדיאגרמה זה הקו העליון, שחוצה את הפעמון מימין לשמאל.',
     wrong: 'לא בדיוק. במאייד קורה ההפך (נוזל הופך לגז). הקרר מתעבה ב<b>מעבה</b>: הקו העליון, שחוצה את הפעמון מהגז (מימין) אל הנוזל (משמאל).',
   }}
-  motionText="לחצו <b>הפעלה</b>: הנקודה העגולה היא קרר שזורם במחזור. עקבו אחרי מה שכתוב מתחת לדיאגרמה: באיזה רכיב הוא נמצא, מה הלחץ והטמפרטורה, והאם הוא נוזל, גז או תערובת. שימו לב: <b>החם ביותר</b> ביציאת המדחס (נקודה 3), ו<b>הקר ביותר</b> מיד אחרי שסתום ההתפשטות (נקודה 6). לחצו על רכיב כדי להדגיש אותו."
+  motionText="לחצו <b>הפעלה</b>: העיגול הוא קרר שזורם במחזור, והוא נמצא תמיד באותו מקום בדיאגרמה ובמעגל שמתחתיה. עקבו אחרי מה שכתוב מתחת לציורים: באיזה רכיב הוא נמצא, מה הלחץ והטמפרטורה, והאם הוא נוזל, גז או תערובת. שימו לב: <b>החם ביותר</b> ביציאת המדחס (נקודה 3), ו<b>הקר ביותר</b> מיד אחרי שסתום ההתפשטות (נקודה 6). לחצו על רכיב כדי להדגיש אותו."
   keysTitle="מצבים חשובים"
   keys={[
     { key: 'normal', label: 'מחזור תקין', note: 'אידוי 0°C, עיבוי 55°C' },
@@ -59,8 +59,12 @@ const r0 = (n: number) => Math.round(n);
         <title id="ml-t">דיאגרמת מולייר: לחץ מול אנתלפיה. עקומת הפעמון מפרידה בין נוזל, תערובת וגז. המחזור: דחיסה במדחס (2 ל־3), עיבוי במעבה (3 ל־5), הפלת לחץ בשסתום ההתפשטות (5 ל־6), אידוי במאייד (6 ל־2)</title>
         <g class="ml-g" set:html={draw(START)} />
       </svg>
+      <svg class="ml-svg ml-circ" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-labelledby="ml-ct">
+        <title id="ml-ct">מעגל הקירור, מסודר כמו הדיאגרמה: מעבה למעלה, מאייד למטה, מדחס מימין ושסתום התפשטות משמאל. הקרר זורם מהמדחס למעבה, דרך השסתום למאייד, וחוזר למדחס. המספרים 1 עד 6 הם אותן נקודות כמו בדיאגרמה, ועיגול שנע מראה את הקרר באותו מקום בשני הציורים</title>
+        <g class="ml-gc" set:html={drawCircuit(START)} />
+      </svg>
       <p class="ml-now" aria-live="polite" data-js-only hidden></p>
-      <figcaption class="muted ml-cap">קרר R134a, ערכים מקורבים. הלחץ בציר הוא <b>מוחלט</b>; מד הלחץ במוסך מראה <b>פחות 1 bar</b> (לחץ יחסי). אנתלפיה: 200 kJ/kg לנוזל ב־0°C.</figcaption>
+      <figcaption class="muted ml-cap">בציור המעגל: צינור מלא = נוזל, מקווקו = תערובת, נקודות = גז. קרר R134a, ערכים מקורבים. הלחץ בציר הוא <b>מוחלט</b>; מד הלחץ במוסך מראה <b>פחות 1 bar</b> (לחץ יחסי). אנתלפיה: 200 kJ/kg לנוזל ב־0°C.</figcaption>
     </figure>
 
     <div class="ml-panel">
@@ -132,29 +136,44 @@ const r0 = (n: number) => Math.round(n);
   /* ציור */
   .ml svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
   .ml-bg { fill: #fff; }
+  .ml-circ { margin-top: 8px; }
+  .ml-lead { stroke: #0f172a; stroke-width: 1.4; }
+  .ml-body { fill: #f8fafc; stroke-width: 1.5; cursor: pointer; }
+  .ml-body.on { stroke-width: 4; }
+  .ml-pipe { fill: none; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; cursor: pointer; }
+  .ml-pipe.dim, .ml-dev.dim { opacity: 0.35; }
+  .ml-in { fill: none; stroke: #fff; stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
+  .ml-in.gas { stroke-dasharray: 0.1 8; stroke-linecap: round; }
+  .ml-in.mix { stroke-dasharray: 7 7; stroke-width: 3.4; }
+  .ml-dev { cursor: pointer; }
+  .ml-dev > * { fill: #fff; stroke-width: 3.5; stroke-linejoin: round; }
+  .ml-dev .on { stroke-width: 6; }
+  .ml-heat { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ml-st { font-size: 15.5px; font-weight: 600; fill: #0f172a; }
+  .ml-ltr { direction: ltr !important; }
   .ml-grid { stroke: #e2e8f0; stroke-width: 1; }
   .ml-axis { fill: none; stroke: #0f172a; stroke-width: 2; }
-  .ml-tick { font-size: 15px; font-weight: 600; fill: #334155; direction: ltr !important; }
-  .ml-ax { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .ml-tick { font-size: 15.5px; font-weight: 600; fill: #334155; direction: ltr !important; }
+  .ml-ax { font-size: 15.5px; font-weight: 700; }
   .ml-dome { fill: #f1f5f9; stroke: #475569; stroke-width: 2.2; }
-  .ml-reg { font-size: 15px; font-weight: 700; fill: #475569; }
+  .ml-reg { font-size: 15.5px; font-weight: 700; fill: #475569; }
   .ml-seg { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke-width var(--dur, 0.15s), opacity var(--dur, 0.15s); pointer-events: none; }
   .ml-seg.on { stroke-width: 7.5; }
   .ml-seg.dim { opacity: 0.3; }
   .ml-hit { fill: none; stroke: transparent; stroke-width: 22; cursor: pointer; pointer-events: stroke; }
-  .ml-part { font-size: 15px; font-weight: 700; }
-  .ml-part.dim { opacity: 0.45; }
-  .ml-side { font-size: 15px; font-weight: 600; }
+  .ml-part { font-size: 15.5px; font-weight: 700; }
+  .ml-part.dim { opacity: 0.6; }
+  .ml-side { font-size: 15.5px; font-weight: 600; }
   .ml-side.hi { fill: #c62828; } .ml-side.lo { fill: #1d4ed8; }
   .ml-pt { fill: #0f172a; }
-  .ml-n { font-size: 15px; font-weight: 700; fill: #0f172a; direction: ltr !important; }
+  .ml-n { font-size: 15px; font-weight: 700; fill: #fff; stroke: none !important; direction: ltr !important; }
   .ml-dot { stroke: #fff; stroke-width: 2.5; pointer-events: none; }
 </style>
 
 <script>
   import { icon } from '../../lib/icons';
   import { still } from '../../lib/lab';
-  import { START, draw, cycle, particle, phaseAt, tempAt, PARTS, psi, gaugeBar, type Ml, type Part } from '../../lib/mollier';
+  import { START, draw, drawCircuit, cycle, particle, phaseAt, tempAt, PARTS, psi, gaugeBar, type Ml, type Part } from '../../lib/mollier';
   const root = document.querySelector<HTMLElement>('[data-lab="mollier"]');
   if (root) init(root);
 
@@ -180,7 +199,7 @@ const r0 = (n: number) => Math.round(n);
       el.innerHTML = `<b class="ml-c-${k}">${PARTS[k].name}:</b> ${PARTS[k].what}`;
     };
     const drawAll = (syncInputs = true) => {
-      $('.ml-g').innerHTML = draw(st);
+      $('.ml-g').innerHTML = draw(st); $('.ml-gc').innerHTML = drawCircuit(st);
       const c = cycle(st), q = particle(st), ph = phaseAt(q.h, q.p), T = tempAt(st, q.part, q.h, q.p);
       const now = $('.ml-now');
       now.style.setProperty('--c', PARTS[q.part].color);
@@ -201,10 +220,10 @@ const r0 = (n: number) => Math.round(n);
     };
     const select = (k: Part | '') => { st.sel = st.sel === k ? '' : k; info(st.sel); drawAll(false); };
     root.querySelectorAll<HTMLButtonElement>('[data-sel]').forEach((b) => b.addEventListener('click', () => select(b.dataset.sel as Part)));
-    $('.ml-svg').addEventListener('click', (e) => {
+    root.querySelectorAll('.ml-svg').forEach((v) => v.addEventListener('click', (e) => {
       const t = (e.target as Element).closest('[data-part]') as SVGElement | null;
       if (t) select(t.dataset.part as Part);
-    });
+    }));
 
     // ---- הפעלה: הקרר זורם במחזור ----
     let raf = 0, last = 0, playing = false, seen = false, fresh = true;
@@ -228,7 +247,7 @@ const r0 = (n: number) => Math.round(n);
     });
     tIn.addEventListener('input', () => { stop(); st.t = Number(tIn.value) / 1000; drawAll(false); });
     (Object.keys(ins) as (keyof typeof ins)[]).forEach((k) => ins[k].addEventListener('input', () => { st[k] = Number(ins[k].value); drawAll(false); }));
-    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe($('.ml-svg'));
+    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; sync(); }, { threshold: 0.1 }).observe($('.ml-fig'));
     document.addEventListener('visibilitychange', sync);
 
     // ---- שלבי השיעור ----

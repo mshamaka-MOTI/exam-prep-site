@@ -14,38 +14,42 @@
 :root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
-#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+#app { display: flex; flex-direction: column; min-height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
 header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tabs button { min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 620px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; direction: ltr; }
+button:focus-visible, input:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button[aria-pressed="true"] { background: #e7ebf1; border-color: var(--ink); font-weight: 700; }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 90px; min-height: 44px; accent-color: var(--ink); }
 .bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
 .reads dt { font-size: .72rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
-.reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
+.reads dd.hi { color: #b42318; } .reads dd.ok { color: #15803d; }
 @media (max-width: 560px) {
   #app { padding: 4px; gap: 5px; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
+  body[data-layout="figure"] .reads { display: none; } /* הכול כבר כתוב בתרשים ובדף הבדיקות */
+  .tabs { grid-template-columns: 1fr 1fr; }
+  .tabs button { padding: 4px 8px; font-size: .86rem; }
   .info { font-size: .78rem; }
   body[data-layout="figure"] .info { display: none; }
   .card h2 { font-size: .88rem; }
@@ -68,18 +72,19 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   <main>
     <section class="card" aria-label="תרשים הזרימה">
       <h2><span id="phaseName"></span><small id="note"></small></h2>
-      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="תרשים זרימה: התחלה, חיבור סורק, ואחריו ארבע שאלות: יש סל&quot;ד בסורק, יש ניצוץ, לחץ הדלק תקין, יש פולס למזרקים. בכל שאלה כן ממשיך למטה ולא יוצא הצידה לענף. בסוף בדיקה מכנית וסיום. סמן כתום עובר בתרשים לפי תוצאות הבדיקות"></svg>
+      <svg id="cv" viewBox="0 0 330 300" role="img" aria-label="תרשים זרימה: התחלה, חיבור סורק, ואחריו ארבע שאלות: יש סל&quot;ד בסורק, יש ניצוץ, לחץ הדלק תקין, יש פולס למזרקים. בכל שאלה חץ כן ממשיך למטה וחץ לא יוצא שמאלה לענף. בסוף בדיקה מכנית וסיום. סמן כתום עובר בתרשים לפי תוצאות הבדיקות, והתצוגה עוקבת אחרי השאלה הנוכחית ושכנותיה"></svg>
     </section>
     <section class="card">
       <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
-      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="דף בדיקות: כל בדיקה שנעשתה, הכלי, התוצאה, ההחלטה והזמן בערך, ובסוף הממצא"></svg>
+      <svg id="g" viewBox="0 0 330 288" role="img" aria-label="דף בדיקות: כל בדיקה שנעשתה, הכלי, התוצאה, ההחלטה והזמן בערך, ובסוף הממצא"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
   <div class="bar">
     <button class="primary" id="play" aria-label="הפעלה">▶ הפעלה</button>
-    <input id="time" type="range" min="0" max="12" step="0.05" value="0" aria-label="זמן">
+    <input id="time" type="range" min="0" max="15" step="0.05" value="0" aria-label="זמן">
     <span class="t" id="clock">0 s</span>
+    <button id="full" aria-pressed="false">כל התרשים</button>
   </div>
   <dl class="reads" id="reads"></dl>
 </div>
@@ -90,16 +95,16 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, u) => a + (b - a) * u;
 const I = (s) => '⁦' + s + '⁩';
 /* ---------------- התרשים (כמו בשיעור) ---------------- */
-const CX = 282;
+const CX = 222, HW = 90, HH = 34, SX = 94, WV = 330, HV = 714;   // ציר העמודה, חצי רוחב וגובה של מעוין, הקצה הימני של הענפים, גודל התרשים
 const N = {
-  start: { y: 16, t: 'התחלה: מסתובב ולא מניע', kind: 'end' },
-  scan: { y: 44, t: 'חבר סורק: קודים ונתונים', kind: 'box' },
-  rpm: { y: 76, t: 'יש סל"ד בסורק?', kind: 'dia', no: 'בדוק חיישן גל ארכובה (CKP)' },
-  spark: { y: 110, t: 'יש ניצוץ?', kind: 'dia', no: 'ענף ההצתה: הזנה, פיקוד, סלילים' },
-  fuel: { y: 144, t: 'לחץ הדלק תקין?', kind: 'dia', no: 'ענף הדלק: תרשים המשאבה', conn: 'B' },
-  inj: { y: 178, t: 'יש פולס למזרקים?', kind: 'dia', no: 'הזנה למזרקים ופיקוד מהמחשב' },
-  mech: { y: 210, t: 'בדיקה מכנית: דחיסה ותזמון', kind: 'box' },
-  end: { y: 238, t: 'סיום: תיקון ואימות', kind: 'end' },
+  start: { y: 24, h: 16, t: 'התחלה: מסתובב ולא מניע', kind: 'end' },
+  scan: { y: 96, h: 23, t: 'חבר סורק: קודים ונתונים', kind: 'box' },
+  rpm: { y: 197, h: HH, t: 'יש סל"ד בסורק?', kind: 'dia', no: ['בדוק חיישן', 'גל ארכובה', '(CKP)'] },
+  spark: { y: 307, h: HH, t: 'יש ניצוץ?', kind: 'dia', no: ['ענף ההצתה:', 'הזנה, פיקוד,', 'סלילים'] },
+  fuel: { y: 417, h: HH, t: 'לחץ הדלק תקין?', kind: 'dia', no: ['ענף הדלק:', 'תרשים', 'המשאבה'], conn: 'B' },
+  inj: { y: 527, h: HH, t: 'יש פולס למזרקים?', kind: 'dia', no: ['המזרקים:', 'הזנה, ופיקוד', 'מהמחשב'] },
+  mech: { y: 627, h: 23, t: 'בדיקה מכנית: דחיסה ותזמון', kind: 'box' },
+  end: { y: 692, h: 16, t: 'סיום: תיקון ואימות', kind: 'end' },
 };
 const ORDER = ['start', 'scan', 'rpm', 'spark', 'fuel', 'inj', 'mech', 'end'];
 // בדיקות: כלי וזמן בערך (דקות, לדוגמה)
@@ -112,16 +117,16 @@ const TEST = {
   mech: { tool: 'מד דחיסה', min: 30, short: 'דחיסה ותזמון' },
 };
 const SC = [
-  { title: 'אין סל"ד בסורק', stop: 'rpm', res: { scan: 'אין קודים', rpm: '0 סל"ד' }, find: 'נתק בחוט של חיישן CKP (לדוגמה)',
-    info: 'כבר בשאלה הראשונה התשובה היא לא: הסורק מראה 0 סל"ד בזמן ההתנעה. בלי אות מחיישן גל הארכובה המחשב לא נותן ניצוץ ולא מזריק, ולכן אין טעם לבדוק ניצוץ או דלק. יוצאים לענף של חיישן CKP. התקלה כאן לדוגמה.' },
+  { title: 'אין סל"ד בסורק', stop: 'rpm', res: { scan: 'קוד P0335', rpm: '0 סל"ד' }, find: 'נתק בחוט של חיישן CKP (לדוגמה)',
+    info: 'כבר בשאלה הראשונה התשובה היא לא: הסורק מראה 0 סל"ד בזמן ההתנעה. בלי אות מחיישן גל הארכובה המחשב לא נותן ניצוץ ולא מזריק, ולכן אין טעם לבדוק ניצוץ או דלק. יוצאים לענף של חיישן CKP. ברכבים רבים נרשם בזמן ההתנעה גם קוד P0335, שמכוון לאותו מעגל. התקלה כאן לדוגמה.' },
   { title: 'אין ניצוץ', stop: 'spark', res: { scan: 'אין קודים', rpm: '210 סל"ד', spark: 'אין ניצוץ' }, find: 'נתיך ההזנה לסלילים שרוף (לדוגמה)',
-    info: 'יש סל"ד, אז המחשב רואה שהמנוע מסתובב. בודק הניצוץ לא מראה ניצוץ, ויוצאים לענף ההצתה: הזנה לסלילים, פיקוד מהמחשב והסלילים עצמם. בודקים ניצוץ לפני דלק כי זו בדיקה של דקה, ומד לחץ דלק דורש חיבור לצנרת.' },
+    info: 'יש סל"ד, אז המחשב רואה שהמנוע מסתובב. בודק הניצוץ לא מראה ניצוץ, ויוצאים לענף ההצתה: הזנה לסלילים, פיקוד מהמחשב והסלילים עצמם. בודקים ניצוץ לפני דלק כי זו בדיקה קצרה, ומד לחץ דלק דורש חיבור לצנרת.' },
   { title: 'לחץ הדלק לא תקין', stop: 'fuel', res: { scan: 'אין קודים', rpm: '210 סל"ד', spark: 'יש ניצוץ', fuel: '0 bar' }, find: 'ממשיכים בתרשים משאבת הדלק (מחבר B)',
     info: 'יש סל"ד ויש ניצוץ, אבל מד הלחץ מראה אפס. הענף הזה לא נגמר כאן: מחבר B מעביר לתרשים נפרד של משאבת הדלק, כדי שתרשים אחד לא יהיה ענק. כך עובדים גם בספרי היצרן.' },
   { title: 'הכול תקין: בדיקה מכנית', stop: 'mech', res: { scan: 'אין קודים', rpm: '210 סל"ד', spark: 'יש ניצוץ', fuel: 'תקין', inj: 'יש פולס', mech: 'דחיסה נמוכה בכולם' }, find: 'רצועת התזמון קפצה (לדוגמה)',
     info: 'כל ארבע התשובות הן כן: יש סל"ד, ניצוץ, לחץ דלק ופולס למזרקים. נשארה הבדיקה המכנית, הארוכה ביותר, ולכן היא בסוף. דחיסה נמוכה בכל הצילינדרים יחד מצביעה על תזמון: רצועה או שרשרת שקפצה או נקרעה. זמני הבדיקה בערך ולדוגמה.' },
 ];
-const STEP = 1.4;
+const STEP = 2.2, MOVE = 0.9;   // שניות בכל שלב, מתוכן זמן התנועה לשלב הבא
 function path(S) {
   const p = []; for (const k of ORDER) { p.push(k); if (k === S.stop) break; }
   return p;
@@ -146,70 +151,88 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13, fill: o.fill || '#4a5568', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 
 /* =========================================================================
    הציור
    ========================================================================= */
 const cv = document.getElementById('cv');
-let D = {};
-function shape(k) {
-  const n = N[k], g = el('g', {}, cv);
-  let s;
-  if (n.kind === 'dia') s = el('path', { d: `M${CX},${n.y - 13} L${CX + 66},${n.y} L${CX},${n.y + 13} L${CX - 66},${n.y} Z`, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.3 }, g);
-  else s = el('rect', { x: CX - 72, y: n.y - 10, width: 144, height: 20, rx: n.kind === 'end' ? 10 : 3, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.3 }, g);
-  lbl(g, CX, n.y + 3, n.t, { size: 8, bold: true, fill: '#1c2333', halo: false });
-  return s;
+const GREY = '#64748b', YES = '#15803d', NO = '#b91c1c', AMB = '#b45309', INK = '#1c2333';
+let D = {}, full = false;
+// קו עם ראש חץ. dir: d = למטה, l = שמאלה
+function link(x1, y1, x2, y2) {
+  const g = el('g', {}, cv), l = y1 === y2;
+  const line = el('path', { d: `M${x1} ${y1}L${l ? x2 + 9 : x2} ${l ? y2 : y2 - 9}`, 'stroke-width': 2, fill: 'none' }, g);
+  const head = el('path', { d: l ? `M${x2} ${y2}l11 -6.5v13z` : `M${x2} ${y2}l-6.5 -11h13z` }, g);
+  return (c, on) => { line.setAttribute('stroke', c); line.setAttribute('stroke-width', on ? 4 : 2); head.setAttribute('fill', c); };
 }
 function build() {
-  cv.replaceChildren(); D = {};
-  el('line', { x1: CX, x2: CX, y1: 16, y2: 238, stroke: '#94a3b8', 'stroke-width': 1.5 }, cv);
-  D.side = {}; D.shape = {};
-  for (const k of ORDER) {
-    const n = N[k];
+  cv.replaceChildren(); D = { side: {}, shape: {}, yes: {}, no: {}, res: {}, q: {} };
+  ORDER.forEach((k, i) => {
+    const n = N[k], next = N[ORDER[i + 1]];
+    if (next) D.yes[k] = link(CX, n.y + n.h, CX, next.y - next.h - 1);
     if (n.no) {
-      el('line', { x1: CX - 66, x2: 150, y1: n.y, y2: n.y, stroke: '#94a3b8', 'stroke-width': 1.5 }, cv);
-      lbl(cv, CX - 74, n.y - 3, 'לא', { size: 7.5, bold: true, fill: '#b91c1c' });
-      lbl(cv, CX + 6, n.y + 24, 'כן', { size: 7.5, bold: true, fill: '#16a34a', anchor: 'start' });
-      const r = el('rect', { x: 8, y: n.y - 10, width: 142, height: 20, rx: 3, fill: '#f8fafc', stroke: '#94a3b8' }, cv);
-      lbl(cv, 79, n.y + 3, n.no, { size: 7.3, fill: '#1c2333', halo: false });
-      if (n.conn) { el('circle', { cx: 8, cy: n.y, r: 7, fill: '#fff', stroke: '#1c2333' }, cv); lbl(cv, 8, n.y + 3, n.conn, { size: 8, bold: true, fill: '#1c2333', halo: false }); }
+      D.no[k] = link(CX - HW, n.y, SX + 1, n.y);
+      lbl(cv, (CX - HW + SX) / 2 + 6, n.y - 10, 'לא', { size: 15, bold: true, fill: NO });
+      lbl(cv, CX + 12, n.y + HH + 25, 'כן', { size: 15, bold: true, fill: YES, anchor: 'start' });
+      const r = el('rect', { x: 3, y: n.y - 30, width: SX - 3, height: 60, rx: 5 }, cv);
+      n.no.forEach((t, j) => lbl(cv, 48, n.y - 12 + j * 17, t, { size: 12.5, bold: j === 0, fill: INK, halo: false }));
+      if (n.conn) { el('circle', { cx: 13, cy: n.y - 30, r: 10.5, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, cv); lbl(cv, 13, n.y - 25.5, n.conn, { bold: true, fill: INK, halo: false }); }
       D.side[k] = r;
-    }
-    D.shape[k] = shape(k);
+      D.shape[k] = el('path', { d: `M${CX},${n.y - HH} L${CX + HW},${n.y} L${CX},${n.y + HH} L${CX - HW},${n.y} Z` }, cv);
+    } else D.shape[k] = el('rect', { x: CX - 104, y: n.y - n.h, width: 208, height: 2 * n.h, rx: n.kind === 'end' ? 16 : 4 }, cv);
+  });
+  D.tok = el('circle', { r: 8, fill: '#f59e0b', stroke: '#7c2d12', 'stroke-width': 2 }, cv);
+  for (const k of ORDER) {
+    D.q[k] = lbl(cv, CX, N[k].y + 4.5, N[k].t, { bold: true, fill: INK, halo: false });
+    D.res[k] = lbl(cv, CX, N[k].y + 15, '', { bold: true, halo: false });
   }
-  D.tok = el('circle', { r: 6, fill: '#f59e0b', stroke: '#fff', 'stroke-width': 2 }, cv);
-  D.res = lbl(cv, CX + 78, 0, '', { size: 8, bold: true, anchor: 'start' });
 }
-// מיקום הסמן לאורך המסלול
+// נקודה על קו שבור לפי חלק מהאורך
+function along(P, u) {
+  const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1]));
+  let d = u * L.reduce((a, b) => a + b, 0), i = 0;
+  while (i < L.length - 1 && d > L[i]) d -= L[i++];
+  const f = clamp(d / L[i], 0, 1);
+  return { x: lerp(P[i][0], P[i + 1][0], f), y: lerp(P[i][1], P[i + 1][1], f) };
+}
+// מיקום הסמן: ממתין בקצה העליון של השלב, ואז הולך על הדופן ויוצא בחץ המתאים
 function tokPos(t) {
-  const S = SC[cur], p = path(S), i = Math.floor(t / STEP), u = clamp(t / STEP - i, 0, 1);
-  const k = p[Math.min(i, p.length - 1)], next = p[i + 1];
-  const done = i >= p.length - 1;
-  let x = CX, y = N[k].y;
-  if (!done && next) { const e = clamp(u * 1.6 - 0.6, 0, 1); y = lerp(N[k].y, N[next].y, e); }
-  let exitU = 0;
-  if (done && N[k].no && k === S.stop) { exitU = clamp((t - (p.length - 1) * STEP) / 0.8, 0, 1); x = lerp(CX, 79, exitU); }
-  if (done && k === 'mech') { const e = clamp((t - (p.length - 1) * STEP - 0.8) / 0.6, 0, 1); y = lerp(N.mech.y, N.end.y, e); }
-  return { x, y, i: Math.min(i, p.length - 1), k, done, exitU, p };
+  const S = SC[cur], p = path(S), i = Math.min(Math.floor(t / STEP), p.length - 1), k = p[i], n = N[k];
+  const done = i === p.length - 1, dt = t - i * STEP;
+  const goDown = (to) => [[CX, n.y - n.h], ...(n.no ? [[CX + HW, n.y]] : []), [CX, n.y + n.h], [CX, to.y - to.h]];
+  const out = (u, P, to) => ({ ...along(P, u), i, k, done, exitU: done ? u : 0, mv: u, focus: lerp(n.y, to, u), p, res: dt > 0.5 });
+  if (!done) return out(clamp((dt - (STEP - MOVE)) / MOVE, 0, 1), goDown(N[p[i + 1]]), N[p[i + 1]].y);
+  const u = clamp((dt - 1.4) / MOVE, 0, 1);
+  return k === 'mech' ? out(u, goDown(N.end), N.end.y) : out(u, [[CX, n.y - HH], [CX - HW, n.y], [SX + 8, n.y]], n.y);
 }
 function draw(t) {
   const S = SC[cur], st = tokPos(t);
   D.tok.setAttribute('cx', st.x); D.tok.setAttribute('cy', st.y);
-  for (const k of ORDER) {
-    const visited = st.p.indexOf(k) >= 0 && st.p.indexOf(k) <= st.i;
-    D.shape[k].setAttribute('fill', k === st.k ? '#fef3c7' : visited ? '#f1f5f9' : '#fff');
-    D.shape[k].setAttribute('stroke', visited ? '#b45309' : '#1c2333');
-    if (D.side[k]) { const hit = k === S.stop && st.exitU > 0.5; D.side[k].setAttribute('fill', hit ? '#fee2e2' : '#f8fafc'); D.side[k].setAttribute('stroke', hit ? '#b91c1c' : '#94a3b8'); }
-  }
-  const r = S.res[st.k];
-  D.res.textContent = r || '';
-  D.res.setAttribute('y', N[st.k].y - 14 < 4 ? N[st.k].y + 22 : N[st.k].y - 14);
-  D.res.setAttribute('x', CX + 10);
-  D.res.setAttribute('fill', st.k === S.stop && st.k !== 'mech' ? '#b91c1c' : '#16a34a');
-  if (st.k === 'mech') D.res.setAttribute('fill', '#b91c1c');
+  ORDER.forEach((k) => {
+    const j = st.p.indexOf(k), been = j >= 0 && j <= st.i, now = k === st.k, hit = k === S.stop && st.exitU > 0.9;
+    const s = D.shape[k];
+    s.setAttribute('fill', now ? '#fef3c7' : been ? '#f1f5f9' : '#fff');
+    s.setAttribute('stroke', now ? AMB : INK); s.setAttribute('stroke-width', now ? 3.5 : 1.6);
+    if (k === 'end' && S.stop === 'mech' && hit === false && st.k === 'mech' && st.exitU > 0.9) s.setAttribute('fill', '#fef3c7');
+    const passed = been && !now || (now && k !== S.stop && st.mv > 0) || (k === 'mech' && st.exitU > 0);
+    D.yes[k] && D.yes[k](passed ? YES : GREY, passed);
+    if (D.side[k]) {
+      D.no[k](k === S.stop && st.exitU > 0 ? NO : GREY, k === S.stop && st.exitU > 0);
+      D.side[k].setAttribute('fill', hit ? '#fee2e2' : '#f8fafc'); D.side[k].setAttribute('stroke', hit ? NO : GREY); D.side[k].setAttribute('stroke-width', hit ? 3.5 : 1.4);
+    }
+    // התוצאה נכתבת בתוך השלב, מתחת לשאלה
+    const r = been && (!now || st.res) ? S.res[k] || '' : '';
+    if (D.res[k].dataset.v !== r) { D.res[k].dataset.v = r; D.res[k].textContent = r; D.q[k].setAttribute('y', N[k].y + (r ? -3 : 4.5)); }
+    D.res[k].setAttribute('fill', k === S.stop || (S.stop === 'rpm' && k === 'scan') ? NO : YES);
+  });
+  // המצלמה: השלב הנוכחי ושכניו. "כל התרשים" מראה הכול
+  const h = full ? HV : wide.matches ? 372 : 300;
+  const y = full ? -4 : clamp(st.focus - h / 2, -6, HV - h);
+  cv.setAttribute('viewBox', `0 ${y.toFixed(1)} ${WV} ${h}`);
   return st;
 }
+const wide = matchMedia('(min-width: 620px)');
 
 /* =========================================================================
    דף הבדיקות
@@ -220,29 +243,29 @@ function buildSheet() {
   gsvg.replaceChildren(); G = {};
   const S = SC[cur];
   document.getElementById('gTitle').textContent = 'דף בדיקות';
-  el('line', { x1: 10, x2: 390, y1: 24, y2: 24, stroke: '#cbd5e1' }, gsvg);
-  [[388, 'בדיקה'], [292, 'כלי'], [196, 'תוצאה'], [86, 'החלטה'], [30, 'דקות']].forEach(([x, t]) => lbl(gsvg, x, 17, t, { size: 8.5, bold: true, fill: '#1c2333', anchor: x === 30 ? 'middle' : 'end' }));
+  [[326, 'בדיקה וכלי'], [202, 'תוצאה'], [84, 'החלטה']].forEach(([x, t]) => lbl(gsvg, x, 16, t, { bold: true, fill: INK, anchor: 'end' }));
+  el('line', { x1: 2, x2: 328, y1: 23, y2: 23, stroke: '#94a3b8', 'stroke-width': 1.5 }, gsvg);
   const steps = path(S).filter((k) => TEST[k]);
   G.rows = steps.map((k, i) => {
-    const y = 40 + i * 21, g = el('g', { opacity: 0 }, gsvg);
+    const y = 28 + i * 35, g = el('g', { opacity: 0 }, gsvg);
     const stop = k === S.stop;
-    el('rect', { x: 10, y: y - 12, width: 380, height: 19, rx: 4, fill: stop ? '#fef2f2' : '#f8fafc' }, g);
-    lbl(g, 388, y + 2, TEST[k].short, { size: 7.8, anchor: 'end', bold: true, fill: '#1c2333' });
-    lbl(g, 292, y + 2, TEST[k].tool, { size: 7.8, anchor: 'end' });
-    lbl(g, 196, y + 2, S.res[k], { size: 7.8, anchor: 'end', fill: stop ? '#b91c1c' : '#1c2333' });
-    lbl(g, 86, y + 2, N[k].kind === 'dia' ? (stop ? 'לא: לענף' : 'כן: ממשיכים') : 'ממשיכים', { size: 7.8, anchor: 'end', bold: true, fill: stop ? '#b91c1c' : '#16a34a' });
-    lbl(g, 30, y + 2, String(TEST[k].min), { size: 7.8 });
+    el('rect', { x: 2, y, width: 326, height: 32, rx: 4, fill: stop ? '#fef2f2' : '#f4f6fa' }, g);
+    lbl(g, 324, y + 14, TEST[k].short, { anchor: 'end', bold: true, fill: INK, halo: false });
+    lbl(g, 324, y + 28, TEST[k].tool, { size: 12, anchor: 'end', halo: false });
+    lbl(g, 202, y + 20, S.res[k].replace('דחיסה ', ''), { anchor: 'end', bold: stop, fill: stop ? NO : INK, halo: false });
+    lbl(g, 84, y + 14, N[k].kind === 'dia' ? (stop ? 'לא: לענף' : 'כן: ממשיכים') : stop ? 'נמצא' : 'ממשיכים', { size: 12.5, anchor: 'end', bold: true, fill: stop ? NO : YES, halo: false });
+    lbl(g, 84, y + 28, `${TEST[k].min} דק׳`, { size: 12, anchor: 'end', halo: false });
     return { g, k };
   });
-  G.find = lbl(gsvg, 200, 186, '', { size: 9.5, bold: true, fill: '#b91c1c' });
-  G.tot = lbl(gsvg, 200, 204, '', { size: 8.5 });
+  G.find = lbl(gsvg, 165, 259, '', { size: 13, bold: true, fill: NO });
+  G.tot = lbl(gsvg, 165, 279, '', { size: 12.5 });
 }
 function drawSheet(st) {
   let tot = 0, n = 0;
-  G.rows.forEach((r) => { const j = st.p.indexOf(r.k); const on = j <= st.i; r.g.setAttribute('opacity', on ? 1 : 0); if (on) { tot += TEST[r.k].min; n++; } });
-  const fin = st.done && (st.exitU > 0.5 || st.k === 'mech');
-  G.find.textContent = fin ? `הממצא: ${SC[cur].find}` : '';
-  G.tot.textContent = `בדיקות: ${n} · זמן בערך: ${tot} דקות (לדוגמה)`;
+  G.rows.forEach((r) => { const j = st.p.indexOf(r.k); const on = j < st.i || (j === st.i && st.res); r.g.setAttribute('opacity', on ? 1 : 0); if (on) { tot += TEST[r.k].min; n++; } });
+  const fin = st.done && st.exitU > 0.9;
+  G.find.textContent = fin ? SC[cur].find : '';
+  G.tot.textContent = `${n} בדיקות · בערך ${tot} דקות (לדוגמה)`;
   return { tot, n, fin };
 }
 
@@ -252,7 +275,7 @@ document.body.dataset.layout = q.get('layout') || 'sheet';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
 const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*|\d[\d.,]*(?:\s?bar)?/g, (m) => I(m)))).join('');
-const Tof = (S) => (path(S).length - 1) * STEP + 3;
+const Tof = (S) => (path(S).length - 1) * STEP + 6;
 function show(i) {
   if (i === cur) return;
   cur = i; time = 0;
@@ -299,6 +322,7 @@ function loop(now) {
 const playBtn = document.getElementById('play');
 function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
 playBtn.onclick = () => setPlaying(!playing);
+document.getElementById('full').onclick = (e) => { full = !full; e.target.setAttribute('aria-pressed', String(full)); render(); };
 document.getElementById('time').oninput = (e) => { time = +e.target.value; render(); };
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
 addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });

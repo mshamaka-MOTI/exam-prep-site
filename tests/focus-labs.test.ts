@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { START as GS, speedKmh, rpmAt, shifts, gearAt } from '../src/lib/gearsaw.ts';
 import { kin, aTdc, aBdc, vMaxAngle, halfAngle, vMean } from '../src/lib/piston.ts';
-import { START as ML, cycle, psi, tempAt, particle, phaseAt } from '../src/lib/mollier.ts';
+import { START as ML, cycle, psi, tempAt, particle, phaseAt, pipeAt } from '../src/lib/mollier.ts';
 import { PINS, reading, decode } from '../src/lib/obd.ts';
 
 // מעבדות מיקוד אביב תשפ"ז: החישובים זהים לדוגמאות שבשיעורים
@@ -65,6 +65,17 @@ test('שקע האבחון: הפינים העיקריים, המדידות ופע�
 });
 
 // קישורי התרגול: כל שאלה קיימת ושייכת לנושא שבו המעבדה מוצגת; המעבדה רשומה בשיעור ויש לה מקום בטקסט
+test('מולייר: המסלול במעגל רציף, והקרר בו באותו קטע כמו בדיאגרמה', () => {
+  for (let i = 0; i < 7; i++) assert.deepEqual(pipeAt(i, 1), pipeAt((i + 1) % 7, 0));
+  for (let t = 0; t < 1; t += 0.05) {
+    const q = particle({ ...ML, t }), [x, y] = pipeAt(q.i, q.f);
+    if (q.part === 'cond') assert.ok(y < 128); // למעלה
+    if (q.part === 'evap') assert.ok(y > 128); // למטה
+    if (q.part === 'comp') assert.ok(x > 300);
+    if (q.part === 'valve') assert.ok(x < 120);
+  }
+});
+
 const LABS: [string, string][] = [['GearSawLab', 'gear-saw'], ['PistonKinLab', 'piston-kin'], ['MollierLab', 'mollier'], ['ObdDlcLab', 'obd-dlc']];
 for (const [f, id] of LABS) test('תרגול ומיקום: ' + f, () => {
   const src = readFileSync(`src/components/labs/${f}.astro`, 'utf8');

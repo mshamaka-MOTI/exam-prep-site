@@ -7,42 +7,10 @@ import LabPractice from './LabPractice.astro';
 import '../../styles/labs.css';
 import { url } from '../../lib/url';
 import { diffState, STATES } from '../../lib/differential';
+import { sideBody } from '../../lib/diff-gears';
 
-// פסים על משטח שמסתובב: הפסים זזים כשהחלק מסתובב (מבט מהצד על גל או גלגל)
-type Strip = { id: string; x: number; y: number; w: number; h: number; dir: 'v' | 'h'; sp: number };
-const STRIPS: Strip[] = [
-  { id: 'wl', x: 16, y: 172, w: 40, h: 88, dir: 'v', sp: 11 },
-  { id: 'wr', x: 364, y: 172, w: 40, h: 88, dir: 'v', sp: 11 },
-  { id: 'al', x: 58, y: 210, w: 122, h: 12, dir: 'v', sp: 8 },
-  { id: 'ar', x: 240, y: 210, w: 124, h: 12, dir: 'v', sp: 8 },
-  { id: 'sl', x: 180, y: 184, w: 12, h: 64, dir: 'v', sp: 6 },
-  { id: 'sr', x: 228, y: 184, w: 12, h: 64, dir: 'v', sp: 6 },
-  { id: 'cl', x: 150, y: 160, w: 12, h: 112, dir: 'v', sp: 10 },
-  { id: 'cr', x: 258, y: 160, w: 12, h: 112, dir: 'v', sp: 10 },
-  { id: 'rg', x: 272, y: 146, w: 14, h: 146, dir: 'v', sp: 6 },
-  { id: 'pn', x: 286, y: 128, w: 30, h: 18, dir: 'h', sp: 6 },
-  { id: 'ps', x: 294, y: 22, w: 12, h: 106, dir: 'h', sp: 6 },
-];
-const lines = (s: Strip) => {
-  const out: string[] = [];
-  if (s.dir === 'v') for (let y = s.y - s.sp; y <= s.y + s.h + s.sp; y += s.sp) out.push(`M${s.x} ${y}H${s.x + s.w}`);
-  else for (let x = s.x - s.sp; x <= s.x + s.w + s.sp; x += s.sp) out.push(`M${x} ${s.y}V${s.y + s.h}`);
-  return out.join('');
-};
-// שיני הסטליט (מבט מול הציר שלו)
-const teeth = Array.from({ length: 10 }, (_, k) => k * 36);
-
+// הציור הראשי: הראשית (0,0) היא מרכז הדיפרנציאל. אורך ורוחב לא בקנה מידה, יחס השיניים כן (16:10, ‏39:10)
 // "בונים דיפרנציאל בחמישה צעדים": סכמה קטנה של הסרן מתחת למפת הפנייה (y ≥ 168)
-const BSTRIPS: Strip[] = [
-  { id: 'wl', x: 14, y: 196, w: 32, h: 72, dir: 'v', sp: 10 },
-  { id: 'wr', x: 374, y: 196, w: 32, h: 72, dir: 'v', sp: 10 },
-  { id: 'al', x: 46, y: 226, w: 124, h: 12, dir: 'v', sp: 8 },
-  { id: 'ar', x: 250, y: 226, w: 124, h: 12, dir: 'v', sp: 8 },
-  { id: 'so', x: 46, y: 226, w: 328, h: 12, dir: 'v', sp: 8 },
-  { id: 'cl', x: 158, y: 192, w: 10, h: 80, dir: 'v', sp: 9 },
-  { id: 'cr', x: 252, y: 192, w: 10, h: 80, dir: 'v', sp: 9 },
-  { id: 'rg', x: 264, y: 182, w: 12, h: 100, dir: 'v', sp: 6 },
-];
 const BSTEPS = ['ציר אחד', 'חותכים', 'סטליט', 'בית ועטרה', 'פנייה'];
 
 // ארבעה מצבים עצורים זה ליד זה (לשלב "מצבים מרכזיים")
@@ -90,165 +58,105 @@ const qHref = (id: string, group: string) => {
   <h2>התנסות: איך הדיפרנציאל מחלק את הסיבוב</h2>
   <div class="lab-meta">
     <p><span class="chip">כ־10 דקות</span> מבט מלמעלה על סרן מניע. הכוח מגיע מ<b>גל ההינע</b> אל <b>הסבבת</b> (Pinion), ממנה אל <b>העטרה</b> (Crown wheel / Ring gear) ו<b>בית הדיפרנציאל</b> (Carrier). בתוך הבית <b>הסטליטים</b> (Spider gears, גלגלי הלוויין) מעבירים את הסיבוב אל שני <b>הפלנטורים</b> (Side gears, גלגלי הצד), ומהם לצירי הגלגלים.</p>
-    <p>שימו לב לפסים: הם זזים כשהחלק מסתובב. בשולי הבית, בעטרה ובצירים הם זזים בכיוון הנסיעה. הסטליט באמצע מסתובב <b>על הציר שלו</b> רק כשיש הפרש בין הגלגלים.</p>
+    <p>שימו לב לפסים: הם זזים כשהחלק מסתובב. שני הסטליטים נעים תמיד יחד עם הבית. הסימן האדום מראה מתי הם מסתובבים גם <b>על הציר שלהם</b>, וזה קורה רק כשיש הפרש בין הגלגלים. הכפתור <b>מבט מתוך הבית</b> עוצר את הבית ומראה רק את ההפרש.</p>
   </div>
   <Narration lab="differential" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 540" role="img" aria-labelledby="lab-df-t" class="df">
-        <title id="lab-df-t">סרן מניע במבט מלמעלה: גל הינע וסבבת, עטרה, בית דיפרנציאל, סטליט, שני פלנטורים, צירים ושני גלגלים. למעלה מפת הפנייה, למטה מאזניים של סל"ד הגלגלים, מבט לאורך הסרן, ומבט מתוך הבית שמראה את שני הפלנטורים זזים הפוך זה לזה ואת הסטליט שמסתובב ביניהם</title>
+      <div class="meter-row df-scenes" role="group" aria-label="מצב הנסיעה">
+        <button type="button" class="btn" data-scene="straight" aria-pressed="true">נסיעה ישרה</button>
+        <button type="button" class="btn" data-scene="turn" aria-pressed="false">פנייה</button>
+        <button type="button" class="btn" data-scene="ice" aria-pressed="false">גלגל על קרח</button>
+        <button type="button" class="btn" data-scene="lock" aria-pressed="false">קרח עם נעילה</button>
+      </div>
+      <svg viewBox="0 0 420 412" role="img" aria-labelledby="lab-df-t" class="df df-main">
+        <title id="lab-df-t">סרן מניע במבט מלמעלה, חתוך כדי לראות פנימה: גל הינע וסבבת, עטרה, בית דיפרנציאל, סטליט על הציר שלו, שני פלנטורים, צירים ושני גלגלים. חץ מעל כל גלגל מראה את המהירות שלו, ומתחת לכל גלגל כתובים הסל"ד והמומנט</title>
         <defs>
-          {STRIPS.map((s) => <clipPath id={`df-c-${s.id}`}><rect x={s.x} y={s.y} width={s.w} height={s.h} rx="3" /></clipPath>)}
-          <clipPath id="df-c-map"><rect x="0" y="0" width="272" height="132" /></clipPath>
-          <clipPath id="df-c-rk"><rect x="8" y="426" width="404" height="104" /></clipPath>
+          <pattern id="df-ice-p" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="14" height="14" fill="#e0f2fe" /><path d="M0 7H8" stroke="#38bdf8" stroke-width="1.5" /></pattern>
+          <marker id="df-ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.7" markerHeight="2.7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke" /></marker>
         </defs>
+        <rect x="362" y="126" width="56" height="156" rx="10" class="df-ice" />
+        <text x="415" y="20" class="df-s df-b df-map-t" text-anchor="start"></text>
+        <text x="415" y="40" class="df-s df-sub" text-anchor="start"></text>
 
-        <!-- מפת הפנייה -->
-        <g clip-path="url(#df-c-map)">
-          <rect x="2" y="2" width="268" height="128" rx="8" class="df-map" />
-          <path class="df-path df-path-l" d="" />
-          <path class="df-path df-path-r" d="" />
-          <rect x="129" y="102" width="12" height="20" rx="3" class="df-car" />
-        </g>
-        <text x="264" y="16" class="df-s df-map-t" text-anchor="start"></text>
-        <text x="264" y="124" class="df-s df-stuck" text-anchor="start"></text>
-        <text x="264" y="36" class="df-s df-rad df-rad-r" text-anchor="start"></text>
-        <text x="264" y="54" class="df-s df-rad df-rad-l" text-anchor="start"></text>
-
-        <!-- קרח מתחת לגלגל ימין -->
-        <rect x="356" y="162" width="58" height="108" rx="10" class="df-ice" />
-
-        <!-- גלגלים וצירים -->
-        <g class="lab-hot" data-part="wheel">
-          <rect x="16" y="172" width="40" height="88" rx="6" class="df-tire" />
-          <rect x="364" y="172" width="40" height="88" rx="6" class="df-tire" />
-          <path d={lines(STRIPS[0])} clip-path="url(#df-c-wl)" class="df-mk df-mk-tire df-st-wl" />
-          <path d={lines(STRIPS[1])} clip-path="url(#df-c-wr)" class="df-mk df-mk-tire df-st-wr" />
-        </g>
-        <g class="lab-hot" data-part="axle">
-          <rect x="58" y="210" width="122" height="12" class="df-axle df-c-l" />
-          <rect x="240" y="210" width="124" height="12" class="df-axle df-c-r" />
-          <path d={lines(STRIPS[2])} clip-path="url(#df-c-al)" class="df-mk df-st-al" />
-          <path d={lines(STRIPS[3])} clip-path="url(#df-c-ar)" class="df-mk df-st-ar" />
-        </g>
-
-        <!-- בית הדיפרנציאל -->
-        <g class="lab-hot" data-part="carrier">
-          <rect x="150" y="160" width="120" height="112" rx="10" class="df-carrier" />
-          <rect x="150" y="160" width="12" height="112" rx="3" class="df-band" />
-          <rect x="258" y="160" width="12" height="112" rx="3" class="df-band" />
-          <path d={lines(STRIPS[6])} clip-path="url(#df-c-cl)" class="df-mk df-st-cl" />
-          <path d={lines(STRIPS[7])} clip-path="url(#df-c-cr)" class="df-mk df-st-cr" />
-          <line x1="210" y1="166" x2="210" y2="266" class="df-pin" />
-        </g>
-        <!-- מצמדי LSD ונעילה -->
-        <g class="df-lsd">
-          <path d="M166 196v40M170 196v40M174 196v40M246 196v40M250 196v40M254 196v40" />
-        </g>
-        <g class="df-lock"><rect x="240" y="226" width="18" height="8" rx="2" /></g>
-
-        <!-- פלנטורים -->
-        <g class="lab-hot" data-part="side">
-          <path d="M180 190 L192 184 V248 L180 242 Z" class="df-side df-c-l" />
-          <path d="M240 190 L228 184 V248 L240 242 Z" class="df-side df-c-r" />
-          <path d={lines(STRIPS[4])} clip-path="url(#df-c-sl)" class="df-mk df-st-sl" />
-          <path d={lines(STRIPS[5])} clip-path="url(#df-c-sr)" class="df-mk df-st-sr" />
-        </g>
-        <!-- סטליט: רואים אותו מול הציר שלו -->
-        <g class="lab-hot" data-part="spider">
-          <g class="df-spider">
-            <circle cx="210" cy="216" r="15" class="df-sp" />
-            {teeth.map((a) => <rect x="207" y="197" width="6" height="6" rx="1" class="df-sp" transform={`rotate(${a} 210 216)`} />)}
-            <rect x="207" y="201.5" width="6" height="12" rx="2" class="rot-mark" />
-            <circle cx="210" cy="216" r="3.5" class="df-hub" />
+        <g transform="translate(210 204)">
+          <!-- חצי מהירות מעל הגלגלים -->
+          <path class="df-arr df-arr-l" d="" /><path class="df-arr df-arr-r" d="" />
+          <!-- גלגלים וצירים -->
+          <g class="lab-hot" data-part="wheel">
+            <rect x="-204" y="-70" width="44" height="140" rx="7" class="df-tire" />
+            <rect x="160" y="-70" width="44" height="140" rx="7" class="df-tire" />
+            <path class="df-tread df-w-l" d="" /><path class="df-tread df-w-r" d="" />
+            <path class="df-one df-w1-l" d="" /><path class="df-one df-w1-r" d="" />
+          </g>
+          <g class="lab-hot" data-part="axle">
+            <rect x="-160" y="-8" width="92" height="16" class="df-axle df-c-l" />
+            <rect x="68" y="-8" width="92" height="16" class="df-axle df-c-r" />
+            <path class="df-spl df-a-l" d="" /><path class="df-spl df-a-r" d="" />
+          </g>
+          <!-- בית הדיפרנציאל, חתוך -->
+          <g class="lab-hot" data-part="carrier">
+            <rect x="-88" y="-86" width="176" height="172" rx="12" class="df-carrier" />
+            <rect x="-75" y="-77" width="150" height="154" rx="5" class="df-inside" />
+            <path class="df-lug" d="" />
+          </g>
+          <!-- עטרה: רק החלק שמעבר לבית (חתך) -->
+          <g class="lab-hot df-drive" data-part="ring">
+            <path d="M48 -84H60V-116H48ZM48 84H60V116H48Z" class="df-flange" />
+            <path d="M30 -118L23.5 -90H48V-120H32ZM30 118L23.5 90H48V120H32Z" class="df-ring" />
+            <path class="df-spl df-rg" d="" />
+          </g>
+          <g class="df-drive lab-hot" data-part="pinion">
+            <rect x="-9" y="-200" width="18" height="84" rx="3" class="df-shaft" />
+            <path d="M-30 -118L-23 -90H23L30 -118Z" class="df-pinion" />
+            <path class="df-pt" d="" /><path class="df-spl df-ps" d="" />
+          </g>
+          <!-- גלגלי השיניים בתוך הבית -->
+          <g class="dg df-gears">
+            <g class="lab-hot" data-part="spider"><path class="dg-f-body dg-sp" /><path class="dg-f-face dg-sp" /><path class="dg-f-ribs dg-rib" /></g>
+            <g class="lab-hot" data-part="side">
+              <path d={sideBody(-1)} class="dg-side dg-l" /><path class="dg-tl dg-tooth-l" />
+              <path d={sideBody(1)} class="dg-side dg-r" /><path class="dg-tr dg-tooth-r" />
+            </g>
+            <g class="df-lsd"><path d="M-58 -46V-20M-63 -46V-20M-68 -46V-20M-58 46V20M-63 46V20M-68 46V20M58 -46V-20M63 -46V-20M68 -46V-20M58 46V20M63 46V20M68 46V20" /></g>
+            <g class="df-lock"><path d="M50 -44H76V-24H50ZM50 44H76V24H50Z" /></g>
+            <path class="dg-pin" />
+            <g class="lab-hot" data-part="spider"><path class="dg-n-body dg-sp" /><path class="dg-n-ribs dg-rib" /><path class="dg-n-face dg-sp" /><path class="dg-mark" /><path class="dg-hub" /></g>
           </g>
         </g>
 
-        <!-- עטרה וסבבת וגל ההינע -->
-        <g class="lab-hot" data-part="ring">
-          <rect x="272" y="146" width="14" height="146" rx="3" class="df-ring" />
-          <path d={lines(STRIPS[8])} clip-path="url(#df-c-rg)" class="df-mk df-st-rg" />
-        </g>
-        <g class="lab-hot" data-part="pinion">
-          <path d="M290 128 H312 L318 146 H284 Z" class="df-pinion" />
-          <path d={lines(STRIPS[9])} clip-path="url(#df-c-pn)" class="df-mk df-st-pn" />
-          <rect x="294" y="22" width="12" height="106" rx="3" class="df-shaft" />
-          <path d={lines(STRIPS[10])} clip-path="url(#df-c-ps)" class="df-mk df-st-ps" />
-        </g>
-
         <!-- תוויות -->
-        <text x="312" y="16" class="df-s" text-anchor="middle">מגל ההינע ↓</text>
-        <text x="322" y="141" class="df-s df-b" text-anchor="end">סבבת</text>
-        <text x="290" y="200" class="df-s df-b" text-anchor="end">עטרה</text>
-        <text x="210" y="155" class="df-s df-b" text-anchor="middle">בית</text>
-        <text x="210" y="190" class="df-s" text-anchor="middle">סטליט</text>
-        <text x="210" y="264" class="df-s" text-anchor="middle">פלנטורים</text>
-        <text x="36" y="276" class="df-s df-b df-k-l" text-anchor="middle">שמאל</text>
-        <text x="384" y="276" class="df-s df-b df-k-r" text-anchor="middle">ימין</text>
-        <text x="385" y="168" class="df-s df-ice-t" text-anchor="middle">קרח</text>
-        <text x="210" y="288" class="df-warn" text-anchor="middle"></text>
-
-        <!-- מאזניים: נקודת התמיכה = הבית, הקצוות = הגלגלים. המרכז תמיד בגובה הבית -->
-        <rect x="8" y="296" width="270" height="100" rx="8" class="df-scr" />
-        <text x="270" y="312" class="df-s" text-anchor="start">מאזניים: סל"ד הגלגלים</text>
-        <line x1="20" x2="266" y1="376" y2="376" class="df-zero" />
-        <text x="18" y="374" class="df-s df-zero-t" text-anchor="end">0</text>
-        <path d="M143 346 L136 376 L150 376 Z" class="df-fulcrum" />
-        <line x1="43" y1="354" x2="243" y2="354" class="df-beam" />
-        <circle cx="43" cy="354" r="6" class="df-bead df-bead-l" />
-        <circle cx="243" cy="354" r="6" class="df-bead df-bead-r" />
-        <circle cx="143" cy="354" r="4.5" class="df-bead df-bead-c" />
-        <text x="43" y="340" class="df-v df-bv-l" text-anchor="middle" dir="ltr"></text>
-        <text x="143" y="340" class="df-v df-bv-c" text-anchor="middle" dir="ltr"></text>
-        <text x="243" y="340" class="df-v df-bv-r" text-anchor="middle" dir="ltr"></text>
-        <text x="43" y="392" class="df-s df-k-l" text-anchor="middle">שמאל</text>
-        <text x="143" y="392" class="df-s df-mute" text-anchor="middle">בית</text>
-        <text x="243" y="392" class="df-s df-k-r" text-anchor="middle">ימין</text>
-        <text x="143" y="330" class="df-s df-mute df-beam-k" text-anchor="middle"></text>
-
-        <!-- מבט לאורך הסרן: הבית מסתובב עם העטרה -->
-        <rect x="288" y="296" width="126" height="100" rx="8" class="df-scr" />
-        <g class="df-side-view">
-          <circle cx="351" cy="350" r="36" class="df-ring-face" />
-          <circle cx="351" cy="350" r="24" class="df-carrier" />
-          <line x1="351" y1="328" x2="351" y2="372" class="df-pin" />
-          <rect x="345" y="326" width="12" height="9" rx="2" class="df-sp" />
-          <rect x="345" y="365" width="12" height="9" rx="2" class="df-sp" />
-          <rect x="375" y="346" width="13" height="8" rx="2.5" class="rot-mark" />
-        </g>
-        <circle cx="351" cy="350" r="4" class="df-hub" />
-        <text x="351" y="309" class="df-s" text-anchor="middle">מבט לאורך הסרן</text>
-
-        <!-- מבט מתוך הבית: מסתובבים יחד עם הבית, ורואים רק את ההפרש -->
-        <rect x="8" y="402" width="404" height="132" rx="8" class="df-scr" />
-        <text x="404" y="418" class="df-s df-b" text-anchor="start">רוכבים על הבית: מה זז ביחס אליו</text>
-        <g clip-path="url(#df-c-rk)">
-          <rect x="150" y="410" width="16" height="130" class="df-rack df-c-l" />
-          <rect x="254" y="410" width="16" height="130" class="df-rack df-c-r" />
-          <path class="df-rk df-rk-l" d="M150 394h16M150 404h16M150 414h16M150 424h16M150 434h16M150 444h16M150 454h16M150 464h16M150 474h16M150 484h16M150 494h16M150 504h16M150 514h16M150 524h16M150 534h16M150 544h16M150 554h16" />
-          <path class="df-rk df-rk-r" d="M254 394h16M254 404h16M254 414h16M254 424h16M254 434h16M254 444h16M254 454h16M254 464h16M254 474h16M254 484h16M254 494h16M254 504h16M254 514h16M254 524h16M254 534h16M254 544h16M254 554h16" />
-        </g>
-        <g class="df-rk-sp">
-          <circle cx="210" cy="474" r="38" class="df-sp" />
-          {Array.from({ length: 12 }, (_, k) => k * 30).map((a) => <rect x="206" y="430" width="8" height="8" rx="1.5" class="df-sp" transform={`rotate(${a} 210 474)`} />)}
-          <rect x="206" y="440" width="8" height="18" rx="2" class="rot-mark" />
-          <circle cx="210" cy="474" r="5" class="df-hub" />
-        </g>
-        <text x="80" y="466" class="df-s df-k-l" text-anchor="middle">פלנטור שמאל</text>
-        <text x="80" y="488" class="df-v df-rv-l" text-anchor="middle" dir="ltr"></text>
-        <text x="340" y="466" class="df-s df-k-r" text-anchor="middle">פלנטור ימין</text>
-        <text x="340" y="488" class="df-v df-rv-r" text-anchor="middle" dir="ltr"></text>
-        <text x="210" y="528" class="df-s df-rk-note" text-anchor="middle"></text>
+        <g class="df-lead"><path d="M108 172L158 184" /><path d="M310 172L262 184" /><path class="df-lead-s" d="" /></g>
+        <text x="166" y="40" class="df-s" text-anchor="middle">גל הינע</text>
+        <text x="152" y="106" class="df-s" text-anchor="middle">סבבת</text>
+        <text x="296" y="104" class="df-s" text-anchor="middle">עטרה</text>
+        <text x="102" y="126" class="df-s" text-anchor="middle">בית</text>
+        <text x="84" y="164" class="df-s df-k-l" text-anchor="middle">פלנטור</text>
+        <text x="332" y="164" class="df-s df-k-r" text-anchor="middle">פלנטור</text>
+        <text x="166" y="316" class="df-s df-k-s" text-anchor="middle">סטליט (לוויין)</text>
+        <text x="331" y="262" class="df-s df-ice-t" text-anchor="middle">קרח</text>
+        <text x="331" y="240" class="df-s df-lsd-t" text-anchor="middle">מצמדים</text>
+        <text x="331" y="240" class="df-s df-lock-t" text-anchor="middle">נעילה</text>
+        <text x="54" y="300" class="df-s df-b df-k-l df-nm-l" text-anchor="middle"></text>
+        <text x="366" y="300" class="df-s df-b df-k-r df-nm-r" text-anchor="middle"></text>
+        <text x="54" y="320" class="df-v df-bv-l" text-anchor="middle" dir="ltr"></text>
+        <text x="366" y="320" class="df-v df-bv-r" text-anchor="middle" dir="ltr"></text>
+        <text x="54" y="340" class="df-v df-tq df-tv-l" text-anchor="middle" dir="ltr"></text>
+        <text x="366" y="340" class="df-v df-tq df-tv-r" text-anchor="middle" dir="ltr"></text>
+        <text x="210" y="346" class="df-s df-b df-bv-c" text-anchor="middle"></text>
+        <text x="210" y="374" class="df-eq" text-anchor="middle" dir="ltr"></text>
+        <text x="210" y="399" class="df-s df-note-t" text-anchor="middle"></text>
       </svg>
       <div class="motion-ctl df-motion" role="group" aria-label="שליטה באנימציה">
         <button type="button" class="motion-btn motion-play df-play"></button>
         <button type="button" class="motion-btn df-step">צעד <span aria-hidden="true">←</span></button>
+        <button type="button" class="motion-btn df-ride-btn" aria-pressed="false">מבט מתוך הבית</button>
         <span class="motion-step df-slow" aria-hidden="true">התנועה מואטת</span>
       </div>
       <figcaption class="lab-cap">
         <span><b>הכלל:</b> <bdi dir="ltr">n<sub>L</sub> + n<sub>R</sub> = 2 · n<sub>carrier</sub></bdi>. סכום הסל"ד של שני הגלגלים שווה תמיד לפעמיים הסל"ד של הבית (בדיפרנציאל פתוח). כלומר, הממוצע של שני הגלגלים = הבית.</span>
         <span><b>מומנט:</b> בדיפרנציאל פתוח המומנט מתחלק <b>שווה</b> בין שני הגלגלים, ולכן הגלגל עם האחיזה הנמוכה קובע כמה מומנט כל אחד מקבל.</span>
-        <span>רוחב המסלול 1.5 מ׳, סטליט עם 10 שיניים ופלנטור עם 16, יחס סופי 3.9. הערכים לדוגמה.</span>
+        <span>החץ מעל כל גלגל מראה את המהירות שלו. רוחב המסלול 1.5 מ׳, סטליט עם 10 שיניים ופלנטור עם 16, סבבת עם 10 ועטרה עם 39 (יחס 3.9). הערכים לדוגמה, והמידות לא בקנה מידה.</span>
       </figcaption>
       <div class="meter df-ctl" aria-label="פקדים">
         <label class="df-row">רדיוס פנייה (שמאלה) <input type="range" min="0" max="100" value="0" class="df-turn lab-theta" aria-describedby="df-turn-v"> <b id="df-turn-v" class="df-turnv">ישר</b></label>
@@ -286,10 +194,9 @@ const qHref = (id: string, group: string) => {
 
   <h3 class="df-h" id="df-build-h">למה צריך דיפרנציאל? בונים אותו בחמישה צעדים</h3>
   <div class="dfb-wrap">
-    <svg viewBox="0 0 420 306" role="img" aria-labelledby="dfb-t" class="df dfb" data-s="1">
+    <svg viewBox="0 0 420 332" role="img" aria-labelledby="dfb-t" class="df dfb" data-s="1">
       <title id="dfb-t">למעלה: מבט מלמעלה על רכב בפנייה שמאלה, עם הדרך של הגלגל הפנימי (כחול) והחיצוני (כתום). למטה: הסרן, שנבנה צעד אחר צעד מציר אחד רציף עד דיפרנציאל שלם</title>
       <defs>
-        {BSTRIPS.map((s) => <clipPath id={`dfb-c-${s.id}`}><rect x={s.x} y={s.y} width={s.w} height={s.h} rx="3" /></clipPath>)}
         <clipPath id="dfb-c-map"><rect x="2" y="2" width="416" height="158" rx="8" /></clipPath>
       </defs>
       <!-- מפה -->
@@ -314,63 +221,51 @@ const qHref = (id: string, group: string) => {
       <text x="410" y="140" class="df-s dfb-m4 dfb-hl" text-anchor="start"></text>
 
       <!-- סכמת הסרן -->
-      <rect x="2" y="168" width="416" height="136" rx="8" class="df-scr" />
-      <g class="dfb-wheels">
-        <rect x="14" y="196" width="32" height="72" rx="6" class="df-tire" />
-        <rect x="374" y="196" width="32" height="72" rx="6" class="df-tire" />
-        <path d={lines(BSTRIPS[0])} clip-path="url(#dfb-c-wl)" class="df-mk df-mk-tire dfb-st-wl" />
-        <path d={lines(BSTRIPS[1])} clip-path="url(#dfb-c-wr)" class="df-mk df-mk-tire dfb-st-wr" />
-      </g>
-      <g class="dfb-solid">
-        <rect x="46" y="226" width="328" height="12" class="df-axle dfb-c-solid" />
-        <path d={lines(BSTRIPS[4])} clip-path="url(#dfb-c-so)" class="df-mk dfb-st-so" />
-      </g>
-      <g class="dfb-halves">
-        <rect x="46" y="226" width="124" height="12" class="df-axle df-c-l" />
-        <rect x="250" y="226" width="124" height="12" class="df-axle df-c-r" />
-        <path d={lines(BSTRIPS[2])} clip-path="url(#dfb-c-al)" class="df-mk dfb-st-al" />
-        <path d={lines(BSTRIPS[3])} clip-path="url(#dfb-c-ar)" class="df-mk dfb-st-ar" />
-        <path d="M206 214 l8 12 l-8 12 l8 12" class="dfb-cut" />
-      </g>
-      <g class="dfb-cage">
-        <rect x="158" y="192" width="104" height="80" rx="9" class="df-carrier" />
-        <rect x="158" y="192" width="10" height="80" rx="3" class="df-band" />
-        <rect x="252" y="192" width="10" height="80" rx="3" class="df-band" />
-        <path d={lines(BSTRIPS[5])} clip-path="url(#dfb-c-cl)" class="df-mk dfb-st-cl" />
-        <path d={lines(BSTRIPS[6])} clip-path="url(#dfb-c-cr)" class="df-mk dfb-st-cr" />
-      </g>
-      <g class="dfb-gears">
-        <line x1="210" y1="200" x2="210" y2="264" class="df-pin" />
-        <path d="M170 214 L180 208 V256 L170 250 Z" class="df-side df-c-l" />
-        <path d="M250 214 L240 208 V256 L250 250 Z" class="df-side df-c-r" />
-        <g class="dfb-spider">
-          <circle cx="210" cy="232" r="13" class="df-sp" />
-          {teeth.map((a) => <rect x="207.5" y="215" width="5" height="5" rx="1" class="df-sp" transform={`rotate(${a} 210 232)`} />)}
-          <rect x="207.5" y="219" width="5" height="10" rx="2" class="rot-mark" />
-          <circle cx="210" cy="232" r="3" class="df-hub" />
+      <rect x="2" y="168" width="416" height="162" rx="8" class="df-scr" />
+      <g transform="translate(210 250)">
+        <g class="dfb-wheels">
+          <rect x="-196" y="-36" width="32" height="72" rx="6" class="df-tire" />
+          <rect x="164" y="-36" width="32" height="72" rx="6" class="df-tire" />
+          <path class="df-tread dfb-w-l" d="" /><path class="df-tread dfb-w-r" d="" />
+          <path class="df-one dfb-w1-l" d="" /><path class="df-one dfb-w1-r" d="" />
         </g>
-        <g class="dfb-held">
-          <path d="M198 196h24M198 268h24" />
-          <path d="M200 196l-5 -6M207 196l-5 -6M214 196l-5 -6M221 196l-5 -6M200 268l-5 6M207 268l-5 6M214 268l-5 6M221 268l-5 6" />
+        <g class="dfb-solid"><rect x="-164" y="-6" width="328" height="12" class="df-axle dfb-c-solid" /><path class="df-spl dfb-a-s" d="" /></g>
+        <g class="dfb-halves">
+          <rect x="-164" y="-6" width="126" height="12" class="df-axle df-c-l" />
+          <rect x="38" y="-6" width="126" height="12" class="df-axle df-c-r" />
+          <path class="df-spl dfb-a-l" d="" /><path class="df-spl dfb-a-r" d="" />
+          <path d="M-4 -22l8 12l-8 12l8 12" class="dfb-cut" />
         </g>
-      </g>
-      <g class="dfb-drive">
-        <rect x="264" y="182" width="12" height="100" rx="3" class="df-ring" />
-        <path d={lines(BSTRIPS[7])} clip-path="url(#dfb-c-rg)" class="df-mk dfb-st-rg" />
-        <path d="M266 284 H292 L286 296 H272 Z" class="df-pinion" />
-        <rect x="273" y="296" width="12" height="8" class="df-shaft" />
+        <g transform="scale(0.58)">
+          <g class="dfb-cage">
+            <rect x="-88" y="-86" width="176" height="172" rx="12" class="df-carrier" />
+            <rect x="-75" y="-77" width="150" height="154" rx="5" class="df-inside" />
+            <path class="df-lug dfb-lug" d="" />
+          </g>
+          <g class="dfb-drive">
+            <path d="M48 -84H60V-116H48ZM48 84H60V116H48Z" class="df-flange" />
+            <path d="M30 -118L23.5 -90H48V-120H32ZM30 118L23.5 90H48V120H32Z" class="df-ring" />
+            <path class="df-spl dfb-rg" d="" />
+            <path d="M-30 -118L-23 -90H23L30 -118Z" class="df-pinion" />
+          </g>
+          <g class="dfb-gears dg">
+            <path class="dg-f-body dg-sp" /><path class="dg-f-face dg-sp" /><path class="dg-f-ribs dg-rib" />
+            <path d={sideBody(-1)} class="dg-side dg-l" /><path class="dg-tl dg-tooth-l" />
+            <path d={sideBody(1)} class="dg-side dg-r" /><path class="dg-tr dg-tooth-r" />
+            <path class="dg-pin" />
+            <path class="dg-n-body dg-sp" /><path class="dg-n-ribs dg-rib" /><path class="dg-n-face dg-sp" /><path class="dg-mark" /><path class="dg-hub" />
+          </g>
+        </g>
       </g>
       <!-- תוויות בסכמה -->
-      <text x="30" y="186" class="df-v dfb-n-l df-k-l" text-anchor="middle" dir="ltr" style="direction:ltr"></text>
-      <text x="210" y="186" class="df-v dfb-n-c" text-anchor="middle" dir="ltr"></text>
-      <text x="390" y="186" class="df-v dfb-n-r df-k-r" text-anchor="middle" dir="ltr" style="direction:ltr"></text>
-      <text x="30" y="290" class="df-s df-k-l" text-anchor="middle">שמאל</text>
-      <text x="390" y="290" class="df-s df-k-r" text-anchor="middle">ימין</text>
-      <text x="110" y="216" class="df-s dfb-l-ax" text-anchor="middle"></text>
-      <text x="210" y="290" class="df-s dfb-l-mid" text-anchor="middle"></text>
-      <text x="322" y="210" class="df-s df-b dfb-l-ring" text-anchor="middle">עטרה</text>
-      <text x="342" y="300" class="df-s dfb-l-pin" text-anchor="start">סבבת</text>
-      <text x="410" y="154" class="dfb-mark" text-anchor="start">© מוטיטק</text>
+      <text x="30" y="204" class="df-v dfb-n-l df-k-l" text-anchor="middle" dir="ltr" style="direction:ltr"></text>
+            <text x="390" y="204" class="df-v dfb-n-r df-k-r" text-anchor="middle" dir="ltr" style="direction:ltr"></text>
+      <text x="30" y="306" class="df-s df-k-l" text-anchor="middle">שמאל</text>
+      <text x="390" y="306" class="df-s df-k-r" text-anchor="middle">ימין</text>
+      <text x="100" y="234" class="df-s dfb-l-ax" text-anchor="middle"></text>
+      <text x="195" y="318" class="df-s dfb-l-mid" text-anchor="middle"></text>
+      <text x="272" y="194" class="df-s dfb-l-ring" text-anchor="middle">עטרה</text>
+      <text x="160" y="194" class="df-s dfb-l-pin" text-anchor="middle">סבבת</text>
     </svg>
     <div class="dfb-side">
       <div class="meter-row dfb-tabs" role="group" aria-label="צעדי הבנייה">
@@ -439,112 +334,85 @@ const qHref = (id: string, group: string) => {
 
 <script>
   import { runLab, still, near, type Task } from '../../lib/lab';
-  import { diffState, radiusFromSlider, sliderForRadius, TRACK, type Mode } from '../../lib/differential';
+  import { diffState, radiusFromSlider, sliderForRadius, FINAL, type Mode } from '../../lib/differential';
+  import { bands, drawGears, R_SIDE } from '../../lib/diff-gears';
   const root = document.querySelector<HTMLElement>('[data-lab="differential"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
-    const svg = root.querySelector<SVGSVGElement>('svg.df')!;
+    const svg = root.querySelector<SVGSVGElement>('svg.df-main')!;
     const q = <T extends Element = Element>(s: string) => root.querySelector<T>(s)!;
     const st = {
-      turn: 0, nc: 400, mode: 'open' as Mode, ice: false, paused: false, hide: false,
-      t: 0, a: { wl: 0, wr: 0, al: 0, ar: 0, sl: 0, sr: 0, cl: 0, cr: 0, rg: 0, pn: 0, ps: 0, sp: 0, c: 0 } as Record<string, number>,
+      turn: 0, nc: 400, mode: 'open' as Mode, ice: false, paused: false, hide: false, quiz: false, ride: false,
+      a: { l: 0, r: 0, c: 0 }, // זוויות הגלגלים והבית, ברדיאנים
     };
-    const VIS = 0.06; // האטה: 400 סל"ד נראים כ־24 סל"ד
-    const SP: Record<string, number> = { wl: 11, wr: 11, al: 8, ar: 8, sl: 6, sr: 6, cl: 10, cr: 10, rg: 6, pn: 6, ps: 6 };
+    const VIS = 0.03; // האטה: 400 סל"ד נראים כ־12 סל"ד
     const cur = () => diffState({ R: radiusFromSlider(st.turn), nc: st.nc, mode: st.mode, ice: st.ice });
-
     const step = (dt: number) => {
-      const d = cur();
-      const rev = (n: number) => (n / 60) * VIS * dt; // סיבובים בפריים
-      const sp: Record<string, number> = { wl: d.nL, wr: d.nR, al: d.nL, ar: d.nR, sl: d.nL, sr: d.nR, cl: d.nC, cr: d.nC, rg: d.nC, pn: d.nP, ps: d.nP };
-      for (const k in sp) st.a[k] += rev(sp[k]);
-      st.a.sp += rev(d.nS);
-      st.a.c += rev(d.nC);
-      st.t += dt;
+      const d = cur(), w = (n: number) => (n / 60) * 2 * Math.PI * VIS * dt * (st.ride ? 3 : 1); // מבפנים רואים רק את ההפרש, ולכן מראים אותו מהר יותר
+      st.a.l += w(d.nL); st.a.r += w(d.nR); st.a.c += w(d.nC);
     };
-
-    const map = (R: number) => {
-      const s = 5, cx0 = 135, cy0 = 122, half = (TRACK / 2) * s;
-      if (!isFinite(R)) {
-        return [`M${cx0 - half} ${cy0} V0`, `M${cx0 + half} ${cy0} V0`];
-      }
-      const cx = cx0 - R * s;
-      const arc = (r: number) => {
-        const th = Math.min(Math.PI * 0.95, 150 / (R * s));
-        const pts: string[] = [];
-        for (let i = 0; i <= 40; i++) {
-          const f = (th * i) / 40;
-          pts.push(`${i ? 'L' : 'M'}${(cx + r * Math.cos(f)).toFixed(1)} ${(cy0 - r * Math.sin(f)).toFixed(1)}`);
-        }
-        return pts.join('');
+    // הציור יוצא תמיד מהזוויות, ולכן השיניים נפגשות בכל מצב
+    const draw = (d: ReturnType<typeof cur>) => {
+      const o = st.ride ? st.a.c : 0, l = st.a.l - o, r = st.a.r - o, c = st.a.c - o;
+      const at = (sel: string, v: string) => svg.querySelector(sel)!.setAttribute('d', v);
+      drawGears(svg.querySelector('.df-gears')!, c, l, r);
+      const low = Math.abs(Math.sin(c)) * R_SIDE; // הקו של התווית הולך אחרי הסטליט התחתון
+      at('.df-lead-s', `M172 302L198 ${(214 + low).toFixed(1)}`);
+      at('.df-w-l', bands(-204, -160, 69, 20, l)); at('.df-w-r', bands(160, 204, 69, 20, r));
+      at('.df-w1-l', bands(-204, -160, 69, 1, l)); at('.df-w1-r', bands(160, 204, 69, 1, r));
+      at('.df-a-l', bands(-160, -72, 7, 3, l)); at('.df-a-r', bands(72, 160, 7, 3, r));
+      at('.df-lug', bands(-86, -77, 84, 10, c) + bands(77, 86, 84, 10, c));
+      at('.df-rg', bands(27, 47, 118, 39, st.a.c, 90));
+      // הסבבת מסתובבת פי 3.9: השיניים שלה חולפות משמאל לימין, כי ליד העטרה הן יורדות איתה
+      const pa = st.a.c * FINAL; let pt = '', ps = '';
+      for (let k = 0; k < 10; k++) { const p = pa + (k * Math.PI) / 5, x = Math.sin(p); if (Math.cos(p) > 0.1) pt += `M${(30 * x).toFixed(1)} -117L${(23 * x).toFixed(1)} -91`; }
+      for (let k = 0; k < 3; k++) { const p = pa + (k * 2 * Math.PI) / 3; if (Math.cos(p) > 0.1) ps += `M${(8 * Math.sin(p)).toFixed(1)} -199V-119`; }
+      at('.df-pt', pt); at('.df-ps', ps);
+      // חץ המהירות מעל הגלגל. במבט מתוך הבית: ביחס לבית, ולכן גם אחורה
+      const arrow = (x: number, n: number) => {
+        const v = (st.ride ? (n - d.nC) * 2 : n) / d.nC * 33;
+        if (Math.abs(v) < 2) return '';
+        const len = Math.sign(v) * Math.max(20, Math.min(66, Math.abs(v)));
+        return len > 0 ? `M${x} -78V${(-78 - len + 6).toFixed(1)}` : `M${x} ${-78 + len}V-84`;
       };
-      return [arc(R * s - half), arc(R * s + half)];
+      at('.df-arr-l', st.hide ? '' : arrow(-182, d.nL)); at('.df-arr-r', arrow(182, d.nR));
     };
 
     const set = (sel: string, txt: string) => { q(sel).textContent = txt; };
     const rpm = (n: number) => `${Math.round(n)} rpm`;
     const paint = () => {
       const d = cur();
-      const R = radiusFromSlider(st.turn);
-      // פסים
-      for (const k in SP) {
-        const off = (((st.a[k] * SP[k] * 6) % SP[k]) + SP[k]) % SP[k];
-        const el = svg.querySelector(`.df-st-${k}`)!;
-        el.setAttribute('transform', k === 'pn' || k === 'ps' ? `translate(${off.toFixed(2)} 0)` : `translate(0 ${(-off).toFixed(2)})`);
-      }
-      // סטליט: מסתובב על הציר שלו (כיוון לפי הגלגל המהיר)
-      svg.querySelector('.df-spider')!.setAttribute('transform', `rotate(${(-st.a.sp * 360) % 360} 210 216)`);
-      svg.querySelector('.df-side-view')!.setAttribute('transform', `rotate(${(st.a.c * 360) % 360} 351 350)`);
-      svg.classList.toggle('df-spin', Math.abs(d.nS) > 0.5);
+      const R = radiusFromSlider(st.turn), turning = isFinite(R) && !st.ice, spins = Math.abs(d.nS) > 0.5;
+      draw(d);
+      svg.classList.toggle('df-spin', spins && !st.hide);
       svg.classList.toggle('df-on-ice', st.ice);
       svg.classList.toggle('df-m-lsd', st.mode === 'lsd');
       svg.classList.toggle('df-m-lock', st.mode === 'lock');
-      // מפה
-      const [pl, pr] = map(st.ice ? Infinity : R);
-      svg.querySelector('.df-path-l')!.setAttribute('d', pl);
-      svg.querySelector('.df-path-r')!.setAttribute('d', pr);
-      set('.df-map-t', st.ice ? 'נסיעה ישרה, גלגל ימין על קרח' : isFinite(R) ? `פנייה שמאלה, רדיוס ${R.toFixed(1)} מ׳` : 'נסיעה ישרה');
-      set('.df-stuck', d.stuck ? 'הרכב תקוע' : '');
-      set('.df-warn', d.scrub ? '⚠ נעול בפנייה: הצמיגים נגררים וההינע במאמץ' : '');
-      // רדיוסים במפה: כל גלגל עובר מעגל משלו
-      const kmhOf = (n: number) => (n * 2 * Math.PI * 0.31 * 60) / 1000;
-      if (isFinite(R) && !st.ice) {
-        set('.df-rad-r', `חיצוני: ${(R + TRACK / 2).toFixed(1)} מ׳ · ${Math.round(kmhOf(d.nR))} קמ״ש`);
-        set('.df-rad-l', `פנימי: ${(R - TRACK / 2).toFixed(1)} מ׳ · ${st.hide ? '?' : Math.round(kmhOf(d.nL))} קמ״ש`);
-      } else { set('.df-rad-r', ''); set('.df-rad-l', ''); }
-      // מאזניים: הגובה של כל קצה = סל"ד הגלגל, המרכז = הבית
-      const base = 376, k = 26 / Math.max(d.nC, 1);
-      const yL = base - d.nL * k, yR = base - d.nR * k, yC = base - d.nC * k;
-      const beam = svg.querySelector('.df-beam')!;
-      beam.setAttribute('y1', yL.toFixed(1)); beam.setAttribute('y2', yR.toFixed(1));
-      svg.querySelector('.df-bead-l')!.setAttribute('cy', yL.toFixed(1));
-      svg.querySelector('.df-bead-r')!.setAttribute('cy', yR.toFixed(1));
-      svg.querySelector('.df-bead-c')!.setAttribute('cy', yC.toFixed(1));
-      svg.querySelector('.df-fulcrum')!.setAttribute('d', `M143 ${yC.toFixed(1)} L136 ${base} L150 ${base} Z`);
-      const lbl = (sel: string, y: number, txt: string) => { const t = svg.querySelector(sel)!; t.setAttribute('y', String(Math.max(326, y - 10))); t.textContent = txt; };
-      lbl('.df-bv-l', yL, st.hide ? '?' : String(Math.round(d.nL)));
-      lbl('.df-bv-c', yC, String(Math.round(d.nC)));
-      lbl('.df-bv-r', yR, String(Math.round(d.nR)));
-      svg.querySelector('.df-bead-l')!.classList.toggle('df-hidden', st.hide);
-      set('.df-beam-k', '');
-      // רוכבים על הבית: הפלנטורים זזים הפוך זה לזה, והסטליט מסתובב ביניהם
-      const K = 70, relL = st.a.sl - st.a.c, relR = st.a.sr - st.a.c;
-      const offL = ((-relL * K) % 10 + 10) % 10, offR = ((-relR * K) % 10 + 10) % 10;
-      svg.querySelector('.df-rk-l')!.setAttribute('transform', `translate(0 ${offL.toFixed(2)})`);
-      svg.querySelector('.df-rk-r')!.setAttribute('transform', `translate(0 ${offR.toFixed(2)})`);
-      const th = ((relR * K) / 42) * (180 / Math.PI);
-      svg.querySelector('.df-rk-sp')!.setAttribute('transform', `rotate(${(-th % 360).toFixed(2)} 210 474)`);
-      const rel = (n: number) => { const r = Math.round(n - d.nC); return `${r > 0 ? '+' : ''}${r} rpm`; };
-      set('.df-rv-l', st.hide ? '?' : rel(d.nL));
-      set('.df-rv-r', rel(d.nR));
-      set('.df-rk-note', Math.abs(d.nS) < 0.5 ? 'אין הפרש: ביחס לבית הכול עומד, והמכלול מסתובב כגוש אחד' : 'מה שפלנטור אחד מרוויח, השני מפסיד, והסטליט מסתובב ביניהם');
+      svg.classList.toggle('df-ride', st.ride);
+      set('.df-map-t', st.ice ? 'גלגל ימין על קרח' : turning ? `פנייה שמאלה, רדיוס ${R.toFixed(0)} מ׳` : 'נסיעה ישרה');
+      set('.df-sub', st.ride ? 'מבט מתוך הבית' : d.stuck ? 'הרכב תקוע' : st.mode === 'lock' ? 'דיפרנציאל נעול' : st.mode === 'lsd' ? 'מוגבל החלקה' : 'דיפרנציאל פתוח');
+      svg.querySelector('.df-sub')!.classList.toggle('df-stuck', d.stuck && !st.ride);
+      set('.df-nm-l', turning ? 'שמאל (פנימי)' : 'שמאל');
+      set('.df-nm-r', turning ? 'ימין (חיצוני)' : 'ימין');
+      const nl = Math.round(d.nL), nr = Math.round(d.nR), nc = Math.round(d.nC);
+      const rel = (n: number) => `${n > nc ? '+' : n < nc ? '−' : ''}${Math.abs(n - nc)}`;
+      set('.df-bv-l', st.hide ? '? rpm' : `${st.ride ? rel(nl) : nl} rpm`);
+      set('.df-bv-r', `${st.ride ? rel(nr) : nr} rpm`);
+      set('.df-tv-l', st.ride ? '' : `${Math.round(d.tL)} N·m`);
+      set('.df-tv-r', st.ride ? '' : `${Math.round(d.tR)} N·m`);
+      set('.df-bv-c', st.ride ? 'הבית: נקודת הייחוס' : `בית: ${nc} סל"ד`);
+      set('.df-eq', st.ride ? `${st.hide ? '?' : nl < nc ? `(${rel(nl)})` : rel(nl)} + ${Math.abs(nr - nc)} = 0` : `${st.hide ? '?' : nl} + ${nr} = 2 × ${nc}`);
+      svg.querySelector('.df-note-t')!.classList.toggle('df-warn', d.scrub);
+      set('.df-note-t', st.quiz ? '' : d.scrub ? 'נעול בפנייה: הצמיגים נגררים וההינע במאמץ'
+        : st.ride ? (spins ? 'מה שצד אחד מרוויח, הצד השני מפסיד' : 'ביחס לבית הכול עומד: המכלול נע כגוש אחד')
+        : spins ? `הסטליט מסתובב על הציר שלו: ${Math.round(Math.abs(d.nS))} סל"ד` : 'הסטליט לא מסתובב על הציר שלו: נע כגוש אחד');
       // טבלה
       set('.df-v-l', st.hide ? '?' : rpm(d.nL));
       set('.df-v-r', rpm(d.nR));
       set('.df-v-c', rpm(d.nC));
       set('.df-v-avg', st.hide ? '?' : rpm((d.nL + d.nR) / 2));
-      set('.df-v-s', Math.abs(d.nS) < 0.5 ? '0 (לא מסתובב)' : rpm(Math.abs(d.nS)));
+      set('.df-v-s', st.quiz ? '?' : Math.abs(d.nS) < 0.5 ? '0 (לא מסתובב)' : rpm(Math.abs(d.nS)));
       set('.df-v-p', rpm(d.nP));
       set('.df-v-tl', `${Math.round(d.tL)} N·m`);
       set('.df-v-tr', `${Math.round(d.tR)} N·m`);
@@ -555,6 +423,9 @@ const qHref = (id: string, group: string) => {
       root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
       q('.df-ice-btn').setAttribute('aria-pressed', String(st.ice));
       (q('.df-turn') as HTMLInputElement).disabled = st.ice;
+      q('.df-ride-btn').setAttribute('aria-pressed', String(st.ride));
+      const scene = st.ice ? (st.mode === 'lock' ? 'lock' : st.mode === 'open' ? 'ice' : '') : st.mode !== 'open' ? '' : turning ? 'turn' : 'straight';
+      root.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === scene)));
       paintPlay();
     };
 
@@ -567,8 +438,9 @@ const qHref = (id: string, group: string) => {
       play.setAttribute('aria-label', st.paused ? 'הפעלת האנימציה' : 'עצירת האנימציה');
     };
     st.paused = still();
-    play.addEventListener('click', () => { st.paused = !st.paused; paint(); });
-    q('.df-step').addEventListener('click', () => { st.paused = true; for (let i = 0; i < 10; i++) step(0.05); paint(); });
+    play.addEventListener('click', () => { st.paused = !st.paused; st.quiz = false; paint(); });
+    q('.df-ride-btn').addEventListener('click', () => { st.ride = !st.ride; st.quiz = false; paint(); });
+    q('.df-step').addEventListener('click', () => { st.paused = true; st.quiz = false; for (let i = 0; i < 10; i++) step(0.05); paint(); });
     new MutationObserver(() => { if (document.documentElement.classList.contains('a11y-motion') && !st.paused) { st.paused = true; paint(); } })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
@@ -590,10 +462,14 @@ const qHref = (id: string, group: string) => {
     q('.df-ice-btn').addEventListener('click', () => { st.ice = !st.ice; paint(); });
 
     const reset = (s: Partial<typeof st> = {}) => {
-      Object.assign(st, { turn: 0, nc: 400, mode: 'open', ice: false, hide: false }, s);
+      Object.assign(st, { turn: 0, nc: 400, mode: 'open', ice: false, hide: false, quiz: false, ride: false, a: { l: 0, r: 0, c: 0 } }, s);
       turnIn.value = String(st.turn); rpmIn.value = String(st.nc);
       paint();
     };
+
+    // סצנות: לחיצה אחת מכינה את כל המצב
+    const SCENES: Record<string, Partial<typeof st>> = { straight: {}, turn: { turn: sliderForRadius(6) }, ice: { ice: true }, lock: { ice: true, mode: 'lock' } };
+    root.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => reset({ ...SCENES[b.dataset.scene!], ride: st.ride })));
 
     // קישורי תרגול: שאלות של הנושא הזה אם יש לו קבוצה משלו, אחרת של המקצוע
     const topicId = (location.pathname.split('/topic/')[1] ?? '').replace(/\/$/, '');
@@ -604,8 +480,7 @@ const qHref = (id: string, group: string) => {
 
     // ---- בונים דיפרנציאל בחמישה צעדים ----
     const bsvg = root.querySelector<SVGSVGElement>('svg.dfb')!;
-    const B = { s: 1, paused: still(), phi: 0.6, y: 120, a: { wl: 0, wr: 0, al: 0, ar: 0, so: 0, cl: 0, cr: 0, rg: 0, sp: 0 } as Record<string, number> };
-    const BSP: Record<string, number> = { wl: 10, wr: 10, al: 8, ar: 8, so: 8, cl: 9, cr: 9, rg: 6 };
+    const B = { s: 1, paused: still(), phi: 0.6, y: 120, a: { l: 0, r: 0, c: 0 } };
     // סל"ד בכל צעד: שמאל, בית, ימין (רדיוס 10 מ', רוחב מסלול 1.5 מ', בית 400)
     const BN: Record<number, [number, number, number]> = { 1: [400, 400, 400], 2: [0, 0, 0], 3: [120, 0, -120], 4: [400, 400, 400], 5: [370, 400, 430] };
     const BMAP: Record<number, string[]> = {
@@ -623,7 +498,7 @@ const qHref = (id: string, group: string) => {
       5: '<b>5. פנייה.</b> הגלגל הפנימי מאט, החיצוני מאיץ <b>באותה כמות</b>, והסטליט מתגלגל ביניהם ומסתובב על הציר שלו. ברדיוס 10 מ׳: פנימי 370 סל"ד, חיצוני 430, והממוצע שווה לבית: <bdi dir="ltr">370 + 430 = 2 × 400</bdi>. אין החלקה, ושני הגלגלים ממשיכים להניע.',
     };
     const BLBL: Record<number, [string, string]> = {
-      1: ['ציר אחד', ''], 2: ['חצי ציר', 'אין חיבור'], 3: ['חצי ציר', 'פלנטורים וסטליט'], 4: ['חצי ציר', 'בית'], 5: ['חצי ציר', 'בית'],
+      1: ['ציר אחד', ''], 2: ['חצי ציר', 'אין חיבור'], 3: ['חצי ציר', 'סטליט בין שני פלנטורים'], 4: ['חצי ציר', 'בית: 400'], 5: ['חצי ציר', 'בית: 400'],
     };
     const bq = (s: string) => bsvg.querySelector(s)!;
     const bset = (s: string, t: string) => { bq(s).textContent = t; };
@@ -634,21 +509,20 @@ const qHref = (id: string, group: string) => {
     };
     const bstep = (dt: number) => {
       const [nL, nC, nR] = BN[B.s];
-      const rev = (n: number) => (n / 60) * VIS * dt;
-      const sp: Record<string, number> = { wl: nL, wr: nR, al: nL, ar: nR, so: nL, cl: nC, cr: nC, rg: nC };
-      for (const k in sp) B.a[k] += rev(sp[k]);
-      B.a.sp += rev(((nR - nL) / 2) * 1.6);
+      const w = (n: number) => (n / 60) * 2 * Math.PI * VIS * dt;
+      B.a.l += w(nL); B.a.r += w(nR); B.a.c += w(nC);
       if (B.s === 1 || B.s === 5) { B.phi += dt * 0.22; if (B.phi > Math.PI / 2 + 0.25) B.phi = 0; }
       if (B.s === 4) { B.y -= dt * 22; if (B.y < -14) B.y = 172; }
     };
     const bpaint = () => {
       const s = B.s;
       bsvg.dataset.s = String(s);
-      for (const k in BSP) {
-        const off = (((B.a[k] * BSP[k] * 6) % BSP[k]) + BSP[k]) % BSP[k];
-        bq(`.dfb-st-${k}`).setAttribute('transform', `translate(0 ${(-off).toFixed(2)})`);
-      }
-      bq('.dfb-spider').setAttribute('transform', `rotate(${((-B.a.sp * 360) % 360).toFixed(2)} 210 232)`);
+      const at = (sel: string, v: string) => bq(sel).setAttribute('d', v), { l, r, c } = B.a;
+      if (s >= 3) drawGears(bq('.dfb-gears'), c, l, r);
+      at('.dfb-w-l', bands(-196, -164, 35, 16, l)); at('.dfb-w-r', bands(164, 196, 35, 16, r));
+      at('.dfb-w1-l', bands(-196, -164, 35, 1, l)); at('.dfb-w1-r', bands(164, 196, 35, 1, r));
+      at('.dfb-a-s', bands(-164, 164, 5, 3, l)); at('.dfb-a-l', bands(-164, -42, 5, 3, l)); at('.dfb-a-r', bands(42, 164, 5, 3, r));
+      at('.dfb-lug', bands(-86, -77, 84, 10, c) + bands(77, 86, 84, 10, c)); at('.dfb-rg', bands(27, 47, 118, 39, c, 90));
       bsvg.classList.toggle('df-spin', s === 3 || s === 5);
       // מפה
       const car = bq('.dfb-car'), trL = bq('.dfb-trk-l'), trR = bq('.dfb-trk-r');
@@ -667,16 +541,16 @@ const qHref = (id: string, group: string) => {
       const sg = (n: number) => (s === 3 && n > 0 ? '+' : '') + String(n);
       bset('.dfb-n-l', s === 2 ? '?' : sg(nL));
       bset('.dfb-n-r', s === 2 ? '?' : sg(nR));
-      bset('.dfb-n-c', s >= 3 ? `${nC}` : '');
       bset('.dfb-l-ax', BLBL[s][0]);
       bset('.dfb-l-mid', BLBL[s][1]);
+      bq('.dfb-l-mid').setAttribute('x', s > 3 ? '180' : '210');
       root.querySelector('.dfb-cap')!.innerHTML = BCAP[s];
       root.querySelectorAll<HTMLElement>('.dfb-tab').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.bs) === s)));
       const bp = root.querySelector<HTMLButtonElement>('.dfb-play')!;
       bp.innerHTML = B.paused ? `${ICON_PLAY}<span>הפעלה</span>` : `${ICON_PAUSE}<span>עצירה</span>`;
       bp.setAttribute('aria-label', B.paused ? 'הפעלת האנימציה של הצעדים' : 'עצירת האנימציה של הצעדים');
     };
-    const bShow = (s: number) => { B.s = Math.max(1, Math.min(5, s)); B.phi = B.paused ? 0.75 : 0; B.y = B.paused ? 80 : 172; bpaint(); };
+    const bShow = (s: number) => { B.s = Math.max(1, Math.min(5, s)); B.a = { l: 0, r: 0, c: 0 }; B.phi = B.paused ? 0.75 : 0; B.y = B.paused ? 80 : 172; bpaint(); };
     root.querySelectorAll<HTMLElement>('.dfb-tab').forEach((b) => b.addEventListener('click', () => bShow(Number(b.dataset.bs))));
     root.querySelector('.dfb-prev')!.addEventListener('click', () => bShow(B.s - 1));
     root.querySelector('.dfb-next')!.addEventListener('click', () => bShow(B.s + 1));
@@ -710,10 +584,10 @@ const qHref = (id: string, group: string) => {
       },
       {
         id: 'predict', title: 'ניבוי: נסיעה ישרה',
-        setup: () => reset({ paused: true }),
+        setup: () => reset({ paused: true, quiz: true }),
         prompt: () => 'עוד לפני התנועה: הרכב נוסע <b>ישר</b>, ושני הגלגלים מסתובבים באותה מהירות. מה הסטליט עושה? בחרו, לחצו "בדיקה", ואז ▶ <b>הפעלה</b> מתחת לאיור כדי לראות.',
         options: [
-          { t: 'מסתובב יחד עם הבית, אבל לא על הציר שלו', ok: true, why: 'נכון. כל המכלול מסתובב כגוש אחד: הבית, הסטליטים והפלנטורים. אין הפרש בין הגלגלים, ולכן הסטליט לא צריך להסתובב על הציר שלו. הפעילו וראו: הפסים בבית, בפלנטורים ובצירים זזים יחד, והסטליט עומד.' },
+          { t: 'מסתובב יחד עם הבית, אבל לא על הציר שלו', ok: true, why: 'נכון. כל המכלול מסתובב כגוש אחד: הבית, הסטליטים והפלנטורים. אין הפרש בין הגלגלים, ולכן הסטליט לא צריך להסתובב על הציר שלו. הפעילו וראו: הבית, הפלנטורים והסטליטים נעים יחד, והסימן האדום על הסטליט לא מסתובב.' },
           { t: 'מסתובב מהר על הציר שלו, וכך מעביר את הכוח', why: 'הסטליט מעביר את הכוח כמו "מוט" שדוחף את שני הפלנטורים. בנסיעה ישרה הוא לא מסתובב על הציר שלו. הפעילו ובדקו.' },
           { t: 'עומד במקום, והבית מסתובב סביבו', why: 'הסטליט יושב על ציר שמחובר לבית, ולכן הוא תמיד מסתובב עם הבית. השאלה היא רק אם הוא מסתובב גם על הציר שלו.' },
         ],
@@ -788,52 +662,53 @@ const qHref = (id: string, group: string) => {
   .df .df-b { font-weight: 700; }
   .df .df-v { font: 700 15px ui-monospace, Consolas, monospace; fill: #0f172a; }
   .df .df-warn { font: 700 15px "IBM Plex Sans Hebrew", sans-serif; fill: #b91c1c; }
-  .df .df-map { fill: #f8fafc; stroke: #cbd5e1; }
-  .df .df-path { fill: none; stroke-width: 3; stroke-dasharray: 6 4; stroke-linecap: round; }
-  .df .df-path-l, .df .df-bar-l { stroke: #2563eb; }
-  .df .df-path-r, .df .df-bar-r { stroke: #ea580c; }
+  .df .df-map, .df .df-scr { fill: #f8fafc; stroke: #cbd5e1; }
   .df .df-car { fill: #475569; }
-  .df .df-stuck { fill: #b91c1c; font-weight: 700; }
-  .df .df-ice { fill: #e0f2fe; stroke: #7dd3fc; opacity: 0; }
-  .df .df-ice-t { opacity: 0; fill: #0369a1; font-weight: 700; }
-  .df.df-on-ice .df-ice, .df.df-on-ice .df-ice-t { opacity: 1; }
+  .df .df-eq { font: 700 18px ui-monospace, Consolas, monospace; fill: #0f172a; }
+  .df .df-sub { fill: #475569; }
+  .df .df-sub.df-stuck { fill: #b91c1c; font-weight: 700; }
+  .df .df-tq { font-weight: 500; fill: #334155; }
+  .df .df-note-t { font-size: 15.5px; }
+  .df .df-ice { fill: url(#df-ice-p); stroke: #0284c7; stroke-dasharray: 5 4; display: none; }
+  .df .df-ice-t, .df .df-lsd, .df .df-lock, .df .df-lsd-t, .df .df-lock-t { display: none; }
+  .df .df-ice-t { fill: #0369a1; font-weight: 700; }
+  .df .df-lsd-t { fill: #6d28d9; font-weight: 700; } .df .df-lock-t { fill: #b91c1c; font-weight: 700; }
+  .df.df-on-ice .df-ice, .df.df-on-ice .df-ice-t, .df.df-m-lsd .df-lsd, .df.df-m-lsd .df-lsd-t, .df.df-m-lock .df-lock, .df.df-m-lock .df-lock-t { display: inline; }
+  .df .df-lsd path { fill: none; stroke: #6d28d9; stroke-width: 2.5; }
+  .df .df-lock path { fill: #dc2626; stroke: #7f1d1d; }
   .df .df-tire { fill: #1f2937; }
-  .df .df-mk { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 2.5; }
-  .df .df-mk-tire { stroke: #cbd5e1; stroke-width: 4; }
+  .df .df-tread { fill: none; stroke: #64748b; stroke-width: 2.5; }
+  .df .df-one { fill: none; stroke: #fff; stroke-width: 5; }
   .df .df-axle { stroke: #475569; }
-  .df .df-c-l { fill: #93c5fd; }
-  .df .df-c-r { fill: #fdba74; }
-  .df .df-carrier { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.5; }
-  .df .df-band { fill: #94a3b8; }
-  .df .df-pin { stroke: #64748b; stroke-width: 4; stroke-linecap: round; }
-  .df .df-side { stroke: #334155; }
-  .df .df-sp { fill: #a3a3a3; stroke: #404040; stroke-width: 1; }
-  .df.df-spin .df-spider .df-sp { fill: #fcd34d; stroke: #b45309; }
-  .df .df-hub { fill: #334155; }
-  .df .df-ring { fill: #64748b; }
-  .df .df-ring-face { fill: #e2e8f0; stroke: #64748b; stroke-width: 5; stroke-dasharray: 3 2.5; }
-  .df .df-pinion { fill: #64748b; }
-  .df .df-shaft { fill: #94a3b8; }
-  .df .df-lsd, .df .df-lock { opacity: 0; }
-  .df .df-lsd path { stroke: #7c3aed; stroke-width: 2; }
-  .df .df-lock rect { fill: #dc2626; }
-  .df.df-m-lsd .df-lsd, .df.df-m-lock .df-lock { opacity: 1; }
-  .df .df-scr { fill: #f8fafc; stroke: #cbd5e1; }
-  .df .df-bar-l { fill: #2563eb; } .df .df-bar-c { fill: #64748b; } .df .df-bar-r { fill: #ea580c; }
-  .df .df-avg { stroke: #111827; stroke-width: 1.5; stroke-dasharray: 4 3; }
-  .df .df-avg.df-hidden { opacity: 0; }
-  .df .df-avg-t { fill: #111827; }
-  .df .df-zero { stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 3 3; }
-  .df .df-zero-t, .df .df-mute { fill: #64748b; }
-  .df .df-fulcrum { fill: #cbd5e1; stroke: #64748b; stroke-width: 1.2; }
-  .df .df-beam { stroke: #0f172a; stroke-width: 5; stroke-linecap: round; }
-  .df .df-bead-l { fill: #2563eb; } .df .df-bead-r { fill: #ea580c; } .df .df-bead-c { fill: #64748b; stroke: #fff; stroke-width: 1.5; }
-  .df .df-bead.df-hidden { opacity: 0.25; }
-  .df .df-rad-r { fill: #c2410c; font-size: 13px; } .df .df-rad-l { fill: #1d4ed8; font-size: 13px; }
-  .df .df-rack { stroke: #334155; stroke-width: 1; }
-  .df .df-rk { stroke: #334155; stroke-width: 3; }
-  .df.df-spin .df-rk-sp .df-sp { fill: #fcd34d; stroke: #b45309; }
-  .df .df-rk-note { fill: #334155; font-size: 14px; }
+  .df .df-spl { fill: none; stroke: #1e293b; stroke-width: 1.6; opacity: 0.75; }
+  .df .df-c-l { fill: #93c5fd; } .df .df-c-r { fill: #fdba74; }
+  .df .df-carrier { fill: #cbd5e1; stroke: #475569; stroke-width: 1.5; }
+  .df .df-inside { fill: #f8fafc; stroke: #94a3b8; }
+  .df .df-lug { fill: none; stroke: #475569; stroke-width: 4; }
+  .df .df-ring, .df .df-pinion { fill: #94a3b8; stroke: #334155; stroke-width: 1.2; }
+  .df .df-flange { fill: #cbd5e1; stroke: #475569; }
+  .df .df-shaft { fill: #cbd5e1; stroke: #475569; }
+  .df .df-pt { fill: none; stroke: #1e293b; stroke-width: 2; }
+  .df .df-arr { fill: none; stroke-width: 7; marker-end: url(#df-ah); }
+  .df .df-arr-l { stroke: #2563eb; } .df .df-arr-r { stroke: #ea580c; }
+  .df .df-lead path { fill: none; stroke: #64748b; stroke-width: 1.2; }
+  .df.df-ride .df-drive { opacity: 0.25; }
+  /* גלגלי השיניים בתוך הבית */
+  .dg .dg-side { stroke: #1e293b; stroke-width: 1.2; }
+  .dg .dg-l { fill: #60a5fa; } .dg .dg-r { fill: #fb923c; }
+  .dg .dg-tooth-l, .dg .dg-tooth-r { stroke: #1e293b; stroke-width: 0.8; }
+  .dg .dg-tooth-l { fill: #dbeafe; } .dg .dg-tooth-r { fill: #ffedd5; }
+  .dg .dg-sp { fill: #cbd5e1; stroke: #1e293b; stroke-width: 1.2; stroke-linejoin: round; }
+  .dg .dg-rib { fill: none; stroke: #1e293b; stroke-width: 1.4; }
+  .df-spin .dg .dg-sp { fill: #fcd34d; }
+  .dg .dg-pin { fill: none; stroke: #475569; stroke-width: 9; }
+  .dg .dg-mark { fill: #dc2626; stroke: #7f1d1d; stroke-width: 0.8; }
+  .dg .dg-hub { fill: #475569; }
+  .df .df-k-s { fill: #854d0e; }
+  .df .df-bar-l { stroke: #2563eb; } .df .df-bar-r { stroke: #ea580c; }
+  .df-scenes { margin-bottom: 8px; }
+  .df-scenes .btn { min-height: 44px; }
+  .df-scenes .btn[aria-pressed="true"], .df-ride-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .df .df-k-l { fill: #1d4ed8; } .df .df-k-r { fill: #c2410c; }
   .df-motion { margin-top: 8px; flex: none; }
   .lab-fig .df-motion svg, .lab-on .lab-fig .df-motion svg { flex: none; width: 18px; height: 18px; min-height: 0; background: none; }
@@ -860,17 +735,15 @@ const qHref = (id: string, group: string) => {
   .dfb .dfb-trk-l { stroke: #2563eb; } .dfb .dfb-trk-r { stroke: #ea580c; }
   .dfb[data-s="1"] .dfb-trk-l { stroke: #1f2937; stroke-width: 4; stroke-dasharray: 3 4; }
   .dfb .dfb-cw { fill: #111827; }
-  .dfb .dfb-mark { font: 600 10px system-ui, Arial, sans-serif; fill: rgba(100, 116, 139, 0.8); }
   .dfb .dfb-puff { fill: #94a3b8; opacity: 0; }
   .dfb[data-s="1"] .dfb-puff { opacity: 0.65; }
   .dfb .dfb-hl { fill: #b91c1c; font-weight: 700; }
   .dfb[data-s="3"] .dfb-hl, .dfb[data-s="4"] .dfb-hl, .dfb[data-s="5"] .dfb-hl { fill: #15803d; }
   .dfb .dfb-c-solid { fill: #f87171; }
   .dfb .dfb-cut { fill: none; stroke: #b91c1c; stroke-width: 2.5; stroke-dasharray: 3 3; }
-  .dfb .dfb-held path { fill: none; stroke: #475569; stroke-width: 2; }
-  .dfb .dfb-solid, .dfb .dfb-halves, .dfb .dfb-cut, .dfb .dfb-gears, .dfb .dfb-held, .dfb .dfb-cage, .dfb .dfb-drive,
+  .dfb .dfb-solid, .dfb .dfb-halves, .dfb .dfb-cut, .dfb .dfb-gears, .dfb .dfb-cage, .dfb .dfb-drive,
   .dfb .dfb-l-ring, .dfb .dfb-l-pin, .dfb .dfb-turn, .dfb .dfb-straight { display: none; }
-  .dfb[data-s="1"] .dfb-solid, .dfb[data-s="2"] .dfb-cut, .dfb[data-s="3"] .dfb-held,
+  .dfb[data-s="1"] .dfb-solid, .dfb[data-s="2"] .dfb-cut,
   .dfb:not([data-s="1"]) .dfb-halves, .dfb[data-s="3"] .dfb-gears, .dfb[data-s="4"] .dfb-gears, .dfb[data-s="5"] .dfb-gears,
   .dfb[data-s="4"] .dfb-cage, .dfb[data-s="5"] .dfb-cage, .dfb[data-s="4"] .dfb-drive, .dfb[data-s="5"] .dfb-drive,
   .dfb[data-s="4"] .dfb-l-ring, .dfb[data-s="5"] .dfb-l-ring, .dfb[data-s="4"] .dfb-l-pin, .dfb[data-s="5"] .dfb-l-pin,
