@@ -122,7 +122,7 @@ function simulate(S) {
     const u2 = w * R2, u1 = w * R1, rho = a * RHO_A + (1 - a) * RHO_W;
     const T = S.temp ? S.temp(t) : Te, pv = pVap(T);
     const pin = S.psys - KS * Q * Q / 1e5;
-    const pmin = a > 0.5 ? pin : pin - SIG * rho * u1 * u1 / 2 / 1e5;
+    const pmin = pin - SIG * rho * u1 * u1 / 2 / 1e5;
     const cav = a < 0.5 && pmin < pv, sev = cav ? clamp((pv - pmin) / 0.5, 0, 1) : 0;
     const dp = PSI * rho * u2 * u2 / 2 * (1 - 0.35 * sev);                             // קוויטציה חזקה מורידה את הלחץ והספיקה
     Q = Math.sqrt(dp / KSYS) * (1 - a) ** 2;                                           // משאבה עם אוויר לא מזיזה את הנוזל במנוע
@@ -298,7 +298,7 @@ function drawPump(s, S) {
     q.e.setAttribute('opacity', o.toFixed(2));
   });
   M.pits.forEach((p, i) => p.setAttribute('opacity', s.dmg > i * 0.6 ? 0.85 : 0));
-  M.dmgLbl.textContent = s.dmg > 0.05 ? `שחיקה: ${Math.min(36, Math.ceil(s.dmg / 0.6))} נקודות` : '';
+  M.dmgLbl.textContent = s.dmg > 0.05 ? (s.dmg <= 0.6 ? 'שחיקה: נקודה אחת' : `שחיקה: ${Math.min(36, Math.ceil(s.dmg / 0.6))} נקודות`) : '';
   M.medLbl.setAttribute('fill', s.cav || s.a > 0.9 ? '#b42318' : '#1c2333');
   M.medLbl.textContent = s.cav ? 'בועות ליד המרכז: הלחץ שם נמוך מלחץ האדים' : s.a > 0.9 ? `במשאבה אוויר. הנוזל במנוע ${s.T.toFixed(0)}°C ומתחמם` : s.a > 0.05 ? `במשאבה: נוזל ואוויר (${Math.round(s.a * 100)}% אוויר)` : `במשאבה: נוזל קירור ${s.T.toFixed(0)}°C`;
   setGauge(M.gIn, s.pin); setGauge(M.gOut, s.pout);
