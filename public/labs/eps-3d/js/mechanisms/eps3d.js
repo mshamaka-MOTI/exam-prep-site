@@ -13,6 +13,7 @@
      160–230  כביש מהיר, 110 קמ"ש: מעבר נתיב, מעט עזרה, הגה יציב.
      230–290  החזרה למרכז: הנהג משחרר את ההגה, המנוע מחזיר ומרסן.
      290–360  שמירה על נתיב: המחשב (LKS) מבקש מומנט, והמנוע מסובב את ההגה בלי הנהג.
+   צירים: עמוד ההגה נטוי אל הנהג, כלומר אל ‎+Z, ולכן קדימה = ‎−Z, ימין = ‎+X ושמאל = ‎−X. העמוד בצד שמאל, כמו ברכב בישראל.
    הערכים לדוגמה בלבד. תמסורת התולעת 16.5:1, קבוע המומנט של המנוע 0.04 N·m/A, יחס היגוי 15:1.
    ========================================================================= */
 import { mod } from 'inkworks/kit.js';
@@ -77,7 +78,7 @@ export default {
     title: 'איך <em>מנוע חשמלי</em> עוזר לנהג לסובב את ההגה',
     lede: 'חיישן המומנט מודד כמה חזק הנהג מסובב (לפי פיתול של מוט דק). המחשב מוסיף מומנט במנוע החשמלי דרך תמסורת תולעת: הרבה עזרה בחניה, מעט עזרה במהירות. אותו מנוע גם מחזיר את ההגה למרכז ומבצע את בקשות שמירת הנתיב.',
     titleBlock: { title: 'EPS על עמוד ההגה', dwg: 'EPS-737913', scale: 'ללא קנה מידה' },
-    alt: 'מודל תלת־ממדי של הגה חשמלי: גלגל הגה, עמוד הגה עם חיישן מומנט, תמסורת תולעת ומנוע חשמלי עם מחשב, ציר עם מפרק, פיניון, מסרק, מוטות היגוי ושני גלגלים',
+    alt: 'מודל תלת־ממדי של הגה חשמלי: גלגל הגה, עמוד הגה עם חיישן מומנט, תמסורת תולעת ומנוע חשמלי עם מחשב, ציר עם מפרק, פיניון, מסרק, מוטות היגוי ושני גלגלים. ההגה בצד שמאל של הרכב, וחץ ירוק מראה את כיוון הנסיעה. המבט מלפנים',
     layout: 'sheet',
   },
   strings: {
@@ -136,9 +137,9 @@ export default {
     },
   },
   layers: [{ key: 'wheels', label: 'גלגלים', on: true }, { key: 'flow', label: 'זרם למנוע', on: true }],
-  view: { target: [0.05, 0.3, 0.15], dir: [0.85, 0.75, -1.0], radius: 1.8, radiusCompact: 2.2, radiusFigure: 1.5, minDist: 0.5, maxDist: 6,
+  view: { target: [0, 0.3, 0.1], dir: [0.85, 0.75, -1.0], radius: 1.8, radiusCompact: 2.2, radiusFigure: 1.5, minDist: 0.5, maxDist: 6,
     box: [[-0.85, -0.22, -0.35], [0.85, 1.05, 0.95]] },
-  compactCallouts: [1, 3, 4, 8],
+  compactCallouts: [1, 3, 4, 8, 11],
   keyStates: [
     { at: 30, label: 'חניה' },
     { at: 115, label: 'עיר' },
@@ -166,7 +167,7 @@ export default {
     const Y = new THREE.Vector3(0, 1, 0);
 
     /* ---------- מסרק ובית המסרק (ציר X) ---------- */
-    const RACK_Y = 0, PIN_X = 0.18;
+    const RACK_Y = 0, PIN_X = -0.18;   // שמאל הרכב: הגה בצד שמאל
     const rackG = new THREE.Group();
     root.add(rackG);
     rackG.add(part(new THREE.BoxGeometry(0.86, 0.026, 0.026), M.steel));
@@ -295,6 +296,15 @@ export default {
     topMark.position.set(0, 1.0, -0.17);
     inG.add(topMark);
 
+    // חץ "קדימה" על הכביש
+    const fwd = new THREE.Group();
+    fwd.position.set(0.3, -0.2, -0.05);
+    root.add(fwd);
+    const fwdMat = toon('#16a34a');
+    fwd.add(part(new THREE.BoxGeometry(0.05, 0.014, 0.26).translate(0, 0, -0.06), fwdMat));
+    const head = new THREE.Shape([new THREE.Vector2(-0.06, 0), new THREE.Vector2(0.06, 0), new THREE.Vector2(0, 0.12)]);
+    fwd.add(part(new THREE.ExtrudeGeometry(head, { depth: 0.014, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.007, -0.19), fwdMat));
+
     // זרם מהמחשב למנוע
     const flow = new THREE.Group();
     col.add(flow);
@@ -355,7 +365,8 @@ export default {
         { n: 7, name: 'ציר ביניים ומפרק', at: (v) => col.localToWorld(v.set(0, 0.2, 0)) },
         { n: 8, name: 'פיניון ומסרק', at: (v) => v.set(PIN_X + 0.03, 0.02, 0.02) },
         { n: 9, name: 'מוט היגוי', at: (v) => v.copy(sides[0].rod.position) },
-        { n: 10, name: 'גלגל', at: (v) => v.set(-WX - 0.05, 0.2, WZ) },
+        { n: 10, name: 'גלגל שמאל', at: (v) => v.set(-WX - 0.05, 0.2, WZ) },
+        { n: 11, name: 'קדימה: כיוון הנסיעה', at: (v) => v.set(0.3, -0.19, -0.28) },
       ],
       readouts: [
         { label: 'מצב', value: ({ phi }) => ['חניה', 'עיר', 'כביש מהיר', released(phi) ? 'החזרה למרכז, ידיים משוחררות' : 'החזרה למרכז', 'שמירה על נתיב'][phaseIdx(phi)] },
