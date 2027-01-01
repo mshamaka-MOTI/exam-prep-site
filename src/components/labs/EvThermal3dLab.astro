@@ -1,6 +1,52 @@
 ---
 // מעבדה: ניהול טרמי ברכב חשמלי בתלת־ממד (public/labs/ev-thermal-3d/, מנגנון evthermal3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+// התרשים הדו־ממדי: כל המערכת בציור שטוח אחד, ובכל מצב צבוע רק המסלול שמשתתף בו. לפני שהמודל נטען בוחרים מצב בכפתורים,
+// ואחרי כן התרשים עוקב אחרי המודל. שמות הקטעים והטמפרטורות לפי FLOW ב־evthermal3d.js.
+type T = 'hot' | 'warm' | 'cold';
+/** קטע צינור: d = המסלול בכיוון הזרימה, m = מקום סימן הטמפרטורה, a = חצים [x, y, זווית] */
+const SEG: Record<string, { d: string; m?: [number, number]; a: [number, number, number][] }> = {
+  R1: { d: 'M40 70V50H92', m: [66, 50], a: [] },
+  R2a: { d: 'M168 50H211', a: [[192, 50, 0]] },
+  R2b: { d: 'M239 50H320V87', m: [300, 50], a: [[270, 50, 0]] },
+  R3a: { d: 'M320 137V205H285', m: [320, 176], a: [] },
+  R3b: { d: 'M285 205H259', a: [[276, 205, 180]] },
+  R3c: { d: 'M231 205H40V130', m: [52, 205], a: [[190, 205, 180], [40, 178, 270]] },
+  R5: { d: 'M210 205V168H168M112 168H70V205', m: [190, 168], a: [[90, 168, 180]] },
+  R7b: { d: 'M40 130V102', a: [[40, 120, 270]] },
+  R8: { d: 'M285 205V130H40', m: [230, 130], a: [[150, 130, 180]] },
+  B1a: { d: 'M280 300H219M191 300H149', m: [248, 300], a: [[168, 300, 180]] },
+  B1b: { d: 'M101 300H48V291', m: [78, 300], a: [] },
+  B3a: { d: 'M48 241V233H90', m: [70, 233], a: [] },
+  B3: { d: 'M90 233H170', a: [] },
+  B3b: { d: 'M170 233H300V280', m: [262, 233], a: [[212, 233, 0]] },
+  M1a: { d: 'M320 300H338V372', m: [338, 340], a: [] },
+  M1b: { d: 'M338 372V383', a: [] },
+  M2a: { d: 'M338 427V446H262', a: [[300, 446, 180]] },
+  M4: { d: 'M338 372H262V446', m: [262, 424], a: [[304, 372, 180]] },
+  M2b: { d: 'M262 446H234M206 446H180M120 446H99', a: [[196, 446, 180]] },
+  M3: { d: 'M61 446H40V345H300V320', m: [40, 396], a: [[150, 345, 0], [240, 345, 0]] },
+};
+/** ארבעת המצבים. flow: הקטעים שמשתתפים והטמפרטורה בהם; loops: המעגלים; on: הרכיבים שעובדים; hx: תפקיד המחליף החיצוני */
+const MODES: { b: string; key: string; flow: Record<string, T>; loops: string; on: string; hx: string; bat: string; t: string }[] = [
+  { b: 'קירור הסוללה', key: 'קירור הסוללה', loops: 'ref bat', on: 'comp icond exv1 hx exv2 evap chil bat pumpB', hx: 'כאן: מעבה', bat: 'מתקררת',
+    flow: { R1: 'hot', R2a: 'hot', R2b: 'hot', R3a: 'warm', R3b: 'warm', R3c: 'cold', R5: 'cold', R7b: 'cold', B1a: 'cold', B1b: 'cold', B3a: 'warm', B3: 'warm', B3b: 'cold' },
+    t: 'הקרר החם מוסר את החום לאוויר במחליף החיצוני. אחרי שסתום ההתפשטות הוא קר, וב־Chiller הוא לוקח את החום מנוזל הסוללה. המאייד, במקביל, מקרר את התא. מעגל ההנעה עובד בנפרד, עם הרדיאטור.' },
+  { b: 'חימום הסוללה', key: 'חימום הסוללה (PTC)', loops: 'bat', on: 'bat pumpB ptc', hx: '', bat: 'מתחממת',
+    flow: { B1a: 'warm', B1b: 'hot', B3a: 'warm', B3: 'warm', B3b: 'warm' },
+    t: 'רק מעגל הסוללה עובד. גוף החימום PTC מחמם את הנוזל, והנוזל מחמם את הסוללה. המדחס כבוי, ולכן ב־Chiller הנוזל רק עובר.' },
+  { b: 'משאבת חום', key: 'חימום התא (משאבת חום)', loops: 'ref', on: 'comp icond exv1 hx', hx: 'כאן: מאייד', bat: '',
+    flow: { R1: 'hot', R2a: 'warm', R2b: 'cold', R3a: 'cold', R8: 'cold', R7b: 'cold' },
+    t: 'רק מעגל הקרר עובד. הקרר החם מוסר חום לתא במעבה הפנימי. אחרי שסתום ההתפשטות הוא קר מהאוויר שבחוץ, ולכן הוא לוקח ממנו חום במחליף החיצוני, וחוזר למדחס.' },
+  { b: 'חום שיורי', key: 'חום המנוע לסוללה', loops: 'bat drv', on: 'bat pumpB pumpM inv mot', hx: '', bat: 'מתחממת',
+    flow: { M3: 'hot', B1a: 'hot', B1b: 'hot', B3a: 'cold', B3: 'cold', B3b: 'cold', M1a: 'cold', M4: 'cold', M2b: 'cold' },
+    t: 'השסתום הארבע־דרכי מחבר את שני מעגלי הנוזל למעגל אחד. הנוזל מתחמם במהפך ובמנוע, מחמם את הסוללה, וחוזר אל ההנעה בעקיפת הרדיאטור.' },
+];
+const START = 0;
+const MARK: Record<T, string> = { hot: 'M0 -7L7.5 6H-7.5Z', warm: 'M0 -8L8 0L0 8L-8 0Z', cold: 'M-6.5 0a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z' };
+const exv = (x: number, y: number) => `<path class="sym" d="M${x - 14} ${y - 9}L${x + 14} ${y + 9}V${y - 9}L${x - 14} ${y + 9}Z"/>`;
+// משאבה או מדחס: עיגול עם משולש בכיוון הזרימה
+const pump = (x: number, y: number, r: number, a: number) => `<circle class="sym" cx="${x}" cy="${y}" r="${r}"/><path class="tri" d="M${r * 0.75} 0L${-r * 0.55} ${-r * 0.62}V${r * 0.62}Z" transform="translate(${x} ${y}) rotate(${a})"/>`;
 ---
 <Lab3d
   id="ev-thermal-3d"
@@ -14,7 +60,7 @@ import Lab3d from './Lab3d.astro';
   sizeKB={215}
   posterW={760}
   posterH={470}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו. מעגל הקרר (המזגן): המדחס החשמלי (Compressor), המעבה (Condenser) בחזית, שסתומי ההתפשטות (Expansion Valve), והמאייד (Evaporator) והמעבה הפנימי ביחידת המיזוג של התא. מעגל הסוללה: משאבת מים, גוף החימום PTC, לוח הקירור שעל המודולים ומצנן הסוללה (Chiller), שמחבר בין הקרר לנוזל הקירור. מעגל ההנעה: משאבה, מהפך (Inverter), מנוע ורדיאטור (Radiator). השסתום הארבע־דרכי (Four-Way Valve) מחבר בין שני מעגלי הנוזל. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו. מעגל הקרר (המזגן): המדחס החשמלי (Compressor), המעבה (Condenser) בחזית, שסתומי ההתפשטות (Expansion Valve), והמאייד (Evaporator) והמעבה הפנימי ביחידת המיזוג של התא. מעגל הסוללה: משאבת מים, גוף החימום PTC, לוח הקירור שעל המודולים ומצנן הסוללה (Chiller), שמחבר בין הקרר לנוזל הקירור. מעגל ההנעה: משאבה, מהפך (Inverter), מנוע ורדיאטור (Radiator). השסתום הארבע־דרכי (Four-Way Valve) מחבר בין שני מעגלי הנוזל. אפשר לסובב את המודל עם האצבע או עם העכבר."
   question={{
     q: 'טעינה מהירה ביום חם: הסוללה הגיעה ל־45°C, ובחוץ 38°C. מי מוציא ממנה את רוב החום?',
     options: [
@@ -51,4 +97,138 @@ import Lab3d from './Lab3d.astro';
       { id: '737003/practice/mol-02', t: 'שסתום התפשטות תרמי' },
     ],
   }}
-/>
+>
+  <figure class="et2" data-modes={JSON.stringify(MODES.map(({ on, hx, bat, t, key, loops }) => ({ on, hx, bat, t, key, loops })))}>
+    <h3>תרשים הזרימה: מי משתתף בכל מצב?</h3>
+    <div class="lab-btns et2-btns" role="group" aria-label="מצב בתרשים" data-js-only hidden>
+      {MODES.map((m, k) => <button type="button" class="btn option" data-k={k} data-key={m.key} aria-pressed={k === START ? 'true' : 'false'}>{m.b}</button>)}
+    </div>
+    <svg viewBox="0 0 360 474" role="img" aria-label="תרשים זרימה שטוח של שלושה מעגלים. למעלה מעגל הקרר: מדחס, מעבה פנימי, שסתום התפשטות, מחליף חיצוני, שסתום התפשטות שני, ואחריו במקביל מאייד ומצנן הסוללה. באמצע מעגל הסוללה: משאבה, גוף חימום, סוללה ומצנן הסוללה. למטה מעגל ההנעה: משאבה, מהפך, מנוע ורדיאטור עם צינור עוקף. שסתום ארבע־דרכי מחבר בין שני מעגלי הנוזל. בכל מצב צבוע רק המסלול שמשתתף בו." direction="rtl">
+      <g class="et2-off">{Object.values(SEG).map((g) => <path d={g.d} />)}</g>
+      <g class="sym-layer">
+        <g data-p="icond"><rect class="sym" x="92" y="36" width="76" height="28" rx="4" /><text class="m" x="130" y="54.5">מעבה פנימי</text></g>
+        <g data-p="evap"><rect class="sym" x="112" y="155" width="56" height="26" rx="4" /><text class="m" x="140" y="172.5">מאייד</text></g>
+        <g data-p="chil"><rect class="sym" x="90" y="193" width="80" height="52" rx="4" /></g>
+        <g data-p="bat"><rect class="sym" x="14" y="241" width="68" height="50" rx="4" /></g>
+        <g data-p="hx"><rect class="sym" x="306" y="87" width="28" height="50" rx="4" /><path class="fin" d="M312 95H328M312 103H328M312 111H328M312 119H328M312 127H328" /></g>
+        <g data-p="ptc"><rect class="sym" x="101" y="286" width="48" height="28" rx="4" /><text class="m" x="125" y="304.5">PTC</text></g>
+        <g data-p="inv"><rect class="sym" x="120" y="431" width="60" height="30" rx="4" /><text class="m" x="150" y="450.5">מהפך</text></g>
+        <g data-p="mot"><circle class="sym" cx="80" cy="446" r="19" /><text class="m" x="80" y="450.5">מנוע</text></g>
+        <g data-p="rad"><rect class="sym" x="324" y="383" width="28" height="44" rx="4" /><path class="fin" d="M330 391H346M330 399H346M330 407H346M330 415H346" /></g>
+        <g data-p="comp" set:html={pump(40, 86, 16, 270)} />
+        <g data-p="exv1" set:html={exv(225, 50)} />
+        <g data-p="exv2" set:html={exv(245, 205)} />
+        <g data-p="pumpB" set:html={pump(205, 300, 14, 180)} />
+        <g data-p="pumpM" set:html={pump(220, 446, 14, 180)} />
+      </g>
+      {/* מעבר הקרר דרך ה־Chiller מצויר גם מעל הגוף שלו, כדי שיראו שני צינורות נפרדים */}
+      <path class="et2-thin" d="M90 205H170M90 233H170" />
+      {MODES.map((m, k) => (
+        <g class="et2-mode" data-m={k}>
+          {Object.entries(m.flow).map(([n, c]) => <path class={`et2-l ${c}`} d={SEG[n].d} />)}
+          {k === 0 && <path class="et2-l cold" d="M90 205H170" />}
+          {Object.entries(m.flow).flatMap(([n, c]) => SEG[n].a.map(([x, y, a]) => <path class={`et2-a ${c}`} d="M-4 -8L5 0L-4 8" transform={`translate(${x} ${y}) rotate(${a})`} />))}
+          {Object.entries(m.flow).filter(([n]) => SEG[n].m).map(([n, c]) => <path class={`et2-k ${c}`} d={MARK[c]} transform={`translate(${SEG[n].m!.join(' ')})`} />)}
+        </g>
+      ))}
+      {/* השסתום הארבע־דרכי: שני מעברים, נפרדים או מצטלבים */}
+      <circle class="sym valve" cx="300" cy="300" r="20" />
+      <path class="et2-v sep" d="M300 280Q300 300 280 300M300 320Q300 300 320 300" />
+      <path class="et2-v ser" d="M300 280Q300 300 320 300M300 320Q300 300 280 300" />
+      <g class="et2-dots"><circle cx="285" cy="205" r="3.4" /><circle cx="210" cy="205" r="3.4" /><circle cx="70" cy="205" r="3.4" /><circle cx="40" cy="130" r="3.4" /><circle cx="338" cy="372" r="3.4" /><circle cx="262" cy="446" r="3.4" /></g>
+      {/* חצי חום: מהמחליף החיצוני לאוויר, מהנוזל לקרר ב־Chiller, ובמשאבת חום מהאוויר לקרר ומהקרר לתא */}
+      <g class="et2-h" data-m="0"><path d="M336 106h9v-6l11 12l-11 12v-6h-9Z" /><path d="M150 229v-8h-5l10-11l10 11h-5v8Z" /></g>
+      <g class="et2-h" data-m="2"><path d="M357 106h-9v-6l-11 12l11 12v-6h9Z" /><path d="M125 34v-9h-6l11-13l11 13h-6v9Z" /><text x="118" y="24" class="s">לתא</text></g>
+      <text class="h" x="352" y="22" data-c="ref">מעגל הקרר</text>
+      <text class="m h" x="178" y="264" data-c="bat">מעגל הסוללה</text>
+      <text class="m h" x="150" y="386" data-c="drv">מעגל ההנעה</text>
+      <text class="s" x="92" y="91">מדחס</text>
+      <text class="m" x="222" y="80">שסתום התפשטות</text>
+      <text class="m" x="245" y="188">שסתום</text>
+      <text class="s" x="300" y="100">מחליף חיצוני</text><text class="s b et2-hx" x="300" y="116"></text>
+      <text class="m" x="120" y="223.5" direction="ltr">Chiller</text>
+      <text class="m" x="48" y="262">סוללה</text><text class="m b et2-bat" x="48" y="280"></text>
+      <text class="m" x="205" y="282">משאבה</text><text class="m" x="220" y="427">משאבה</text>
+      <text class="s" x="294" y="262">שסתום</text><text class="s" x="294" y="277">ארבע־דרכי</text>
+      <text class="m" x="296" y="410">רדיאטור</text>
+    </svg>
+    <p class="et2-key"><span><i>❯</i> כיוון הזרימה</span> <span><i class="hot">▲</i> חם</span> <span><i class="warm">◆</i> פושר</span> <span><i class="cold">●</i> קר</span> <span><i class="heat">⬆</i> מעבר חום</span> <span><i class="grey">━</i> אפור: לא משתתף במצב הזה</span></p>
+    <p class="et2-t" aria-live="polite">{MODES[START].t}</p>
+    <p class="et2-follow muted" hidden>התרשים עוקב עכשיו אחרי המודל.</p>
+    <p class="muted">הסידור והמצבים משתנים בין דגמים. התרשים מראה את מה שיש במודל שלמעלה.</p>
+  </figure>
+</Lab3d>
+
+<style is:global>
+  .et2 { margin: 14px 0 0; }
+  .et2 [hidden] { display: none; }
+  .et2 h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .et2 p { margin: 6px 0 0; }
+  .et2 .muted { font-size: 0.92rem; }
+  .et2 svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 8px auto 0; background: #fff; border: 1px solid var(--line); border-radius: var(--r-3); }
+  .et2 .btn { min-height: 44px; }
+  .et2 [aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .et2 text { font-size: 13px; font-weight: 600; fill: #1f2937; text-anchor: start; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .et2 .m { text-anchor: middle; }
+  .et2 .b { font-weight: 800; }
+  .et2 .h { font-size: 14px; font-weight: 800; fill: #64748b; }
+  .et2 .h.on { fill: #111827; }
+  .et2-off path, .et2-thin { fill: none; stroke: #b6c0cd; stroke-width: 2.4; stroke-linejoin: round; }
+  .et2 .sym { fill: #fff; stroke: #94a3b8; stroke-width: 1.8; stroke-linejoin: round; }
+  .et2 .tri { fill: #94a3b8; }
+  .et2 .fin { fill: none; stroke: #94a3b8; stroke-width: 1.6; }
+  .et2 .on .sym, .et2 .valve { stroke: #1f2937; stroke-width: 2.4; }
+  .et2 .on .sym { fill: #f1f5f9; }
+  .et2 .on .tri { fill: #1f2937; }
+  .et2 .on .fin { stroke: #1f2937; }
+  .et2-mode, .et2-h, .et2-v { display: none; }
+  .et2-mode.show, .et2-h.show, .et2-v.show { display: inline; }
+  .et2-l { fill: none; stroke-width: 5; stroke-linejoin: round; }
+  .et2-l.hot { stroke: #dc2626; } .et2-l.warm { stroke: #d97706; } .et2-l.cold { stroke: #2563eb; }
+  .et2-a { fill: none; stroke: #111827; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .et2-k { stroke: #fff; stroke-width: 1.4; }
+  .et2-k.hot { fill: #b91c1c; } .et2-k.warm { fill: #b45309; } .et2-k.cold { fill: #1d4ed8; }
+  .et2-v { fill: none; stroke: #1f2937; stroke-width: 4; }
+  .et2-dots circle { fill: #1f2937; }
+  .et2-h path { fill: #fde047; stroke: #854d0e; stroke-width: 1.5; stroke-linejoin: round; }
+  .et2-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.92rem; }
+  .et2-key i { font-style: normal; font-weight: 800; }
+  .et2-key .hot { color: #b91c1c; } .et2-key .warm { color: #b45309; } .et2-key .cold { color: #1d4ed8; } .et2-key .heat { color: #854d0e; } .et2-key .grey { color: #94a3b8; }
+</style>
+
+<script>
+  // התרשים השטוח: show מציג מצב. אחרי שהמודל נטען, המצב מגיע מהודעות המודל (postMessage מאותו מקור).
+  type Mode = { on: string; hx: string; bat: string; t: string; key: string; loops: string };
+  document.querySelectorAll<HTMLElement>('.et2').forEach((fig) => {
+    const ET2: Mode[] = JSON.parse(fig.dataset.modes!);
+    const $ = <T extends Element = HTMLElement>(s: string) => fig.querySelector<T>(s)!;
+    const all = <T extends Element = HTMLElement>(s: string) => [...fig.querySelectorAll<T>(s)];
+    const btns = all<HTMLButtonElement>('[data-k]');
+    let now = -1;
+    function show(k: number) {
+      if (k === now || !ET2[k]) return;
+      now = k;
+      const m = ET2[k], ser = m.loops === 'bat drv'; // בטור: השסתום מחבר את שני מעגלי הנוזל
+      all('[data-m]').forEach((g) => g.classList.toggle('show', Number(g.dataset.m) === k));
+      all('[data-p]').forEach((g) => g.classList.toggle('on', m.on.split(' ').includes(g.dataset.p!)));
+      all('[data-c]').forEach((t) => t.classList.toggle('on', m.loops.split(' ').includes(t.dataset.c!)));
+      $('.et2-v.sep').classList.toggle('show', !ser);
+      $('.et2-v.ser').classList.toggle('show', ser);
+      $('.et2-hx').textContent = m.hx;
+      $('.et2-bat').textContent = m.bat;
+      $('.et2-t').textContent = m.t;
+      btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+    }
+    btns.forEach((b, k) => b.addEventListener('click', () => show(k)));
+    show(0);
+    const lab = fig.closest('.lab')!;
+    window.addEventListener('message', (e) => {
+      const f = lab.querySelector('iframe');
+      if (e.origin !== location.origin || !f || e.source !== f.contentWindow || e.data?.type !== 'inkworks') return;
+      const r = e.data.readouts.find((x: { label: string }) => x.label === 'מצב');
+      show(ET2.findIndex((m) => m.key === r?.text));
+      $('.et2-btns').hidden = true;
+      $('.et2-follow').hidden = false;
+    });
+  });
+</script>
