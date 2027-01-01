@@ -12,54 +12,55 @@
    ארבעה מעגלים: ממסר, דיודה ודיודת חופש, זנר, תרמיסטור NTC.
    הנקודות מראות זרם קונבנציונלי: מ־+ אל − (לא את תנועת האלקטרונים). המספרים לדוגמה בלבד.
    ========================================================================= */
-:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --ctl:#2563eb; --load:#ea580c; --ok:#16a34a; }
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --ctl:#2563eb; --load:#c2410c; --ok:#15803d; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
-#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+#app { display: flex; flex-direction: column; min-height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
 header h1 { margin: 0; font-size: 1.15rem; }
-header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 body[data-layout="figure"] header { display: none; }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
-.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tabs button { min-height: 44px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: .9rem; line-height: 1.2; cursor: pointer; color: var(--ink); }
+.tabs button b { margin-inline-end: 4px; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+button:focus-visible, input:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+main { display: grid; gap: 8px; align-items: start; }
+@media (min-width: 600px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 0; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .82rem; }
+svg { display: block; width: 100%; height: auto; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
-.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.info { margin: 4px 4px 0; font-size: .9rem; color: var(--ink); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); padding: 0 10px; }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); padding: 0 10px; white-space: nowrap; }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
+.bar input[type=range] { flex: 1; min-width: 80px; min-height: 44px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; min-width: 3.6em; direction: ltr; text-align: center; }
+#opts { display: flex; gap: 6px; }
+#opts:empty { display: none; }
 .bar button[aria-pressed="true"] { background: #e8f0fe; border-color: var(--ctl); }
-.bar label { font-size: .85rem; color: var(--muted); white-space: nowrap; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
-.bar .t { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; min-width: 4.2em; direction: ltr; text-align: center; }
-#opts { display: contents; }
-.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; }
+.bar label { font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.reads { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .8rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: plaintext; }
 .reads dd.ctl { color: var(--ctl); }
 .reads dd.load { color: #c2410c; }
 .reads dd.ok { color: var(--ok); }
 .reads dd.bad { color: #b42318; }
-@media (max-width: 560px) {
+@media (max-width: 599px) {
   #app { padding: 4px; gap: 5px; }
-  .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
-  .reads dd { font-size: .9rem; }
-  .bar { gap: 5px; }
-  .bar button { min-height: 36px; padding: 0 8px; font-size: .85rem; }
-  .bar input[type=range] { min-width: 90px; }
+  main { gap: 5px; }
+  .card { padding: 4px; }
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs button { padding: 3px 2px; font-size: .84rem; }
+  .card h2 { font-size: .9rem; }
+  .reads { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bar button.primary { padding: 0 10px; }
+  /* בתוך השיעור ההסבר והמספרים מופיעים ממילא מתחת למודל */
+  body[data-layout="figure"] .info, body[data-layout="figure"] .reads { display: none; }
 }
 </style>
 </head>
@@ -78,11 +79,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   <main>
     <section class="card" aria-label="המעגל">
       <h2><span id="phaseName"></span><small>נקודות: זרם מ־+ אל −</small></h2>
-      <svg id="cir" viewBox="0 0 400 220" role="img" aria-label="שרטוט המעגל שנבחר, עם נקודות שזזות לאורך החוטים בכיוון הזרם"></svg>
+      <svg id="cir" viewBox="0 0 340 306" role="img" aria-label="שרטוט המעגל שנבחר, עם נקודות שזזות לאורך החוטים בכיוון הזרם. במעגל הממסר מצויר מתחתיו גם הסמל התקני של אותו ממסר, עם אותם מספרי הדקים: 86 ו־85 בסליל, 30 ו־87 במגע"></svg>
     </section>
     <section class="card">
       <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
-      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף או השוואה של הערכים במעגל שנבחר, עם נקודה שמראה את המצב הנוכחי"></svg>
+      <svg id="g" viewBox="0 0 340 210" role="img" aria-label="גרף או השוואה של הערכים במעגל שנבחר, עם נקודה שמראה את המצב הנוכחי"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -143,32 +144,30 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tc.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
-const W = { stroke: '#3a4152', 'stroke-width': 1.6, fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const INK = '#1c2333';
+const W = { stroke: '#3a4152', 'stroke-width': 1.8, fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
 const wire = (p, pts, o = {}) => el('polyline', { ...W, ...o, points: pts.map((q) => q.join(',')).join(' ') }, p);
 const dot = (p, x, y) => el('circle', { cx: x, cy: y, r: 2.4, fill: '#3a4152' }, p);
 function gnd(p, x, y) {
   el('line', { ...W, x1: x, y1: y, x2: x, y2: y + 5 }, p);
   [[9, 5], [6, 8.5], [3, 12]].forEach(([w, dy]) => el('line', { ...W, x1: x - w, y1: y + dy, x2: x + w, y2: y + dy }, p));
 }
-function battery(p, x, y, label) {          // y = הקוטב החיובי, הקוטב השלילי ב־y+26
+function battery(p, x, y) {          // y = הקוטב החיובי, הקוטב השלילי ב־y+26
   el('line', { ...W, x1: x, y1: y, x2: x, y2: y + 5 }, p);
-  [[5, 13, 2.2], [11, 7, 1.6], [17, 13, 2.2], [23, 7, 1.6]].forEach(([dy, w, sw]) => el('line', { ...W, 'stroke-width': sw, x1: x - w, y1: y + dy, x2: x + w, y2: y + dy }, p));
+  [[5, 13, 1.8], [11, 7, 3.4], [17, 13, 1.8], [23, 7, 3.4]].forEach(([dy, w, sw]) => el('line', { ...W, 'stroke-linecap': 'butt', 'stroke-width': sw, x1: x - w, y1: y + dy, x2: x + w, y2: y + dy }, p));
   el('line', { ...W, x1: x, y1: y + 23, x2: x, y2: y + 26 }, p);
-  lbl(p, x + 16, y + 7, '+', { size: 10, bold: true, fill: '#b42318' });
-  lbl(p, x + 16, y + 26, '−', { size: 11, bold: true, fill: '#1c2333' });
-  return label ? lbl(p, x, y + 40, label, { size: 8.5, bold: true, fill: '#1c2333' }) : null;
+  lbl(p, x - 20, y + 9, '+', { size: 15, bold: true, fill: '#b42318' });
+  lbl(p, x - 20, y + 28, '−', { size: 15, bold: true, fill: INK });
 }
-function resistor(p, x1, y1, x2, y2, o = {}) {     // זיגזג בין שתי נקודות
-  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, n = 6, a = 5;
-  const pts = [[x1, y1]];
-  for (let k = 0; k < n; k++) { const s = (k + 0.5) / n * L, sg = k % 2 ? -a : a; pts.push([x1 + ux * s + nx * sg, y1 + uy * s + ny * sg]); }
-  pts.push([x2, y2]);
-  return wire(p, pts, o);
+function resistor(p, x1, y1, x2, y2) {             // נגד: מלבן (IEC 60617) בין שתי נקודות
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, v = x1 === x2, L = Math.hypot(x2 - x1, y2 - y1) - 12;
+  wire(p, [[x1, y1], [x2, y2]]);
+  el('rect', { x: mx - (v ? 6.5 : L / 2), y: my - (v ? L / 2 : 6.5), width: v ? 13 : L, height: v ? L : 13, rx: 1, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.8 }, p);
 }
 function diode(p, x, y, ang, zener) {      // ang: כיוון ההולכה (מהאנודה לקתודה), 0 = ימינה
   const g = el('g', { transform: `translate(${x} ${y}) rotate(${ang})` }, p);
-  el('path', { d: 'M-7,-8 L-7,8 L6,0 Z', fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, g);
+  el('path', { d: 'M-7,-8 L-7,8 L6,0 Z', fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, g);
   el('path', { d: zener ? 'M3,-11 L6,-8 L6,8 L9,11' : 'M6,-8 L6,8', ...W, 'stroke-width': 2 }, g);
   return g;
 }
@@ -181,11 +180,15 @@ function coilV(p, x, y1, y2) {              // סליל אנכי (קשתות)
 function Flow(p, pts, n, color, r) {
   const seg = []; let L = 0;
   for (let k = 1; k < pts.length; k++) { const l = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); seg.push([L, l, pts[k - 1], pts[k]]); L += l; }
-  const dots = Array.from({ length: n }, () => el('circle', { r: r || 2.2, fill: color, stroke: '#fff', 'stroke-width': 0.6 }, p));
+  // מסלול חי מודגש: פס רחב מתחת לחוטים, ועליו הנקודות
+  const glow = el('polyline', { points: pts.map((q) => q.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': 8, 'stroke-opacity': 0.28, 'stroke-linejoin': 'round' });
+  p.prepend(glow);
+  const dots = Array.from({ length: n }, () => el('circle', { r: r || 3, fill: color, stroke: '#fff', 'stroke-width': 0.8 }, p));
   let off = 0;
   return {
     step(v) { off = (off + v) % L; },
     draw(on) {
+      glow.style.display = on ? '' : 'none';
       dots.forEach((c, i) => {
         if (!on) { c.style.display = 'none'; return; }
         c.style.display = '';
@@ -202,17 +205,18 @@ function axes(svg, o) {
   const X = (v) => o.x0 + (o.x1 - o.x0) * (v - o.xmin) / (o.xmax - o.xmin);
   const Y = o.ylog ? (v) => o.y0 - (o.y0 - o.y1) * (Math.log10(v) - Math.log10(o.ymin)) / (Math.log10(o.ymax) - Math.log10(o.ymin))
                    : (v) => o.y0 - (o.y0 - o.y1) * (v - o.ymin) / (o.ymax - o.ymin);
-  (o.yticks).forEach((v) => { el('line', { x1: o.x0, y1: Y(v), x2: o.x1, y2: Y(v), stroke: '#e3e7ee' }, svg); lbl(svg, o.x0 - 4, Y(v) + 3, o.yfmt ? o.yfmt(v) : `${v}`, { size: 7.5, anchor: 'end', halo: false }); });
-  (o.xticks).forEach((v) => { el('line', { x1: X(v), y1: o.y0, x2: X(v), y2: o.y0 + 3, stroke: '#9aa3b2' }, svg); lbl(svg, X(v), o.y0 + 12, `${v}`, { size: 7.5, halo: false }); });
+  (o.yticks).forEach((v) => { el('line', { x1: o.x0, y1: Y(v), x2: o.x1, y2: Y(v), stroke: '#e3e7ee' }, svg); lbl(svg, o.x0 - 5, Y(v) + 4.5, o.yfmt ? o.yfmt(v) : `${v}`.replace('-', '−'), { size: 12.5, anchor: 'end', halo: false }); });
+  (o.xticks).forEach((v) => { el('line', { x1: X(v), y1: o.y0, x2: X(v), y2: o.y0 + 3, stroke: '#9aa3b2' }, svg); lbl(svg, X(v), o.y0 + 16, `${v}`.replace('-', '−'), { size: 12.5, halo: false }); });
   el('line', { x1: o.x0, y1: o.y0, x2: o.x1, y2: o.y0, stroke: '#9aa3b2' }, svg);
   el('line', { x1: o.x0, y1: o.y0, x2: o.x0, y2: o.y1, stroke: '#9aa3b2' }, svg);
-  lbl(svg, o.x1, o.y0 + 24, o.xlabel, { size: 8, anchor: 'end' });
-  lbl(svg, o.x0 - 4, o.y1 - 7, o.ylabel, { size: 8, anchor: 'end' });
+  lbl(svg, (o.x0 + o.x1) / 2, o.y0 + 33, o.xlabel, { size: 13 });
+  lbl(svg, 6, o.y1 - 10, o.ylabel, { size: 13, anchor: 'start' });
   return { X, Y };
 }
 const pathOf = (f, a, b, n, X, Y) => { let d = ''; for (let k = 0; k <= n; k++) { const v = a + (b - a) * k / n; d += `${k ? 'L' : 'M'}${X(v).toFixed(1)},${Y(f(v)).toFixed(1)}`; } return d; };
-function legend(svg, items, x, y) {
-  items.forEach(([c, t, dash], k) => { const yy = y + k * 12; el('line', { x1: x - 14, y1: yy - 3, x2: x, y2: yy - 3, stroke: c, 'stroke-width': 2, 'stroke-dasharray': dash || '' }, svg); lbl(svg, x - 18, yy, t, { size: 8, anchor: 'end' }); });
+// מקרא בשורה אחת מעל הגרף, מימין לשמאל. גם הקו שונה (רציף או מקווקו), לא רק הצבע
+function legend(svg, items) {
+  items.forEach(([c, t, dash], k) => { const x = 334 - k * 150; el('line', { x1: x - 22, y1: 10, x2: x, y2: 10, stroke: c, 'stroke-width': 2.6, 'stroke-dasharray': dash || '' }, svg); lbl(svg, x - 27, 14.5, t, { size: 13, anchor: 'end', fill: c }); });
 }
 
 const cir = document.getElementById('cir'), gsvg = document.getElementById('g');
@@ -221,101 +225,117 @@ let C = {}, G = {};
 /* =========================================================================
    1. ממסר 12 V: מעגל פיקוד (מתג, סליל 86–85) ומעגל עבודה (30–87, מאוורר)
    ========================================================================= */
+const BLUE = '#2563eb', ORG = '#c2410c', VIO = '#6d28d9', GRN = '#15803d', RED = '#b42318', CU = '#92400e';
 function build1() {
   const s = cir;
-  C.batTxt = battery(s, 40, 100, '');
-  wire(s, [[40, 100], [40, 22], [155, 22], [155, 112]]);
-  wire(s, [[40, 126], [40, 146]]); gnd(s, 40, 146);
-  C.batTxt = lbl(s, 40, 176, '', { size: 8.5, bold: true, fill: '#1c2333' });
-  dot(s, 80, 22);
+  // מסלול הזרם: מהפלוס דרך המתג והסליל אל השלדה (פיקוד), ומהפלוס דרך המגע והמאוורר אל השלדה (עבודה)
+  battery(s, 34, 92);
+  wire(s, [[34, 92], [34, 32], [128, 32], [128, 104]]);
+  wire(s, [[34, 118], [34, 132]]); gnd(s, 34, 132);
+  lbl(s, 34, 162, 'מצבר', { bold: true, fill: INK }); C.batTxt = lbl(s, 34, 178, '', { bold: true, fill: INK });
+  dot(s, 84, 32);
   // מתג בלוח המחוונים
-  wire(s, [[80, 22], [80, 70]]); wire(s, [[80, 100], [80, 198], [175, 198], [175, 149]]);
-  el('circle', { cx: 80, cy: 70, r: 2.6, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  el('circle', { cx: 80, cy: 100, r: 2.6, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  C.blade = el('line', { ...W, 'stroke-width': 2.4, x1: 80, y1: 100, x2: 80, y2: 70 }, s);
-  lbl(s, 70, 88, 'מתג', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
-  // הממסר
-  el('rect', { x: 138, y: 40, width: 160, height: 135, rx: 8, fill: '#f8fafc', stroke: '#9aa3b2', 'stroke-dasharray': '4 3' }, s);
-  lbl(s, 270, 54, 'ממסר', { size: 9, bold: true, fill: '#1c2333' });
+  wire(s, [[84, 32], [84, 66]]); wire(s, [[84, 96], [84, 194], [148, 194], [148, 142]]);
+  C.blade = el('line', { ...W, 'stroke-width': 3, x1: 84, y1: 96, x2: 84, y2: 66 }, s);
+  [66, 96].forEach((y) => el('circle', { cx: 84, cy: y, r: 3, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.6 }, s));
+  lbl(s, 76, 62, 'מתג', { anchor: 'end', bold: true, fill: INK });
+  // הממסר, מבט פנימי
+  el('rect', { x: 108, y: 44, width: 158, height: 130, rx: 8, fill: 'none', stroke: '#6b7686', 'stroke-dasharray': '4 3' }, s);
+  lbl(s, 200, 60, 'ממסר', { bold: true, fill: INK });
   C.field = el('g', { opacity: 0 }, s);
-  [[60, 16], [70, 25]].forEach(([rx, ry]) => el('ellipse', { cx: 218, cy: 139, rx, ry, fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', class: 'fl' }, C.field));
-  el('rect', { x: 168, y: 132, width: 100, height: 14, rx: 2, fill: '#aab2bf', stroke: '#5b6576', 'stroke-width': 0.8 }, s);
-  for (let x = 172; x <= 262; x += 7) el('line', { x1: x, y1: 129, x2: x + 4, y2: 149, stroke: '#b45309', 'stroke-width': 1.8 }, s);
-  wire(s, [[175, 149], [175, 175]]); wire(s, [[262, 149], [262, 175], [262, 190]]); gnd(s, 262, 190);
-  lbl(s, 218, 170, 'סליל', { size: 8, fill: '#b45309' });
-  C.fieldTxt = lbl(s, 218, 125, 'שדה מגנטי', { size: 7.5, fill: '#7c3aed' });
+  [[50, 15], [60, 23]].forEach(([rx, ry]) => el('ellipse', { cx: 186, cy: 136, rx, ry, fill: 'none', stroke: VIO, 'stroke-width': 1.4, 'stroke-dasharray': '5 4', class: 'fl' }, C.field));
+  el('rect', { x: 142, y: 129, width: 88, height: 14, rx: 2, fill: '#c3c9d4', stroke: '#5b6576' }, s);
+  for (let x = 146; x <= 224; x += 7.8) el('line', { x1: x, y1: 126, x2: x + 4, y2: 146, stroke: '#b45309', 'stroke-width': 2.4 }, s);
+  wire(s, [[226, 146], [226, 194]]); gnd(s, 226, 194);
+  lbl(s, 187, 167, 'סליל', { fill: CU, bold: true });
   // העוגן והמגעים
-  el('line', { ...W, x1: 283, y1: 122, x2: 283, y2: 130 }, s);
-  wire(s, [[283, 130], [345, 130], [345, 135]]);
-  el('rect', { x: 278, y: 119, width: 10, height: 4, rx: 1, fill: '#d4a017', stroke: '#7a5b00', 'stroke-width': 0.6 }, s);
+  wire(s, [[246, 122], [246, 130], [304, 130], [304, 136]]);
+  el('rect', { x: 239, y: 118, width: 14, height: 5, rx: 1, fill: '#d4a017', stroke: '#7a5b00', 'stroke-width': 0.8 }, s);
   C.arm = el('g', {}, s);
-  el('line', { x1: 155, y1: 112, x2: 286, y2: 112, stroke: '#6b7a90', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, C.arm);
-  el('rect', { x: 278, y: 113.5, width: 10, height: 4, rx: 1, fill: '#d4a017', stroke: '#7a5b00', 'stroke-width': 0.6 }, C.arm);
-  el('circle', { cx: 155, cy: 112, r: 3.2, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  lbl(s, 216, 104, 'עוגן', { size: 7.5 });
-  // מספרי הרגליים
-  [[163, 34, '30'], [166, 188, '86'], [272, 188, '85'], [306, 124, '87']].forEach(([x, y, t]) => lbl(s, x, y, t, { size: 9, bold: true, fill: '#1c2333' }));
-  el('circle', { cx: 298, cy: 130, r: 2.4, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
+  el('line', { x1: 128, y1: 108, x2: 252, y2: 108, stroke: '#5b6b82', 'stroke-width': 6, 'stroke-linecap': 'round' }, C.arm);
+  el('rect', { x: 239, y: 111, width: 14, height: 6, rx: 1, fill: '#d4a017', stroke: '#7a5b00', 'stroke-width': 0.8 }, C.arm);
+  el('circle', { cx: 128, cy: 108, r: 3.6, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.6 }, s);
+  C.armTxt = lbl(s, 180, 86, 'עוגן', {});
+  // מספרי ההדקים (DIN 72552)
+  [[138, 40, '30'], [136, 187, '86'], [238, 187, '85'], [277, 124, '87']].forEach(([x, y, t]) => lbl(s, x, y, t, { size: 13.5, bold: true, fill: INK }));
   // הצרכן
-  C.motor = el('circle', { cx: 345, cy: 150, r: 15, fill: '#eef1f6', stroke: '#3a4152', 'stroke-width': 1.6 }, s);
-  lbl(s, 345, 154, 'M', { size: 11, bold: true, fill: '#1c2333', halo: false });
+  C.motor = el('circle', { cx: 304, cy: 153, r: 17, fill: '#eef1f6', stroke: '#3a4152', 'stroke-width': 1.8 }, s);
   C.fan = el('g', {}, s);
-  for (let k = 0; k < 3; k++) el('ellipse', { cx: 345, cy: 143, rx: 2.4, ry: 6, fill: '#ea580c', opacity: 0.55, transform: `rotate(${k * 120} 345 150)` }, C.fan);
-  wire(s, [[345, 165], [345, 190]]); gnd(s, 345, 190);
-  lbl(s, 345, 120, 'צרכן: מאוורר', { size: 8 });
-  C.loadTxt = lbl(s, 100, 13, '', { size: 8.5, bold: true, fill: '#c2410c' });
-  C.ctlTxt = lbl(s, 128, 213, '', { size: 8.5, bold: true, fill: '#2563eb' });
-  C.fLoad = Flow(s, [[40, 100], [40, 22], [155, 22], [155, 112], [283, 112], [283, 130], [345, 130], [345, 135], [345, 165], [345, 190]], 26, '#ea580c', 2.6);
-  C.fCtl = Flow(s, [[80, 22], [80, 100], [80, 198], [175, 198], [175, 140], [262, 140], [262, 190]], 9, '#2563eb', 2);
-  C.ang = -6;
+  for (let k = 0; k < 3; k++) el('ellipse', { cx: 304, cy: 144, rx: 2.8, ry: 6.5, fill: '#ea580c', opacity: 0.55, transform: `rotate(${k * 120} 304 153)` }, C.fan);
+  lbl(s, 304, 158, 'M', { size: 14, bold: true, fill: INK, halo: false });
+  wire(s, [[304, 170], [304, 190]]); gnd(s, 304, 190);
+  lbl(s, 302, 108, 'מאוורר', { fill: INK });
+  C.loadTxt = lbl(s, 334, 22, '', { bold: true, fill: ORG, anchor: 'end' });
+  C.ctlTxt = lbl(s, 138, 213, '', { bold: true, fill: BLUE });
+  C.fLoad = Flow(s, [[34, 92], [34, 32], [128, 32], [128, 108], [246, 108], [246, 130], [304, 130], [304, 190]], 18, '#ea580c', 3.4);
+  C.fCtl = Flow(s, [[84, 32], [84, 194], [148, 194], [148, 137], [226, 137], [226, 194]], 9, BLUE, 2.8);
+  C.ang = -7;
+  // אותו ממסר בסמל התקני, עם אותם מספרי הדקים
+  el('rect', { x: 4, y: 220, width: 332, height: 84, rx: 8, fill: '#f8fafc', stroke: '#d5dbe5' }, s);
+  C.sym = el('g', {}, s);
+  lbl(s, 328, 242, 'אותו ממסר בסמל תקני', { bold: true, fill: INK, anchor: 'end', halo: false });
+  C.symTxt = lbl(s, 328, 264, '', { anchor: 'end', halo: false, bold: true });
+  lbl(s, 328, 286, 'הקו המקווקו: קשר מכני', { anchor: 'end', halo: false, size: 12.5 });
   // השוואת זרמים
   const g = gsvg;
-  lbl(g, 392, 22, 'כמה זרם עובר בכל מעגל?', { size: 9, bold: true, fill: '#1c2333', anchor: 'end' });
-  const BX = 30, BW = 330;
+  const BX = 12, BW = 290;
   G.bx = BX; G.bw = BW;
-  for (let a = 0; a <= 10; a += 2) { const x = BX + BW * a / 10; el('line', { x1: x, y1: 34, x2: x, y2: 118, stroke: '#eef1f6' }, g); lbl(g, x, 128, `${a}`, { size: 7.5, halo: false }); }
-  lbl(g, BX + BW, 140, 'A', { size: 8, anchor: 'end' });
-  lbl(g, 392, 46, 'מעגל פיקוד: מתג ← 86 ← סליל ← 85', { size: 8.5, anchor: 'end', fill: '#2563eb' });
-  el('rect', { x: BX, y: 52, width: BW, height: 14, rx: 3, fill: '#f1f4f8' }, g);
-  G.bCtl = el('rect', { x: BX, y: 52, width: 0, height: 14, rx: 3, fill: '#2563eb' }, g);
-  G.tCtl = lbl(g, BX + 4, 63, '', { size: 8.5, bold: true, fill: '#2563eb', anchor: 'start' });
-  lbl(g, 392, 84, 'מעגל עבודה: 30 ← 87 ← מאוורר', { size: 8.5, anchor: 'end', fill: '#c2410c' });
-  el('rect', { x: BX, y: 90, width: BW, height: 14, rx: 3, fill: '#f1f4f8' }, g);
-  G.bLoad = el('rect', { x: BX, y: 90, width: 0, height: 14, rx: 3, fill: '#ea580c' }, g);
-  G.tLoad = lbl(g, BX + 4, 101, '', { size: 8.5, bold: true, fill: '#c2410c', anchor: 'start' });
-  G.ratio = lbl(g, 200, 160, '', { size: 10, bold: true, fill: '#1c2333' });
+  for (let a = 0; a <= 10; a += 2) { const x = BX + BW * a / 10; el('line', { x1: x, y1: 26, x2: x, y2: 100, stroke: '#e3e7ee' }, g); lbl(g, x, 115, `${a}`, { size: 12.5, halo: false }); }
+  lbl(g, 326, 115, 'A', { size: 13 });
+  lbl(g, 334, 20, 'מעגל פיקוד: דרך הסליל, 86 אל 85', { anchor: 'end', fill: BLUE, bold: true });
+  el('rect', { x: BX, y: 28, width: BW, height: 18, rx: 3, fill: '#eef1f6' }, g);
+  G.bCtl = el('rect', { x: BX, y: 28, width: 0, height: 18, rx: 3, fill: BLUE }, g);
+  G.tCtl = lbl(g, BX + 4, 42, '', { bold: true, fill: BLUE, anchor: 'start' });
+  lbl(g, 334, 70, 'מעגל עבודה: דרך המגע, 30 אל 87', { anchor: 'end', fill: ORG, bold: true });
+  el('rect', { x: BX, y: 78, width: BW, height: 18, rx: 3, fill: '#eef1f6' }, g);
+  G.bLoad = el('rect', { x: BX, y: 78, width: 0, height: 18, rx: 3, fill: ORG }, g);
+  G.tLoad = lbl(g, BX + 4, 92, '', { bold: true, fill: ORG, anchor: 'start' });
+  G.ratio = lbl(g, 170, 143, '', { size: 14, bold: true, fill: INK });
   // ציר זמן: מתי המתג סגור
-  lbl(g, 392, 182, 'מתג:', { size: 8, anchor: 'end' });
-  el('rect', { x: 30, y: 188, width: 330, height: 10, rx: 3, fill: '#f1f4f8' }, g);
-  el('rect', { x: 30 + 330 * 1 / 8, y: 188, width: 330 * 4 / 8, height: 10, rx: 3, fill: '#bfd3fb' }, g);
-  lbl(g, 30 + 330 * 3 / 8, 210, 'סגור', { size: 8, fill: '#2563eb' });
-  G.cur = el('line', { x1: 30, y1: 184, x2: 30, y2: 202, stroke: '#1c2333', 'stroke-width': 1.6 }, g);
+  lbl(g, 334, 168, 'המתג לאורך הזמן', { anchor: 'end' });
+  el('rect', { x: BX, y: 176, width: 316, height: 20, rx: 3, fill: '#eef1f6' }, g);
+  el('rect', { x: BX + 316 / 8, y: 176, width: 316 * 4 / 8, height: 20, rx: 3, fill: '#bfd3fb' }, g);
+  lbl(g, BX + 316 * 3 / 8, 191, 'סגור', { fill: '#1d4ed8', bold: true, halo: false });
+  lbl(g, BX + 316 * 6.6 / 8, 191, 'פתוח', { halo: false });
+  G.cur = el('line', { x1: BX, y1: 172, x2: BX, y2: 200, stroke: INK, 'stroke-width': 2.4 }, g);
+}
+// סמל הממסר (IEC 60617): סליל 86–85 משמאל, מגע 30–87 מימין, וקו מקווקו של הקשר המכני. הצורות כמו ב־src/lib/symbols.ts
+function relaySymbol(closed, on) {
+  const c = on ? BLUE : '#3a4152', l = closed ? ORG : '#3a4152', a = on ? 3 : 2, b = closed ? 3 : 2;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 232V256M50 268V292" stroke="${c}" stroke-width="${a}"/><rect x="36" y="256" width="28" height="12" rx="1" fill="#fff" stroke="${c}" stroke-width="2.2"/>
+    <path d="M64 262H${closed ? 110 : 114}" stroke="#3a4152" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <path d="M110 232V252M110 272V292" stroke="${l}" stroke-width="${b}"/><circle cx="110" cy="252" r="2" fill="${l}" stroke="${l}"/><circle cx="110" cy="272" r="2" fill="${l}" stroke="${l}"/><path d="M110 252L${closed ? '110 272' : '121 271'}" stroke="${l}" stroke-width="${closed ? 3 : 2.4}"/></g>
+    <g font-size="13.5" font-weight="700" fill="${INK}"><text x="44" y="242" text-anchor="end">86</text><text x="44" y="294" text-anchor="end">85</text><text x="117" y="242">30</text><text x="117" y="294">87</text></g>`;
 }
 function state1(t, U) {
   const on = t >= 1 && t < 5;
   return { on, U, iC: on ? U / RLY.rc : 0 };
 }
 function draw1(st, dt) {
-  const target = st.on ? 0 : -6;
+  const target = st.on ? 0 : -7;
   C.ang = dt > 0 ? C.ang + (target - C.ang) * Math.min(1, dt * 14) : target;
   const closed = C.ang > -0.6, iL = closed ? st.U / RLY.rl : 0;
   st.iL = iL; st.closed = closed;
-  C.arm.setAttribute('transform', `rotate(${C.ang.toFixed(2)} 155 112)`);
-  C.blade.setAttribute('x2', st.on ? 80 : 97); C.blade.setAttribute('y2', st.on ? 70 : 76);
+  C.arm.setAttribute('transform', `rotate(${C.ang.toFixed(2)} 128 108)`);
+  C.blade.setAttribute('x2', st.on ? 84 : 101); C.blade.setAttribute('y2', st.on ? 66 : 72);
   C.field.setAttribute('opacity', st.on ? 0.9 : 0);
   C.field.querySelectorAll('.fl').forEach((e) => e.setAttribute('stroke-dashoffset', (-wall * 18).toFixed(1)));
-  C.fieldTxt.style.display = st.on ? '' : 'none';
-  C.fan.setAttribute('transform', `rotate(${(fanA = (fanA + dt * iL * 90) % 360).toFixed(1)} 345 150)`);
+  C.armTxt.setAttribute('y', st.on ? 99 : 84);
+  if (C.symKey !== `${st.on}${closed}`) {
+    C.symKey = `${st.on}${closed}`; C.sym.innerHTML = relaySymbol(closed, st.on);
+    C.symTxt.textContent = closed ? 'מגע 30–87 סגור' : 'מגע 30–87 פתוח'; C.symTxt.setAttribute('fill', closed ? ORG : '#5b6576');
+  }
+  C.fan.setAttribute('transform', `rotate(${(fanA = (fanA + dt * iL * 90) % 360).toFixed(1)} 304 153)`);
   C.fCtl.step(dt * spd(st.iC, 8)); C.fCtl.draw(st.iC > 0);
   C.fLoad.step(dt * spd(iL, 8)); C.fLoad.draw(iL > 0);
-  C.batTxt.textContent = `מצבר ${st.U.toFixed(1)} V`;
+  C.batTxt.textContent = `${st.U.toFixed(1)} V`;
   C.loadTxt.textContent = iL > 0 ? `זרם עבודה גדול: ${iL.toFixed(1)} A` : '';
   C.ctlTxt.textContent = st.iC > 0 ? `זרם פיקוד קטן: ${st.iC.toFixed(2)} A` : '';
   G.bCtl.setAttribute('width', G.bw * st.iC / 10); G.bLoad.setAttribute('width', G.bw * iL / 10);
   G.tCtl.setAttribute('x', G.bx + G.bw * st.iC / 10 + 4); G.tLoad.setAttribute('x', G.bx + G.bw * iL / 10 + 4);
   G.tCtl.textContent = `${st.iC.toFixed(2)} A`; G.tLoad.textContent = `${iL.toFixed(1)} A`;
-  G.ratio.textContent = iL > 0 ? `זרם הצרכן גדול פי ${Math.round(iL / st.iC)} מזרם הפיקוד` : 'המתג פתוח: אין זרם באף מעגל';
-  const x = 30 + 330 * time / SC[0].T; G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+  G.ratio.textContent = iL > 0 ? `זרם העבודה גדול פי ${Math.round(iL / st.iC)} מזרם הפיקוד` : 'המתג פתוח: אין זרם באף מעגל';
+  const x = 12 + 316 * time / SC[0].T; G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
 }
 let fanA = 0;
 
@@ -324,66 +344,62 @@ let fanA = 0;
    ========================================================================= */
 function build2() {
   const s = cir;
-  el('line', { x1: 200, y1: 8, x2: 200, y2: 212, stroke: '#e3e7ee', 'stroke-width': 1.5 }, s);
-  lbl(s, 100, 14, 'מתח קדמי ומתח אחורי', { size: 9, bold: true, fill: '#1c2333' });
-  lbl(s, 300, 14, 'דיודת חופש על סליל ממסר', { size: 9, bold: true, fill: '#1c2333' });
-  // צד שמאל: מצבר, נגד ודיודה
-  battery(s, 25, 95);
-  C.bat2 = lbl(s, 34, 152, '', { size: 8, bold: true, fill: '#1c2333', anchor: 'start' });
-  wire(s, [[25, 95], [25, 40], [60, 40]]); resistor(s, 60, 40, 110, 40); wire(s, [[110, 40], [170, 40], [170, 98]]);
-  wire(s, [[170, 122], [170, 180], [25, 180], [25, 121]]);
-  lbl(s, 85, 30, 'R = 1 kΩ', { size: 8 });
+  lbl(s, 334, 16, 'דיודה במתח קדמי ובמתח אחורי', { bold: true, fill: INK, anchor: 'end' });
+  // למעלה: מצבר, נגד ודיודה
+  battery(s, 40, 64);
+  C.bat2 = lbl(s, 56, 82, '', { bold: true, fill: INK, anchor: 'start' });
+  wire(s, [[40, 64], [40, 36], [72, 36]]); resistor(s, 72, 36, 128, 36); wire(s, [[128, 36], [212, 36], [212, 128], [40, 128], [40, 90]]);
+  lbl(s, 100, 58, '1 kΩ', {});
   C.dG = el('g', {}, s);
-  C.anode = lbl(s, 184, 98, '', { size: 7.5, anchor: 'middle' });
-  C.cath = lbl(s, 184, 130, '', { size: 7.5, anchor: 'middle' });
-  C.dState = lbl(s, 100, 92, '', { size: 10, bold: true });
-  C.dV = lbl(s, 100, 110, '', { size: 8.5, fill: '#1c2333' });
-  C.dI = lbl(s, 100, 124, '', { size: 8.5, fill: '#1c2333' });
-  C.fBias = Flow(s, [[25, 95], [25, 40], [170, 40], [170, 180], [25, 180], [25, 121]], 14, '#2563eb', 2);
-  // צד ימין: מתג, סליל ודיודת חופש
-  battery(s, 220, 95);
-  wire(s, [[220, 95], [220, 40], [248, 40]]); wire(s, [[282, 40], [350, 40], [350, 80]]);
-  coilV(s, 350, 80, 140);
-  wire(s, [[350, 140], [350, 180], [220, 180], [220, 121]]);
-  el('circle', { cx: 250, cy: 40, r: 2.6, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  el('circle', { cx: 280, cy: 40, r: 2.6, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  C.blade2 = el('line', { ...W, 'stroke-width': 2.4, x1: 250, y1: 40, x2: 280, y2: 40 }, s);
-  lbl(s, 265, 58, 'מתג', { size: 8 });
-  lbl(s, 336, 112, 'סליל', { size: 8, anchor: 'end', fill: '#b45309' });
-  C.spark = el('polyline', { points: '276,24 272,31 279,33 274,41 283,34 277,32 282,25', fill: '#fde047', stroke: '#eab308', 'stroke-width': 1, opacity: 0 }, s);
-  C.sparkTxt = lbl(s, 292, 76, '', { size: 8, bold: true, fill: '#b42318' });
+  C.anode = lbl(s, 228, 62, '', { anchor: 'start', fill: INK });
+  C.cath = lbl(s, 228, 110, '', { anchor: 'start', fill: INK });
+  C.dState = lbl(s, 148, 90, '', { size: 15, bold: true });
+  C.dV = lbl(s, 228, 86, '', { fill: INK, anchor: 'start', bold: true });
+  C.dI = lbl(s, 126, 110, '', { fill: INK });
+  C.fBias = Flow(s, [[40, 64], [40, 36], [212, 36], [212, 128], [40, 128], [40, 90]], 14, BLUE);
+  el('line', { x1: 6, y1: 148, x2: 334, y2: 148, stroke: '#d5dbe5', 'stroke-width': 1.5 }, s);
+  // למטה: מתג, סליל ודיודת חופש
+  lbl(s, 334, 168, 'דיודת חופש על סליל ממסר', { bold: true, fill: INK, anchor: 'end' });
+  battery(s, 40, 216);
+  wire(s, [[40, 216], [40, 188], [78, 188]]); wire(s, [[108, 188], [212, 188], [212, 206]]);
+  coilV(s, 212, 206, 256);
+  wire(s, [[212, 256], [212, 280], [40, 280], [40, 242]]);
+  C.blade2 = el('line', { ...W, 'stroke-width': 3, x1: 78, y1: 188, x2: 108, y2: 188 }, s);
+  [78, 108].forEach((x) => el('circle', { cx: x, cy: 188, r: 3, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.6 }, s));
+  lbl(s, 93, 210, 'מתג', { fill: INK });
+  lbl(s, 200, 236, 'סליל', { anchor: 'end', fill: CU, bold: true });
+  C.spark = el('polyline', { points: '104,170 99,179 108,181 101,191 114,182 106,179 112,171', fill: '#fde047', stroke: '#a16207', 'stroke-width': 1.2, opacity: 0 }, s);
+  C.sparkTxt = lbl(s, 93, 230, '', { bold: true, fill: RED });
   C.fdG = el('g', {}, s);
-  dot(C.fdG, 350, 55); dot(C.fdG, 350, 165);
-  wire(C.fdG, [[350, 55], [385, 55], [385, 98]]); wire(C.fdG, [[385, 122], [385, 165], [350, 165]]);
-  diode(C.fdG, 385, 110, -90);
-  C.noFd = lbl(s, 378, 112, 'אין דיודה', { size: 7.5, fill: '#b42318' });
-  C.fMain = Flow(s, [[220, 95], [220, 40], [350, 40], [350, 180], [220, 180], [220, 121]], 14, '#2563eb', 2);
-  C.fLoop = Flow(s, [[350, 80], [350, 165], [385, 165], [385, 55], [350, 55], [350, 80]], 10, '#16a34a', 2.2);
-  lbl(s, 300, 206, 'ציר הזמן מואט מאוד: בממסר אמיתי זה קורה באלפיות שנייה', { size: 7, fill: '#8a93a3' });
+  dot(C.fdG, 212, 196); dot(C.fdG, 212, 268);
+  wire(C.fdG, [[212, 196], [268, 196], [268, 268], [212, 268]]);
+  diode(C.fdG, 268, 232, -90);
+  C.fdTxt = [lbl(s, 284, 229, 'דיודת', { anchor: 'start', fill: INK }), lbl(s, 284, 244, 'חופש', { anchor: 'start', fill: INK })];
+  C.noFd = lbl(s, 236, 236, 'אין דיודה', { fill: RED, bold: true, anchor: 'start' });
+  C.fMain = Flow(s, [[40, 216], [40, 188], [212, 188], [212, 280], [40, 280], [40, 242]], 14, BLUE);
+  C.fLoop = Flow(s, [[212, 206], [212, 268], [268, 268], [268, 196], [212, 196], [212, 206]], 9, GRN, 3.2);
+  lbl(s, 170, 300, 'הזמן מואט: בממסר אמיתי אלו אלפיות שנייה', { size: 12.5 });
 }
 function build2g() {
   gsvg.replaceChildren();
-  const o = { x0: 40, x1: 360, y0: 186, y1: 30, xmin: 0, xmax: 7, ymin: -20, ymax: 16, xticks: [0, 1, 2, 3, 4, 5, 6, 7], yticks: [-20, -10, 0, 10], xlabel: 'זמן (מואט)', ylabel: 'V' };
+  const o = { x0: 36, x1: 302, y0: 170, y1: 46, xmin: 0, xmax: 7, ymin: -20, ymax: 16, xticks: [0, 1, 2, 3, 4, 5, 6, 7], yticks: [-20, -10, 0, 10], xlabel: 'זמן (מואט)', ylabel: 'V' };
   const { X, Y } = axes(gsvg, o);
   const U = vals[1], fd = opt.fd;
   el('line', { x1: o.x0, y1: Y(0), x2: o.x1, y2: Y(0), stroke: '#9aa3b2' }, gsvg);
   const YI = (i) => Y(0) - (Y(0) - o.y1) * i / 0.2;
-  [0.1, 0.2].forEach((i) => lbl(gsvg, o.x1 + 4, YI(i) + 3, `${i}`, { size: 7.5, anchor: 'start', fill: '#16a34a', halo: false }));
-  lbl(gsvg, o.x1 + 4, o.y1 - 7, 'A', { size: 8, anchor: 'start', fill: '#16a34a' });
+  [0.1, 0.2].forEach((i) => lbl(gsvg, o.x1 + 5, YI(i) + 4.5, `${i}`, { size: 12.5, anchor: 'start', fill: GRN, halo: false }));
+  lbl(gsvg, 334, o.y1 - 10, 'A', { anchor: 'end', fill: GRN });
   const vC = (t) => (t < 1 ? 0 : t < 4 ? U : fd ? (coilI(t, U, true) > 0.004 ? -DIO.vf : 0) : Math.max(-400 * Math.exp(-(t - 4) / 0.05), -400));
   let d = '';
   for (let k = 0; k <= 700; k++) { const t = k / 100; d += `${k ? 'L' : 'M'}${X(t).toFixed(1)},${clamp(Y(vC(t)), o.y1 - 6, o.y0 + 4).toFixed(1)}`; }
-  el('path', { d, fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.8 }, gsvg);
-  el('path', { d: pathOf((t) => coilI(t, U, fd), 0, 7, 350, X, YI), fill: 'none', stroke: '#16a34a', 'stroke-width': 1.6, 'stroke-dasharray': '4 2' }, gsvg);
-  if (!fd) {
-    el('path', { d: `M${X(4) + 4},${o.y0 - 2} l-4,8 l-4,-8`, fill: '#b42318' }, gsvg);
-    lbl(gsvg, X(4) + 10, o.y0 - 12, 'קוץ מתח גבוה מאוד, מחוץ לגרף (להמחשה)', { size: 8, anchor: 'start', fill: '#b42318', bold: true });
-  } else {
-    lbl(gsvg, X(4) + 8, Y(-DIO.vf) + 14, 'הדיודה בולעת את הקוץ: רק כ־0.7 V', { size: 8, anchor: 'start', fill: '#16a34a', bold: true });
-  }
-  lbl(gsvg, X(1), 22, 'סגירה', { size: 8 }); lbl(gsvg, X(4), 22, 'ניתוק', { size: 8 });
-  [1, 4].forEach((t) => el('line', { x1: X(t), y1: 26, x2: X(t), y2: o.y0, stroke: '#c9ced8', 'stroke-dasharray': '2 2' }, gsvg));
-  legend(gsvg, [['#7c3aed', 'מתח על הסליל'], ['#16a34a', 'זרם בסליל', '4 2']], 352, 44);
+  el('path', { d, fill: 'none', stroke: VIO, 'stroke-width': 2.4 }, gsvg);
+  el('path', { d: pathOf((t) => coilI(t, U, fd), 0, 7, 350, X, YI), fill: 'none', stroke: GRN, 'stroke-width': 2.2, 'stroke-dasharray': '6 3' }, gsvg);
+  const msg = fd ? ['הדיודה בולעת את', 'הקוץ: רק כ־0.7 V'] : ['קוץ מתח גבוה,', 'מחוץ לגרף'];
+  if (!fd) el('path', { d: `M${X(4) + 5},${o.y0 - 2} l-5,10 l-5,-10`, fill: RED }, gsvg);
+  msg.forEach((t, k) => lbl(gsvg, 300, o.y0 - 24 + k * 16, t, { anchor: 'end', fill: fd ? GRN : RED, bold: true }));
+  lbl(gsvg, X(1), o.y1 - 10, 'סגירה', {}); lbl(gsvg, X(4), o.y1 - 10, 'ניתוק', {});
+  [1, 4].forEach((t) => el('line', { x1: X(t), y1: o.y1 - 6, x2: X(t), y2: o.y0, stroke: '#9aa3b2', 'stroke-dasharray': '2 3' }, gsvg));
+  legend(gsvg, [[VIO, 'מתח על הסליל'], [GRN, 'זרם בסליל', '6 3']]);
   G = { X, Y, cur: el('line', { y1: o.y1, y2: o.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg) };
 }
 function state2(t, U) {
@@ -393,17 +409,17 @@ function state2(t, U) {
   return { on, U, i, spike, vc, loop: opt.fd && off && i > 0.004, id: opt.fwd ? (U - DIO.vf) / DIO.r : 0, vd: opt.fwd ? DIO.vf : U };
 }
 function draw2(st, dt) {
-  C.dG.replaceChildren(); diode(C.dG, 170, 110, opt.fwd ? 90 : -90);
+  C.dG.replaceChildren(); diode(C.dG, 212, 82, opt.fwd ? 90 : -90);
   C.anode.textContent = 'אנודה'; C.cath.textContent = 'קתודה';
-  C.anode.setAttribute('y', opt.fwd ? 98 : 128); C.cath.setAttribute('y', opt.fwd ? 128 : 98);
+  C.anode.setAttribute('y', opt.fwd ? 62 : 110); C.cath.setAttribute('y', opt.fwd ? 110 : 62);
   C.dState.textContent = opt.fwd ? 'מוליכה' : 'חוסמת';
-  C.dState.setAttribute('fill', opt.fwd ? '#16a34a' : '#b42318');
+  C.dState.setAttribute('fill', opt.fwd ? GRN : RED);
   C.dV.textContent = `על הדיודה: ${st.vd.toFixed(1)} V`;
   C.dI.textContent = `זרם: ${(st.id * 1000).toFixed(1)} mA`;
   C.bat2.textContent = `${st.U.toFixed(1)} V`;
   C.fBias.step(dt * spd(st.id, 0.03)); C.fBias.draw(st.id > 0);
-  C.blade2.setAttribute('x2', st.on ? 280 : 276); C.blade2.setAttribute('y2', st.on ? 40 : 24);
-  C.fdG.style.display = opt.fd ? '' : 'none'; C.noFd.style.display = opt.fd ? 'none' : '';
+  C.blade2.setAttribute('x2', st.on ? 108 : 103); C.blade2.setAttribute('y2', st.on ? 188 : 173);
+  C.fdG.style.display = opt.fd ? '' : 'none'; C.noFd.style.display = opt.fd ? 'none' : ''; C.fdTxt.forEach((e) => (e.style.display = opt.fd ? '' : 'none'));
   C.spark.setAttribute('opacity', st.spike ? (0.6 + 0.4 * Math.sin(wall * 60)).toFixed(2) : 0);
   C.sparkTxt.textContent = st.spike ? 'ניצוץ במגע!' : '';
   C.fMain.step(dt * spd(st.i, 0.18)); C.fMain.draw(st.on && st.i > 0.004);
@@ -416,46 +432,46 @@ function draw2(st, dt) {
    ========================================================================= */
 function build3() {
   const s = cir;
-  el('circle', { cx: 40, cy: 110, r: 16, fill: '#eef1f6', stroke: '#3a4152', 'stroke-width': 1.6 }, s);
-  lbl(s, 40, 106, '+', { size: 10, bold: true, fill: '#b42318', halo: false }); lbl(s, 40, 121, '−', { size: 11, bold: true, fill: '#1c2333', halo: false });
-  el('path', { d: 'M28,124 L52,96 l-6,1 m6,-1 l-1,6', ...W, 'stroke-width': 1 }, s);
-  C.vinTxt = lbl(s, 50, 146, '', { size: 9, bold: true, fill: '#1c2333', anchor: 'start' });
-  lbl(s, 50, 158, 'מתח כניסה', { size: 7.5, anchor: 'start' });
-  lbl(s, 50, 168, 'משתנה', { size: 7.5, anchor: 'start' });
-  wire(s, [[40, 94], [40, 40], [80, 40]]); resistor(s, 80, 40, 140, 40); wire(s, [[140, 40], [310, 40], [310, 80]]);
-  lbl(s, 110, 16, 'נגד טורי', { size: 8 }); lbl(s, 110, 28, 'RS = 100 Ω', { size: 8 });
-  dot(s, 220, 40);
-  wire(s, [[220, 40], [220, 98]]); diode(s, 220, 110, -90, true); wire(s, [[220, 122], [220, 185]]);
-  lbl(s, 206, 106, 'זנר', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
-  lbl(s, 206, 118, '5.1 V', { size: 8, anchor: 'end' });
-  resistor(s, 310, 80, 310, 140); wire(s, [[310, 140], [310, 185]]);
-  lbl(s, 296, 106, 'צרכן', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
-  lbl(s, 296, 118, 'RL = 1 kΩ', { size: 8, anchor: 'end' });
-  wire(s, [[40, 126], [40, 185], [310, 185]]); dot(s, 220, 185); dot(s, 310, 40); dot(s, 310, 185);
-  wire(s, [[310, 40], [365, 40], [365, 92]]); wire(s, [[365, 128], [365, 185], [310, 185]]);
-  el('rect', { x: 343, y: 92, width: 44, height: 36, rx: 6, fill: '#1c2333' }, s);
-  lbl(s, 365, 104, 'מתח יציאה', { size: 7, fill: '#cbd5e1', halo: false });
-  C.voTxt = lbl(s, 365, 120, '', { size: 10, bold: true, fill: '#86efac', halo: false });
-  C.isTxt = lbl(s, 180, 54, '', { size: 8.5, bold: true, fill: '#2563eb' });
-  C.izTxt = lbl(s, 228, 160, '', { size: 8.5, bold: true, fill: '#7c3aed', anchor: 'start' });
-  C.ilTxt = lbl(s, 318, 160, '', { size: 8.5, bold: true, fill: '#0f766e', anchor: 'start' });
-  C.fS = Flow(s, [[40, 94], [40, 40], [220, 40]], 10, '#2563eb', 2.2);
-  C.fZ = Flow(s, [[220, 40], [220, 185], [40, 185], [40, 126]], 12, '#7c3aed', 2.2);
-  C.fL = Flow(s, [[220, 40], [310, 40], [310, 185], [220, 185]], 10, '#0f766e', 2);
+  // מקור משתנה, נגד טורי, זנר וצרכן. הזרם מתפצל בצומת העליון וחוזר בקו התחתון
+  wire(s, [[34, 134], [34, 60], [62, 60]]); resistor(s, 62, 60, 118, 60); wire(s, [[118, 60], [304, 60], [304, 130]]);
+  wire(s, [[34, 166], [34, 250], [304, 250], [304, 172]]);
+  el('circle', { cx: 34, cy: 150, r: 17, fill: '#eef1f6', stroke: '#3a4152', 'stroke-width': 1.8 }, s);
+  lbl(s, 34, 147, '+', { size: 14, bold: true, fill: RED, halo: false }); lbl(s, 34, 163, '−', { size: 15, bold: true, fill: INK, halo: false });
+  el('path', { d: 'M17,172 L52,128 l-8,2 m8,-2 l-1,8', ...W, 'stroke-width': 1.3 }, s);
+  lbl(s, 44, 100, 'מתח כניסה', { anchor: 'start' });
+  C.vinTxt = lbl(s, 44, 117, '', { size: 14, bold: true, fill: INK, anchor: 'start' });
+  lbl(s, 90, 24, 'נגד טורי RS', { fill: INK }); lbl(s, 90, 43, '100 Ω', { fill: INK });
+  wire(s, [[140, 60], [140, 143]]); diode(s, 140, 155, -90, true); wire(s, [[140, 161], [140, 250]]);
+  lbl(s, 124, 152, 'זנר', { anchor: 'end', bold: true, fill: INK });
+  lbl(s, 124, 168, '5.1 V', { anchor: 'end', fill: INK });
+  wire(s, [[232, 60], [232, 125]]); resistor(s, 232, 125, 232, 185); wire(s, [[232, 185], [232, 250]]);
+  lbl(s, 218, 152, 'צרכן', { anchor: 'end', bold: true, fill: INK });
+  lbl(s, 218, 168, '1 kΩ', { anchor: 'end', fill: INK });
+  dot(s, 140, 60); dot(s, 140, 250); dot(s, 232, 60); dot(s, 232, 250);
+  el('rect', { x: 268, y: 130, width: 70, height: 42, rx: 6, fill: INK }, s);
+  lbl(s, 303, 147, 'מתח יציאה', { size: 12.5, fill: '#fff', halo: false });
+  C.voTxt = lbl(s, 303, 165, '', { size: 14, bold: true, fill: '#86efac', halo: false });
+  C.isTxt = lbl(s, 94, 82, '', { bold: true, fill: BLUE });
+  C.izTxt = lbl(s, 130, 214, '', { bold: true, fill: VIO, anchor: 'end' });
+  C.ilTxt = lbl(s, 224, 214, '', { bold: true, fill: '#0f766e', anchor: 'end' });
+  lbl(s, 170, 278, 'הזרם מתפצל בצומת: IS = IZ + IL', { fill: INK });
+  C.fS = Flow(s, [[34, 134], [34, 60], [140, 60]], 8, BLUE);
+  C.fZ = Flow(s, [[140, 60], [140, 250], [34, 250], [34, 166]], 12, VIO);
+  C.fL = Flow(s, [[140, 60], [232, 60], [232, 250], [140, 250]], 10, '#0f766e', 2.6);
   // גרף: מתח היציאה וזרם הזנר לפי מתח הכניסה
-  const o = { x0: 36, x1: 356, y0: 186, y1: 34, xmin: 0, xmax: 16, ymin: 0, ymax: 12, xticks: [0, 4, 8, 12, 16], yticks: [0, 3, 6, 9, 12], xlabel: 'מתח כניסה (V)', ylabel: 'V' };
+  const o = { x0: 30, x1: 300, y0: 170, y1: 46, xmin: 0, xmax: 16, ymin: 0, ymax: 12, xticks: [0, 4, 8, 12, 16], yticks: [0, 3, 6, 9, 12], xlabel: 'מתח כניסה (V)', ylabel: 'V' };
+  el('rect', { x: o.x0 + (o.x1 - o.x0) * 6 / 16, y: o.y1, width: (o.x1 - o.x0) * 10 / 16, height: o.y0 - o.y1, fill: '#eef3fe' }, gsvg);
   const { X, Y } = axes(gsvg, o);
   const YI = (i) => o.y0 - (o.y0 - o.y1) * i / 0.12;
-  [0.04, 0.08, 0.12].forEach((i) => lbl(gsvg, o.x1 + 4, YI(i) + 3, `${i * 1000}`, { size: 7.5, anchor: 'start', fill: '#7c3aed', halo: false }));
-  lbl(gsvg, o.x1 + 4, o.y1 - 7, 'mA', { size: 8, anchor: 'start', fill: '#7c3aed' });
-  el('line', { x1: X(0), y1: Y(ZEN.vz), x2: X(16), y2: Y(ZEN.vz), stroke: '#16a34a', 'stroke-dasharray': '3 3' }, gsvg);
-  lbl(gsvg, X(0.3), Y(ZEN.vz) - 4, 'מתח הזנר 5.1 V', { size: 7.5, anchor: 'start', fill: '#16a34a' });
-  el('rect', { x: X(6), y: o.y1, width: X(16) - X(6), height: o.y0 - o.y1, fill: '#2563eb', opacity: 0.05 }, gsvg);
-  lbl(gsvg, X(11), o.y1 + 10, 'תחום המחוון', { size: 7.5, fill: '#2563eb' });
-  el('path', { d: pathOf((v) => zen(v).vo, 0, 16, 160, X, Y), fill: 'none', stroke: '#1c2333', 'stroke-width': 2 }, gsvg);
-  el('path', { d: pathOf((v) => zen(v).iz, 0, 16, 160, X, YI), fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.6, 'stroke-dasharray': '4 2' }, gsvg);
-  legend(gsvg, [['#1c2333', 'מתח יציאה'], ['#7c3aed', 'זרם בזנר', '4 2']], 350, 14);
-  G = { X, Y, YI, d1: el('circle', { r: 4, fill: '#1c2333', stroke: '#fff' }, gsvg), d2: el('circle', { r: 3.5, fill: '#7c3aed', stroke: '#fff' }, gsvg), cur: el('line', { y1: o.y1, y2: o.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg) };
+  [0.04, 0.08, 0.12].forEach((i) => lbl(gsvg, o.x1 + 5, YI(i) + 4.5, `${i * 1000}`, { size: 12.5, anchor: 'start', fill: VIO, halo: false }));
+  lbl(gsvg, 336, o.y1 - 10, 'mA', { anchor: 'end', fill: VIO });
+  el('line', { x1: X(0), y1: Y(ZEN.vz), x2: X(16), y2: Y(ZEN.vz), stroke: GRN, 'stroke-width': 1.4, 'stroke-dasharray': '3 3' }, gsvg);
+  lbl(gsvg, X(0.3), Y(ZEN.vz) - 6, 'מתח הזנר 5.1 V', { anchor: 'start', fill: GRN });
+  lbl(gsvg, X(10), o.y1 - 10, 'תחום המחוון', { fill: BLUE });
+  el('path', { d: pathOf((v) => zen(v).vo, 0, 16, 160, X, Y), fill: 'none', stroke: INK, 'stroke-width': 2.6 }, gsvg);
+  el('path', { d: pathOf((v) => zen(v).iz, 0, 16, 160, X, YI), fill: 'none', stroke: VIO, 'stroke-width': 2.2, 'stroke-dasharray': '6 3' }, gsvg);
+  legend(gsvg, [[INK, 'מתח יציאה'], [VIO, 'זרם בזנר', '6 3']]);
+  G = { X, Y, YI, d1: el('circle', { r: 5, fill: INK, stroke: '#fff' }, gsvg), d2: el('circle', { r: 5, fill: VIO, stroke: '#fff' }, gsvg), cur: el('line', { y1: o.y1, y2: o.y0, stroke: INK, 'stroke-dasharray': '3 2' }, gsvg) };
 }
 function state3(vin) { const z = zen(vin); return { vin, vo: z.vo, iz: z.iz, is: (vin - z.vo) / ZEN.rs, il: z.vo / ZEN.rl }; }
 function draw3(st, dt) {
@@ -478,46 +494,45 @@ function draw3(st, dt) {
    ========================================================================= */
 function build4() {
   const s = cir;
-  el('rect', { x: 10, y: 30, width: 175, height: 178, rx: 8, fill: '#f8fafc', stroke: '#9aa3b2', 'stroke-dasharray': '4 3' }, s);
-  lbl(s, 97, 22, 'מחשב המנוע (ECU)', { size: 9, bold: true, fill: '#1c2333' });
-  lbl(s, 30, 86, '5 V', { size: 9, bold: true, fill: '#b42318' });
-  el('circle', { cx: 30, cy: 70, r: 2.6, fill: '#b42318' }, s);
-  wire(s, [[30, 70], [50, 70]]); resistor(s, 50, 70, 110, 70); wire(s, [[110, 70], [310, 70], [310, 104], [325, 118]]);
-  lbl(s, 80, 46, 'נגד קבוע', { size: 8 }); lbl(s, 80, 58, 'R = 2 kΩ', { size: 8 });
-  dot(s, 130, 70);
-  wire(s, [[130, 70], [130, 100]]);
-  el('rect', { x: 92, y: 100, width: 76, height: 30, rx: 5, fill: '#1c2333' }, s);
-  lbl(s, 130, 111, 'המחשב מודד', { size: 7, fill: '#cbd5e1', halo: false });
-  C.vTxt = lbl(s, 130, 125, '', { size: 10, bold: true, fill: '#86efac', halo: false });
-  lbl(s, 130, 142, 'מתח האות על החיישן', { size: 7.5 });
-  wire(s, [[338, 104], [338, 44], [172, 44]]); gnd(s, 172, 44);
-  lbl(s, 250, 38, 'הארקת חיישן', { size: 7.5 });
-  [[185, 70], [185, 44]].forEach(([x, y]) => el('rect', { x: x - 3, y: y - 3, width: 6, height: 6, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1 }, s));
+  el('rect', { x: 6, y: 28, width: 154, height: 172, rx: 8, fill: 'none', stroke: '#6b7686', 'stroke-dasharray': '4 3' }, s);
+  lbl(s, 83, 19, 'מחשב המנוע (ECU)', { bold: true, fill: INK });
+  // הזנה 5 V, נגד קבוע, נקודת המדידה, החיישן, וחזרה להארקת החיישן במחשב
+  wire(s, [[24, 92], [34, 92]]); resistor(s, 34, 92, 90, 92); wire(s, [[90, 92], [262, 92], [262, 152]]);
+  el('circle', { cx: 24, cy: 92, r: 3.4, fill: RED }, s);
+  lbl(s, 24, 114, '5 V', { bold: true, fill: RED });
+  lbl(s, 62, 58, 'נגד קבוע', { fill: INK }); lbl(s, 62, 75, '2 kΩ', { fill: INK });
+  dot(s, 108, 92);
+  wire(s, [[108, 92], [108, 124]]);
+  el('rect', { x: 60, y: 124, width: 94, height: 44, rx: 6, fill: INK }, s);
+  lbl(s, 107, 142, 'המחשב מודד', { size: 12.5, fill: '#fff', halo: false });
+  C.vTxt = lbl(s, 107, 160, '', { size: 15, bold: true, fill: '#86efac', halo: false });
+  lbl(s, 107, 186, 'מתח האות', { fill: INK });
   // מעיל המים והחיישן
-  C.cool = el('rect', { x: 252, y: 96, width: 142, height: 112, rx: 10, fill: '#cfe3fb', stroke: '#5b6576', 'stroke-width': 1.2 }, s);
-  lbl(s, 372, 202, 'נוזל קירור', { size: 8, anchor: 'end' });
-  el('rect', { x: 300, y: 84, width: 46, height: 16, rx: 2, fill: '#c7ccd6', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
-  el('rect', { x: 312, y: 100, width: 30, height: 70, rx: 6, fill: '#e5e7eb', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
-  el('rect', { x: 318, y: 118, width: 14, height: 40, rx: 2, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  wire(s, [[325, 158], [338, 158], [338, 104]], { 'stroke-width': 1.2 });
-  el('line', { x1: 312, y1: 156, x2: 338, y2: 122, stroke: '#3a4152', 'stroke-width': 1 }, s);
-  lbl(s, 325, 141, 'NTC', { size: 6.5, bold: true, fill: '#1c2333', halo: false });
-  lbl(s, 262, 140, 'חיישן', { size: 8, anchor: 'start', bold: true, fill: '#1c2333' });
-  C.tTxt = lbl(s, 262, 154, '', { size: 10, bold: true, fill: '#1c2333', anchor: 'start' });
-  C.rTxt = lbl(s, 262, 168, '', { size: 8.5, fill: '#1c2333', anchor: 'start' });
-  C.iTxt = lbl(s, 236, 62, '', { size: 8.5, bold: true, fill: '#2563eb' });
-  C.f4 = Flow(s, [[30, 70], [310, 70], [310, 104], [325, 118], [325, 158], [338, 158], [338, 44], [172, 44], [172, 49]], 22, '#2563eb', 2.1);
+  C.cool = el('rect', { x: 184, y: 134, width: 152, height: 154, rx: 10, fill: '#cfe3fb', stroke: '#5b6576', 'stroke-width': 1.4 }, s);
+  lbl(s, 260, 280, 'נוזל קירור', { fill: INK, halo: false });
+  el('rect', { x: 242, y: 118, width: 60, height: 18, rx: 2, fill: '#c7ccd6', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
+  el('rect', { x: 249, y: 136, width: 46, height: 82, rx: 7, fill: '#e5e7eb', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
+  wire(s, [[262, 118], [262, 150]]);
+  el('rect', { x: 255, y: 150, width: 14, height: 42, rx: 1, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.8 }, s);
+  wire(s, [[262, 192], [262, 206], [284, 206], [284, 50], [134, 50]]); gnd(s, 134, 50);
+  wire(s, [[246, 196], [252, 196], [272, 148]], { 'stroke-width': 1.5 });
+  lbl(s, 236, 112, 'חיישן NTC', { anchor: 'end', bold: true, fill: INK });
+  lbl(s, 222, 42, 'הארקת חיישן', {});
+  [[160, 92], [160, 50]].forEach(([x, y]) => el('rect', { x: x - 4, y: y - 4, width: 8, height: 8, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s));
+  C.tTxt = lbl(s, 260, 240, '', { size: 16, bold: true, fill: INK, halo: false });
+  C.rTxt = lbl(s, 260, 259, '', { size: 14, bold: true, fill: INK, halo: false });
+  C.iTxt = lbl(s, 212, 82, '', { bold: true, fill: BLUE });
+  C.f4 = Flow(s, [[24, 92], [262, 92], [262, 206], [284, 206], [284, 50], [134, 50], [134, 55]], 20, BLUE, 2.8);
   // גרף: התנגדות (ציר לוגריתמי) ומתח האות לפי הטמפרטורה
-  const o = { x0: 44, x1: 356, y0: 186, y1: 30, xmin: -20, xmax: 120, ymin: 100, ymax: 20000, ylog: true, xticks: [-20, 0, 20, 40, 60, 80, 100, 120], yticks: [100, 1000, 10000], yfmt: (v) => (v >= 1000 ? `${v / 1000}k` : `${v}`), xlabel: '°C', ylabel: 'Ω (לוג)' };
+  const o = { x0: 36, x1: 306, y0: 170, y1: 46, xmin: -20, xmax: 120, ymin: 100, ymax: 20000, ylog: true, xticks: [-20, 0, 20, 40, 60, 80, 100, 120], yticks: [100, 1000, 10000], yfmt: (v) => (v >= 1000 ? `${v / 1000}k` : `${v}`), xlabel: '°C', ylabel: 'Ω (סולם לוגריתמי)' };
   const { X, Y } = axes(gsvg, o);
-  [200, 500, 2000, 5000].forEach((v) => el('line', { x1: o.x0, y1: Y(v), x2: o.x1, y2: Y(v), stroke: '#f1f4f8' }, gsvg));
   const YV = (v) => o.y0 - (o.y0 - o.y1) * v / 5;
-  [1, 2, 3, 4, 5].forEach((v) => lbl(gsvg, o.x1 + 4, YV(v) + 3, `${v}`, { size: 7.5, anchor: 'start', fill: '#2563eb', halo: false }));
-  lbl(gsvg, o.x1 + 4, o.y1 - 7, 'V', { size: 8, anchor: 'start', fill: '#2563eb' });
-  el('path', { d: pathOf(rNtc, -20, 120, 140, X, Y), fill: 'none', stroke: '#1c2333', 'stroke-width': 2 }, gsvg);
-  el('path', { d: pathOf((T) => { const r = rNtc(T); return NTC.vref * r / (r + NTC.rp); }, -20, 120, 140, X, YV), fill: 'none', stroke: '#2563eb', 'stroke-width': 1.6, 'stroke-dasharray': '4 2' }, gsvg);
-  legend(gsvg, [['#1c2333', 'התנגדות החיישן'], ['#2563eb', 'מתח האות', '4 2']], 350, 14);
-  G = { X, Y, YV, d1: el('circle', { r: 4, fill: '#1c2333', stroke: '#fff' }, gsvg), d2: el('circle', { r: 3.5, fill: '#2563eb', stroke: '#fff' }, gsvg), cur: el('line', { y1: o.y1, y2: o.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg) };
+  [1, 2, 3, 4, 5].forEach((v) => lbl(gsvg, o.x1 + 6, YV(v) + 4.5, `${v}`, { size: 12.5, anchor: 'start', fill: BLUE, halo: false }));
+  lbl(gsvg, o.x1 + 6, o.y1 - 10, 'V', { anchor: 'start', fill: BLUE });
+  el('path', { d: pathOf(rNtc, -20, 120, 140, X, Y), fill: 'none', stroke: INK, 'stroke-width': 2.6 }, gsvg);
+  el('path', { d: pathOf((T) => { const r = rNtc(T); return NTC.vref * r / (r + NTC.rp); }, -20, 120, 140, X, YV), fill: 'none', stroke: BLUE, 'stroke-width': 2.2, 'stroke-dasharray': '6 3' }, gsvg);
+  legend(gsvg, [[INK, 'התנגדות החיישן'], [BLUE, 'מתח האות', '6 3']]);
+  G = { X, Y, YV, d1: el('circle', { r: 5, fill: INK, stroke: '#fff' }, gsvg), d2: el('circle', { r: 5, fill: BLUE, stroke: '#fff' }, gsvg), cur: el('line', { y1: o.y1, y2: o.y0, stroke: INK, 'stroke-dasharray': '3 2' }, gsvg) };
 }
 function state4(T) { const r = rNtc(T), i = NTC.vref / (r + NTC.rp); return { T, r, i, v: i * r, vp: i * NTC.rp }; }
 const mix = (a, b, f) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - f) + parseInt(b.slice(1 + i, 3 + i), 16) * f).toString(16).padStart(2, '0')).join('');
@@ -550,13 +565,13 @@ const SC = [
 const vals = [12, 12, 12, 20];
 const opt = { fwd: true, fd: true };
 const PH = [
-  [{ name: 'מנוחה', nick: 'המתג פתוח', color: '#7b8494', text: 'אין זרם בסליל (86–85), אין שדה מגנטי, והקפיץ מחזיק את העוגן למעלה. מגע NO בין 30 ל־87 פתוח, והמאוורר כבוי.' },
-   { name: 'הממסר מופעל', nick: 'מגע 30–87 סגור', color: '#ea580c', text: 'המתג סוגר את מעגל הפיקוד: זרם קטן עובר בסליל מ־86 ל־85 (הארקה). הסליל יוצר שדה מגנטי שמושך את העוגן, מגע NO נסגר, וזרם גדול עובר מ־30 ל־87 אל המאוורר. המתג לא נושא את זרם הצרכן.' }],
+  [{ name: 'מנוחה', nick: 'המתג פתוח', color: '#5b6576', text: 'אין זרם בסליל (86–85), אין שדה מגנטי, והקפיץ מחזיק את העוגן למעלה. מגע NO בין 30 ל־87 פתוח, והמאוורר כבוי.' },
+   { name: 'הממסר מופעל', nick: 'מגע 30–87 סגור', color: '#c2410c', text: 'המתג סוגר את מעגל הפיקוד: זרם קטן עובר בסליל מ־86 ל־85 (הארקה). הסליל יוצר שדה מגנטי שמושך את העוגן, מגע NO נסגר, וזרם גדול עובר מ־30 ל־87 אל המאוורר. המתג לא נושא את זרם הצרכן.' }],
   [{ name: 'זרם בסליל', nick: 'המתג סגור', color: '#2563eb', text: 'המתג סגור והזרם בסליל עולה. דיודת החופש מחוברת הפוך (הקתודה לפלוס), ולכן בזמן הזה היא חוסמת ולא מפריעה.' },
-   { name: 'ניתוק עם דיודה', nick: 'דיודת חופש', color: '#16a34a', text: 'המתג נפתח. הסליל מנסה להמשיך את הזרם, והדיודה נותנת לו מסלול: הזרם מסתובב בין הסליל לדיודה ודועך. המתח על הסליל רק כ־0.7 V, ואין ניצוץ.' },
+   { name: 'ניתוק עם דיודה', nick: 'דיודת חופש', color: '#15803d', text: 'המתג נפתח. הסליל מנסה להמשיך את הזרם, והדיודה נותנת לו מסלול: הזרם מסתובב בין הסליל לדיודה ודועך. המתח על הסליל רק כ־0.7 V, ואין ניצוץ.' },
    { name: 'ניתוק בלי דיודה', nick: 'קוץ מתח', color: '#b42318', text: 'המתג נפתח ואין לזרם לאן להמשיך. השדה המגנטי קורס ויוצר קוץ מתח גבוה מאוד בכיוון ההפוך. הוא יוצר ניצוץ במגע ועלול להזיק לרכיבים אלקטרוניים, למשל ליחידת הבקרה.' },
-   { name: 'מנוחה', nick: 'אין זרם', color: '#7b8494', text: 'המתג פתוח ואין זרם בסליל.' }],
-  [{ name: 'מתחת למתח הזנר', nick: 'הזנר לא מוליך', color: '#7b8494', text: 'מתח הכניסה נמוך מדי: הזנר עוד לא מוליך, ומתח היציאה נקבע רק מחלוקת המתח בין הנגד הטורי לצרכן.' },
+   { name: 'מנוחה', nick: 'אין זרם', color: '#5b6576', text: 'המתג פתוח ואין זרם בסליל.' }],
+  [{ name: 'מתחת למתח הזנר', nick: 'הזנר לא מוליך', color: '#5b6576', text: 'מתח הכניסה נמוך מדי: הזנר עוד לא מוליך, ומתח היציאה נקבע רק מחלוקת המתח בין הנגד הטורי לצרכן.' },
    { name: 'ייצוב מתח', nick: 'הזנר מוליך', color: '#7c3aed', text: 'הזנר מחובר בכיוון האחורי והגיע למתח הזנר, ולכן הוא מוליך. כשמתח הכניסה עולה, הזרם בזנר גדל והמתח העודף נופל על הנגד הטורי. מתח היציאה נשאר כמעט קבוע.' }],
   [{ name: 'מנוע קר', nick: 'התנגדות גבוהה', color: '#2563eb', text: 'נוזל הקירור קר: התנגדות החיישן גבוהה, רוב ה־5 V נופלים עליו, ומתח האות גבוה.' },
    { name: 'מנוע מתחמם', nick: 'ההתנגדות יורדת', color: '#0f766e', text: 'הטמפרטורה עולה, התנגדות ה־NTC יורדת, ומתח האות שהמחשב מודד יורד. המחשב מתרגם את המתח לטמפרטורה.' },
