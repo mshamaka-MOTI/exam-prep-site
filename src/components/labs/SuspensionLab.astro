@@ -5,9 +5,10 @@ import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: השוואת מתלים (פסיבי, בולם בלוי, חצי־אקטיבי, אקטיבי) על אותו כביש.
 // איור מקורי. התנועה מחושבת ממודל רבע רכב (src/lib/suspension.ts), לא מצוירת מראש.
 import '../../styles/labs.css';
+import { spring, damper, DEF, WB } from '../../lib/suspension-draw';
 const rigs = [{ id: 'a', cx: 108 }, { id: 'b', cx: 312 }];
 const kinds: [string, string][] = [['passive', 'פסיבי (בולם תקין)'], ['worn', 'פסיבי (בולם בלוי)'], ['semi', 'חצי־אקטיבי'], ['active', 'אקטיבי']];
-const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [['+15', 0], ['0', 34], ['-15', 68]] }, { y: 362, t: 'עומס הצמיג על הכביש (%)', id: 'ld', ticks: [['200', 0], ['100', 34], ['0', 68]] }] as const;
+const charts = [{ y: 294, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [['+15', 0], ['0', 34], ['−15', 68]] }, { y: 394, t: 'עומס הצמיג על הכביש (%)', id: 'ld', ticks: [['200', 0], ['100', 34], ['0', 68]] }] as const;
 ---
 
 <section class="lab card" data-lab="suspension" data-step-title="התנסות: מתלים בתנועה">
@@ -36,56 +37,52 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
   <Narration lab="suspension" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 452" role="img" aria-labelledby="lab-sus-t" class="sus">
+      <svg viewBox="0 0 420 486" role="img" aria-labelledby="lab-sus-t" class="sus">
         <title id="lab-sus-t">שני מתלים זה ליד זה על אותו כביש: מרכב, קפיץ, בולם וגלגל. מתחתיהם גרף של תנועת המרכב וגרף של עומס הצמיג על הכביש</title>
         <defs>
-          {rigs.map((r) => <clipPath id={`sus-clip-${r.id}`}><rect x={r.cx - 96} y="26" width="192" height="216" rx="8" /></clipPath>)}
-          <clipPath id="sus-clip-ch"><rect x="36" y="260" width="372" height="176" /></clipPath>
+          {rigs.map((r) => <clipPath id={`sus-clip-${r.id}`}><rect x={r.cx - 96} y="22" width="192" height="244" rx="8" /></clipPath>)}
+          <clipPath id="sus-clip-ch"><rect x="52" y="288" width="356" height="180" /></clipPath>
         </defs>
         {rigs.map((r) => (
           <g class={`sus-rig sus-${r.id}`} data-rig={r.id}>
             <text x={r.cx} y="17" text-anchor="middle" class="sus-name">{r.id === 'a' ? 'פסיבי (בולם תקין)' : 'אקטיבי'}</text>
             <path d={`M${r.cx - 95} 12H${r.cx - 69}`} class={`sus-tr sus-tr-${r.id}`} />
-            <rect x={r.cx - 96} y="26" width="192" height="216" rx="8" class="sus-bg" />
-            <g class="sus-parts"><text x={r.cx - 68} y="152" text-anchor="middle">קפיץ</text><text x={r.cx + 66} y="158" text-anchor="middle">בולם</text></g>
+            <rect x={r.cx - 96} y="22" width="192" height="244" rx="8" class="sus-bg" />
+            <g class="sus-parts"><text x={r.cx - 71} y="150" text-anchor="middle">קפיץ</text><text x={r.cx + 70} y="176" text-anchor="middle">בולם</text></g>
             <g clip-path={`url(#sus-clip-${r.id})`}>
               <line x1={r.cx - 96} x2={r.cx + 96} y1="84" y2="84" class="sus-ref" />
               <g class="sus-wheel lab-hot" data-part="tire">
-                <circle cx={r.cx} cy="194" r="29" class="sus-tire" />
-                <circle cx={r.cx} cy="194" r="18" class="sus-rim" />
-                <g class="sus-spin">{[0, 72, 144, 216, 288].map((a) => <line x1={r.cx} y1="194" x2={r.cx + 16 * Math.sin((a * Math.PI) / 180)} y2={194 - 16 * Math.cos((a * Math.PI) / 180)} />)}<rect x={r.cx - 3.5} y="167" width="7" height="21" rx="3" class="rot-mark" /></g>
-                <circle cx={r.cx} cy="194" r="4" class="sus-hub" />
+                <circle cx={r.cx} cy="218" r="29" class="sus-tire" />
+                <circle cx={r.cx} cy="218" r="18" class="sus-rim" />
+                <g class="sus-spin">{[0, 72, 144, 216, 288].map((a) => <line x1={r.cx} y1="218" x2={r.cx + 16 * Math.sin((a * Math.PI) / 180)} y2={218 - 16 * Math.cos((a * Math.PI) / 180)} />)}<rect x={r.cx - 3.5} y="191" width="7" height="21" rx="3" class="rot-mark" /></g>
+                <circle cx={r.cx} cy="218" r="4" class="sus-hub" />
               </g>
-              <path class="sus-bracket" d={`M${r.cx - 34} 158 H${r.cx + 34} M${r.cx} 158 V190`} />
-              <g class="lab-hot" data-part="spring"><rect class="sus-hit sus-hit-s" x={r.cx - 42} y="100" width="28" height="58" /><polyline class="sus-spring" points={Array.from({ length: 13 }, (_, i) => `${r.cx - 28 + (i === 0 || i === 12 ? 0 : i % 2 ? 11 : -11)},${(103 + i * 4.33).toFixed(1)}`).join(' ')} /></g>
-              <g class="lab-hot" data-part="damper">
-                <rect class="sus-hit sus-hit-d" x={r.cx + 14} y="100" width="26" height="58" />
-                <line class="sus-rod" x1={r.cx + 26} x2={r.cx + 26} y1="100" y2="140" />
-                <rect class="sus-tube" x={r.cx + 19} y="126" width="14" height="32" rx="2" />
-              </g>
+              <path class="sus-bracket" d={`M${r.cx - 46} 182 H${r.cx + 46} M${r.cx} 182 V214`} />
+              <g class="lab-hot" data-part="spring"><rect class="sus-hit sus-hit-s" x={r.cx - 48} y="100" width="36" height="82" /><g class="sus-spring-g" set:html={spring(r.cx - 30, 100, 182, DEF.k)} /></g>
+              <g class="lab-hot" data-part="damper"><rect class="sus-hit sus-hit-d" x={r.cx + 14} y="100" width="32" height="82" /><g class="sus-damper-g" set:html={damper(r.cx + 30, 100, 182, DEF.c)} /></g>
               <g class="sus-act" visibility="hidden">
-                <rect class="sus-act-b" x={r.cx - 6} y="130" width="12" height="28" rx="2" />
-                <line class="sus-act-r" x1={r.cx} x2={r.cx} y1="100" y2="134" />
+                <rect class="sus-act-b" x={r.cx - 6} y="142" width="12" height="40" rx="2" />
+                <line class="sus-act-r" x1={r.cx} x2={r.cx} y1="100" y2="146" />
               </g>
               <g class="sus-body lab-hot" data-part="body">
-                <rect x={r.cx - 54} y="68" width="108" height="32" rx="6" />
+                <rect x={r.cx - WB(DEF.m) / 2} y="68" width={WB(DEF.m)} height="32" rx="6" />
                 <text x={r.cx} y="89" text-anchor="middle" class="sus-m" direction="ltr">350 kg</text>
               </g>
-              <g class="sus-force" visibility="hidden"><line x1={r.cx + 70} x2={r.cx + 70} y1="84" y2="84" /><path d="" /><text x={r.cx + 70} y="119" text-anchor="middle">כוח</text><text x={r.cx + 70} y="135" text-anchor="middle">מפעיל</text></g>
-              <path class="sus-road" d={`M${r.cx - 96} 223 H${r.cx + 96} V242 H${r.cx - 96} Z`} />
-              <text x={r.cx - 62} y="212" text-anchor="middle" class="sus-air" visibility="hidden">מקפץ</text>
+              <g class="sus-force" visibility="hidden"><line x1={r.cx + 70} x2={r.cx + 70} y1="84" y2="84" /><path d="" /><text x={r.cx + 71} y="127" text-anchor="middle">כוח</text><text x={r.cx + 71} y="143" text-anchor="middle">מפעיל</text></g>
+              <path class="sus-road" d={`M${r.cx - 96} 247 H${r.cx + 96} V266 H${r.cx - 96} Z`} />
+              <text x={r.cx - 62} y="234" text-anchor="middle" class="sus-air" visibility="hidden">מקפץ</text>
             </g>
           </g>
         ))}
         {charts.map((c) => (
           <g>
             <text x="408" y={c.y - 4} text-anchor="start" direction="rtl" class="lab-t">{c.t}</text>
-            <rect x="36" y={c.y} width="372" height="68" class="sus-ch" />
-            {c.ticks.map(([t, dy]) => (<><line x1="36" x2="408" y1={c.y + dy} y2={c.y + dy} class="sus-gr" /><text x="32" y={c.y + dy + 4} text-anchor="end" class="sus-tick">{t}</text></>))}
+            <rect x="52" y={c.y} width="356" height="68" class="sus-ch" />
+            {c.ticks.map(([t, dy]) => (<><line x1="52" x2="408" y1={c.y + dy} y2={c.y + dy} class="sus-gr" /><text x="48" y={c.y + dy + 6} text-anchor="end" class="sus-tick">{t}</text></>))}
             <g clip-path="url(#sus-clip-ch)"><path class={`sus-tr sus-tr-a sus-${c.id}-a`} d="" /><path class={`sus-tr sus-tr-b sus-${c.id}-b`} d="" /></g>
           </g>
         ))}
-        <text x="408" y="448" text-anchor="start" direction="rtl" class="lab-t">הזמן מתקדם ימינה →</text>
+        <text x="408" y="481" text-anchor="start" direction="rtl" class="lab-t">הזמן מתקדם ימינה →</text>
       </svg>
       <div class="meter sus-meter" data-js-only hidden>
         <div class="sus-row">
@@ -151,6 +148,17 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
 <style is:global>
   [data-lab="suspension"] .sus-tr-b { stroke-dasharray: 7 3; }
   [data-lab="suspension"] .sus-parts { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  [data-lab="suspension"] .sus-tick { font-size: 18px; font-weight: 700; fill: #1f2937; }
+  [data-lab="suspension"] .sus-sp { fill: none; stroke: #334155; stroke-linecap: round; }
+  [data-lab="suspension"] .sus-sp-f { stroke: var(--sus); stroke-linecap: round; fill: none; }
+  [data-lab="suspension"] .sus-sp-b { stroke: var(--sus-d); stroke-linecap: round; fill: none; }
+  [data-lab="suspension"] .sus-seat { stroke: #334155; stroke-width: 4; stroke-linecap: round; }
+  [data-lab="suspension"] .sus-cyl { fill: #fff; stroke: #334155; stroke-width: 2.5; stroke-linejoin: round; }
+  [data-lab="suspension"] .sus-oil { fill: #b45309; }
+  [data-lab="suspension"] .sus-rod2 { stroke: #64748b; stroke-width: 5; stroke-linecap: round; }
+  [data-lab="suspension"] .sus-pis { fill: #1e293b; }
+  [data-lab="suspension"] .sus-eye { fill: #fff; stroke: #334155; stroke-width: 2.5; }
+  [data-lab="suspension"] .sus-worn .sus-cyl { stroke: #dc2626; stroke-dasharray: 4 2; }
   [data-lab="suspension"] .sus-quiz .sus-parts { display: none; }
 </style>
 
@@ -158,6 +166,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
   import { icon } from '../../lib/icons';
   import { runLab, still, type Task } from '../../lib/lab';
   import { DEF, DT, F_MAX, natural, road, run, start, staticLoad, step, zeta, type Kind, type Road, type State } from '../../lib/suspension';
+  import { spring, damper, WB } from '../../lib/suspension-draw';
   const root = document.querySelector<HTMLElement>('[data-lab="suspension"]');
   if (root) init(root);
 
@@ -173,33 +182,27 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
     type Pt = { t: number; zs: number; ld: number };
     const R = Object.fromEntries(IDS.map((id, i) => {
       const g = $<SVGGElement>(`[data-rig="${id}"]`), q = <T extends Element = SVGElement>(s: string) => g.querySelector<T>(s)!;
-      return [id, { cx: i ? 312 : 108, s: start(DEF), buf: [] as Pt[], airT: -9, g, body: q('.sus-body'), wheel: q('.sus-wheel'), spin: q('.sus-spin'), spring: q('.sus-spring'), bracket: q('.sus-bracket'),
-        rod: q('.sus-rod'), tube: q('.sus-tube'), hitS: q('.sus-hit-s'), hitD: q('.sus-hit-d'), act: q('.sus-act'), actB: q('.sus-act-b'), actR: q('.sus-act-r'), force: q('.sus-force'), air: q('.sus-air'), road: q('.sus-road'),
+      return [id, { cx: i ? 312 : 108, s: start(DEF), buf: [] as Pt[], airT: -9, g, body: q('.sus-body'), wheel: q('.sus-wheel'), spin: q('.sus-spin'), spring: q('.sus-spring-g'), damper: q('.sus-damper-g'), box: q('.sus-body rect'), bracket: q('.sus-bracket'),
+        hitS: q('.sus-hit-s'), hitD: q('.sus-hit-d'), act: q('.sus-act'), actB: q('.sus-act-b'), actR: q('.sus-act-r'), force: q('.sus-force'), air: q('.sus-air'), road: q('.sus-road'),
         name: q('.sus-name'), m: q('.sus-m'), zs: $<SVGPathElement>(`.sus-zs-${id}`), ld: $<SVGPathElement>(`.sus-ld-${id}`) }];
     })) as Record<'a' | 'b', any>;
 
     const draw = () => {
       for (const id of IDS) {
         const r = R[id], s: State = r.s, kind = st.kind[id];
-        const zb = -s.zs * PX, zw = -s.zu * PX, top = 100 + zb, bot = 158 + zw;
+        const zb = -s.zs * PX, zw = -s.zu * PX, top = 100 + zb, bot = 182 + zw;
         r.body.setAttribute('transform', `translate(0 ${zb.toFixed(1)})`);
         r.wheel.setAttribute('transform', `translate(0 ${zw.toFixed(1)})`);
         r.bracket.setAttribute('transform', `translate(0 ${zw.toFixed(1)})`);
-        r.spin.setAttribute('transform', `rotate(${((s.t * PPS) / 29 * 57.3 % 360).toFixed(1)} ${r.cx} 194)`);
-        // קפיץ: זיגזג שנמתח בין המרכב לגלגל
-        const n = 12, h = (bot - top - 6) / n;
-        let pts = `${r.cx - 28},${top.toFixed(1)} `;
-        for (let i = 0; i <= n; i++) pts += `${r.cx - 28 + (i === 0 || i === n ? 0 : i % 2 ? 11 : -11)},${(top + 3 + i * h).toFixed(1)} `;
-        r.spring.setAttribute('points', pts + `${r.cx - 28},${bot.toFixed(1)}`);
+        r.spin.setAttribute('transform', `rotate(${((s.t * PPS) / 29 * 57.3 % 360).toFixed(1)} ${r.cx} 218)`);
+        // הקפיץ והבולם נמתחים בין המרכב לגלגל. המחוונים נראים עליהם: קשיחות = עובי החוט, ריסון = שמן כהה ופתחים צרים בבוכנה
+        r.spring.innerHTML = spring(r.cx - 30, top, bot, st.p.k);
+        r.damper.innerHTML = damper(r.cx + 30, top, bot, kind === 'passive' ? st.p.c : s.damp);
         for (const e of [r.hitS, r.hitD]) { e.setAttribute('y', top.toFixed(1)); e.setAttribute('height', Math.max(4, bot - top).toFixed(1)); }
-        r.rod.setAttribute('y1', top.toFixed(1)); r.rod.setAttribute('y2', (bot - 18).toFixed(1));
-        r.tube.setAttribute('y', (bot - 32).toFixed(1));
-        // בחצי־אקטיבי הנוזל מתכהה כשהבולם מתקשה
-        r.tube.style.fillOpacity = kind === 'semi' ? Math.min(1, 0.15 + (0.8 * s.damp) / (2.5 * st.p.c)).toFixed(2) : '';
         const active = kind === 'active';
         r.act.setAttribute('visibility', active ? 'visible' : 'hidden');
-        r.actR.setAttribute('y1', top.toFixed(1)); r.actR.setAttribute('y2', (bot - 24).toFixed(1));
-        r.actB.setAttribute('y', (bot - 28).toFixed(1));
+        r.actR.setAttribute('y1', top.toFixed(1)); r.actR.setAttribute('y2', (bot - 30).toFixed(1));
+        r.actB.setAttribute('y', (bot - 40).toFixed(1));
         r.force.setAttribute('visibility', active ? 'visible' : 'hidden');
         if (active) {
           const len = (-s.force / F_MAX) * 90, y2 = 84 + Math.max(-46, Math.min(26, len)), d = len < 0 ? 7 : -7;
@@ -207,16 +210,16 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
           r.force.querySelector('path').setAttribute('d', Math.abs(len) < 3 ? '' : `M${r.cx + 70} ${(y2 - d * 0.6).toFixed(1)} l-6 ${d} h12 z`);
         }
         const x0 = r.cx - 96;
-        let d = `M${x0} 250`;
-        for (let x = 0; x <= 192; x += 3) d += ` L${x0 + x} ${(223 - road(st.road, s.t + (x - 96) / PPS) * PX).toFixed(1)}`;
-        r.road.setAttribute('d', d + ` L${x0 + 192} 250 Z`);
+        let d = `M${x0} 274`;
+        for (let x = 0; x <= 192; x += 3) d += ` L${x0 + x} ${(247 - road(st.road, s.t + (x - 96) / PPS) * PX).toFixed(1)}`;
+        r.road.setAttribute('d', d + ` L${x0 + 192} 274 Z`);
         const inAir = s.t - r.airT < 0.12 && s.t > 0;
         r.air.setAttribute('visibility', inAir ? 'visible' : 'hidden');
         r.g.classList.toggle('sus-off', inAir);
-        const t0 = Math.max(0, s.t - win()), X = (t: number) => (36 + ((t - t0) / win()) * 372).toFixed(1);
+        const t0 = Math.max(0, s.t - win()), X = (t: number) => (52 + ((t - t0) / win()) * 356).toFixed(1);
         const line = (y: (p: Pt) => number) => r.buf.map((p: Pt, i: number) => `${i ? 'L' : 'M'}${X(p.t)} ${y(p).toFixed(1)}`).join('');
-        r.zs.setAttribute('d', line((p) => 300 - (p.zs * 100 * 34) / 15));
-        r.ld.setAttribute('d', line((p) => 430 - Math.min(p.ld, 2) * 34));
+        r.zs.setAttribute('d', line((p) => 328 - (p.zs * 100 * 34) / 15));
+        r.ld.setAttribute('d', line((p) => 462 - Math.min(p.ld, 2) * 34));
       }
     };
     const advance = (sec: number) => {
@@ -249,7 +252,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
     const WHY: Record<Kind, string> = {
       passive: 'הקפיץ סופג את המכה, והבולם מרסן בכוח קבוע. פשרה אחת לכל סוגי הכביש.',
       worn: 'הבולם כמעט לא מרסן. הקפיץ מחזיר את האנרגיה, והמרכב והגלגל ממשיכים לקפוץ.',
-      semi: 'המחשב מקשיח ומרכך את הבולם לפי החיישנים (הצבע בבולם מתכהה כשהוא קשיח).',
+      semi: 'המחשב מקשיח ומרכך את הבולם לפי החיישנים (השמן בבולם מתכהה כשהוא קשיח).',
       active: 'המפעיל הירוק דוחף או מושך את המרכב נגד הקפיצה (לפי החץ).',
     };
     const ROAD: Record<Road, string> = {
@@ -264,6 +267,8 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
     const labels = () => IDS.forEach((id) => {
       R[id].name.textContent = NAME[st.kind[id]];
       R[id].m.textContent = `${st.p.m} kg`;
+      const w = WB(st.p.m); // עומס גדול יותר: מרכב רחב יותר
+      R[id].box.setAttribute('x', String(R[id].cx - w / 2)); R[id].box.setAttribute('width', String(w));
       R[id].g.classList.toggle('sus-worn', st.kind[id] === 'worn');
       $<HTMLSelectElement>(`.sus-k-${id}`).value = st.kind[id];
     });
@@ -324,7 +329,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
             <label><span>עומס על הגלגל</span><input type="range" data-p="m" min="250" max="500" step="10"><b dir="ltr"></b></label>
             <label><span>קשיחות הקפיץ</span><input type="range" data-p="k" min="15000" max="45000" step="1000"><b dir="ltr"></b></label>
             <label><span>ריסון הבולם <small dir="ltr">(N·s/m)</small></span><input type="range" data-p="c" min="600" max="4000" step="25"><b dir="ltr"></b></label>
-            <p class="lab-result"></p><button type="button" class="btn sus-def">חזרה לנתוני ההתחלה</button></div>`;
+            <p class="muted">באיור: קפיץ קשיח יותר מצויר בחוט עבה יותר. בולם חזק יותר: שמן כהה ופתחים צרים בבוכנה. עומס גדול יותר: מרכב רחב יותר.</p><p class="lab-result"></p><button type="button" class="btn sus-def">חזרה לנתוני ההתחלה</button></div>`;
           const inputs = [...box.querySelectorAll<HTMLInputElement>('[data-p]')];
           const show = () => {
             inputs.forEach((i) => {

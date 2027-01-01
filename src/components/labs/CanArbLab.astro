@@ -7,12 +7,23 @@ import Icon from '../Icon.astro';
 // ומי ששלח 1 וקרא 0 עוצר. המודל ב־src/lib/canArb.ts. המתחים (2.5 / 3.5 / 1.5 V) לפי השיעורים.
 // המזהים אקראיים להמחשה: הם לא מזהים של יצרן מסוים.
 import '../../styles/labs.css';
+import { resistor } from '../../lib/symbols';
 const X0 = 110, W = 22;
 const cols = Array.from({ length: 11 }, (_, i) => i);
 const rows = [0, 1, 2];
 const top = (k: number) => 62 + k * 44;
 const BUS = 204;
 const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V → 380
+// תרשים החיבור: שלושה מחשבים על זוג חוטים שזור. ליד כל מחשב החוטים ישרים, ובין המחשבים הם מתחלפים ביניהם.
+const DY = 134, NX = [72, 180, 288], YB = 104, AMP = 7;
+const pair = (sg: 1 | -1) => {
+  let d = `M14 ${YB + sg * 20}H30V${YB + sg * AMP}`;
+  NX.forEach((x, k) => {
+    d += `H${x + 20}`;
+    if (k < 2) for (let i = 0; i < 4; i++) { const a = x + 20 + i * 17, e = i % 2 ? sg : -sg; d += `C${a + 8} ${YB - e * AMP} ${a + 9} ${YB + e * AMP} ${a + 17} ${YB + e * AMP}`; }
+  });
+  return d + `H330V${YB + sg * 20}H346`;
+};
 ---
 
 <section class="lab card" data-lab="can-arb" data-step-title="התנסות: בוררות ב־CAN ביט אחרי ביט">
@@ -24,10 +35,34 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
   <Narration lab="can-arb" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-ca-t" class="wd ca">
-        <title id="lab-ca-t">שלושה מחשבים, בלמים, מנוע ודלת, עם המזהה של כל אחד בבינארי. מתחתם הקו, ולמטה המתחים ב־CAN-H וב־CAN-L בכל ביט</title>
-        <text x="352" y="22" class="wd-t wd-b" text-anchor="end">שלושה מחשבים משדרים יחד</text>
+      <svg viewBox="0 0 360 604" role="img" aria-labelledby="lab-ca-t" class="wd ca">
+        <title id="lab-ca-t">למעלה: שלושה מחשבים, בלמים, מנוע ודלת, מחוברים לאותו זוג חוטים שזור, CAN-H ו־CAN-L, עם נגד 120 אוהם בכל קצה, ומתחת לשם כתוב מה כל אחד עושה בביט הזה. באמצע: טבלה עם המזהה של כל אחד בבינארי. מתחתם הקו, ולמטה המתחים ב־CAN-H וב־CAN-L בכל ביט</title>
+        <text x="352" y="20" class="wd-t wd-b" text-anchor="end">שלושה מחשבים על אותם שני חוטים</text>
+        <g class="cs">
+          <path d={pair(1)} class="cs-w cs-wl" />
+          <path d={pair(-1)} class="cs-w cs-wh" />
+          <g class="cs-r" set:html={resistor(14, YB, { v: true }) + resistor(346, YB, { v: true })} />
+          <text x="4" y={YB + 38} class="wd-t cs-start" direction="ltr">120 Ω</text>
+          <text x="356" y={YB + 38} class="wd-t cs-end" direction="ltr">120 Ω</text>
+          <text x="126" y={YB - 13} class="wd-t wd-b ca-mid ca-h" direction="ltr">CAN-H</text>
+          <text x="126" y={YB + 23} class="wd-t wd-b ca-mid ca-l" direction="ltr">CAN-L</text>
+          <text x="234" y={YB + 23} class="wd-t ca-mid">זוג שזור</text>
+          {NX.map((x, k) => (
+            <g class="cs-node lab-hot" data-part={`n${k}`} data-k={String(k)} role="button" aria-label={`המחשב ${k + 1} בתרשים`}>
+              <line x1={x - 13} x2={x - 13} y1="72" y2={YB - AMP} class="cs-tap cs-tap-h" />
+              <line x1={x + 13} x2={x + 13} y1="72" y2={YB + AMP} class="cs-tap cs-tap-l" />
+              <circle cx={x - 13} cy={YB - AMP} r="3.4" class="cs-dot-h" />
+              <circle cx={x + 13} cy={YB + AMP} r="3.4" class="cs-dot-l" />
+              <path class="cs-arr" d="" />
+              <rect x={x - 50} y="32" width="100" height="42" rx="6" class="cs-box" />
+              <text x={x} y="49" class="wd-t wd-b ca-mid cs-name">-</text>
+              <text x={x} y="67" class="wd-t ca-mid cs-do">מוכן</text>
+            </g>
+          ))}
+          <text x="180" y={YB + 47} class="wd-t wd-b ca-mid cs-bus"></text>
+        </g>
 
+        <g transform={`translate(0 ${DY})`}>
         {cols.map((i) => <text x={X0 + i * W + W / 2} y="54" class="wd-t wd-s ca-mid ca-num" direction="ltr">{i + 1}</text>)}
         <text x="102" y="54" class="wd-t wd-s" text-anchor="end">ביט</text>
 
@@ -72,8 +107,10 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
         <text x="102" y="420" class="wd-t wd-s" text-anchor="end">הפרש (V)</text>
         {cols.map((i) => <text x={X0 + i * W + W / 2} y="420" class="wd-t ca-mid ca-diff" data-i={String(i)} direction="ltr"></text>)}
         <text x="352" y="450" class="wd-t wd-s" text-anchor="end">אפור: עוד לא שודר, או שהמחשב כבר רק מקשיב</text>
+        </g>
       </svg>
       <figcaption class="lab-cap">
+        <span><b>התרשים העליון:</b> מי ששולח 0 מושך את שני החוטים זה מזה (החיבורים שלו עבים, עם חץ אל הקו). מי ששולח 1 לא מושך, ומי שהפסיד רק קורא (חץ מהקו אליו).</span>
         <span><b>הקו הוא "AND":</b> מספיק שמחשב אחד שולח <b>0 (דומיננטי)</b> כדי שבקו יהיה 0. בקו יש 1 <b>(רצסיבי)</b> רק כשכולם שולחים 1.</span>
         <span><b>כל משדר גם מקשיב:</b> מי ששלח 1 וקרא 0 מבין שהפסיד, מפסיק לשדר וממשיך רק לקרוא. ההודעה המנצחת לא נפגעת.</span>
         <span><b>מתחים:</b> רצסיבי (1): שני החוטים כ־<bdi dir="ltr">2.5 V</bdi>, הפרש 0. דומיננטי (0): CAN-H כ־<bdi dir="ltr">3.5 V</bdi>, CAN-L כ־<bdi dir="ltr">1.5 V</bdi>, הפרש <bdi dir="ltr">2 V</bdi>.</span>
@@ -122,6 +159,25 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
 
 <style>
   .ca .ca-mid { text-anchor: middle; }
+  /* תרשים החיבור */
+  .ca .cs-start { text-anchor: start; } .ca .cs-end { text-anchor: end; }
+  .ca .cs-w { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .ca .cs-wh, .ca .cs-tap-h { stroke: #ea580c; } .ca .cs-wl, .ca .cs-tap-l { stroke: #15803d; }
+  .ca .cs-dot-h { fill: #ea580c; } .ca .cs-dot-l { fill: #15803d; }
+  .ca .cs.dom .cs-w { stroke-width: 3.2; }
+  .ca .cs-r { color: #1f2937; }
+  .ca .cs-tap { stroke-width: 1.5; }
+  .ca .cs-box { fill: #fff; stroke: #64748b; stroke-width: 1.5; }
+  .ca .cs-arr { fill: none; stroke: #1f2937; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ca .cs-node.pull .cs-tap { stroke-width: 4; }
+  .ca .cs-node.pull .cs-box { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2.5; }
+  .ca .cs-node.pull .cs-arr { stroke: #1d4ed8; stroke-width: 3; }
+  .ca .cs-node.won .cs-box { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+  .ca .cs-node.lost .cs-box { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
+  .ca .cs-node.lost .cs-do { fill: #b91c1c; }
+  .ca .cs-node.out .cs-box { fill: #f1f5f9; stroke: #94a3b8; stroke-dasharray: 4 3; }
+  .ca .cs-node.out .cs-name, .ca .cs-node.out .cs-do { fill: #55637a; }
+  .ca .cs-node.out .cs-arr { stroke: #64748b; }
   .ca .ca-num { font-size: 13px; }
   .ca .ca-cur { fill: #facc15; fill-opacity: 0.12; stroke: #b45309; stroke-width: 2; pointer-events: none; }
   .ca .ca-cur[hidden] { display: none; }
@@ -147,6 +203,8 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
   .ca .ca-h { fill: #c2410c; font-weight: 700; }
   .ca .ca-l { fill: #15803d; font-weight: 700; }
   .ca .ca-diff { font-size: 13px; }
+  /* במחשב: גובה שמשאיר את הביטים ואת התרשים קריאים */
+  @media (min-width: 900px) { :global(html:not(.lab-focus) .lab-on[data-lab="can-arb"] .lab-grid) { min-height: 860px; } }
   .ca-ctl .ca-read { font-size: 1.15rem; font-family: inherit; }
   .ca-ctl .ca-status { min-height: 3.2em; color: #f8fafc; font-size: 0.92rem; }
   .ca-ctl .ca-status b { color: #fde68a; }
@@ -172,6 +230,18 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
     const b = (s: string) => `<bdi dir="ltr">${s}</bdi>`;
 
     const stop = () => { if (timer) clearInterval(timer); timer = 0; btnPlay.setAttribute('aria-pressed', 'false'); btnPlay.textContent = 'הפעלה'; };
+    // תרשים החיבור: מה כל מחשב עושה בביט הנוכחי
+    const nodeState = (k: number, s: number) => {
+      const g = svg.querySelector<SVGGElement>(`.cs-node[data-k="${k}"]`)!, x = [72, 180, 288][k];
+      const d = A.drop[k], i = Math.min(s, 11) - 1, bit = s ? A.bits[k][i] : 1;
+      const mode = s === 0 ? 'wait' : d === i ? 'lost' : d !== null && d < i ? 'out' : s >= 11 && k === A.winner ? 'won' : bit === 0 ? 'zero' : 'one';
+      for (const m of ['lost', 'out', 'won']) g.classList.toggle(m, mode === m);
+      g.classList.toggle('pull', bit === 0 && (mode === 'zero' || mode === 'won')); // שולח 0: מושך את החוטים
+      g.querySelector('.cs-name')!.textContent = NAMES[k];
+      g.querySelector('.cs-do')!.textContent = { wait: 'מוכן', lost: 'שלח 1, קרא 0', out: 'רק מקשיב', won: `שולח ${bit}, ניצח`, zero: 'שולח 0', one: 'שולח 1' }[mode];
+      const listen = mode === 'out' || mode === 'lost';
+      g.querySelector('.cs-arr')!.setAttribute('d', s === 0 ? '' : listen ? `M${x} 92V79M${x - 4} 84L${x} 78L${x + 4} 84` : `M${x} 78V91M${x - 4} 86L${x} 92L${x + 4} 86`);
+    };
     const paint = () => {
       A = arbitrate(st.ids);
       const s = st.s;
@@ -179,6 +249,7 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
         const k = Number(g.dataset.k);
         const d = A.drop[k];
         g.querySelector('.ca-name')!.textContent = NAMES[k];
+        nodeState(k, s);
         g.querySelector('.ca-hex')!.textContent = hex(st.ids[k]);
         g.classList.toggle('won', s >= 11 && k === A.winner);
         g.classList.toggle('out', d !== null && d < s);
@@ -198,6 +269,9 @@ const vy = (v: number) => 455 - 50 * v; // 3.5 V → 280, 2.5 V → 330, 1.5 V �
         const i = Number(t.dataset.i);
         t.textContent = i < s ? String(levels(A.bus[i]).diff) : '';
       });
+      const now = s ? A.bus[Math.min(s, 11) - 1] : 1;
+      svg.querySelector('.cs')!.classList.toggle('dom', s > 0 && now === 0);
+      svg.querySelector('.cs-bus')!.textContent = s === 0 ? 'הקו פנוי' : `בקו: ${now} (${now ? 'רצסיבי' : 'דומיננטי'})`;
       // צורת הגל: קו מדרגות של CAN-H ו־CAN-L
       const wave = (key: 'h' | 'l') => {
         const pts: string[] = [];

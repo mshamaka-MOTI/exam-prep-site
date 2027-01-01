@@ -4,7 +4,7 @@
 // דו־ממד (SVG + JS). השקע מצויר כבר בשרת (src/lib/obd.ts), ולכן גם בלי JavaScript רואים את הפינים והמקרא.
 import Lesson2d from './Lesson2d.astro';
 import Icon from '../Icon.astro';
-import { PINS, GROUPS, CHECKS, FAULTS, DTC_EXAMPLES, draw, W, H, type Group } from '../../lib/obd';
+import { PINS, GROUPS, CHECKS, FAULTS, DTC_EXAMPLES, draw, behind, W, H, BW, BH, type Group } from '../../lib/obd';
 const practice = {
   '737923/networks': [
     { id: '737923/2025-spring/q03', t: 'שקע האבחון OBD-II: פינים 4, 16, 6 ו־14' },
@@ -57,6 +57,12 @@ const pinsOf = (g: Group) => PINS.filter((p) => p.group === g).map((p) => p.n).j
         <title id="od-t">שקע האבחון: 16 פינים בשתי שורות. 4 ו־5 הארקות, 6 CAN High, 14 CAN Low, 7 ו־15 קווי K ו־L, 2 ו־10 J1850, 16 מתח מצבר, ושאר הפינים לשימוש היצרן. לחצו על פין כדי לראות את תפקידו</title>
         <g class="od-g" set:html={draw(16, null)} />
       </svg>
+      <p class="od-back-h"><b>מה מחובר מאחורי פין <span class="od-back-n">16</span>?</b></p>
+      <svg class="od-back" viewBox={`0 0 ${BW} ${BH}`} role="img" aria-labelledby="od-back-t">
+        <title id="od-back-t">{behind(16).text}</title>
+        <g class="od-back-g" set:html={behind(16).svg} />
+      </svg>
+      <p class="od-back-x">{behind(16).text}</p>
       <ul class="od-legend">
         {groups.map(([g, x]) => <li><span class="od-sw" style={`background:${x.fill}`}></span><span>{x.name}: <bdi dir="ltr">{pinsOf(g)}</bdi></span></li>)}
       </ul>
@@ -131,6 +137,19 @@ const pinsOf = (g: Group) => PINS.filter((p) => p.group === g).map((p) => p.n).j
   .od-r-t { color: var(--fig-fault-ink); }
   @media (max-width: 760px) { .od { grid-template-columns: 1fr; } }
   @media print { .od { grid-template-columns: 1fr; } .od-fig svg { max-width: 130mm; margin: 0 auto; } }
+  /* התרשים שמאחורי הפין */
+  .od-back-h { margin: 10px 0 4px; } .od-back-x { margin: 6px 0 0; font-size: 0.92rem; min-height: 3em; }
+  .ob-t { font-size: 15.5px; font-weight: 600; fill: #1f2937; } .ob-b { font-weight: 700; } .ob-bad { fill: #b91c1c; font-weight: 700; }
+  .ob-sy { color: #1f2937; }
+  .ob-box { fill: #f1f5f9; stroke: #475569; stroke-width: 1.5; } .ob-dbox { stroke-dasharray: 5 4; fill: #fff; }
+  .ob-pin { stroke: #0f172a; stroke-width: 1; } .ob-on { fill: #fde047; stroke: #a16207; stroke-width: 1.5; }
+  .ob-w { fill: none; stroke-width: 2.2; stroke-linejoin: round; } .ob-w.ob-sel { stroke-width: 4; }
+  .ob-pos { stroke: #c62828; } .ob-gnd { stroke: #1f2937; } .ob-dead { stroke: #94a3b8; stroke-dasharray: 5 4; } .ob-dash { stroke-dasharray: 7 5; stroke: #64748b; }
+  .ob-h { stroke: #ea580c; } .ob-l { stroke: #15803d; } .ob-ht { fill: #c2410c; } .ob-lt { fill: #15803d; } .ob-k { stroke: #b45309; } .ob-j { stroke: #0e7490; }
+  .ob-dot { fill: #1f2937; } .ob-ar { fill: #1f2937; } .ob-ar-p { fill: #c62828; } .ob-ar-k { fill: #b45309; } .ob-ar-j { fill: #0e7490; }
+  .ob-ret { fill: none; stroke: #1f2937; stroke-width: 2; stroke-dasharray: 2 5; } .ob-x, .ob-short { fill: none; stroke: #dc2626; stroke-width: 3.5; stroke-linecap: round; }
+  .ob-miss { fill: none; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 3 3; } .ob-lead { fill: none; stroke: #475569; stroke-width: 2; }
+  .ob-lcd { fill: #1e293b; } .ob-lcdt { fill: #a7f3d0; font-weight: 700; } .ob-meas { fill: none; stroke: #6d28d9; stroke-width: 2; }
   /* ציור */
   .od svg text { font-family: inherit; direction: rtl; unicode-bidi: plaintext; }
   .od svg text.od-ltr { direction: ltr; }
@@ -153,7 +172,7 @@ const pinsOf = (g: Group) => PINS.filter((p) => p.group === g).map((p) => p.n).j
 <script>
   import { icon } from '../../lib/icons';
   import { still } from '../../lib/lab';
-  import { PINS, GROUPS, CHECKS, reading, decode, DTC_EXAMPLES, draw, type Check, type Fault } from '../../lib/obd';
+  import { PINS, GROUPS, CHECKS, reading, decode, DTC_EXAMPLES, draw, behind, type Check, type Fault } from '../../lib/obd';
   const root = document.querySelector<HTMLElement>('[data-lab="obd-dlc"]');
   if (root) init(root);
 
@@ -165,6 +184,10 @@ const pinsOf = (g: Group) => PINS.filter((p) => p.group === g).map((p) => p.n).j
     const drawAll = () => {
       const c = st.check ? CHECKS[st.check] : null;
       $('.od-g').innerHTML = draw(st.pin, c ? [c.a, c.b] : null);
+      const back = behind(st.pin, st.fault, st.check === 'term' ? reading('term', st.fault).v : '');
+      $('.od-back-g').innerHTML = back.svg;
+      $('.od-back-n').textContent = String(st.pin);
+      $('#od-back-t').textContent = back.text; $('.od-back-x').textContent = back.text;
       const p = PINS[st.pin - 1], g = GROUPS[p.group];
       const info = $('.od-info');
       info.style.setProperty('--c', p.group === 'oem' ? '#64748b' : g.fill);
