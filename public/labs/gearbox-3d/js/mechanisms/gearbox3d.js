@@ -90,6 +90,8 @@ const TC = 0.125, GC = 0.625;
 const meshPhase = (psi, zA, zB, betaA) => psi + 180 - (360 / zB) * (GC - ((psi - betaA) / (360 / zA) - TC));
 const psiOf = (dy, dz) => Math.atan2(dy, -dz) / D2R;
 
+const LABELS = [[1, 2, 3, 5], [7, 8, 9, 11], [6, 7, 10, 12], [1, 2, 3, 4, 7, 11], [7, 8, 10, 11]];
+
 export default {
   id: 'gearbox3d',
   meta: {
@@ -99,7 +101,7 @@ export default {
     title: 'איך <em>הסינכרון</em> משווה מהירויות לפני השילוב',
     lede: 'כל הגלגלים שלובים כל הזמן. שילוב הילוך הוא נעילת גלגל אחד אל הגל הראשי, אחרי שטבעת הסינכרון השוותה את המהירויות.',
     titleBlock: { title: 'תיבת הילוכים ידנית', dwg: 'GBX-5R-97006', scale: 'ללא קנה מידה' },
-    alt: 'מודל תלת־ממדי של תיבת הילוכים ידנית: גל מבוא, גל נגדי, גל ראשי וגל מוצא, חמישה זוגות גלגלי שיניים בצבעים, גלגל ביניים לאחור, שלוש רכזות סינכרון עם שרוולים, מזלגות ומוטות הילוכים',
+    alt: 'מודל תלת־ממדי של תיבת הילוכים ידנית: שלושה גלים (גל מבוא, גל נגדי וגל ראשי, שהקצה שלו הוא גל המוצא), חמישה זוגות גלגלי שיניים בצבעים, גלגל ביניים לאחור, שלוש רכזות סינכרון עם שרוולים, מזלגות ומוטות הילוכים',
     layout: 'sheet',
   },
   strings: {
@@ -138,7 +140,8 @@ export default {
   layers: [{ key: 'path', label: 'מסלול הכוח', on: true }, { key: 'case', label: 'בית התיבה', on: true }],
   view: { target: [-0.3, -0.12, 0], dir: [1.5, 1.25, 6], radius: 1.4, radiusCompact: 1.95, radiusFigure: 1.15, minDist: 0.8, maxDist: 24,
     box: [[-1.9, -1.0, -0.5], [1.25, 0.85, 0.5]] },
-  compactCallouts: [1, 2, 3, 6, 7, 11],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? this.phaseOf(s.state) : 0]; },
 
   // גרף המסור (בגיליון המלא בלבד): סל"ד מול מהירות בכל הילוך, n = v · i · i_fd / (0.377 · r)
   chart: {
@@ -731,14 +734,14 @@ export default {
         { n: 1, name: 'גל מבוא', at: (v) => v.set(-1.78, 0.06, 0) },
         { n: 2, name: 'גל נגדי', at: (v) => v.set(-0.72, CY + 0.06, 0) },
         { n: 3, name: 'גל ראשי', at: (v) => v.set(-0.72, 0.055, 0) },
-        { n: 4, name: 'גל מוצא', at: (v) => v.set(1.17, 0.17, 0) },
-        { n: 5, name: 'גלגל ביניים לאחור', at: (v) => v.set(X.R, ID.y - 0.1, ID.z + 0.1) },
+        { n: 4, name: 'גל מוצא: המשך הגל הראשי', short: 'גל מוצא', at: (v) => v.set(1.17, 0.17, 0) },
+        { n: 5, name: 'גלגל ביניים לאחור', short: 'גלגל ביניים', at: (v) => v.set(X.R, ID.y - 0.1, ID.z + 0.1) },
         { n: 6, name: 'רכזת סינכרון', at: (v) => v.set(HUBS.h12.x - 0.03, 0.105, 0.03) },
         { n: 7, name: 'שרוול', at: (v) => v.set(HUBS.h12.x + m.sleeve.h12 * SLEEVE_TRAVEL, -0.12, 0.08) },
         { n: 8, name: 'טבעת סינכרון', at: (v) => v.set(HUBS.h12.x + 0.09, -0.11, 0.04) },
         { n: 9, name: 'משטח קוני', at: (v) => v.set(X[1] - GW / 2 - 0.045, -0.1, 0.03) },
         { n: 10, name: 'שיני שילוב', at: (v) => v.set(X[2] + GW / 2 + 0.015, 0.11, 0.02) },
-        { n: 11, name: 'מזלג הילוכים', at: (v) => v.set(HUBS.h12.x + m.sleeve.h12 * SLEEVE_TRAVEL, 0.4, 0) },
+        { n: 11, name: 'מזלג הילוכים', short: 'מזלג', at: (v) => v.set(HUBS.h12.x + m.sleeve.h12 * SLEEVE_TRAVEL, 0.4, 0) },
         { n: 12, name: 'מוט הילוכים', at: (v) => v.set(0.6 + m.sleeve.h12 * SLEEVE_TRAVEL, RAIL_Y, 0) },
       ],
       readouts: [
