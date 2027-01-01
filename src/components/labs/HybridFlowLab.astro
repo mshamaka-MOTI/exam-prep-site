@@ -125,7 +125,7 @@ const teeth = (rad: number, n: number) => { const t = (2 * Math.PI * rad) / n / 
   .hf .hf-spoke { stroke: #334155; stroke-width: 2; }
   .hf .hf-flow { stroke-width: 5; }
   .hf .hf-mech { stroke: #475569; } .hf .hf-elec { stroke: #c2410c; }
-  .hf.hf-hide-s .hf-flow { visibility: hidden; } /* במשימת החישוב החיצים והסיבוב היו מגלים את הכיוון של השמש */
+  .hf.hf-hide-s :is(.hf-flow, .hf-soc) { visibility: hidden; } /* במשימת החישוב החיצים והסיבוב היו מגלים את הכיוון של השמש */
   .hf-why { margin: 6px 0 0; min-height: 2.8em; }
 </style>
 
@@ -282,7 +282,7 @@ const teeth = (rad: number, n: number) => { const t = (2 * Math.PI * rad) / n / 
         prompt: () => `מנוע הבעירה מסתובב ב־<bdi dir="ltr">${q.c} rpm</bdi>, והטבעת (הרכב) ב־<bdi dir="ltr">${q.r} rpm</bdi>. k = 2.6. מה מהירות MG1? (מהירות לאחור כותבים במינוס)`,
         check: (x) => {
           const want = (1 + K) * q.c - K * q.r;
-          if (near(x, want, 40)) { svg.classList.remove('hf-hide-s'); st.showName = true; paint(); return [true, `נכון! n<sub>s</sub> = 3.6 · ${q.c} − 2.6 · ${q.r} = ${Math.round(want)} rpm. ${want < 0 ? 'מינוס: MG1 מסתובב לאחור.' : ''} תסתכלו על הקו בדיאגרמה.`]; }
+          if (near(x, want, 40)) return [true, `נכון! n<sub>s</sub> = 3.6 · ${q.c} − 2.6 · ${q.r} = ${Math.round(want)} rpm. ${want < 0 ? 'מינוס: MG1 מסתובב לאחור.' : ''} הסתכלו על הקו בדיאגרמה.`];
           if (near(x, -want, 40)) return [false, 'קיבלתם את הגודל הנכון אבל עם סימן הפוך. n<sub>s</sub> = (1 + k)·n<sub>c</sub> − k·n<sub>r</sub>.'];
           return [false, 'מבודדים את השמש: n<sub>s</sub> = (1 + k)·n<sub>c</sub> − k·n<sub>r</sub> = 3.6·n<sub>c</sub> − 2.6·n<sub>r</sub>.'];
         },
@@ -332,6 +332,9 @@ const teeth = (rad: number, n: number) => { const t = (2 * Math.PI * rad) / n / 
       onShow: (t) => { if (t.id !== 'calc-mg1') svg.classList.remove('hf-hide-s'); if (t.id === 'accel') lockCtl(false); },
       speakFix: (s) => s.replace(/MG1/g, 'אם ג׳י 1').replace(/MG2/g, 'אם ג׳י 2').replace(/rpm/g, 'סל"ד'),
     });
-    void lab;
+    // אחרי תשובה נכונה הציור מראה את המהירות (כאן ולא ב־check, כי גם הרמז קורא ל־check)
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (lab.current().id === 'calc-mg1' && root.querySelector('.lab-fb')!.textContent!.includes('נכון!')) { svg.classList.remove('hf-hide-s'); st.showName = true; paint(); }
+    });
   }
 </script>

@@ -155,7 +155,7 @@ const devs = legs.flatMap(([p, x]): [string, number, number][] => [[`${p}+`, x, 
     const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const PH = ['U', 'V', 'W'] as const;
     const ANG: Record<string, number> = { U: 210, V: 90, W: -30 }; // כיוון הסליל בציור (מעלות, 0 = ימינה, נגד השעון)
-    const st = { auto: false, regen: false, f: 100, amp: 60, p: 4, sw: new Set<string>(), th: 90 };
+    const st = { auto: false, regen: false, f: 100, amp: 60, p: 4, sw: new Set<string>(), th: 90, ask: false }; // ask: המהירות היא התשובה, ולכן לא מציגים אותה
     const sf = $<HTMLInputElement>('.inv-s-f'), sa = $<HTMLInputElement>('.inv-s-a');
     const bMode = $<HTMLButtonElement>('.inv-b-mode'), bRegen = $<HTMLButtonElement>('.inv-b-regen'), bOff = $<HTMLButtonElement>('.inv-b-off'), bRun = $<HTMLButtonElement>('.inv-b-run');
     const say = (s: string, t: string) => { const e = root.querySelector(s)!; if (e.textContent !== t) e.textContent = t; }; // בלי הקראה חוזרת של אותו טקסט
@@ -239,11 +239,11 @@ const devs = legs.flatMap(([p, x]): [string, number, number][] => [[`${p}+`, x, 
         rotor = fieldOf({ U: e(0), V: e(1), W: e(2) }).deg + 90;
         aim(rotor, amp > 0 ? b.deg : null, 0.55 + 0.45 * amp);
         const torque = Math.round(3 * st.amp);
-        say('.inv-read', `f = ${st.f} Hz · n = ${nOf()} rpm`);
+        say('.inv-read', `f = ${st.f} Hz · n = ${st.ask ? '?' : nOf()} rpm`);
         say('.inv-sub', st.regen ? `בלימה רגנרטיבית: הרוטור מקדים את השדה, המנוע מייצר והמהפך טוען את הסוללה (לדוגמה, ${torque} Nm בלימה).` : `נסיעה: השדה מקדים את הרוטור ומושך אותו · מומנט לדוגמה ≈ ${torque} Nm · p = ${st.p}`);
         if (!amp) status('אין זרם', 'אין מומנט'); else if (!run) status('תדר 0', 'השדה לא מסתובב');
         else if (st.regen) status('בלימה רגנרטיבית', 'מהמנוע לסוללה', 'הזרם דרך הדיודות'); else status('נסיעה', 'מהסוללה למנוע', 'הזרם דרך ה־IGBT');
-        say('.inv-n', `${nOf()} rpm`);
+        say('.inv-n', st.ask ? '' : `${nOf()} rpm`);
       }
       circuit(i, up, lo);
       svg.querySelectorAll<SVGElement>('[data-sw]').forEach((el) => {
@@ -294,7 +294,7 @@ const devs = legs.flatMap(([p, x]): [string, number, number][] => [[`${p}+`, x, 
     }, 40);
 
     const scene = (s: Partial<Omit<typeof st, 'sw'>> & { sw?: string[] }, lk = true, swl = false) => {
-      Object.assign(st, { auto: false, regen: false, f: 100, amp: 60, p: 4, th: 90 }, s, { sw: new Set(s.sw ?? []) });
+      Object.assign(st, { auto: false, regen: false, f: 100, amp: 60, p: 4, th: 90, ask: false }, s, { sw: new Set(s.sw ?? []) });
       rotor = 90; paused = false; swLocked = swl; lock(lk); paint();
     };
 
@@ -345,7 +345,7 @@ const devs = legs.flatMap(([p, x]): [string, number, number][] => [[`${p}+`, x, 
       },
       {
         id: 'speed', title: 'תדר ← מהירות', field: 'rpm',
-        setup: () => { q = { f: [100, 150, 200, 250, 300, 400][pick(0, 5)], p: [2, 3, 4][pick(0, 2)] }; scene({ auto: true, f: q.f, p: q.p }); },
+        setup: () => { q = { f: [100, 150, 200, 250, 300, 400][pick(0, 5)], p: [2, 3, 4][pick(0, 2)] }; scene({ auto: true, f: q.f, p: q.p, ask: true }); },
         prompt: () => `המהפך מוציא <bdi dir="ltr">${q.f} Hz</bdi>, ולמנוע <bdi dir="ltr">${q.p}</bdi> זוגות קטבים. מה מהירות השדה (המהירות הסינכרונית)?`,
         check: (x) => {
           const want = (60 * q.f) / q.p;
@@ -356,11 +356,11 @@ const devs = legs.flatMap(([p, x]): [string, number, number][] => [[`${p}+`, x, 
       },
       {
         id: 'freq', title: 'איזה תדר צריך', field: 'Hz',
-        setup: () => { q2 = [{ n: 3000, p: 4 }, { n: 4500, p: 4 }, { n: 6000, p: 4 }, { n: 6000, p: 2 }, { n: 9000, p: 2 }, { n: 12000, p: 2 }, { n: 7500, p: 3 }][pick(0, 6)]; scene({ auto: true, p: q2.p, f: 50 }, false); },
+        setup: () => { q2 = [{ n: 3000, p: 4 }, { n: 4500, p: 4 }, { n: 6000, p: 4 }, { n: 6000, p: 2 }, { n: 9000, p: 2 }, { n: 12000, p: 2 }, { n: 8000, p: 3 }][pick(0, 6)]; scene({ auto: true, p: q2.p, f: 50 }, false); },
         prompt: () => `הרכב צריך מנוע ב־<bdi dir="ltr">${q2.n} rpm</bdi>. למנוע <bdi dir="ltr">${q2.p}</bdi> זוגות קטבים. איזה תדר המהפך צריך להוציא?`,
         check: (x) => {
           const want = (q2.n * q2.p) / 60;
-          if (near(x, want, 1)) { st.f = Math.min(400, Math.round(want / 10) * 10); paint(); return [true, `נכון! f = n · p / 60 = ${q2.n} · ${q2.p} / 60 = ${Math.round(want)} Hz. במנועי רכב התדר מגיע לכמה מאות הרץ.`]; }
+          if (near(x, want, 1)) return [true, `נכון! f = n · p / 60 = ${q2.n} · ${q2.p} / 60 = ${Math.round(want)} Hz. במנועי רכב התדר מגיע לכמה מאות הרץ.`];
           return [false, 'הופכים את הנוסחה: f = n · p / 60.'];
         },
       },
@@ -388,7 +388,7 @@ const devs = legs.flatMap(([p, x]): [string, number, number][] => [[`${p}+`, x, 
       {
         id: 'regen', title: 'בלימה רגנרטיבית',
         setup: () => scene({ auto: true, f: 150, regen: true }),
-        prompt: () => 'לחצו על "בלימה רגנרטיבית" (כבר פעיל). הרוטור עכשיו <b>מקדים</b> את השדה. מה המהפך עושה?',
+        prompt: () => 'הבלימה הרגנרטיבית כבר פעילה בציור. הרוטור עכשיו <b>מקדים</b> את השדה. מה המהפך עושה?',
         options: [
           { t: 'מיישר את זרם החילופין שהמנוע מייצר ל־DC, וטוען את הסוללה', ok: true, why: 'נכון! המכונה עובדת כגנרטור, והאנרגיה זורמת מהמנוע לסוללה. בשרטוט הזרם הפוך: הוא עולה דרך הדיודות שליד המתגים אל <bdi dir="ltr">DC+</bdi>. בגרף, הזרם של U הפוך למתח של U. המיתוג קובע כמה זרם חוזר. הבלמים המכניים משלימים.' },
           { t: 'מנתק את המנוע, והבלמים המכניים עושים הכול', why: 'בבלימה רגנרטיבית המנוע בולם, ומחזיר אנרגיה לסוללה.' },
@@ -405,6 +405,13 @@ const devs = legs.flatMap(([p, x]): [string, number, number][] => [[`${p}+`, x, 
     ];
     runLab(root, 'inverter', tasks, {
       speakFix: (s) => s.replace(/rpm/g, 'סל"ד').replace(/Hz/g, ' הרץ').replace(/Nm/g, ' ניוטון מטר').replace(/kW/g, ' קילוואט'),
+    });
+    // אחרי תשובה נכונה הציור מראה את התוצאה (כאן ולא ב־check, כי גם הרמז קורא ל־check)
+    $('.lab-check').addEventListener('click', () => {
+      const t = $('.lab-fb').textContent!;
+      if (!t.includes('נכון!')) return;
+      if (st.ask) { st.ask = false; paint(); }
+      else if (t.includes('f = n · p / 60 =')) { st.f = (q2.n * q2.p) / 60; paint(); }
     });
   }
 </script>

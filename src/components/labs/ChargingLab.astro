@@ -6,6 +6,10 @@ import Icon from '../Icon.astro';
 // מודל: העמדה שולחת ±12V דרך 1 kΩ. ברכב: דיודה, 2.74 kΩ קבוע, ו־S2 עם 1.3 kΩ. בתקע נגד PP שמגדיר את זרם הכבל.
 // I max = D · 0.6 (בטווח 10%–85%). הזרם בפועל = המינימום מבין העמדה, הכבל וה־OBC. איור מקורי.
 import '../../styles/labs.css';
+import { contact, diode, ground, resistor } from '../../lib/symbols';
+// גאומטריה: חמישה קווים עוברים מהעמדה, דרך התקע, אל הרכב. בין התקע לשקע יש מרווח, והמחבר סוגר אותו כשהתקע מחובר
+const LN = 50, NN = 78, CP = 130, PP = 228, PE = 290, TX = 198, SX = 222; // גובה הקווים, פין התקע, פין השקע
+const pins: [number, string][] = [[LN, 'p'], [NN, 'p'], [CP, 'c'], [PP, 'x'], [PE, 'e']];
 ---
 
 <section class="lab card" data-lab="charging" data-step-title="תרגול: מעגל ה־CP">
@@ -17,44 +21,65 @@ import '../../styles/labs.css';
   <Narration lab="charging" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 262" role="img" aria-labelledby="lab-ch-t" class="wd chg">
-        <title id="lab-ch-t">עמדת טעינה מחוברת בכבל Type 2 לרכב. בעמדה: מקור PWM של ±12 וולט, נגד 1 קילו־אוהם ומגענים. בתקע: נגד PP. ברכב: דיודה, נגד 2.74 קילו־אוהם, מתג S2 עם נגד 1.3 קילו־אוהם, ומטען OBC. למטה: סקופ שמראה את אות ה־CP</title>
-        <rect x="8" y="16" width="112" height="152" rx="6" class="wd-box chg-evse" />
-        <text x="64" y="12" text-anchor="middle" class="wd-t wd-b">עמדת טעינה</text>
-        <rect x="226" y="16" width="126" height="152" rx="6" class="wd-box chg-car" />
-        <text x="289" y="12" text-anchor="middle" class="wd-t wd-b">רכב</text>
-        <!-- קווים -->
-        <line x1="70" y1="40" x2="250" y2="40" class="chg-l" />
-        <text x="160" y="35" text-anchor="middle" class="wd-t wd-s">L / N (230 V)</text>
-        <polyline points="96,78 246,78" class="chg-cp" />
-        <text x="160" y="73" text-anchor="middle" class="wd-t wd-s">CP</text>
-        <polyline points="190,120 236,120" class="wd-w" />
-        <text x="214" y="115" text-anchor="middle" class="wd-t wd-s">PP</text>
-        <line x1="14" y1="156" x2="346" y2="156" class="vd-body" />
-        <text x="160" y="151" text-anchor="middle" class="wd-t wd-s">PE (הארקה)</text>
-        <polyline points="290,78 290,90" class="wd-w" /><polyline points="268,90 318,90" class="wd-w" />
-        <polyline points="268,128 268,156" class="wd-w" /><polyline points="318,128 318,156" class="wd-w" />
-        <polyline points="190,134 190,156" class="wd-w" />
-        <!-- התקע -->
-        <rect x="144" y="62" width="36" height="104" rx="5" class="chg-plug" />
-        <text x="162" y="178" text-anchor="middle" class="wd-t wd-s chg-plug-t">תקע Type 2</text>
-        <!-- רכיבים -->
-        <g class="lab-hot" data-part="src"><rect x="16" y="60" width="48" height="36" rx="4" class="wd-box" /><text x="40" y="76" text-anchor="middle" class="wd-t wd-s" dir="ltr">±12V</text><text x="40" y="91" text-anchor="middle" class="wd-t wd-s" dir="ltr">PWM</text></g>
-        <g class="lab-hot" data-part="r1"><rect x="70" y="70" width="26" height="16" rx="2" class="wd-box" /><text x="83" y="100" text-anchor="middle" class="wd-t wd-s" dir="ltr">1 kΩ</text></g>
-        <g class="lab-hot" data-part="k"><rect x="16" y="30" width="54" height="20" rx="4" class="wd-box chg-k" /><text x="43" y="44" text-anchor="middle" class="wd-t wd-s chg-k-t">מגענים</text></g>
-        <g class="lab-hot" data-part="pp"><rect x="182" y="120" width="16" height="22" rx="2" class="wd-box" /><text x="203" y="146" class="wd-t wd-s chg-pp-t" dir="ltr">220 Ω</text></g>
-        <g class="lab-hot" data-part="d"><polygon points="246,70 246,86 260,78" class="chg-diode" /><line x1="261" y1="70" x2="261" y2="86" class="wd-w" /><polyline points="261,78 290,78" class="wd-w" /></g>
-        <g class="lab-hot" data-part="r2"><rect x="260" y="98" width="16" height="30" rx="2" class="wd-box" /><text x="273" y="146" text-anchor="start" class="wd-t wd-s" dir="ltr">2.74k</text></g>
-        <g class="lab-hot" data-part="s2"><line x1="318" y1="90" x2="318" y2="96" class="wd-w" /><line class="chg-s2" x1="318" y1="96" x2="330" y2="106" /><rect x="310" y="108" width="16" height="20" rx="2" class="wd-box" /><text x="332" y="104" class="wd-t wd-s" dir="ltr">S2</text><text x="332" y="124" class="wd-t wd-s" dir="ltr">1.3k</text></g>
-        <g class="lab-hot" data-part="obc"><rect x="250" y="28" width="60" height="24" rx="4" class="wd-box" /><text x="280" y="44" text-anchor="middle" class="wd-t wd-s">OBC</text></g>
-        <text x="64" y="132" text-anchor="middle" class="wd-t wd-s chg-state"></text>
+      <svg viewBox="0 0 360 456" role="img" aria-labelledby="lab-ch-t" class="wd chx">
+        <title id="lab-ch-t">מעגל הטעינה ב־Type 2: עמדת טעינה, תקע ורכב. קווי L ו־N עוברים דרך שני מגענים בעמדה אל המטען שברכב. קו CP: מקור PWM של ±12 וולט, נגד 1 קילו־אוהם, וברכב דיודה ושני ענפים אל ההארקה, נגד 2.74 קילו־אוהם, ונגד 1.3 קילו־אוהם עם המתג S2. בתקע, נגד בין PP להארקה. למטה סקופ שמראה את האות בקו CP</title>
+        <!-- שלושת האזורים -->
+        <rect x="6" y="28" width="112" height="272" rx="7" class="chx-zone chx-evse" /><rect x="126" y="28" width="72" height="272" rx="7" class="chx-zone chx-plugbox" /><rect x="222" y="28" width="132" height="272" rx="7" class="chx-zone chx-carbox" />
+        <text x="62" y="20" text-anchor="middle" class="wd-t wd-b">עמדת טעינה</text><text x="162" y="20" text-anchor="middle" class="wd-t wd-b">תקע</text><text x="288" y="20" text-anchor="middle" class="wd-t wd-b">רכב</text>
+
+        <!-- L ו־N: מהעמדה, דרך המגענים, אל המטען -->
+        <path d={`M28 ${LN}H46M78 ${LN}H${TX}M28 ${NN}H46M78 ${NN}H${TX}`} class="chx-c chx-p" /><path d={`M${SX} ${LN}H284M${SX} ${NN}H284`} class="chx-c chx-p" />
+        <path d={`M78 ${LN}H${TX}M78 ${NN}H${TX}M${SX} ${LN}H284M${SX} ${NN}H284`} class="chx-hot" />
+        <text x="13" y={LN + 5} class="wd-t wd-b" dir="ltr">L</text><text x="12" y={NN + 5} class="wd-t wd-b" dir="ltr">N</text>
+        <text x="162" y={LN + 18} text-anchor="middle" class="wd-t wd-s chx-230" dir="ltr">230 V</text>
+        <g class="lab-hot" data-part="k"><rect x="40" y="34" width="72" height="72" fill="transparent" />
+          <g class="chx-k" set:html={contact(62, LN, { open: true }) + contact(62, NN, { open: true })} /><path d={`M62 ${LN - 4}V${NN - 4}`} class="chx-mech" />
+          <text x="62" y="101" text-anchor="middle" class="wd-t wd-s">מגענים</text></g>
+        <g class="lab-hot" data-part="obc"><rect x="284" y="38" width="62" height="52" rx="4" class="wd-box chx-obc" /><text x="315" y="60" text-anchor="middle" class="wd-t wd-b" dir="ltr">OBC</text><text x="315" y="78" text-anchor="middle" class="wd-t wd-s">מטען</text></g>
+
+        <!-- קו CP בעמדה ובתקע -->
+        <path d={`M44 ${CP}H50M90 ${CP}H${TX}M${SX} ${CP}H232`} class="chx-c chx-s" />
+        <path d={`M30 ${CP + 14}V${PE}`} class="chx-c chx-g" />
+        <g class="lab-hot" data-part="src"><rect x="8" y="108" width="42" height="64" fill="transparent" /><circle cx="30" cy={CP} r="14" class="chx-src" /><path d={`M22 ${CP + 5}V${CP - 5}H30V${CP + 5}H38V${CP - 5}`} class="chx-pwm" />
+          <text x="38" y="162" class="wd-t wd-s" dir="ltr">±12 V</text></g>
+        <g class="lab-hot" data-part="r1"><rect x="52" y="108" width="40" height="42" fill="transparent" /><g set:html={resistor(70, CP)} /><text x="72" y="119" text-anchor="middle" class="wd-t wd-s" dir="ltr">1 kΩ</text></g>
+        <text x="162" y={CP - 7} text-anchor="middle" class="wd-t wd-b chx-ts" dir="ltr">CP</text>
+        <!-- נקודת המדידה של הסקופ -->
+        <path d={`M104 ${CP}V316`} class="chx-probe" /><circle cx="104" cy={CP} r="4.5" class="chx-dot" />
+        <text x="67" y="212" text-anchor="middle" direction="rtl" class="wd-t chx-state"></text><text x="67" y="232" text-anchor="middle" class="wd-t wd-s chx-sdesc"></text>
+
+        <!-- PP: נגד בתקע, והרכב מודד אותו -->
+        <path d={`M140 238V${PP}H${TX}M140 278V${PE}M${SX} ${PP}H230`} class="chx-c" /><path d={`M229 ${PP - 5}L238 ${PP}L229 ${PP + 5}Z`} class="chx-tip" />
+        <text x="172" y={PP - 7} text-anchor="middle" class="wd-t wd-b" dir="ltr">PP</text>
+        <g class="lab-hot" data-part="pp"><rect x="130" y="234" width="68" height="48" fill="transparent" /><g set:html={resistor(140, 258, { v: true })} /><text x="150" y="263" class="wd-t wd-s chx-pp-t" dir="ltr">220 Ω</text></g>
+        <text x="242" y="225" direction="rtl" text-anchor="end" class="wd-t wd-s">מחשב</text><text x="242" y="240" direction="rtl" text-anchor="end" class="wd-t wd-s">הרכב</text>
+
+        <!-- CP ברכב: דיודה, ואחריה שני ענפים אל ההארקה -->
+        <path d={`M260 ${CP}H338V140`} class="chx-c chx-s" /><path d={`M292 ${CP}V186M292 226V${PE}M338 172V186M338 226V${PE}`} class="chx-c" />
+        <path d={`M292 ${CP}V187M292 225V${PE}`} class="chx-on chx-on-b" /><path d={`M292 ${CP}H338V141M338 171V187M338 225V${PE}`} class="chx-on chx-on-c" />
+        <circle cx="292" cy={CP} r="3.2" class="wd-splice" />
+        <g class="lab-hot" data-part="d"><rect x="228" y="102" width="44" height="42" fill="transparent" /><g class="chx-d" set:html={diode(246, CP)} /><text x="248" y="115" text-anchor="middle" class="wd-t wd-s chx-dt">דיודה</text></g>
+        <g class="lab-hot" data-part="r2"><rect x="250" y="176" width="54" height="40" fill="transparent" /><g set:html={resistor(292, 206, { v: true })} /><text x="283" y="190" text-anchor="end" class="wd-t wd-s" dir="ltr">2.74</text><text x="283" y="205" text-anchor="end" class="wd-t wd-s" dir="ltr">kΩ</text></g>
+        <g class="lab-hot" data-part="s2"><rect x="304" y="136" width="48" height="94" fill="transparent" /><g class="chx-s2" set:html={contact(338, 156, { v: true, open: true })} /><g set:html={resistor(338, 206, { v: true })} />
+          <text x="324" y="150" text-anchor="end" class="wd-t wd-b" dir="ltr">S2</text><text x="329" y="166" text-anchor="end" class="wd-t wd-s chx-s2t">פתוח</text><text x="329" y="203" text-anchor="end" class="wd-t wd-s" dir="ltr">1.3</text><text x="329" y="218" text-anchor="end" class="wd-t wd-s" dir="ltr">kΩ</text></g>
+        <!-- תקלות: מצוירות אחרי התשובה, או בניסוי החופשי -->
+        <g class="chx-f chx-f-short"><path d={`M228 ${CP}V${PE}`} /><text x="234" y="170">קצר</text></g>
+        <g class="chx-f chx-f-nodiode"><path d={`M232 ${CP}H260`} /></g>
+
+        <!-- PE -->
+        <path d={`M20 ${PE}H${TX}M${SX} ${PE}H348`} class="chx-c chx-g chx-pe" /><g class="chx-gs" set:html={ground(20, PE)} />
+        {[[30, PE], [140, PE], [292, PE], [338, PE]].map(([x, y]) => <circle cx={x} cy={y} r="3.2" class="wd-splice" />)}
+        <text x="74" y={PE - 7} text-anchor="middle" class="wd-t wd-b" dir="ltr">PE</text>
+
+        <!-- הפינים, והחיבור ביניהם כשהתקע בשקע -->
+        {pins.map(([y, c]) => <g><path d={`M${TX} ${y}H${SX}`} class={`chx-c chx-join ${c === 'p' ? 'chx-p' : c === 'c' ? 'chx-s' : c === 'e' ? 'chx-g chx-pe' : ''}`} />{c === 'p' && <path d={`M${TX} ${y}H${SX}`} class="chx-hot" />}<circle cx={TX} cy={y} r="4" class="chx-pin" /><circle cx={SX} cy={y} r="4" class="chx-pin" /></g>)}
+
         <!-- סקופ -->
-        <rect x="8" y="186" width="344" height="72" rx="5" class="chg-scope" />
-        <line x1="40" y1="222" x2="346" y2="222" class="chg-zero" />
-        <text x="36" y="198" text-anchor="end" class="wd-t chg-sl" dir="ltr">+12</text>
-        <text x="36" y="225" text-anchor="end" class="wd-t chg-sl">0</text>
-        <text x="36" y="254" text-anchor="end" class="wd-t chg-sl" dir="ltr">−12</text>
-        <polyline class="chg-trace" points="40,222 346,222" />
+        <text x="352" y="316" text-anchor="start" direction="rtl" class="wd-t wd-s">האות בקו ⁦CP⁩, מחזור אחד = ⁦1 ms⁩</text>
+        <rect x="6" y="322" width="348" height="130" rx="6" class="chx-scope" />
+        {([[12, '+12'], [9, '+9'], [6, '+6'], [0, '0'], [-12, '−12']] as [number, string][]).map(([v, t]) => <g><path d={`M42 ${387 - v * 4.6}H348`} class={v ? 'chx-grid' : 'chx-zero'} /><text x="37" y={391.5 - v * 4.6} text-anchor="end" class="chx-sl" dir="ltr">{t}</text></g>)}
+        <text x="12" y="421" class="chx-sl" dir="ltr">V</text>
+        <polyline class="chx-trace" points="44,332 346,332" />
       </svg>
       <figcaption class="lab-cap">
         <span><b>CP:</b> A = <bdi dir="ltr">+12 V</bdi> לא מחובר · B = <bdi dir="ltr">+9 V</bdi> מחובר · C = <bdi dir="ltr">+6 V</bdi> מבקש טעינה · E = <bdi dir="ltr">0 V</bdi> קצר.</span>
@@ -111,13 +136,14 @@ import '../../styles/labs.css';
     const sd = $<HTMLInputElement>('.chg-s-d'), spp = $<HTMLSelectElement>('.chg-s-pp');
     const bPlug = $<HTMLButtonElement>('.chg-b-plug'), bS2 = $<HTMLButtonElement>('.chg-b-s2');
 
+    let locked = false, ask = false, reveal = false; // ask: המספר הוא התשובה, ולכן לא מציגים אותו. reveal: מציירים את התקלה
     const levels = () => {
       if (!st.plug) return { hi: 12, lo: 12, pwm: false };
       if (st.fault === 'short') return { hi: 0, lo: 0, pwm: false };
-      const hi = st.s2 ? 6 : 9;
-      // בלי דיודה גם החצי השלילי עובר במחלק המתח: 9- בערך במצב B, ו־5.6- במצב C
+      // בלי דיודה שני החצאים עוברים במחלק המתח: פלוס ומינוס שווים בגודלם
       const r = st.s2 ? (2.74 * 1.3) / (2.74 + 1.3) : 2.74;
-      return { hi, lo: st.fault === 'nodiode' ? Math.round((-120 * r) / (1 + r)) / 10 : -12, pwm: true };
+      const sym = Math.round((120 * r) / (1 + r)) / 10;
+      return st.fault === 'nodiode' ? { hi: sym, lo: -sym, pwm: true } : { hi: st.s2 ? 6 : 9, lo: -12, pwm: true };
     };
     const state = () => (!st.plug ? 'A' : st.fault === 'short' ? 'E' : st.s2 ? 'C' : 'B');
     const evseA = () => Math.round(st.duty * 0.6 * 10) / 10;
@@ -125,38 +151,40 @@ import '../../styles/labs.css';
     const digital = () => st.duty >= 3 && st.duty <= 7; // 5%: הזרם נקבע בהודעות דיגיטליות, ולא לפי הנוסחה
     const amps = () => (charging() ? Math.min(evseA(), CABLE[st.pp], OBC) : 0);
 
-    const Y = (v: number) => 222 - v * 2.35;
+    const Y = (v: number) => 387 - v * 4.6;
     const paint = () => {
       const l = levels();
       let pts: string;
-      if (!l.pwm) pts = `40,${Y(l.hi)} 346,${Y(l.hi)}`;
+      if (!l.pwm) pts = `44,${Y(l.hi)} 346,${Y(l.hi)}`;
       else {
         const per = 102, a: string[] = [];
-        for (let x0 = 40; x0 < 346; x0 += per) {
+        for (let x0 = 44; x0 < 346; x0 += per) {
           const xm = Math.min(346, x0 + (per * st.duty) / 100), xe = Math.min(346, x0 + per);
           a.push(`${x0},${Y(l.hi)}`, `${xm},${Y(l.hi)}`, `${xm},${Y(l.lo)}`, `${xe},${Y(l.lo)}`);
         }
         pts = a.join(' ');
       }
-      svg.querySelector('.chg-trace')!.setAttribute('points', pts);
+      svg.querySelector('.chx-trace')!.setAttribute('points', pts);
       const s = state();
       $('.chg-read').textContent = l.pwm ? `CP  +${l.hi} V / ${l.lo} V · 1 kHz · ${st.duty}%` : `CP  ${l.hi > 0 ? '+' : ''}${l.hi} V  DC`;
       const why = st.fault === 'nodiode' && s === 'C' ? ' · העמדה לא מזהה דיודה!' : '';
-      $('.chg-sub').textContent = `מצב ${s} · העמדה: ${digital() ? 'הודעות דיגיטליות' : evseA() + ' A'} · כבל: ${CABLE[st.pp]} A · OBC: ${OBC} A · זרם טעינה: ${amps()} A${why}`;
-      svg.querySelector('.chg-state')!.textContent = `מצב ${s}`;
-      svg.querySelector('.chg-pp-t')!.textContent = st.pp >= 1000 ? `${st.pp / 1000} kΩ` : `${st.pp} Ω`;
-      svg.querySelector('.chg-s2')!.setAttribute('x2', st.s2 ? '318' : '330');
-      svg.querySelector('.chg-s2')!.setAttribute('y2', st.s2 ? '108' : '106');
-      svg.querySelector('.chg-s2')!.setAttribute('x1', '318');
-      svg.querySelector('.chg-k-t')!.textContent = charging() ? 'מגענים ●' : 'מגענים ○';
-      svg.classList.toggle('chg-live', charging());
-      svg.classList.toggle('chg-unplug', !st.plug);
+      $('.chg-sub').textContent = ask ? `מצב ${s}` : `מצב ${s} · העמדה: ${digital() ? 'הודעות דיגיטליות' : evseA() + ' A'} · כבל: ${CABLE[st.pp]} A · OBC: ${OBC} A · זרם טעינה: ${amps()} A${why}`;
+      const t = (c: string, v: string) => (svg.querySelector(c)!.textContent = v), on = (c: string, v: boolean) => svg.classList.toggle(c, v);
+      t('.chx-state', `מצב ${s}`);
+      t('.chx-sdesc', s === 'A' ? 'לא מחובר' : s === 'E' ? 'תקלה' : s === 'B' ? 'מחובר' : charging() ? 'טוען' : 'לא טוען');
+      t('.chx-pp-t', st.pp >= 1000 ? `${st.pp / 1000} kΩ` : `${st.pp} Ω`);
+      t('.chx-s2t', st.s2 ? 'סגור' : 'פתוח');
+      t('.chx-230', charging() ? '230 V' : '0 V');
+      svg.querySelectorAll('.chx-k .sy-arm').forEach((k) => k.setAttribute('d', charging() ? 'M-9 0L10 0' : 'M-9 0L8 -9'));
+      svg.querySelector('.chx-s2 .sy-arm')!.setAttribute('d', st.s2 ? 'M-9 0L10 0' : 'M-9 0L8 -9');
+      on('chx-live', charging()); on('chx-unplug', !st.plug); on('chx-b', st.plug && s !== 'E'); on('chx-cc', s === 'C');
+      on('chx-short', reveal && st.fault === 'short'); on('chx-nodiode', reveal && st.fault === 'nodiode');
+      t('.chx-dt', reveal && st.fault === 'nodiode' ? 'מקוצרת' : 'דיודה');
       bPlug.setAttribute('aria-pressed', String(st.plug)); bPlug.innerHTML = icon('plug') + (st.plug ? 'ניתוק התקע' : 'חיבור התקע');
       bS2.setAttribute('aria-pressed', String(st.s2)); bS2.disabled = !st.plug || locked;
       sd.value = String(st.duty); spp.value = String(st.pp);
       $('.chg-v-d').textContent = `${st.duty}%`;
     };
-    let locked = false;
     const lock = (on: boolean) => {
       locked = on;
       $('.chg-meter').classList.toggle('hf-locked', on);
@@ -166,7 +194,7 @@ import '../../styles/labs.css';
     bS2.addEventListener('click', () => { st.s2 = !st.s2; paint(); });
     sd.addEventListener('input', () => { st.duty = Number(sd.value); paint(); });
     spp.addEventListener('change', () => { st.pp = Number(spp.value); paint(); });
-    const scene = (s: Partial<typeof st>, lk = true) => { Object.assign(st, { plug: false, s2: false, duty: 50, pp: 220, fault: null }, s); lock(lk); paint(); };
+    const scene = (s: Partial<typeof st>, lk = true, q = false) => { ask = q; reveal = false; Object.assign(st, { plug: false, s2: false, duty: 50, pp: 220, fault: null }, s); lock(lk); paint(); };
 
     let q = { d: 50 }, q2 = { a: 16 }, q3 = { d: 50, pp: 680 };
     const tasks: Task[] = [
@@ -198,7 +226,7 @@ import '../../styles/labs.css';
       },
       {
         id: 'duty', title: 'מחזור עבודה ← זרם', field: 'A',
-        setup: () => { q.d = pick(16, 80); scene({ plug: true, s2: true, duty: q.d, pp: 100 }); },
+        setup: () => { q.d = pick(16, 80); scene({ plug: true, s2: true, duty: q.d, pp: 100 }, true, true); },
         prompt: () => `הרכב במצב C. הסקופ מראה מחזור עבודה של <bdi dir="ltr">${q.d}%</bdi>. מה הזרם המרבי שהעמדה מאשרת?`,
         check: (x) => {
           const want = q.d * 0.6;
@@ -212,17 +240,17 @@ import '../../styles/labs.css';
         prompt: () => `מתקין רוצה שהעמדה תגביל את הטעינה ל־<bdi dir="ltr">${q2.a} A</bdi> (בגלל החיבור החשמלי בבית). איזה מחזור עבודה היא צריכה לשלוח?`,
         check: (x) => {
           const want = q2.a / 0.6;
-          if (near(x, want, 0.6)) { st.duty = Math.round(want); paint(); return [true, `נכון! D = ${q2.a} / 0.6 ≈ ${Math.round(want * 10) / 10}%. תראו את האות בסקופ.`]; }
+          if (near(x, want, 0.6)) return [true, `נכון! D = ${q2.a} / 0.6 ≈ ${Math.round(want * 10) / 10}%. הסתכלו על האות בסקופ.`];
           return [false, 'הופכים את הנוסחה: D = I / 0.6.'];
         },
       },
       {
         id: 'min', title: 'מי מגביל', field: 'A',
-        setup: () => { q3 = { d: [40, 50, 60, 80][pick(0, 3)], pp: [1500, 680][pick(0, 1)] }; scene({ plug: true, s2: true, duty: q3.d, pp: q3.pp }); $('.chg-sub').textContent = 'מצב C'; },
+        setup: () => { q3 = { d: [40, 50, 60, 80][pick(0, 3)], pp: [1500, 680][pick(0, 1)] }; scene({ plug: true, s2: true, duty: q3.d, pp: q3.pp }, true, true); },
         prompt: () => `העמדה שולחת <bdi dir="ltr">${q3.d}%</bdi>, ובתקע של הכבל נמדד נגד PP של <bdi dir="ltr">${q3.pp >= 1000 ? '1.5 kΩ' : q3.pp + ' Ω'}</bdi>. ה־OBC ברכב מסוגל ל־32 A. באיזה זרם הרכב יטען?`,
         check: (x) => {
           const want = Math.min(q3.d * 0.6, CABLE[q3.pp], OBC);
-          if (near(x, want, 0.15)) { paint(); return [true, `נכון! העמדה מאשרת ${q3.d * 0.6} A, הכבל ${CABLE[q3.pp]} A, ה־OBC ${OBC} A. הרכב טוען בנמוך מביניהם: ${want} A.`]; }
+          if (near(x, want, 0.15)) return [true, `נכון! העמדה מאשרת ${q3.d * 0.6} A, הכבל ${CABLE[q3.pp]} A, ה־OBC ${OBC} A. הרכב טוען בנמוך מביניהם: ${want} A.`];
           if (near(x, q3.d * 0.6, 0.15)) return [false, 'זה מה שהעמדה מאשרת. אבל גם הכבל מגביל: בדקו בטבלת ה־PP.'];
           return [false, 'הרכב טוען בזרם <b>הנמוך</b> מבין שלושה: העמדה (D · 0.6), הכבל (לפי נגד ה־PP), וה־OBC.'];
         },
@@ -252,7 +280,7 @@ import '../../styles/labs.css';
       {
         id: 'diode', title: 'תקלה (2)',
         setup: () => scene({ plug: true, s2: true, fault: 'nodiode' }),
-        prompt: () => 'הרכב מבקש טעינה (+6 V), אבל העמדה לא סוגרת מגענים. הסתכלו על <b>החצי השלילי</b> של האות בסקופ. מה התקלה?',
+        prompt: () => 'הרכב מבקש טעינה (בערך +6 V), אבל העמדה לא סוגרת מגענים. הסתכלו על <b>החצי השלילי</b> של האות בסקופ. מה התקלה?',
         options: [
           { t: 'הדיודה ברכב פגומה: החצי השלילי לא מגיע ל־−12 V, והעמדה לא מזהה רכב אמיתי', ok: true, why: 'נכון! בלי הדיודה, הנגדים ברכב "מושכים" גם את החצי השלילי (כאן −5.6 V). העמדה מפרשת את זה כתקלה, ולא נותנת מתח.' },
           { t: 'מחזור העבודה נמוך מדי', why: 'מחזור העבודה קובע את הזרם, לא אם הטעינה מתחילה. תסתכלו על החצי השלילי.' },
@@ -277,12 +305,42 @@ import '../../styles/labs.css';
         prompt: () => 'חברו, בקשו טעינה, הזיזו את מחזור העבודה והחליפו כבל. מצאו: מאיזה מחזור עבודה הכבל של 20 A מתחיל להגביל?',
         explore: (box) => {
           box.innerHTML = '<label class="lab-num">תקלה <select class="chg-s-f"><option value="">אין</option><option value="short">קצר CP להארקה</option><option value="nodiode">דיודה פגומה</option></select></label>';
-          box.querySelector('select')!.addEventListener('change', (e) => { st.fault = ((e.target as HTMLSelectElement).value || null) as Fault; paint(); });
+          box.querySelector('select')!.addEventListener('change', (e) => { st.fault = ((e.target as HTMLSelectElement).value || null) as Fault; reveal = true; paint(); });
         },
       },
     ];
-    runLab(root, 'charging', tasks, {
+    const lab = runLab(root, 'charging', tasks, {
       speakFix: (s) => s.replace(/kΩ/g, ' קילו אוהם').replace(/Ω/g, ' אוהם').replace(/\bCP\b/g, 'סי פי').replace(/\bPP\b/g, 'פי פי'),
+    });
+    // אחרי תשובה נכונה הציור מראה את התוצאה או את התקלה (כאן ולא ב־check, כי גם הרמז קורא ל־check)
+    $('.lab-check').addEventListener('click', () => {
+      if (!$('.lab-fb').textContent!.includes('נכון!')) return;
+      if (lab.current().id === 'set-duty') st.duty = Math.round(q2.a / 0.6);
+      ask = false; reveal = true; paint();
     });
   }
 </script>
+
+<style is:global>
+  .chg-meter select { min-height: 44px; }
+  .chx .chx-zone { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.4; } .chx .chx-plugbox { fill: #f1f5f9; stroke: #475569; } .chx .chx-carbox { fill: #eff6ff; }
+  .chx .chx-c { fill: none; stroke: #1f2937; stroke-width: 2.2; stroke-linejoin: round; }
+  .chx .chx-p { stroke: #64748b; stroke-width: 3; } .chx .chx-s { stroke: #1d4ed8; stroke-width: 2.6; } .chx .chx-pe { stroke: #15803d; stroke-width: 3; }
+  .chx .chx-hot { fill: none; stroke: #ea580c; stroke-width: 6; visibility: hidden; } .chx.chx-live .chx-hot { visibility: visible; }
+  .chx.chx-live .chx-obc { fill: #ffedd5; stroke: #c2410c; stroke-width: 2.4; } .chx.chx-live .chx-230 { fill: #9a3412; font-weight: 700; }
+  .chx .chx-mech { stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 3 3; }
+  .chx .chx-src { fill: #fff; stroke: #1f2937; stroke-width: 2; } .chx .chx-pwm { fill: none; stroke: #1d4ed8; stroke-width: 2; }
+  .chx .chx-ts { fill: #1d4ed8; }
+  .chx .chx-probe { fill: none; stroke: #a16207; stroke-width: 2; stroke-dasharray: 5 4; } .chx .chx-dot { fill: #facc15; stroke: #713f12; stroke-width: 1.6; }
+  .chx .chx-state { font-size: 17px; font-weight: 700; fill: #1d4ed8; }
+  .chx .chx-tip { fill: #1f2937; }
+  .chx .chx-on { fill: none; stroke: #1d4ed8; stroke-width: 5; visibility: hidden; } .chx.chx-b .chx-on-b, .chx.chx-cc .chx-on-c { visibility: visible; }
+  .chx.chx-unplug .chx-join { visibility: hidden; }
+  .chx .chx-pin { fill: #fff; stroke: #1f2937; stroke-width: 1.8; }
+  .chx .chx-f { visibility: hidden; } .chx.chx-short .chx-f-short, .chx.chx-nodiode .chx-f-nodiode { visibility: visible; }
+  .chx .chx-f path { stroke: #b91c1c; stroke-width: 5; fill: none; } .chx .chx-f text { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #b91c1c; }
+  .chx.chx-nodiode .chx-dt { fill: #b91c1c; font-weight: 700; }
+  .chx .chx-scope { fill: #0f172a; } .chx .chx-grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 2 4; } .chx .chx-zero { stroke: #94a3b8; stroke-width: 1.2; }
+  .chx .chx-sl { font: 600 12.5px "IBM Plex Sans Hebrew", sans-serif; fill: #e2e8f0; stroke: none; }
+  .chx .chx-trace { fill: none; stroke: #facc15; stroke-width: 2.8; stroke-linejoin: round; }
+</style>

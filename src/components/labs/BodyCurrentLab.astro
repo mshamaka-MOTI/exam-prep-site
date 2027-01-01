@@ -44,7 +44,7 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
         <!-- שלדה / רצפה -->
         <line x1="24" y1="364" x2="336" y2="364" class="bc-floor" />
         <path d="M30 364 l-8 9 M60 364 l-8 9 M90 364 l-8 9 M120 364 l-8 9 M150 364 l-8 9 M180 364 l-8 9 M210 364 l-8 9 M240 364 l-8 9 M270 364 l-8 9 M300 364 l-8 9 M330 364 l-8 9" class="wd-w bc-hatch" />
-        <text x="12" y="392" class="wd-t wd-s">שלדה</text>
+        <text x="10" y="356" class="wd-t wd-s">שלדה</text>
 
         <!-- חוטים: נקבעים לפי התרחיש -->
         <polyline class="bc-wire" data-w="a" points="" />
@@ -192,7 +192,7 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
   .bc .bc-tool-h { fill: #facc15; stroke: #92400e; }
   .bc .bc-tool-s { stroke: #64748b; stroke-width: 3; }
   .bc .bc-hit { fill: transparent; }
-  .bc .bc-read { font-size: 16px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .bc .bc-read { font-size: 15.5px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; fill: #1f2937; }
   .bc .bc-z1 { fill: #e2e8f0; } .bc .bc-z2 { fill: #bbf7d0; } .bc .bc-z3 { fill: #fde68a; } .bc .bc-z4 { fill: #fca5a5; }
   .bc .bc-cell rect { stroke: #fff; stroke-width: 1; }
   .bc .bc-cell text { stroke: none; }
@@ -201,8 +201,8 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
   .bc .bc-mark-p { fill: #111827; }
   .bc-meter .bc-sum { margin: 0; font-size: 0.92rem; line-height: 1.5; }
   .bc-ctl { display: grid; gap: 8px; }
-  .bc-ctl label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .bc-ctl select { font: inherit; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); }
+  .bc-ctl label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; }
+  .bc-ctl select { font: inherit; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--r-2); background: var(--surface); }
   .bc-order-log { margin: 0 0 8px; padding-inline-start: 1.4em; }
   .bc-order-acts { display: grid; gap: 6px; }
 </style>
@@ -282,19 +282,19 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
         cells.forEach((c) => c.classList.remove('on'));
       } else {
         const R = r.R;
-        q('.bc-read').textContent = r.mA > 0 ? `I = ${v.u} / ${R} = ${mAtxt(r.mA)} mA` : 'I = 0 mA';
+        q('.bc-read').textContent = r.mA > 0 ? `I = ${v.u} V / ${R} Ω = ${mAtxt(r.mA)} mA` : 'I = 0 mA';
         q('.bc-zone').textContent = r.why === 'no-circuit' ? 'אין מעגל סגור: אין זרם' : r.why ? 'הבידוד חוסם: הזרם זניח' : ZNAME[z];
         mark.toggleAttribute('hidden', r.mA <= 0);
         mark.setAttribute('transform', `translate(${gx(r.mA).toFixed(1)},415)`);
         cells.forEach((c, i) => c.classList.toggle('on', i + 1 === z));
       }
       const prot = [s.gloves && 'כפפות בידוד', s.shoes && 'נעליים מבודדות'].filter(Boolean).join(' + ') || 'בלי הגנה';
-      sum.innerHTML = `מתח <bdi dir="ltr">${v.label}</bdi> (${hv ? 'מתח גבוה' : 'לא מתח גבוה'}) · מסלול: ${PATHS[s.path].name} · עור ${s.wet ? 'רטוב' : 'יבש'} · ${prot} · מגע: ${v.ac ? 'פאזה ואפס' : CNAME[contact]}${s.tool ? ` · מברג <bdi dir="ltr">${s.tool} Ω</bdi> בטור` : ''}`;
+      sum.innerHTML = `מתח <bdi dir="ltr">${v.label}</bdi> (${hv ? 'מתח גבוה' : 'לא מתח גבוה'}) · מסלול: ${PATHS[s.path].name} · עור ${s.wet ? 'רטוב' : 'יבש'} · ${prot} · מגע: ${v.ac ? 'פאזה ואפס' : CNAME[contact]}${s.tool ? ` · מברג <bdi dir="ltr">${s.tool} Ω</bdi> בטור` : ''}${!hide && !hv && z > 2 ? '<br><b>שימו לב:</b> במודל ההתנגדות קבועה. בפועל, במתח נמוך התנגדות העור גבוהה יותר, והזרם קטן יותר.' : ''}`;
     };
     const set = (p: Partial<Scenario>, h = false) => { s = { ...def, ...p }; hide = h; paint(); };
     const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
     const zoneOf = (sc: Scenario) => zone(current(sc).mA);
-    const calc = (sc: Scenario) => { const r = current(sc); return `<bdi dir="ltr">I = ${VOLTS[sc.volt].u} / ${r.R} = ${mAtxt(r.mA)} mA</bdi>`; };
+    const calc = (sc: Scenario) => { const r = current(sc); return `<bdi dir="ltr">I = ${VOLTS[sc.volt].u} V / ${r.R} Ω = ${mAtxt(r.mA)} mA</bdi>`; };
 
     // ---- משימת חיזוי אזור ----
     const ZDESC = [
@@ -393,7 +393,7 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
         prompt: () => `מתח <bdi dir="ltr">${VOLTS[qU].label}</bdi>, מסלול <b>${PATHS[qP].name}</b>, עור יבש (<bdi dir="ltr">${PATHS[qP].dry} Ω</bdi>). כמה זרם עובר בגוף, ב־<b>mA</b>?`,
         check: (x) => {
           const mA = (VOLTS[qU].u / PATHS[qP].dry) * 1000;
-          if (near(x, mA, 1)) { hide = false; paint(); return [true, `נכון! <bdi dir="ltr">I = ${VOLTS[qU].u} / ${PATHS[qP].dry} = ${mA / 1000} A = ${mA} mA</bdi>. זה פי ${Math.round(mA / 20)} בערך מכ־20 mA, שכבר עלולים להיות מסוכנים.`]; }
+          if (near(x, mA, 1)) return [true, `נכון! <bdi dir="ltr">I = ${VOLTS[qU].u} V / ${PATHS[qP].dry} Ω = ${mA / 1000} A = ${mA} mA</bdi>. זה פי ${Math.round(mA / 20)} בערך מכ־20 mA, שכבר עלולים להיות מסוכנים.`];
           if (near(x, mA / 1000, 0.01)) return [false, `זו התוצאה ב<b>אמפר</b>. כפלו ב־1000: <bdi dir="ltr">1 A = 1000 mA</bdi>.`];
           return [false, `הציבו בחוק אוהם: <bdi dir="ltr">I = U / R</bdi>, ואז המירו ל־mA.`];
         },
@@ -409,8 +409,8 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
         setup: () => set({ volt: '12dc' }),
         prompt: () => 'באיור: <bdi dir="ltr">12 V</bdi>, יד ליד, עור יבש. למה 12 V נחשב לא מסוכן ו־400 V קטלני?',
         options: [
-          { t: 'באותה התנגדות גוף, הזרם גדל עם המתח: 12 mA מול 400 mA', ok: true, why: 'נכון! <bdi dir="ltr">12 / 1000 = 12 mA</bdi>: מורגש, בדרך כלל לא מסוכן. <bdi dir="ltr">400 / 1000 = 400 mA</bdi>: פי 20 בערך מהזרם שכבר נחשב מסוכן (כ־20 mA), ובתחום שעלול לגרום לפרפור חדרים.' },
-          { t: 'כי מתח של 12 V לא עובר בגוף בכלל', why: 'הוא עובר: <bdi dir="ltr">12 / 1000 = 12 mA</bdi>. זרם מורגש, אבל בדרך כלל לא מסוכן.' },
+          { t: 'באותה התנגדות גוף, הזרם גדל עם המתח: 12 mA מול 400 mA', ok: true, why: 'נכון! <bdi dir="ltr">12 V / 1000 Ω = 12 mA</bdi>: מורגש, בדרך כלל לא מסוכן. <bdi dir="ltr">400 V / 1000 Ω = 400 mA</bdi>: פי 20 בערך מהזרם שכבר נחשב מסוכן (כ־20 mA), ובתחום שעלול לגרום לפרפור חדרים.' },
+          { t: 'כי מתח של 12 V לא עובר בגוף בכלל', why: 'הוא עובר: <bdi dir="ltr">12 V / 1000 Ω = 12 mA</bdi>. זרם מורגש, אבל בדרך כלל לא מסוכן.' },
           { t: 'כי למצבר 12 V אין מספיק זרם', why: 'המצבר יכול לספק זרם גדול. מה שקובע את הזרם בגוף הוא המתח והתנגדות הגוף: <bdi dir="ltr">I = U / R</bdi>.' },
           { t: 'כי התנגדות הגוף גדלה במתח גבוה', why: 'בשיעור ההתנגדות קבועה, כ־1,000 Ω. הזרם גדל כי המתח גדל פי 33.' },
         ],
@@ -421,7 +421,7 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
         prompt: () => `טכנאי עם ידיים רטובות נוגע ב־<bdi dir="ltr">${VOLTS[qU].label}</bdi>, מסלול יד לרגל. התנגדות הגוף ירדה ל־<bdi dir="ltr">460 Ω</bdi>. כמה זרם עובר, ב־mA?`,
         check: (x) => {
           const mA = (VOLTS[qU].u / 460) * 1000, dry = VOLTS[qU].u;
-          if (near(x, mA, mA * 0.02)) { hide = false; paint(); return [true, `נכון! <bdi dir="ltr">${VOLTS[qU].u} / 460 ≈ ${Math.round(mA)} mA</bdi>. בעור יבש (1,000 Ω) היו עוברים ${dry} mA. לחות, זיעה או פצע מורידים את R, והזרם גדל פי 2 בערך.`]; }
+          if (near(x, mA, mA * 0.02)) return [true, `נכון! <bdi dir="ltr">${VOLTS[qU].u} V / 460 Ω ≈ ${Math.round(mA)} mA</bdi>. בעור יבש (1,000 Ω) היו עוברים ${dry} mA. לחות, זיעה או פצע מורידים את R, והזרם גדל פי 2 בערך.`];
           if (near(x, dry, 1)) return [false, 'זה הזרם בעור <b>יבש</b> (1,000 Ω). כאן העור רטוב: 460 Ω.'];
           if (near(x, mA / 1000, 0.01)) return [false, 'זו התוצאה באמפר. כפלו ב־1000.'];
           return [false, '<bdi dir="ltr">I = U / R</bdi> עם <bdi dir="ltr">R = 460 Ω</bdi>, ואז המירו ל־mA.'];
@@ -433,7 +433,7 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
         prompt: () => `עובד נוגע ב־<bdi dir="ltr">230 V AC</bdi> דרך מברג ${qTool === 4000 ? 'נקי ויבש' : 'מלוכלך ורטוב'} (<bdi dir="ltr">${qTool} Ω</bdi>), מסלול יד לרגל, ${qTool === 4000 ? 'ידיים יבשות (1,000 Ω)' : 'ידיים רטובות (460 Ω)'}. ההתנגדויות בטור. כמה זרם עובר בגוף, ב־mA?`,
         check: (x) => {
           const Rb = qTool === 4000 ? 1000 : 460, Rt = qTool + Rb, mA = (230 / Rt) * 1000;
-          if (near(x, mA, 1)) { hide = false; paint(); return [true, `נכון! <bdi dir="ltr">R = ${qTool} + ${Rb} = ${Rt} Ω</bdi>, ‏<bdi dir="ltr">I = 230 / ${Rt} ≈ ${mAtxt(mA)} mA</bdi>. ${qTool === 4000 ? 'כלי נקי ויבש מקטין את הזרם, אבל הוא עדיין מעל 30 mA.' : 'לכלוך ולחות מכפילים את הזרם. לכן עובדים עם כלים מבודדים, נקיים ויבשים.'}`]; }
+          if (near(x, mA, 1)) return [true, `נכון! <bdi dir="ltr">R = ${qTool} + ${Rb} = ${Rt} Ω</bdi>, ‏<bdi dir="ltr">I = 230 V / ${Rt} Ω ≈ ${mAtxt(mA)} mA</bdi>. ${qTool === 4000 ? 'כלי נקי ויבש מקטין את הזרם, אבל הוא עדיין מעל 30 mA.' : 'לכלוך ולחות מכפילים את הזרם. לכן עובדים עם כלים מבודדים, נקיים ויבשים.'}`];
           if (near(x, (230 / Rb) * 1000, 1)) return [false, 'שכחתם את המברג. ההתנגדויות <b>בטור</b>: מחברים את שתיהן.'];
           return [false, 'בטור מחברים: <bdi dir="ltr">R = R<sub>מברג</sub> + R<sub>גוף</sub></bdi>, ואז <bdi dir="ltr">I = U / R</bdi>.'];
         },
@@ -456,7 +456,7 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
         options: [
           { t: 'מסוכן: דרך הזליגה המעגל נסגר, ועוברים כ־400 mA', ok: true, why: 'נכון! הזליגה הפכה את השלדה ל"קוטב −". לכן הרכב מנטר את הבידוד כל הזמן, ובמוסך בודקים בידוד במגר ומודדים שלוש מדידות.' },
           { t: 'לא מסוכן, כי הוא עדיין נוגע רק בקוטב אחד', why: 'עם זליגה של הקוטב השני לשלדה, קוטב אחד ושלדה סוגרים מעגל דרך הגוף.' },
-          { t: 'מסוכן רק ב־800 V', why: 'גם ב־400 V: <bdi dir="ltr">400 / 1000 = 400 mA</bdi>, הרבה מעל הסף המסוכן.' },
+          { t: 'מסוכן רק ב־800 V', why: 'גם ב־400 V: <bdi dir="ltr">400 V / 1000 Ω = 400 mA</bdi>, הרבה מעל הסף המסוכן.' },
           { t: 'לא מסוכן, כי ניטור הבידוד תמיד מנתק מיד', why: 'ניטור הבידוד מתריע, ולפעמים משבית. לא סומכים עליו: מנתקים לפי הנוהל ומוודאים העדר מתח.' },
         ],
       },
@@ -517,8 +517,9 @@ const TORSO = 'M157 143Q180 136 203 143Q212 149 209 168L203 206Q203 226 206 250Q
       },
     ];
     lab = runLab(root, 'body-current', tasks);
-    // במשימות בחירה, הזרם במחוון נחשף אחרי הבדיקה
+    // הזרם במחוון נחשף אחרי הבדיקה: בבחירה תמיד, ובחישוב רק אחרי תשובה נכונה (ולא בתוך check, כי גם הרמז קורא לו)
     root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (hide && lab.current().field && root.querySelector('.lab-fb')!.textContent!.includes('נכון!')) { hide = false; paint(); }
       if (REVEAL.has(lab.current().id) && !root.querySelector<HTMLElement>('.lab-fb')!.hidden && root.querySelector('.lab-opts [data-state="right"]')) { hide = false; paint(); }
     });
   }
