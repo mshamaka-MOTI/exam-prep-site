@@ -5,7 +5,7 @@ import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: יחס דחיסה (M11, פיילוט).
 // איור SVG אחד ועליו משימות קצרות: מחוון, "מצא באיור", בחירה וחישוב.
 // בלי JavaScript ובהדפסה מוצג האיור במצב נמ"ת, עם מקרא.
-const CX = 130, CY = 290, R = 60, L = 125, PH = 25; // מרכז הארכובה, רדיוס, טלטל, גובה הבוכנה
+const CX = 130, CY = 299, R = 60, L = 125, PH = 34; // מרכז הארכובה, רדיוס, טלטל, גובה הבוכנה
 const TDC = CY - R - L - PH; // 80
 const BDC = CY + R - L - PH; // 200
 function geo(theta: number) {
@@ -15,6 +15,7 @@ function geo(theta: number) {
   return { px, py, wy, top: wy - PH };
 }
 const g = geo(180);
+import { crankWeb } from '../../lib/crank-draw';
 import '../../styles/labs.css';
 ---
 
@@ -27,51 +28,62 @@ import '../../styles/labs.css';
   <Narration lab="compression-ratio" auto />
   <div class="lab-grid">
     <figure class="lab-fig">
-      <svg viewBox="0 0 260 362" role="img" aria-labelledby="lab-cr-t">
-        <title id="lab-cr-t">צילינדר בחתך: תא השריפה באדום, נפח המהלך בכחול, הבוכנה, הטלטל וגל הארכובה</title>
+      <svg viewBox="0 -28 310 424" role="img" aria-labelledby="lab-cr-t">
+        <title id="lab-cr-t">צילינדר בחתך: תא השריפה באדום, נפח המהלך בכחול, בוכנה, טלטל, זרוע ארכובה עם משקל נגדי, ושסתומים עם תעלות יניקה ופליטה בראש המנוע. שמות החלקים כתובים לידם כשהמנוע עומד</title>
         <!-- ראש המנוע -->
-        <rect x="56" y="8" width="148" height="72" rx="6" class="lab-metal" />
+        <path d={`M56 -2H204V${TDC}H56Z`} class="cr-metal" />
         <!-- נפח המהלך (מסגרת קבועה בין נמ"ע לנמ"ת) -->
         <rect id="lab-vs" class="lab-vs lab-hot" data-part="vs" x="80" y={TDC} width="100" height={BDC - TDC} />
         <!-- הגז מעל הבוכנה -->
         <rect class="lab-gas" x="80" y={TDC} width="100" height={g.top - TDC} />
         <!-- תא השריפה -->
         <polygon id="lab-vc" class="lab-vc lab-hot" data-part="vc" points={`80,${TDC} 100,${TDC - 28} 160,${TDC - 28} 180,${TDC}`} />
-        <!-- שסתומים ומצת -->
-        <g class="lab-valve lab-hot" data-part="valve" data-valve="in">
-          <line x1="96" y1="10" x2="108" y2={TDC - 26} />
-          <ellipse cx="108" cy={TDC - 24} rx="11" ry="3" />
+        <!-- תעלות, שסתומים ומצת: זזים יחד עם תקרת תא השריפה -->
+        <g class="cr-head">
+          <path d="M56 18H92Q118 18 118 52H98Q98 34 84 34H56Z" class="cr-port-in" />
+          <path d="M204 18H168Q142 18 142 52H162Q162 34 176 34H204Z" class="cr-port-ex" />
+          <g class="lab-valve lab-hot" data-part="valve" data-valve="in">
+            <path d="M108 2V52" /><path d="M97 53H119L112 47H104Z" />
+          </g>
+          <g class="lab-valve" data-valve="ex">
+            <path d="M152 2V52" /><path d="M141 53H163L156 47H148Z" />
+          </g>
+          <path d="M126 4H134V46H126Z" class="lab-plug" /><path d="M130 46V52" class="cr-electrode" />
+          <circle class="lab-spark" cx="130" cy={TDC - 22} r="9" />
         </g>
-        <g class="lab-valve" data-valve="ex">
-          <line x1="164" y1="10" x2="152" y2={TDC - 26} />
-          <ellipse cx="152" cy={TDC - 24} rx="11" ry="3" />
-        </g>
-        <rect x="126" y="0" width="8" height={TDC - 30} class="lab-plug" />
-        <circle class="lab-spark" cx="130" cy={TDC - 24} r="9" />
         <!-- דפנות הצילינדר -->
-        <rect x="70" y={TDC} width="10" height="150" class="lab-metal" />
-        <rect x="180" y={TDC} width="10" height="150" class="lab-metal" />
+        <path d={`M70 ${TDC}H80V236H70ZM180 ${TDC}H190V236H180Z`} class="cr-metal" />
         <!-- קווי נמ"ע ונמ"ת -->
-        <line x1="34" y1={TDC} x2="226" y2={TDC} class="lab-dc" />
-        <line x1="34" y1={BDC} x2="226" y2={BDC} class="lab-dc" />
-        <text x="4" y={TDC + 4} class="lab-t">נמ"ע</text>
-        <text x="4" y={BDC + 4} class="lab-t">נמ"ת</text>
-        <!-- בוכנה, טלטל וארכובה -->
-        <circle cx={CX} cy={CY} r={R + 8} class="lab-crankcase" />
-        <line class="lab-rod" x1={CX} y1={g.wy} x2={g.px} y2={g.py} />
+        <line x1="36" y1={TDC} x2="208" y2={TDC} class="lab-dc" />
+        <line x1="36" y1={BDC} x2="208" y2={BDC} class="lab-dc" />
+        <text x="2" y={TDC + 5} class="lab-t">נמ"ע</text>
+        <text x="2" y={BDC + 5} class="lab-t">נמ"ת</text>
+        <!-- זרוע הארכובה ומשקל נגדי, טלטל ובוכנה. העיגול המקווקו: מסלול פין הארכובה -->
+        <circle cx={CX} cy={CY} r={R} class="cr-path" />
+        <g class="cr-web" transform={`translate(${CX} ${CY}) rotate(180)`}><path d={crankWeb(R, 15, 18, 56)} /></g>
+        <line class="cr-rod" x1={CX} y1={g.wy} x2={g.px} y2={g.py} />
         <g class="lab-piston lab-hot" data-part="piston" transform={`translate(0 ${g.top - TDC})`}>
           <rect x="82" y={TDC} width="96" height={PH} rx="3" />
-          <line x1="82" y1={TDC + 6} x2="178" y2={TDC + 6} class="lab-ring" />
-          <line x1="82" y1={TDC + 11} x2="178" y2={TDC + 11} class="lab-ring" />
+          <path d={`M82 ${TDC + 5}H178M82 ${TDC + 10}H178`} class="lab-ring" />
+          <text x={CX} y={TDC + 27} text-anchor="middle" class="lab-t cr-s">בוכנה</text>
         </g>
-        <circle class="lab-pin" cx={g.px} cy={g.py} r="6" />
-        <circle cx={CX} cy={CY} r="9" class="lab-metal" />
+        <circle class="lab-pin cr-pin" cx={g.px} cy={g.py} r="8" />
+        <circle cx={CX} cy={CY} r="10" class="cr-main" />
         <!-- תוויות -->
-        <line x1="182" y1={TDC - 14} x2="214" y2={TDC - 30} class="lab-lead" />
-        <text x="216" y={TDC - 27} class="lab-t c-vc">Vc</text>
+        <text x="82" y="-11" text-anchor="middle" class="lab-t cr-s">יניקה</text>
+        <text x="130" y="-11" text-anchor="middle" class="lab-t cr-s">מצת</text>
+        <text x="178" y="-11" text-anchor="middle" class="lab-t cr-s">פליטה</text>
+        <line x1="172" y1={TDC - 10} x2="214" y2={TDC - 24} class="lab-lead" />
+        <text x="217" y={TDC - 21} class="lab-t c-vc">Vc</text>
         <line x1="182" y1={(TDC + BDC) / 2} x2="214" y2={(TDC + BDC) / 2} class="lab-lead" />
-        <text x="216" y={(TDC + BDC) / 2 + 4} class="lab-t c-vs">Vs</text>
-        <text class="lab-stroke" x="130" y="352" text-anchor="middle"></text>
+        <text x="217" y={(TDC + BDC) / 2 + 5} class="lab-t c-vs">Vs</text>
+        <!-- שמות החלקים הנעים: הקווים נמתחים לחלק, והשמות מוצגים כשהמנוע עומד -->
+        <g class="cr-names">
+          <path data-ld="rod" /><text data-n="rod" x="217" text-anchor="start" class="lab-t cr-s">טלטל</text>
+          <path data-ld="web" /><text data-n="web" y="372" class="lab-t cr-s">זרוע ארכובה</text>
+          <path data-ld="cw" /><text data-n="cw" y="372" class="lab-t cr-s">משקל נגדי</text>
+        </g>
+        <text class="lab-stroke" x="149" y="391" text-anchor="middle"></text>
       </svg>
       <div class="lab-controls" hidden>
         <label>זווית גל הארכובה
@@ -143,7 +155,7 @@ import '../../styles/labs.css';
     root.classList.add('lab-on');
 
     // ---- גאומטריה ----
-    const CX = 130, CY = 290, R = 60, L = 125, PH = 25, TDC = 80, BDC = 200;
+    const CX = 130, CY = 299, R = 60, L = 125, PH = 34, TDC = 80, BDC = 200;
     const STROKES = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
     const strokeOf = (t: number) => Math.floor((((t % 720) + 720) % 720) / 180);
     const geo = (t: number) => {
@@ -157,7 +169,8 @@ import '../../styles/labs.css';
     const draw = (t: number) => {
       const g = geo(t);
       svg.querySelector('.lab-piston')!.setAttribute('transform', `translate(0 ${g.top - TDC})`);
-      const rod = svg.querySelector('.lab-rod')!;
+      svg.querySelector('.cr-web')!.setAttribute('transform', `translate(${CX} ${CY}) rotate(${t % 360})`);
+      const rod = svg.querySelector('.cr-rod')!;
       rod.setAttribute('y1', String(g.wy)); rod.setAttribute('x2', String(g.px)); rod.setAttribute('y2', String(g.py));
       const pin = svg.querySelector('.lab-pin')!;
       pin.setAttribute('cx', String(g.px)); pin.setAttribute('cy', String(g.py));
@@ -166,14 +179,33 @@ import '../../styles/labs.css';
       const s = strokeOf(t), c = ((t % 720) + 720) % 720;
       gas.setAttribute('data-stroke', String(s));
       const inOpen = c < 196, exOpen = c > 524;
-      svg.querySelector('[data-valve="in"]')!.setAttribute('transform', inOpen ? 'translate(0 7)' : '');
-      svg.querySelector('[data-valve="ex"]')!.setAttribute('transform', exOpen ? 'translate(0 7)' : '');
+      const lift = Math.max(2, Math.min(7, chamberH - 5)); // בתא נמוך המהלך קטן, כדי שהשסתום לא ייכנס לבוכנה
+      svg.querySelector('[data-valve="in"]')!.setAttribute('transform', inOpen ? `translate(0 ${lift})` : '');
+      svg.querySelector('[data-valve="ex"]')!.setAttribute('transform', exOpen ? `translate(0 ${lift})` : '');
+      names(t, g);
       svg.querySelector('.lab-spark')!.classList.toggle('on', c > 352 && c < 392);
       svg.querySelector('.lab-stroke')!.textContent = showStroke ? `מהלך ${STROKES[s]}` : '';
       out.textContent = `${Math.round(c)}°`;
     };
+    // קו משם החלק אל החלק. הזרוע והמשקל תמיד בצדדים מנוגדים, ולכן גם השמות
+    const names = (t: number, g: { px: number; py: number; wy: number }) => {
+      const a = ((t % 360) * Math.PI) / 180, side = Math.sin(a) >= -0.001 ? 1 : -1;
+      const at = (r: number) => `${(CX + r * Math.sin(a)).toFixed(1)} ${(CY - r * Math.cos(a)).toFixed(1)}`;
+      const set = (k: string, d: string, x?: number) => {
+        svg.querySelector(`[data-ld="${k}"]`)!.setAttribute('d', d);
+        const n = svg.querySelector(`[data-n="${k}"]`)!;
+        if (x !== undefined) { n.setAttribute('x', String(x)); n.setAttribute('text-anchor', x > CX ? 'end' : 'start'); }
+      };
+      const ry = g.wy + 0.5 * (g.py - g.wy), rx = CX + 0.5 * (g.px - CX);
+      set('rod', `M${rx.toFixed(1)} ${ry.toFixed(1)}L213 ${Math.max(168, ry).toFixed(1)}`);
+      svg.querySelector('[data-n="rod"]')!.setAttribute('y', String(Math.max(168, ry) + 5));
+      const xr = 306, xl = 2;
+      set('web', `M${at(34)}L${side > 0 ? 262 : 34} 358`, side > 0 ? xr : xl);
+      set('cw', `M${at(-40)}L${side > 0 ? 34 : 262} 358`, side > 0 ? xl : xr);
+    };
     const setChamber = (h: number) => {
       chamberH = h;
+      svg.querySelector('.cr-head')!.setAttribute('transform', `translate(0 ${28 - h})`);
       svg.querySelector('#lab-vc')!.setAttribute('points', `80,${TDC} 100,${TDC - h} 160,${TDC - h} 180,${TDC}`);
     };
     const setTheta = (t: number) => { theta.value = String(t); draw(t); };
@@ -182,13 +214,13 @@ import '../../styles/labs.css';
     // ---- הפעלה (אנימציה); נעצרת כשמבקשים פחות תנועה ----
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion');
     let raf = 0;
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; play.setAttribute('aria-pressed', 'false'); play.innerHTML = icon('play') + 'הפעלה'; svg.classList.remove('cr-run'); };
     let fresh = true;
     play.addEventListener('click', () => {
       if (raf) return stop();
       if (fresh) { fresh = false; setTheta(0); } // ההפעלה הראשונה מתחילה מאפס
       if (still()) { setTheta((Number(theta.value) + 90) % 720); return; } // בלי תנועה: קפיצה של רבע מהלך בכל לחיצה
-      play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה';
+      play.setAttribute('aria-pressed', 'true'); play.textContent = '❚❚ עצירה'; svg.classList.add('cr-run');
       const step = () => { setTheta((Number(theta.value) + 3) % 720); raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     });
@@ -440,3 +472,16 @@ import '../../styles/labs.css';
   }
 </script>
 
+<style is:global>
+  [data-lab="compression-ratio"] .cr-s { font-size: 14px; }
+  .cr-metal { fill: #b8c0cc; stroke: #475569; stroke-width: 1.2; }
+  .cr-port-in { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.2; } .cr-port-ex { fill: #ffedd5; stroke: #c2410c; stroke-width: 1.2; }
+  .cr-head .lab-valve path { stroke: #1e293b; stroke-width: 3; fill: #1e293b; stroke-linejoin: round; } .cr-head .lab-valve path + path { stroke-width: 1; }
+  .cr-electrode { stroke: #334155; stroke-width: 2; }
+  .cr-path { fill: none; stroke: #94a3b8; stroke-dasharray: 3 4; }
+  .cr-web path { fill: #94a3b8; stroke: #475569; stroke-width: 1.4; }
+  .cr-rod { stroke: #475569; stroke-width: 11; stroke-linecap: round; }
+  .cr-pin { fill: #e2e8f0; stroke: #1e293b; stroke-width: 1.6; } .cr-main { fill: #334155; }
+  .cr-names path { stroke: #1e293b; stroke-width: 1.3; fill: none; }
+  .cr-run .cr-names { visibility: hidden; }
+</style>

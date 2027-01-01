@@ -4,15 +4,19 @@ import Narration from './Narration.astro';
 import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: דיאגרמת תזמון שסתומים (M11).
 // דיאגרמה מעגלית: קשת יניקה (כחול), קשת פליטה (כתום), אזור החפיפה סביב נמ"ע, ומחוג ארכובה.
+// לידה צילינדר קטן באותה זווית, ומתחת פס של 720°: באיזה מהלך ובאיזה סיבוב מהשניים נמצאים.
 // בלי JavaScript ובהדפסה: הדיאגרמה עם ערכים לדוגמה ומקרא.
+import { crankWeb } from '../../lib/crank-draw';
 import '../../styles/labs.css';
-const C = 150, RI = 92, RE = 112, RO = 120;
-const P = (a: number, r: number) => [C + r * Math.sin((a * Math.PI) / 180), C - r * Math.cos((a * Math.PI) / 180)];
+const C = 132, CYD = 148, RI = 78, RE = 96, RO = 104;
+const SX = 312, SY = 212; // מרכז גל הארכובה של הצילינדר הקטן: מהלך 64, טלטל 100
+const STROKES = ['יניקה', 'דחיסה', 'עבודה', 'פליטה'];
+const P = (a: number, r: number) => [C + r * Math.sin((a * Math.PI) / 180), CYD - r * Math.cos((a * Math.PI) / 180)];
 const arc = (a1: number, a2: number, r: number) => {
   const [x1, y1] = P(a1, r), [x2, y2] = P(a2, r);
   return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 };
-const wedge = (a1: number, a2: number, r: number) => `M${C} ${C} L${P(a1, r).map((n) => n.toFixed(1)).join(' ')} ${arc(a1, a2, r).replace(/^M[^A]+/, '')} Z`;
+const wedge = (a1: number, a2: number, r: number) => `M${C} ${CYD} L${P(a1, r).map((n) => n.toFixed(1)).join(' ')} ${arc(a1, a2, r).replace(/^M[^A]+/, '')} Z`;
 const v = { io: 12, ic: 48, eo: 50, ec: 10 };
 const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
 ---
@@ -26,22 +30,57 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
   <Narration lab="valve-timing" auto />
   <div class="lab-grid">
     <figure class="lab-fig">
-      <svg viewBox="0 0 300 300" role="img" aria-labelledby="lab-vt-t">
-        <title id="lab-vt-t">דיאגרמת תזמון שסתומים: נמ"ע למעלה, נמ"ת למטה, קשת היניקה בכחול, קשת הפליטה בכתום ואזור החפיפה בסגול</title>
-        <circle cx={C} cy={C} r="72" class="lab-crankcase" />
+      <svg viewBox="0 0 360 344" role="img" aria-labelledby="lab-vt-t">
+        <title id="lab-vt-t">דיאגרמת תזמון שסתומים: נמ"ע למעלה, נמ"ת למטה, קשת היניקה בכחול, קשת הפליטה בכתום ואזור החפיפה בסגול. לידה צילינדר בחתך שהבוכנה, הארכובה והשסתומים שלו זזים יחד עם המחוג, ומתחת פס של ארבעת המהלכים שמראה אם זה הסיבוב הראשון או השני</title>
+        <circle cx={C} cy={CYD} r="64" class="lab-crankcase" />
         <path class="lab-ov lab-hot" data-part="ov" d={wedge(-v.io, v.ec, RO)} />
-        <line x1={C} y1="14" x2={C} y2="286" class="lab-dc" />
+        <line x1={C} y1="28" x2={C} y2="262" class="lab-dc" />
         <path class="lab-arc-in lab-hot" data-part="in" d={arc(-v.io, 180 + v.ic, RI)} />
         <path class="lab-arc-ex lab-hot" data-part="ex" d={arc(180 - v.eo, 360 + v.ec, RE)} />
-        <text x={C} y="13" text-anchor="middle" class="lab-t">נמ"ע</text>
-        <text x={C} y="296" text-anchor="middle" class="lab-t">נמ"ת</text>
-        <text class="lab-t c-in" data-l="io" x={lbl(-v.io, 132)[0]} y={lbl(-v.io, 132)[1]} text-anchor="end">IO {v.io}°</text>
-        <text class="lab-t c-ex" data-l="ec" x={lbl(v.ec, 132)[0]} y={lbl(v.ec, 132)[1]} text-anchor="start">EC {v.ec}°</text>
-        <text class="lab-t c-ex" data-l="eo" x={lbl(180 - v.eo, 128)[0]} y={lbl(180 - v.eo, 128)[1]} text-anchor="start">EO {v.eo}°</text>
-        <text class="lab-t c-in" data-l="ic" x={lbl(180 + v.ic, 128)[0]} y={lbl(180 + v.ic, 128)[1]} text-anchor="end">IC {v.ic}°</text>
-        <line class="lab-hand" x1={C} y1={C} x2={C} y2={C - 70} />
-        <circle cx={C} cy={C} r="7" class="lab-metal" />
-        <text class="lab-stroke" x={C} y={C + 34} text-anchor="middle"></text>
+        <text x={C} y="18" text-anchor="middle" class="lab-t">נמ"ע</text>
+        <text x={C} y="276" text-anchor="middle" class="lab-t">נמ"ת</text>
+        <text class="lab-t c-in" data-l="io" x={lbl(-v.io, 116)[0]} y={lbl(-v.io, 116)[1]} text-anchor="end">IO {v.io}°</text>
+        <text class="lab-t c-ex" data-l="ec" x={lbl(v.ec, 116)[0]} y={lbl(v.ec, 116)[1]} text-anchor="start">EC {v.ec}°</text>
+        <path class="vt-lead-ex" data-lead="eo" d={`M232 253L${lbl(180 - v.eo, RE).join(' ')}`} />
+        <path class="vt-lead-in" data-lead="ic" d={`M30 253L${lbl(180 + v.ic, RI).join(' ')}`} />
+        <text class="lab-t c-ex" data-l="eo" x="208" y="268" text-anchor="start">EO {v.eo}°</text>
+        <text class="lab-t c-in" data-l="ic" x="4" y="268" text-anchor="start">IC {v.ic}°</text>
+        <line class="lab-hand" x1={C} y1={CYD} x2={C} y2={CYD - 62} />
+        <circle cx={C} cy={CYD} r="7" class="lab-metal" />
+
+        <!-- צילינדר קטן באותה זווית -->
+        <g class="vt-cyl">
+          <text x="290" y="15" text-anchor="middle" class="lab-t vt-s c-in">יניקה</text>
+          <text x="335" y="15" text-anchor="middle" class="lab-t vt-s c-ex">פליטה</text>
+          <path d="M272 30H352V54H272Z" class="vt-head" />
+          <path d="M272 34H293Q304 34 304 52H290Q290 46 284 46H272Z" class="vt-port-in" />
+          <path d="M352 34H331Q320 34 320 52H334Q334 46 340 46H352Z" class="vt-port-ex" />
+          <rect class="lab-gas" data-stroke="0" x="284" y="54" width="56" height="12" />
+          <rect x="310" y="26" width="4" height="26" class="lab-plug" />
+          <circle class="lab-spark" cx="312" cy="58" r="6" />
+          <g class="vt-valve" data-valve="in"><path d="M297 22V53" /><path d="M289 54H305L300 50H294Z" /></g>
+          <g class="vt-valve" data-valve="ex"><path d="M327 22V53" /><path d="M319 54H335L330 50H324Z" /></g>
+          <path d="M276 54H284V176H276ZM340 54H348V176H340Z" class="vt-head" />
+          <g class="vt-web" transform={`translate(${SX} ${SY})`}><path d={crankWeb(32, 9, 11, 32)} /></g>
+          <line class="vt-rod" x1={SX} y1="80" x2={SX} y2="180" />
+          <g class="vt-piston"><rect x="285" y="66" width="54" height="24" rx="2" /><path d="M285 71H339M285 75H339" /><circle cx={SX} cy="80" r="4" /></g>
+          <circle class="vt-pin" cx={SX} cy="180" r="5" />
+          <circle cx={SX} cy={SY} r="6" class="vt-main" />
+        </g>
+
+        <!-- המחזור כולו: 720° = שני סיבובים -->
+        <g class="vt-cycle">
+          <text x="94" y="298" text-anchor="middle" class="lab-t vt-s" data-rev="0">סיבוב ראשון</text>
+          <text x="266" y="298" text-anchor="middle" class="lab-t vt-s" data-rev="1">סיבוב שני</text>
+          {STROKES.map((n, i) => (
+            <g data-s={i}>
+              <rect x={8 + i * 86} y="306" width="86" height="24" />
+              <text x={51 + i * 86} y="323" text-anchor="middle" class="lab-t vt-s">{n}</text>
+            </g>
+          ))}
+          <path d="M180 290V333" class="vt-sep" />
+          <path class="vt-mark" d="M0 330L-6 341H6Z" transform="translate(8 0)" />
+        </g>
       </svg>
       <div class="lab-valves" data-js-only hidden>
         <span class="lab-valve-chip" data-v="in">שסתום יניקה: <b>סגור</b></span>
@@ -85,6 +124,7 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
 <script>
   import { icon } from '../../lib/icons';
   import type { Cue } from '../../lib/narration';
+  import { crankPos } from '../../lib/crank-draw';
   import { runLab, pick, near, fmt, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="valve-timing"]');
   if (root) init(root);
@@ -94,26 +134,28 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     const theta = root.querySelector<HTMLInputElement>('.lab-theta')!;
     const out = root.querySelector('.lab-theta-out')!;
     const play = root.querySelector<HTMLButtonElement>('.lab-play')!;
-    const C = 150, RI = 92, RE = 112, RO = 120;
-    const P = (a: number, r: number) => [C + r * Math.sin((a * Math.PI) / 180), C - r * Math.cos((a * Math.PI) / 180)];
+    const C = 132, CYD = 148, RI = 78, RE = 96, RO = 104, SX = 312, SY = 212;
+    const P = (a: number, r: number) => [C + r * Math.sin((a * Math.PI) / 180), CYD - r * Math.cos((a * Math.PI) / 180)];
     const arc = (a1: number, a2: number, r: number) => {
       const [x1, y1] = P(a1, r), [x2, y2] = P(a2, r);
       return `M${x1} ${y1} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2} ${y2}`;
     };
-    const wedge = (a1: number, a2: number, r: number) => `M${C} ${C} L${P(a1, r).join(' ')} ${arc(a1, a2, r).replace(/^M[^A]+/, '')} Z`;
+    const wedge = (a1: number, a2: number, r: number) => `M${C} ${CYD} L${P(a1, r).join(' ')} ${arc(a1, a2, r).replace(/^M[^A]+/, '')} Z`;
     let v = { io: 12, ic: 48, eo: 50, ec: 10 };
     let showLabels = true;
-    const label = (k: 'io' | 'ic' | 'eo' | 'ec', a: number, r: number) => {
+    const label = (k: 'io' | 'ic' | 'eo' | 'ec', a: number, r: number, fixed = false) => {
       const t = svg.querySelector<SVGTextElement>(`[data-l="${k}"]`)!;
       const [x, y] = P(a, r);
-      t.setAttribute('x', String(x)); t.setAttribute('y', String(y));
+      // התוויות שליד נמ"ת עומדות בפינות, וקו דק מחבר אותן לקצה הקשת
+      if (fixed) svg.querySelector(`[data-lead="${k}"]`)!.setAttribute('d', `M${k === 'ic' ? 30 : 232} 253L${x.toFixed(1)} ${y.toFixed(1)}`);
+      else { t.setAttribute('x', String(k === 'io' ? Math.min(x, C - 7) : Math.max(x, C + 7))); t.setAttribute('y', String(y)); }
       t.textContent = showLabels ? `${k.toUpperCase()} ${v[k]}°` : k.toUpperCase();
     };
     const paint = () => {
       svg.querySelector('.lab-arc-in')!.setAttribute('d', arc(-v.io, 180 + v.ic, RI));
       svg.querySelector('.lab-arc-ex')!.setAttribute('d', arc(180 - v.eo, 360 + v.ec, RE));
       svg.querySelector('.lab-ov')!.setAttribute('d', wedge(-v.io, v.ec, RO));
-      label('io', -v.io, 132); label('ec', v.ec, 132); label('eo', 180 - v.eo, 128); label('ic', 180 + v.ic, 128);
+      label('io', -v.io, 116); label('ec', v.ec, 116); label('eo', 180 - v.eo, RE, true); label('ic', 180 + v.ic, RI, true);
       draw();
     };
 
@@ -124,10 +166,25 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
     const exOpen = (c: number) => c >= 540 - v.eo || c <= v.ec;
     const draw = () => {
       const c = cyc();
-      const [x, y] = P(c % 360, 70);
+      const [x, y] = P(c % 360, 62);
       const hand = svg.querySelector('.lab-hand')!;
       hand.setAttribute('x2', String(x)); hand.setAttribute('y2', String(y));
-      svg.querySelector('.lab-stroke')!.textContent = `מהלך ${STROKES[Math.floor(c / 180)]}`;
+      // הצילינדר הקטן: אותה זווית, ופתיחת השסתום לפי המקום בתוך זווית הפתיחה שלו
+      const k = crankPos(c, SX, SY, 32, 100), st = Math.floor(c / 180), q = (s: string) => svg.querySelector(s)!;
+      q('.vt-web').setAttribute('transform', `translate(${SX} ${SY}) rotate(${c % 360})`);
+      const rod = q('.vt-rod'); rod.setAttribute('y1', k.wy.toFixed(1)); rod.setAttribute('x2', k.px.toFixed(1)); rod.setAttribute('y2', k.py.toFixed(1));
+      q('.vt-pin').setAttribute('cx', k.px.toFixed(1)); q('.vt-pin').setAttribute('cy', k.py.toFixed(1));
+      q('.vt-piston').setAttribute('transform', `translate(0 ${(k.wy - 80).toFixed(1)})`);
+      q('.lab-gas').setAttribute('height', (k.wy - 80 + 12).toFixed(1)); q('.lab-gas').setAttribute('data-stroke', String(st));
+      q('.lab-spark').classList.toggle('on', c > 350 && c < 385);
+      const lift = (from: number, len: number) => { const p = ((c - from + 720) % 720) / len; return p <= 1 ? 2 + 7 * Math.sin(Math.PI * p) : 0; };
+      q('[data-valve="in"]').setAttribute('transform', `translate(0 ${lift(720 - v.io, v.io + 180 + v.ic).toFixed(1)})`);
+      q('[data-valve="ex"]').setAttribute('transform', `translate(0 ${lift(540 - v.eo, v.eo + 180 + v.ec).toFixed(1)})`);
+      // הפס: איזה מהלך ואיזה סיבוב
+      svg.querySelectorAll('[data-s]').forEach((e, i) => e.classList.toggle('now', i === st));
+      svg.querySelectorAll('[data-rev]').forEach((e, i) => e.classList.toggle('now', i === (c < 360 ? 0 : 1)));
+      q('.vt-mark').setAttribute('transform', `translate(${(8 + (344 * c) / 720).toFixed(1)} 0)`);
+      theta.setAttribute('aria-valuetext', `${c}°, מהלך ${STROKES[st]}, סיבוב ${c < 360 ? 'ראשון' : 'שני'}`);
       out.textContent = `${c}°`;
       const chip = (k: string, open: boolean) => {
         const el = root.querySelector<HTMLElement>(`[data-v="${k}"]`)!;
@@ -298,5 +355,19 @@ const lbl = (a: number, r: number) => P(a, r).map((n) => n.toFixed(1));
 
 <style is:global>
   /* 10 משימות: המספר 10 לא נשבר לשתי שורות בכפתור העגול */
+  [data-lab="valve-timing"] .vt-s { font-size: 14px; }
+  [data-lab="valve-timing"] :is(.lab-arc-in, .lab-arc-ex) { stroke-linecap: butt; } /* קצה ישר: בדיוק בזווית */
+  .vt-lead-in { stroke: #1d4ed8; stroke-width: 1.6; } .vt-lead-ex { stroke: #c2410c; stroke-width: 1.6; }
+  .vt-head { fill: #b8c0cc; stroke: #475569; stroke-width: 1.2; }
+  .vt-port-in { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.2; } .vt-port-ex { fill: #ffedd5; stroke: #c2410c; stroke-width: 1.2; }
+  .vt-valve path { stroke: #1e293b; stroke-width: 2.4; fill: #1e293b; stroke-linejoin: round; } .vt-valve path + path { stroke-width: 1; }
+  .vt-web path { fill: #94a3b8; stroke: #475569; stroke-width: 1.2; }
+  .vt-rod { stroke: #475569; stroke-width: 7; stroke-linecap: round; }
+  .vt-piston rect { fill: #e2e8f0; stroke: #475569; stroke-width: 1.2; } .vt-piston path { stroke: #475569; } .vt-piston circle { fill: #475569; }
+  .vt-pin { fill: #e2e8f0; stroke: #1e293b; stroke-width: 1.4; } .vt-main { fill: #475569; }
+  .vt-cycle rect { fill: #fff; stroke: #64748b; }
+  .vt-cycle .now rect { fill: #1e293b; } .vt-cycle .now text { fill: #fff; stroke: none; }
+  .vt-cycle text[data-rev] { font-weight: 500; fill: #5b6576; } .vt-cycle text[data-rev].now { font-weight: 700; fill: #1e293b; text-decoration: underline; }
+  .vt-sep { stroke: #1e293b; stroke-width: 2; } .vt-mark { fill: #d23a1f; }
   [data-lab="valve-timing"] .lab-dots button { padding: 0; white-space: nowrap; }
 </style>
