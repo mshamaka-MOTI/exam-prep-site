@@ -82,6 +82,8 @@ const C = { asm: '#0d9488', bump: '#2563eb', twist: '#7c3aed', load: '#d97706', 
 const STEPS = [[12, 'הסרן נכנס'], [28, 'קפיצי העלים'], [48, 'השאקלים'], [56, 'ברגי U'], [65, 'פלטה ואומים'], [72, 'בולמי הזעזועים'], [82, 'הגלגלים'], [96, 'המתלה מורכב']];
 const mm = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(Math.round(x * 1000))} mm`;
 
+const LABELS = [[1, 2, 3, 4], [1, 5, 9, 7], [7, 8, 6, 10], [1, 5, 12, 11]];
+
 export default {
   id: 'leaf3d',
   meta: {
@@ -149,7 +151,8 @@ export default {
   layers: [{ key: 'bed', label: 'ארגז', on: true }, { key: 'wheels', label: 'גלגלים', on: true }],
   view: { target: [0.05, 0.45, 0.1], dir: [2.4, 0.75, 3.7], radius: 0.8, radiusCompact: 1.45, radiusFigure: 0.55, minDist: 3, maxDist: 20,
     box: [[-1.05, 0.08, -1.0], [1.18, 0.98, 1.05]] },
-  compactCallouts: [1, 5, 6, 9],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 40, label: 'קפיצי העלים נכנסים' },
     { at: 115, label: 'הגלגלים על המהמורה' },
@@ -454,15 +457,15 @@ export default {
       },
       callouts: [
         { n: 1, name: 'קפיץ עלים', at: (v) => { onArc(cur.sp[0], -0.33, 2, tmp); return W3(springs[0].g, tmp.x, tmp.y, W / 2, v); } },
-        { n: 2, name: 'עין הקפיץ ותותב גומי', at: (v) => W3(springs[0].g, XF, YE + 0.03, W / 2, v) },
+        { n: 2, name: 'עין הקפיץ ותותב גומי', short: 'עין ותותב גומי', at: (v) => W3(springs[0].g, XF, YE + 0.03, W / 2, v) },
         { n: 3, name: 'בורג מרכזי', at: (v) => W3(axle, 0, -PAD - 0.1, ZS, v) },
         { n: 4, name: 'תושבת קדמית', at: (v) => W3(rig, XF, YE + 0.1, ZS + W / 2 + 0.01, v) },
-        { n: 5, name: 'שאקל (תושבת מתנדנדת)', at: (v) => { const E2 = cur.sp[0].E2; return W3(shackles[0].g, (SHT[0] + E2[0]) / 2, (SHT[1] + E2[1]) / 2, ZS + W / 2 + 0.02, v); } },
+        { n: 5, name: 'שאקל (תושבת מתנדנדת)', short: 'שאקל', at: (v) => { const E2 = cur.sp[0].E2; return W3(shackles[0].g, (SHT[0] + E2[0]) / 2, (SHT[1] + E2[1]) / 2, ZS + W / 2 + 0.02, v); } },
         { n: 6, name: 'ברגי U', at: (v) => W3(uGroups[0], UX, -0.02, ZS + W / 2 + 0.01, v) },
-        { n: 7, name: 'סרן קשיח (בית הסרן)', at: (v) => W3(axle, 0, R_TUBE, 0.3, v) },
+        { n: 7, name: 'סרן קשיח (בית הסרן)', short: 'סרן קשיח', at: (v) => W3(axle, 0, R_TUBE, 0.3, v) },
         { n: 8, name: 'דיפרנציאל', at: (v) => W3(axle, 0.135, -0.03, 0.06, v) },
         { n: 9, name: 'בולם זעזועים', at: (v) => { const Sk = shocks[0]; return W3(Sk.g, 0, 0.12, 0.026, v); } },
-        { n: 10, name: 'עוצר מהלך (גומי)', at: (v) => W3(bumps[0], 0, -0.02, 0.03, v) },
+        { n: 10, name: 'עוצר מהלך (גומי)', short: 'עוצר מהלך', at: (v) => W3(bumps[0], 0, -0.02, 0.03, v) },
         { n: 11, name: 'קורת השלדה', at: (v) => W3(rig, -0.85, RAIL_Y, ZS + 0.025, v) },
         { n: 12, name: 'חבק עלים', at: (v) => W3(springs[0].clips[1], 0, 0.02, W / 2 + 0.006, v) },
       ],
