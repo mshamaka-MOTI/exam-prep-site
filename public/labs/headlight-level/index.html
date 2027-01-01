@@ -185,7 +185,7 @@ el('rect', { x: WALL, y: 50, width: 20, height: GROUND - 50, fill: '#f8fafc', st
 const tgtY = LAMP0.y + Math.tan(K * aimDeg(INCL) * DEG) * (WALL - LAMP0.x);
 el('line', { x1: WALL, x2: WALL + 20, y1: LAMP0.y, y2: LAMP0.y, stroke: '#b91c1c', 'stroke-width': 2.4 }, cv);
 el('line', { x1: WALL, x2: WALL + 20, y1: tgtY, y2: tgtY, stroke: '#15803d', 'stroke-width': 2.4 }, cv);
-lbl(cv, 316, 42, 'מסך ב־10 m', { anchor: 'end', bold: true, fill: '#1c2333' });
+lbl(cv, 316, 42, 'קיר או מסך ב־10 m', { anchor: 'end', bold: true, fill: '#1c2333' });
 lbl(cv, WALL - 4, LAMP0.y - 6, 'גובה הפנס', { anchor: 'end', fill: '#b91c1c', bold: true });
 lbl(cv, WALL - 4, tgtY + 17, 'היעד: 12 cm מתחת', { anchor: 'end', fill: '#14532d', bold: true });
 const mark = el('path', { fill: '#a16207', stroke: '#1c2333', 'stroke-width': 0.8 }, cv);
@@ -367,10 +367,12 @@ document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show
 addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
 
 // ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
+// בהסבר הקולי at ו־cmd באים יחד: jumpTo ומיד command. אז התרחיש מתחיל מהשנייה הזאת, כדי שמה ששומעים יקרה בזמן
+let from = null;
 window.__sheet = {
   setPlaying, setLayer() {},
-  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
-  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); from = +t; setTimeout(() => (from = null)); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c), t = from; if (m) { show(+m[1] - 1); if (t !== null) { time = clamp(t, 0, SC[cur].T); render(); } setPlaying(true); } } },
 };
 const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
 if (q.has('t')) time = +q.get('t');
