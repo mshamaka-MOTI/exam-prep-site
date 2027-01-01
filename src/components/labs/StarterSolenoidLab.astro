@@ -7,6 +7,20 @@ import Icon from '../Icon.astro';
 // גרף זרם לכל סליל ולמנוע (להמחשה), תקלות בסולנואיד, וחישוב היחס הכולל 4 · 135 / 9 לפי 737911/electrical.
 // המודל ב־src/lib/starter-solenoid.ts. איור מקורי. הזמנים, צורות הזרם והמתחים להמחשה בלבד.
 import '../../styles/labs.css';
+import '../../styles/circuit-kit.css';
+import { battery, ground, winding, contact, round } from '../../lib/symbols';
+import { glows, dots, type Flow } from '../../lib/circuit-kit';
+const V = { v: true };
+const arms = (id: string, x: number, y: number, v = true) =>
+  `<g data-arm="${id}" data-pos="0">${contact(x, y, { v, open: true })}</g><g data-arm="${id}" data-pos="1" hidden>${contact(x, y, { v, open: false })}</g>`;
+// זרם באיור של המתנע, ובמעגל שמתחתיו
+const flowTop: Flow[] = [
+  ['c30', 'M24 14V-20H350V46H307V90H322', [200, -20, 0]], ['i50', 'M100 -20V4H225V26', [196, 4, 0]], ['mot', 'M322 90H350V168H300', [350, 132, 90]], ['mot', 'M225 196V206'],
+];
+const flowSc: Flow[] = [
+  ['bat', 'M24 344V270H110', [66, 270, 0]], ['i50', 'M110 270V322'], ['c30', 'M110 270H250V322', [180, 270, 0]],
+  ['pull', 'M110 322H250', [222, 322, 0]], ['hold', 'M110 322V410', [110, 394, 90]], ['mot', 'M250 322V410H110', [250, 394, 90]], ['bat', 'M110 410H24V344', [64, 410, 180]],
+];
 const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
 ---
 
@@ -19,7 +33,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
   <Narration lab="starter-solenoid" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-ss-t" class="wd ss">
+      <svg viewBox="0 -34 360 634" role="img" aria-labelledby="lab-ss-t" class="ck wd ss">
         <title id="lab-ss-t">סולנואיד המתנע: סליל משיכה עבה בטור למנוע, סליל החזקה דק להארקה, בוכנה, מזלג, גלגל שיניים קטן, מגע ראשי בין הדק 30 להדק M והדק פיקוד 50. מתחת: המעגל החשמלי וגרף זרם להמחשה. במבט השני: תמסורת פלנטרית</title>
 
         <!-- א. הסולנואיד -->
@@ -31,25 +45,24 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
               <circle cx="-62" cy="168" r="104" class="ss-fly-teeth" />
             </g>
           </g>
-          <text x="4" y="120" class="wd-t wd-s ss-sm">גלגל</text>
-          <text x="4" y="134" class="wd-t wd-s ss-sm">תנופה</text>
-          <!-- מצבר וכבל ראשי -->
-          <rect x="8" y="22" width="44" height="24" rx="3" class="wd-box" />
-          <text x="13" y="39" class="wd-t ss-sm">מצבר</text>
-          <path d="M44 22 V8 H340 V46 H322" class="ss-cab ss-main" />
-          <path d="M322 90 H344 V168 H300" class="ss-cab ss-mcab" />
-          <!-- מפתח והדק 50 -->
-          <circle cx="90" cy="8" r="3" class="wd-splice" />
-          <path d="M90 8 V20" class="wd-w ss-key-w" />
-          <line x1="90" y1="20" x2="110" y2="10" class="ss-blade" data-key="off" />
-          <line x1="90" y1="20" x2="112" y2="20" class="ss-blade" data-key="on" />
-          <path d="M114 20 H225 V30" class="wd-w ss-50w" />
-          <text x="62" y="40" class="wd-t wd-s ss-sm">מפתח</text>
+          <text x="4" y="72" class="ck-t ck-s">גלגל תנופה</text><path d="M26 77L22 104" class="ss-lead" />
+          <!-- מצבר, כבל ראשי אל 30, ומ־M אל המנוע -->
+          <g set:html={glows(flowTop)} />
+          <path d="M24 2V-20H350V46H322" class="ck-w ck-feed ss-cab" />
+          <path d="M322 90H350V168H300" class="ck-w ck-sw ss-cab" />
+          <path d="M100 -20V4H116" class="ck-w ck-feed" /><path d="M148 4H225V24" class="ck-w ck-sw" />
+          <path d="M225 196V202" class="ck-w ck-gnd" />
+          <g set:html={dots(flowTop)} />
+          <circle cx="100" cy="-20" r="3.5" class="ck-dot-feed" />
+          <g class="ck-sy" set:html={battery(24, 14, V) + ground(24, 26) + arms('key', 132, 4, false) + ground(225, 200)} />
+          <text x="42" y="12" class="ck-t ck-b">מצבר</text><text x="42" y="28" class="ck-t">12 V</text>
+          <text x="132" y="-6" class="ck-t ck-mid">מפתח</text>
+          <!-- הדק 50 -->
           <g class="lab-hot" data-part="t50">
             <rect x="219" y="24" width="12" height="8" class="ss-stud" />
-            <rect x="208" y="12" width="40" height="22" fill="transparent" />
+            <rect x="208" y="8" width="44" height="26" fill="transparent" />
           </g>
-          <text x="234" y="27" class="wd-t ss-sm" direction="ltr">50</text>
+          <text x="235" y="22" class="ck-t ck-n">50</text>
           <!-- גוף הסולנואיד -->
           <rect x="150" y="30" width="112" height="76" rx="4" class="wd-box" />
           <rect x="262" y="34" width="56" height="68" rx="3" class="wd-box ss-chamber" />
@@ -57,12 +70,12 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
             <rect x="158" y="36" width="98" height="17" class="ss-band" />
             {WIND.map((x) => <line x1={x} y1="37" x2={x} y2="52" class="ss-wind-thick ss-pull" />)}
           </g>
-          <text x="207" y="49" text-anchor="middle" class="wd-t ss-sm ss-mid">סליל משיכה</text>
+          <text x="180" y="23" class="ck-t ck-mid">סליל משיכה</text>
           <g class="lab-hot" data-part="hold">
             <rect x="158" y="86" width="98" height="15" class="ss-band" />
             {WIND.map((x) => <line x1={x} y1="87" x2={x} y2="100" class="ss-wind-thin ss-hold" />)}
           </g>
-          <text x="207" y="98" text-anchor="middle" class="wd-t ss-sm ss-mid">סליל החזקה</text>
+          <text x="206" y="122" class="ck-t ck-mid">סליל החזקה</text>
           <path d="M200 69 L262 69" class="ss-spring" />
           <!-- הדקים 30 ו־M -->
           <g class="lab-hot" data-part="contacts">
@@ -70,14 +83,14 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
             <rect x="306" y="84" width="16" height="12" class="ss-stud" />
             <g class="ss-plg-d"><rect x="280" y="38" width="6" height="60" rx="2" class="ss-disc" /></g>
           </g>
-          <text x="325" y="64" class="wd-t ss-sm" direction="ltr">30</text>
-          <text x="325" y="82" class="wd-t ss-sm" direction="ltr">M</text>
+          <text x="326" y="66" class="ck-t ck-n">30</text>
+          <text x="327" y="82" class="ck-t ck-n">M</text>
           <!-- בוכנה -->
           <g class="ss-plg">
             <line x1="200" y1="69" x2="282" y2="69" class="ss-rod" />
             <g class="lab-hot" data-part="plunger"><rect x="110" y="58" width="90" height="22" rx="3" class="ss-core" /></g>
           </g>
-          <text x="225" y="128" text-anchor="middle" class="ss-sound ss-mid"></text>
+          <text x="298" y="126" class="ss-sound ck-mid"></text>
           <!-- מזלג -->
           <g class="lab-hot" data-part="fork">
             <line x1="110" y1="69" x2="131" y2="179" class="ss-fork" />
@@ -89,8 +102,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
             <rect x="150" y="140" width="150" height="56" rx="8" class="ss-motor" />
             <g class="ss-arm"><circle cx="178" cy="168" r="14" class="ss-arm-c" /><line x1="164" y1="168" x2="192" y2="168" class="ss-arm-l" /></g>
           </g>
-          <text x="240" y="173" text-anchor="middle" class="wd-t ss-mid">מנוע המתנע</text>
-          <path d="M225 196 V204 M213 204 h24 M217 208 h16 M221 212 h8" class="wd-w" />
+          <text x="240" y="173" text-anchor="middle" class="ck-t ck-b ck-mid">מנוע המתנע</text>
           <line x1="150" y1="168" x2="48" y2="168" class="ss-shaft" />
           <!-- גלגל קטן, מצמד וטבעת -->
           <g class="ss-pin">
@@ -101,71 +113,53 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
               <path d="M86 152 h4 M93 152 h4 M100 152 h3 M86 184 h4 M93 184 h4 M100 184 h3" class="ss-pin-teeth" />
             </g>
           </g>
-          <text x="96" y="204" text-anchor="middle" class="wd-t wd-s ss-sm ss-mid">גלגל קטן</text>
+          <text x="88" y="206" class="ck-t ck-s ck-mid">גלגל קטן</text>
 
-          <!-- המעגל שבתוך הסולנואיד -->
-          <line x1="0" y1="226" x2="360" y2="226" class="ss-sep" />
-          <text x="8" y="242" class="wd-t wd-b">המעגל בתוך הסולנואיד</text>
-          <path d="M40 262 V252" class="wd-w ss-s50" />
-          <text x="48" y="256" class="wd-t ss-sm" direction="ltr">50</text>
-          <path d="M40 262 H70" class="wd-w ss-s-pull" />
-          <g class="lab-hot" data-part="pull">
-            <rect x="70" y="254" width="80" height="16" rx="3" class="ss-sc-coil ss-sc-thick" />
-            <path d="M78 254 v16 M90 254 v16 M102 254 v16 M114 254 v16 M126 254 v16 M138 254 v16" class="ss-sc-w3" />
-          </g>
-          <path d="M150 262 H190" class="wd-w ss-s-pull" />
-          <circle cx="40" cy="262" r="3.5" class="wd-splice" />
-          <circle cx="190" cy="262" r="3.5" class="wd-splice" />
-          <text x="178" y="282" class="wd-t ss-sm" direction="ltr">M</text>
-          <!-- מגע ראשי -->
-          <text x="200" y="244" class="wd-t ss-sm" direction="ltr">30</text>
-          <path d="M190 232 V242" class="wd-w ss-s30" />
-          <line x1="190" y1="242" x2="202" y2="254" class="wd-w ss-sc-sw" data-sw="open" />
-          <line x1="190" y1="242" x2="190" y2="256" class="wd-w ss-sc-sw ss-s30" data-sw="closed" />
-          <path d="M190 256 V262" class="wd-w ss-s30" />
-          <!-- מנוע -->
-          <path d="M190 262 H236" class="wd-w ss-s-mot" />
-          <circle cx="250" cy="262" r="14" class="wd-coil" />
-          <path d="M264 262 H300 V300" class="wd-w ss-s-mot" />
-          <path d="M288 300 h24 M292 305 h16 M296 310 h8" class="wd-w" />
-          <text x="234" y="294" class="wd-t wd-s ss-sm">מנוע</text>
-          <!-- סליל החזקה -->
-          <path d="M40 262 V276" class="wd-w ss-s-hold" />
-          <g class="lab-hot" data-part="hold">
-            <rect x="33" y="276" width="14" height="30" rx="3" class="ss-sc-coil" />
-            <path d="M33 282 h14 M33 288 h14 M33 294 h14 M33 300 h14" class="ss-sc-w1" />
-          </g>
-          <path d="M40 306 V314 M28 314 h24 M32 319 h16 M36 324 h8" class="wd-w ss-s-hold" />
-          <text x="56" y="300" class="wd-t wd-s ss-sm">החזקה</text>
-          <text x="84" y="250" class="wd-t wd-s ss-sm">משיכה</text>
+          <!-- המעגל: שני מגעים יורדים מהפלוס. בין 50 ל־M סליל המשיכה, ומ־50 לגוף סליל ההחזקה -->
+          <rect y="228" width="360" height="372" style="fill:var(--figure-bg,#fff)" /><path d="M0 228H360" class="ss-sep" />
+          <text x="352" y="250" class="ck-t ck-b ck-rtl">המעגל החשמלי</text>
+          <path d="M12 410H330" class="ck-body" />
+          <g set:html={glows(flowSc)} />
+          <path d="M24 332V270H250V280M110 270V280" class="ck-w ck-feed" />
+          <path d="M110 312V342M110 322H160M200 322H250M250 312V350" class="ck-w ck-sw" />
+          <path d="M24 356V410M110 382V410M250 382V410" class="ck-w ck-gnd" />
+          <g set:html={dots(flowSc)} />
+          <g class="lab-hot ss-pull" data-part="pull"><rect x="154" y="306" width="52" height="28" fill="transparent" /><g set:html={winding(180, 322, { sw: 4 })} /></g>
+          <g class="lab-hot ss-hold" data-part="hold"><rect x="96" y="338" width="28" height="48" fill="transparent" /><g set:html={winding(110, 362, { v: true, sw: 1.8 })} /></g>
+          <circle cx="110" cy="270" r="3.5" class="ck-dot-feed" /><circle cx="110" cy="322" r="3.8" class="ck-dot-sw" /><circle cx="250" cy="322" r="3.8" class="ck-dot-sw" />
+          <g class="ck-sy" set:html={battery(24, 344, V) + arms('key', 110, 296) + arms('main', 250, 296) + round(250, 366, 'M', { r: 16 })} />
+          {[24, 110, 250].map((x) => <circle cx={x} cy="410" r="5" class="ck-bolt" />)}
+          <text x="42" y="341" class="ck-t ck-b">מצבר</text><text x="10" y="330" class="ck-t ck-b ck-mid">+</text>
+          <text x="96" y="300" class="ck-t ck-end">מפתח</text><text x="98" y="327" class="ck-t ck-n ck-end">50</text>
+          <text x="264" y="286" class="ck-t ck-n">30</text><text x="270" y="302" class="ck-t">מגע ראשי</text><text x="262" y="327" class="ck-t ck-n">M</text>
+          <text x="180" y="308" class="ck-t ck-mid">סליל משיכה</text><text x="126" y="376" class="ck-t">סליל החזקה</text>
+          <text x="274" y="371" class="ck-t">מנוע</text><text x="352" y="431" class="ck-t ck-s ck-rtl">גוף הרכב</text>
           <!-- מתחים (להמחשה) -->
-          <text x="64" y="320" class="ss-volt" direction="ltr" data-u="50"></text>
-          <text x="148" y="320" class="ss-volt" direction="ltr" data-u="M"></text>
-          <text x="80" y="287" class="ss-volt ss-du" direction="ltr" data-u="d"></text>
+          <text x="12" y="433" class="ss-volt" data-u="50"></text>
+          <text x="140" y="433" class="ss-volt" data-u="M"></text>
+          <text x="180" y="350" class="ss-volt ss-du ck-mid" data-u="d"></text>
 
           <!-- גרף זרם (להמחשה) -->
-          <line x1="0" y1="332" x2="360" y2="332" class="ss-sep" />
-          <text x="8" y="348" class="wd-t wd-b">זרם בזמן ההתנעה</text>
-          <text x="200" y="348" class="wd-t wd-s ss-sm">להמחשה, סקאלה לכל קו</text>
-          {[['משיכה', 384], ['החזקה', 420], ['מנוע', 456]].map(([n, y]) => (
+          <path d="M0 446H360" class="ss-sep" />
+          <text x="352" y="464" class="ck-t ck-b ck-rtl">הזרם בזמן ההתנעה (להמחשה)</text>
+          {[['משיכה', 504], ['החזקה', 542], ['מנוע', 580]].map(([n, y]) => (
             <g>
-              <text x="8" y={Number(y) - 8} class="wd-t ss-sm">{n}</text>
-              <line x1="70" y1={y} x2="352" y2={y} class="ss-axis" />
-              <line x1="70" y1={Number(y) - 30} x2="70" y2={y} class="ss-axis" />
+              <text x="58" y={Number(y) - 8} class="ck-t ck-end">{n}</text>
+              <path d={`M70 ${Number(y) - 30}V${y}H352`} class="ss-axis" />
             </g>
           ))}
           <path class="ss-tr ss-tr-pull" d="" />
           <path class="ss-tr ss-tr-hold" d="" />
           <path class="ss-tr ss-tr-mot" d="" />
-          <text x="66" y="468" class="wd-t ss-xs" direction="ltr">0</text>
-          <text x="179" y="468" class="wd-t ss-xs" direction="ltr">1 s</text>
-          <text x="297" y="468" class="wd-t ss-xs" direction="ltr">2 s</text>
-          <line x1="70" y1="352" x2="70" y2="458" class="ss-cursor" />
+          <text x="70" y="596" class="ck-t ck-mid">0</text>
+          <text x="187.5" y="596" class="ck-t ck-mid">1 s</text>
+          <text x="305" y="596" class="ck-t ck-mid">2 s</text>
+          <line x1="70" y1="472" x2="70" y2="582" class="ss-cursor" />
         </g>
 
         <!-- ב. תמסורת פלנטרית -->
         <g class="ss-v" data-v="B" hidden>
-          <text x="8" y="22" class="wd-t wd-b">תמסורת פלנטרית בתוך המתנע</text>
+          <text x="352" y="22" class="ck-t ck-b ck-rtl">תמסורת פלנטרית בתוך המתנע</text>
           <g class="lab-hot" data-part="ring">
             <circle cx="180" cy="140" r="100" class="ss-ring" />
             <circle cx="180" cy="140" r="86" class="ss-ring-in" />
@@ -194,27 +188,29 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
               <circle cx="180" cy="140" r="5" class="ss-axle" />
             </g>
           </g>
-          <text x="290" y="40" class="wd-t ss-sm">טבעת נייחת</text>
-          <text x="8" y="262" class="wd-t wd-s ss-sm">שמש: על ציר המנוע · לוויינים: סביבה · מוביל: ציר היציאה</text>
+          <text x="352" y="58" class="ck-t ck-rtl">טבעת</text><text x="352" y="74" class="ck-t ck-rtl">נייחת</text>
+          <text x="352" y="260" class="ck-t ck-s ck-rtl">צהוב: שמש, על ציר המנוע. כחול: לוויינים.</text><text x="352" y="276" class="ck-t ck-s ck-rtl">ירוק: המוביל, ציר היציאה.</text>
           <!-- שרשרת הסל"ד -->
           {[['מנוע', 276, 'm'], ['פלנטרית', 186, 'p'], ['גלגל קטן', 96, 'z'], ['גל ארכובה', 6, 'c']].map(([n, x, k]) => (
             <g>
-              <rect x={x} y="276" width="78" height="62" rx="6" class="wd-box" />
-              <text x={Number(x) + 39} y="294" text-anchor="middle" class="wd-t ss-sm ss-mid">{n}</text>
-              <text x={Number(x) + 39} y="314" text-anchor="middle" class="wd-t wd-b ss-mid" direction="ltr" data-ch={k}></text>
-              <text x={Number(x) + 39} y="331" text-anchor="middle" class="wd-t wd-s ss-xs ss-mid" data-chu={k}></text>
+              <rect x={x} y="290" width="78" height="66" rx="6" class="ck-box" />
+              <text x={Number(x) + 39} y="308" class="ck-t ck-mid">{n}</text>
+              <text x={Number(x) + 39} y="329" class="ck-t ck-b ck-mid" data-ch={k}></text>
+              <text x={Number(x) + 39} y="347" class="ck-t ck-s ck-mid" data-chu={k}></text>
             </g>
           ))}
-          <path d="M274 307 h-8 M184 307 h-8 M94 307 h-8" class="ss-arrow" />
-          <text x="8" y="366" class="wd-t ss-sm">יחס כולל: הפחתה פלנטרית כפול שיני גלגל התנופה,</text>
-          <text x="8" y="384" class="wd-t ss-sm">חלקי שיני הגלגל הקטן. סל״ד הארכובה: סל״ד המנוע חלקי היחס.</text>
-          <text x="8" y="414" class="ss-formula" direction="ltr" data-f="i"></text>
-          <text x="8" y="440" class="ss-formula" direction="ltr" data-f="n"></text>
-          <text x="8" y="462" class="wd-t wd-s ss-xs">בציור, שיני השמש, הלוויין והטבעת:</text>
-          <text x="190" y="462" class="wd-t wd-s ss-xs" direction="ltr">12 / 12 / 36 → 4:1</text>
+          <path d="M275 323H265M185 323H175M95 323H85" class="ss-arrow" /><path d="M270 319L264 323L270 327M180 319L174 323L180 327M90 319L84 323L90 327" class="ss-arrow" />
+          <text x="352" y="380" class="ck-t ck-rtl">היחס הכולל: ההפחתה הפלנטרית, כפול שיני</text>
+          <text x="352" y="397" class="ck-t ck-rtl">גלגל התנופה, חלקי שיני הגלגל הקטן.</text>
+          <text x="352" y="414" class="ck-t ck-rtl">סל״ד הארכובה: סל״ד המנוע חלקי היחס.</text>
+          <text x="8" y="440" class="ss-formula" data-f="i"></text>
+          <text x="8" y="464" class="ss-formula" data-f="n"></text>
+          <text x="352" y="488" class="ck-t ck-s ck-rtl">שיני השמש, הלוויין והטבעת:</text>
+          <text x="8" y="488" class="ck-t ck-s">12 / 12 / 36 → 4:1</text>
         </g>
       </svg>
       <figcaption class="lab-cap">
+        <span><b>הצבעים:</b> <i class="ck-key ck-feed"></i>אדום: מהמצבר. <i class="ck-key ck-sw"></i>כחול: אחרי המפתח או המגע. <i class="ck-key ck-gnd"></i>שחור: חזרה לגוף הרכב. הנקודות והחצים הכתומים מראים את כיוון הזרם.</span>
         <span><b>סליל משיכה</b> (Pull-in): עבה, זרם גדול, <b>בטור למנוע</b>. מושך את הבוכנה, והמזלג דוחף את הגלגל הקטן אל גלגל התנופה. הזרם שלו עובר במנוע, והמנוע מסתובב לאט.</span>
         <span><b>סליל החזקה</b> (Hold-in): דק, זרם קטן, <b>להארקה</b>. מחזיק את הבוכנה אחרי שהמגע הראשי נסגר.</span>
         <span>כשהמגע הראשי סגור, הדק 30 מחובר להדק M: לשני קצות סליל המשיכה <b>אותו מתח</b>, ואין בו זרם.</span>
@@ -271,23 +267,18 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
 
 <style is:global>
   .ss [hidden], .ss-meter [hidden] { display: none; }
-  .ss .ss-sm { font-size: 11.5px; }
-  .ss .ss-xs { font-size: 10.5px; }
-  .ss .ss-mid { text-anchor: middle; }
-  .ss .ss-cab { fill: none; stroke: #1f2937; stroke-width: 4; stroke-linejoin: round; }
-  .ss .ss-cab.on { stroke: #f59e0b; }
-  .ss .ss-blade { stroke: #1f2937; stroke-width: 2.4; stroke-linecap: round; }
-  .ss .ss-blade[data-key='on'] { display: none; }
-  .ss.ss-key .ss-blade[data-key='on'] { display: inline; }
-  .ss.ss-key .ss-blade[data-key='off'] { display: none; }
-  .ss .wd-w.on { stroke: #f59e0b; stroke-width: 2.6; }
+  .ss .ss-cab { stroke-width: 4.5; }
+  .ss .ss-lead { stroke: #64748b; stroke-width: 1.4; fill: none; }
+  .ss .ss-pull, .ss .ss-hold { color: #7c2d12; }
   .ss .ss-stud { fill: #b45309; stroke: #78350f; }
   .ss .ss-chamber { fill: #f1f5f9; }
   .ss .ss-band { fill: #fff7ed; stroke: #9a3412; stroke-width: 1; }
   .ss .ss-wind-thick { stroke: #b45309; stroke-width: 4; }
   .ss .ss-wind-thin { stroke: #b45309; stroke-width: 1.3; }
-  .ss .ss-pull.on, .ss .ss-sc-w3.on { stroke: #dc2626; }
-  .ss .ss-hold.on, .ss .ss-sc-w1.on { stroke: #2563eb; }
+  .ss .ss-pull.on { color: #ea580c; }
+  .ss .ss-hold.on { color: #7c3aed; }
+  .ss line.ss-pull.on { stroke: #ea580c; }
+  .ss line.ss-hold.on { stroke: #7c3aed; }
   .ss .ss-spring { fill: none; stroke: #475569; stroke-width: 1.6; }
   .ss .ss-core { fill: #94a3b8; stroke: #334155; }
   .ss .ss-rod { stroke: #334155; stroke-width: 3; }
@@ -308,19 +299,13 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
   .ss .ss-fly-teeth { fill: none; stroke: #6b7280; stroke-width: 8; stroke-dasharray: 4 3; }
   .ss .ss-sound { font: 800 16px "IBM Plex Sans Hebrew", sans-serif; fill: #b91c1c; }
   .ss .ss-sep { stroke: #cbd5e1; stroke-dasharray: 4 3; }
-  .ss .ss-sc-coil { fill: #fff7ed; stroke: #9a3412; }
-  .ss .ss-sc-w3 { stroke: #b45309; stroke-width: 3; }
-  .ss .ss-sc-w1 { stroke: #b45309; stroke-width: 1.2; }
-  .ss .ss-sc-sw[data-sw='closed'] { display: none; }
-  .ss.ss-closed .ss-sc-sw[data-sw='closed'] { display: inline; }
-  .ss.ss-closed .ss-sc-sw[data-sw='open'] { display: none; }
-  .ss .ss-volt { font: 700 12px ui-monospace, Consolas, monospace; fill: #1e3a8a; }
+  .ss .ss-volt { font: 700 13px ui-monospace, Consolas, monospace; fill: #1e3a8a; }
   .ss .ss-du { fill: #b91c1c; }
-  .ss .ss-axis { stroke: #94a3b8; stroke-width: 1; }
-  .ss .ss-tr { fill: none; stroke-width: 2; }
-  .ss .ss-tr-pull { stroke: #dc2626; }
-  .ss .ss-tr-hold { stroke: #2563eb; }
-  .ss .ss-tr-mot { stroke: #b45309; }
+  .ss .ss-axis { fill: none; stroke: #94a3b8; stroke-width: 1.2; }
+  .ss .ss-tr { fill: none; stroke-width: 2.4; }
+  .ss .ss-tr-pull { stroke: #ea580c; }
+  .ss .ss-tr-hold { stroke: #7c3aed; }
+  .ss .ss-tr-mot { stroke: #0f766e; }
   .ss .ss-cursor { stroke: #111827; stroke-width: 1.2; stroke-dasharray: 3 2; }
   .ss .ss-ring { fill: #cbd5e1; stroke: #475569; }
   .ss .ss-ring-in { fill: #fff; }
@@ -331,7 +316,9 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
   .ss .ss-mark { stroke: #b91c1c; stroke-width: 3; stroke-linecap: round; }
   .ss .ss-axle { fill: #334155; }
   .ss .ss-carrier { fill: #86efac; fill-opacity: 0.55; stroke: #15803d; stroke-width: 6; stroke-linejoin: round; }
-  .ss .ss-arrow { stroke: #1f2937; stroke-width: 2; }
+  .ss .ss-arrow { fill: none; stroke: #1f2937; stroke-width: 2; }
+  .ss-meter .btn { min-height: 44px; }
+  .ss-slider input { min-height: 44px; }
   .ss .ss-formula { font: 700 15px ui-monospace, Consolas, monospace; fill: #1e3a8a; }
   .ss-meter .ss-status { margin: 0 0 6px; font-size: 0.92rem; }
   .ss-slider { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 0.9rem; }
@@ -342,6 +329,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
 <script>
   import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
   import { stateAt, soundOf, totalRatio, crankRpm, pinionRpm, planetarySpeeds, T_CLOSE, T_OFF, T_END, type Fault, type State } from '../../lib/starter-solenoid';
+  import { setFlow } from '../../lib/circuit-kit';
   const root = document.querySelector<HTMLElement>('[data-lab="starter-solenoid"]');
   if (root) init(root);
 
@@ -368,7 +356,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
     const trace = () => {
       if (traced === st.fault) return;
       traced = st.fault;
-      const keys: [keyof State, string, number][] = [['pull', '.ss-tr-pull', 384], ['hold', '.ss-tr-hold', 420], ['motor', '.ss-tr-mot', 456]];
+      const keys: [keyof State, string, number][] = [['pull', '.ss-tr-pull', 504], ['hold', '.ss-tr-hold', 542], ['motor', '.ss-tr-mot', 580]];
       keys.forEach(([k, sel, y0]) => {
         let d = '';
         for (let t = 0; t <= T_END + 1e-9; t += 0.004) {
@@ -396,6 +384,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
 
     const paint = () => {
       qs<SVGGElement>('.ss-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== st.v));
+      svg.setAttribute('viewBox', st.v === 'A' ? '0 -34 360 634' : '0 0 360 498');
       q('.ss-rowA').hidden = st.v !== 'A';
       q('.ss-rowB').hidden = st.v !== 'B';
       root.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === st.v)));
@@ -406,8 +395,8 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
       trace();
       const s = stateAt(st.t, st.fault);
       const p = s.plunger;
-      svg.classList.toggle('ss-key', s.key);
-      svg.classList.toggle('ss-closed', s.contacts);
+      const arm = (id: string, on: boolean) => qs(`[data-arm="${id}"]`).forEach((e) => e.toggleAttribute('hidden', (e.dataset.pos === '1') !== on));
+      arm('key', s.key); arm('main', s.contacts);
       q<SVGGElement>('.ss-plg').setAttribute('transform', `translate(${(24 * p).toFixed(2)} 0)`);
       q<SVGGElement>('.ss-plg-d').setAttribute('transform', `translate(${(24 * p).toFixed(2)} 0)`);
       q('.ss-disc').classList.toggle('burnt', st.fault === 'contacts' && st.reveal);
@@ -423,14 +412,10 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
       // זרמים: צבע לסלילים ולחוטים
       qs('.ss-pull').forEach((e) => e.classList.toggle('on', s.pull > 0.01));
       qs('.ss-hold').forEach((e) => e.classList.toggle('on', s.hold > 0.01));
-      qs('.ss-sc-w3').forEach((e) => e.classList.toggle('on', s.pull > 0.01));
-      qs('.ss-sc-w1').forEach((e) => e.classList.toggle('on', s.hold > 0.01));
-      qs('.ss-s-pull').forEach((e) => e.classList.toggle('on', s.pull > 0.01));
-      qs('.ss-s-hold').forEach((e) => e.classList.toggle('on', s.hold > 0.01));
-      qs('.ss-s50, .ss-50w, .ss-key-w').forEach((e) => e.classList.toggle('on', s.pull + s.hold > 0.01));
-      qs('.ss-s-mot').forEach((e) => e.classList.toggle('on', s.motor > 0.01));
-      qs('.ss-s30').forEach((e) => e.classList.toggle('on', s.conduct));
-      qs('.ss-main, .ss-mcab').forEach((e) => e.classList.toggle('on', s.conduct));
+      // נקודות הזרם: המהירות לפי המודל, להמחשה בלבד
+      const key = s.pull * 3 + s.hold, main = s.conduct ? s.motor * 9 : 0;
+      ([['pull', s.pull * 3], ['hold', s.hold], ['i50', key], ['c30', main], ['mot', main || s.motor * 9], ['bat', key + main]] as const).forEach(([k, i]) => setFlow(svg, k, i));
+      svg.classList.toggle('ck-still', still());
       // מתחים
       const u50 = st.volt ? st.volt.u50 : s.v50, uM = st.volt ? st.volt.uM : s.vM;
       q('[data-u="50"]').textContent = `U50 = ${fmt1(u50)} V`;
