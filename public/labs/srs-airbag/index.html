@@ -139,7 +139,7 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
   get() { return tcd.get.call(this); },
   set(v) {
     v = String(v ?? '');
-    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-zΔΩ][A-Za-z0-9]*|[-+−]?\d[\d.,–]*(?:\s?(?:ms|m\/s|km\/h|g|Ω|V|%))?)(?:\s?[=·/–]\s?\d+(?:[.,]\d+)*(?:\s?(?:ms|m\/s|g|Ω))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Za-zΔΩ][A-Za-z0-9]*|[-+−]?\d+(?:[.,–]\d+)*(?:\s?(?:ms|m\/s|km\/h|g|Ω|V|%))?)(?:\s?[=·/–]\s?\d+(?:[.,]\d+)*(?:\s?(?:ms|m\/s|g|Ω))?)*/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
     tcd.set.call(this, v);
   },
 });
@@ -393,7 +393,7 @@ const q = new URLSearchParams(location.search);
 document.body.dataset.layout = q.get('layout') || 'sheet';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
-const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*|\d[\d.,–]*(?:\s?(?:ms|m\/s|Ω))?/g, (m) => I(m)))).join('');
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*|\d+(?:[.,–]\d+)*(?:\s?(?:ms|m\/s|Ω))?/g, (m) => I(m)))).join('');
 function show(i) {
   if (i === cur) return;
   cur = i; time = 0;
