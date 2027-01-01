@@ -179,6 +179,8 @@ function buildLoop() {
   D.tubes = [[[40, 50], [88, 50]], [[40, 142], [88, 142]], ...LP.tx.map((x) => [[x, 50], [x, 142]])].map((p) => el('path', { d: pathOf(p), 'stroke-width': 8, fill: 'none' }, cv));
   const dot = () => el('circle', { r: 2.5, fill: '#fff', stroke: '#1c2333', 'stroke-width': 0.6 }, cv);
   D.dotsBy = Array.from({ length: 14 }, dot); D.dotsR = Array.from({ length: 21 }, dot);
+  // ראשי חץ: כיוון הזרימה. שני האחרונים שייכים לדרך של המקרן ומופיעים רק כשהתרמוסטט פתוח
+  D.arr = [[212, 28, 180], [160, 76, 90], [212, 164, 0], [112, 28, 180], [112, 164, 0]].map(([x, y, a]) => el('path', { d: 'M-6,-6.5 L8,0 L-6,6.5 Z', fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.3, 'stroke-linejoin': 'round', transform: `translate(${x} ${y}) rotate(${a})` }, cv));
   // מנוע
   D.eng = el('rect', { x: 212, y: 62, width: 100, height: 78, rx: 6, stroke: '#1c2333', 'stroke-width': 1.3 }, cv);
   for (let i = 0; i < 3; i++) el('rect', { x: 221 + i * 30, y: 86, width: 22, height: 46, rx: 3, fill: '#94a3b8', stroke: '#475569' }, cv);
@@ -306,6 +308,7 @@ function draw(st) {
     const put = (d, p, op) => { d.setAttribute('cx', p[0].toFixed(1)); d.setAttribute('cy', p[1].toFixed(1)); d.setAttribute('opacity', op); };
     D.dotsBy.forEach((d, i) => put(d, along(LP.by, i / D.dotsBy.length + anim * 0.11), on && i % 2 ? 0 : 1));   // כשהדרך למקרן נפתחת, חלק מהזרימה עוזב את המעקף
     D.dotsR.forEach((d, i) => put(d, along(LP.rad[i % 3], i / D.dotsR.length + anim * 0.07), on ? 1 : 0));
+    D.arr.slice(3).forEach((a) => a.setAttribute('visibility', on ? 'visible' : 'hidden'));
     D.air.setAttribute('opacity', on ? 1 : 0.25);
     D.big.textContent = `${fmt(st.T)}°C`;
     drawThermostat(st, col, on);
@@ -421,7 +424,8 @@ function render() {
     formula = open > 0.02 ? 'T ≈ 90°C → התרמוסטט פתוח → מנוע → מקרן → משאבה → מנוע' : 'T < 86°C → התרמוסטט סגור → מנוע → מעקף → משאבה → מנוע';
   } else if (cur === 1) {
     const T = 20 - 60 * clamp(time / (S.T * 0.8), 0, 1); st = { T };
-    G.amb.setAttribute('y1', G.Y(T)); G.amb.setAttribute('y2', G.Y(T)); G.ambT.setAttribute('y', G.Y(T) - 4); G.ambT.textContent = `בחוץ ${sgn(T)}°C`;
+    // בקור עז השם "בחוץ" משמאל, כדי לא לעלות על הנקודה של 50%
+    G.amb.setAttribute('y1', G.Y(T)); G.amb.setAttribute('y2', G.Y(T)); G.ambT.setAttribute('y', G.Y(T) - 4); G.ambT.setAttribute('x', T < -25 ? GW.x0 + 4 : GW.x1); G.ambT.setAttribute('text-anchor', T < -25 ? 'start' : 'end'); G.ambT.textContent = `בחוץ ${sgn(T)}°C`;
     const wf = T <= 0, gf = T <= -37;
     P = wf ? { name: gf ? 'גם הגליקול מתחיל לקפוא' : 'המים קפאו', nick: 'קרח מתפשט', color: '#b91c1c', text: gf ? 'מתחת לכ־−37°C גם תערובת 50% מתחילה לקפוא. באקלים קר מאוד מגדילים את אחוז הגליקול.' : 'המים קפאו והתפשטו, והקרח סדק את הגוש. התערובת עם הגליקול עדיין נוזלית.', k: 11 } : { name: 'שניהם נוזליים', nick: 'מעל 0°C', color: '#15803d', text: 'מעל 0°C גם המים וגם התערובת נוזליים.', k: 10 };
     r = [{ label: 'טמפרטורה בחוץ', text: `${sgn(T)}°C` }, { label: 'מים: קיפאון', text: '0°C' }, { label: 'מים עכשיו', text: wf ? 'קרח' : 'נוזל', cls: wf ? 'hi' : 'ok' }, { label: '50/50: קיפאון', text: 'כ־−37°C' }, { label: '50/50 עכשיו', text: gf ? 'קופא' : 'נוזל', cls: gf ? 'hi' : 'ok' }, { label: 'התפשטות הקרח', text: 'כ־9%' }];
