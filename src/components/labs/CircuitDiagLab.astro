@@ -10,44 +10,86 @@ import Icon from '../Icon.astro';
 // המתחים במעגלים א–ב מחושבים בפתרון צמתים אמיתי (חוק קירכהוף) לפי ההתנגדויות והתקלה שהוגרלה.
 // כל הערכים (התנגדויות, עקומת ה־NTC, התנגדות הנתיכים, זרמי השינה) להמחשה בלבד. בפועל: נתוני היצרן.
 import '../../styles/labs.css';
+import '../../styles/circuit-kit.css';
+import { fuse, coil, resistor, battery, ground, lamp, contact, round } from '../../lib/symbols';
+import { glows, dots, pin, blades, type Flow } from '../../lib/circuit-kit';
 type Pin = [string, number, number, string];
+const V = { v: true };
+// מגע שיש לו שני מצבים: הסקריפט מציג אחד מהם לפי data-arm ו־data-pos
+const arms = (id: string, x: number, y: number) =>
+  `<g data-arm="${id}" data-pos="0">${contact(x, y, { v: true, open: true })}</g><g data-arm="${id}" data-pos="1" hidden>${contact(x, y, { v: true, open: false })}</g>`;
+const pinsHtml = (p: Pin[]) => p.map(([id, x, y, n]) => pin(id, x, y, n, 16)).join('');
+
+// א. פנסים
 const pinsA: Pin[] = [
-  ['Bp', 40, 40, 'מצבר +'], ['F1a', 96, 40, 'F1 כניסה'], ['F1b', 146, 40, 'F1 יציאה'],
-  ['S1a', 186, 40, 'S1 כניסה'], ['S1b', 246, 40, 'S1 יציאה'],
-  ['C1a', 300, 104, 'C1 צד המתג'], ['C1b', 300, 150, 'C1 צד הפנסים'], ['LJ', 300, 190, 'צומת הפנסים +'],
-  ['L1p', 230, 236, 'L1 פלוס'], ['L1n', 230, 304, 'L1 מינוס'], ['L2p', 330, 236, 'L2 פלוס'], ['L2n', 330, 304, 'L2 מינוס'],
-  ['GJ', 280, 344, 'צומת הפנסים −'], ['G1', 280, 386, 'הארקה G1'], ['Bm', 40, 140, 'מצבר −'], ['GND', 40, 164, 'גוף הרכב'],
+  ['Bp', 40, 52, 'מצבר +'], ['F1a', 84, 52, 'F1 כניסה'], ['F1b', 134, 52, 'F1 יציאה'],
+  ['S1a', 176, 52, 'S1 כניסה'], ['S1b', 226, 52, 'S1 יציאה'],
+  ['C1a', 270, 84, 'C1 צד המתג'], ['C1b', 270, 132, 'C1 צד הפנסים'], ['LJ', 270, 168, 'צומת הפנסים +'],
+  ['L1p', 210, 200, 'L1 פלוס'], ['L1n', 210, 268, 'L1 מינוס'], ['L2p', 330, 200, 'L2 פלוס'], ['L2n', 330, 268, 'L2 מינוס'],
+  ['GJ', 270, 300, 'צומת הפנסים −'], ['G1', 270, 336, 'הארקה G1'], ['Bm', 40, 250, 'מצבר −'], ['GND', 150, 372, 'גוף הרכב'],
 ];
+const flowA: Flow[] = [
+  ['m', 'M40 150V52H270V168', [155, 52, 0]], ['1', 'M270 168H210V300H270', [210, 184, 90]], ['2', 'M270 168H330V300H270', [330, 184, 90]],
+  ['m', 'M270 300V372H40V150', [95, 372, 180]],
+];
+// ב. חיישנים
 const pinsB: Pin[] = [
-  ['T1', 112, 96, 'ECT אות'], ['T2', 112, 136, 'ECT הארקה'], ['A1', 112, 216, 'IAT אות'], ['A2', 112, 256, 'IAT הארקה'],
-  ['SJ', 180, 316, 'צומת S2'], ['E1', 250, 96, 'מחשב פין 21 (ECT)'], ['E2', 250, 216, 'מחשב פין 22 (IAT)'], ['E3', 250, 336, 'מחשב פין 30 (הארקת חיישנים)'], ['GND', 214, 360, 'גוף הרכב'],
+  ['T1', 108, 92, 'ECT אות'], ['T2', 108, 136, 'ECT הארקה'], ['A1', 108, 206, 'IAT אות'], ['A2', 108, 250, 'IAT הארקה'],
+  ['SJ', 168, 310, 'צומת S2'], ['E1', 226, 92, 'מחשב פין 21 (ECT)'], ['E2', 226, 206, 'מחשב פין 22 (IAT)'], ['E3', 226, 310, 'מחשב פין 30 (הארקת חיישנים)'], ['GND', 110, 360, 'גוף הרכב'],
 ];
+const flowB: Flow[] = [
+  ['e1', 'M336 60V92H108', [192, 92, 180]], ['e2', 'M108 92H78V136H108'], ['e2', 'M108 136H168V310', [168, 272, 90]],
+  ['a1', 'M336 92V206H108', [192, 206, 180]], ['a2', 'M108 206H78V250H108'], ['a2', 'M108 250H128V310H168'],
+  ['g', 'M168 310H300V360', [198, 310, 0]],
+];
+// ד. מאוורר
 const pinsD: Pin[] = [
-  ['Bp', 20, 40, 'מצבר +'], ['F2b', 76, 40, 'F2 יציאה'],
-  ['K1_86', 90, 70, 'K1 86 (סליל, פלוס)'], ['K1_85', 90, 128, 'K1 85 (סליל, אל המחשב)'], ['K1_30', 140, 70, 'K1 30'], ['K1_87', 140, 128, 'K1 87'],
-  ['Ra', 140, 170, 'R1 כניסה'], ['Rb', 140, 232, 'R1 יציאה'],
-  ['K2_30', 240, 70, 'K2 30'], ['K2_87', 240, 128, 'K2 87'], ['K2_86', 300, 70, 'K2 86 (סליל, פלוס)'], ['K2_85', 300, 128, 'K2 85 (סליל, אל המחשב)'],
-  ['Mp', 190, 262, 'מאוורר +'], ['Mn', 190, 330, 'מאוורר −'], ['G2', 190, 352, 'הארקה G2'],
-  ['E1', 90, 410, 'מחשב: פיקוד K1'], ['E2', 300, 410, 'מחשב: פיקוד K2'], ['GND', 30, 352, 'גוף הרכב'],
+  ['Bp', 22, 50, 'מצבר +'], ['F2b', 96, 50, 'F2 יציאה'],
+  ['K1_86', 150, 84, 'K1 86 (סליל, פלוס)'], ['K1_85', 150, 160, 'K1 85 (סליל, אל המחשב)'], ['K1_30', 96, 84, 'K1 30'], ['K1_87', 96, 160, 'K1 87'],
+  ['Ra', 96, 196, 'R1 כניסה'], ['Rb', 96, 256, 'R1 יציאה'],
+  ['K2_30', 284, 84, 'K2 30'], ['K2_87', 284, 160, 'K2 87'], ['K2_86', 230, 84, 'K2 86 (סליל, פלוס)'], ['K2_85', 230, 160, 'K2 85 (סליל, אל המחשב)'],
+  ['Mp', 190, 290, 'מאוורר +'], ['Mn', 190, 366, 'מאוורר −'], ['G2', 190, 398, 'הארקה G2'],
+  ['E1', 150, 200, 'מחשב: פיקוד K1'], ['E2', 230, 200, 'מחשב: פיקוד K2'], ['GND', 110, 430, 'גוף הרכב'],
 ];
+const flowD: Flow[] = [
+  ['m', 'M22 320V50H96', [22, 180, -90]], ['b1', 'M96 50H150', [124, 50, 0]], ['b2', 'M150 50H230', [190, 50, 0]], ['k2', 'M230 50H284V290H190', [284, 225, 90]],
+  ['k1', 'M96 50V290H190', [96, 276, 90]], ['c1', 'M150 50V200'], ['c2', 'M230 50V200'],
+  ['f', 'M190 290V430H22V320', [70, 430, 180]],
+];
+// ה. חלון
 const pinsE: Pin[] = [
-  ['Bp', 12, 40, 'מצבר +'], ['K3_87', 90, 90, 'K3 87 (פלוס)'], ['K3_87a', 90, 166, 'K3 87a (הארקה)'], ['K3c', 130, 128, 'K3 30 (משותף)'],
-  ['MA', 148, 290, 'מנוע הדק A'], ['MB', 212, 290, 'מנוע הדק B'],
-  ['K4c', 230, 128, 'K4 30 (משותף)'], ['K4_87', 270, 90, 'K4 87 (פלוס)'], ['K4_87a', 270, 166, 'K4 87a (הארקה)'],
-  ['GJ', 180, 360, 'צומת ההארקה'], ['G3', 180, 384, 'הארקה G3'], ['GND', 334, 388, 'גוף הרכב'],
+  ['Bp', 18, 50, 'מצבר +'], ['K3_87', 116, 84, 'K3 87 (פלוס)'], ['K3_87a', 116, 156, 'K3 87a (הארקה)'], ['K3c', 150, 120, 'K3 30 (משותף)'],
+  ['MA', 150, 268, 'מנוע הדק A'], ['MB', 222, 268, 'מנוע הדק B'],
+  ['K4c', 222, 120, 'K4 30 (משותף)'], ['K4_87', 256, 84, 'K4 87 (פלוס)'], ['K4_87a', 256, 156, 'K4 87a (הארקה)'],
+  ['GJ', 186, 348, 'צומת ההארקה'], ['G3', 186, 382, 'הארקה G3'], ['GND', 236, 414, 'גוף הרכב'],
 ];
+const flowE: Flow[] = [
+  ['m', 'M18 250V50H72', [18, 160, -90]], ['m', 'M72 50H116'], ['f4', 'M116 50H256', [190, 50, 0]], ['c4', 'M256 50H296V414H186', [296, 220, 90]], ['c3', 'M72 50V414', [72, 220, 90]],
+  ['f3', 'M116 50V86L150 120', [116, 66, 90]], ['n3', 'M150 120L116 154V348H186', [116, 250, 90]],
+  ['f4', 'M256 50V86L222 120', [256, 66, 90]], ['n4', 'M222 120L256 154V348H186', [256, 250, 90]],
+  ['w', 'M150 120V268H222V120', [150, 220, 90]], ['g', 'M186 348V414', [186, 366, 90]], ['gb', 'M186 414H72', [130, 414, 180]], ['m', 'M72 414H18V250'],
+];
+// ו. פנסים אחוריים
 const pinsF: Pin[] = [
-  ['Bp', 180, 446, 'מצבר +'], ['F4b', 180, 388, 'F4 יציאה'], ['S2a', 180, 350, 'S2 כניסה (מתג בלם)'], ['S2b', 180, 290, 'S2 יציאה (קו בלם)'],
-  ['S3a', 150, 370, 'S3 כניסה (מתג אורות)'], ['S3b', 100, 370, 'S3 יציאה (קו אורות)'],
-  ['TL', 40, 170, 'נורה שמאל: חוט אורות 5W'], ['BL', 110, 170, 'נורה שמאל: חוט בלם 21W'], ['NL', 75, 240, 'נורה שמאל: נקודה משותפת'], ['GL', 75, 300, 'הארקה G4 (שמאל)'],
-  ['BR', 250, 170, 'נורה ימין: חוט בלם 21W'], ['TR', 320, 170, 'נורה ימין: חוט אורות 5W'], ['NR', 285, 240, 'נורה ימין: נקודה משותפת'], ['GR', 285, 300, 'הארקה G5 (ימין)'],
-  ['GND', 300, 420, 'גוף הרכב'],
+  ['Bp', 16, 50, 'מצבר +'], ['F4b', 84, 50, 'F4 יציאה'], ['S2a', 242, 78, 'S2 כניסה (מתג בלם)'], ['S2b', 242, 126, 'S2 יציאה (קו בלם)'],
+  ['S3a', 118, 78, 'S3 כניסה (מתג אורות)'], ['S3b', 118, 126, 'S3 יציאה (קו אורות)'],
+  ['TL', 50, 204, 'נורה שמאל: חוט אורות 5W'], ['BL', 118, 204, 'נורה שמאל: חוט בלם 21W'], ['NL', 84, 272, 'נורה שמאל: נקודה משותפת'], ['GL', 84, 344, 'הארקה G4 (שמאל)'],
+  ['BR', 242, 204, 'נורה ימין: חוט בלם 21W'], ['TR', 310, 204, 'נורה ימין: חוט אורות 5W'], ['NR', 276, 272, 'נורה ימין: נקודה משותפת'], ['GR', 276, 344, 'הארקה G5 (ימין)'],
+  ['GND', 180, 378, 'גוף הרכב'],
 ];
-const fuses: [string, string, number, number, number][] = [
-  // מזהה, שם, אמפר, x, y
-  ['F21', 'מולטימדיה', 10, 30, 70], ['F22', 'מגבר שמע', 15, 110, 70], ['F23', 'תאורת פנים', 7.5, 190, 70], ['F24', 'נעילה מרכזית', 15, 270, 70],
-  ['F25', 'מחשב מרכב', 10, 30, 190], ['F26', 'מחשב מנוע', 10, 110, 190], ['F27', 'לוח מחוונים', 5, 190, 190], ['F28', 'טלמטיקה', 5, 270, 190],
+const flowF: Flow[] = [
+  ['all', 'M16 110V50H118'], ['s2', 'M118 50H242V180', [190, 50, 0]], ['s3', 'M118 50V150'],
+  ['tl', 'M118 150H50V272H84', [50, 176, 90]], ['tr', 'M118 150H310V272H276', [310, 176, 90]],
+  ['bl', 'M242 180H118V272H84', [215, 180, 180]], ['br', 'M242 180V272H276', [242, 194, 90]],
+  ['gl', 'M84 272V378H16', [84, 326, 90]], ['gr', 'M276 272V378H84', [276, 326, 90]], ['all', 'M16 378V110', [16, 220, -90]],
 ];
+// ג. תיבת נתיכים: מזהה, שם (בשתי שורות), אמפר, x, y של הפס
+const fuses: [string, string[], number, number, number][] = [
+  ['F21', ['מולטי־', 'מדיה'], 10, 62, 62], ['F22', ['מגבר', 'שמע'], 15, 146, 62], ['F23', ['תאורת', 'פנים'], 7.5, 230, 62], ['F24', ['נעילה', 'מרכזית'], 15, 314, 62],
+  ['F25', ['מחשב', 'מרכב'], 10, 62, 220], ['F26', ['מחשב', 'מנוע'], 10, 146, 220], ['F27', ['לוח', 'מחוונים'], 5, 230, 220], ['F28', ['', 'טלמטיקה'], 5, 314, 220],
+];
+// צבע הנתיך לפי הזרם הנקוב, כמו בנתיכי להב
+const FC: Record<number, string> = { 5: '#fdba74', 7.5: '#d6a77a', 10: '#fca5a5', 15: '#93c5fd' };
 ---
 
 <section class="lab card" data-lab="circuit-diag" data-step-title="התנסות: אבחון במעגל חשמלי">
@@ -60,252 +102,190 @@ const fuses: [string, string, number, number, number][] = [
   <Narration lab="circuit-diag" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-cd-t" class="wd cd">
-        <title id="lab-cd-t">תרשים חשמל לאבחון לפי המשימה: מעגל פנסים, חיישני טמפרטורה עם הארקה משותפת, תיבת נתיכים, מאוורר בשתי מהירויות, חלון חשמלי או פנסים אחוריים</title>
+      <svg viewBox="0 0 360 400" role="img" aria-labelledby="lab-cd-t" class="ck cd">
+        <title id="lab-cd-t">תרשים חשמל לאבחון, לפי המשימה</title>
 
         <!-- א. מעגל פנסים -->
-        <g class="cd-c" data-c="A">
-          <text x="8" y="22" class="wd-t wd-b">א. מעגל פנסים</text>
-          <!-- מצבר -->
-          <line x1="40" y1="40" x2="40" y2="70" class="wd-w" />
-          <line x1="24" y1="70" x2="56" y2="70" class="wd-w wd-thick" />
-          <line x1="32" y1="80" x2="48" y2="80" class="wd-w wd-thick" />
-          <line x1="24" y1="90" x2="56" y2="90" class="wd-w wd-thick" />
-          <line x1="32" y1="100" x2="48" y2="100" class="wd-w wd-thick" />
-          <line x1="40" y1="100" x2="40" y2="140" class="wd-w" />
-          <text x="62" y="84" class="wd-t">מצבר</text><text x="62" y="100" class="wd-t" direction="ltr">12.6 V</text>
-          <line x1="40" y1="140" x2="40" y2="164" class="wd-w" />
-          <path d="M26 164 h28 M31 170 h18 M36 176 h8" class="wd-w" />
-          <text x="58" y="172" class="wd-t wd-s">גוף הרכב</text>
-          <!-- קו עליון: נתיך ומתג -->
-          <line x1="40" y1="40" x2="96" y2="40" class="wd-w" />
-          <rect x="104" y="32" width="34" height="16" class="wd-fuse" /><line x1="104" y1="48" x2="138" y2="32" class="wd-w" />
-          <line x1="96" y1="40" x2="104" y2="40" class="wd-w" /><line x1="138" y1="40" x2="146" y2="40" class="wd-w" />
-          <text x="104" y="64" class="wd-t">F1 20A</text>
-          <line x1="146" y1="40" x2="186" y2="40" class="wd-w" />
-          <line x1="190" y1="40" x2="236" y2="26" class="wd-w cd-sw" data-sw="open" />
-          <line x1="190" y1="40" x2="242" y2="40" class="wd-w cd-sw" data-sw="closed" />
-          <text x="196" y="64" class="wd-t">S1 מתג</text>
-          <line x1="246" y1="40" x2="300" y2="40" class="wd-w" /><line x1="300" y1="40" x2="300" y2="104" class="wd-w" />
-          <!-- מחבר -->
-          <rect x="286" y="112" width="28" height="30" class="wd-box" />
-          <line x1="300" y1="104" x2="300" y2="112" class="wd-w" /><line x1="300" y1="142" x2="300" y2="150" class="wd-w" />
-          <text x="318" y="132" class="wd-t">C1</text>
-          <line x1="300" y1="150" x2="300" y2="190" class="wd-w" />
-          <circle cx="300" cy="190" r="3.5" class="wd-splice" />
-          <polyline points="300,190 230,190 230,236" class="wd-w" />
-          <polyline points="300,190 330,190 330,236" class="wd-w" />
-          <!-- פנסים -->
-          <circle cx="230" cy="270" r="22" class="cd-glow" data-glow="1" />
-          <circle cx="330" cy="270" r="22" class="cd-glow" data-glow="2" />
-          <circle cx="230" cy="270" r="13" class="wd-coil" /><path d="M221 261 l18 18 M239 261 l-18 18" class="wd-w" />
-          <circle cx="330" cy="270" r="13" class="wd-coil" /><path d="M321 261 l18 18 M339 261 l-18 18" class="wd-w" />
-          <line x1="230" y1="236" x2="230" y2="257" class="wd-w" /><line x1="230" y1="283" x2="230" y2="304" class="wd-w" />
-          <line x1="330" y1="236" x2="330" y2="257" class="wd-w" /><line x1="330" y1="283" x2="330" y2="304" class="wd-w" />
-          <text x="186" y="275" class="wd-t">L1</text><text x="290" y="275" class="wd-t">L2</text>
-          <polyline points="230,304 230,344 330,344 330,304" class="wd-w" />
-          <circle cx="280" cy="344" r="3.5" class="wd-splice" />
-          <line x1="280" y1="344" x2="280" y2="386" class="wd-w" />
-          <circle cx="280" cy="400" r="12" class="wd-gnd" /><text x="275" y="405" class="wd-t">G1</text>
-          <text x="8" y="440" class="wd-t wd-s">השחור מתחיל על גוף הרכב. כדי למדוד מפל מתח</text>
-          <text x="8" y="458" class="wd-t wd-s">על רכיב, שמים את שני הבדקים משני צדדיו.</text>
-          {pinsA.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        <g class="cd-c" data-c="A" data-h="400">
+          <text x="352" y="20" class="ck-t ck-b ck-rtl">א. מעגל פנסים</text>
+          <path d="M22 372H344" class="ck-body" />
+          <g set:html={glows(flowA)} />
+          <path d="M40 138V52H185" class="ck-w ck-feed" />
+          <path d="M217 52H270V168M210 244V300M330 244V300" class="ck-w ck-sw" />
+          <path d="M270 168H210V222M270 168H330V222" class="ck-w ck-sw" />
+          <path d="M40 162V372M210 222V300H330V222M270 300V372" class="ck-w ck-gnd" />
+          <g set:html={dots(flowA)} />
+          <g class="ck-sy" set:html={battery(40, 150, V) + fuse(109, 52)} />
+          <text x="26" y="140" class="ck-t ck-b ck-end">+</text>
+          <text x="58" y="147" class="ck-t ck-b">מצבר</text><text x="58" y="164" class="ck-t">12.6 V</text>
+          <text x="109" y="36" class="ck-t ck-mid">F1 20A</text>
+          <g class="ck-sy"><g class="cd-sw" data-sw="open" set:html={contact(201, 52)} /><g class="cd-sw" data-sw="closed" set:html={contact(201, 52, { open: false })} /></g>
+          <text x="201" y="36" class="ck-t ck-mid">S1 מתג</text>
+          <!-- מחבר: שקע ותקע -->
+          <rect x="255" y="96" width="30" height="24" rx="2" class="ck-box" /><path d="M262 104a8 8 0 0 0 16 0M270 112V120M270 96V106" class="ck-w ck-gnd" style="stroke-width:2" />
+          <text x="292" y="106" class="ck-t ck-b">C1</text><text x="292" y="122" class="ck-t">מחבר</text>
+          <circle cx="210" cy="234" r="24" class="cd-glow" data-glow="1" /><circle cx="330" cy="234" r="24" class="cd-glow" data-glow="2" />
+          <g class="ck-sy" set:html={lamp(210, 234, V) + lamp(330, 234, V)} />
+          <text x="184" y="230" class="ck-t ck-b ck-end">L1</text><text x="184" y="247" class="ck-t ck-end" data-lit="1">כבוי</text>
+          <text x="304" y="230" class="ck-t ck-b ck-end">L2</text><text x="304" y="247" class="ck-t ck-end" data-lit="2">כבוי</text>
+          <text x="284" y="341" class="ck-t ck-b">G1</text><circle cx="270" cy="372" r="5" class="ck-bolt" /><circle cx="40" cy="372" r="5" class="ck-bolt" />
+          <text x="344" y="394" class="ck-t ck-s ck-rtl">גוף הרכב</text>
+          <g set:html={pinsHtml(pinsA)} />
         </g>
 
         <!-- ב. חיישני טמפרטורה -->
-        <g class="cd-c" data-c="B" hidden>
-          <text x="8" y="22" class="wd-t wd-b">ב. חיישני טמפרטורה והארקה משותפת</text>
-          <rect x="250" y="44" width="100" height="320" class="wd-box" />
-          <text x="262" y="66" class="wd-t wd-b">מחשב מנוע</text>
-          <text x="262" y="132" class="wd-t wd-s">נגד במחשב</text><text x="262" y="148" class="wd-t wd-s" direction="ltr">2.49 kΩ · 5 V</text>
-          <text x="262" y="252" class="wd-t wd-s">נגד במחשב</text><text x="262" y="268" class="wd-t wd-s" direction="ltr">2.49 kΩ · 5 V</text>
-          <rect x="20" y="74" width="92" height="80" class="wd-box" /><text x="30" y="100" class="wd-t wd-b">ECT</text><text x="30" y="118" class="wd-t wd-s">טמפ׳ מנוע</text>
-          <rect x="20" y="194" width="92" height="80" class="wd-box" /><text x="30" y="220" class="wd-t wd-b">IAT</text><text x="30" y="238" class="wd-t wd-s">טמפ׳ אוויר</text>
-          <line x1="112" y1="96" x2="250" y2="96" class="wd-w" /><text x="150" y="90" class="wd-c">gn/ws</text>
-          <line x1="112" y1="216" x2="250" y2="216" class="wd-w" /><text x="150" y="210" class="wd-c">bl/ge</text>
-          <polyline points="112,136 180,136 180,316" class="wd-w" />
-          <polyline points="112,256 160,256 160,316 180,316" class="wd-w" />
-          <polyline points="180,316 180,336 250,336" class="wd-w" /><text x="190" y="330" class="wd-c">br/sw</text>
-          <circle cx="180" cy="316" r="3.5" class="wd-splice" /><text x="190" y="312" class="wd-t">S2</text>
-          <line x1="20" y1="170" x2="250" y2="170" class="wd-w cd-feed" /><text x="110" y="164" class="wd-t wd-s">הזנת מצבר באותה רתמה</text>
-          <path d="M200 360 h28 M205 366 h18 M210 372 h8" class="wd-w" /><text x="150" y="366" class="wd-t wd-s">גוף הרכב</text>
-          <rect x="20" y="382" width="330" height="76" rx="6" class="cd-scan" />
-          <text x="338" y="404" class="cd-scan-t">סורק:</text>
-          <text x="338" y="428" class="cd-scan-t">טמפרטורת מנוע</text><text x="32" y="428" class="cd-scan-v" direction="ltr" data-scan="ect">ECT</text>
-          <text x="338" y="450" class="cd-scan-t">טמפרטורת אוויר</text><text x="32" y="450" class="cd-scan-v" direction="ltr" data-scan="iat">IAT</text>
-          <text x="32" y="404" text-anchor="end" class="cd-scan-t cd-dtc" data-scan="dtc"></text>
-          {pinsB.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        <g class="cd-c" data-c="B" data-h="480" hidden>
+          <text x="352" y="20" class="ck-t ck-b ck-rtl">ב. חיישני טמפרטורה והארקה משותפת</text>
+          <path d="M22 360H344" class="ck-body" />
+          <rect x="226" y="34" width="126" height="302" rx="4" class="ck-box" />
+          <rect x="12" y="68" width="96" height="92" rx="4" class="ck-box" /><rect x="12" y="182" width="96" height="92" rx="4" class="ck-box" />
+          <text x="290" y="52" class="ck-t ck-b ck-mid">מחשב מנוע</text>
+          <g set:html={glows(flowB)} />
+          <path d="M14 174H226" class="ck-w ck-feed" stroke-dasharray="8 5" />
+          <path d="M336 64V206M336 92H302M336 206H302" class="ck-w ck-feed" />
+          <path d="M262 92H78V96M262 206H78V210" class="ck-w ck-sw" />
+          <path d="M78 132V136H168V310M78 246V250H128V310H300V360" class="ck-w ck-gnd" />
+          <circle cx="336" cy="92" r="3.5" class="ck-dot-feed" />
+          <text x="330" y="74" class="ck-t ck-b ck-end">5 V</text>
+          <g set:html={dots(flowB)} />
+          <g class="ck-sy" set:html={resistor(282, 92) + resistor(282, 206) + resistor(78, 114, V) + resistor(78, 228, V)} />
+          <path d="M66 128L90 100M66 242L90 214" class="ck-w ck-gnd" style="stroke-width:1.8" />
+          <text x="282" y="117" class="ck-t ck-mid">2.49 kΩ</text><text x="282" y="231" class="ck-t ck-mid">2.49 kΩ</text>
+          <text x="234" y="86" class="ck-t ck-n">21</text><text x="234" y="200" class="ck-t ck-n">22</text><text x="234" y="304" class="ck-t ck-n">30</text>
+          <text x="20" y="98" class="ck-t ck-b">ECT</text><text x="20" y="116" class="ck-t ck-s">מנוע</text><text x="20" y="150" class="ck-t ck-s">NTC</text>
+          <text x="20" y="212" class="ck-t ck-b">IAT</text><text x="20" y="230" class="ck-t ck-s">אוויר</text><text x="20" y="264" class="ck-t ck-s">NTC</text>
+          <text x="116" y="84" class="ck-t ck-c">gn/ws</text><text x="116" y="198" class="ck-t ck-c">bl/ge</text><text x="184" y="330" class="ck-t ck-c ck-mid">br/sw</text>
+          <text x="198" y="168" class="ck-t ck-b ck-mid">12 V</text>
+          <text x="176" y="298" class="ck-t ck-b">S2</text>
+          <circle cx="300" cy="360" r="5" class="ck-bolt" /><text x="22" y="382" class="ck-t ck-s">גוף הרכב</text>
+          <rect x="12" y="392" width="340" height="82" rx="6" class="cd-scan" />
+          <g class="on-dark">
+            <text x="342" y="413" class="cd-scan-t">סורק:</text><text x="296" y="413" class="cd-scan-t cd-dtc" data-scan="dtc"></text>
+            <text x="342" y="438" class="cd-scan-t">טמפרטורת מנוע</text><text x="22" y="438" class="cd-scan-v" data-scan="ect">ECT</text>
+            <text x="342" y="463" class="cd-scan-t">טמפרטורת אוויר</text><text x="22" y="463" class="cd-scan-v" data-scan="iat">IAT</text>
+          </g>
+          <g set:html={pinsHtml(pinsB)} />
         </g>
 
         <!-- ג. תיבת נתיכים -->
-        <g class="cd-c" data-c="C" hidden>
-          <text x="8" y="22" class="wd-t wd-b">ג. תיבת נתיכים: הרכב נעול, מצת כבוי</text>
-          <text x="8" y="44" class="wd-t wd-s">לוחצים על נתיך: המודד (טווח mV) על נקודות הבדיקה שבגבו.</text>
+        <g class="cd-c" data-c="C" data-h="486" hidden>
+          <text x="352" y="20" class="ck-t ck-b ck-rtl">ג. תיבת נתיכים: הרכב נעול, מצת כבוי</text>
+          <path d="M58 404H8V62H314M8 220H314" class="ck-w ck-feed" />
+          <circle cx="8" cy="220" r="3.5" class="ck-dot-feed" />
           {fuses.map(([id, n, a, x, y]) => (
-            <g class="cd-fz" data-fz={id} tabindex="0" role="button" aria-label={`מדידת מפל מתח על הנתיך ${id}, ${n}`}>
-              <rect x={x} y={y} width="62" height="84" rx="6" class="cd-fz-body" />
-              <rect x={x + 21} y={y + 10} width="20" height="34" rx="3" class="cd-fz-blade" data-a={String(a)} />
-              <text x={x + 31} y={y + 60} class="wd-t cd-mid">{id} · {a}A</text>
-              <text x={x + 31} y={y + 76} class="wd-t wd-s cd-mid cd-small">{n}</text>
+            <g class="cd-fz" data-fz={id} tabindex="0" role="button" aria-label={`מדידת מפל מתח על הנתיך ${id}, ${n.join(' ').replace('־ ', '')}`}>
+              <rect x={x - 46} y={y + 7} width="80" height="122" rx="6" class="cd-fz-body" />
+              <path d={`M${x} ${y}V${y + 30}`} class="ck-w ck-feed" /><path d={`M${x} ${y + 62}V${y + 86}`} class="ck-w ck-sw" /><path d={`M${x} ${y + 124}V${y + 132}`} class="ck-w ck-gnd" />
+              {x < 310 && <circle cx={x} cy={y} r="3.5" class="ck-dot-feed" />}
+              <g class="ck-sy" set:html={fuse(x, y + 46, { v: true, fill: FC[a] }) + ground(x, y + 130)} />
+              <circle cx={x} cy={y + 22} r="5" class="ck-pt" /><circle cx={x} cy={y + 70} r="5" class="ck-pt" />
+              <circle cx={x} cy={y + 22} r="9" class="cd-ring" data-c="red" /><circle cx={x} cy={y + 70} r="9" class="cd-ring" data-c="black" />
+              <text x={x - 11} y={y + 42} class="ck-t ck-b ck-end">{id}</text><text x={x - 11} y={y + 58} class="ck-t ck-end">{a}A</text>
+              <rect x={x - 42} y={y + 86} width="72" height="38" rx="3" class="cd-load" />
+              {n[0] ? <><text x={x - 6} y={y + 102} class="ck-t ck-mid">{n[0]}</text><text x={x - 6} y={y + 118} class="ck-t ck-mid">{n[1]}</text></> : <text x={x - 6} y={y + 110} class="ck-t ck-mid">{n[1]}</text>}
             </g>
           ))}
-          <rect x="30" y="310" width="300" height="110" rx="8" class="wd-box" />
-          <text x="44" y="334" class="wd-t wd-b">התנגדות נתיך להב (להמחשה)</text>
-          <text x="44" y="356" class="wd-t">5A: 16 mΩ · 7.5A: 10 mΩ · 10A: 6 mΩ</text>
-          <text x="44" y="378" class="wd-t">15A: 4.5 mΩ · 20A: 3.3 mΩ</text>
-          <text x="44" y="404" class="wd-t wd-s">הזרם בנתיך: I = U / R</text>
+          <g class="ck-sy" set:html={battery(70, 404)} /><path d="M82 404H290" class="ck-w ck-gnd" /><g class="ck-sy" set:html={ground(290, 404)} />
+          <text x="52" y="395" class="ck-t ck-b ck-end">+</text><text x="70" y="431" class="ck-t ck-b ck-mid">מצבר</text>
+          <rect x="167" y="394" width="26" height="20" rx="9" class="cd-clampr" /><text x="180" y="431" class="ck-t ck-mid">צבת זרם על כבל ההארקה</text>
+          <text x="352" y="458" class="ck-t ck-b ck-rtl">התנגדות נתיך:</text><text x="244" y="458" class="ck-t ck-end">5A: 16 mΩ · 7.5A: 10 mΩ</text><text x="244" y="476" class="ck-t ck-end">10A: 6 mΩ · 15A: 4.5 mΩ</text>
         </g>
 
         <!-- ד. מאוורר רדיאטור בשתי מהירויות -->
-        <g class="cd-c" data-c="D" hidden>
-          <text x="8" y="22" class="wd-t wd-b">ד. מאוורר רדיאטור בשתי מהירויות</text>
-          <line x1="20" y1="40" x2="34" y2="40" class="wd-w" />
-          <rect x="34" y="32" width="34" height="16" class="wd-fuse" /><line x1="34" y1="48" x2="68" y2="32" class="wd-w" />
-          <line x1="68" y1="40" x2="300" y2="40" class="wd-w" />
-          <text x="22" y="66" class="wd-t wd-s cd-small" direction="ltr">F2 30A</text>
-          <circle cx="90" cy="40" r="3.5" class="wd-splice" /><circle cx="140" cy="40" r="3.5" class="wd-splice" /><circle cx="240" cy="40" r="3.5" class="wd-splice" />
-          <!-- K1: מהירות נמוכה -->
-          <rect x="70" y="58" width="92" height="86" class="wd-box wd-relay" />
-          <line x1="90" y1="40" x2="90" y2="86" class="wd-w" />
-          <rect x="80" y="86" width="20" height="28" class="wd-coil" /><line x1="80" y1="114" x2="100" y2="86" class="wd-w" />
-          <line x1="90" y1="114" x2="90" y2="410" class="wd-w" />
-          <line x1="140" y1="40" x2="140" y2="80" class="wd-w" />
-          <line x1="140" y1="80" x2="154" y2="112" class="wd-w cd-arm" data-arm="K1" data-pos="0" />
-          <line x1="140" y1="80" x2="140" y2="116" class="wd-w cd-arm" data-arm="K1" data-pos="1" hidden />
-          <line x1="140" y1="116" x2="140" y2="176" class="wd-w" />
-          <line x1="100" y1="100" x2="146" y2="100" class="wd-link" />
-          <text x="104" y="160" class="wd-t" direction="ltr">K1</text>
-          <rect x="132" y="176" width="16" height="50" class="wd-box" /><text x="154" y="206" class="wd-t" direction="ltr">R1</text>
-          <polyline points="140,226 140,250 240,250" class="wd-w" />
-          <!-- K2: מהירות גבוהה, עוקף את R1 -->
-          <rect x="220" y="58" width="100" height="86" class="wd-box wd-relay" />
-          <line x1="240" y1="40" x2="240" y2="80" class="wd-w" />
-          <line x1="240" y1="80" x2="254" y2="112" class="wd-w cd-arm" data-arm="K2" data-pos="0" />
-          <line x1="240" y1="80" x2="240" y2="116" class="wd-w cd-arm" data-arm="K2" data-pos="1" hidden />
-          <line x1="240" y1="116" x2="240" y2="250" class="wd-w" />
-          <line x1="300" y1="40" x2="300" y2="86" class="wd-w" />
-          <rect x="290" y="86" width="20" height="28" class="wd-coil" /><line x1="290" y1="114" x2="310" y2="86" class="wd-w" />
-          <line x1="300" y1="114" x2="300" y2="410" class="wd-w" />
-          <line x1="246" y1="100" x2="290" y2="100" class="wd-link" />
-          <text x="252" y="160" class="wd-t" direction="ltr">K2</text>
-          <!-- המאוורר -->
-          <circle cx="190" cy="250" r="3.5" class="wd-splice" />
-          <line x1="190" y1="250" x2="190" y2="272" class="wd-w" />
-          <circle cx="190" cy="296" r="24" class="wd-coil" />
-          <g data-fan><ellipse cx="190" cy="296" rx="19" ry="5" class="cd-blade" /><ellipse cx="190" cy="296" rx="5" ry="19" class="cd-blade" /></g>
-          <line x1="190" y1="320" x2="190" y2="360" class="wd-w" />
-          <circle cx="190" cy="372" r="12" class="wd-gnd" /><text x="182" y="377" class="wd-t cd-small" direction="ltr">G2</text>
-          <text x="218" y="284" class="wd-t">מאוורר</text>
-          <text x="218" y="302" class="wd-t wd-b" data-fan-t>עומד</text>
-          <!-- גוף הרכב ומחשב -->
-          <line x1="30" y1="352" x2="30" y2="364" class="wd-w" /><path d="M18 364 h24 M23 370 h14 M28 376 h4" class="wd-w" />
-          <text x="8" y="396" class="wd-t wd-s">גוף הרכב</text>
-          <rect x="20" y="410" width="320" height="48" class="wd-box" />
-          <text x="100" y="430" class="wd-t wd-s cd-small">פיקוד נמוכה</text>
-          <text x="236" y="430" class="wd-t wd-s cd-small">פיקוד גבוהה</text>
-          <text x="140" y="450" class="wd-t wd-b">מחשב מנוע</text>
-          {pinsD.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        <g class="cd-c" data-c="D" data-h="456" hidden>
+          <text x="352" y="20" class="ck-t ck-b ck-rtl">ד. מאוורר רדיאטור בשתי מהירויות</text>
+          <path d="M14 430H344" class="ck-body" />
+          <rect x="62" y="68" width="118" height="108" rx="4" class="ck-relay" /><rect x="200" y="68" width="118" height="108" rx="4" class="ck-relay" />
+          <rect x="128" y="200" width="124" height="44" rx="4" class="ck-box" />
+          <g set:html={glows(flowD)} />
+          <path d="M22 308V50H284V106M96 50V106M150 50V108M230 50V108" class="ck-w ck-feed" />
+          <path d="M96 138V206M96 246V290H284V138M190 290V314M150 136V200M230 136V200" class="ck-w ck-sw" />
+          <path d="M22 332V430M190 346V430" class="ck-w ck-gnd" />
+          {[96, 150, 230].map((x) => <circle cx={x} cy="50" r="3.5" class="ck-dot-feed" />)}
+          <g set:html={dots(flowD)} />
+          <g class="ck-sy" set:html={battery(22, 320, V) + fuse(59, 50) + coil(150, 122, V) + coil(230, 122, V) + resistor(96, 226, V) + arms('K1', 96, 122) + arms('K2', 284, 122) + ground(190, 244)} />
+          <path d="M104 122H138M242 122H276" class="ck-link" />
+          <text x="59" y="36" class="ck-t ck-mid">F2 30A</text>
+          <text x="38" y="316" class="ck-t ck-b">מצבר</text><text x="38" y="333" class="ck-t">12.6 V</text><text x="12" y="306" class="ck-t ck-b ck-mid">+</text>
+          <text x="86" y="89" class="ck-t ck-n ck-end">30</text><text x="86" y="165" class="ck-t ck-n ck-end">87</text><text x="159" y="89" class="ck-t ck-n">86</text><text x="159" y="165" class="ck-t ck-n">85</text>
+          <text x="221" y="89" class="ck-t ck-n ck-end">86</text><text x="221" y="165" class="ck-t ck-n ck-end">85</text><text x="294" y="89" class="ck-t ck-n">30</text><text x="294" y="165" class="ck-t ck-n">87</text>
+          <text x="123" y="88" class="ck-t ck-b ck-mid">K1</text><text x="257" y="88" class="ck-t ck-b ck-mid">K2</text>
+          <text x="56" y="126" class="ck-t ck-end">איטי</text><text x="322" y="126" class="ck-t">מהיר</text>
+          <text x="80" y="231" class="ck-t ck-b ck-end">R1</text>
+          <text x="190" y="229" class="ck-t ck-b ck-mid">מחשב מנוע</text>
+          <path d="M206 330H246" class="ck-link" />
+          <g class="ck-sy" set:html={round(190, 330, 'M', { r: 16 })} /><g transform="translate(250 330)"><g data-fan set:html={blades(19)} /></g>
+          <text x="352" y="326" class="ck-t ck-b ck-rtl">מאוורר</text><text x="352" y="343" class="ck-t ck-rtl" data-fan-t>עומד</text>
+          <text x="204" y="403" class="ck-t ck-b">G2</text><circle cx="190" cy="430" r="5" class="ck-bolt" /><circle cx="22" cy="430" r="5" class="ck-bolt" />
+          <text x="344" y="452" class="ck-t ck-s ck-rtl">גוף הרכב</text>
+          <g set:html={pinsHtml(pinsD)} />
         </g>
 
         <!-- ה. חלון חשמלי: שני ממסרים מחליפים -->
-        <g class="cd-c" data-c="E" hidden>
-          <text x="8" y="22" class="wd-t wd-b">ה. חלון חשמלי: שני ממסרים מחליפים</text>
-          <line x1="12" y1="40" x2="18" y2="40" class="wd-w" />
-          <rect x="18" y="33" width="26" height="14" class="wd-fuse" /><line x1="18" y1="47" x2="44" y2="33" class="wd-w" />
-          <line x1="44" y1="40" x2="308" y2="40" class="wd-w" />
-          <text x="6" y="64" class="wd-t wd-s cd-small" direction="ltr">F3 20A</text>
-          <circle cx="52" cy="40" r="3.5" class="wd-splice" /><circle cx="90" cy="40" r="3.5" class="wd-splice" /><circle cx="270" cy="40" r="3.5" class="wd-splice" />
-          <!-- K3: למעלה -->
-          <rect x="30" y="76" width="120" height="110" class="wd-box wd-relay" />
-          <line x1="52" y1="40" x2="52" y2="104" class="wd-w" />
-          <rect x="42" y="104" width="20" height="30" class="wd-coil" /><line x1="42" y1="134" x2="62" y2="104" class="wd-w" />
-          <line x1="52" y1="134" x2="52" y2="430" class="wd-w" />
-          <line x1="90" y1="40" x2="90" y2="98" class="wd-w" /><line x1="90" y1="158" x2="90" y2="360" class="wd-w" />
-          <line x1="130" y1="128" x2="92" y2="156" class="wd-w cd-arm" data-arm="K3" data-pos="0" />
-          <line x1="130" y1="128" x2="92" y2="100" class="wd-w cd-arm" data-arm="K3" data-pos="1" hidden />
-          <line x1="62" y1="119" x2="108" y2="119" class="wd-link" />
-          <polyline points="130,128 130,290 158,290" class="wd-w" />
-          <text x="98" y="180" class="wd-t" direction="ltr">K3</text>
-          <text x="95" y="202" class="wd-t wd-s cd-small">למעלה</text>
-          <!-- K4: למטה -->
-          <rect x="210" y="76" width="120" height="110" class="wd-box wd-relay" />
-          <line x1="270" y1="40" x2="270" y2="98" class="wd-w" /><line x1="270" y1="158" x2="270" y2="360" class="wd-w" />
-          <line x1="230" y1="128" x2="268" y2="156" class="wd-w cd-arm" data-arm="K4" data-pos="0" />
-          <line x1="230" y1="128" x2="268" y2="100" class="wd-w cd-arm" data-arm="K4" data-pos="1" hidden />
-          <line x1="308" y1="40" x2="308" y2="104" class="wd-w" />
-          <rect x="298" y="104" width="20" height="30" class="wd-coil" /><line x1="298" y1="134" x2="318" y2="104" class="wd-w" />
-          <line x1="308" y1="134" x2="308" y2="430" class="wd-w" />
-          <line x1="252" y1="119" x2="298" y2="119" class="wd-link" />
-          <polyline points="230,128 230,290 202,290" class="wd-w" />
-          <text x="236" y="180" class="wd-t" direction="ltr">K4</text>
-          <text x="236" y="202" class="wd-t wd-s cd-small">למטה</text>
-          <!-- חלון ומנוע -->
-          <text x="166" y="62" class="wd-t wd-s cd-small">חלון</text>
-          <rect x="156" y="70" width="48" height="144" rx="3" class="cd-frame" />
-          <rect x="160" y="142" width="40" height="68" class="cd-glass" data-glass />
-          <circle cx="180" cy="290" r="22" class="wd-coil" /><text x="174" y="295" class="wd-t" direction="ltr">M</text>
-          <text x="150" y="338" class="wd-t wd-b" data-win-t>עומד</text>
-          <line x1="90" y1="360" x2="270" y2="360" class="wd-w" /><line x1="180" y1="360" x2="180" y2="398" class="wd-w" />
-          <circle cx="180" cy="410" r="12" class="wd-gnd" /><text x="172" y="415" class="wd-t cd-small" direction="ltr">G3</text>
-          <line x1="334" y1="388" x2="334" y2="398" class="wd-w" /><path d="M322 398 h24 M327 404 h14 M332 410 h4" class="wd-w" />
-          <rect x="20" y="430" width="320" height="32" class="wd-box" />
-          <text x="130" y="451" class="wd-t wd-b">מתג החלון בדלת</text>
-          {pinsE.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        <g class="cd-c" data-c="E" data-h="440" hidden>
+          <text x="352" y="20" class="ck-t ck-b ck-rtl">ה. חלון חשמלי: שני ממסרים מחליפים</text>
+          <path d="M14 414H344" class="ck-body" />
+          <rect x="38" y="68" width="128" height="106" rx="4" class="ck-relay" /><rect x="206" y="68" width="124" height="106" rx="4" class="ck-relay" />
+          <g set:html={glows(flowE)} />
+          <path d="M18 238V50H296V106M72 50V106M116 50V84M256 50V84" class="ck-w ck-feed" />
+          <path d="M150 120V268H172M222 120V268H200" class="ck-w ck-sw" />
+          <path d="M18 262V414M116 156V348H256V156M186 348V414M72 134V302M72 334V414M296 134V302M296 334V414" class="ck-w ck-gnd" />
+          {[72, 116, 256].map((x) => <circle cx={x} cy="50" r="3.5" class="ck-dot-feed" />)}
+          <g set:html={dots(flowE)} />
+          <g class="ck-sy" set:html={battery(18, 250, V) + fuse(45, 50) + coil(72, 120, V) + coil(296, 120, V) + round(186, 268, 'M', { r: 16 }) + arms('SU', 72, 318) + arms('SD', 296, 318)} />
+          <g class="ck-w ck-gnd">
+            <path d="M150 120L122 148" data-arm="K3" data-pos="0" /><path d="M150 120L122 92" data-arm="K3" data-pos="1" hidden />
+            <path d="M222 120L250 148" data-arm="K4" data-pos="0" /><path d="M222 120L250 92" data-arm="K4" data-pos="1" hidden />
+          </g>
+          <path d="M84 120H134M284 120H238" class="ck-link" />
+          <text x="45" y="36" class="ck-t ck-mid">F3 20A</text><text x="34" y="255" class="ck-t ck-b">מצבר</text><text x="32" y="240" class="ck-t ck-b">+</text>
+          <text x="107" y="89" class="ck-t ck-n ck-end">87</text><text x="107" y="161" class="ck-t ck-n ck-end">87a</text><text x="146" y="106" class="ck-t ck-n ck-mid">30</text>
+          <text x="62" y="95" class="ck-t ck-n ck-end">86</text><text x="62" y="155" class="ck-t ck-n ck-end">85</text>
+          <text x="265" y="89" class="ck-t ck-n">87</text><text x="265" y="161" class="ck-t ck-n">87a</text><text x="226" y="106" class="ck-t ck-n ck-mid">30</text>
+          <text x="306" y="95" class="ck-t ck-n">86</text><text x="306" y="155" class="ck-t ck-n">85</text>
+          <text x="94" y="192" class="ck-t ck-b ck-mid">K3</text><text x="276" y="192" class="ck-t ck-b ck-mid">K4</text>
+          <text x="186" y="70" class="ck-t ck-mid">חלון</text>
+          <rect x="169" y="76" width="34" height="124" rx="3" class="cd-frame" /><rect x="172" y="140" width="28" height="57" class="cd-glass" data-glass />
+          <text x="186" y="304" class="ck-t ck-b ck-mid" data-win-t>עומד</text>
+          <text x="163" y="284" class="ck-t ck-b ck-mid">A</text><text x="210" y="284" class="ck-t ck-b ck-mid">B</text>
+          <text x="62" y="316" class="ck-t ck-end">מתג</text><text x="62" y="332" class="ck-t ck-end">מעלה</text>
+          <text x="312" y="316" class="ck-t">מתג</text><text x="312" y="332" class="ck-t">מטה</text>
+          <text x="200" y="387" class="ck-t ck-b">G3</text>{[18, 72, 186, 296].map((x) => <circle cx={x} cy="414" r="5" class="ck-bolt" />)}
+          <text x="344" y="436" class="ck-t ck-s ck-rtl">גוף הרכב</text>
+          <g set:html={pinsHtml(pinsE)} />
         </g>
 
         <!-- ו. פנסים אחוריים: נורה כפולה והזנה חוזרת -->
-        <g class="cd-c" data-c="F" hidden>
-          <text x="8" y="22" class="wd-t wd-b">ו. פנסים אחוריים והזנה חוזרת</text>
-          <!-- קו אורות -->
-          <polyline points="100,370 14,370 14,60 320,60 320,188" class="wd-w" />
-          <line x1="40" y1="60" x2="40" y2="188" class="wd-w" /><circle cx="40" cy="60" r="3.5" class="wd-splice" />
-          <text x="196" y="52" class="wd-t wd-s">קו אורות</text>
-          <!-- קו בלם -->
-          <line x1="110" y1="120" x2="250" y2="120" class="wd-w" />
-          <line x1="110" y1="120" x2="110" y2="186" class="wd-w" /><line x1="250" y1="120" x2="250" y2="186" class="wd-w" />
-          <line x1="180" y1="120" x2="180" y2="296" class="wd-w" /><circle cx="180" cy="120" r="3.5" class="wd-splice" />
-          <text x="118" y="112" class="wd-t wd-s">קו בלם</text>
-          <!-- נורות כפולות -->
-          <rect x="22" y="150" width="106" height="102" class="wd-box wd-relay" />
-          <rect x="232" y="150" width="106" height="102" class="wd-box wd-relay" />
-          <circle cx="40" cy="200" r="20" class="cd-glow" data-glow="tl" />
-          <circle cx="110" cy="200" r="22" class="cd-glow cd-glow-r" data-glow="bl" />
-          <circle cx="250" cy="200" r="22" class="cd-glow cd-glow-r" data-glow="br" />
-          <circle cx="320" cy="200" r="20" class="cd-glow" data-glow="tr" />
-          <circle cx="40" cy="200" r="12" class="wd-coil" /><path d="M32 192 l16 16 M48 192 l-16 16" class="wd-w" />
-          <circle cx="110" cy="200" r="14" class="wd-coil" /><path d="M100 190 l20 20 M120 190 l-20 20" class="wd-w" />
-          <circle cx="250" cy="200" r="14" class="wd-coil" /><path d="M240 190 l20 20 M260 190 l-20 20" class="wd-w" />
-          <circle cx="320" cy="200" r="12" class="wd-coil" /><path d="M312 192 l16 16 M328 192 l-16 16" class="wd-w" />
-          <polyline points="40,212 40,240 110,240 110,214" class="wd-w" /><circle cx="75" cy="240" r="3.5" class="wd-splice" />
-          <polyline points="250,214 250,240 320,240 320,212" class="wd-w" /><circle cx="285" cy="240" r="3.5" class="wd-splice" />
-          <line x1="75" y1="240" x2="75" y2="302" class="wd-w" /><line x1="285" y1="240" x2="285" y2="302" class="wd-w" />
-          <circle cx="75" cy="314" r="12" class="wd-gnd" /><text x="67" y="319" class="wd-t cd-small" direction="ltr">G4</text>
-          <circle cx="285" cy="314" r="12" class="wd-gnd" /><text x="277" y="319" class="wd-t cd-small" direction="ltr">G5</text>
-          <text x="28" y="268" class="wd-t wd-s cd-small" direction="ltr">5W</text><text x="98" y="268" class="wd-t wd-s cd-small" direction="ltr">21W</text>
-          <text x="238" y="268" class="wd-t wd-s cd-small" direction="ltr">21W</text><text x="312" y="268" class="wd-t wd-s cd-small" direction="ltr">5W</text>
-          <text x="84" y="292" class="wd-t">שמאל</text><text x="294" y="292" class="wd-t">ימין</text>
-          <!-- מצבר, נתיך ומתגים -->
-          <line x1="180" y1="446" x2="180" y2="430" class="wd-w" />
-          <rect x="172" y="398" width="16" height="32" class="wd-fuse" /><line x1="172" y1="430" x2="188" y2="398" class="wd-w" />
-          <line x1="180" y1="398" x2="180" y2="344" class="wd-w" /><circle cx="180" cy="370" r="3.5" class="wd-splice" />
-          <text x="194" y="418" class="wd-t wd-s cd-small" direction="ltr">F4 10A</text>
-          <text x="194" y="452" class="wd-t wd-s">מצבר</text>
-          <line x1="180" y1="344" x2="164" y2="300" class="wd-w cd-arm" data-arm="S2" data-pos="0" />
-          <line x1="180" y1="344" x2="180" y2="296" class="wd-w cd-arm" data-arm="S2" data-pos="1" hidden />
-          <text x="190" y="318" class="wd-t" direction="ltr">S2</text><text x="190" y="334" class="wd-t wd-s cd-small">מתג בלם</text>
-          <line x1="146" y1="370" x2="180" y2="370" class="wd-w" />
-          <line x1="146" y1="370" x2="108" y2="354" class="wd-w cd-arm" data-arm="S3" data-pos="0" />
-          <line x1="146" y1="370" x2="100" y2="370" class="wd-w cd-arm" data-arm="S3" data-pos="1" hidden />
-          <text x="112" y="392" class="wd-t" direction="ltr">S3</text><text x="104" y="408" class="wd-t wd-s cd-small">מתג אורות</text>
-          <line x1="300" y1="420" x2="300" y2="430" class="wd-w" /><path d="M288 430 h24 M293 436 h14 M298 442 h4" class="wd-w" />
-          <text x="252" y="462" class="wd-t wd-s cd-small">גוף הרכב</text>
-          {pinsF.map(([id, x, y, n]) => <circle class="wd-pin" data-pin={id} data-name={n} cx={x} cy={y} r="6" />)}
+        <g class="cd-c" data-c="F" data-h="406" hidden>
+          <text x="352" y="20" class="ck-t ck-b ck-rtl">ו. פנסים אחוריים והזנה חוזרת</text>
+          <path d="M10 378H344" class="ck-body" />
+          <rect x="28" y="190" width="112" height="122" rx="4" class="ck-relay" /><rect x="220" y="190" width="112" height="122" rx="4" class="ck-relay" />
+          <g set:html={glows(flowF)} />
+          <path d="M16 98V50H242V86M118 50V86" class="ck-w ck-feed" />
+          <path d="M118 118V150M50 224V150H310V224M242 118V224M118 224V180H242" class="ck-w ck-sw" />
+          <path d="M16 122V378M50 246V272H118V246M84 272V378M242 246V272H310V246M276 272V378" class="ck-w ck-gnd" />
+          <circle cx="118" cy="50" r="3.5" class="ck-dot-feed" /><circle cx="118" cy="150" r="3.5" class="ck-dot-sw" /><circle cx="242" cy="180" r="3.5" class="ck-dot-sw" />
+          <g set:html={dots(flowF)} />
+          <circle cx="50" cy="235" r="21" class="cd-glow" data-glow="tl" /><circle cx="118" cy="235" r="24" class="cd-glow cd-glow-r" data-glow="bl" />
+          <circle cx="242" cy="235" r="24" class="cd-glow cd-glow-r" data-glow="br" /><circle cx="310" cy="235" r="21" class="cd-glow" data-glow="tr" />
+          <g class="ck-sy" set:html={battery(16, 110, V) + fuse(52, 50) + [50, 118, 242, 310].map((x) => lamp(x, 235, V)).join('') + arms('S3', 118, 102) + arms('S2', 242, 102)} />
+          <text x="52" y="36" class="ck-t ck-mid">F4 10A</text><text x="32" y="115" class="ck-t ck-b">מצבר</text><text x="30" y="99" class="ck-t ck-b">+</text>
+          <text x="136" y="99" class="ck-t ck-b">S3</text><text x="136" y="115" class="ck-t">מתג אורות</text>
+          <text x="260" y="99" class="ck-t ck-b">S2</text><text x="260" y="115" class="ck-t">מתג בלם</text>
+          <text x="180" y="141" class="ck-t ck-mid">קו אורות</text><text x="180" y="172" class="ck-t ck-mid">קו בלם</text>
+          {([['tl', 50, 5], ['bl', 118, 21], ['br', 242, 21], ['tr', 310, 5]] as const).map(([k, x, w]) => <><text x={x} y="290" class="ck-t ck-b ck-mid">{w}W</text><text x={x} y="306" class="ck-t ck-mid" data-lit={k}>כבוי</text></>)}
+          <text x="74" y="333" class="ck-t ck-b ck-end">שמאל</text><text x="286" y="333" class="ck-t ck-b">ימין</text>
+          <text x="98" y="349" class="ck-t ck-b">G4</text><text x="262" y="349" class="ck-t ck-b ck-end">G5</text>
+          {[16, 84, 276].map((x) => <circle cx={x} cy="378" r="5" class="ck-bolt" />)}
+          <text x="344" y="401" class="ck-t ck-s ck-rtl">גוף הרכב</text>
+          <g set:html={pinsHtml(pinsF)} />
         </g>
 
         <circle class="wd-probe" data-probe="red" r="9" cx="-20" cy="-20" />
         <circle class="wd-probe" data-probe="black" r="9" cx="-20" cy="-20" />
       </svg>
       <figcaption class="lab-cap">
+        <span><b>הצבעים:</b> <i class="ck-key ck-feed"></i>אדום: פלוס מהמצבר. <i class="ck-key ck-sw"></i>כחול: אחרי מתג או ממסר, וחוטי פיקוד ואות. <i class="ck-key ck-gnd"></i>שחור: חזרה לגוף הרכב, ודרכו למינוס המצבר. הנקודות הכתומות והחצים מראים את כיוון הזרם.</span>
         <span><b>מפל מתח:</b> בדק אדום בצד אחד של רכיב, שחור בצד השני, <b>כשהמעגל עובד</b>. חוט או מגע תקין: כמעט 0 V. מגע פתוח במעגל שלם: כל מתח המצבר עליו.</span>
         <span><b>NTC:</b> התנגדות יורדת כשהטמפרטורה עולה. החיישן והנגד שבמחשב הם מחלק מתח: <bdi dir="ltr">U = 5 · R / (2490 + R)</bdi>.</span>
         <span><b>צרכן נסתר:</b> <bdi dir="ltr">I = U / R</bdi> על הנתיך, ו־<bdi dir="ltr">Q = I · t</bdi> ביממה (Ah).</span>
@@ -316,7 +296,7 @@ const fuses: [string, string, number, number, number][] = [
     </figure>
 
     <div class="lab-side" data-js-only hidden>
-      <div class="meter" aria-label="מודד">
+      <div class="meter ck-meter" aria-label="מודד">
         <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
         <p class="meter-hint">בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.</p>
         <div class="meter-row cd-probes">
@@ -341,6 +321,9 @@ const fuses: [string, string, number, number, number][] = [
         <div class="meter-row cd-row-F" hidden>
           <button type="button" class="btn meter-sw" data-cd-brake aria-pressed="false">דוושת הבלם: <b>משוחררת</b></button>
           <button type="button" class="btn meter-sw" data-cd-lights aria-pressed="false">אורות: <b>כבויים</b></button>
+        </div>
+        <div class="meter-row cd-row-flow">
+          <button type="button" class="btn meter-sw" data-cd-flow aria-pressed="true">הצגת הזרם: <b>פועלת</b></button>
         </div>
       </div>
       <ol class="lab-dots" aria-label="משימות"></ol>
@@ -374,35 +357,31 @@ const fuses: [string, string, number, number, number][] = [
 </section>
 
 <style>
-  .cd .cd-c[hidden] { display: none; }
   .meter-row[hidden] { display: none; }
   .cd .cd-glow { fill: #facc15; opacity: 0; transition: opacity 0.3s; }
   .cd .cd-sw[data-sw='closed'] { display: none; }
   .cd.cd-on .cd-sw[data-sw='closed'] { display: inline; }
   .cd.cd-on .cd-sw[data-sw='open'] { display: none; }
-  .cd .cd-feed { stroke: #b91c1c; stroke-dasharray: 6 3; }
+  .cd .ck-c { font-family: ui-monospace, Consolas, monospace; }
   .cd .cd-scan { fill: #111827; }
   .cd .cd-scan-t { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #a7f3d0; direction: rtl; }
   .cd .cd-scan-v { font: 700 15px ui-monospace, Consolas, monospace; fill: #a7f3d0; }
   .cd .cd-dtc { fill: #fbbf24; }
   .cd .cd-fz { cursor: crosshair; outline: none; }
-  .cd .cd-fz-body { fill: #f1f5f9; stroke: #94a3b8; }
-  .cd .cd-fz:hover .cd-fz-body, .cd .cd-fz:focus-visible .cd-fz-body { fill: #dbeafe; stroke: #2563eb; }
-  .cd .cd-fz.on .cd-fz-body { stroke: #dc2626; stroke-width: 2.5; }
-  .cd .cd-fz-blade { fill: #fde68a; stroke: #92400e; }
-  .cd .cd-fz-blade[data-a='5'] { fill: #fdba74; }
-  .cd .cd-fz-blade[data-a='7.5'] { fill: #d6a77a; }
-  .cd .cd-fz-blade[data-a='10'] { fill: #fca5a5; }
-  .cd .cd-fz-blade[data-a='15'] { fill: #93c5fd; }
-  .cd .cd-mid { text-anchor: middle; }
-  .cd .cd-small { font-size: 11px; }
+  .cd .cd-fz-body { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.4; }
+  .cd .cd-fz:hover .cd-fz-body, .cd .cd-fz:focus-visible .cd-fz-body { fill: #dbeafe; stroke: #2563eb; stroke-width: 2.5; }
+  .cd .cd-fz.on .cd-fz-body { fill: #fef9c3; stroke: #b45309; stroke-width: 2.5; }
+  .cd .cd-load { fill: #fff; stroke: #475569; stroke-width: 1.4; }
+  .cd .cd-ring { display: none; fill: none; stroke-width: 3; }
+  .cd .cd-fz.on .cd-ring { display: inline; }
+  .cd .cd-ring[data-c='red'] { stroke: #dc2626; }
+  .cd .cd-ring[data-c='black'] { stroke: #111827; stroke-dasharray: 3 2; }
+  .cd .cd-clampr { fill: none; stroke: #c2410c; stroke-width: 3.5; }
   .cd-clamp, .cd-time { display: block; width: 100%; font-size: 0.9rem; }
   .cd-clamp b { font: 700 1.05rem ui-monospace, Consolas, monospace; color: #fde68a; }
   .cd-tbtns { display: flex; flex-wrap: wrap; gap: 6px; }
   .cd-tbtns .btn[aria-pressed='true'] { outline: 3px solid #facc15; }
-  .cd .cd-arm[hidden] { display: none; }
-  .cd .cd-blade { fill: #93c5fd; stroke: #1e3a8a; stroke-width: 1; }
-  .cd .cd-frame { fill: #f1f5f9; stroke: #1f2937; stroke-width: 1.4; }
+  .cd .cd-frame { fill: #f1f5f9; stroke: #1f2937; stroke-width: 1.8; }
   .cd .cd-glass { fill: #bfdbfe; stroke: #2563eb; }
   .cd .cd-glow-r { fill: #ef4444; }
   .cd .cd-flk { animation: cd-flick 1.3s steps(1) infinite; }
@@ -414,7 +393,9 @@ const fuses: [string, string, number, number, number][] = [
   import {
     solve, OPEN, EMF, type R, solveFan, fanCoils, fanSpeed, fanLowIdeal, FAN_DEF, solveWin, winCoils, winDrive, winMove,
     solveLamps, lampPower, type FanFault, type WinFault, type WinDir, type LampFault,
+    BRAKE_R, TAIL_R, WIN_RM,
   } from '../../lib/circuitDiag';
+  import { setFlow } from '../../lib/circuit-kit';
   const root = document.querySelector<HTMLElement>('[data-lab="circuit-diag"]');
   if (root) init(root);
 
@@ -431,6 +412,15 @@ const fuses: [string, string, number, number, number][] = [
     };
     const probe: Record<'red' | 'black', string> = { red: '', black: 'GND' };
     let use: 'red' | 'black' = 'red';
+    let flow = true; // הצגת הזרם: פועלת במעגל תקין. במשימת תקלה היא כבויה, כדי לא לגלות את התשובה, ואפשר להדליק אותה
+    const TITLE: Record<C, string> = {
+      A: 'מעגל פנסים: מצבר, נתיך F1, מתג S1, מחבר C1, שני פנסים במקביל, וחזרה דרך ההארקה G1 וגוף הרכב למינוס המצבר',
+      B: 'שני חיישני טמפרטורה מסוג NTC. כל אחד מקבל 5 וולט דרך נגד במחשב, ושניהם חוזרים להארקה משותפת דרך הצומת S2',
+      C: 'תיבת נתיכים: שמונה נתיכים מקבלים פלוס מהמצבר, וכל אחד מזין צרכן אחר. משני צדי כל נתיך יש נקודת בדיקה. צבת זרם על כבל ההארקה של המצבר',
+      D: 'מאוורר רדיאטור: הממסר K1 מזין אותו דרך הנגד R1 במהירות נמוכה, והממסר K2 ישירות במהירות גבוהה. מחשב המנוע מאריק את הדק 85 של כל ממסר. החזרה דרך ההארקה G2',
+      E: 'חלון חשמלי: שני ממסרים מחליפים, K3 ו־K4. במנוחה שני צדי המנוע מחוברים להארקה דרך 87a. ממסר שמופעל מחבר את הצד שלו לפלוס דרך 87',
+      F: 'פנסים אחוריים: בכל צד נורה עם חוט אורות של 5 וואט וחוט בלם של 21 וואט, עם נקודה משותפת והארקה, G4 משמאל ו־G5 מימין. מתג הבלם S2 ומתג האורות S3 מקבלים פלוס דרך הנתיך F4',
+    };
 
     // פתרון הצמתים (חוק קירכהוף) נמצא ב־src/lib/circuitDiag.ts
     const LAMP = 2.62; // 55 W ב־12 V, חוט להט חם (להמחשה)
@@ -491,10 +481,10 @@ const fuses: [string, string, number, number, number][] = [
     // תנועה: סיבוב המאוורר ותנועת החלון (בלי אנימציה כשמבקשים תנועה מופחתת)
     let raf = 0, last = 0, ang = 0, pos = 0.5;
     const drawMotion = () => {
-      svg.querySelector('[data-fan]')!.setAttribute('transform', `rotate(${ang.toFixed(1)} 190 296)`);
+      svg.querySelector('[data-fan]')!.setAttribute('transform', `rotate(${ang.toFixed(1)})`);
       const g = svg.querySelector('[data-glass]')!;
-      g.setAttribute('y', String(74 + (1 - pos) * 136));
-      g.setAttribute('height', String(Math.max(0.1, pos * 136)));
+      g.setAttribute('y', String(79 + (1 - pos) * 118));
+      g.setAttribute('height', String(Math.max(0.1, pos * 118)));
     };
     const loop = (t: number) => {
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
@@ -518,7 +508,38 @@ const fuses: [string, string, number, number, number][] = [
       drawMotion();
       if (!raf && !still()) raf = requestAnimationFrame(loop);
     };
-    const pinName = (p: string) => (p === 'GND' ? 'גוף הרכב' : svg.querySelector<SVGElement>(`.cd-c[data-c="${st.c}"] [data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר');
+    const pinEl = (p: string) => svg.querySelector<SVGElement>(`.cd-c[data-c="${st.c}"] [data-pin="${p}"]`);
+    const pinName = (p: string) => (p === 'GND' ? 'גוף הרכב' : pinEl(p)?.dataset.name ?? 'לא מחובר');
+    // כיתוב ליד כל נורה, כדי שהמצב לא יובן רק מהצבע
+    const lit = (k: string, r: number) => (svg.querySelector(`[data-lit="${k}"]`)!.textContent = r < 0.003 ? 'כבוי' : r < 0.75 ? 'חלש' : 'מאיר');
+    // הזרם בכל קטע (A), מתוך המתחים שחושבו. חיובי = בכיוון שבו הקטע צויר
+    const paintFlow = () => {
+      const all: Record<string, number> = {}, f = { A: st.fa, B: st.fb, C: '', D: st.fd, E: st.fe, F: st.ff }[st.c];
+      if (st.c === 'A') {
+        all['1'] = (VA.L1p - VA.L1n) / LAMP; all['2'] = st.fa === 'bulb2' ? 0 : (VA.L2p - VA.L2n) / LAMP; all.m = all['1'] + all['2'];
+      } else if (st.c === 'B') { // זרמים של מיליאמפר: מוכפלים כדי שייראו
+        const k = 300;
+        all.e1 = k * (VB.V5 - VB.E1) / RP; all.a1 = k * (VB.V5 - VB.E2) / RP; all.e2 = k * (VB.T1 - VB.T2) / ntc(ECT); all.a2 = k * (VB.A1 - VB.A2) / ntc(IAT); all.g = all.e2 + all.a2;
+      } else if (st.c === 'D') {
+        all.f = (VD.Mp - VD.Mn) / st.rm; all.k1 = st.fd === 'rs' ? 0 : (VD.Ra - VD.Rb) / st.rs; all.k2 = all.f - all.k1;
+        all.c1 = (VD.K1_86 - VD.K1_85) / 80; all.c2 = (VD.K2_86 - VD.K2_85) / 80;
+        all.b2 = all.k2 + all.c2; all.b1 = all.b2 + all.c1; all.m = all.b1 + all.k1;
+      } else if (st.c === 'E') {
+        const wc = winCoils(st.win, st.fe), i = st.fe === 'mopen' ? 0 : (VE.MA - VE.MB) / WIN_RM;
+        all.c3 = wc.k3 ? 0.16 : 0; all.c4 = wc.k4 ? 0.16 : 0; all.w = i;
+        all.f3 = all.n4 = Math.max(0, i); all.f4 = all.n3 = Math.max(0, -i); all.g = Math.abs(i); all.gb = all.g + all.c4; all.m = Math.abs(i) + all.c3 + all.c4;
+      } else if (st.c === 'F') {
+        const lp = lampPower(VF, st.ff);
+        all.tl = lp.iTL; all.tr = lp.iTR; all.bl = st.ff === 'bl' ? 0 : (VF.BL - VF.NL) / BRAKE_R; all.br = (VF.BR - VF.NR) / BRAKE_R;
+        all.s2 = all.bl + all.br; all.s3 = all.tl + all.tr; all.all = all.s2 + all.s3; all.gl = all.tl + all.bl; all.gr = all.tr + all.br;
+      }
+      svg.querySelectorAll<SVGElement>(`.cd-c[data-c="${st.c}"] .ck-dots`).forEach((el) => setFlow(svg.querySelector(`.cd-c[data-c="${st.c}"]`)!, el.dataset.flow!, flow ? all[el.dataset.flow!] ?? 0 : 0));
+      svg.classList.toggle('ck-still', still());
+      const b = root.querySelector<HTMLElement>('[data-cd-flow]')!;
+      b.setAttribute('aria-pressed', String(flow));
+      b.innerHTML = `הצגת הזרם: <b>${flow ? 'פועלת' : f ? 'כבויה (רמז)' : 'כבויה'}</b>`;
+      b.parentElement!.hidden = st.c === 'C';
+    };
     const fmtV = (u: number) => `${(Math.abs(u) < 0.005 ? 0 : u).toFixed(2)} V`;
 
     const paint = () => {
@@ -526,7 +547,11 @@ const fuses: [string, string, number, number, number][] = [
       VD = solveFan({ speed: st.fan, fault: st.fd, rs: st.rs, rm: st.rm });
       VE = solveWin(st.win, st.fe);
       VF = solveLamps(st.brake, st.lights, st.ff);
-      svg.querySelectorAll<SVGGElement>('.cd-c').forEach((g) => g.toggleAttribute('hidden', g.dataset.c !== st.c));
+      svg.querySelectorAll<SVGGElement>('.cd-c').forEach((g) => {
+        g.toggleAttribute('hidden', g.dataset.c !== st.c);
+        if (g.dataset.c === st.c) svg.setAttribute('viewBox', `0 0 360 ${g.dataset.h}`);
+      });
+      svg.querySelector('title')!.textContent = TITLE[st.c];
       root.querySelector<HTMLElement>('.cd-probes')!.hidden = st.c === 'C';
       (['A', 'C', 'D', 'E', 'F'] as const).forEach((c) => (root.querySelector<HTMLElement>(`.cd-row-${c}`)!.hidden = st.c !== c));
       // ד. מאוורר
@@ -538,7 +563,7 @@ const fuses: [string, string, number, number, number][] = [
       fanBtn.querySelector('b')!.textContent = ['כבוי', 'מהירות נמוכה', 'מהירות גבוהה'][st.fan];
       // ה. חלון
       const wc = winCoils(st.win, st.fe);
-      setArm('K3', wc.k3); setArm('K4', wc.k4);
+      setArm('K3', wc.k3); setArm('K4', wc.k4); setArm('SU', st.win === 'up'); setArm('SD', st.win === 'down');
       svg.querySelector('[data-win-t]')!.textContent = WIN_T[winMove(winDrive(VE, st.fe))];
       root.querySelectorAll<HTMLElement>('[data-cd-win]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cdWin === st.win)));
       // ו. פנסים אחוריים: עוצמת האור לפי ההספק בפועל ביחס להספק הנקוב
@@ -550,6 +575,7 @@ const fuses: [string, string, number, number, number][] = [
         const r = lp[k] / w, el = svg.querySelector<SVGElement>(`[data-glow="${k}"]`)!;
         el.style.opacity = String(r < 0.003 ? 0 : Math.min(0.9, Math.sqrt(r) * 0.9));
         el.classList.toggle('cd-flk', flick && r >= 0.003 && r < 0.6);
+        lit(k, r);
       });
       const bb = root.querySelector<HTMLElement>('[data-cd-brake]')!, lb = root.querySelector<HTMLElement>('[data-cd-lights]')!;
       bb.setAttribute('aria-pressed', String(st.brake)); bb.querySelector('b')!.textContent = st.brake ? 'לחוצה' : 'משוחררת';
@@ -564,6 +590,7 @@ const fuses: [string, string, number, number, number][] = [
         const u = VA[p] - VA[nn];
         const pw = st.fa === 'bulb2' && k === '2' ? 0 : (u * u) / LAMP;
         svg.querySelector<SVGElement>(`[data-glow="${k}"]`)!.style.opacity = String(Math.max(0, Math.min(0.9, (pw / 55) ** 2 * 0.9)));
+        lit(k, pw / 55);
       });
       // סורק
       const e = ecuReads(VB.E1 - VB.E3), a = ecuReads(VB.E2 - VB.E3);
@@ -585,14 +612,16 @@ const fuses: [string, string, number, number, number][] = [
         b.setAttribute('aria-pressed', String(use === c));
         b.querySelector('span:last-child')!.textContent = probe[c] ? pinName(probe[c]) : 'לא מחובר';
         const dot = svg.querySelector(`[data-probe="${c}"]`)!;
-        const pin = st.c === 'C' ? null : svg.querySelector<SVGCircleElement>(`.cd-c[data-c="${st.c}"] [data-pin="${probe[c]}"]`);
-        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
-        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+        const pin = st.c === 'C' ? null : pinEl(probe[c]);
+        dot.setAttribute('cx', pin?.dataset.x ?? '-20');
+        dot.setAttribute('cy', pin?.dataset.y ?? '-20');
       });
+      paintFlow();
       kick();
     };
 
     root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paint(); }));
+    root.querySelector('[data-cd-flow]')!.addEventListener('click', () => { flow = !flow; paint(); });
     root.querySelector('[data-cd-sw]')!.addEventListener('click', () => { st.on = !st.on; paint(); });
     root.querySelector('[data-cd-fan]')!.addEventListener('click', () => { st.fan = ((st.fan + 1) % 3) as 0 | 1 | 2; paint(); });
     root.querySelectorAll<HTMLElement>('[data-cd-win]').forEach((b) => b.addEventListener('click', () => {
@@ -602,7 +631,7 @@ const fuses: [string, string, number, number, number][] = [
     root.querySelector('[data-cd-brake]')!.addEventListener('click', () => { st.brake = !st.brake; paint(); });
     root.querySelector('[data-cd-lights]')!.addEventListener('click', () => { st.lights = !st.lights; paint(); });
     root.querySelectorAll<HTMLElement>('[data-min]').forEach((b) => b.addEventListener('click', () => { st.min = Number(b.dataset.min); paint(); }));
-    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+    svg.querySelectorAll<SVGElement>('.ck-pin').forEach((el) => {
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'נקודת מדידה ' + el.dataset.name);
@@ -622,6 +651,7 @@ const fuses: [string, string, number, number, number][] = [
         fan: 0, fd: '', rs: FAN_DEF.rs, rm: FAN_DEF.rm, win: '', fe: '', brake: false, lights: false, ff: '',
       }, s);
       probe.red = ''; probe.black = 'GND'; use = 'red'; pos = 0.5;
+      flow = !(st.fa || st.fb || st.fd || st.fe || st.ff);
       paint();
     };
     const any = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -959,6 +989,7 @@ const fuses: [string, string, number, number, number][] = [
             const x = selF.value;
             if (st.c === 'A') st.fa = x as FaultA; else if (st.c === 'B') st.fb = x as FaultB; else if (st.c === 'D') st.fd = x as FanFault;
             else if (st.c === 'E') st.fe = x as WinFault; else if (st.c === 'F') st.ff = x as LampFault; else { st.leak = x; st.leakmA = 250; }
+            flow = !x || st.c === 'C';
             paint();
           });
           fill();
