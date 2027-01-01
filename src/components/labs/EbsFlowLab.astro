@@ -257,7 +257,7 @@ const dots = dot(185, 74, 'd-air') + dot(185, 348, 'd-air') + dot(256, 74, 'd-ai
   .eb .eb-lamp { fill: #e2e8f0; stroke: #64748b; }
   .eb.eb-backup .eb-lamp { fill: #f59e0b; stroke: #92400e; stroke-width: 2.5; }
   .eb .eb-mode { font-weight: 700; fill: #166534; }
-  .eb.eb-backup .eb-mode { fill: #9a3412; }
+  .eb.eb-backup .eb-mode, .eb.f-supply .eb-mode { fill: #9a3412; }
   .eb .eb-x { stroke: #dc2626; stroke-width: 3; display: none; }
   .eb.f-ecu .eb-x-ecu, .eb.f-fuse .eb-x-fuse { display: inline; }
   .eb.f-ecu .eb-ecu { stroke: #dc2626; }
@@ -366,7 +366,7 @@ const dots = dot(185, 74, 'd-air') + dot(185, 348, 'd-air') + dot(256, 74, 'd-ai
       svg.classList.toggle('eb-backup', O.mode === 'backup');
       svg.classList.toggle('eb-still', still());
       ['ecu', 'fuse', 'supply'].forEach((f) => svg.classList.toggle('f-' + f, st.fault === f));
-      svg.querySelector('.eb-mode')!.textContent = O.mode === 'backup' ? 'גיבוי פנאומטי: אוויר בלבד' : 'מצב רגיל: הפקודה בחשמל';
+      svg.querySelector('.eb-mode')!.textContent = O.mode === 'backup' ? 'גיבוי פנאומטי: אוויר בלבד' : O.trailerAuto ? 'הקו האדום נקרע: הנגרר נבלם' : 'מצב רגיל: הפקודה בחשמל';
       root.querySelector('.eb-pv')!.textContent = `${Math.round(st.pedal * 100)}%`;
       const lb = root.querySelector<HTMLElement>('.eb-load-b')!;
       lb.querySelector('b')!.textContent = st.load === 'loaded' ? 'טעונה' : 'ריקה';
@@ -451,7 +451,7 @@ const dots = dot(185, 74, 'd-air') + dot(185, 348, 'd-air') + dot(256, 74, 'd-ai
     const NAME: Record<Circuit, string> = { f: 'הקדמי', r: 'האחורי', t: 'של הנגרר' };
     const backupOpts: Option[] = [
       { t: 'הבלמים עובדים באוויר בלבד: בלי ABS, בלי חלוקה לפי עומס, ובתגובה איטית יותר', ok: true, why: 'נכון! הדוושה מפעילה את הבלמים דרך מעגל הגיבוי, כמו במערכת אוויר רגילה. נדלקת נורית תקלה. הזיזו את הדוושה וראו שהלחץ עולה לאט יותר.' },
-      { t: 'אין בלמים בכלל, עד שמחליפים את הנתיך', why: 'לא. האנרגיה לבלימה היא אוויר, והוא עדיין במכלים. בכל EBS יש גיבוי פנאומטי מהדוושה.' },
+      { t: 'אין בלמים בכלל, עד שמחליפים את הנתיך', why: 'לא. האנרגיה לבלימה היא אוויר, והוא עדיין במכלים. במערכת הזאת יש גיבוי פנאומטי מהדוושה.' },
       { t: 'הכול עובד כרגיל, רק נדלקת נורית', why: 'לא. בלי היחידה אין מי שיחשב ABS או חלוקה לפי עומס. נשארת בלימה באוויר בלבד.' },
       { t: 'הבלמים ננעלים מיד, והמשאית נעצרת', why: 'לא. המערכת לא בולמת לבד. הנהג ממשיך לבלום בדוושה, דרך מעגל הגיבוי.' },
     ];
@@ -504,7 +504,7 @@ const dots = dot(185, 74, 'd-air') + dot(185, 348, 'd-air') + dot(256, 74, 'd-ai
         id: 'bv-find', title: 'שסתום הגיבוי',
         setup: () => reset({ pedal: 0.5 }),
         find: {
-          bv: [true, 'נכון! שסתום הגיבוי חוסם את מעגל הגיבוי לסרן האחורי כל זמן שה־EBS תקין (הפס האדום). למה? במעגל הגיבוי <b>אין וסת לפי עומס</b>, והוא עלול לבלום חזק מדי את הסרן האחורי, למשל במשאית ריקה. בגיבוי השסתום נפתח (ירוק): לחצו "נתיך שרוף" וראו.'],
+          bv: [true, 'נכון! שסתום הגיבוי חוסם את מעגל הגיבוי לסרן האחורי כל זמן שה־EBS תקין: הריבוע שמול הקווים הוא הריבוע החסום. למה? במעגל הגיבוי <b>אין וסת לפי עומס</b>, והוא עלול לבלום חזק מדי את הסרן האחורי, למשל במשאית ריקה. בגיבוי הסליל לא מקבל חשמל, והקפיץ מעביר את השסתום לריבוע הפתוח: לחצו "נתיך שרוף" וראו.'],
           modF: [false, 'לא. המודולטור הקדמי מקבל גם אוויר גיבוי, אבל השאלה על <b>הסרן האחורי</b>. חפשו רכיב בקו המקווקו שיורד מהדוושה.'],
           modR: [false, 'קרוב: אוויר הגיבוי מגיע למודולטור האחורי, אבל לפני כן הוא עובר ברכיב שחוסם אותו. עקבו אחרי הקו המקווקו מהדוושה.'],
           pedal: [false, 'לא. בדוושה נוצר לחץ הגיבוי. הוא נחסם בהמשך הדרך לסרן האחורי.'],
