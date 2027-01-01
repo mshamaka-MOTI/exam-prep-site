@@ -13,7 +13,7 @@
    למטה: מהירות ולחץ לאורך הצינור, ועמודות האנרגיה p + ½ρv² בשלושה חתכים.
    זרימה אידאלית: בלי חיכוך ובלי דחיסות. המספרים לדוגמה בלבד.
    ========================================================================= */
-:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --v:#d9730d; --p:#2f6fd6; }
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --v:#b45309; --p:#1d4ed8; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
 #app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
@@ -21,38 +21,43 @@ header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:is(button, input):focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+/* ברוחב מלא: שני הציורים זה ליד זה. בטלפון: הציור, הגרף, ההפעלה והמספרים */
+@media (min-width: 560px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } .card svg { flex: 1 1 0; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg { display: block; width: 100%; height: auto; flex: none; min-height: 0; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
 .bar label { flex: 1 1 200px; display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); min-width: 0; }
 .bar label span { white-space: nowrap; }
 .bar label output { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 700; min-width: 5.2em; direction: ltr; text-align: start; }
-.bar input[type=range] { flex: 1; min-width: 80px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 90px; min-height: 44px; accent-color: var(--ink); }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .78rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
 .reads dd.v { color: var(--v); } .reads dd.p { color: var(--p); } .reads dd.ok { color: #15803d; } .reads dd.bad { color: #b42318; }
-@media (max-width: 560px) {
-  #app { padding: 4px; gap: 5px; }
+body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע בדף השיעור, מתחת למודל */
+@media (max-width: 559px) {
+  html, body, #app { height: auto; }
+  #app { padding: 2px; gap: 5px; }
+  main { flex: none; gap: 5px; }
+  .card { padding: 4px 0; }
   .reads { grid-template-columns: repeat(3, 1fr); }
   .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
+  body[data-layout="figure"] .reads { display: none; } /* אותם ערכים מופיעים בדף השיעור, מתחת למודל */
+  .card h2 { font-size: .9rem; margin-inline: 8px; }
   .reads dd { font-size: .9rem; }
   .bar label { flex-basis: 100%; }
 }
@@ -71,11 +76,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   <main>
     <section class="card" aria-label="הצינור">
       <h2><span id="phaseName">ונטורי</span><small id="note"></small></h2>
-      <svg id="sys" viewBox="0 0 400 230" role="img" aria-label="צינור אופקי עם הצרה באמצע. חלקיקים זורמים משמאל לימין ומאיצים בחלק הצר. מעל הצינור שלוש עמודות לחץ: לפני ההצרה, בצוואר ואחריה. בצוואר העמודה הנמוכה ביותר"></svg>
+      <svg id="sys" viewBox="0 0 320 272" role="img" aria-label="צינור אופקי עם הצרה באמצע. חלקיקים זורמים משמאל לימין ומאיצים בחלק הצר. מעל הצינור שלוש עמודות לחץ: לפני ההצרה, בצוואר ואחריה. בצוואר העמודה הנמוכה ביותר. בתרחיש המאייד: שלושה מדי תת־לחץ, ומתחת לצוואר תא מצוף וצינורית דלק"></svg>
     </section>
     <section class="card">
       <h2><span id="scTitle"></span><small>מהירות, לחץ ואנרגיה לאורך הצינור</small></h2>
-      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="שני גרפים לאורך הצינור: למעלה המהירות, שעולה בצוואר. למטה הלחץ, שיורד בצוואר. מימין שלוש עמודות בחתכים 1, 2 ו־3: לחץ סטטי בכחול ולחץ דינמי בכתום. הגובה הכולל שווה בשלושתן"></svg>
+      <svg id="g" viewBox="0 0 320 252" role="img" aria-label="שני גרפים לאורך הצינור: למעלה המהירות, שעולה בצוואר. למטה הלחץ, שיורד בצוואר. מימין שלוש עמודות בחתכים 1, 2 ו־3: לחץ סטטי בכחול ולחץ דינמי בכתום. הגובה הכולל שווה בשלושתן"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -99,21 +104,23 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const G0 = 9.81;
 const SC = [
-  { title: 'צינור ונטורי', fluid: 'מים', rho: 1000, D1: 40, p1: 60000, q: [0.5, 2.5, 0.1, 1.5], d: [18, 40, 1, 20], pxV: 24,
+  { title: 'צינור ונטורי', fluid: 'מים', rho: 1000, D1: 40, p1: 60000, q: [0.5, 2.5, 0.1, 1.5], d: [18, 40, 1, 20], pxV: 19,
     info: 'מים בצינור של 40 mm, לחץ בכניסה 60 kPa. בצוואר השטח קטן, ולכן המהירות גדלה (רציפות) והלחץ יורד (ברנולי). אחרי ההצרה הצינור מתרחב, המהירות חוזרת והלחץ עולה בחזרה. בזרימה אידאלית, בלי חיכוך, p₃ = p₁. הערכים לדוגמה.' },
-  { title: 'מאייד (קרבורטור)', fluid: 'אוויר', rho: 1.2, D1: 32, p1: 0, q: [2, 35, 1, 20], d: [20, 28, 1, 24], pxV: 2.4, rhoF: 740, lift: 0.015,
+  { title: 'מאייד (קרבורטור)', fluid: 'אוויר', rho: 1.2, D1: 32, p1: 0, q: [2, 35, 1, 20], d: [20, 28, 1, 24], pxV: 1.9, rhoF: 740, lift: 0.015,
     info: 'אוויר מהמסנן עובר במאייד בדרך לסעפת היניקה. בצוואר האוויר מהיר ותת־הלחץ גדול, והוא יונק דלק מתא המצוף דרך הפייה. בספיקה נמוכה (סרק) תת־הלחץ קטן מדי ולא נשאב דלק, ולכן במאייד יש מעגל סרק נפרד. מצויר אופקית לנוחות. הערכים לדוגמה.' },
 ];
 // חלוקת הצינור בציור (פיקסלים): כניסה, התכנסות, צוואר, התפשטות (ארוכה יותר, כמו בונטורי אמיתי), יציאה
-const CY = 132, R1 = 26, XA = 18, XB = 382, X1 = 64, X2 = 200, X3 = 356;
+let CY = 164;                                                    // ציר הצינור: במים נמוך יותר, כדי לפנות מקום לעמודות הלחץ
+const R1 = 29, XA = 6, XB = 314, X1 = 52, X2 = 158, X3 = 256;
 const cos01 = (u) => (1 - Math.cos(Math.PI * clamp(u, 0, 1))) / 2;
 function rOf(x, r2) {
-  if (x < 118) return R1;
-  if (x < 172) return R1 + (r2 - R1) * cos01((x - 118) / 54);
-  if (x < 228) return r2;
-  if (x < 326) return r2 + (R1 - r2) * cos01((x - 228) / 98);
+  if (x < 92) return R1;
+  if (x < 136) return R1 + (r2 - R1) * cos01((x - 92) / 44);
+  if (x < 180) return r2;
+  if (x < 246) return r2 + (R1 - r2) * cos01((x - 180) / 66);
   return R1;
 }
+const BLUE = '#1d4ed8', RED = '#b42318', INK = '#1c2333', ORG = '#b45309';
 let cur = 0, Q = 1.5, d2 = 20;                                    // Q ב־L/s, d2 ב־mm
 const st = () => {
   const S = SC[cur];
@@ -151,7 +158,7 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13, fill: o.fill || '#475569', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 const vColor = (u) => { u = clamp(u, 0, 1); const a = [47, 111, 214], b = [217, 45, 32]; return `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * u)).join(',')})`; };
 
 /* =========================================================================
@@ -159,6 +166,7 @@ const vColor = (u) => { u = clamp(u, 0, 1); const a = [47, 111, 214], b = [217, 
    ========================================================================= */
 const sys = document.getElementById('sys');
 let D = {};
+const LEV = 224, XT = 179;                                        // מאייד: גובה הדלק בתא המצוף, וצינורית הדלק
 const NP = 90;
 let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 let parts = [];
@@ -171,69 +179,69 @@ function seedParts() {
 let fuelDrops = [];
 function buildSys() {
   sys.replaceChildren();
-  const s = st(), S = s.S;
+  CY = cur === 0 ? 164 : 150;
+  const s = st();
   D = {};
   // תוכן הצינור ודפנות
   D.fill = el('path', { fill: cur === 1 ? '#f3f6fb' : '#e4f0fd' }, sys);
   D.cols = el('g', {}, sys);
+  // חתכים 1, 2, 3. המספרים והקטרים מתחת לצינור, מחוץ לחלקיקים
+  [X1, X2, X3].forEach((x) => el('line', { x1: x, y1: CY - R1 - 2, x2: x, y2: CY + R1 + 4, stroke: '#7c8799', 'stroke-width': 1.3, 'stroke-dasharray': '3 3' }, sys));
   D.pg = el('g', {}, sys);
   D.fuelG = el('g', {}, sys);
-  D.wallT = el('path', { fill: 'none', stroke: '#3a4152', 'stroke-width': 2.2 }, sys);
-  D.wallB = el('path', { fill: 'none', stroke: '#3a4152', 'stroke-width': 2.2 }, sys);
-  D.dots = parts.map(() => el('circle', { r: 1.9 }, D.pg));
-  // כיוון הזרימה ותוויות
-  el('path', { d: `M${XA + 2},${CY + R1 + 22} h30 m-6,-4 l6,4 l-6,4`, fill: 'none', stroke: '#5b6576', 'stroke-width': 1.4 }, sys);
-  lbl(sys, XA + 40, CY + R1 + 25, cur === 1 ? 'אוויר מהמסנן' : 'זרימה', { size: 8, anchor: 'start' });
-  // חתכים 1, 2, 3
-  D.secLbl = [X1, X2, X3].map((x, i) => {
-    el('line', { x1: x, y1: CY - R1 - 2, x2: x, y2: CY + R1 + 2, stroke: '#9aa3b2', 'stroke-dasharray': '2 2' }, sys);
-    el('circle', { cx: x, cy: CY + R1 + 9, r: 6, fill: '#1c2333' }, sys);
-    lbl(sys, x, CY + R1 + 12, `${i + 1}`, { size: 8, bold: true, fill: '#fff', halo: false });
-    return null;
+  D.wallT = el('path', { fill: 'none', stroke: INK, 'stroke-width': 3 }, sys);
+  D.wallB = el('path', { fill: 'none', stroke: INK, 'stroke-width': 3 }, sys);
+  D.dots = parts.map(() => el('circle', { r: 2.3 }, D.pg));
+  const yN = CY + R1 + 15;
+  [X1, X2, X3].forEach((x, i) => {
+    el('circle', { cx: x, cy: yN, r: 9.5, fill: INK }, sys);
+    lbl(sys, x, yN + 4.5, `${i + 1}`, { bold: true, fill: '#fff', halo: false });
   });
-  D.dLbl1 = lbl(sys, X1 + 32, CY + 3, '', { size: 8, fill: '#1c2333', bold: true });
-  D.dLbl2 = lbl(sys, cur === 1 ? X2 - 6 : X2, CY + R1 + 24, '', { size: 8, fill: '#1c2333', bold: true, anchor: cur === 1 ? 'end' : 'middle' });
+  D.dLbl1 = lbl(sys, X1, yN + 27, '', { fill: INK, bold: true });
+  D.dLbl2 = lbl(sys, cur === 1 ? XT - 7 : X2, yN + 27, '', { fill: INK, bold: true, anchor: cur === 1 ? 'end' : 'middle' });
+  const flow = (x, y, t, a) => { el('path', { d: `M${x},${y} h26 m-8,-5 l8,5 l-8,5`, fill: 'none', stroke: '#475569', 'stroke-width': 2, 'stroke-linejoin': 'round' }, sys); if (t) lbl(sys, x + (a === 'end' ? -6 : 34), y + 4.5, t, { anchor: a }); };
   if (cur === 0) {
+    flow(10, 260, 'כיוון הזרימה', 'start');
     // עמודות לחץ (פיאזומטרים): גובה המים בעמודה h = p / (ρ·g), נמדד מציר הצינור
-    D.K = 19;                                                      // פיקסלים למטר
-    D.tubes = [X1, X2, X3].map((x, i) => {
-      const tube = el('rect', { x: x - 5, y: 10, width: 10, fill: '#fff', stroke: '#5b6576', 'stroke-width': 1 }, D.cols);
-      const water = el('rect', { x: x - 4, width: 8, fill: '#6aa6ec' }, D.cols);
-      const t = lbl(sys, x + (i === 2 ? -8 : 8), 0, '', { size: 8, anchor: i === 2 ? 'end' : 'start', fill: '#2f6fd6', bold: true });
+    D.K = 20.4;                                                    // פיקסלים למטר
+    for (let m = 0; m <= 6; m += 2) { const y = CY - m * D.K; if (m !== 0) { el('line', { x1: 27, y1: y, x2: 314, y2: y, stroke: '#e3e7ee' }, D.cols); lbl(D.cols, 24, y + 4, `${m} m`, { size: 12, anchor: 'end' }); } }
+    D.tubes = [X1, X2, X3].map((x) => {
+      const tube = el('rect', { x: x - 7, y: 24, width: 14, fill: '#fff', stroke: '#475569', 'stroke-width': 1.6 }, D.cols);
+      const water = el('rect', { x: x - 5.5, width: 11, fill: '#6aa6ec' }, D.cols);
+      const t = lbl(sys, x, 15, '', { fill: BLUE, bold: true });
       return { x, tube, water, t };
     });
-    for (let m = 0; m <= 6; m += 2) { const y = CY - m * D.K; el('line', { x1: 22, y1: y, x2: 30, y2: y, stroke: '#9aa3b2' }, D.cols); if (m) lbl(D.cols, 33, y + 3, `${m} m`, { size: 7, anchor: 'start' }); }
-    D.dh = el('path', { fill: 'none', stroke: '#b42318', 'stroke-width': 1, 'stroke-dasharray': '3 2' }, sys);
-    D.dhT = lbl(sys, 0, 0, '', { size: 8, fill: '#b42318', bold: true, anchor: 'start' });
-    lbl(sys, XB - 4, CY + R1 + 25, `ρ = ${S.rho} kg/m³`, { size: 7.5, anchor: 'end' });
+    D.dh = el('path', { fill: 'none', stroke: RED, 'stroke-width': 1.6 }, sys);
+    D.dhT = lbl(sys, 0, 0, '', { fill: RED, bold: true, anchor: 'start' });
   } else {
     // מדי תת־לחץ (mbar מתחת לאטמוספרה), תא מצוף, פיית דלק ומצערת
+    lbl(sys, 160, 14, 'תת־לחץ ב־mbar, סקאלה ⁦0–80⁩', {});
     D.gauges = [X1, X2, X3].map((x) => {
-      el('line', { x1: x, y1: 60, x2: x, y2: CY - R1, stroke: '#5b6576', 'stroke-width': 2 }, D.cols);
-      el('circle', { cx: x, cy: 42, r: 19, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.3 }, D.cols);
-      for (let k = 0; k <= 8; k++) { const a = (-120 + k * 30) * Math.PI / 180; el('line', { x1: x + 15 * Math.sin(a), y1: 42 - 15 * Math.cos(a), x2: x + 18 * Math.sin(a), y2: 42 - 18 * Math.cos(a), stroke: '#3a4152', 'stroke-width': k % 2 ? 0.6 : 1 }, D.cols); }
-      lbl(D.cols, x - 9, 54, '0', { size: 6, halo: false }); lbl(D.cols, x + 9, 54, '80', { size: 6, halo: false });
-      const n = el('line', { x1: x, y1: 42, x2: x, y2: 27, stroke: '#b42318', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, D.cols);
-      el('circle', { cx: x, cy: 42, r: 2, fill: '#3a4152' }, D.cols);
-      const t = lbl(D.cols, x, 14, '', { size: 8, bold: true, fill: '#2f6fd6' });
-      return { x, n, t };
+      const tap = el('line', { x1: x, y1: 88, x2: x, y2: CY - R1, stroke: '#475569', 'stroke-width': 3 }, D.cols);
+      el('circle', { cx: x, cy: 66, r: 23, fill: '#fff', stroke: INK, 'stroke-width': 1.8 }, D.cols);
+      for (let k = 0; k <= 8; k++) { const a = (-120 + k * 30) * Math.PI / 180; el('line', { x1: x + 17 * Math.sin(a), y1: 66 - 17 * Math.cos(a), x2: x + 21 * Math.sin(a), y2: 66 - 21 * Math.cos(a), stroke: INK, 'stroke-width': k % 2 ? 0.9 : 1.6 }, D.cols); }
+      const n = el('line', { x1: x, y1: 66, x2: x, y2: 48, stroke: RED, 'stroke-width': 2.4, 'stroke-linecap': 'round' }, D.cols);
+      el('circle', { cx: x, cy: 66, r: 3, fill: INK }, D.cols);
+      const t = lbl(D.cols, x, 37, '', { size: 14, bold: true, fill: BLUE });
+      return { x, n, t, tap };
     });
-    lbl(sys, 2, 7, 'תת־לחץ, mbar', { size: 7, anchor: 'start' });
     // תא המצוף מתחת לצוואר וצינורית אל הפייה במרכז הצוואר
-    el('rect', { x: 236, y: 184, width: 64, height: 34, rx: 3, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.3 }, D.fuelG);
-    el('rect', { x: 237, y: 198, width: 62, height: 19, fill: '#f6c453', opacity: 0.85 }, D.fuelG);
-    el('rect', { x: 256, y: 192, width: 22, height: 8, rx: 3, fill: '#cfd6e2', stroke: '#3a4152', 'stroke-width': 0.8 }, D.fuelG);
-    lbl(D.fuelG, 268, 228, 'תא מצוף', { size: 7.5 });
-    D.tubeBg = el('path', { d: `M246,214 L210,214 L210,${CY + 2} L200,${CY + 2}`, fill: 'none', stroke: '#5b6576', 'stroke-width': 4.4, 'stroke-linejoin': 'round' }, D.fuelG);
-    el('path', { d: `M246,214 L210,214 L210,${CY + 2} L200,${CY + 2}`, fill: 'none', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, D.fuelG);
-    D.tubeFuel = el('path', { fill: 'none', stroke: '#e0a100', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, D.fuelG);
-    D.fuelLbl = lbl(sys, 304, 208, '', { size: 7.5, anchor: 'start', bold: true });
+    el('rect', { x: 198, y: 208, width: 74, height: 44, rx: 3, fill: '#fff', stroke: INK, 'stroke-width': 1.8 }, D.fuelG);
+    el('rect', { x: 199, y: LEV, width: 72, height: 251 - LEV, fill: '#f6c453' }, D.fuelG);
+    el('rect', { x: 222, y: LEV - 7, width: 28, height: 11, rx: 4, fill: '#cfd6e2', stroke: INK, 'stroke-width': 1.2 }, D.fuelG);
+    lbl(sys, 235, 267, 'תא מצוף', {});
+    const tube = `M206,245 L${XT},245 L${XT},${CY} L${X2 + 4},${CY}`;
+    el('path', { d: tube, fill: 'none', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, D.fuelG);
+    el('path', { d: tube, fill: 'none', stroke: '#fff', 'stroke-width': 3.6, 'stroke-linejoin': 'round' }, D.fuelG);
+    D.tubeFuel = el('path', { fill: 'none', stroke: '#e0a100', 'stroke-width': 3.6, 'stroke-linejoin': 'round' }, D.fuelG);
+    D.fuelLbl = lbl(sys, 166, 245, '', { anchor: 'end', bold: true });
     D.drops = el('g', {}, sys);
     // מצערת אחרי חתך 3
-    D.thr = el('line', { stroke: '#3a4152', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, sys);
-    el('circle', { cx: 372, cy: CY, r: 2, fill: '#3a4152' }, sys);
-    lbl(sys, 372, CY - R1 - 6, 'מצערת', { size: 7.5 });
-    lbl(sys, XB - 4, CY + R1 + 25, 'אל סעפת היניקה', { size: 8, anchor: 'end' });
+    D.thr = el('line', { stroke: INK, 'stroke-width': 4, 'stroke-linecap': 'round' }, sys);
+    el('circle', { cx: 290, cy: CY, r: 3, fill: INK }, sys);
+    lbl(sys, 296, CY - R1 - 8, 'מצערת', {});
+    flow(10, 263, 'אוויר מהמסנן', 'start');
+    flow(287, CY + R1 + 15, '', 'start'); lbl(sys, 298, CY + R1 + 37, 'למנוע', {});
   }
   geom(s);
 }
@@ -243,8 +251,8 @@ function geom(s) {
   D.wallT.setAttribute('d', top); D.wallB.setAttribute('d', bot);
   let back = ''; for (let x = XB; x >= XA; x -= 2) back += `L${x},${(CY + rOf(x, s.r2)).toFixed(1)}`;
   D.fill.setAttribute('d', top + back + 'Z');
-  D.dLbl1.textContent = `D₁ = ${s.S.D1} mm`;
-  D.dLbl2.textContent = `d₂ = ${d2} mm`;
+  D.dLbl1.textContent = `D₁ ${s.S.D1} mm`;
+  D.dLbl2.textContent = `d₂ ${d2} mm`;
 }
 let wall = 0;
 function drawSys(s) {
@@ -259,37 +267,37 @@ function drawSys(s) {
     const lev = [s.p1, s.p2, s.p3].map((p) => CY - p / (S.rho * G0) * D.K);
     D.tubes.forEach((t, i) => {
       const wallY = CY - rOf(t.x, s.r2);
-      t.tube.setAttribute('height', wallY - 10);
-      const y = clamp(lev[i], 11, wallY);
+      t.tube.setAttribute('height', wallY - 24);
+      const y = clamp(lev[i], 25, wallY);
       t.water.setAttribute('y', y); t.water.setAttribute('height', wallY - y + 1);
-      const p = [s.p1, s.p2, s.p3][i];
-      t.t.setAttribute('y', Math.min(y + 13, wallY - 3));
-      t.t.textContent = `p${'₁₂₃'[i]} ${fmt(p / 1000)} kPa`;
+      t.t.textContent = `p${'₁₂₃'[i]} ${fmt([s.p1, s.p2, s.p3][i] / 1000)} kPa`;
     });
-    const dh = (s.p1 - s.p2) / (S.rho * G0);
-    D.dh.setAttribute('d', `M${X1 + 5},${lev[0]} H${X2 + 30} M${X2 + 26},${lev[0]} V${lev[1]} M${X2 + 5},${lev[1]} H${X2 + 30}`);
-    D.dhT.setAttribute('x', X2 + 33); D.dhT.setAttribute('y', (lev[0] + lev[1]) / 2 + 3);
-    D.dhT.textContent = dh > 0.02 ? `Δh = ${dh.toFixed(2)} m` : '';
+    // הפרש הגבהים בין עמודה 1 לעמודה 2
+    const dh = (s.p1 - s.p2) / (S.rho * G0), xd = X2 - 18;
+    D.dh.setAttribute('d', dh > 0.02 ? `M${X1 + 8},${lev[0]} H${xd + 6} M${X2 - 8},${lev[1]} H${xd - 6} M${xd},${lev[0]} V${lev[1]}` : '');
+    D.dhT.setAttribute('x', X1 + 11); D.dhT.setAttribute('y', (lev[0] + Math.max(lev[1], lev[0] + 26)) / 2 + 5);
+    D.dhT.textContent = dh > 0.02 ? `Δh ${dh.toFixed(2)} m` : '';
   } else {
     [s.p1, s.p2, s.p3].forEach((p, i) => {
       const g = D.gauges[i], dep = clamp(-p / 100, 0, 80), a = (-120 + dep * 3) * Math.PI / 180;
-      g.n.setAttribute('x2', g.x + 14 * Math.sin(a)); g.n.setAttribute('y2', 42 - 14 * Math.cos(a));
+      g.n.setAttribute('x2', g.x + 17 * Math.sin(a)); g.n.setAttribute('y2', 66 - 17 * Math.cos(a));
       g.t.textContent = `${fmt(-p / 100)}`;
+      g.tap.setAttribute('y2', CY - rOf(g.x, s.r2));
     });
     // הדלק עולה בצינורית לפי תת־הלחץ בצוואר. כשהוא גובר על ההרמה, הדלק יוצא מהפייה
-    // עד גובה הדלק בתא המצוף (y = 198) הצינורית תמיד מלאה. מעליו הדלק עולה לפי תת־הלחץ, עד הפייה בצוואר
-    const f = s.fuel, LEV = 198, yTop = LEV - f * (LEV - CY - 2);
-    let path = `M246,214 L210,214 L210,${yTop.toFixed(1)}`;
-    if (s.drawn) path += ` L200,${CY + 2}`;
+    // עד גובה הדלק בתא המצוף הצינורית תמיד מלאה. מעליו הדלק עולה לפי תת־הלחץ, עד הפייה בצוואר
+    const f = s.fuel, yTop = LEV - f * (LEV - CY);
+    let path = `M206,245 L${XT},245 L${XT},${yTop.toFixed(1)}`;
+    if (s.drawn) path += ` L${X2 + 4},${CY}`;
     D.tubeFuel.setAttribute('d', path);
-    D.fuelLbl.textContent = s.drawn ? 'הדלק נשאב לצוואר' : `הדלק עלה ${Math.round(f * 100)}% מהגובה`;
-    D.fuelLbl.setAttribute('fill', s.drawn ? '#15803d' : '#b42318');
+    D.fuelLbl.textContent = s.drawn ? 'הדלק נשאב לצוואר' : 'הדלק לא מגיע לצוואר';
+    D.fuelLbl.setAttribute('fill', s.drawn ? '#15803d' : RED);
     // טיפות דלק
     D.drops.replaceChildren();
-    fuelDrops.forEach((d) => el('circle', { cx: d.x.toFixed(1), cy: (CY + d.e * rOf(d.x, s.r2)).toFixed(1), r: 1.5, fill: '#e0a100', stroke: '#8a5a00', 'stroke-width': 0.4 }, D.drops));
-    const open = clamp((Q - S.q[0]) / (S.q[1] - S.q[0]), 0, 1), ang = (1 - open) * 70 * Math.PI / 180 + 0.1;
-    D.thr.setAttribute('x1', 372 - (R1 - 2) * Math.sin(ang)); D.thr.setAttribute('y1', CY - (R1 - 2) * Math.cos(ang));
-    D.thr.setAttribute('x2', 372 + (R1 - 2) * Math.sin(ang)); D.thr.setAttribute('y2', CY + (R1 - 2) * Math.cos(ang));
+    fuelDrops.forEach((d) => el('circle', { cx: d.x.toFixed(1), cy: (CY + d.e * rOf(d.x, s.r2)).toFixed(1), r: 2.2, fill: '#e0a100', stroke: '#7a4f00', 'stroke-width': 0.7 }, D.drops));
+    const open = clamp((Q - S.q[0]) / (S.q[1] - S.q[0]), 0, 1), ang = open * 75 * Math.PI / 180 + 0.1; // סגורה: כמעט ניצבת לזרימה. פתוחה: כמעט במקביל אליה
+    D.thr.setAttribute('x1', 290 - (R1 - 4) * Math.sin(ang)); D.thr.setAttribute('y1', CY - (R1 - 4) * Math.cos(ang));
+    D.thr.setAttribute('x2', 290 + (R1 - 4) * Math.sin(ang)); D.thr.setAttribute('y2', CY + (R1 - 4) * Math.cos(ang));
   }
 }
 function step(dt) {
@@ -299,9 +307,9 @@ function step(dt) {
     if (p.x > XB) p.x -= XB - XA;
   }
   if (cur === 1) {
-    if (s.drawn) { const rate = 25 + 70 * clamp((-s.p2 - s.need) / 4000, 0, 1); for (let k = 0; k < rate * dt * 2; k++) if (Math.random() < 0.5) fuelDrops.push({ x: 200 + Math.random() * 4, e: (Math.random() - 0.5) * 0.25, de: (Math.random() - 0.5) * 1.2 }); }
+    if (s.drawn) { const rate = 25 + 70 * clamp((-s.p2 - s.need) / 4000, 0, 1); for (let k = 0; k < rate * dt * 2; k++) if (Math.random() < 0.5) fuelDrops.push({ x: X2 + 2 + Math.random() * 4, e: (Math.random() - 0.5) * 0.25, de: (Math.random() - 0.5) * 1.2 }); }
     for (const d of fuelDrops) { d.x += vAt(d.x, s) * S.pxV * dt; d.e = clamp(d.e + d.de * dt, -0.85, 0.85); }
-    fuelDrops = fuelDrops.filter((d) => d.x < 366).slice(-140);
+    fuelDrops = fuelDrops.filter((d) => d.x < 310).slice(-140);
   }
 }
 
@@ -310,38 +318,35 @@ function step(dt) {
    ========================================================================= */
 const gsvg = document.getElementById('g');
 let Gr = {};
-const PX0 = 34, PX1 = 252, mapX = (x) => PX0 + (PX1 - PX0) * (x - XA) / (XB - XA);
+const PX0 = 36, PX1 = 204, mapX = (x) => PX0 + (PX1 - PX0) * (x - XA) / (XB - XA);
 function buildGraph() {
   gsvg.replaceChildren();
-  const S = SC[cur];
-  // גבולות הצירים: לפי הקצה של טווח הסליידרים, כדי שהצירים לא יקפצו בזמן הגרירה
-  const vMax = (S.q[1] / 1000) / (Math.PI * S.d[0] ** 2 / 4 * 1e-6);
-  const vTop = cur === 0 ? 10 : 120, vStep = cur === 0 ? 2 : 30;
+  // גבולות הצירים קבועים, כדי שהצירים לא יקפצו בזמן הגרירה
+  const vTop = cur === 0 ? 10 : 120, vStep = cur === 0 ? 5 : 40;
   const pLo = cur === 0 ? 0 : -8000, pHi = cur === 0 ? 70000 : 0, pStep = cur === 0 ? 20000 : 2000;
-  const YV = (v) => 84 - 62 * clamp(v / vTop, 0, 1.05), YP = (p) => 196 - 72 * (p - pLo) / (pHi - pLo);
-  el('rect', { x: PX0, y: 22, width: PX1 - PX0, height: 62, fill: '#fffaf3', stroke: '#eadfce' }, gsvg);
-  el('rect', { x: PX0, y: 124, width: PX1 - PX0, height: 72, fill: '#f5f8fe', stroke: '#d7e2f5' }, gsvg);
-  for (let v = 0; v <= vTop; v += vStep) { el('line', { x1: PX0, y1: YV(v), x2: PX1, y2: YV(v), stroke: '#efe6d8' }, gsvg); lbl(gsvg, PX0 - 3, YV(v) + 3, `${v}`, { size: 7, anchor: 'end', fill: '#d9730d', halo: false }); }
-  for (let p = pLo; p <= pHi + 1; p += pStep) { el('line', { x1: PX0, y1: YP(p), x2: PX1, y2: YP(p), stroke: '#e2e9f6' }, gsvg); lbl(gsvg, PX0 - 3, YP(p) + 3, cur === 0 ? `${p / 1000}` : `${p / 100}`, { size: 7, anchor: 'end', fill: '#2f6fd6', halo: false }); }
-  lbl(gsvg, PX0, 16, 'מהירות v, m/s', { size: 8, anchor: 'start', fill: '#d9730d', bold: true });
-  lbl(gsvg, PX0, 119, cur === 0 ? 'לחץ p, kPa' : 'לחץ p ביחס לאטמוספרה, mbar', { size: 8, anchor: 'start', fill: '#2f6fd6', bold: true });
-  [X1, X2, X3].forEach((x, i) => { const X = mapX(x); el('line', { x1: X, y1: 22, x2: X, y2: 196, stroke: '#c3cad6', 'stroke-dasharray': '2 2' }, gsvg); lbl(gsvg, X, 208, `${i + 1}`, { size: 8, bold: true, fill: '#1c2333' }); });
-  lbl(gsvg, (PX0 + PX1) / 2, 218, 'חתך לאורך הצינור', { size: 7.5 });
-  Gr = { YV, YP, vMax, pv: el('path', { fill: 'none', stroke: '#d9730d', 'stroke-width': 2 }, gsvg), pp: el('path', { fill: 'none', stroke: '#2f6fd6', 'stroke-width': 2 }, gsvg),
-    sil: el('path', { fill: '#e7ebf1', stroke: '#b9c1ce' }, gsvg) };
+  const YV = (v) => 90 - 66 * clamp(v / vTop, 0, 1.05), YP = (p) => 210 - 70 * (p - pLo) / (pHi - pLo);
+  el('rect', { x: PX0, y: 24, width: PX1 - PX0, height: 66, fill: '#fffaf3', stroke: '#eadfce' }, gsvg);
+  el('rect', { x: PX0, y: 140, width: PX1 - PX0, height: 70, fill: '#f5f8fe', stroke: '#d7e2f5' }, gsvg);
+  for (let v = 0; v <= vTop; v += vStep) { el('line', { x1: PX0, y1: YV(v), x2: PX1, y2: YV(v), stroke: '#efe6d8' }, gsvg); lbl(gsvg, PX0 - 4, YV(v) + 4, `${v}`, { size: 12, anchor: 'end', fill: ORG, halo: false }); }
+  for (let p = pLo; p <= pHi + 1; p += pStep) { el('line', { x1: PX0, y1: YP(p), x2: PX1, y2: YP(p), stroke: '#e2e9f6' }, gsvg); lbl(gsvg, PX0 - 4, YP(p) + 4, `${p / (cur === 0 ? 1000 : 100)}`.replace('-', '−'), { size: 12, anchor: 'end', fill: BLUE, halo: false }); }
+  lbl(gsvg, PX1, 16, 'מהירות v, ⁦m/s⁩', { anchor: 'end', fill: ORG, bold: true });
+  lbl(gsvg, PX1, 134, cur === 0 ? 'לחץ p, ⁦kPa⁩' : 'לחץ ביחס לאטמוספרה, ⁦mbar⁩', { anchor: 'end', fill: BLUE, bold: true });
+  [X1, X2, X3].forEach((x, i) => { const X = mapX(x); el('line', { x1: X, y1: 24, x2: X, y2: 210, stroke: '#aab3c2', 'stroke-dasharray': '3 3' }, gsvg); lbl(gsvg, X, 226, `${i + 1}`, { bold: true, fill: INK }); });
+  lbl(gsvg, (PX0 + PX1) / 2, 244, 'חתך לאורך הצינור', { size: 12 });
+  Gr = { YV, YP, pv: el('path', { fill: 'none', stroke: ORG, 'stroke-width': 2.8 }, gsvg), pp: el('path', { fill: 'none', stroke: BLUE, 'stroke-width': 2.8 }, gsvg),
+    sil: el('path', { fill: '#e7ebf1', stroke: '#9aa3b2' }, gsvg) };
   // עמודות האנרגיה: לחץ סטטי (כחול) + לחץ דינמי ½ρv² (כתום) = קבוע
-  const BX = [282, 322, 362], BY0 = 196, BH = 150;
-  lbl(gsvg, 322, 16, 'p + ½ρv² = קבוע', { size: 8.5, bold: true, fill: '#1c2333' });
+  const BX = [236, 268, 300], BY0 = 210, BH = 134;
+  lbl(gsvg, 268, 16, 'p + ½ρv² = קבוע', { size: 12.5, bold: true, fill: INK });
   Gr.bars = BX.map((x, i) => {
-    lbl(gsvg, x, 208, `${i + 1}`, { size: 8, bold: true, fill: '#1c2333' });
-    return { st: el('rect', { x: x - 12, width: 24, fill: '#2f6fd6' }, gsvg), dy: el('rect', { x: x - 12, width: 24, fill: '#f0a050' }, gsvg), t: lbl(gsvg, x, 0, '', { size: 7, fill: '#1c2333' }) };
+    lbl(gsvg, x, 226, `${i + 1}`, { bold: true, fill: INK });
+    return { st: el('rect', { x: x - 12, width: 24, fill: '#2f6fd6' }, gsvg), dy: el('rect', { x: x - 12, width: 24, fill: '#f0a050', stroke: ORG }, gsvg) };
   });
   Gr.BY0 = BY0; Gr.BH = BH;
-  Gr.total = el('line', { x1: 266, x2: 378, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
-  Gr.totT = lbl(gsvg, 322, 0, '', { size: 7.5, bold: true, fill: '#1c2333' });
-  Gr.base = lbl(gsvg, 322, 218, cur === 0 ? 'לחץ מעל האטמוספרה' : 'ציר מתחיל ב־930 mbar', { size: 7 });
-  el('rect', { x: 270, y: 30, width: 8, height: 7, fill: '#2f6fd6' }, gsvg); lbl(gsvg, 281, 36.5, 'סטטי', { size: 7, anchor: 'start' });
-  el('rect', { x: 330, y: 30, width: 8, height: 7, fill: '#f0a050' }, gsvg); lbl(gsvg, 341, 36.5, 'דינמי', { size: 7, anchor: 'start' });
+  Gr.total = el('line', { x1: 220, x2: 316, stroke: INK, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, gsvg);
+  Gr.totT = lbl(gsvg, 268, 0, '', { size: 12, bold: true, fill: INK });
+  lbl(gsvg, 268, 244, cur === 0 ? 'מעל האטמוספרה' : 'הציר מ־⁦930 mbar⁩', { size: 12 });
+  [['סטטי', '#2f6fd6', 264], ['דינמי', '#f0a050', 316]].forEach(([t, c, x]) => { el('rect', { x: x - 10, y: 26, width: 10, height: 10, fill: c }, gsvg); lbl(gsvg, x - 14, 35.5, t, { size: 12, anchor: 'end' }); });
 }
 function drawGraph(s) {
   let pv = '', pp = '';
@@ -349,8 +354,8 @@ function drawGraph(s) {
   Gr.pv.setAttribute('d', pv); Gr.pp.setAttribute('d', pp);
   // סכמה קטנה של הצינור בין שני הגרפים
   let top = '', back = '';
-  for (let x = XA; x <= XB; x += 4) { const r = rOf(x, s.r2) * 0.28; top += `${x === XA ? 'M' : 'L'}${mapX(x).toFixed(1)},${(98 - r).toFixed(1)}`; }
-  for (let x = XB; x >= XA; x -= 4) back += `L${mapX(x).toFixed(1)},${(98 + rOf(x, s.r2) * 0.28).toFixed(1)}`;
+  for (let x = XA; x <= XB; x += 4) { const r = rOf(x, s.r2) * 0.28; top += `${x === XA ? 'M' : 'L'}${mapX(x).toFixed(1)},${(109 - r).toFixed(1)}`; }
+  for (let x = XB; x >= XA; x -= 4) back += `L${mapX(x).toFixed(1)},${(109 + rOf(x, s.r2) * 0.28).toFixed(1)}`;
   Gr.sil.setAttribute('d', top + back + 'Z');
   // עמודות: מים מ־0, מאייד מ־930 mbar מוחלט (האטמוספרה 1013 mbar)
   const base = cur === 0 ? 0 : -8325, span = cur === 0 ? 75000 : 8325 + 1200;
@@ -360,8 +365,6 @@ function drawGraph(s) {
     const b = Gr.bars[i], hs = Math.max(0, H(p)), hd = H(p + dy) - hs;
     b.st.setAttribute('y', Gr.BY0 - hs); b.st.setAttribute('height', hs);
     b.dy.setAttribute('y', Gr.BY0 - hs - hd); b.dy.setAttribute('height', Math.max(0, hd));
-    b.t.setAttribute('y', Gr.BY0 - hs + 10);
-    b.t.textContent = '';
   });
   const yT = Gr.BY0 - H(total);
   Gr.total.setAttribute('y1', yT); Gr.total.setAttribute('y2', yT);
@@ -436,7 +439,7 @@ function loop(now) {
 const playBtn = document.getElementById('play');
 function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
 playBtn.onclick = () => setPlaying(!playing);
-qIn.oninput = () => { Q = +qIn.value; render(true); };
+qIn.oninput = () => { Q = +qIn.value; if (!st().drawn) fuelDrops = []; render(true); };
 dIn.oninput = () => { d2 = +dIn.value; geom(st()); seedParts(); render(true); };
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
 addEventListener('keydown', (e) => { if (e.target.tagName !== 'INPUT' && (e.key === '1' || e.key === '2')) show(+e.key - 1); });

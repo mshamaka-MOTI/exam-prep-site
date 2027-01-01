@@ -18,6 +18,11 @@ const pts = (f: (nu: number) => number, to: number) => {
 };
 const muLine = pts(muAt, 1);
 const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
+// סטטור במבט מהחזית: להבים, ומצמד חד־כיווני עם גלילים בין טבעת הסטטור (משופעת) לבין גל קבוע
+const P = (rr: number, deg: number) => `${(rr * Math.cos((deg * Math.PI) / 180)).toFixed(1)} ${(rr * Math.sin((deg * Math.PI) / 180)).toFixed(1)}`;
+const blades = Array.from({ length: 11 }, (_, i) => { const a = (i * 360) / 11; return `M${P(28, a)}Q${P(38, a + 1)} ${P(49, a + 15)}Q${P(37, a + 15)} ${P(28, a + 9)}Z`; }).join('');
+// הרווח נסגר עם כיוון השעון (מ־24 ל־19.4): סיבוב של הסטטור נגד כיוון השעון תופס את הגלילים
+const cam = Array.from({ length: 6 }, (_, i) => Array.from({ length: 7 }, (_, k) => `${i || k ? 'L' : 'M'}${P(24 - (4.6 * k) / 6, i * 60 + k * 9.6)}`).join('')).join('') + 'Z';
 ---
 
 <section class="lab card" data-lab="engineer-calc" data-step-title="התנסות: חישובי תמסורת ובדיקות רכב">
@@ -31,32 +36,34 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
       <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-ec-t" class="wd ec">
-        <title id="lab-ec-t">לפי המשימה: מנוע, ממיר מומנט (משאבה, טורבינה וסטטור), תיבה וגל הינע עם אופיין הממיר; מתקן גלילים עם כוחות הבלימה בכל גלגל; או רכב אחרי תאונה עם אזור הנזק</title>
+        <title id="lab-ec-t">לפי המשימה: מנוע, ממיר מומנט בחתך (משאבה, טורבינה וסטטור), הסטטור בהגדלה על המצמד החד־כיווני שלו, תיבה וגל הינע עם אופיין הממיר; מתקן גלילים עם כוחות הבלימה בכל גלגל; או רכב אחרי תאונה עם אזור הנזק</title>
 
         <!-- א. ממיר מומנט, תיבה וגל הינע -->
         <g class="ec-v" data-v="A">
-          <text x="8" y="22" class="wd-t wd-b">א. ממיר מומנט, תיבה וגל הינע</text>
+          <text x="352" y="22" class="wd-t wd-b ec-end ec-h">א. ממיר מומנט, תיבה וגל הינע</text>
           <g class="lab-hot" data-part="engine" role="button" aria-label="מנוע">
             <rect x="6" y="56" width="58" height="70" rx="6" class="wd-box" />
             <text x="35" y="96" class="wd-t ec-mid">מנוע</text>
           </g>
-          <line x1="64" y1="91" x2="84" y2="91" class="wd-w wd-thick" />
-          <rect x="76" y="44" width="114" height="96" rx="16" class="ec-house" />
+          <line x1="64" y1="91" x2="80" y2="91" class="wd-w wd-thick" />
+          <!-- הממיר בחתך: מעטפת אחת עם המשאבה (כחול) מחוברת למנוע. הטורבינה בצד המנוע, הסטטור ביניהן ליד הציר -->
+          <path d="M80 46 Q80 32 94 32 H166 Q186 32 186 52 V80 H198 V102 H186 V130 Q186 150 166 150 H94 Q80 150 80 136 Z" class="ec-house" />
+          {/* כל חלק: החצי העליון, ותמונת ראי מתחת לציר */}
           <g class="lab-hot" data-part="pump" role="button" aria-label="משאבה">
-            <path d="M84 52 C124 62 124 120 84 130 Z" class="ec-pump" />
-            <text x="94" y="96" class="wd-t" direction="ltr">P</text>
+            {[1, -1].map((k) => <path d="M137 36 H160 Q180 36 180 56 Q180 78 158 79 L146 62 H137 Z" class="ec-pump" transform={k === 1 ? undefined : 'translate(0 182) scale(1 -1)'} />)}
           </g>
           <g class="lab-hot" data-part="turbine" role="button" aria-label="טורבינה">
-            <path d="M182 52 C142 62 142 120 182 130 Z" class="ec-turb" />
-            <text x="164" y="96" class="wd-t" direction="ltr">T</text>
+            {[1, -1].map((k) => <path d="M131 36 H108 Q88 36 88 56 Q88 72 101 77 V90 H113 L110 79 L122 62 H131 Z" class="ec-turb" transform={k === 1 ? undefined : 'translate(0 182) scale(1 -1)'} />)}
+            <rect x="101" y="88" width="101" height="6" class="ec-turb" />
           </g>
           <g class="lab-hot" data-part="stator" role="button" aria-label="סטטור">
-            <path d="M125 104 L141 100 L141 128 L125 132 Z" class="ec-stat" />
+            {[1, -1].map((k) => <g transform={k === 1 ? undefined : 'translate(0 182) scale(1 -1)'}><path d="M125 65 H143 L149 79 H119 Z" class="ec-stat" /><rect x="122" y="79" width="24" height="5" class="ec-owc" /></g>)}
           </g>
-          <text x="100" y="156" class="wd-t wd-s ec-mid">משאבה</text>
-          <text x="166" y="156" class="wd-t wd-s ec-mid">טורבינה</text>
-          <text x="133" y="174" class="wd-t wd-s ec-mid">סטטור</text>
-          <line x1="182" y1="91" x2="202" y2="91" class="wd-w wd-thick" />
+          <path d="M122 84 H202 V87 H122 Z M122 95 H202 V98 H122 Z" class="ec-fix" />
+          <!-- מסלול השמן -->
+          <path d="M150 42 Q134 36 117 43 M114 41 l5 -3 m-5 3 l5 4" class="ec-oil" />
+          <text x="90" y="172" class="wd-t wd-s ec-mid">טורבינה</text>
+          <text x="170" y="172" class="wd-t wd-s ec-mid">משאבה</text>
           <g class="lab-hot" data-part="gearbox" role="button" aria-label="תיבת הילוכים">
             <rect x="200" y="58" width="58" height="66" rx="4" class="wd-box" />
             <text x="229" y="86" class="wd-t ec-mid">תיבה</text>
@@ -74,6 +81,27 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
           </g>
           <text x="306" y="136" class="wd-t wd-s ec-mid">מסב תמיכה</text>
 
+          <!-- הסטטור בהגדלה: להבים ומצמד חד־כיווני -->
+          <g class="ec-zoom">
+            <path d="M134 122 L134 158 L108 210" class="ec-lead" />
+            <circle cx="72" cy="250" r="53" class="ec-zbg" />
+            <g transform="translate(72 250)">
+              <g data-stator>
+                <path d={`${blades}`} class="ec-stat" />
+                <circle r="28" class="ec-stat" /><path d={cam} class="ec-hole" />
+                <g data-rollers>{[0, 1, 2, 3, 4, 5].map((i) => <circle cx="15.4" cy="0" r="4.4" class="ec-rol" transform={`rotate(${i * 60 + 44})`} />)}</g>
+              </g>
+              <circle r="11" class="ec-fixc" />
+            </g>
+            <path d="" class="ec-push" data-push /><path d="" class="ec-push-h" data-push-h />
+            <text x="352" y="206" class="wd-t wd-b ec-end">סטטור על מצמד חד־כיווני</text>
+            <text x="352" y="230" class="wd-t ec-end" data-r="s1"></text>
+            <text x="352" y="250" class="wd-t ec-end" data-r="s2"></text>
+            <text x="352" y="278" class="wd-t wd-b ec-end" data-r="s3"></text>
+            <text x="352" y="300" class="wd-t ec-end">במרכז: גל קבוע, לא מסתובב</text>
+          </g>
+
+          <g class="ec-low">
           <!-- חוגות סיבוב וקריאות -->
           <g data-dial="P"><circle cx="60" cy="200" r="14" class="wd-coil" /><rect x="57.5" y="186" width="5" height="12" class="rot-mark" /></g>
           <g data-dial="T"><circle cx="180" cy="200" r="14" class="wd-coil" /><rect x="177.5" y="186" width="5" height="12" class="rot-mark" /></g>
@@ -90,14 +118,14 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
 
           <!-- אופיין הממיר -->
           <g class="ec-chart">
-            <text x="8" y="284" class="wd-t wd-b">אופיין הממיר (להמחשה)</text>
-            <text x="338" y="304" class="wd-t ec-end" direction="ltr" data-r="tc"></text>
+            <text x="352" y="286" class="wd-t wd-b ec-end">אופיין הממיר (להמחשה)</text>
+            <text x="338" y="308" class="wd-t ec-end ec-tc" direction="ltr" data-r="tc"></text>
             <line x1="44" y1="290" x2="44" y2="440" class="ec-ax" /><line x1="44" y1="440" x2="330" y2="440" class="ec-ax" />
             {[1, 2].map((v) => <line x1="44" y1={Y(v)} x2="324" y2={Y(v)} class="ec-grid" />)}
             {[0, 1, 2].map((v) => <text x="36" y={Y(v) + 5} class="wd-t ec-end" direction="ltr">{v}</text>)}
             {[0, 0.5, 1].map((v) => <text x={X(v)} y="458" class="wd-t ec-mid" direction="ltr">{v}</text>)}
             <text x="340" y="444" class="wd-t wd-b" direction="ltr">ν</text>
-            <line x1={X(NU_C)} y1="296" x2={X(NU_C)} y2="440" class="ec-cp" />
+            <line x1={X(NU_C)} y1="316" x2={X(NU_C)} y2="440" class="ec-cp" />
             <text x={X(NU_C) - 4} y="432" class="wd-t wd-s ec-end">נקודת הצימוד</text>
             <polyline points={muLine} class="ec-mu" />
             <polyline points={etaLine} class="ec-eta" />
@@ -111,7 +139,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
           <!-- פרטי הגל: חתך ואורך -->
           <g class="ec-detail" hidden>
             <g class="ec-xsec">
-              <text x="8" y="290" class="wd-t wd-b">חתך הגל</text>
+              <text x="352" y="290" class="wd-t wd-b ec-end">חתך הגל</text>
               <circle cx="90" cy="360" r="50" class="ec-tube" />
               <circle cx="90" cy="360" r="40" class="ec-hole" data-hole />
               <line x1="40" y1="360" x2="140" y2="360" class="ec-dim" />
@@ -119,7 +147,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
               <text x="90" y="448" class="wd-t ec-mid" direction="ltr" data-r="d"></text>
             </g>
             <g class="ec-side">
-              <text x="8" y="290" class="wd-t wd-b">אורך הגל: לפני ואחרי</text>
+              <text x="352" y="290" class="wd-t wd-b ec-end">אורך הגל: לפני ואחרי</text>
               <text x="40" y="336" class="wd-t">לפני</text>
               <rect x="80" y="324" width="260" height="12" rx="3" class="ec-tube" data-l1 />
               <text x="210" y="360" class="wd-t ec-mid" direction="ltr" data-r="L1"></text>
@@ -129,11 +157,12 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
               <text x="210" y="440" class="wd-t ec-mid" direction="ltr" data-r="L2"></text>
             </g>
           </g>
+          </g>
         </g>
 
         <!-- ב. מתקן גלילים -->
         <g class="ec-v" data-v="B" hidden>
-          <text x="8" y="22" class="wd-t wd-b">ב. מתקן גלילים במכון הרישוי</text>
+          <text x="352" y="22" class="wd-t wd-b ec-end ec-h">ב. מתקן גלילים במכון הרישוי</text>
           <text x="180" y="50" class="wd-t wd-s ec-mid">חזית הרכב</text>
           <rect x="130" y="60" width="100" height="300" rx="30" class="ec-car" />
           <path d="M142 150 Q180 136 218 150" class="wd-w" />
@@ -159,7 +188,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
 
         <!-- ג. רכב אחרי תאונה -->
         <g class="ec-v" data-v="C" hidden>
-          <text x="8" y="22" class="wd-t wd-b">ג. רכב אחרי תאונה</text>
+          <text x="352" y="22" class="wd-t wd-b ec-end ec-h">ג. רכב אחרי תאונה</text>
           <path d="M20 232 L20 192 Q24 174 60 172 L102 168 L142 112 L232 112 L282 166 L326 172 Q340 178 340 200 L340 232 Z" class="ec-car" />
           <path d="M150 120 L226 120 L264 164 L118 164 Z" class="ec-glass" />
           <line x1="190" y1="120" x2="190" y2="164" class="wd-w" />
@@ -177,7 +206,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
           <text x="334" y="338" class="wd-t wd-b ec-end">כרטיס האירוע</text>
           <text x="334" y="366" class="wd-t ec-end" data-r="rep"></text>
           <text x="334" y="394" class="wd-t ec-end" data-r="ins"></text>
-          <g data-r="pctG"><text x="334" y="422" class="wd-t ec-end">נזק גולמי לפי השמאי:</text><text x="176" y="422" class="wd-t wd-b ec-end" direction="ltr" data-r="pct"></text></g>
+          <g data-r="pctG"><text x="334" y="422" class="wd-t ec-end">נזק גולמי לפי השמאי:&rlm;</text><text x="176" y="422" class="wd-t wd-b ec-end" direction="ltr" data-r="pct"></text></g>
         </g>
       </svg>
       <div class="ec-ctl" data-js-only hidden>
@@ -193,6 +222,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
     </figure>
 
     <div class="lab-side" data-js-only hidden>
+      <h3 class="ec-topic" aria-live="polite"></h3>
       <ol class="lab-dots" aria-label="משימות"></ol>
       <p class="lab-prompt" aria-live="polite"></p>
       <div class="lab-input"></div>
@@ -223,7 +253,24 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
   :global(.ec-ctl .ico-i) { width: 1.1em; height: 1.1em; display: inline-block; vertical-align: -0.15em; background: none; border-radius: 0; margin: 0; max-width: none; }
   .ec .ec-mid { text-anchor: middle; }
   .ec .ec-end { text-anchor: end; }
-  .ec .ec-house { fill: none; stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 5 3; }
+  .ec .ec-h { font-size: 15px; }
+  .ec .ec-house { fill: #eff6ff; stroke: #1e3a8a; stroke-width: 2.2; stroke-linejoin: round; }
+  .ec .ec-owc { fill: #f6c453; stroke: #1f2937; stroke-width: 1.2; }
+  .ec .ec-fix, .ec .ec-fixc { fill: #475569; stroke: #1f2937; stroke-width: 0.8; }
+  .ec .ec-oil { fill: none; stroke: #1d4ed8; stroke-width: 1.8; stroke-linecap: round; }
+  .ec .ec-lead { fill: none; stroke: #64748b; stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .ec .ec-zbg { fill: #f8fafc; stroke: #64748b; stroke-width: 1.4; }
+  .ec .ec-rol { fill: #f6c453; stroke: #1f2937; stroke-width: 1.2; }
+  .ec .ec-push { fill: none; stroke: var(--ec-st, #b91c1c); stroke-width: 3.5; }
+  .ec .ec-push-h { fill: var(--ec-st, #b91c1c); }
+  .ec .ec-locked { --ec-st: #b91c1c; } .ec .ec-free { --ec-st: #15803d; }
+  .ec .ec-zoom text[data-r='s3'] { fill: var(--ec-st, #0f172a); }
+  .ec-topic { margin: 0 0 6px; font-size: 1.05rem; }
+  /* כותרת נושא לפני מספרי המשימות שלו */
+  :global([data-lab='engineer-calc'] .lab-dots) { flex-direction: row; align-items: center; }
+  :global(.ec-grp) { flex: 0 0 auto; font-size: 0.85rem; font-weight: 700; margin-inline-start: 8px; }
+  :global(.ec-grp:first-child) { margin-inline-start: 0; }
+  :global(.ec-grp[data-on='true']) { text-decoration: underline; text-underline-offset: 4px; }
   .ec .ec-pump { fill: #bfdbfe; stroke: #1e3a8a; stroke-width: 1.4; }
   .ec .ec-turb { fill: #fed7aa; stroke: #9a3412; stroke-width: 1.4; }
   .ec .ec-stat { fill: #d1d5db; stroke: #1f2937; stroke-width: 1.4; }
@@ -280,7 +327,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
     type Hide = 'MT' | 'mu' | 'nu' | 'eta' | 'ns' | 'Ms';
     const st = {
       v: 'A' as V, nP: 2000, nT: 1000, MP: 150, mu: 1.5, lock: false, ig: 3.5, etag: 0.95,
-      hide: new Set<Hide>(), chart: true, detail: '' as '' | 'xsec' | 'side',
+      hide: new Set<Hide>(), chart: true, detail: '' as '' | 'xsec' | 'side', zoom: true, ask: false,
       D: 30, d: 0, L1: 1.6, L2: 0.8, split: true,
       F: [2800, 2700, 1600, 1300], m: 1500, reveal: false,
       reg: {} as RegCase,
@@ -291,7 +338,27 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
     const nuNow = () => (st.lock ? 1 : st.nT / st.nP);
     const MTnow = () => st.mu * st.MP;
     const nTnow = () => (st.lock ? st.nP : st.nT);
+    // הסטטור: עד נקודת הצימוד השמן החוזר מהטורבינה דוחף אותו אחורה והמצמד נועל. אחריה השמן דוחף קדימה והוא מסתובב חופשי
+    const LOW = 128; // כמה יורדים החוגות והאופיין כשהסטטור המוגדל מוצג
+    const free = () => nuNow() >= NU_C - 0.005;
+    const paintStator = () => {
+      const g = q('.ec-zoom');
+      g.toggleAttribute('hidden', !st.zoom);
+      q('.ec-low').setAttribute('transform', `translate(0 ${st.zoom ? LOW : 0})`);
+      if (!st.zoom) return;
+      const fr = free(), known = !st.ask;
+      g.classList.toggle('ec-locked', known && !fr); g.classList.toggle('ec-free', known && fr);
+      q('[data-rollers]').setAttribute('transform', `rotate(${known && fr ? -14 : 0})`);
+      if (!fr || !known) q('[data-stator]').setAttribute('transform', 'rotate(0)');
+      // חץ הדחיפה של השמן, משמאל לסטטור בהיקף
+      q('[data-push]').setAttribute('d', !known ? '' : fr ? 'M44 199 A58 58 0 0 1 92 195' : 'M100 199 A58 58 0 0 0 52 195');
+      q('[data-push-h]').setAttribute('d', !known ? '' : fr ? 'M101 198 L90 188 L89 202 Z' : 'M43 198 L54 188 L55 202 Z');
+      R('s1').textContent = !known ? 'האם הוא נעול או חופשי?\u200f' : fr ? 'השמן דוחף אותו קדימה' : 'השמן דוחף אותו אחורה';
+      R('s2').textContent = !known ? '' : fr ? 'הגלילים משוחררים' : 'הגלילים נתפסים במדרון';
+      R('s3').textContent = !known ? '' : fr ? 'מסתובב, אין הגברה' : 'נעול, מגביר מומנט';
+    };
     const paintA = () => {
+      paintStator();
       const nu = nuNow(), eta = st.lock ? 1 : st.mu * nu;
       const h = (k: Hide, s: string) => (st.hide.has(k) ? '?' : s);
       R('ig').textContent = `i = ${f2(st.ig)}`;
@@ -350,6 +417,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
     };
     const paint = () => {
       svg.querySelectorAll<SVGElement>('.ec-v').forEach((g) => g.toggleAttribute('hidden', g.dataset.v !== st.v));
+      svg.setAttribute('viewBox', `0 0 360 ${st.v === 'A' && st.zoom ? 470 + LOW : 470}`);
       if (st.v === 'A') paintA(); else if (st.v === 'B') paintB(); else paintC();
       ctl.toggleAttribute('hidden', st.v !== 'A');
       kick();
@@ -358,12 +426,13 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
     // ---- סיבוב החוגות (רק במבט א; בתנועה מופחתת: כפתור "צעד") ----
     const ctl = root.querySelector<HTMLElement>('.ec-ctl')!, play = root.querySelector<HTMLButtonElement>('.ec-play')!;
     const ang = { P: 0, T: 0, S: 0 };
+    let angS = 0; // הסטטור, כשהוא משוחרר
     let raf = 0, last = 0, playing = true, seen = false;
     const rpm = () => ({ P: st.nP, T: nTnow(), S: shaftSpeed(nTnow(), st.ig) });
     const drawDials = () => (['P', 'T', 'S'] as const).forEach((k, i) => {
       q(`[data-dial="${k}"] .rot-mark`).setAttribute('transform', `rotate(${ang[k].toFixed(1)} ${60 + i * 120} 200)`);
     });
-    const advance = (dt: number) => { const r = rpm(); (['P', 'T', 'S'] as const).forEach((k) => (ang[k] = (ang[k] + r[k] * 0.18 * dt) % 360)); drawDials(); };
+    const advance = (dt: number) => { const r = rpm(); (['P', 'T', 'S'] as const).forEach((k) => (ang[k] = (ang[k] + r[k] * 0.18 * dt) % 360)); if (st.zoom && !st.ask && free()) { angS = (angS + r.T * 0.09 * dt) % 360; q('[data-stator]').setAttribute('transform', `rotate(${angS.toFixed(1)})`); } drawDials(); };
     const loop = (t: number) => {
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
       last = t; advance(dt);
@@ -377,6 +446,8 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
       play.setAttribute('aria-pressed', String(playing && !still()));
       drawDials();
     }
+    // לחיצה על הסטטור המוגדל שווה ללחיצה על הסטטור שבחתך
+    q('.ec-zoom').addEventListener('click', () => q('[data-part="stator"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
     play.addEventListener('click', () => { if (still()) advance(0.12); else { playing = !playing; kick(); } });
     new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; kick(); }, { threshold: 0.1 }).observe(svg);
     document.addEventListener('visibilitychange', kick);
@@ -384,7 +455,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
     const reset = (s: Partial<typeof st> = {}) => {
       Object.assign(st, {
         v: 'A', nP: 2000, nT: 1000, MP: 150, mu: 1.5, lock: false, ig: 3.5, etag: 0.95,
-        hide: new Set<Hide>(), chart: true, detail: '', reveal: false,
+        hide: new Set<Hide>(), chart: true, detail: '', zoom: true, ask: false, reveal: false,
       }, s);
       paint();
     };
@@ -397,7 +468,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
     // ---- מציאת חלק ----
     const PART: Record<string, [string, string]> = {
       engine: ['המנוע', 'מסובב את המשאבה של הממיר. המומנט והסל"ד שלו הם <bdi dir="ltr">M<sub>P</sub></bdi> ו־<bdi dir="ltr">n<sub>P</sub></bdi>.'],
-      pump: ['המשאבה (P)', 'מחוברת למנוע, ולכן מסתובבת תמיד בסל"ד המנוע. היא מזרימה את השמן אל הטורבינה.'],
+      pump: ['המשאבה (P)', 'מחוברת למנוע דרך המעטפת, ולכן מסתובבת תמיד בסל"ד המנוע. היא מזרימה את השמן אל הטורבינה.'],
       turbine: ['הטורבינה (T)', 'מחוברת לתיבה. השמן מהמשאבה מסובב אותה. בזינוק היא עומדת.'],
       stator: ['הסטטור', 'יושב על מצמד חד־כיווני ומגביר את המומנט (μ גדול מ־1). בנקודת הצימוד הוא משתחרר.'],
       gearbox: ['תיבת ההילוכים', 'מכפילה את המומנט ביחס ההילוך <bdi dir="ltr">i<sub>g</sub></bdi> (פחות ההפסדים, <bdi dir="ltr">η<sub>g</sub></bdi>), ומחלקת את הסל"ד באותו יחס.'],
@@ -508,9 +579,9 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
         setup: () => {
           tcState = any(['launch', 'cp', 'lock'] as const);
           const nP = pick(1600, 2600, 100);
-          if (tcState === 'launch') reset({ nP, nT: 0, MP: 160, mu: MU0 });
-          else if (tcState === 'cp') reset({ nP, nT: Math.round(nP * NU_C), MP: 160, mu: 1 });
-          else reset({ nP, nT: nP, MP: 160, mu: 1, lock: true });
+          if (tcState === 'launch') reset({ nP, nT: 0, MP: 160, mu: MU0, ask: true });
+          else if (tcState === 'cp') reset({ nP, nT: Math.round(nP * NU_C), MP: 160, mu: 1, ask: true });
+          else reset({ nP, nT: nP, MP: 160, mu: 1, lock: true, ask: true });
           stateOpts.forEach((o) => (o.ok = o.f === tcState));
           stateOpts.forEach((o) => (o.why = (o.ok ? 'נכון! ' : `לא. זה מצב של ${stateOpts.find((x) => x.f === tcState)!.t}: `) + stateWhy[tcState] + (o.ok ? '' : ` במצב "${o.t}": ${stateWhy[o.f]}`)));
         },
@@ -539,7 +610,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
           shaftAsk = any(['Ms', 'ns'] as const);
           Me = pick(150, 300, 10); ne = pick(2000, 4500, 100);
           const ig = any([3.6, 3.5, 2.1, 1.4]), etag = any([0.95, 0.96, 0.97]);
-          reset({ nP: ne, nT: ne, MP: Me, mu: 1, lock: true, ig, etag, hide: new Set<Hide>([shaftAsk]) });
+          reset({ nP: ne, nT: ne, MP: Me, mu: 1, lock: true, zoom: false, ig, etag, hide: new Set<Hide>([shaftAsk]) });
           tasks.find((x) => x.id === 'shaft')!.field = shaftAsk === 'Ms' ? 'N·m' : 'סל"ד';
         },
         prompt: () => `מצמד הגישור סגור, ולכן לתיבה נכנס בדיוק מה שהמנוע נותן: <b>${Me} N·m</b> ב־<b>${ne}</b> סל"ד. ההילוך <bdi dir="ltr">i<sub>g</sub> = ${st.ig}</bdi>, נצילות התיבה <bdi dir="ltr">η<sub>g</sub> = ${st.etag}</bdi>. מה ${shaftAsk === 'Ms' ? '<b>המומנט</b> בגל ההינע <bdi dir="ltr">M<sub>s</sub></bdi>' : '<b>הסל"ד</b> של גל ההינע <bdi dir="ltr">n<sub>s</sub></bdi>'}?`,
@@ -562,8 +633,8 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
         id: 'torsion', title: 'גל הינע: מאמץ פיתול', field: 'MPa',
         setup: () => {
           tube = Math.random() < 0.5;
-          if (tube) { const D = any([50, 60, 70]); reset({ chart: false, detail: 'xsec', D, d: D - any([4, 6, 8]) }); tM = pick(800, 1600, 50); }
-          else { reset({ chart: false, detail: 'xsec', D: any([25, 30, 35, 40]), d: 0 }); tM = pick(400, 900, 10); }
+          if (tube) { const D = any([50, 60, 70]); reset({ chart: false, zoom: false, detail: 'xsec', D, d: D - any([4, 6, 8]) }); tM = pick(800, 1600, 50); }
+          else { reset({ chart: false, zoom: false, detail: 'xsec', D: any([25, 30, 35, 40]), d: 0 }); tM = pick(400, 900, 10); }
         },
         prompt: () => tube
           ? `גל הינע <b>צינור</b>: קוטר חיצוני <bdi dir="ltr">D = ${st.D} mm</bdi>, פנימי <bdi dir="ltr">d = ${st.d} mm</bdi>. המומנט <b>${tM} N·m</b>. מה מאמץ הפיתול τ ב־MPa?`
@@ -582,7 +653,7 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
         id: 'critical', title: 'גל הינע: מהירות קריטית', field: 'פי',
         setup: () => {
           const L1 = any([1.4, 1.6, 1.8, 2.0]), split = Math.random() < 0.5;
-          reset({ chart: false, detail: 'side', L1, split, L2: split ? L1 / 2 : r1(L1 - any([0.2, 0.3, 0.4])) });
+          reset({ chart: false, zoom: false, detail: 'side', L1, split, L2: split ? L1 / 2 : r1(L1 - any([0.2, 0.3, 0.4])) });
         },
         prompt: () => st.split
           ? `גל הינע באורך <b>${st.L1} m</b> מחלקים לשני חלקים שווים עם <b>מסב תמיכה</b> באמצע. הקטרים לא משתנים. <b>פי כמה</b> עולה המהירות הקריטית של כל חלק?`
@@ -695,6 +766,24 @@ const etaLine = pts((nu) => (nu <= NU_C ? etaAt(nu) : nu), 0.97);
         },
       },
     ];
+    // ---- כותרות נושא: מעל המשימה, ובין מספרי המשימות ----
+    const GROUPS: [string, string, string][] = [
+      ['find-part', 'ממיר', 'ממיר מומנט'], ['shaft', 'גל הינע', 'גל ההינע'], ['brake-z', 'בלמים', 'כושר בלימה במתקן גלילים'],
+      ['regulation', 'תקנות', 'רכב שניזוק: תקנות 308–309'], ['explore', 'חופשי', 'משחק חופשי: הממיר והתמסורת'],
+    ];
+    const head = root.querySelector<HTMLElement>('.ec-topic')!, grp: HTMLElement[] = [];
+    let gi = -1;
+    tasks.forEach((t) => {
+      if (GROUPS.some((g) => g[0] === t.id)) gi++;
+      const g = gi, was = t.setup;
+      t.setup = () => { head.textContent = GROUPS[g][2]; grp.forEach((e, k) => (e.dataset.on = String(k === g))); was?.(); };
+    });
     runLab(root, 'engineer-calc', tasks);
+    const items = [...root.querySelectorAll<HTMLElement>('.lab-dots > li')];
+    GROUPS.forEach(([id, short], g) => {
+      const li = document.createElement('li');
+      li.className = 'ec-grp'; li.textContent = short; li.dataset.on = String(g === 0);
+      items[tasks.findIndex((t) => t.id === id)].before(li); grp.push(li);
+    });
   }
 </script>
