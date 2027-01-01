@@ -101,7 +101,7 @@ body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע ב�
     <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
   </div>
   <dl class="reads" id="reads"></dl>
-<div class="motitek-mark" aria-hidden="true" style="font:600 10px/1.2 system-ui,Arial,sans-serif;color:#6b7280;user-select:none;direction:rtl;unicode-bidi:isolate;text-align:left;padding:0 4px">© מוטיטק · מוטי מרדכי שמכה</div>
+<div class="motitek-mark" aria-hidden="true" style="order:99;grid-column:1/-1;font:600 10px/1.2 system-ui,Arial,sans-serif;color:#6b7280;user-select:none;direction:rtl;unicode-bidi:isolate;text-align:left;padding:0 4px">© מוטיטק · מוטי מרדכי שמכה</div>
 </div>
 
 <script>
@@ -250,10 +250,10 @@ function pipe(p, pts, col, w) {
   C.pB = pipe(s, [[203, 238], [195, 238], [195, 260], [184, 260]], '#6d28d9', 2.4);
   C.pInv = pipe(s, [[126, 216], [110, 216]], '#15803d', 5);
   C.pBat = pipe(s, [[74, 216], [59, 216]], '#15803d', 5);
-  C.pHyd = pipe(s, [[95, 260], [59, 260]], '#c2410c', 5);
+  C.pHyd = pipe(s, [[95, 260], [63, 260]], '#c2410c', 5);
   C.nPed = node(s, 264, 220, 74, 'דוושת בלם'); C.nEcu = node(s, 203, 220, 47, 'מחשב'); C.nEcu.t.setAttribute('y', 242.5);
   C.nGen = node(s, 126, 198, 58, 'גנרטור'); C.nInv = node(s, 74, 198, 36, 'ממיר'); C.nInv.t.setAttribute('y', 220.5); C.nBat = node(s, 3, 198, 56, 'סוללה');
-  C.nBst = node(s, 95, 242, 89, 'מגבר חשמלי'); C.nBrk = node(s, 3, 242, 56, 'בלמים');
+  C.nBst = node(s, 95, 242, 89, 'מגבר חשמלי'); C.nBrk = node(s, 3, 242, 60, 'בלמים'); C.nBrk.v.setAttribute('font-size', 12.5);
   // הכביש נחתך במסגרת הציור גם כשהכרטיס רחב ממנו
   const clip = el('clipPath', { id: 'frame' }); el('rect', { x: 0, y: 0, width: 340, height: 290 }, clip);
   const all = el('g', { 'clip-path': 'url(#frame)' }); all.append(...s.childNodes); s.append(clip, all);
@@ -408,7 +408,7 @@ parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.ori
 <script>
 /* מספר ויחידה לטינית בתוך משפט עברי: נשארים בסדר הנכון ("0.3 s") ולא נשברים בין שורות */
 (() => {
-  const RE = /(^|[^\u2066\w.,])([≈~]?[-+−]?\d[\d.,]*(?:[–-]\d[\d.,]*)?)[ \u00A0]?(mbar|kPa|MPa|Pa|bar|mV|kV|V|mA|A|kWh|Wh|kW|W|kΩ|mΩ|Ω|mm²|cm²|cm³|mm|cm|km\/h|km|kg|kN\/m|kN|N·m|N\/mm|Ns\/m|N|m\/s²|m\/s|m|µm|g|kHz|Hz|rpm|ms|s|h|min|°C|Ah|L\/min|L\/h|L\/s|K)(?![A-Za-z\u2069·/²³])/g;
+  const RE = /(^|[^\u2066\w.,])([≈~]?[-+−]?\d+(?:[.,]\d+)*(?:[–-]\d+(?:[.,]\d+)*)?)[ \u00A0]?(mbar|kPa|MPa|Pa|bar|mV|kV|V|mA|A|kWh|Wh|kW|W|kΩ|mΩ|Ω|mm²|cm²|cm³|mm|cm|km\/h|km|kg|kN\/m|kN|N·m|N\/mm|Ns\/m|N|m\/s²|m\/s|m|µm|g|kHz|Hz|rpm|ms|s|h|min|°C|Ah|L\/min|L\/h|L\/s|K)(?![A-Za-z\u2069·/²³])/g;
   const SEL = 'header, .info, .card h2, .reads dt, .steps';
   const fix = (n) => { const t = n.data, v = t.replace(RE, '$1\u2066$2\u00A0$3\u2069'); if (v !== t && /[א-ת]/.test(n.parentElement.closest(SEL).textContent)) n.data = v; };
   const scan = (root) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) fix(w.currentNode); };

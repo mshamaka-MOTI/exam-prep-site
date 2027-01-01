@@ -48,7 +48,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
   .card svg { flex: 1 1 0; min-height: 0; }
   /* ההסבר מתחת למתקן, והגרף והתקריב מקבלים את כל הטור השלישי, כדי שהכיתוב בהם יהיה קריא */
   main { grid-template-rows: minmax(0, 53fr) minmax(0, 12fr) minmax(0, 35fr); }
-  .lift { grid-column: 1; grid-row: 1 / 3; } main > .info { grid-column: 1; grid-row: 3; align-self: start; }
+  .lift { grid-column: 1; grid-row: 1 / 3; } main > .info { grid-column: 1; grid-row: 3; }
   .circ { grid-column: 2; grid-row: 1 / 4; } .graph { grid-column: 3; grid-row: 1; } .lock { grid-column: 3; grid-row: 2 / 4; }
   body[data-layout="figure"] .lift { grid-row: 1 / 4; }
 }
@@ -140,7 +140,7 @@ body[data-layout="figure"] main > .info { display: none; }
     <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
   </div>
   <dl class="reads" id="reads"></dl>
-<div class="motitek-mark" aria-hidden="true" style="font:600 10px/1.2 system-ui,Arial,sans-serif;color:#6b7280;user-select:none;direction:rtl;unicode-bidi:isolate;text-align:left;padding:0 4px">© מוטיטק · מוטי מרדכי שמכה</div>
+<div class="motitek-mark" aria-hidden="true" style="order:99;grid-column:1/-1;font:600 10px/1.2 system-ui,Arial,sans-serif;color:#6b7280;user-select:none;direction:rtl;unicode-bidi:isolate;text-align:left;padding:0 4px">© מוטיטק · מוטי מרדכי שמכה</div>
 </div>
 
 <script>
@@ -654,7 +654,7 @@ parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.ori
 <script>
 /* מספר ויחידה לטינית בתוך משפט עברי: נשארים בסדר הנכון ("0.3 s") ולא נשברים בין שורות */
 (() => {
-  const RE = /(^|[^\u2066\w.,])([≈~]?[-+−]?\d[\d.,]*(?:[–-]\d[\d.,]*)?)[ \u00A0]?(mbar|kPa|MPa|Pa|bar|mV|kV|V|mA|A|kWh|Wh|kW|W|kΩ|mΩ|Ω|mm²|cm²|cm³|mm|cm|km\/h|km|kg|kN\/m|kN|N·m|N\/mm|Ns\/m|N|m\/s²|m\/s|m|µm|g|kHz|Hz|rpm|ms|s|h|min|°C|Ah|L\/min|L\/h|L\/s|K)(?![A-Za-z\u2069·/²³])/g;
+  const RE = /(^|[^\u2066\w.,])([≈~]?[-+−]?\d+(?:[.,]\d+)*(?:[–-]\d+(?:[.,]\d+)*)?)[ \u00A0]?(mbar|kPa|MPa|Pa|bar|mV|kV|V|mA|A|kWh|Wh|kW|W|kΩ|mΩ|Ω|mm²|cm²|cm³|mm|cm|km\/h|km|kg|kN\/m|kN|N·m|N\/mm|Ns\/m|N|m\/s²|m\/s|m|µm|g|kHz|Hz|rpm|ms|s|h|min|°C|Ah|L\/min|L\/h|L\/s|K)(?![A-Za-z\u2069·/²³])/g;
   const SEL = 'header, .info, .card h2, .reads dt, .steps';
   const fix = (n) => { const t = n.data, v = t.replace(RE, '$1\u2066$2\u00A0$3\u2069'); if (v !== t && /[א-ת]/.test(n.parentElement.closest(SEL).textContent)) n.data = v; };
   const scan = (root) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) fix(w.currentNode); };

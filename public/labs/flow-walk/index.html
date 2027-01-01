@@ -99,7 +99,7 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <button id="full" aria-pressed="false">כל התרשים</button>
   </div>
   <dl class="reads" id="reads"></dl>
-<div class="motitek-mark" aria-hidden="true" style="font:600 10px/1.2 system-ui,Arial,sans-serif;color:#6b7280;user-select:none;direction:rtl;unicode-bidi:isolate;text-align:left;padding:0 4px">© מוטיטק · מוטי מרדכי שמכה</div>
+<div class="motitek-mark" aria-hidden="true" style="order:99;grid-column:1/-1;font:600 10px/1.2 system-ui,Arial,sans-serif;color:#6b7280;user-select:none;direction:rtl;unicode-bidi:isolate;text-align:left;padding:0 4px">© מוטיטק · מוטי מרדכי שמכה</div>
 </div>
 
 <script>
@@ -160,7 +160,7 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
   get() { return tcd.get.call(this); },
   set(v) {
     v = String(v ?? '');
-    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Z][A-Za-z0-9]*|\d[\d.,]*(?:\s?(?:bar|min))?)/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
+    if (RT.test(v)) v = '‫' + v.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/(?:[A-Z][A-Za-z0-9]*|\d+(?:[.,]\d+)*(?:\s?(?:bar|min))?)/g, (m) => '⁦' + m + '⁩'))).join('') + '‬';
     tcd.set.call(this, v);
   },
 });
@@ -212,12 +212,12 @@ function setSplit(on) {
   if (!on) { cv.appendChild(root); return; }
   const defs = el('defs', { class: 'col' }, cv); defs.appendChild(root);
   el('line', { class: 'col', x1: 340, x2: 340, y1: 6, y2: 368, stroke: '#cbd2dc', 'stroke-width': 1.2 }, cv);
-  [[350, 2, 364.5, 'ממשיכים ב־A'], [0, 349, 360, 'המשך מ־A']].forEach(([x, y, cy, t], i) => {
-    const s = el('svg', { class: 'col', x, y: 0, width: 330, height: 374, viewBox: `0 ${y} 330 374` }, cv);
+  [[350, 2, 366, 'ממשיכים ב־A'], [0, 349, 360, 'המשך מ־A']].forEach(([x, y, cy, t], i) => {
+    const s = el('svg', { class: 'col', x, y: i ? 0 : -8, width: 330, height: i ? 374 : 382, viewBox: i ? `0 ${y} 330 374` : `0 ${y - 8} 330 382` }, cv);
     el('use', { href: '#all' }, s);
     el('rect', { x: CX - 12, y: i ? y : cy, width: i ? 50 : 24, height: i ? 22 : 13, fill: '#fff' }, s);
     if (!i) el('rect', { x: 0, y: 367, width: 26, height: 10, fill: '#fff' }, s);   // קצה הענף שכבר שייך לעמודה השנייה
-    el('circle', { cx: CX, cy, r: 10.5, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, s);
+    el('circle', { cx: CX, cy, r: 9.5, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, s);
     lbl(s, CX, cy + 4.5, 'A', { bold: true, fill: INK, halo: false });
     lbl(s, CX - 17, cy + 4.5, t, { anchor: 'end' });
   });
@@ -262,10 +262,12 @@ function draw(t) {
   });
   // המצלמה: השלב הנוכחי ושכניו. "כל התרשים" מראה הכול
   if (split !== (full && big.matches)) setSplit(!split);
-  if (split) { cv.setAttribute('viewBox', '0 0 680 374'); return st; }
+  if (split) { cv.setAttribute('viewBox', '0 -8 680 382'); cv.style.maskImage = ''; return st; }
   const h = full ? HV : wide.matches ? 372 : 300;
   const y = full ? -4 : clamp(st.focus - h / 2, -6, HV - h);
   cv.setAttribute('viewBox', `0 ${y.toFixed(1)} ${WV} ${h}`);
+  // קצה חתוך של התרשים נמוג, כדי שלא ייראה כמו טקסט חתוך
+  cv.style.maskImage = full ? '' : `linear-gradient(${y > -5 ? 'transparent, #000 9%' : '#000'}, ${y < HV - h - 1 ? '#000 89%, transparent 99%' : '#000'})`;
   return st;
 }
 const wide = matchMedia('(min-width: 620px)');
@@ -319,7 +321,7 @@ const q = new URLSearchParams(location.search);
 document.body.dataset.layout = q.get('layout') || 'sheet';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
-const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*|\d[\d.,]*(?:\s?bar)?/g, (m) => I(m)))).join('');
+const iso = (t) => t.split(/(⁦[^⁩]*⁩)/).map((p, j) => (j % 2 ? p : p.replace(/[A-Z][A-Za-z0-9]*|\d+(?:[.,]\d+)*(?:\s?bar)?/g, (m) => I(m)))).join('');
 const Tof = (S) => (path(S).length - 1) * STEP + 6;
 function show(i) {
   if (i === cur) return;
@@ -388,7 +390,7 @@ parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.ori
 <script>
 /* מספר ויחידה לטינית בתוך משפט עברי: נשארים בסדר הנכון ("0.3 s") ולא נשברים בין שורות */
 (() => {
-  const RE = /(^|[^\u2066\w.,])([≈~]?[-+−]?\d[\d.,]*(?:[–-]\d[\d.,]*)?)[ \u00A0]?(mbar|kPa|MPa|Pa|bar|mV|kV|V|mA|A|kWh|Wh|kW|W|kΩ|mΩ|Ω|mm²|cm²|cm³|mm|cm|km\/h|km|kg|kN\/m|kN|N·m|N\/mm|Ns\/m|N|m\/s²|m\/s|m|µm|g|kHz|Hz|rpm|ms|s|h|min|°C|Ah|L\/min|L\/h|L\/s|K)(?![A-Za-z\u2069·/²³])/g;
+  const RE = /(^|[^\u2066\w.,])([≈~]?[-+−]?\d+(?:[.,]\d+)*(?:[–-]\d+(?:[.,]\d+)*)?)[ \u00A0]?(mbar|kPa|MPa|Pa|bar|mV|kV|V|mA|A|kWh|Wh|kW|W|kΩ|mΩ|Ω|mm²|cm²|cm³|mm|cm|km\/h|km|kg|kN\/m|kN|N·m|N\/mm|Ns\/m|N|m\/s²|m\/s|m|µm|g|kHz|Hz|rpm|ms|s|h|min|°C|Ah|L\/min|L\/h|L\/s|K)(?![A-Za-z\u2069·/²³])/g;
   const SEL = 'header, .info, .card h2, .reads dt, .steps';
   const fix = (n) => { const t = n.data, v = t.replace(RE, '$1\u2066$2\u00A0$3\u2069'); if (v !== t && /[א-ת]/.test(n.parentElement.closest(SEL).textContent)) n.data = v; };
   const scan = (root) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) fix(w.currentNode); };
