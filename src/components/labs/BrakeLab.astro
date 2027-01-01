@@ -21,76 +21,116 @@ const rows: [string, string][] = [
   <Narration lab="brakes" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 230" role="img" aria-labelledby="lab-br-t" class="wd br">
-        <title id="lab-br-t">מערכת בלמים הידראולית: דוושה על ציר, מוט דחיפה, מגבר ואקום, משאבה ראשית עם מכל נוזל, צינור עם מד לחץ, ואוכף עם בוכנה ושתי רפידות משני צידי הדיסק</title>
+      <svg viewBox="0 0 360 328" role="img" aria-labelledby="lab-br-t" class="wd br">
+        <title id="lab-br-t">מערכת בלמים הידראולית בחתך. משמאל דוושה שתלויה על ציר ודוחפת מוט אל מגבר ואקום. אחרי המגבר משאבה ראשית כפולה: שתי בוכנות בטור ושני תאי נוזל, וכל תא מחובר למכל הנוזל שמעליו. מכל תא יוצא צינור נפרד: מעגל 1 אל הגלגלים האחרים, ומעגל 2, עם מד לחץ, אל האוכף. באוכף בוכנה אחת, ושתי רפידות משני צידי הדיסק, שמצויר מהצד הצר שלו</title>
         <defs>
-          <marker id="br-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb" /></marker>
+          <marker id="br-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb" /></marker>
+          <pattern id="br-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f1f5f9" /><line x1="0" y1="0" x2="0" y2="6" stroke="#b6c2d1" stroke-width="1.6" /></pattern>
+          <clipPath id="br-shell"><rect x="86" y="46" width="46" height="64" rx="12" /></clipPath>
         </defs>
-        <!-- דוושה -->
-        <g class="lab-hot" data-part="pedal">
-          <g class="br-pedal">
-            <line x1="40" y1="34" x2="40" y2="160" class="br-lever" />
-            <rect x="26" y="156" width="28" height="10" rx="3" class="br-pad-foot" />
-          </g>
-          <circle cx="40" cy="34" r="5" class="br-pivot" />
-        </g>
-        <line x1="10" y1="161" x2="24" y2="161" class="br-force" marker-end="url(#br-arr)" />
-        <text x="8" y="182" class="wd-t wd-s">כוח רגל</text>
-        <text x="58" y="108" class="wd-t wd-s">מנוף</text>
-        <text x="58" y="120" class="wd-t wd-c br-ip">4:1</text>
-        <!-- מוט דחיפה -->
-        <line x1="40" y1="62" x2="82" y2="62" class="br-rod" />
-        <!-- מגבר -->
+        <!-- צינורות: קודם הם, כדי שהקצוות ייכנסו מתחת לגופים. מעגל 1 מהתא הקרוב לדוושה, מעגל 2 מהתא השני -->
+        {['201,88 201,160', '262,78 322,78', '301,78 301,138 224,138 224,206 246,206'].map((p, i) => (
+          <g><polyline points={p} class="br-pipe" /><polyline points={p} class="br-pipe br-pipe-in" /><polyline points={p} class={`br-line br-c${i ? 2 : 1}`} /></g>
+        ))}
+        <circle cx="301" cy="78" r="4.5" class="br-joint" />
+        <text x="194" y="134" text-anchor="end" class="wd-t br-t1">מעגל 1</text>
+        <text x="310" y="120" class="wd-t br-t2">מעגל 2</text>
+        <!-- מגבר: הסרעפת מפרידה בין התא של הדוושה לתא הוואקום, שבצד המשאבה -->
         <g class="lab-hot" data-part="booster">
-          <circle cx="104" cy="62" r="24" class="wd-box br-booster" />
-          <text x="104" y="60" text-anchor="middle" class="wd-t wd-b">מגבר</text>
-          <text x="104" y="73" text-anchor="middle" class="wd-t wd-s br-bx">×4</text>
+          <rect x="86" y="46" width="46" height="64" rx="12" class="br-shell" />
+          <rect x="98" y="46" width="40" height="64" class="br-vacroom" clip-path="url(#br-shell)" />
+          <g class="br-dia"><line x1="98" y1="48" x2="98" y2="108" class="br-diaph" /><rect x="96" y="64" width="6" height="28" rx="1" class="br-piston" /></g>
+          <rect x="86" y="46" width="46" height="64" rx="12" class="br-shell-o" />
+          <text x="114" y="39" text-anchor="end" class="wd-t wd-b">מגבר <tspan class="br-bx">⁦×4⁩</tspan></text>
         </g>
-        <line x1="104" y1="38" x2="104" y2="20" class="br-vac" />
-        <text x="110" y="20" class="wd-t wd-s br-vac-t">ואקום</text>
-        <!-- משאבה ראשית -->
+        <polyline points="122,47 122,8" class="br-vac" />
+        <text x="129" y="17" class="wd-t wd-s br-vac-t">ואקום</text>
+        <path d="M117,14 L127,24 M127,14 L117,24" class="br-cut" />
+        <!-- דוושה: הציר למעלה, המוט מחובר 48 מתחתיו וכף הרגל 192 מתחתיו, כלומר מנוף של 4:1 -->
+        <g class="lab-hot" data-part="pedal">
+          <path d="M22,18 H50 M26,18 l-5,-6 M34,18 l-5,-6 M42,18 l-5,-6 M50,18 l-5,-6" class="br-wall" />
+          <path d="M29,18 L36,30 L43,18" class="br-wall" />
+          <g class="br-pedal">
+            <line x1="36" y1="30" x2="36" y2="218" class="br-lever" />
+            <rect x="30" y="208" width="9" height="28" rx="3" class="br-pad-foot" />
+            <line x1="4" y1="222" x2="27" y2="222" class="br-force" marker-end="url(#br-arr)" />
+          </g>
+          <circle cx="36" cy="30" r="5.5" class="br-pivot" />
+        </g>
+        <text x="6" y="254" class="wd-t wd-s">כוח רגל</text>
+        <text x="28" y="126" text-anchor="end" class="wd-t wd-s">מנוף</text>
+        <text x="28" y="142" text-anchor="end" class="wd-t wd-c br-ip">4:1</text>
+        <line x1="36" y1="78" x2="96" y2="78" class="br-rod" />
+        <circle cx="36" cy="78" r="3.5" class="br-pivot br-pin" />
+        <!-- משאבה ראשית כפולה: בוכנה, תא 1, בוכנה צפה, תא 2. מכל תא מעבר למכל -->
         <g class="lab-hot" data-part="mc">
-          <rect x="150" y="22" width="34" height="18" rx="2" class="br-res" />
-          <text x="167" y="34" text-anchor="middle" class="wd-t wd-s">מכל</text>
-          <rect x="128" y="48" width="76" height="28" rx="3" class="wd-box" />
-          <rect x="132" y="53" width="68" height="18" class="br-bore" />
-          <rect x="132" y="53" width="68" height="18" class="br-fluid br-mc-fluid" />
-          <rect x="132" y="53" width="10" height="18" class="br-piston br-mc-p" />
+          <rect x="132" y="62" width="134" height="32" rx="3" class="br-metal" />
+          <rect x="138" y="68" width="124" height="20" class="br-bore br-mc-bore" />
+          <rect x="172" y="68" width="34" height="20" class="br-fluid br-c1 br-ch1" />
+          <rect x="228" y="68" width="34" height="20" class="br-fluid br-c2 br-ch2" />
+          <path d="M166,8 V44 H240 V8" class="br-res" />
+          <path d="M167,13 H239 V43 H167 Z" class="br-resoil" />
+          <line x1="203" y1="33" x2="203" y2="44" class="br-wall" />
+          <rect x="173" y="43" width="5" height="26" class="br-port" />
+          <rect x="229" y="43" width="5" height="26" class="br-port" />
+          <text x="203" y="28" text-anchor="middle" class="wd-t">מכל נוזל</text>
+          <rect x="140" y="68" width="30" height="20" class="br-ann br-a1" /><rect x="208" y="68" width="18" height="20" class="br-ann br-a2" />
+          <path d="M138,68 h6 v6 h22 v-6 h6 v20 h-6 v-6 h-22 v6 h-6 Z" class="br-piston br-p1" />
+          <path d="M206,68 h6 v6 h10 v-6 h6 v20 h-6 v-6 h-10 v6 h-6 Z" class="br-piston br-p2" />
+          <text x="207" y="110" class="wd-t wd-b br-mc-t">משאבה ראשית</text>
+          <text x="207" y="126" class="wd-t wd-c br-dmc">⌀ 22 mm</text>
         </g>
-        <line x1="128" y1="62" x2="132" y2="62" class="br-rod" />
-        <text x="166" y="92" text-anchor="middle" class="wd-t wd-b">משאבה ראשית</text>
-        <text x="166" y="104" text-anchor="middle" class="wd-t wd-c br-dmc">⌀ 22 mm</text>
-        <!-- צינור ומד לחץ -->
-        <polyline points="204,62 268,62" class="br-line" />
-        <line x1="232" y1="62" x2="232" y2="46" class="br-line" />
+        <line x1="100" y1="78" x2="139" y2="78" class="br-rod br-rod2" />
         <g class="lab-hot" data-part="gauge">
-          <circle cx="232" cy="32" r="15" class="br-gauge" />
-          <text x="232" y="35" text-anchor="middle" class="wd-t wd-b br-bar">0</text>
-          <text x="232" y="12" text-anchor="middle" class="wd-t wd-s">bar</text>
+          <circle cx="338" cy="78" r="17" class="br-gauge" />
+          <text x="338" y="83" text-anchor="middle" class="wd-t wd-b br-bar">0</text>
+          <text x="338" y="55" text-anchor="middle" class="wd-t wd-s">bar</text>
         </g>
-        <!-- דיסק ואוכף -->
+        <!-- הגלגלים של מעגל 1, במבט מהצד -->
+        <circle cx="178" cy="176" r="21" class="br-disc" />
+        <circle cx="178" cy="176" r="7" class="br-hub" />
+        <path d="M193,156 h13 v40 h-13 q7,-20 0,-40 z" class="br-cal2" />
+        <text x="178" y="214" text-anchor="middle" class="wd-t wd-s">לגלגלים</text>
+        <text x="178" y="230" text-anchor="middle" class="wd-t wd-s">האחרים</text>
+        <!-- דיסק: מהצד הצר, החצי העליון. הקו המקווקו הוא ציר הגלגל -->
         <g class="lab-hot" data-part="disc">
-          <rect x="298" y="30" width="10" height="186" rx="3" class="br-disc" />
-          <rect x="290" y="108" width="26" height="30" rx="3" class="br-hub" />
-          <text x="340" y="127" text-anchor="middle" class="wd-t wd-s">דיסק</text>
+          <rect x="291" y="174" width="12" height="148" rx="2" class="br-disc" />
+          <rect x="280" y="290" width="34" height="30" rx="3" class="br-hub" />
+          <text x="310" y="280" class="wd-t">דיסק</text>
         </g>
-        <g class="lab-hot" data-part="caliper">
-          <path d="M268,42 H330 V92 H316 V50 H290 V92 H268 Z" class="br-cal" />
-          <rect x="272" y="53" width="12" height="27" class="br-piston br-cal-p" />
-          <rect x="288" y="52" width="8" height="30" class="br-pad br-pad-l" />
-          <rect x="310" y="52" width="8" height="30" class="br-pad" />
+        <line x1="268" y1="305" x2="357" y2="305" class="br-axis" />
+        <!-- אוכף צף בחתך: בוכנה בצד אחד, והגוף מושך את הרפידה השנייה -->
+        <g class="lab-hot br-calg" data-part="caliper">
+          <path d="M234,160 Q234,156 238,156 H344 Q348,156 348,160 V242 H324 V170 H270 V242 H234 Z" class="br-metal br-calb" />
+          <rect x="242" y="182" width="28" height="48" class="br-bore br-cal-bore" />
+          <rect x="242" y="182" width="10" height="48" class="br-fluid br-c2 br-cal-f" />
+          <rect x="252" y="182" width="18" height="48" class="br-piston br-cal-p" />
+          <g class="br-pad-l"><rect x="270" y="184" width="4" height="44" class="br-plate" /><rect x="274" y="184" width="15" height="44" class="br-pad" /></g>
+          <g class="br-pad-r"><rect x="305" y="184" width="15" height="44" class="br-pad" /><rect x="320" y="184" width="4" height="44" class="br-plate" /></g>
+          <line x1="254" y1="206" x2="268" y2="206" class="br-force br-clampf" marker-end="url(#br-arr)" />
+          <line x1="344" y1="206" x2="327" y2="206" class="br-force br-clampf" marker-end="url(#br-arr)" />
+          <text x="346" y="151" text-anchor="end" class="wd-t wd-b">אוכף</text>
         </g>
-        <text x="299" y="108" text-anchor="end" class="wd-t wd-b">אוכף</text>
-        <text x="270" y="188" text-anchor="end" class="wd-t wd-s">בוכנת אוכף</text>
-        <text x="270" y="200" text-anchor="end" class="wd-t wd-c br-dcal">⌀ 54 mm</text>
-        <text x="270" y="214" text-anchor="end" class="wd-t wd-s br-mu">μ = 0.4 · r = 0.11 m</text>
-        <circle cx="300" cy="196" r="9" class="br-air" />
-        <circle cx="286" cy="172" r="6" class="br-air" />
+        <path d="M260,248 V222" class="br-lead" />
+        <text x="276" y="261" text-anchor="end" class="wd-t">בוכנה</text>
+        <text x="276" y="277" text-anchor="end" class="wd-t wd-c br-dcal">⌀ 54 mm</text>
+        <path d="M313,250 V222" class="br-lead" />
+        <text x="310" y="262" class="wd-t">רפידות</text>
+        <!-- הרדיוס האפקטיבי: מציר הגלגל עד אמצע הרפידה -->
+        <path d="M349,206 H358 M354,209 V302" class="br-dim" />
+        <text x="350" y="291" text-anchor="end" class="wd-t wd-c">r</text>
+        <text x="262" y="318" text-anchor="end" class="wd-t br-mu">μ = 0.4 · r = 0.11 m</text>
+        <!-- אוויר: בועות בתוך הנוזל, בצינור ובתא שמאחורי בוכנת האוכף -->
+        <g class="br-air">
+          {[[246, 188], [247, 197], [224, 166], [224, 182], [262, 138], [247, 138]].map(([x, y]) => <circle cx={x} cy={y} r="3.4" />)}
+          <text x="240" y="153" class="wd-t">אוויר</text>
+        </g>
       </svg>
       <figcaption class="lab-cap">
         <span><b>חוק פסקל:</b> הלחץ <b>זהה</b> בכל המערכת. הכוח בכל בוכנה = לחץ × שטח הבוכנה, ולכן בוכנה גדולה באוכף נותנת כוח גדול.</span>
         <span>שטח בוכנה: <bdi dir="ltr">A = π·d² / 4</bdi>. יחידות: <bdi dir="ltr">1 N/mm² = 10 bar</bdi>.</span>
         <span>מומנט בלימה: <bdi dir="ltr">M = 2·μ·F·r</bdi> (שתי רפידות, אחת מכל צד של הדיסק).</span>
+        <span><b>משאבה כפולה:</b> שתי בוכנות ושני מעגלים נפרדים. אם יש דליפה במעגל אחד, המעגל השני עדיין בולם.</span>
       </figcaption>
     </figure>
 
@@ -130,6 +170,7 @@ const rows: [string, string][] = [
   function init(root: HTMLElement) {
     const svg = root.querySelector('svg:not(.ico-i)')!;
     const $s = <T extends Element = SVGElement>(c: string) => svg.querySelector<T>(c)!;
+    const at = (sel: string, a: Record<string, number>) => { const e = $s(sel); for (const k in a) e.setAttribute(k, a[k].toFixed(1)); };
     const slider = root.querySelector<HTMLInputElement>('.br-f')!;
     const DEF = { foot: 0, ip: 4, b: 4, dmc: 22, dcal: 54, mu: 0.4, r: 0.11, air: false };
     const st = { ...DEF };
@@ -159,28 +200,46 @@ const rows: [string, string][] = [
       root.querySelector('.br-fv')!.textContent = `${st.foot} N`;
       $s('.br-bar').textContent = hide.has('p') ? '?' : String(Math.round(c.bar));
       $s('.br-ip').textContent = `${st.ip}:1`;
-      $s('.br-bx').textContent = st.b > 1 ? `×${st.b}` : '×1 ✗';
+      $s('.br-bx').textContent = st.b > 1 ? `⁦×${st.b}⁩` : '⁦×1⁩';
       svg.classList.toggle('br-novac', st.b <= 1);
       svg.classList.toggle('br-has-air', st.air);
       $s('.br-dmc').textContent = `⌀ ${st.dmc} mm`;
       $s('.br-dcal').textContent = `⌀ ${st.dcal} mm`;
       $s('.br-mu').textContent = `μ = ${st.mu} · r = ${st.r} m`;
-      // תנועה: זווית הדוושה לפי המהלך, בוכנת המשאבה זזה, הנוזל "מתחמם" בצבע לפי הלחץ
-      const ang = Math.min(c.travel, 160) * 0.22;
-      $s('.br-pedal').setAttribute('transform', `rotate(${-ang} 40 34)`);
-      const rad = (ang * Math.PI) / 180;
-      const rx = 40 + 28 * Math.sin(rad), ry = 34 + 28 * Math.cos(rad);
-      const rod = $s('.br-rod');
-      rod.setAttribute('x1', rx.toFixed(1)); rod.setAttribute('y1', ry.toFixed(1));
-      const dx = Math.min(c.smc, 40) * 1.1;
-      $s('.br-mc-p').setAttribute('x', String(132 + dx));
-      $s('.br-mc-fluid').setAttribute('x', String(142 + dx));
-      $s('.br-mc-fluid').setAttribute('width', String(Math.max(0, 58 - dx)));
-      const hm = st.dmc * 0.75; $s('.br-mc-p').setAttribute('height', hm.toFixed(1)); $s('.br-mc-p').setAttribute('y', (62 - hm / 2).toFixed(1));
-      const hc = st.dcal * 0.5; const cp = $s('.br-cal-p'); cp.setAttribute('height', hc.toFixed(1)); cp.setAttribute('y', (67 - hc / 2).toFixed(1));
-      const squeeze = st.foot ? 1.5 : 0;
-      cp.setAttribute('x', String(272 + squeeze)); $s('.br-pad-l').setAttribute('x', String(288 + squeeze));
-      svg.style.setProperty('--br-p', Math.min(c.bar / 120, 1).toFixed(2));
+      // תנועה: בוכנה 1 זזה לפי המהלך המחושב (0.62 יחידות ציור לכל מ"מ), והדוושה זזה איתה פי 4.
+      // הנפח מתחלק בין שני מעגלים שווים, ולכן הבוכנה הצפה זזה חצי. הצבע מתחזק עם הלחץ.
+      const dx = Math.min(c.smc * 0.62, 24), d2 = dx / 2;
+      const rad = Math.asin(dx / 48), rx = 36 + dx, ry = 30 + 48 * Math.cos(rad);
+      $s('.br-pedal').setAttribute('transform', `rotate(${((-rad * 180) / Math.PI).toFixed(2)} 36 30)`);
+      at('.br-rod', { x1: rx, y1: ry, x2: 97 + dx });
+      at('.br-pin', { cx: rx, cy: ry });
+      at('.br-rod2', { x1: 100 + dx, x2: 139 + dx });
+      $s('.br-dia').setAttribute('transform', `translate(${dx.toFixed(1)} 0)`);
+      at('.br-vacroom', { x: 98 + dx });
+      // קוטרי שתי הבוכנות באותו קנה מידה: 0.9 יחידות לכל מ"מ
+      const hm = st.dmc * 0.9, hc = st.dcal * 0.9, top = 78 - hm / 2;
+      const spool = (x: number, w: number) => `M${x},${top} h6 v${hm / 2 - 4} h${w - 12} v${4 - hm / 2} h6 v${hm} h-6 v${4 - hm / 2} h${12 - w} v${hm / 2 - 4} h-6 Z`;
+      at('.br-mc-bore', { y: top, height: hm });
+      $s('.br-p1').setAttribute('d', spool(138 + dx, 34));
+      $s('.br-p2').setAttribute('d', spool(206 + d2, 22));
+      at('.br-a1', { x: 140 + dx, width: 30, y: top, height: hm });
+      at('.br-a2', { x: 208 + d2, width: 18, y: top, height: hm });
+      at('.br-ch1', { x: 172 + dx, width: 34 - d2, y: top, height: hm });
+      at('.br-ch2', { x: 228 + d2, width: 34 - d2, y: top, height: hm });
+      // האוכף צף: הבוכנה דוחפת רפידה אחת, והגוף זז לצד השני ומצמיד את הרפידה השנייה
+      const grip = st.foot ? 2 : 0;
+      $s('.br-calb').setAttribute('transform', `translate(${-grip} 0)`);
+      $s('.br-pad-r').setAttribute('transform', `translate(${-grip} 0)`);
+      $s('.br-pad-l').setAttribute('transform', `translate(${grip} 0)`);
+      at('.br-cal-bore', { x: 242 - grip, y: 206 - hc / 2, height: hc });
+      at('.br-cal-f', { x: 242 - grip, width: 10 + 2 * grip, y: 206 - hc / 2, height: hc });
+      at('.br-cal-p', { x: 252 + grip, y: 206 - hc / 2, height: hc });
+      svg.classList.toggle('br-press', st.foot > 0);
+      // האוויר נדחס: הבועות קטנות כשהלחץ עולה
+      const bub = svg.querySelectorAll('.br-air circle');
+      [6, 15].forEach((d, i) => bub[i].setAttribute('cy', (206 - hc / 2 + d).toFixed(1)));
+      bub.forEach((e) => e.setAttribute('r', (3.4 - 1.2 * Math.min(c.bar / 100, 1)).toFixed(2)));
+      svg.style.setProperty('--br-o', (0.4 + 0.6 * Math.min(c.bar / 100, 1)).toFixed(2));
     };
     slider.addEventListener('input', () => { st.foot = Number(slider.value); paint(); });
     const reset = (s: Partial<typeof st> = {}, h: string[] = []) => {
@@ -322,3 +381,52 @@ const rows: [string, string][] = [
     });
   }
 </script>
+
+<style>
+  .br text { font-size: 13.5px; }
+  .br .wd-b { font-size: 14px; }
+  .br .wd-s { fill: #334155; }
+  .br-t1 { fill: #0f766e; }
+  .br-t2 { fill: #92400e; }
+  .br-lever { stroke: #475569; }
+  .br-wall { fill: none; stroke: #1f2937; stroke-width: 1.5; }
+  .br-pin { stroke-width: 1.5; }
+  .br-metal { fill: url(#br-hatch); stroke: #334155; stroke-width: 1.5; }
+  .br-bore { fill: #f8fafc; stroke: #334155; stroke-width: 1; }
+  .br-piston { fill: #94a3b8; }
+  .br-pipe { fill: none; stroke: #334155; stroke-width: 9; stroke-linejoin: round; }
+  .br-pipe-in { stroke: #fff; stroke-width: 6; }
+  .br-line { stroke: var(--br-c); stroke-width: 6; stroke-opacity: var(--br-o, 0.4); stroke-linejoin: round; }
+  .br-has-air .br-line { stroke-dasharray: none; }
+  .br-c1 { --br-c: #0d9488; }
+  .br-c2 { --br-c: #d97706; }
+  .br-fluid { fill: var(--br-c); fill-opacity: var(--br-o, 0.4); }
+  .br-joint { fill: #334155; }
+  .br-res { fill: #fff; stroke: #334155; stroke-width: 1.5; }
+  .br-resoil { fill: #fde68a; }
+  .br-ann { fill: #fde68a; }
+  .br-port { fill: #fde68a; stroke: #334155; stroke-width: 1; }
+  .br-shell { fill: #fff; }
+  .br-shell-o { fill: none; stroke: #334155; stroke-width: 1.8; }
+  .br-vacroom { fill: #bfdbfe; }
+  .br-novac .br-vacroom { fill: #fff; }
+  .br-diaph { stroke: #1f2937; stroke-width: 2; }
+  .br-vac { fill: none; stroke-width: 4; }
+  .br-cut { display: none; fill: none; stroke: #b91c1c; stroke-width: 3; }
+  .br-novac .br-cut { display: inline; }
+  .br-novac .br-vac { stroke: #b91c1c; }
+  .br-novac .br-vac-t { fill: #b91c1c; }
+  .br-cal2 { fill: #cbd5e1; stroke: #334155; stroke-width: 1.5; }
+  .br-plate { fill: #1f2937; }
+  .br-pad { fill: #8a6f5c; stroke: #1f2937; stroke-width: 0.8; }
+  .br-clampf { visibility: hidden; }
+  .br-press .br-clampf { visibility: visible; }
+  .br-axis { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 9 3 2 3; }
+  .br-lead { fill: none; stroke: #475569; stroke-width: 1.2; }
+  .br-dim { fill: none; stroke: #7c2d12; stroke-width: 1.3; }
+  .br-air { fill: none; stroke: none; }
+  .br-air circle { fill: #fff; stroke: #0369a1; stroke-width: 1.4; }
+  .br-air text { fill: #0369a1; }
+  /* במחשב: שרשרת הכוח בשני טורים, כדי שהאיור יקבל את הגובה. הסדר: קודם הטור הימני, מלמעלה למטה */
+  @media (min-width: 900px) { .br-chain { grid-auto-flow: column; grid-template: repeat(4, auto) / 1fr 1fr; column-gap: 14px; } }
+</style>
