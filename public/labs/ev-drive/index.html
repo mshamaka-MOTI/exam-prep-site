@@ -524,7 +524,7 @@ SCREENS.push({
     lbl(g, (X0 + X1) / 2, Y1 + 30, 'זמן (שניות)', {});
     lbl(g, X0 - 4, Y0 - 8, 'kW', { fill: RD, anchor: 'end', bold: true });
     lbl(g, X1 + 4, Y0 - 8, 'A', { fill: VI, anchor: 'start', bold: true });
-    lbl(g, xT(17.8), Y0 + 14, 'הסוללה נטענת', { size: 12, bold: true, fill: '#166534' });
+    const charge = lbl(g, xT(17.8), Y0 + 14, 'הסוללה נטענת', { size: 12, bold: true, fill: '#166534', attrs: { stroke: '#dcfce7', 'stroke-width': 3, 'paint-order': 'stroke' } });
     let dv = '', dp = '';
     for (let j = 0; j < N; j += 2) {
       const s = TAB[j];
@@ -534,6 +534,7 @@ SCREENS.push({
     el('path', { d: dv, fill: 'none', stroke: BL, 'stroke-width': 2.2, 'stroke-dasharray': '7 4' }, g);
     el('path', { d: dp, fill: 'none', stroke: RD, 'stroke-width': 2.4 }, g);
     this.cur = el('line', { y1: Y0, y2: Y1, stroke: '#1c2333' }, g);
+    g.appendChild(charge);   // מעל קו הזמן, כדי שהקו לא יחתוך את הכיתוב
     this.dV = el('circle', { r: 5, fill: '#fff', stroke: BL, 'stroke-width': 2.4 }, g);
     this.dP = el('circle', { r: 5, fill: '#fff', stroke: RD, 'stroke-width': 2.4 }, g);
     [this.tv, this.tp, this.ti] = top3(g, [['מהירות', BL, '7 4'], ['הספק סוללה', RD, ''], ['זרם סוללה', VI]]);
