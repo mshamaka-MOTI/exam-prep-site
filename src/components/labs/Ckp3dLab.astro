@@ -1,20 +1,29 @@
 ---
 // מעבדה: חיישן מיקום גל ארכובה מסוג הול בתלת־ממד (public/labs/ckp-3d/, מנגנון ckp3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+import { ground } from '../../lib/symbols';
+// התרשים השטוח: היקף הגלגל פרוס לקו ישר, 8 יחידות לכל מעלה, והחיישן ב־x = 130. v = הזווית מתחילת המרווח.
+// מקום k (0 עד 59) הוא 6°, והשן ב־3° שבאמצע שלו. במקומות 0 ו־1 אין שן. כמה מקומות מצוירים פעמיים, כדי שלא יהיה תפר.
+const D = 8, TEETH = Array.from({ length: 70 }, (_, j) => j - 4).filter((k) => (k + 60) % 60 > 1).map((k) => ({ x: (k * 6 + 1.5) * D, no: ((k + 60) % 60) - 1 }));
+const X0 = -30 * D, X1 = 400 * D;
+const wheel = `M${X0} 214V186` + TEETH.map(({ x }) => `H${x}V158H${x + 3 * D}V186`).join('') + `H${X1}V214Z`;
+const sig = `M${X0} 268` + TEETH.map(({ x }) => `H${x}V236H${x + 3 * D}V268`).join('') + `H${X1}`;
+const line = (x0: number, x1: number, y1: number) => `M${x0} 130L${x1} ${y1}`;
 ---
 <Lab3d
   id="ckp-3d"
   dir="ckp-3d"
   stepTitle="התנסות: חיישן גל ארכובה (הול) בתלת־ממד"
   minutes={5}
-  goal="בסוף תדעו להסביר איך <b>חיישן הול</b> מול גלגל שיניים 60−2 יוצר אות מרובע, איך <b>השן החסרה</b> מסמנת למחשב המנוע את נקודת הייחוס, ובמה האות שלו שונה מאות של חיישן השראתי."
+  goal="בסוף תדעו להסביר איך <b>חיישן הול</b> מול גלגל שיניים 60−2 יוצר אות מרובע, איך <b>שתי השיניים החסרות</b> מסמנות למחשב המנוע את נקודת הייחוס, ובמה האות שלו שונה מאות של חיישן השראתי."
   caption="גלגל שיניים 60−2 על גל הארכובה, ומולו חיישן מיקום גל ארכובה (CKP, Crankshaft Position Sensor) מסוג הול. בעיגול: הגדלה של שכבת ההול בתוך החיישן. למטה: האות שמגיע למחשב המנוע (ECU, Engine Control Unit) בסיבוב אחד."
   alt="מודל תלת־ממדי של חיישן גל ארכובה מסוג הול: גלגל שיניים עם 58 שיניים ומרווח של שתי שיניים חסרות, חיישן עם מגנט קבוע ושבב הול מול השיניים, שלושה חוטים למחשב המנוע, בוכנה 1 מעל הגל, והגדלה של שכבת ההול עם קווי השדה המגנטי"
   frameTitle="מודל תלת־ממדי של חיישן גל ארכובה מסוג הול מול גלגל שיניים 60−2"
   sizeKB={205}
   posterW={760}
   posterH={470}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: גלגל השיניים 60−2 והשן החסרה, החיישן עם המגנט הקבוע ושבב ההול, שלושת החוטים (הזנה 5 V, אות והארקה) ומחשב המנוע. בעיגול רואים בהגדלה את שכבת ההול: זרם של אלקטרונים עובר בה משמאל לימין, והשדה המגנטי נכנס לתוך המסך (⊗). כששן מול החיישן, השדה חזק והאלקטרונים נדחקים לקצה התחתון: נוצר מתח הול. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: גלגל השיניים 60−2 ושתי השיניים החסרות, החיישן עם המגנט הקבוע ושבב ההול, שלושת החוטים (הזנה 5 V, אות והארקה) ומחשב המנוע. בעיגול רואים בהגדלה את שכבת ההול: זרם של אלקטרונים עובר בה משמאל לימין, והשדה המגנטי נכנס לתוך המסך (⊗). כששן מול החיישן, השדה חזק והאלקטרונים נדחקים לקצה התחתון: נוצר מתח הול. אפשר לסובב את המודל עם האצבע או עם העכבר. בטלפון מוצגות בכל שלב רק התוויות של החלקים שמדברים עליהם בשלב הזה."
   question={{
     q: 'המנוע מסתובב לאט מאוד בהתנעה, כמעט עומד. איזה חיישן עדיין נותן אות ברור, באותו גובה כמו בסל"ד גבוה?',
     options: [{ label: 'חיישן הול', ok: true }, { label: 'חיישן השראתי', ok: false }],
@@ -26,7 +35,7 @@ import Lab3d from './Lab3d.astro';
   keys={[
     { at: 147, label: 'שן מול החיישן', note: 'שדה חזק: האלקטרונים נדחקים לקצה, אות 5 V' },
     { at: 150, label: 'רווח בין שיניים', note: 'שדה חלש: האלקטרונים עוברים ישר, אות 0 V' },
-    { at: 180, label: 'השן החסרה', note: 'אות נמוך ארוך: נקודת הייחוס' },
+    { at: 180, label: 'השיניים החסרות', note: 'אות נמוך ארוך: נקודת הייחוס' },
     { at: 267, label: 'נמ"ע בוכנה 1', note: 'השן ה־14 אחרי המרווח' },
   ]}
   practice={{
@@ -41,4 +50,78 @@ import Lab3d from './Lab3d.astro';
       { id: '97006/2024-spring-a/q15', t: 'עקרון חיישן CKP אינדוקטיבי' },
     ],
   }}
-/>
+>
+  <Flat3d name="ckp" title="מקרוב: השן, השבב והאות" group="מה מול החיישן" range={{ label: 'סובבו את הגלגל', min: -36, max: 99, step: 0.5 }}
+    states={[{ b: 'שן', at: 147, k: 10, v: -27 }, { b: 'רווח', at: 150, k: 11, v: -24 }, { b: 'שתי שיניים חסרות', at: 180, k: 12, v: 6 }, { b: 'השן ה־14', at: 267, k: 13, v: 93 }]}>
+    <svg viewBox="0 0 360 286" role="img" aria-label="תרשים: היקף גלגל השיניים, פרוס לקו ישר, עובר מתחת לחיישן. בחיישן מגנט קבוע, ומתחתיו שבב הול. שלושה חוטים למחשב המנוע: הזנה 5 וולט, אות והארקה. מתחת לגלגל האות: 5 וולט מול כל שן, 0 וולט ברווח, ו־0 וולט ארוך במקום של שתי השיניים החסרות." direction="rtl">
+      <g class="ck-move">
+        <path class="ck-wheel" d={wheel} />
+        {TEETH.map(({ x, no }) => <text class="m" x={x + 1.5 * D} y="206" direction="ltr">{no}</text>)}
+        <path class="ck-miss" d={`M${1.5 * D} 186V159H${4.5 * D}V186M${7.5 * D} 186V159H${10.5 * D}V186`} />
+        <text class="m ck-mt" x={6 * D} y="206">חסרות</text>
+        <path class="ck-sig" d={sig} />
+      </g>
+      <path class="ck-mid" d="M130 216V278" />
+      <circle class="ck-dot" cx="130" cy="236" r="5.5" />
+      <rect x="318" y="220" width="42" height="66" fill="#fff" />
+      <text x="354" y="241" direction="ltr" text-anchor="end">5 V</text><text x="354" y="273" direction="ltr" text-anchor="end">0 V</text>
+      <g class="ck-strong">{[[112, 119], [121, 124.5], [130, 130], [139, 135.5], [148, 141]].map(([a, b]) => <path d={line(a, b, 156)} />)}</g>
+      <g class="ck-weak">{[[116, 104], [130, 130], [144, 156]].map(([a, b]) => <path d={line(a, b, 180)} />)}</g>
+      <rect class="ck-body" x="98" y="8" width="64" height="122" rx="5" />
+      <text class="m ck-l" x="130" y="36">חיישן</text>
+      <rect class="ck-s" x="108" y="50" width="44" height="22" /><rect class="ck-n" x="108" y="72" width="44" height="22" />
+      <text class="m ck-l" x="130" y="66">S</text><text class="m ck-l" x="130" y="88">N</text>
+      <rect class="ck-chip" x="108" y="104" width="44" height="18" rx="2" />
+      <text class="m" x="44" y="70">מגנט קבוע</text><path class="ld" d="M78 66L108 70" />
+      <text class="m" x="44" y="106">שבב הול</text><path class="ld" d="M72 104L108 112" />
+      <text class="m b ck-ft" x="50" y="148"></text>
+      <rect class="ck-ecu" x="248" y="8" width="104" height="116" rx="6" />
+      <text class="m" x="300" y="27">מחשב המנוע</text>
+      <path class="ck-w pos" d="M162 44H270" /><path class="ck-w sg" d="M162 72H270" /><path class="ck-w neg" d="M162 98H266" />
+      <g set:html={ground(266, 98)} />
+      <text class="m" x="304" y="49" direction="ltr">+5 V</text><text class="m" x="304" y="77">אות</text><text class="m" x="310" y="104">הארקה</text>
+      <text class="m big ck-v" x="205" y="65" direction="ltr"></text>
+    </svg>
+    <p slot="after" class="muted">הגלגל מצויר כאן פרוס לקו ישר, והמספרים הם מספרי השיניים אחרי המרווח. יש חיישני הול שבהם האות הפוך: <bdi dir="ltr">0 V</bdi> מול שן ו־<bdi dir="ltr">5 V</bdi> ברווח.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .f3 .ck-wheel { fill: #cbd5e1; stroke: #1f2937; stroke-width: 1.8; stroke-linejoin: round; }
+  .f3 .ck-miss { fill: none; stroke: #b91c1c; stroke-width: 1.8; stroke-dasharray: 4 3; }
+  .f3 .ck-mt { fill: #b91c1c; font-weight: 800; }
+  .f3 .ck-sig { fill: none; stroke: #15803d; stroke-width: 2.6; stroke-linejoin: round; }
+  .f3 .ck-mid { stroke: #475569; stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .f3 .ck-dot { fill: #15803d; stroke: #fff; stroke-width: 2; }
+  .f3 .ck-strong path { fill: none; stroke: #a21caf; stroke-width: 2.4; }
+  .f3 .ck-weak path { fill: none; stroke: #a21caf; stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .f3 .ck-body { fill: #475569; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .ck-n { fill: #dc2626; } .f3 .ck-s { fill: #2563eb; }
+  .f3 .ck-l { fill: #fff; font-weight: 800; }
+  .f3 .ck-chip { fill: #93c5fd; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .ck-ecu { fill: #f1f5f9; stroke: #475569; stroke-width: 1.6; }
+  .f3 .ck-w { fill: none; stroke-width: 2.4; }
+  .f3 .ck-w.pos { stroke: #b91c1c; } .f3 .ck-w.sg { stroke: #15803d; } .f3 .ck-w.neg { stroke: #1f2937; }
+  .f3 [data-hi='1'] .ck-w.sg { stroke-width: 5; }
+  .f3 .ck-v { fill: #166534; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  flat3d('ckp', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const w = ((s.v % 360) + 360) % 360, k = Math.floor(w / 6), hi = k > 1 && Math.abs(w - (k * 6 + 3)) <= 1.5;
+    const gap = w < 13.5 || w > 358.5;
+    $('.ck-move').setAttribute('transform', `translate(${(130 - w * 8).toFixed(1)} 0)`);
+    $('.ck-dot').setAttribute('cy', hi ? '236' : '268');
+    $('svg').setAttribute('data-hi', hi ? '1' : '0');
+    $('.ck-strong').classList.toggle('off', !hi);
+    $('.ck-weak').classList.toggle('off', hi);
+    put($('.ck-ft'), hi ? 'שדה חזק' : 'שדה חלש');
+    put($('.ck-v'), hi ? '5 V' : '0 V');
+    put($('.f3-t'), hi
+      ? `שן ${k - 1} מול השבב: השדה חזק, והאות \u20665 V\u2069.${k === 15 ? ' במנוע הזה, כשהשן ה־14 מול החיישן, בוכנה 1 בנקודה המתה העליונה.' : ''}`
+      : gap ? 'כאן חסרות שתי שיניים: השדה חלש לאורך 15° במקום 3°, והאות נשאר \u20660 V\u2069 פי חמישה יותר. כך המחשב מזהה את נקודת הייחוס.'
+        : 'רווח בין שתי שיניים: השדה חלש, והאות \u20660 V\u2069.');
+  }, (sheet) => sheet.mech.flat(sheet.state));
+</script>
