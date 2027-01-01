@@ -22,9 +22,9 @@ export const LAB_CATEGORIES: LabCategory[] = [
       'lead-acid', 'battery-sp-3d', 'starter', 'crank-current', 'alternator', 'ckp-3d', 'knock-sensor', 'abs-3d', 'network-topo', 'cyber-gateway', 'obd-dlc', 'eps-3d', 'headlight-level', 'srs-airbag', 'can-arb', 'starter-solenoid', 'motor-types', 'em-wave', 'em-spectrum', 'em-mains'],
   },
   {
-    id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית וניהול חום.',
+    id: 'ev', title: 'רכב חשמלי והיברידי', blurb: 'סוללה ובטיחות במתח גבוה, מנוע ומהפך, טעינה, בלימה רגנרטיבית, ניהול חום ותחבורה חכמה.',
     labs: ['ev-3d', 'ev-drive', 'motor-3d', 'inverter', 'resolver', 'resolver-service', 'battery-lithium', 'battery-next', 'battery-sp-3d', 'smr-3d', 'hv-disconnect', 'insulation', 'hv-bonding', 'handshake-ac', 'handshake-dc', 'charging',
-      'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam', 'body-current', 'hv-roles', 'em-mains', 'radiation', 'motor-types'],
+      'dc-charge-3d', 'hybrid-flow', 'planetary-3d', 'ev-reduction', 'ev-brake-blend', 'ev-thermal-3d', 'ev-hvac-jam', 'body-current', 'hv-roles', 'em-mains', 'radiation', 'motor-types', 'smart-mobility'],
   },
   {
     id: 'adas', title: 'ADAS ומערכות עזר לנהג', blurb: 'בקרת שיוט ושמירה על נתיב, חיישני תנועה, בקרה בחוג סגור, היגוי ומתלים חכמים.',
@@ -37,6 +37,10 @@ export const LAB_CATEGORIES: LabCategory[] = [
   {
     id: 'chem', title: 'מבוא לכימיה', blurb: 'אטומים ויסודות, שריפה וגזי פליטה.',
     labs: ['periodic-table', 'battery-volta', 'battery-lead', 'battery-lithium', 'battery-next', 'combustion', 'cat-chem'],
+  },
+  {
+    id: 'garage', title: 'ניהול מוסך, חוק ואנגלית טכנית', blurb: 'הקמת מוסך, ניהול שירות, הצעות מחיר ומלאי, עסק וכספים, דיני עבודה וקריאת ספר שירות באנגלית.',
+    labs: ['garage-setup', 'service-mgmt', 'pareto-abc', 'business-fin', 'law-cases', 'tech-reading'],
   },
 ];
 

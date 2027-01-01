@@ -8,6 +8,7 @@ import { labCatalog, labHref } from '../lib/labs-catalog';
 import { exams } from '../data/exams';
 import { LAB_CATEGORIES, OTHER_CATEGORY } from '../lib/labs-categories';
 import { usefulLabs } from '../lib/labs-useful';
+import '../styles/motion.css';
 
 const labs = await labCatalog();
 const n3d = labs.filter((l) => l.kind === '3d').length;
@@ -88,6 +89,7 @@ const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, 
           </a>
           <div class="anim-body">
             <p class="anim-tags">
+              <span class="motion-sr" data-new-sr hidden>חדש.</span>
               <span class="chip">{l.kind === '3d' ? 'תלת־ממד' : 'מעבדה'}</span>
               {l.minutes && <span class="chip chip-soft">כ־{l.minutes} דקות</span>}
             </p>
@@ -122,6 +124,7 @@ const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, 
     const fresh = isNew(c);
     c.toggleAttribute('data-fresh', fresh);
     c.querySelector<HTMLElement>('.anim-new')!.hidden = !fresh;
+    c.querySelector<HTMLElement>('[data-new-sr]')!.hidden = !fresh;   // התג שעל התמונה מוסתר מקורא מסך
   });
   try { localStorage.setItem(KEY, JSON.stringify([...new Set(cards.map((c) => c.dataset.id))])); } catch { /* מצב פרטי */ }
 
@@ -135,6 +138,14 @@ const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, 
   const useful = JSON.parse(usefulBox.dataset.useful!) as Record<string, string[]>;
   const s = getStudent();
   const mineExam = s ? myExams(s.path, s.hv, s.exams).find((c) => useful[c]?.length) ?? '' : '';
+  // כשהמעבדה מופיעה בכמה שאלונים, הקישור מוביל לשיעור של השאלון שנבחר
+  const hrefFor = (card: HTMLElement, exam: string) => {
+    const all = [...card.querySelectorAll<HTMLAnchorElement>('.anim-where a')];
+    return ((exam && all.find((x) => x.pathname.includes(`/topic/${exam}/`))) || all[0])?.href ?? '';
+  };
+  // חיפוש: בלי הבדל בין סוגי גרשיים (מכ"ם, מכ״ם) ובין מקף לרווח (תלת־ממד, תלת ממד)
+  const norm = (t: string) => t.toLowerCase().replace(/["״'׳’]/g, '').replace(/[־–-]/g, ' ');
+  const texts = new Map(cards.map((c) => [c, norm(c.dataset.text!)]));
   const drawUseful = (exam: string, show: boolean) => {
     const ids = useful[exam] ?? [];
     usefulBox.hidden = !show || !ids.length;
@@ -144,9 +155,7 @@ const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, 
       const card = cards.find((c) => c.dataset.id === id)!;
       const li = document.createElement('li');
       const a = document.createElement('a');
-      // הקישור מוביל לשיעור של השאלון עצמו, כשהמעבדה מופיעה בכמה שאלונים
-      a.href = [...card.querySelectorAll<HTMLAnchorElement>('.anim-where a')].find((x) => x.pathname.includes(`/topic/${exam}/`))?.href
-        ?? card.querySelector<HTMLAnchorElement>('h3 a')!.href;
+      a.href = hrefFor(card, exam);
       const pic = card.querySelector('.anim-media img, .anim-ph')?.cloneNode(true);
       const t = document.createElement('span');
       t.textContent = card.querySelector('h3')!.textContent;
@@ -157,18 +166,19 @@ const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, 
   };
   const apply = () => {
     const f = new FormData(form);
-    const q = String(f.get('q') || '').trim().toLowerCase();
+    const q = norm(String(f.get('q') || '')).trim();
     const kind = String(f.get('kind') || '');
     const exam = String(f.get('exam') || '');
     const fresh = f.get('fresh') === 'on';
     const shown = new Set<string>();
     cards.forEach((c) => {
-      const ok = (!q || q.split(/\s+/).every((w) => c.dataset.text!.includes(w)))
+      const ok = (!q || q.split(/\s+/).every((w) => texts.get(c)!.includes(w)))
         && (!kind || c.dataset.kind === kind)
         && (!exam || c.dataset.exams!.split(' ').includes(exam))
         && (!fresh || c.hasAttribute('data-fresh'));
       c.hidden = !ok;
       if (ok) shown.add(c.dataset.id!);
+      c.querySelectorAll<HTMLAnchorElement>('.anim-media, h3 a').forEach((a) => (a.href = hrefFor(c, exam)));
     });
     const n = shown.size;
     // הקטגוריות סגורות. חיפוש, "רק חדשות" או סינון עם מעט תוצאות פותחים את הקטגוריות שיש בהן תוצאות
@@ -202,10 +212,10 @@ const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, 
   .anim-exam { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
   .anim-exam select { width: 100%; max-width: 100%; }
   .anim-search input { min-width: min(20rem, 80vw); }
-  .anim-search input, .anim-exam select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; }
+  .anim-search input, .anim-exam select { font: inherit; min-height: 44px; padding: 0.45rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: inherit; }
   .anim-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; border: 0; padding: 0; margin: 0; }
   .anim-chips legend { font-weight: 600; margin-bottom: 0.2rem; }
-  .anim-chips label { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+  .anim-chips label { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; padding: 0.35rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
   .anim-chips label:has(input:checked) { background: var(--ink-strong); color: var(--surface); border-color: transparent; }
   .anim-chips label:has(input:focus-visible) { box-shadow: var(--focus); }
   .anim-count { margin: 0.4rem 0 0.8rem; }
@@ -246,5 +256,5 @@ const useful = Object.fromEntries(examCodes.map((c) => [c, usefulLabs(labs, qs, 
   .anim-tags { display: flex; gap: 0.35rem; margin: 0; }
   .chip-soft { background: transparent; border: 1px solid var(--line); }
   .anim-goal { margin: 0; font-size: 0.93rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .anim-where { margin: 0; font-size: 0.88rem; }
+  .anim-where { margin: 0; font-size: 0.88rem; line-height: 1.9; }
 </style>
