@@ -100,3 +100,9 @@ export function carA(scn: Scn, vKmh: number, mode: Mode, t: number) {
   const tau = Math.min(t - tb, v / a);
   return { y: y0 + v * tb + v * tau - (a * tau * tau) / 2, v: Math.max(0, v - a * (t - tb)), braking: true, a };
 }
+
+// ציור סכמטי: מטרים → פיקסלים מהמרכז. עד 10 מ' מהמרכז (הצומת והמדרכות) 5 פיקסלים למטר, ומעבר לזה הרחוב מקוצר, 2.7 פיקסלים למטר.
+export const CX = 170, CY = 118;
+const px = (m: number) => Math.sign(m) * (Math.abs(m) <= 10 ? 5 * Math.abs(m) : 50 + 2.7 * (Math.abs(m) - 10));
+export const X = (x: number) => CX + px(x);
+export const Y = (y: number) => CY - px(y);
