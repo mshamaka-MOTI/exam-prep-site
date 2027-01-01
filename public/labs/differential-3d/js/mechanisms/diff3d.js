@@ -8,6 +8,7 @@
      80–170   פנייה שמאלה (רדיוס 10 מ'): החיצוני (ימין) מהר יותר, הפנימי לאט יותר.
      170–260  פנייה חדה (רדיוס 4.5 מ'): ההפרש גדל.
      260–360  הגלגל השמאלי על קרח, הימני עומד: השמאלי מסתובב פי 2 מהעטרה.
+   צירים: קדימה = ‎+Z (גל ההינע בא מהמנוע שבחזית), ולכן שמאל של הרכב = ‎+X וימין = ‎−X. המבט ההתחלתי הוא מלפנים.
    תמיד: n_L + n_R = 2 · n_crown. הערכים לדוגמה בלבד.
    ========================================================================= */
 import { mod } from 'inkworks/kit.js';
@@ -52,7 +53,7 @@ export default {
     title: 'איך <em>הדיפרנציאל</em> נותן לגלגלים להסתובב במהירויות שונות',
     lede: 'הסבבת מסובבת את העטרה, והעטרה מסובבת את בית הדיפרנציאל. בתוך הבית גלגלי הלוויין מחלקים את התנועה בין שני גלגלי הצד. בנסיעה ישרה הם לא מסתובבים על הציר שלהם, ובפנייה הם מסתובבים ומאפשרים לגלגל החיצוני לרוץ מהר יותר.',
     titleBlock: { title: 'הינע סופי ודיפרנציאל', dwg: 'DIFF-11-41', scale: 'ללא קנה מידה' },
-    alt: 'מודל תלת־ממדי של ממסרת הינע סופי: גל הינע עם סבבת קטנה, עטרה גדולה, בית דיפרנציאל שקוף, שני גלגלי לוויין על ציר, שני גלגלי צד, צירי גלגלים ושני גלגלים',
+    alt: 'מודל תלת־ממדי של ממסרת הינע סופי: גל הינע עם סבבת קטנה, עטרה גדולה, בית דיפרנציאל שקוף, שני גלגלי לוויין על ציר, שני גלגלי צד, צירי גלגלים ושני גלגלים. חץ ירוק על הכביש מראה את כיוון הנסיעה, והמבט הוא מלפנים: הגלגל הימני של הרכב בצד שמאל של התמונה',
     layout: 'sheet',
   },
   strings: {
@@ -111,7 +112,7 @@ export default {
   layers: [{ key: 'housing', label: 'בית הסרן', on: true }, { key: 'case', label: 'בית הדיפרנציאל', on: true }, { key: 'wheels', label: 'גלגלים', on: true }],
   view: { target: [0, 0, 0.15], dir: [0.9, 0.75, 1.5], radius: 1.2, radiusCompact: 1.5, radiusFigure: 0.8, minDist: 0.6, maxDist: 12,
     box: [[-1.05, -0.35, -0.4], [1.05, 0.35, 1.0]] },
-  compactCallouts: [1, 2, 4, 5],
+  compactCallouts: [1, 2, 4, 5, 10],
   keyStates: [
     { at: 40, label: 'נסיעה ישרה' },
     { at: 125, label: 'פנייה' },
@@ -209,6 +210,7 @@ export default {
     });
 
     /* ---------- גלגלי צד, צירים וגלגלים (כל צד מסתובב לבד סביב X) ---------- */
+    // sides[0] הוא הגלגל הימני (x<0), sides[1] הוא השמאלי (x>0)
     const sides = [-1, 1].map((sg) => {
       const g = new THREE.Group();
       root.add(g);
@@ -244,6 +246,15 @@ export default {
     neck.position.set(X_PIN, 0, Z_PIN + 0.12);
     housing.add(neck);
 
+    /* ---------- חץ "קדימה" על הכביש, בין העטרה לגלגל השמאלי ---------- */
+    const fwd = new THREE.Group();
+    fwd.position.set(0.5, -0.3, 0.15);
+    root.add(fwd);
+    const fwdMat = toon('#16a34a');
+    fwd.add(part(new THREE.BoxGeometry(0.07, 0.02, 0.36).translate(0, 0, 0.13), fwdMat));
+    const head = new THREE.Shape([new THREE.Vector2(-0.085, 0), new THREE.Vector2(0.085, 0), new THREE.Vector2(0, 0.17)]);
+    fwd.add(part(new THREE.ExtrudeGeometry(head, { depth: 0.02, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 0.01, 0.31), fwdMat));
+
     // זוויות מצטברות (מעלות סיבוב אמיתיות, בהאטה כדי שהעין תעקוב)
     const SLOW = 0.075;
     let aC = 0, aL = 0, aR = 0;
@@ -262,12 +273,13 @@ export default {
       }
       const d = Math.PI / 180;
       caseG.rotation.x = aC * d;
-      sides[0].g.rotation.x = aL * d;
-      sides[1].g.rotation.x = aR * d;
+      sides[0].g.rotation.x = aR * d;
+      sides[1].g.rotation.x = aL * d;
       pinG.rotation.z = 0;
       pinion.rotation.z = -aC * I0 * d;
       pinG.children.forEach((ch) => { if (ch !== pinion) ch.rotation.z = -aC * I0 * d; });
-      // הלוויינים: מסתובבים על הציר שלהם לפי ההפרש בין גלגלי הצד
+      // הלוויינים: מסתובבים על הציר שלהם לפי ההפרש בין גלגלי הצד. בנקודת המגע השן של הלוויין והשן של גלגל הצד נעות יחד:
+      // בלוויין העליון, מול הגלגל השמאלי (x>0): ‎−s · R_SPID = (aL − aR)/2 · R_SIDE
       const s = ((aR - aL) / 2) * (R_SIDE / R_SPID) * d;
       spiders[0].rotation.y = s;
       spiders[1].rotation.y = -s;
@@ -288,9 +300,10 @@ export default {
         { n: 4, name: 'גלגלי לוויין', at: (v) => v.set(0, Y_SPID + 0.04, 0) },
         { n: 5, name: 'גלגלי צד (שמש)', at: (v) => v.set(-X_SIDE, -R_SIDE, 0) },
         { n: 6, name: 'ציר גלגל', at: (v) => v.set(-0.5, 0.03, 0) },
-        { n: 7, name: 'גלגל שמאל (פנימי בפנייה)', at: (v) => v.set(-0.88, 0.3, 0) },
-        { n: 8, name: 'גלגל ימין (חיצוני בפנייה)', at: (v) => v.set(0.88, 0.3, 0) },
+        { n: 7, name: 'גלגל שמאל (פנימי בפנייה)', at: (v) => v.set(0.88, 0.3, 0) },
+        { n: 8, name: 'גלגל ימין (חיצוני בפנייה)', at: (v) => v.set(-0.88, 0.3, 0) },
         { n: 9, name: 'גל הינע', at: (v) => v.set(X_PIN, 0.04, Z_PIN + 0.45) },
+        { n: 10, name: 'קדימה: כיוון הנסיעה', at: (v) => v.set(0.5, -0.29, 0.47) },
       ],
       readouts: [
         { label: 'מצב', value: ({ phi }) => ['נסיעה ישרה', 'פנייה שמאלה, R = 10 מ\'', 'פנייה חדה, R = 4.5 מ\'', 'שמאל על קרח'][phaseIdx(phi)] },
