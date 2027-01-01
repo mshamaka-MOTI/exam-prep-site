@@ -107,7 +107,9 @@ const flow = url('/topic/97007/flowcharts/');
           <path d="M40 446 H400" class="cr-axis" />
           <path d={`M${X(0)} 320 V446`} class="cr-tdc" />
           {TICKS.map((t) => t === 0 ? <text x={X(t)} y="460" text-anchor="middle" class="cr-xs cr-tdcl">נמ"ע</text> : <text x={X(t)} y="460" text-anchor="middle" class="cr-xs" dir="ltr">{t}</text>)}
-          <text x="404" y="480" class="cr-xs">מעלות ארכובה (°CA) · לפני נמ"ע ← → אחרי</text>
+          <text x="224" y="480" text-anchor="middle" class="cr-xs">מעלות ארכובה</text>
+          <text x="52" y="480" text-anchor="end" class="cr-xs">לפני נמ"ע</text><path d="M48 475H24M30 470L24 475 30 480" class="cr-dir" />
+          <text x="368" y="480" class="cr-xs">אחרי נמ"ע</text><path d="M374 475H398M392 470L398 475 392 480" class="cr-dir" />
           <path class="cr-rate" d={PATH0} />
           <g class="cr-lbl">{SH0.map((s) => <text x={X(s.soi + s.dur / 2) + { pilot: -30, main: 0, post: 34 }[s.kind]} y={Y(peak(s, Math.sqrt(S0.P / 2000))) - 6} text-anchor="middle" class="cr-xs cr-b">{NAME[s.kind]}</text>)}</g>
           <line x1="0" x2="0" y1="300" y2="446" class="cr-cur" />
@@ -258,7 +260,9 @@ const flow = url('/topic/97007/flowcharts/');
         // תווית אחת לכל סוג: המקדימה משמאל לראשית והמאוחרת מימין, כדי שלא יעלו זו על זו
         const np = list.filter((x) => x.kind === 'pilot').length;
         svg.querySelector('.cr-lbl')!.innerHTML = list.filter((x, i) => list.findIndex((z) => z.kind === x.kind) === i).map((x) => {
-          const lx = Math.min(380, Math.max(52, X(x.soi + x.dur / 2) + DX[x.kind]));
+          const mid = X(x.soi + x.dur / 2) + DX[x.kind], mx = list.find((z) => z.kind === 'main'), c = mx ? X(mx.soi + mx.dur / 2) : mid;
+          const far = x.kind === 'pilot' ? Math.min(mid, c - (np > 1 ? 77 : 58)) : x.kind === 'post' ? Math.max(mid, c + 58) : mid; // לא עולה על "ראשית"
+          const lx = Math.min(380, Math.max(52, far));
           return `<text x="${lx.toFixed(1)}" y="${(Y(peak(x, h)) - 6).toFixed(1)}" text-anchor="middle" class="cr-xs cr-b">${x.kind === 'pilot' && np > 1 ? 'שתי מקדימות' : NAME[x.kind]}</text>`;
         }).join('');
       }
@@ -449,7 +453,7 @@ const flow = url('/topic/97007/flowcharts/');
         setup: () => { reset({ load: 0.3, rpm: 1500 }); atMain(); },
         prompt: () => 'הזיזו את <b>העומס</b> ל־100% וראו מה קורה ללחץ במסילה ולכמות. אחר כך, בעומס קבוע, העלו את <b>הסל"ד</b> ל־4000 והסתכלו על "תחילת ראשית" ועל הגרף. מה קורה לתחילת ההזרקה כשהסל"ד עולה?',
         options: [
-          { t: 'היא מוקדמת יותר (יותר מעלות לפני נמ"ע), כי בכל מעלה יש פחות זמן ופיגור ההצתה נמדד בזמן', ok: true, why: 'נכון. פיגור ההצתה הוא בערך כמה אלפיות שנייה. בסל"ד גבוה הארכובה עוברת יותר מעלות באותו זמן, ולכן המחשב מקדים את ההזרקה. בעומס גבוה הוא מעלה את <b>הלחץ</b> (ריסוס דק יותר) ואת <b>משך</b> ההזרקה.' },
+          { t: 'היא מוקדמת יותר (יותר מעלות לפני נמ"ע), כי בכל מעלה יש פחות זמן ופיגור ההצתה נמדד בזמן', ok: true, why: 'נכון. פיגור ההצתה הוא זמן, בערך 1–3 אלפיות שנייה, ולא זווית. בסל"ד גבוה הארכובה עוברת יותר מעלות באותו זמן, ולכן המחשב מקדים את ההזרקה. בעומס גבוה הוא מעלה את <b>הלחץ</b> (ריסוס דק יותר) ואת <b>משך</b> ההזרקה.' },
           { t: 'היא מאוחרת יותר, כדי לתת לבוכנה זמן לעלות', why: 'להפך: בסל"ד גבוה יש פחות זמן לכל מעלה, ולכן מתחילים מוקדם יותר. הסתכלו על "תחילת ראשית" בטבלה.' },
           { t: 'היא לא משתנה. רק הכמות משתנה', why: 'הסתכלו על "תחילת ראשית" בטבלה כשמזיזים את הסל"ד: הערך נעשה שלילי יותר, כלומר מוקדם יותר.' },
         ],
@@ -553,6 +557,7 @@ const flow = url('/topic/97007/flowcharts/');
   .cr .cr-inj.bad .cr-body { stroke: #dc2626; stroke-width: 2.5; }
   .cr .cr-ecu { fill: #e0e7ff; stroke: #4338ca; stroke-width: 2; }
   .cr .cr-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  .cr .cr-dir { fill: none; stroke: #3f4b5e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .cr .cr-xs { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #3f4b5e; }
   .cr .cr-b { font-weight: 700; fill: #0f172a; }
   .cr .cr-pv { font: 700 16px ui-monospace, Consolas, monospace; fill: #450a0a; }
