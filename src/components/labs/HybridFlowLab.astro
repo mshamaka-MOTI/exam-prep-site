@@ -7,12 +7,17 @@ import Icon from '../Icon.astro';
 // דיאגרמת מנוף: (1 + k)·n_c = n_s + k·n_r, ולכן שלוש הנקודות תמיד על קו ישר.
 // חיצים: מכני (אפור) וחשמלי (כתום), בכיוון זרימת האנרגיה. איור מקורי.
 import '../../styles/labs.css';
-const K = 2.6, XS = 124, XC = 204, XR = 204 + 80 / K;
+// בלוח האמצעי: דיאגרמת המנוף, ומתחתיה הממסרה עצמה ביחסי השיניים של טויוטה פריוס (30, 23 ו־78 שיניים, k = 78/30 = 2.6;
+// מקור: prius.ecrostech.com/original/Understanding/PowerSplitDevice.htm).
+const K = 2.6, XS = 122, XC = 208, XR = XC + (XC - XS) / K;
 const flows: [string, string, string][] = [
-  ['eng', '84,44 112,44', 'mech'], ['mg1', '84,118 112,118', 'mech'], ['ring', '252,62 276,62', 'mech'],
-  ['whl', '313,84 313,106', 'mech'], ['i1', '150,200 150,184 48,184 48,140', 'elec'], ['i2', '200,200 200,184 344,184 344,84', 'elec'],
-  ['bat', '94,224 128,224', 'elec'],
+  ['eng', '88,48 108,48', 'mech'], ['mg1', '88,232 108,232', 'mech'], ['ring', '258,60 280,60', 'mech'],
+  ['whl', '302,86 302,132', 'mech'], ['i1', '150,346 150,332 46,332 46,256', 'elec'], ['i2', '202,346 202,332 343,332 343,86', 'elec'],
+  ['bat', '88,368 120,368', 'elec'],
 ];
+// ציור הממסרה: רדיוסי החלוקה ביחס למספרי השיניים. שלושה לוויינים לציור
+const GS = 19, GP = (GS * 23) / 30, GR = GS * K, GC = GS + GP, GX = 168, GY = 240;
+const teeth = (rad: number, n: number) => { const t = (2 * Math.PI * rad) / n / 2; return `${t.toFixed(3)} ${t.toFixed(3)}`; };
 ---
 
 <section class="lab card" data-lab="hybrid-flow" data-step-title="התנסות: זרימת אנרגיה בהיברידי">
@@ -24,36 +29,50 @@ const flows: [string, string, string][] = [
   <Narration lab="hybrid-flow" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 260" role="img" aria-labelledby="lab-hf-t" class="wd hf">
-        <title id="lab-hf-t">היברידי מפצל הספק: מנוע בעירה ו־MG1 מחוברים לממסרה פלנטרית, הטבעת מחוברת ל־MG2 ולגלגלים, ושתי המכונות החשמליות מחוברות דרך המהפך לסוללת המתח הגבוה. חיצים מראים את כיוון זרימת האנרגיה</title>
+      <svg viewBox="0 0 360 400" role="img" aria-labelledby="lab-hf-t" class="wd hf">
+        <title id="lab-hf-t">היברידי מפצל הספק: מנוע בעירה ו־MG1 מחוברים לממסרה פלנטרית, הטבעת מחוברת ל־MG2 ולגלגלים, ושתי המכונות החשמליות מחוברות דרך המהפך לסוללת המתח הגבוה. בלוח האמצעי דיאגרמת מנוף של שלוש המהירויות, ומתחתיה ציור של השמש, הנושא עם הלוויינים והטבעת. חיצים מראים את כיוון זרימת האנרגיה</title>
         <defs>
-          <marker id="hf-m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b" /></marker>
-          <marker id="hf-e" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c" /></marker>
+          <marker id="hf-m" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="3.2" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569" /></marker>
+          <marker id="hf-e" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="3.2" markerHeight="3.6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c" /></marker>
         </defs>
         <!-- רכיבים -->
-        <g class="lab-hot" data-part="eng"><rect x="12" y="22" width="72" height="44" rx="5" class="wd-box hf-eng" /><text x="48" y="42" text-anchor="middle" class="wd-t wd-b">מנוע בעירה</text><text x="48" y="57" text-anchor="middle" class="wd-t wd-c hf-n-c">0 rpm</text></g>
-        <g class="lab-hot" data-part="mg1"><rect x="12" y="98" width="72" height="42" rx="5" class="wd-box hf-mg" /><text x="48" y="116" text-anchor="middle" class="wd-t wd-b">MG1</text><text x="48" y="131" text-anchor="middle" class="wd-t wd-c hf-n-s">0 rpm</text></g>
-        <g class="lab-hot" data-part="mg2"><rect x="276" y="40" width="74" height="44" rx="5" class="wd-box hf-mg" /><text x="313" y="59" text-anchor="middle" class="wd-t wd-b">MG2</text><text x="313" y="74" text-anchor="middle" class="wd-t wd-c hf-n-r">0 rpm</text></g>
-        <g class="lab-hot" data-part="whl"><circle cx="313" cy="128" r="21" class="hf-wheel" /><circle cx="313" cy="128" r="7" class="hf-hub" /><text x="313" y="162" text-anchor="middle" class="wd-t wd-s">גלגלים</text></g>
-        <g class="lab-hot" data-part="inv"><rect x="126" y="200" width="98" height="44" rx="5" class="wd-box" /><text x="175" y="226" text-anchor="middle" class="wd-t wd-b">מהפך</text></g>
-        <g class="lab-hot" data-part="bat"><rect x="12" y="200" width="82" height="48" rx="5" class="hv-pack" /><text x="53" y="221" text-anchor="middle" class="wd-t wd-b">סוללת HV</text><text x="53" y="237" text-anchor="middle" class="wd-t wd-s hf-soc">SOC 60%</text></g>
-        <!-- ממסרה פלנטרית: דיאגרמת מנוף -->
-        <g class="lab-hot" data-part="pg"><rect x="112" y="14" width="140" height="160" rx="8" class="hf-panel" /></g>
-        <text x="182" y="168" text-anchor="middle" class="wd-t wd-s">ממסרה פלנטרית (דיאגרמת מנוף)</text>
-        <line x1="116" y1="94" x2="248" y2="94" class="hf-zero" />
-        <text x="246" y="90" text-anchor="end" class="wd-t wd-s">0</text>
-        <line x1={XS} y1="26" x2={XS} y2="152" class="hf-axis" /><line x1={XC} y1="26" x2={XC} y2="152" class="hf-axis" /><line x1={XR} y1="26" x2={XR} y2="152" class="hf-axis" />
-        <text x={XS} y="24" text-anchor="middle" class="wd-t wd-s">שמש</text><text x={XC - 4} y="24" text-anchor="middle" class="wd-t wd-s">נושא</text><text x={XR + 4} y="24" text-anchor="middle" class="wd-t wd-s">טבעת</text>
-        <line class="hf-lever" x1={XS} y1="94" x2={XR} y2="94" />
-        <circle class="hf-dot hf-dot-s" cx={XS} cy="94" r="4.5" /><circle class="hf-dot hf-dot-c" cx={XC} cy="94" r="4.5" /><circle class="hf-dot hf-dot-r" cx={XR} cy="94" r="4.5" />
+        <g class="lab-hot" data-part="eng"><rect x="8" y="24" width="78" height="48" rx="5" class="wd-box hf-eng" /><text x="47" y="44" text-anchor="middle" class="wd-t wd-b">מנוע בעירה</text><text x="47" y="62" text-anchor="middle" class="wd-t wd-c hf-n-c">0 rpm</text></g>
+        <g class="lab-hot" data-part="mg1"><rect x="8" y="208" width="78" height="46" rx="5" class="wd-box hf-mg" /><text x="47" y="227" text-anchor="middle" class="wd-t wd-b">MG1</text><text x="47" y="244" text-anchor="middle" class="wd-t wd-c hf-n-s">0 rpm</text></g>
+        <g class="lab-hot" data-part="mg2"><rect x="280" y="38" width="76" height="46" rx="5" class="wd-box hf-mg" /><text x="318" y="57" text-anchor="middle" class="wd-t wd-b">MG2</text><text x="318" y="74" text-anchor="middle" class="wd-t wd-c hf-n-r">0 rpm</text></g>
+        <g class="lab-hot" data-part="whl"><circle cx="302" cy="158" r="24" class="hf-wheel" /><circle cx="302" cy="158" r="13" class="hf-hub" /><path d="M302 145V171M289 158H315" class="hf-spoke" /><text x="302" y="200" text-anchor="middle" class="wd-t wd-s">גלגלים</text></g>
+        <g class="lab-hot" data-part="inv"><rect x="120" y="346" width="98" height="44" rx="5" class="wd-box" /><text x="169" y="373" text-anchor="middle" class="wd-t wd-b">מהפך</text></g>
+        <g class="lab-hot" data-part="bat"><rect x="8" y="344" width="80" height="48" rx="5" class="hv-pack" /><text x="48" y="364" text-anchor="middle" class="wd-t wd-b">סוללת HV</text><text x="48" y="381" text-anchor="middle" class="wd-t wd-s hf-soc">SOC 60%</text></g>
+        <!-- ממסרה פלנטרית: דיאגרמת מנוף, ומתחתיה הגלגלים -->
+        <g class="lab-hot" data-part="pg"><rect x="108" y="8" width="150" height="314" rx="8" class="hf-panel" /></g>
+        <text x={XS + 2} y="26" text-anchor="middle" class="wd-t hf-ts">שמש</text><text x={XC - 7} y="26" text-anchor="middle" class="wd-t hf-tc">נושא</text><text x={XR - 2} y="26" text-anchor="middle" class="wd-t hf-tr">טבעת</text>
+        <line x1="112" y1="96" x2="244" y2="96" class="hf-zero" />
+        <text x="256" y="101" text-anchor="end" class="wd-t wd-s">0</text>
+        <line x1={XS} y1="32" x2={XS} y2="158" class="hf-axis" /><line x1={XC} y1="32" x2={XC} y2="158" class="hf-axis" /><line x1={XR} y1="32" x2={XR} y2="158" class="hf-axis" />
+        <line class="hf-lever" x1={XS} y1="96" x2={XR} y2="96" />
+        <circle class="hf-dot hf-dot-s" cx={XS} cy="96" r="5.5" /><rect class="hf-dot hf-dot-c" x={XC - 5} y="91" width="10" height="10" /><path class="hf-dot hf-dot-r" d="M0 -7L7 0L0 7L-7 0Z" transform={`translate(${XR} 96)`} />
+        <line x1="116" y1="168" x2="250" y2="168" class="hf-sep" />
+        <g transform={`translate(${GX} ${GY})`} class="hf-gear">
+          <g class="hf-g-r"><circle r={GR + 6} class="hf-rim" /><circle r={GR} class="hf-in" stroke-dasharray={teeth(GR, 78)} /><path d={`M${-4} ${-GR - 9}h8v7h-8Z`} class="hf-mark-r" /></g>
+          <g class="hf-g-c">
+            <circle r={GC} class="hf-carrier" />
+            {[0, 120, 240].map((a) => (
+              <g transform={`rotate(${a}) translate(0 ${-GC})`}><g class="hf-g-p"><circle r={GP - 1} class="hf-planet" /><circle r={GP} class="hf-teeth" stroke-dasharray={teeth(GP, 23)} /><path d={`M0 0V${-GP + 3}`} class="hf-mark" /></g><circle r="3.6" class="hf-pin" /></g>
+            ))}
+          </g>
+          <g class="hf-g-s"><circle r={GS - 2} class="hf-sun" /><circle r={GS - 0.5} class="hf-teeth hf-sunT" stroke-dasharray={teeth(GS, 30)} /><path d={`M0 0V${-GS + 4}`} class="hf-markS" /><circle r="3.6" class="hf-shaft" /></g>
+        </g>
+        <path d={`M232 ${GY - 46}L${GX + 42} ${GY - 36}M238 ${GY + 4}H${GX + GC}M234 ${GY + 50}L${GX + 8} ${GY + 9}`} class="hf-lead" />
+        <text x="255" y={GY - 52} text-anchor="end" class="wd-t hf-tr">טבעת</text><text x="255" y={GY + 22} text-anchor="end" class="wd-t hf-tc">נושא</text><text x="255" y={GY + 62} text-anchor="end" class="wd-t hf-ts">שמש</text>
+        <text x="164" y="316" text-anchor="middle" class="wd-t wd-s">ממסרה פלנטרית</text>
         <!-- זרימת אנרגיה -->
         {flows.map(([id, pts, kind]) => <polyline class={`hf-flow hf-${kind}`} data-flow={id} points={pts} />)}
-        <text x="352" y="252" text-anchor="end" class="wd-t wd-b hf-mode"></text>
+        <text x="354" y="373" text-anchor="end" class="wd-t wd-b hf-mode"></text>
       </svg>
       <figcaption class="lab-cap">
         <span><b>שמש = MG1</b> · <b>נושא = מנוע הבעירה</b> · <b>טבעת = MG2 והגלגלים</b>. <bdi dir="ltr">k = Z<sub>ring</sub> / Z<sub>sun</sub> = 2.6</bdi></span>
         <span><bdi dir="ltr">(1 + k)·n<sub>c</sub> = n<sub>s</sub> + k·n<sub>r</sub></bdi>: שלוש המהירויות תמיד על <b>קו ישר</b> בדיאגרמת המנוף.</span>
         <span><span class="hf-key hf-key-m"></span> אנרגיה מכנית · <span class="hf-key hf-key-e"></span> אנרגיה חשמלית. החץ מראה לאן היא זורמת.</span>
+        <span>בציור הממסרה סיבוב עם כיוון השעון הוא קדימה (מהירות חיובית). הסיבוב מוצג לאט, ביחס הנכון בין המהירויות.</span>
       </figcaption>
     </figure>
 
@@ -62,6 +81,7 @@ const flows: [string, string, string][] = [
         <div class="hf-modes" role="group" aria-label="מצב נסיעה"></div>
         <label class="br-foot">מנוע בעירה <input type="range" min="0" max="5000" step="100" class="hf-s-c" /> <b dir="ltr" class="hf-v-c"></b></label>
         <label class="br-foot">טבעת (רכב) <input type="range" min="-1000" max="6000" step="100" class="hf-s-r" /> <b dir="ltr" class="hf-v-r"></b></label>
+        <p class="hf-why" aria-live="polite"></p>
       </div>
       <ol class="lab-dots" aria-label="משימות"></ol>
       <p class="lab-prompt" aria-live="polite"></p>
@@ -84,6 +104,31 @@ const flows: [string, string, string][] = [
   }} />
 </section>
 
+<style is:global>
+  .hf .wd-t { font-size: 13px; }
+  .hf .wd-b { font-size: 13.5px; }
+  .hf .hf-zero, .hf .hf-sep { stroke: #94a3b8; }
+  .hf .hf-ts { fill: #92400e; } .hf .hf-tc { fill: #6d28d9; } .hf .hf-tr { fill: #0f5f8c; }
+  .hf .hf-dot-s { fill: #d97706; } .hf .hf-dot-c { fill: #7c3aed; } .hf .hf-dot-r { fill: #0284c7; }
+  .hf .hf-rim { fill: #bae6fd; stroke: #075985; stroke-width: 1.5; }
+  .hf .hf-in { fill: #fff; stroke: #075985; stroke-width: 3; }
+  .hf .hf-mark-r { fill: #075985; }
+  .hf .hf-carrier { fill: none; stroke: #c4b5fd; stroke-width: 9; }
+  .hf .hf-planet { fill: #f1f5f9; stroke: #475569; stroke-width: 1; }
+  .hf .hf-teeth { fill: none; stroke: #475569; stroke-width: 2.6; }
+  .hf .hf-pin { fill: #6d28d9; }
+  .hf .hf-sun { fill: #fbbf24; stroke: #92400e; stroke-width: 1; }
+  .hf .hf-sunT { stroke: #92400e; }
+  .hf .hf-mark { stroke: #475569; stroke-width: 2; } .hf .hf-markS { stroke: #78350f; stroke-width: 2.6; }
+  .hf .hf-shaft { fill: #78350f; }
+  .hf .hf-lead { fill: none; stroke: #334155; stroke-width: 1.2; }
+  .hf .hf-spoke { stroke: #334155; stroke-width: 2; }
+  .hf .hf-flow { stroke-width: 5; }
+  .hf .hf-mech { stroke: #475569; } .hf .hf-elec { stroke: #c2410c; }
+  .hf.hf-hide-s .hf-flow { visibility: hidden; } /* במשימת החישוב החיצים והסיבוב היו מגלים את הכיוון של השמש */
+  .hf-why { margin: 6px 0 0; min-height: 2.8em; }
+</style>
+
 <script>
   import { runLab, near, pick, still, type Task } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="hybrid-flow"]');
@@ -91,19 +136,39 @@ const flows: [string, string, string][] = [
 
   function init(root: HTMLElement) {
     const svg = root.querySelector('svg:not(.ico-i)')!;
-    const K = 2.6, Y0 = 94, SC = 58 / 6000;
+    const K = 2.6, Y0 = 96;
     type Mode = 'ev' | 'start' | 'cruise' | 'accel' | 'regen' | 'charge';
-    const MODES: Record<Mode, { t: string; c: number; r: number; f: Record<string, 1 | -1>; soc: number }> = {
-      ev: { t: 'נסיעה חשמלית', c: 0, r: 2000, f: { bat: 1, i2: 1, whl: 1 }, soc: -1 },
-      start: { t: 'התנעת המנוע', c: 800, r: 0, f: { bat: 1, i1: 1, mg1: 1, eng: -1 }, soc: -1 },
-      cruise: { t: 'שיוט', c: 2000, r: 2400, f: { eng: 1, mg1: -1, i1: -1, i2: 1, ring: 1, whl: 1 }, soc: 0 },
-      accel: { t: 'האצה חזקה', c: 4200, r: 4000, f: { eng: 1, mg1: -1, i1: -1, i2: 1, ring: 1, whl: 1, bat: 1 }, soc: -1 },
-      regen: { t: 'בלימה רגנרטיבית', c: 0, r: 2500, f: { whl: -1, i2: -1, bat: -1 }, soc: 1 },
-      charge: { t: 'טעינה בעמידה', c: 1200, r: 0, f: { eng: 1, mg1: -1, i1: -1, bat: -1 }, soc: 1 },
+    type Flow = { t: string; f: Record<string, 1 | -1>; soc: number; why: string };
+    const MODES: Record<Mode, Flow & { c: number; r: number }> = {
+      ev: { t: 'נסיעה חשמלית', c: 0, r: 2000, f: { bat: 1, i2: 1, whl: 1 }, soc: -1, why: 'הסוללה מזינה את MG2, והוא מניע את הגלגלים. המנוע עומד.' },
+      start: { t: 'התנעת המנוע', c: 800, r: 0, f: { bat: 1, i1: 1, mg1: 1, eng: -1 }, soc: -1, why: 'MG1 עובד כמתנע: הוא מסובב את השמש, והיא מסובבת את הנושא ואת המנוע. הטבעת מוחזקת במקום ונותנת את הכוח הנגדי.' },
+      cruise: { t: 'שיוט', c: 2000, r: 2400, f: { eng: 1, mg1: -1, i1: -1, i2: 1, ring: 1, whl: 1 }, soc: 0, why: 'הספק המנוע מתפצל: חלק עובר מכנית לטבעת, וחלק הופך לחשמל ב־MG1 ומזין את MG2.' },
+      accel: { t: 'האצה חזקה', c: 4200, r: 4000, f: { eng: 1, mg1: -1, i1: -1, i2: 1, ring: 1, whl: 1, bat: 1 }, soc: -1, why: 'כמו בשיוט, אבל גם הסוללה מוסיפה הספק ל־MG2.' },
+      regen: { t: 'בלימה רגנרטיבית', c: 0, r: 2500, f: { whl: -1, i2: -1, bat: -1 }, soc: 1, why: 'הגלגלים מסובבים את MG2 כגנרטור, והחשמל חוזר לסוללה.' },
+      charge: { t: 'טעינה בעמידה', c: 1200, r: 0, f: { eng: 1, mg1: -1, i1: -1, bat: -1 }, soc: 1, why: 'הטבעת עומדת, ולכן כל הספק המנוע עובר ל־MG1, והוא טוען את הסוללה.' },
     };
-    const st = { mode: 'cruise' as Mode, c: 2000, r: 2400, showName: true };
+    // מצבים שמתקבלים רק מהזזת המהירויות
+    const MORE: Record<string, Flow> = {
+      stop: { t: 'הכול עומד', f: {}, soc: 0, why: 'אין תנועה, ואין זרימת אנרגיה.' },
+      back: { t: 'נסיעה לאחור', f: { bat: 1, i2: 1, whl: 1 }, soc: -1, why: 'MG2 מסתובב הפוך ומניע את הגלגלים לאחור, באנרגיה מהסוללה.' },
+      backEng: { t: 'נסיעה לאחור', f: { eng: 1, mg1: -1, i1: -1, i2: 1, ring: -1, whl: 1 }, soc: 0, why: 'המנוע מסובב את MG1 ומייצר חשמל ל־MG2. MG2 מניע לאחור, וגם מתגבר על המומנט של המנוע בטבעת.' },
+      mech: { t: 'MG1 עומד', f: { eng: 1, ring: 1, whl: 1 }, soc: 0, why: 'השמש עומדת, ו־MG1 רק מחזיק אותה במקום. כל הספק המנוע עובר מכנית לטבעת ולגלגלים.' },
+      fast: { t: 'שיוט מהיר', f: { eng: 1, mg1: 1, i1: 1, i2: -1, ring: 1, whl: 1 }, soc: 0, why: 'השמש מסתובבת לאחור, ו־MG1 עובד כמנוע. את החשמל שלו מייצר MG2, שלוקח חלק מההספק של הטבעת.' },
+    };
+    /** זרימת האנרגיה לפי המהירויות, אחרי שמזיזים מחוון. המומנט של המנוע בשמש תמיד קדימה, ולכן הסימן של n_s קובע אם MG1 מייצר או צורך */
+    const derive = (): Flow => {
+      const s = ns();
+      if (st.c === 0) return st.r === 0 ? MORE.stop : st.r < 0 ? MORE.back : st.mode === 'regen' ? MODES.regen : MODES.ev;
+      if (st.r === 0) return MODES.charge;
+      if (st.r < 0) return MORE.backEng;
+      if (Math.abs(s) < 1) return MORE.mech;
+      if (s < 0) return MORE.fast;
+      return st.mode === 'accel' ? MODES.accel : MODES.cruise;
+    };
+    const st = { mode: 'cruise' as Mode, c: 2000, r: 2400, showName: true, moved: false };
     const ns = () => (1 + K) * st.c - K * st.r;
-    const y = (n: number) => Math.max(20, Math.min(160, Y0 - n * SC));
+    // קנה המידה של המנוף: קבוע, ומתכווץ רק כשמהירות חורגת מהלוח. כך שלוש הנקודות נשארות על קו ישר
+    const y = (n: number) => Y0 - (n * 60) / Math.max(6000, Math.abs(ns()), st.c, Math.abs(st.r));
     const rpm = (n: number) => `${Math.round(n).toLocaleString('en-US')} rpm`;
     const sc = root.querySelector<HTMLInputElement>('.hf-s-c')!, sr = root.querySelector<HTMLInputElement>('.hf-s-r')!;
 
@@ -112,10 +177,11 @@ const flows: [string, string, string][] = [
     modesBox.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as Mode)));
 
     const paint = () => {
-      const m = MODES[st.mode], s = ns();
+      const m = st.moved ? derive() : MODES[st.mode], s = ns();
       svg.querySelector('.hf-dot-s')!.setAttribute('cy', String(y(s)));
-      svg.querySelector('.hf-dot-c')!.setAttribute('cy', String(y(st.c)));
-      svg.querySelector('.hf-dot-r')!.setAttribute('cy', String(y(st.r)));
+      svg.querySelector('.hf-dot-c')!.setAttribute('y', String(y(st.c) - 5));
+      const dr = svg.querySelector('.hf-dot-r')!;
+      dr.setAttribute('transform', dr.getAttribute('transform')!.replace(/ [^ )]+\)/, ` ${y(st.r).toFixed(1)})`));
       const lever = svg.querySelector('.hf-lever')!;
       lever.setAttribute('y1', String(y(s))); lever.setAttribute('y2', String(y(st.r)));
       svg.querySelector('.hf-n-s')!.textContent = rpm(s);
@@ -132,15 +198,29 @@ const flows: [string, string, string][] = [
         else if (d === 1) { el.setAttribute('marker-end', mk); el.removeAttribute('marker-start'); }
         else { el.removeAttribute('marker-end'); el.removeAttribute('marker-start'); }
       });
+      root.querySelector('.hf-why')!.textContent = st.showName ? m.why + (Math.abs(s) > 14000 ? ' ברכב אמיתי המחשב לא מאפשר ל־MG1 להגיע למהירות כזו.' : '') : '';
       svg.classList.toggle('hf-still', still());
       sc.value = String(st.c); sr.value = String(st.r);
       root.querySelector('.hf-v-c')!.textContent = rpm(st.c);
       root.querySelector('.hf-v-r')!.textContent = rpm(st.r);
-      modesBox.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(st.showName && b.dataset.mode === st.mode)));
+      modesBox.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(st.showName && MODES[b.dataset.mode as Mode] === m)));
     };
-    const setMode = (m: Mode, showName = true) => { st.mode = m; st.c = MODES[m].c; st.r = MODES[m].r; st.showName = showName; paint(); };
-    sc.addEventListener('input', () => { st.c = Number(sc.value); paint(); });
-    sr.addEventListener('input', () => { st.r = Number(sr.value); paint(); });
+    const setMode = (m: Mode, showName = true) => { st.mode = m; st.c = MODES[m].c; st.r = MODES[m].r; st.showName = showName; st.moved = false; paint(); };
+    sc.addEventListener('input', () => { st.c = Number(sc.value); st.moved = true; paint(); });
+    sr.addEventListener('input', () => { st.r = Number(sr.value); st.moved = true; paint(); });
+    // סיבוב הגלגלים: קדימה = עם כיוון השעון. הלוויין ביחס לנושא: (n_p − n_c)·23 = −(n_s − n_c)·30. 40 מעלות בשנייה לכל 1000 סל"ד
+    const gears = ['s', 'c', 'r', 'p'].map((k) => [...svg.querySelectorAll(`.hf-g-${k}`)]), turn = [0, 0, 0, 0];
+    let last = 0;
+    const spin = (t: number) => {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0, s = ns();
+      last = t;
+      if (!still() && root.isConnected && !svg.classList.contains('hf-hide-s')) [s, st.c, st.r, (-(s - st.c) * 30) / 23].forEach((n, i) => {
+        turn[i] = (turn[i] + n * 0.04 * dt) % 360;
+        gears[i].forEach((g) => g.setAttribute('transform', `rotate(${turn[i].toFixed(2)})`));
+      });
+      requestAnimationFrame(spin);
+    };
+    requestAnimationFrame(spin);
     const lockCtl = (lock: boolean) => {
       (root.querySelector('.hf-meter') as HTMLElement).classList.toggle('hf-locked', lock);
       [sc, sr, ...modesBox.querySelectorAll<HTMLButtonElement>('button')].forEach((x) => ((x as HTMLInputElement).disabled = lock));
@@ -198,11 +278,11 @@ const flows: [string, string, string][] = [
       },
       {
         id: 'calc-mg1', title: 'חישוב מהירות MG1', field: 'rpm',
-        setup: () => { q = { c: pick(1000, 3000, 100), r: pick(0, 4000, 100) }; scene('cruise', true); st.c = q.c; st.r = q.r; svg.querySelector('.hf-n-s')!.textContent = '? rpm'; paint(); svg.querySelector('.hf-n-s')!.textContent = '? rpm'; svg.classList.add('hf-hide-s'); },
+        setup: () => { q = { c: pick(1000, 3000, 100), r: pick(0, 4000, 100) }; scene('cruise', false); st.c = q.c; st.r = q.r; st.moved = true; paint(); svg.querySelector('.hf-n-s')!.textContent = '? rpm'; svg.classList.add('hf-hide-s'); },
         prompt: () => `מנוע הבעירה מסתובב ב־<bdi dir="ltr">${q.c} rpm</bdi>, והטבעת (הרכב) ב־<bdi dir="ltr">${q.r} rpm</bdi>. k = 2.6. מה מהירות MG1? (מהירות לאחור כותבים במינוס)`,
         check: (x) => {
           const want = (1 + K) * q.c - K * q.r;
-          if (near(x, want, 40)) { svg.classList.remove('hf-hide-s'); paint(); return [true, `נכון! n<sub>s</sub> = 3.6 · ${q.c} − 2.6 · ${q.r} = ${Math.round(want)} rpm. ${want < 0 ? 'מינוס: MG1 מסתובב לאחור.' : ''} תסתכלו על הקו בדיאגרמה.`]; }
+          if (near(x, want, 40)) { svg.classList.remove('hf-hide-s'); st.showName = true; paint(); return [true, `נכון! n<sub>s</sub> = 3.6 · ${q.c} − 2.6 · ${q.r} = ${Math.round(want)} rpm. ${want < 0 ? 'מינוס: MG1 מסתובב לאחור.' : ''} תסתכלו על הקו בדיאגרמה.`]; }
           if (near(x, -want, 40)) return [false, 'קיבלתם את הגודל הנכון אבל עם סימן הפוך. n<sub>s</sub> = (1 + k)·n<sub>c</sub> − k·n<sub>r</sub>.'];
           return [false, 'מבודדים את השמש: n<sub>s</sub> = (1 + k)·n<sub>c</sub> − k·n<sub>r</sub> = 3.6·n<sub>c</sub> − 2.6·n<sub>r</sub>.'];
         },
@@ -212,7 +292,7 @@ const flows: [string, string, string][] = [
         setup: () => scene('start', true),
         prompt: () => 'ברכב מפצל הספק אין מתנע רגיל. איך מנוע הבעירה מותנע?',
         options: [
-          { t: 'MG1 פועל כמנוע ומסובב את השמש, וזו מסובבת את הנושא ואת מנוע הבעירה', ok: true, why: 'נכון! האנרגיה באה מסוללת המתח הגבוה, דרך המהפך, ל־MG1. ההתנעה מהירה ושקטה, ויכולה לקרות גם בזמן נסיעה.' },
+          { t: 'MG1 פועל כמנוע ומסובב את השמש, וזו מסובבת את הנושא ואת מנוע הבעירה', ok: true, why: 'נכון! האנרגיה באה מסוללת המתח הגבוה, דרך המהפך, ל־MG1. ההתנעה מהירה ושקטה, ויכולה לקרות גם בזמן נסיעה. הטבעת נותנת את הכוח הנגדי: בעמידה היא מוחזקת במקום, ובנסיעה MG2 מאזן אותה.' },
           { t: 'מתנע 12V רגיל שמחובר לגלגל התנופה', why: 'במבנה מפצל הספק אין מתנע 12V. MG1 עושה את העבודה הזו.' },
           { t: 'MG2 מסובב את המנוע דרך הגלגלים', why: 'MG2 מחובר לטבעת ולגלגלים. ההתנעה נעשית מצד השמש, על ידי MG1.' },
           { t: 'המנוע מותנע רק בגרירה', why: 'לא. MG1 מתניע אותו, באנרגיה מהסוללה.' },
@@ -244,7 +324,7 @@ const flows: [string, string, string][] = [
       {
         id: 'explore', title: 'ניסוי חופשי',
         setup: () => { scene('cruise', true, false); svg.classList.remove('hf-hide-s'); },
-        prompt: () => 'בחרו מצב, והזיזו את מהירות המנוע ואת מהירות הטבעת. נסו למצוא: באיזו מהירות רכב MG1 עומד (0 rpm) כשהמנוע ב־2000 rpm?',
+        prompt: () => 'בחרו מצב, והזיזו את מהירות המנוע ואת מהירות הטבעת. נסו למצוא: באיזו מהירות של הטבעת MG1 עומד (<bdi dir="ltr">0 rpm</bdi>) כשהמנוע ב־<bdi dir="ltr">2600 rpm</bdi>? ומה קורה לחיצים כשהטבעת מהירה עוד יותר?',
         explore: () => {},
       },
     ];
