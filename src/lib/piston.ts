@@ -2,6 +2,7 @@
 // הנוסחאות כמו בשיעור (קירוב לפי λ = R/L, α מנמ"ע):
 //   X = R[(1 − cos α) + λ/4·(1 − cos 2α)]   v = ωR(sin α + λ/2·sin 2α)   a = ω²R(cos α + λ·cos 2α)
 // הציור (SVG) נבנה כאן, כדי שיופיע כבר בשרת וגם בלי JavaScript.
+import { crankWeb } from './crank-draw.ts';
 
 export type Pk = {
   S: number; // מהלך, מ"מ
@@ -9,6 +10,8 @@ export type Pk = {
   n: number; // סל"ד
   a: number; // זווית הארכובה מנמ"ע, מעלות
   harm: boolean; // להראות גם תנועה הרמונית (בלי טלטל, λ = 0) להשוואה
+  focus?: string[]; // הגרפים שמדברים עליהם עכשיו (x, v, acc). בלי focus: כולם
+  plain?: boolean; // בלי סימון המרבי, עד שעונים על השאלה
 };
 export const START: Pk = { S: 90, lam: 0.3, n: 4000, a: 75, harm: false };
 const D = Math.PI / 180;
@@ -39,15 +42,14 @@ export function halfAngle(lam: number) {
 
 // ---- ציור ----
 // שימו לב: טקסט עברי מקבל direction: rtl, ולכן text-anchor="start" הוא הקצה הימני. טקסט במחלקה pk-ltr או pk-tick הוא ltr.
-export const W = 420, H = 450;
+export const W = 340, H = 500;
 const f1 = (n: number) => n.toFixed(1);
-const PX = 0.62; // פיקסלים למ"מ במנגנון
-const CX = 72, CY = 380; // מרכז גל הארכובה
-const GX0 = 214, GX1 = 410; // ציר הזווית בגרפים
+const CX = 82, BORE = 74, PT = 24, PH = 56; // ציר הצילינדר, קדח, גובה הבוכנה מעל הפין, גובה הבוכנה. 1 פיקסל = 1 מ"מ
+const GX0 = 213, GX1 = 330; // ציר הזווית בגרפים
 const PANELS = [
-  { key: 'x', top: 34, bot: 128, title: 'מיקום X (מ"מ מנמ"ע)', col: '#1d4ed8' },
-  { key: 'v', top: 172, bot: 266, title: 'מהירות v (m/s)', col: '#15803d' },
-  { key: 'acc', top: 310, bot: 404, title: 'תאוצה a (m/s²)', col: '#6d28d9' },
+  { key: 'x', top: 32, bot: 140, title: 'מיקום X (מ"מ)', col: '#1d4ed8' },
+  { key: 'v', top: 184, bot: 292, title: 'מהירות v (m/s)', col: '#15803d' },
+  { key: 'acc', top: 336, bot: 444, title: 'תאוצה a (m/s²)', col: '#6d28d9' },
 ] as const;
 const gx = (a: number) => GX0 + (a / 360) * (GX1 - GX0);
 const nice = (m: number) => {
@@ -56,53 +58,43 @@ const nice = (m: number) => {
   return st * p;
 };
 const num = (n: number) => Math.round(n).toLocaleString('en-US');
+const inFocus = (s: Pk, key: string) => !s.focus || s.focus.includes(key);
 
 function mechanism(s: Pk) {
   const o: string[] = [];
-  const R = (s.S / 2) * PX, L = R / s.lam, al = s.a * D;
+  const R = s.S / 2, L = R / s.lam, al = s.a * D;
+  const CY = Math.round(276 + (L + 44) / 2); // המנגנון במרכז הגובה, בכל מהלך ויחס טלטל
   const px = CX + R * Math.sin(al), py = CY - R * Math.cos(al); // פין הארכובה
-  const pinY = CY - R * Math.cos(al) - Math.sqrt(L * L - (R * Math.sin(al)) ** 2); // פין הבוכנה (מדויק)
-  const tdcPin = CY - R - L, bdcPin = CY + R - L;
-  const PT = 16, PH = 40, PW = 54; // גובה מעל הפין, גובה הבוכנה, רוחב
-  const head = tdcPin - PT - 12;
-  // צילינדר
-  o.push(`<rect x="${CX - PW / 2 - 6}" y="${f1(head - 8)}" width="${PW + 12}" height="8" class="pk-head"/>`);
-  o.push(`<path d="M${CX - PW / 2 - 2} ${f1(head)}V${f1(bdcPin - PT + PH + 10)}M${CX + PW / 2 + 2} ${f1(head)}V${f1(bdcPin - PT + PH + 10)}" class="pk-wall"/>`);
-  // נמ"ע ונמ"ת (ראש הבוכנה)
-  const yT = tdcPin - PT, yB = bdcPin - PT;
-  o.push(`<line x1="${CX - PW / 2 - 8}" y1="${f1(yT)}" x2="${CX + PW / 2 + 12}" y2="${f1(yT)}" class="pk-dc"/>`);
-  o.push(`<line x1="${CX - PW / 2 - 8}" y1="${f1(yB)}" x2="${CX + PW / 2 + 12}" y2="${f1(yB)}" class="pk-dc"/>`);
-  o.push(`<text x="${CX + PW / 2 + 14}" y="${f1(yT + 5)}" class="pk-lbl" text-anchor="end">נמ"ע</text>`);
-  o.push(`<text x="${CX + PW / 2 + 14}" y="${f1(yB + 5)}" class="pk-lbl" text-anchor="end">נמ"ת</text>`);
-  o.push(`<text x="${CX + PW / 2 + 14}" y="${f1((yT + yB) / 2 + 5)}" class="pk-sm pk-ltr" text-anchor="start">S=${s.S}</text>`);
-  // גל הארכובה
-  o.push(`<circle cx="${CX}" cy="${CY}" r="${f1(R + 11)}" class="pk-web"/>`);
-  o.push(`<line x1="${CX}" y1="${CY}" x2="${f1(px)}" y2="${f1(py)}" class="pk-arm"/>`);
-  // סימן סיבוב (כמו בשאר המעבדות): פס אדום בצד הנגדי של הדיסק
-  const mx = CX - (R + 4) * Math.sin(al), my = CY + (R + 4) * Math.cos(al);
-  o.push(`<rect x="${f1(mx - 3.5)}" y="${f1(my - 9)}" width="7" height="18" rx="2" class="rot-mark" transform="rotate(${f1(s.a)} ${f1(mx)} ${f1(my)})"/>`);
-  o.push(`<circle cx="${CX}" cy="${CY}" r="6" class="pk-main"/>`);
-  // טלטל
+  const pinY = py - Math.sqrt(L * L - (R * Math.sin(al)) ** 2); // פין הבוכנה (מדויק)
+  const yT = CY - R - L - PT, yB = CY + R - L - PT, head = yT - 10, x0 = CX - BORE / 2, x1 = CX + BORE / 2;
+  const wall = yB + PH - 10;
+  // צילינדר וראש
+  o.push(`<path d="M${x0 - 9} ${f1(head - 12)}H${x1 + 9}V${f1(wall)}H${x1 + 1}V${f1(head)}H${x0 - 1}V${f1(wall)}H${x0 - 9}Z" class="pk-wall"/>`);
+  // ארכובה עם משקל נגדי
+  o.push(`<circle cx="${CX}" cy="${CY}" r="${f1(R)}" class="pk-orbit"/>`);
+  o.push(`<path d="${crankWeb(R, 13, 17, Math.max(38, R * 0.95))}" transform="translate(${CX} ${CY}) rotate(${f1(s.a)})" class="pk-web"/>`);
+  // בוכנה, טלטל ופינים
+  const top = pinY - PT;
+  o.push(`<rect x="${x0 + 1}" y="${f1(top)}" width="${BORE - 2}" height="${PH}" rx="4" class="pk-piston"/>`);
+  o.push(`<path d="M${x0 + 1} ${f1(top + 6)}h${BORE - 2}m0 6h${2 - BORE}" class="pk-ring"/>`);
   o.push(`<line x1="${f1(px)}" y1="${f1(py)}" x2="${CX}" y2="${f1(pinY)}" class="pk-rod"/>`);
-  o.push(`<circle cx="${f1(px)}" cy="${f1(py)}" r="5.5" class="pk-pin"/>`);
-  // בוכנה
-  o.push(`<rect x="${CX - PW / 2}" y="${f1(pinY - PT)}" width="${PW}" height="${PH}" rx="4" class="pk-piston"/>`);
-  o.push(`<path d="M${CX - PW / 2} ${f1(pinY - PT + 7)}h${PW}M${CX - PW / 2} ${f1(pinY - PT + 12)}h${PW}" class="pk-ring"/>`);
-  o.push(`<circle cx="${CX}" cy="${f1(pinY)}" r="5.5" class="pk-pin"/>`);
+  o.push(`<circle cx="${CX}" cy="${f1(pinY)}" r="6.5" class="pk-pin"/><circle cx="${f1(px)}" cy="${f1(py)}" r="7" class="pk-pin"/><circle cx="${CX}" cy="${CY}" r="8" class="pk-main"/>`);
+  // נמ"ע ונמ"ת (ראש הבוכנה) והמהלך
+  const dc = (y: number, t: string) => `<line x1="${x0}" y1="${f1(y)}" x2="${x1 + 14}" y2="${f1(y)}" class="pk-dc"/><text x="${x1 + 16}" y="${f1(y + 5)}" class="pk-lbl" text-anchor="end">${t}</text>`;
+  o.push(dc(yT, 'נמ"ע') + dc(yB, 'נמ"ת'));
+  o.push(`<text x="${x1 + 16}" y="${f1((yT + yB) / 2 + 5)}" class="pk-sm pk-ltr" text-anchor="start">S ${s.S}</text>`);
   // חיצים: מהירות (ירוק) ותאוצה (סגול) של הבוכנה. למטה = חיובי (מתרחקת מנמ"ע)
   const k = kin(s.S, s.lam, s.n, s.a), vm = Math.abs(kin(s.S, s.lam, s.n, vMaxAngle(s.lam)).v) || 1, am = aTdc(s.S, s.lam, s.n) || 1;
   const arrow = (x: number, y0: number, len: number, cls: string) => {
-    if (Math.abs(len) < 3) return `<circle cx="${x}" cy="${f1(y0)}" r="2.5" class="${cls}-f"/>`;
-    const y1 = y0 + len, h = len > 0 ? -7 : 7;
-    return `<line x1="${x}" y1="${f1(y0)}" x2="${x}" y2="${f1(y1)}" class="${cls}"/><path d="M${x - 5} ${f1(y1 + h)}L${x} ${f1(y1)}L${x + 5} ${f1(y1 + h)}Z" class="${cls}-f"/>`;
+    if (Math.abs(len) < 3) return `<circle cx="${x}" cy="${f1(y0)}" r="4" class="${cls}-f"/>`;
+    const y1 = y0 + len, h = Math.sign(len) * -Math.min(11, Math.abs(len));
+    return `<line x1="${x}" y1="${f1(y0)}" x2="${x}" y2="${f1(y1 + h * 0.8)}" class="${cls}"/><path d="M${x - 7} ${f1(y1 + h)}L${x} ${f1(y1)}L${x + 7} ${f1(y1 + h)}Z" class="${cls}-f"/>`;
   };
-  const cy0 = pinY - PT + PH / 2;
-  o.push(arrow(16, cy0, (k.v / vm) * 34, 'pk-va'));
-  o.push(arrow(32, cy0, (k.acc / am) * 34, 'pk-aa'));
-  o.push(`<text x="16" y="${f1(head - 14)}" class="pk-sm pk-v-t" text-anchor="middle">v</text>`);
-  o.push(`<text x="32" y="${f1(head - 14)}" class="pk-sm pk-a-t" text-anchor="middle">a</text>`);
+  const cy0 = top + PH / 2, hy = yT - 50; // השמות מעל החץ הארוך ביותר
+  o.push(arrow(10, cy0, (k.v / vm) * 52, 'pk-va') + arrow(27, cy0, (k.acc / am) * 52, 'pk-aa'));
+  o.push(`<text x="10" y="${f1(hy)}" class="pk-lbl pk-v-t" text-anchor="middle">v</text><text x="27" y="${f1(hy)}" class="pk-lbl pk-a-t" text-anchor="middle">a</text>`);
   // זווית
-  o.push(`<text x="${CX}" y="${f1(Math.min(CY + R + 30, H - 6))}" class="pk-lbl pk-ltr" text-anchor="middle">α = ${Math.round(s.a)}°</text>`);
+  o.push(`<text x="${CX}" y="${f1(hy)}" class="pk-big pk-ltr" text-anchor="middle">α = ${Math.round(s.a)}°</text>`);
   return o.join('');
 }
 
@@ -111,18 +103,20 @@ function charts(s: Pk) {
   const am = aTdc(s.S, s.lam, s.n);
   const vmx = Math.abs(kin(s.S, s.lam, s.n, vMaxAngle(s.lam)).v);
   const scale: Record<string, number> = { x: nice(s.S), v: nice(vmx * 1.05), acc: nice(am * 1.02) };
-  const lamH = 0;
   for (const p of PANELS) {
+    const on = inFocus(s, p.key), lit = on && !!s.focus, col = on ? p.col : '#7c8799';
     const m = scale[p.key], twoSided = p.key !== 'x';
     const mid = twoSided ? (p.top + p.bot) / 2 : p.bot;
     const yy = (val: number) => (twoSided ? mid - (val / m) * ((p.bot - p.top) / 2) : p.bot - (val / m) * (p.bot - p.top));
-    o.push(`<text x="${GX1}" y="${p.top - 10}" class="pk-title" text-anchor="start" fill="${p.col}">${p.title}</text>`);
+    const tick = (y: number, t: string) => o.push(`<text x="${GX0 - 8}" y="${f1(y)}" class="pk-tick" text-anchor="end">${t}</text>`);
+    o.push(`<text x="${GX1}" y="${p.top - 9}" class="pk-title" text-anchor="start" fill="${on ? p.col : '#475569'}">${p.title}</text>`);
     o.push(`<rect x="${GX0}" y="${p.top}" width="${GX1 - GX0}" height="${p.bot - p.top}" class="pk-plot"/>`);
     for (const a of [90, 180, 270]) o.push(`<line x1="${f1(gx(a))}" y1="${p.top}" x2="${f1(gx(a))}" y2="${p.bot}" class="pk-grid"/>`);
+    if (lit) o.push(`<rect x="${GX0}" y="${p.top}" width="${GX1 - GX0}" height="${p.bot - p.top}" class="pk-lit" stroke="${p.col}"/>`);
     if (twoSided) o.push(`<line x1="${GX0}" y1="${f1(mid)}" x2="${GX1}" y2="${f1(mid)}" class="pk-zero"/>`);
-    o.push(`<text x="${GX0 - 4}" y="${f1(p.top + 11)}" class="pk-tick" text-anchor="end">${num(m)}</text>`);
-    o.push(`<text x="${GX0 - 4}" y="${f1(twoSided ? p.bot : p.bot)}" class="pk-tick" text-anchor="end">${twoSided ? '−' + num(m) : '0'}</text>`);
-    if (twoSided) o.push(`<text x="${GX0 - 4}" y="${f1(mid + 5)}" class="pk-tick" text-anchor="end">0</text>`);
+    tick(p.top + 11, num(m));
+    tick(p.bot, twoSided ? '−' + num(m) : '0');
+    if (twoSided) tick(mid + 5, '0');
     const path = (lam: number) => {
       let d = '';
       for (let a = 0; a <= 360; a += 3) {
@@ -131,34 +125,36 @@ function charts(s: Pk) {
       }
       return d;
     };
-    if (s.harm) o.push(`<path d="${path(lamH)}" class="pk-harm"/>`);
-    o.push(`<path d="${path(s.lam)}" class="pk-curve" stroke="${p.col}"/>`);
-    // סימונים קבועים
-    if (p.key === 'x') {
-      const ha = halfAngle(s.lam);
-      o.push(`<line x1="${GX0}" y1="${f1(yy(s.S / 2))}" x2="${GX1}" y2="${f1(yy(s.S / 2))}" class="pk-ref"/>`);
-      o.push(`<circle cx="${f1(gx(ha))}" cy="${f1(yy(s.S / 2))}" r="4" class="pk-mark-x"/>`);
-      o.push(`<text x="${f1(gx(ha) + 6)}" y="${f1(yy(s.S / 2) - 6)}" class="pk-sm pk-ltr" text-anchor="start">S/2 @ ${Math.round(ha)}°</text>`);
-    }
-    if (p.key === 'v') {
-      const va = vMaxAngle(s.lam);
-      o.push(`<circle cx="${f1(gx(va))}" cy="${f1(yy(vmx))}" r="4.5" class="pk-mark-v"/>`);
-      o.push(`<text x="${f1(gx(va) + 16)}" y="${f1(yy(vmx) + 5)}" class="pk-sm pk-v-t pk-ltr" text-anchor="start">v max @ ${Math.round(va)}°</text>`);
-    }
-    if (p.key === 'acc') {
-      o.push(`<circle cx="${f1(gx(0))}" cy="${f1(yy(am))}" r="5" class="pk-mark-a"/><circle cx="${f1(gx(360))}" cy="${f1(yy(am))}" r="5" class="pk-mark-a"/>`);
-      o.push(`<text x="${f1(gx(360) - 10)}" y="${f1(yy(am) + 5)}" class="pk-sm pk-a-t" text-anchor="start">מרבית בנמ"ע</text>`);
-      const ab = aBdc(s.S, s.lam, s.n);
-      o.push(`<circle cx="${f1(gx(180))}" cy="${f1(yy(-ab))}" r="4" class="pk-mark-b"/>`);
-      o.push(`<text x="${f1(gx(180))}" y="${f1(yy(-ab) - 9)}" class="pk-sm" text-anchor="middle">נמ"ת</text>`);
-    }
+    if (s.harm) o.push(`<path d="${path(0)}" class="pk-harm"/>`);
     // הסמן: הזווית עכשיו
-    const k = kin(s.S, s.lam, s.n, s.a) as Record<string, number>;
     o.push(`<line x1="${f1(gx(s.a))}" y1="${p.top}" x2="${f1(gx(s.a))}" y2="${p.bot}" class="pk-cur"/>`);
-    o.push(`<circle cx="${f1(gx(s.a))}" cy="${f1(yy(k[p.key]))}" r="5.5" class="pk-dot" fill="${p.col}"/>`);
+    o.push(`<path d="${path(s.lam)}" class="pk-curve" stroke="${col}"${on ? '' : ' stroke-width="2"'}/>`);
+    // סימונים, רק בגרף שמדברים עליו
+    if (on && !s.plain) {
+      if (p.key === 'x') {
+        const ha = halfAngle(s.lam);
+        tick(yy(s.S / 2) + 5, 'S/2');
+        o.push(`<line x1="${GX0}" y1="${f1(yy(s.S / 2))}" x2="${f1(gx(ha))}" y2="${f1(yy(s.S / 2))}" class="pk-ref"/><circle cx="${f1(gx(ha))}" cy="${f1(yy(s.S / 2))}" r="4.5" class="pk-mark-x"/>`);
+        o.push(`<text x="${f1(gx(ha) + 9)}" y="${f1(yy(s.S / 2) + 10)}" class="pk-sm pk-ltr" text-anchor="start">${Math.round(ha)}°</text>`);
+      }
+      if (p.key === 'v') {
+        const va = vMaxAngle(s.lam);
+        o.push(`<circle cx="${f1(gx(va))}" cy="${f1(yy(vmx))}" r="4.5" class="pk-mark-v"/>`);
+        o.push(`<text x="${GX1 - 4}" y="${f1(p.top + 15)}" class="pk-sm pk-v-t" text-anchor="start">מרבית ב־\u2066${Math.round(va)}°\u2069</text>`);
+      }
+      if (p.key === 'acc') {
+        const ab = aBdc(s.S, s.lam, s.n);
+        o.push(`<circle cx="${f1(gx(0))}" cy="${f1(yy(am))}" r="5" class="pk-mark-a"/><circle cx="${f1(gx(360))}" cy="${f1(yy(am))}" r="5" class="pk-mark-a"/>`);
+        o.push(`<text x="${f1(gx(180))}" y="${f1(p.top + 15)}" class="pk-sm pk-a-t" text-anchor="middle">מרבית בנמ"ע</text>`);
+        o.push(`<circle cx="${f1(gx(180))}" cy="${f1(yy(-ab))}" r="4.5" class="pk-mark-b"/>`);
+      }
+    }
+    const k = kin(s.S, s.lam, s.n, s.a) as Record<string, number>;
+    o.push(`<circle cx="${f1(gx(s.a))}" cy="${f1(yy(k[p.key]))}" r="6" class="pk-dot" fill="${col}"/>`);
   }
-  for (const a of [0, 90, 180, 270, 360]) o.push(`<text x="${f1(gx(a))}" y="${PANELS[2].bot + 18}" class="pk-tick" text-anchor="middle">${a}°</text>`);
-  o.push(`<text x="${f1(gx(0))}" y="${PANELS[2].bot + 36}" class="pk-sm" text-anchor="middle">נמ"ע</text><text x="${f1(gx(180))}" y="${PANELS[2].bot + 36}" class="pk-sm" text-anchor="middle">נמ"ת</text><text x="${GX1 + 8}" y="${PANELS[2].bot + 36}" class="pk-sm" text-anchor="start">נמ"ע</text>`);
+  const yb = PANELS[2].bot;
+  o.push(`<text x="${GX0}" y="${yb + 18}" class="pk-tick" text-anchor="middle">0°</text><text x="${f1(gx(180))}" y="${yb + 18}" class="pk-tick" text-anchor="middle">180°</text><text x="${W - 2}" y="${yb + 18}" class="pk-tick" text-anchor="end">360°</text>`);
+  o.push(`<text x="${GX0}" y="${yb + 37}" class="pk-sm" text-anchor="middle">נמ"ע</text><text x="${f1(gx(180))}" y="${yb + 37}" class="pk-sm" text-anchor="middle">נמ"ת</text><text x="${W - 2}" y="${yb + 37}" class="pk-sm" text-anchor="start">נמ"ע</text>`);
   return o.join('');
 }
 
