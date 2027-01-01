@@ -30,6 +30,7 @@ function batteryKW(phi, vmaxFrac = 1) {
 }
 const mode = (phi) => (phi < 90 ? 0 : phi < 180 ? 1 : phi < 270 ? 2 : 3);
 const vmaxOf = (x) => 30 + 90 * x;        // קמ"ש
+let curV = vmaxOf(0.33);                  // המהירות המרבית הנוכחית, לגרף
 // מצב הטעינה (SOC, State of Charge): אינטגרל של ההספק, מנורמל כך שבסוף התרחיש חוזרים לנקודת ההתחלה
 const SOC_TABLE = (() => {
   const t = [0]; let e = 0;
@@ -48,6 +49,8 @@ function socAt(phi) {
 }
 
 const C = { acc: '#ea580c', cruise: '#2563eb', regen: '#16a34a', ac: '#0d9488', dis: '#ea580c', chg: '#16a34a', hv: '#f97316', lv: '#64748b' };
+
+const LABELS = [[1, 10, 2, 3, 9], [1, 8, 4, 5], [1, 2, 3, 5], [1, 6, 7]];
 
 export default {
   id: 'ev3d',
@@ -98,7 +101,7 @@ export default {
   chart: {
     label: 'מהירות והספק הסוללה',
     aria: 'גרף המהירות והספק הסוללה לאורך התרחיש. גררו כדי לזוז בזמן',
-    note: 'גררו על הגרף כדי לזוז בזמן. מעל הקו: הסוללה נותנת הספק (פריקה). מתחת לקו: הסוללה מקבלת הספק (טעינה).',
+    note: 'גררו על הגרף כדי לזוז בזמן. מעל הקו: הסוללה נותנת הספק (פריקה). מתחת לקו: הסוללה מקבלת הספק (טעינה). הסולם: עד 120 קמ"ש ועד 80 kW. הזזת המחוון משנה את שני הקווים.',
     lift: {
       range: [-1, 1],
       tick: 45,
@@ -107,15 +110,16 @@ export default {
       labelAt: 300,
       first: { label: 'זמן (שניות)' },
       curves: [
-        { label: 'מהירות', color: C.cruise, dash: [], f: (t) => speedFrac(mod(t, 360)), labelAt: 135 },
-        { label: 'הספק סוללה', color: C.acc, dash: [7, 4], f: (t) => batteryKW(mod(t, 360)) / P_ACC, labelAt: 40 },
+        { label: 'מהירות', color: C.cruise, dash: [], f: (t) => (speedFrac(mod(t, 360)) * curV) / 120, labelAt: 135 },
+        { label: 'הספק סוללה', color: C.acc, dash: [7, 4], f: (t) => batteryKW(mod(t, 360), (curV - 30) / 90) / P_ACC, labelAt: 40 },
       ],
     },
   },
   layers: [{ key: 'casing', label: 'מרכב', on: true }, { key: 'flow', label: 'זרימת אנרגיה', on: true }],
   view: { target: [-0.1, 0.35, 0.1], dir: [6.2, 5.6, 8.2], radius: 2.55, radiusCompact: 3.2, radiusFigure: 1.95, minDist: 4, maxDist: 24,
     box: [[-2.0, -0.05, -1.0], [2.0, 1.25, 1.75]] },
-  compactCallouts: [1, 2, 3, 4, 6, 7],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 30, label: 'האצה' },
     { at: 135, label: 'שיוט' },
@@ -241,7 +245,7 @@ export default {
       const step = Math.abs(theta - lastTheta) < 180 ? theta - lastTheta : 0;
       lastTheta = theta;
       const phi = mod(theta, 360);
-      const vmax = s.rate;
+      const vmax = curV = s.rate;
       const v = speedFrac(phi) * vmax;                       // קמ"ש
       const kw = batteryKW(phi, (vmax - 30) / 90);
       // מרחק שעבר בצעד הזה (במטרים) -> סיבוב הגלגל
@@ -277,16 +281,16 @@ export default {
         if (key === 'flow') flow.visible = on;
       },
       callouts: [
-        { n: 1, name: 'סוללת מתח גבוה, 400 וולט', at: (v) => v.set(0.3, 0.32, -0.62) },
-        { n: 2, name: 'מהפך (Inverter)', at: (v) => inverter.localToWorld(v.set(0, 0.07, 0)) },
+        { n: 1, name: 'סוללת מתח גבוה, 400 וולט', short: 'סוללה \u2066400 V\u2069', at: (v) => v.set(0.3, 0.32, -0.62) },
+        { n: 2, name: 'מהפך (Inverter)', short: 'מהפך', at: (v) => inverter.localToWorld(v.set(0, 0.07, 0)) },
         { n: 3, name: 'מנוע הנעה', at: (v) => motor.localToWorld(v.set(0, 0.2, 0.15)) },
-        { n: 4, name: 'תיבת הפחתה (9:1)', at: (v) => motor.localToWorld(v.set(0, 0.18, -0.3)) },
+        { n: 4, name: 'תיבת הפחתה (9:1)', short: 'הפחתה 9:1', at: (v) => motor.localToWorld(v.set(0, 0.18, -0.3)) },
         { n: 5, name: 'גלגל מונע', at: (v) => v.set(-WB, WR * 1.9, -TRACK) },
-        { n: 6, name: 'מטען מובנה (OBC)', at: (v) => obc.localToWorld(v.set(0, 0.06, 0)) },
+        { n: 6, name: 'מטען מובנה (OBC)', short: 'מטען מובנה', at: (v) => obc.localToWorld(v.set(0, 0.06, 0)) },
         { n: 7, name: 'שקע טעינה', at: (v) => port.localToWorld(v.set(0, 0, -0.03)) },
         { n: 8, name: 'ממיר DC/DC', at: (v) => dcdc.localToWorld(v.set(0, 0.05, 0)) },
-        { n: 9, name: 'מצבר 12 וולט', at: (v) => lv.localToWorld(v.set(0, 0.1, 0)) },
-        { n: 10, name: 'כבלי מתח גבוה (כתומים)', at: (v) => v.set(-1.2, 0.42, 0.2) },
+        { n: 9, name: 'מצבר 12 וולט', short: 'מצבר \u206612 V\u2069', at: (v) => lv.localToWorld(v.set(0, 0.1, 0)) },
+        { n: 10, name: 'כבלי מתח גבוה (כתומים)', short: 'כבלים כתומים', at: (v) => v.set(-1.2, 0.42, 0.2) },
       ],
       readouts: [
         { label: 'מצב', value: ({ phase }) => ['האצה', 'שיוט', 'בלימה רגנרטיבית', 'חנייה וטעינה'][phase] },
