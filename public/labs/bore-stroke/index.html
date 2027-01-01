@@ -21,37 +21,42 @@ header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:is(button, input):focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+/* ברוחב מלא: שני הציורים זה ליד זה. בטלפון: הציור, הגרף, ההפעלה והמספרים */
+@media (min-width: 560px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } .card svg { flex: 1 1 0; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+svg { display: block; width: 100%; height: auto; flex: none; min-height: 0; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 110px; min-height: 44px; accent-color: var(--ink); }
 .bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .78rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
-.reads dd.L { color: var(--long); } .reads dd.S { color: var(--short); } .reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
-@media (max-width: 560px) {
-  #app { padding: 4px; gap: 5px; }
+.reads dd.L { color: var(--long); } .reads dd.S { color: var(--short); } .reads dd.hi { color: #b42318; } .reads dd.ok { color: #15803d; }
+body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע בדף השיעור, מתחת למודל */
+@media (max-width: 559px) {
+  html, body, #app { height: auto; }
+  #app { padding: 2px; gap: 5px; }
+  main { flex: none; gap: 5px; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
+  .tabs button { padding: 4px 8px; font-size: .84rem; }
+  .card { padding: 4px 0; }
+  .card h2 { font-size: .9rem; margin-inline: 8px; }
   .reads dd { font-size: .9rem; }
+  body[data-layout="figure"] :is(.reads, .fig2 h2 small) { display: none; } /* אותם ערכים מופיעים בדף השיעור, מתחת למודל */
 }
 </style>
 </head>
@@ -68,13 +73,13 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <button role="tab" data-s="3" aria-selected="false"><b>4</b>שסתומים וחום</button>
   </nav>
   <main>
-    <section class="card" aria-label="שני הצילינדרים">
+    <section class="card fig1" aria-label="שני הצילינדרים">
       <h2><span id="phaseName"></span><small id="note"></small></h2>
-      <svg id="cv" viewBox="0 0 400 290" role="img" aria-label="שני מנגנוני ארכובה בחתך, זה ליד זה. משמאל צילינדר עם מהלך ארוך וקדח צר, מימין צילינדר עם מהלך קצר וקדח רחב. לשניהם אותו נפח עבודה. גל הארכובה מסתובב והבוכנות נעות בין הנקודה המתה העליונה לתחתונה"></svg>
+      <svg id="cv" viewBox="0 0 320 316" role="img" aria-label="שני מנגנוני ארכובה בחתך, זה ליד זה. משמאל צילינדר עם מהלך ארוך וקדח צר, מימין צילינדר עם מהלך קצר וקדח רחב. לשניהם אותו נפח עבודה. גל הארכובה מסתובב והבוכנות נעות בין הנקודה המתה העליונה לתחתונה"></svg>
     </section>
-    <section class="card">
+    <section class="card fig2">
       <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
-      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף שמשווה את שני המנועים בתרחיש הנבחר: כחול מהלך ארוך, כתום מהלך קצר"></svg>
+      <svg id="g" viewBox="0 0 320 232" role="img" aria-label="גרף שמשווה את שני המנועים בתרחיש הנבחר: כחול מהלך ארוך, כתום מהלך קצר"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -97,8 +102,8 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const VH = Math.PI / 4 * 8 * 8 * 9;                     // cm³, 452.4
 const strokeOf = (Dmm) => VH * 1000 / (Math.PI / 4 * Dmm * Dmm);   // mm
 const ENG = [
-  { key: 'L', name: 'מהלך ארוך', D: 76, color: '#2f6fd6', soft: '#dbe7fb', cx: 100 },
-  { key: 'S', name: 'מהלך קצר', D: 90, color: '#c2410c', soft: '#fde5d6', cx: 284 },
+  { key: 'L', name: 'מהלך ארוך', D: 76, color: '#2f6fd6', soft: '#dbe7fb', cx: 74 },
+  { key: 'S', name: 'מהלך קצר', D: 90, color: '#c2410c', soft: '#fde5d6', cx: 242 },
 ];
 ENG.forEach((e) => { e.S = strokeOf(e.D); e.R = e.S / 2; e.A = Math.PI / 4 * (e.D / 10) ** 2; });   // A ב־cm²
 const LAM = 0.3;                // יחס טלטל λ = R/L, אותו יחס לשניהם
@@ -147,7 +152,7 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 12, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 const arrowHead = (p, x, y, dir, col, s = 5) => {       // dir: 'u' 'd' 'l' 'r'
   const d = { u: `M${x},${y} l${-s},${s * 1.4} h${2 * s} Z`, d: `M${x},${y} l${-s},${-s * 1.4} h${2 * s} Z`, l: `M${x},${y} l${s * 1.4},${-s} v${2 * s} Z`, r: `M${x},${y} l${-s * 1.4},${-s} v${2 * s} Z` }[dir];
   return el('path', { d, fill: col }, p);
@@ -155,25 +160,25 @@ const arrowHead = (p, x, y, dir, col, s = 5) => {       // dir: 'u' 'd' 'l' 'r'
 function dimV(p, x, y1, y2, col, text, side) {            // חץ מידה אנכי
   el('line', { x1: x, y1: y1 + 6, x2: x, y2: y2 - 6, stroke: col, 'stroke-width': 1.3 }, p);
   arrowHead(p, x, y1, 'u', col, 3.2); arrowHead(p, x, y2, 'd', col, 3.2);
-  return lbl(p, x + (side || 4), (y1 + y2) / 2 + 3, text, { size: 8.5, fill: col, bold: true, anchor: side < 0 ? 'end' : 'start' });
+  return lbl(p, x + (side || 4), (y1 + y2) / 2 + 4, text, { size: 13, fill: col, bold: true, anchor: side < 0 ? 'end' : 'start' });
 }
 function dimH(p, x1, x2, y, col, text) {
   el('line', { x1: x1 + 6, y1: y, x2: x2 - 6, y2: y, stroke: col, 'stroke-width': 1.3 }, p);
   arrowHead(p, x1, y, 'l', col, 3.2); arrowHead(p, x2, y, 'r', col, 3.2);
-  return lbl(p, (x1 + x2) / 2, y - 4, text, { size: 8.5, fill: col, bold: true });
+  return lbl(p, (x1 + x2) / 2, y - 4, text, { size: 13, fill: col, bold: true });
 }
 
 /* =========================================================================
    הציור: שני מנגנוני ארכובה בחתך (קנה מידה אחד לשניהם)
    ========================================================================= */
 const cv = document.getElementById('cv');
-const KS = 0.68, CY = 228, PIN = 16, PH = 27;            // px למ"מ, מרכז הגל, מראש הבוכנה לפין, גובה הבוכנה
+const KS = 0.68, CY = 252, PIN = 16, PH = 27;            // px למ"מ, מרכז הגל, מראש הבוכנה לפין, גובה הבוכנה
 const side = el('g', {}, cv), topv = el('g', {}, cv);
 ENG.forEach((e) => {
   const g = el('g', {}, side), x = e.cx, d = e.D * KS, R = e.R * KS, L = R / LAM;
   const pinT = CY - R - L, topT = pinT - PIN, topB = topT + e.S * KS, headB = topT - 4, wallB = topB + PH + 4;
   Object.assign(e, { g, d, Rp: R, Lp: L, topT, topB, headB });
-  lbl(g, x, 11, e.name, { size: 10.5, bold: true, fill: e.color });
+  lbl(g, x, 13, e.name, { size: 13, bold: true, fill: e.color });
   // גוש: קירות הצילינדר, ראש, בית הארכובה
   el('rect', { x: x - d / 2 - 9, y: headB - 15, width: d + 18, height: 15, rx: 2, fill: '#cfd8e3', stroke: '#5b6576' }, g);
   el('rect', { x: x - d / 2 - 9, y: headB, width: 9, height: wallB - headB, fill: '#e3e8ef', stroke: '#5b6576' }, g);
@@ -186,7 +191,7 @@ ENG.forEach((e) => {
   // קווי נמ"ע ונמ"ת, נפח עבודה
   e.swept = el('rect', { x: x - d / 2, y: topT, width: d, height: 0, fill: e.soft, opacity: 0.9 }, g);
   e.dc = el('g', {}, g);
-  [topT, topB].forEach((y, i) => { el('line', { x1: x - d / 2 - 18, y1: y, x2: x + d / 2 + 18, y2: y, stroke: '#94a3b8', 'stroke-dasharray': '3 2' }, e.dc); lbl(e.dc, x - d / 2 - 20, y + 3, i ? 'נמ"ת' : 'נמ"ע', { size: 7.5, anchor: 'end' }); });
+  [topT, topB].forEach((y, i) => { el('line', { x1: x - d / 2 - 18, y1: y, x2: x + d / 2 + 18, y2: y, stroke: '#94a3b8', 'stroke-dasharray': '3 2' }, e.dc); lbl(e.dc, x - d / 2 - 20, y + 4, i ? 'נמ"ת' : 'נמ"ע', { size: 11.7, anchor: 'end' }); });
   // הבוכנה, הטלטל, גל הארכובה
   e.cw = el('path', { fill: '#a9b4c4', stroke: '#5b6576' }, g);
   e.rod = el('line', { stroke: '#7c8aa0', 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
@@ -200,35 +205,36 @@ ENG.forEach((e) => {
   e.pistonFill = e.piston.firstChild;
   // שכבות לתרחישים
   e.dims = el('g', {}, g);
-  dimH(e.dims, x - d / 2, x + d / 2, headB - 30, e.color, `D = ${e.D} mm`);
-  dimV(e.dims, x + d / 2 + 20, topT, topB, e.color, `S = ${fmt(e.S, 1)} mm`, 3);
-  e.vlab = lbl(e.dims, x, (topT + topB) / 2 + 3, `${fmt(VH)} cm³`, { size: 8.5, bold: true, fill: '#1c2333' });
+  dimH(e.dims, x - d / 2, x + d / 2, headB - 30, e.color, 'D');
+  dimV(e.dims, x + d / 2 + 20, topT, topB, e.color, 'S', 5);
+  e.vlab = lbl(e.dims, x, (topT + topB) / 2 + 3, `${fmt(VH)} cm³`, { size: 12, bold: true, fill: '#1c2333' });
   e.over = el('g', {}, g);
   e.fArrow = el('g', {}, e.over);
   e.fLine = el('line', { stroke: '#b42318', 'stroke-width': 4 }, e.fArrow);
   e.fHead = el('path', { fill: '#b42318' }, e.fArrow);
-  e.fText = lbl(e.fArrow, 0, 0, '', { size: 8.5, bold: true, fill: '#b42318' });
-  e.lever = el('line', { stroke: '#16a34a', 'stroke-width': 2.5, 'stroke-dasharray': '4 2' }, e.over);
-  e.levText = lbl(e.over, 0, 0, '', { size: 8, bold: true, fill: '#16a34a' });
-  e.vText = lbl(g, x, 25, '', { size: 8.5, bold: true, fill: e.color });
+  e.fText = lbl(e.fArrow, 0, 0, '', { size: 13, bold: true, fill: '#b42318', anchor: 'start' });
+  e.lever = el('line', { stroke: '#15803d', 'stroke-width': 2.5, 'stroke-dasharray': '4 2' }, e.over);
+  e.levText = lbl(e.over, 0, 0, '', { size: 12, bold: true, fill: '#15803d' });
+  e.hot = lbl(g, x, 46, '', { size: 12, bold: true, fill: '#b42318' });
+  e.vText = lbl(g, x, 30, '', { size: 12, bold: true, fill: e.color });
 });
 // מבט מלמעלה (תרחיש 4)
-const KT = 1.25;
+const KT = 1.4;
 ENG.forEach((e) => {
-  const x = e.cx, y = 124, r = e.D * KT / 2, g = el('g', {}, topv);
-  lbl(g, x, 18, e.name, { size: 10.5, bold: true, fill: e.color });
-  lbl(g, x, 31, `קדח ${e.D} mm · מבט מלמעלה`, { size: 8 });
+  const x = e.cx, y = 122, r = e.D * KT / 2, g = el('g', {}, topv);
+  lbl(g, x, 16, e.name, { size: 13, bold: true, fill: e.color });
+  lbl(g, x, 34, `קדח ${e.D} mm`, { size: 12 });
   el('circle', { cx: x, cy: y, r: r + 6, fill: '#e3e8ef', stroke: '#5b6576' }, g);
   el('circle', { cx: x, cy: y, r, fill: e.soft, stroke: e.color, 'stroke-width': 2 }, g);
   e.vIn = [-1, 1].map((s) => el('circle', { cx: x + s * r * 0.45, cy: y - r * 0.42, r: r * 0.36, fill: '#fff', stroke: '#2f6fd6', 'stroke-width': 1.6 }, g));
   e.vEx = [-1, 1].map((s) => el('circle', { cx: x + s * r * 0.43, cy: y + r * 0.46, r: r * 0.30, fill: '#fff', stroke: '#c2410c', 'stroke-width': 1.6 }, g));
   e.spark = el('circle', { cx: x, cy: y, r: 3.5, fill: '#b42318' }, g);
-  lbl(g, x, y + r + 20, `שטח בוכנה ${fmt(e.A, 1)} cm²`, { size: 9, bold: true, fill: e.color });
+  lbl(g, x, 212, `שטח בוכנה ${fmt(e.A, 1)} cm²`, { size: 12, bold: true, fill: e.color });
   const c = chamber(e);
-  lbl(g, x, y + r + 33, `תא שריפה בנמ"ע: גובה ${fmt(c.h * 10, 1)} mm`, { size: 8 });
+  lbl(g, x, 230, `גובה תא השריפה ${fmt(c.h * 10, 1)} mm`, { size: 11.7 });
 });
-lbl(topv, 200, 256, 'יניקה (כחול)  ·  פליטה (כתום)  ·  מצת (אדום)', { size: 8.5, fill: '#1c2333' });
-lbl(topv, 200, 272, `מקום לשסתומים בקדח הרחב: פי ⁦(90/76)² ≈ ${fmt((90 / 76) ** 2, 2)}⁩`, { size: 8.5, bold: true, fill: '#1c2333' });
+lbl(topv, 160, 266, 'למעלה יניקה, למטה פליטה, באמצע המצת', { size: 12, fill: '#1c2333' });
+lbl(topv, 160, 290, `מקום לשסתומים בקדח הרחב: פי ⁦(90/76)² ≈ ${fmt((90 / 76) ** 2, 2)}⁩`, { size: 12, bold: true, fill: '#1c2333' });
 
 function drawEngine(e, a, sc, n) {
   const x = e.cx, R = e.Rp, L = e.Lp;
@@ -246,12 +252,13 @@ function drawEngine(e, a, sc, n) {
   e.dims.setAttribute('display', sc === 0 ? 'inline' : 'none');
   e.dc.setAttribute('display', sc <= 1 ? 'inline' : 'none');
   // תרחיש 2: מהירות הבוכנה
+  e.hot.textContent = sc === 1 && vm(e, n) > VLIM ? 'מעל הגבול' : '';
   if (sc === 1) {
     const v = vm(e, n), hot = v > VLIM;
     e.pistonFill.setAttribute('fill', hot ? '#b42318' : e.color);
-    e.vText.textContent = `vm = ${fmt(v, 1)} m/s${hot ? ' · מעל הגבול' : ''}`;
+    e.vText.textContent = `vm = ${fmt(v, 1)} m/s`;
     e.vText.setAttribute('fill', hot ? '#b42318' : e.color);
-  } else { e.pistonFill.setAttribute('fill', e.color); e.vText.textContent = sc === 2 ? `R = ${fmt(e.R, 1)} mm · F = ${fmt(force(e) / 1000, 1)} kN` : ''; e.vText.setAttribute('fill', e.color); }
+  } else { e.pistonFill.setAttribute('fill', e.color); e.vText.textContent = sc === 2 ? `F = ${fmt(force(e) / 1000, 1)} kN` : sc === 0 ? `D = ${e.D} · S = ${fmt(e.S, 1)} mm` : ''; e.vText.setAttribute('fill', e.color); }
   // תרחיש 3: כוח וזרוע
   const ca = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), power = sc === 2 && ca < Math.PI;
   e.over.setAttribute('display', power ? 'inline' : 'none');
@@ -259,13 +266,12 @@ function drawEngine(e, a, sc, n) {
     const len = force(e) / 1000 * 1.25, y1 = ptop - 2, y0 = y1 - len;
     e.fLine.setAttribute('x1', x); e.fLine.setAttribute('x2', x); e.fLine.setAttribute('y1', y0); e.fLine.setAttribute('y2', y1 - 7);
     e.fHead.setAttribute('d', `M${x},${y1} l-6,-9 h12 Z`);
-    e.fText.setAttribute('x', x + e.d / 2 + 14); e.fText.setAttribute('y', Math.max(y0 + 10, 40)); e.fText.setAttribute('text-anchor', 'start');
-    e.fText.textContent = `F = ${fmt(force(e) / 1000, 1)} kN`;
+    e.fText.setAttribute('x', x + 9); e.fText.setAttribute('y', y1 - 5); e.fText.textContent = 'F';
     // הזרוע: אנך ממרכז הגל לקו הטלטל
     const dx = qx - x, dy = qy - py, t = ((x - x) * dx + (CY - py) * dy) / (dx * dx + dy * dy);
     const fx = x + t * dx, fy = py + t * dy;
     e.lever.setAttribute('x1', x); e.lever.setAttribute('y1', CY); e.lever.setAttribute('x2', fx); e.lever.setAttribute('y2', fy);
-    e.levText.setAttribute('x', x); e.levText.setAttribute('y', CY + e.Rp + 20); e.levText.setAttribute('text-anchor', 'middle');
+    e.levText.setAttribute('x', x); e.levText.setAttribute('y', CY + e.Rp + 19); e.levText.setAttribute('text-anchor', 'middle');
     e.levText.textContent = `זרוע ${fmt(Math.hypot(fx - x, fy - CY) / KS, 0)} mm`;
   }
   // תרחיש 4: שסתומים לפי מחזור של 720°
@@ -280,63 +286,62 @@ function drawEngine(e, a, sc, n) {
    הגרף
    ========================================================================= */
 const gsvg = document.getElementById('g');
-const GW = { x0: 44, x1: 372, y0: 182, y1: 22 };
+const GW = { x0: 42, x1: 306, y0: 190, y1: 28 };
 let G = {};
 function axes(lo, hi, ylo, yhi, xt, yt, xl, yl, yfmt) {
   const X = (v) => GW.x0 + (GW.x1 - GW.x0) * (v - lo) / (hi - lo), Y = (v) => GW.y0 - (GW.y0 - GW.y1) * (v - ylo) / (yhi - ylo);
-  yt.forEach((v) => { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 3, yfmt ? yfmt(v) : `${v}`, { size: 7.5, anchor: 'end', halo: false }); });
-  xt.forEach((v) => lbl(gsvg, X(v), GW.y0 + 11, typeof v === 'number' && v >= 1000 ? fmt(v) : `${v}`, { size: 7.5, halo: false }));
+  yt.forEach((v) => { el('line', { x1: GW.x0, y1: Y(v), x2: GW.x1, y2: Y(v), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(v) + 4, yfmt ? yfmt(v) : `${v}`, { size: 11.7, anchor: 'end', halo: false }); });
+  xt.forEach((v) => lbl(gsvg, X(v), GW.y0 + 14, typeof v === 'number' && v >= 1000 ? fmt(v) : `${v}`, { size: 11.7, halo: false }));
   el('line', { x1: GW.x0, y1: GW.y0, x2: GW.x1, y2: GW.y0, stroke: '#94a3b8' }, gsvg);
-  lbl(gsvg, GW.x1, GW.y0 + 24, xl, { size: 8.5, anchor: 'end', bold: true });
-  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, yl, { size: 8.5, anchor: 'start', bold: true });
+  lbl(gsvg, GW.x1, GW.y0 + 32, xl, { size: 12, anchor: 'end', bold: true });
+  lbl(gsvg, 6, 13, yl, { size: 12, anchor: 'start', bold: true });
   return { X, Y };
 }
-const legend = () => ENG.forEach((e, j) => { const x = GW.x1 - j * 70; el('rect', { x: x - 10, y: 4, width: 10, height: 8, rx: 2, fill: e.color }, gsvg); el('text', { x: x - 14, y: 11.5, 'font-size': 8, fill: '#5b6576', 'text-anchor': 'end' }, gsvg, e.name); });
+const legend = () => ENG.forEach((e, j) => { const x = GW.x1 + 6 - j * 92; el('rect', { x: x - 12, y: 4, width: 12, height: 10, rx: 2, fill: e.color }, gsvg); el('text', { x: x - 16, y: 13, 'font-size': 12, fill: '#1c2333', 'text-anchor': 'end' }, gsvg, e.name); });
 function buildGraph(i) {
   gsvg.replaceChildren(); G = { i };
   const gt = document.getElementById('gTitle');
   if (i === 0) {
     gt.textContent = 'מהלך לפי קדח, באותו נפח';
-    const { X, Y } = axes(65, 100, 55, 115, [65, 70, 75, 80, 85, 90, 95, 100], [60, 70, 80, 90, 100, 110], 'D (mm)', 'S (mm)');
+    const { X, Y } = axes(65, 100, 55, 115, [70, 80, 90, 100], [60, 70, 80, 90, 100, 110], 'D (mm)', 'S (mm)');
     el('path', { d: `M${X(65)},${Y(65)} L${X(65)},${Y(115)} L${X(100)},${Y(115)} L${X(100)},${Y(100)} Z`, fill: '#dbe7fb', opacity: 0.6 }, gsvg);
     el('path', { d: `M${X(65)},${Y(65)} L${X(100)},${Y(100)} L${X(100)},${Y(55)} L${X(65)},${Y(55)} Z`, fill: '#fde5d6', opacity: 0.6 }, gsvg);
     el('line', { x1: X(65), y1: Y(65), x2: X(100), y2: Y(100), stroke: '#5b6576', 'stroke-dasharray': '4 3' }, gsvg);
-    lbl(gsvg, X(99), Y(111), 'תת־ריבועי (מהלך ארוך): ⁦S > D⁩', { size: 8.5, bold: true, fill: '#2f6fd6', anchor: 'end' });
-    lbl(gsvg, X(66), Y(58), 'על־ריבועי (מהלך קצר): ⁦S < D⁩', { size: 8.5, bold: true, fill: '#c2410c', anchor: 'start' });
-    lbl(gsvg, X(98), Y(99) - 4, 'ריבועי: ⁦S = D⁩', { size: 8, anchor: 'end' });
+    lbl(gsvg, X(99.5), Y(108), 'תת־ריבועי (מהלך ארוך): ⁦S > D⁩', { size: 12, bold: true, fill: '#2f6fd6', anchor: 'end' });
+    lbl(gsvg, X(65.6), Y(57.5), 'על־ריבועי (מהלך קצר): ⁦S < D⁩', { size: 12, bold: true, fill: '#c2410c', anchor: 'start' });
     let d = ''; for (let k = 0; k <= 100; k++) { const D = 65 + 35 * k / 100, s = strokeOf(D); if (s > 115) continue; d += `${d ? 'L' : 'M'}${X(D).toFixed(1)},${Y(s).toFixed(1)}`; }
     el('path', { d, fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2 }, gsvg);
-    lbl(gsvg, X(66), Y(94), `Vh = ${fmt(VH)} cm³`, { size: 8.5, bold: true, fill: '#1c2333', anchor: 'start' });
-    const pt = (D, S, col, t, dy) => { el('circle', { cx: X(D), cy: Y(S), r: 4.5, fill: col, stroke: '#fff', 'stroke-width': 1.5 }, gsvg); lbl(gsvg, X(D) + 7, Y(S) + (dy || 3), t, { size: 8, anchor: 'start', fill: col, bold: true }); };
-    pt(80, 90, '#5b6576', 'הדוגמה מהשיעור ⁦80 × 90⁩', -2);
-    pt(SQ, SQ, '#16a34a', `ריבועי ${'⁦'}${fmt(SQ, 1)} × ${fmt(SQ, 1)}${'⁩'}`, 10);
-    ENG.forEach((e) => pt(e.D, e.S, e.color, `${e.D} × ${fmt(e.S, 1)}`, -4));
+    lbl(gsvg, X(65.6), Y(88), `Vh = ${fmt(VH)} cm³`, { size: 12, bold: true, fill: '#1c2333', anchor: 'start' });
+    const pt = (D, S, col, t, dy) => { el('circle', { cx: X(D), cy: Y(S), r: 4.5, fill: col, stroke: '#fff', 'stroke-width': 1.5 }, gsvg); lbl(gsvg, X(D) + 8, Y(S) + (dy || 3), t, { size: 12, anchor: 'start', fill: col, bold: true }); };
+    pt(80, 90, '#5b6576', 'הדוגמה מהשיעור ⁦80 × 90⁩', 1);
+    pt(SQ, SQ, '#15803d', `ריבועי ${'⁦'}${fmt(SQ, 1)} × ${fmt(SQ, 1)}${'⁩'}`, 11);
+    ENG.forEach((e) => pt(e.D, e.S, e.color, `${e.D} × ${fmt(e.S, 1)}`, 0));
   } else if (i === 1) {
     gt.textContent = 'מהירות בוכנה ממוצעת לפי סל"ד';
     const { X, Y } = axes(0, 9000, 0, 30, [0, 2000, 4000, 6000, 8000], [0, 5, 10, 15, 20, 25, 30], 'סל"ד', 'vm (m/s)');
     el('rect', { x: X(0), y: Y(30), width: X(9000) - X(0), height: Y(VLIM) - Y(30), fill: '#fdecea', opacity: 0.8 }, gsvg);
     el('line', { x1: X(0), y1: Y(VLIM), x2: X(9000), y2: Y(VLIM), stroke: '#b42318', 'stroke-dasharray': '4 3' }, gsvg);
-    lbl(gsvg, X(200), Y(VLIM) - 5, 'גבול מעשי משוער, כ־20 m/s', { size: 8, fill: '#b42318', bold: true, anchor: 'start' });
+    lbl(gsvg, X(200), Y(VLIM) - 5, 'גבול מעשי משוער, כ־20 m/s', { size: 12, fill: '#b42318', bold: true, anchor: 'start' });
     ENG.forEach((e) => {
       el('line', { x1: X(0), y1: Y(0), x2: X(9000), y2: Y(vm(e, 9000)), stroke: e.color, 'stroke-width': 2.4 }, gsvg);
       const nm = nmax(e);
       el('line', { x1: X(nm), y1: Y(VLIM), x2: X(nm), y2: GW.y0, stroke: e.color, 'stroke-dasharray': '3 2' }, gsvg);
       el('circle', { cx: X(nm), cy: Y(VLIM), r: 3.5, fill: e.color }, gsvg);
-      lbl(gsvg, X(nm), GW.y0 - 6 - (e.key === 'L' ? 12 : 0), fmt(Math.round(nm / 10) * 10), { size: 8, bold: true, fill: e.color });
+      lbl(gsvg, X(nm) - 4, GW.y0 - 7, fmt(Math.round(nm / 10) * 10), { size: 12, anchor: 'end', bold: true, fill: e.color });
     });
     legend();
     G.X = X; G.Y = Y; G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
     G.dots = ENG.map((e) => el('circle', { r: 4, fill: e.color, stroke: '#fff', 'stroke-width': 1.3 }, gsvg));
   } else if (i === 2) {
     gt.textContent = 'מומנט רגעי במהלך העבודה (לחץ קבוע 50 bar)';
-    const { X, Y } = axes(0, 180, 0, 1400, [0, 30, 60, 90, 120, 150, 180], [0, 200, 400, 600, 800, 1000, 1200, 1400], 'זווית ארכובה (°)', 'M (N·m)', (v) => fmt(v));
+    const { X, Y } = axes(0, 180, 0, 1600, [0, 30, 60, 90, 120, 150, 180], [0, 400, 800, 1200, 1600], 'זווית ארכובה (°)', 'M (N·m)', (v) => fmt(v));
     ENG.forEach((e) => { let d = ''; for (let k = 0; k <= 180; k++) { const a = k * Math.PI / 180; d += `${k ? 'L' : 'M'}${X(k).toFixed(1)},${Y(torque(e, a)).toFixed(1)}`; } el('path', { d, fill: 'none', stroke: e.color, 'stroke-width': e.key === 'L' ? 6 : 2.2, opacity: e.key === 'L' ? 0.45 : 1, 'stroke-dasharray': e.key === 'L' ? '' : '6 3' }, gsvg); });
-    lbl(gsvg, X(90), Y(1300), 'שני הקווים כמעט אחד על השני: ⁦F·R = p·Vh/2⁩', { size: 8.5, bold: true, fill: '#1c2333' });
+    lbl(gsvg, X(90), Y(1400), 'שני הקווים כמעט זהים: ⁦F·R = p·Vh/2⁩', { size: 12, bold: true, fill: '#1c2333' });
     legend();
-    G.X = X; G.Y = Y; G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
+    G.X = X; G.Y = Y; G.cur = el('line', { y1: Y(1300), y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
     G.dots = ENG.map((e) => el('circle', { r: 4, fill: e.color, stroke: '#fff', 'stroke-width': 1.3 }, gsvg));
   } else {
-    gt.textContent = 'מהלך קצר לעומת מהלך ארוך (ארוך = 100%)';
+    gt.textContent = 'מהלך קצר (כתום), כשמהלך ארוך = 100% (קו כחול)';
     const [Lg, Sh] = ENG, cL = chamber(Lg), cS = chamber(Sh);
     const rows = [
       ['שטח בוכנה ומקום לשסתומים', Sh.A / Lg.A],
@@ -346,14 +351,14 @@ function buildGraph(i) {
       ['סל"ד מרבי (כ־20 m/s)', nmax(Sh) / nmax(Lg)],
       ['שטח קירות לנפח, איבוד חום', cS.ratio / cL.ratio],
     ];
-    const x0 = 24, x1 = 200, X = (p) => x0 + (x1 - x0) * p / 1.6, rh = 29;
-    [0, 0.5, 1, 1.5].forEach((p) => { el('line', { x1: X(p), y1: 18, x2: X(p), y2: 18 + rows.length * rh, stroke: p === 1 ? '#2f6fd6' : '#e3e7ee', 'stroke-width': p === 1 ? 1.6 : 1, 'stroke-dasharray': p === 1 ? '4 2' : '' }, gsvg); lbl(gsvg, X(p), 18 + rows.length * rh + 11, `${Math.round(p * 100)}%`, { size: 7.5, halo: false }); });
-    lbl(gsvg, X(1) + 3, 13, 'מהלך ארוך', { size: 7.5, fill: '#2f6fd6', anchor: 'start' });
+    const x0 = 14, x1 = 306, X = (p) => x0 + (x1 - x0) * p / 1.7, rh = 33, y0 = 4;
+    [0, 0.5, 1, 1.5].forEach((p) => { el('line', { x1: X(p), y1: y0, x2: X(p), y2: y0 + rows.length * rh, stroke: '#e3e7ee' }, gsvg); lbl(gsvg, X(p) + (p ? 0 : 4), y0 + rows.length * rh + 14, `${Math.round(p * 100)}%`, { size: 11.7, halo: false }); });
     G.bars = rows.map(([t, r], j) => {
-      const y = 22 + j * rh;
-      el('rect', { x: X(0), y: y + 3, width: X(r) - X(0), height: 14, rx: 3, fill: '#c2410c', opacity: 0.85 }, gsvg);
-      lbl(gsvg, X(r) + 4, y + 14, `${Math.round(r * 100)}%`, { size: 8.5, bold: true, fill: '#c2410c', anchor: 'start' });
-      lbl(gsvg, 394, y + 14, t, { size: 8.5, fill: '#1c2333', anchor: 'end' });
+      const y = y0 + j * rh;
+      el('rect', { x: X(0), y: y + 16, width: X(r) - X(0), height: 13, rx: 3, fill: '#c2410c', opacity: 0.85 }, gsvg);
+      el('line', { x1: X(1), y1: y + 13, x2: X(1), y2: y + 32, stroke: '#1d4ed8', 'stroke-width': 2.2 }, gsvg);
+      lbl(gsvg, X(r) + 5, y + 27, `${Math.round(r * 100)}%`, { size: 12, bold: true, fill: '#c2410c', anchor: 'start' });
+      lbl(gsvg, 308, y + 12, t, { size: 12, fill: '#1c2333', anchor: 'end' });
       return r;
     });
   }
@@ -373,7 +378,7 @@ let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
 const [EL, ES] = ENG;
 const PH_ = [
   [{ name: 'אותו נפח, צורה שונה', nick: 'Vh זהה', color: '#1c2333', text: 'הבוכנות סורקות את אותו נפח: אחת צרה שנוסעת רחוק, אחת רחבה שנוסעת קצר.' }],
-  [{ name: 'שתיהן בטווח', nick: 'vm מתחת לגבול', color: '#16a34a', text: 'בסל"ד הזה מהירות הבוכנה הממוצעת של שני המנועים מתחת לגבול המשוער.' },
+  [{ name: 'שתיהן בטווח', nick: 'vm מתחת לגבול', color: '#15803d', text: 'בסל"ד הזה מהירות הבוכנה הממוצעת של שני המנועים מתחת לגבול המשוער.' },
    { name: 'המהלך הארוך מעל הגבול', nick: 'vm ארוך מעל כ־20 m/s', color: '#b42318', text: 'הבוכנה של המהלך הארוך כבר מהירה מדי; לבוכנה של המהלך הקצר עוד יש מרווח.' },
    { name: 'שתיהן מעל הגבול', nick: 'סל"ד גבוה מדי', color: '#b42318', text: 'גם המהלך הקצר עבר את הגבול המשוער.' }],
   [{ name: 'מהלך עבודה', nick: 'הלחץ דוחף', color: '#b42318', text: 'הלחץ דוחף את הבוכנה. הכוח על הבוכנה הרחבה גדול יותר, אבל הזרוע שלה קצרה יותר, והמומנט כמעט זהה.' },
