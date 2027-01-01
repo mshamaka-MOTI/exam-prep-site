@@ -104,7 +104,7 @@ export function particle(s: Ml) {
   while (i < segs.length - 1 && d > len[i]) { d -= len[i]; i++; }
   const g = segs[i], f = Math.min(1, d / len[i]);
   const [h, p] = g.curve ? compAt(g.a, g.b, f) : [g.a[0] + (g.b[0] - g.a[0]) * f, Math.exp(Math.log(g.a[1]) + f * (Math.log(g.b[1]) - Math.log(g.a[1])))];
-  return { part: g.part, h, p, x: sx(h), y: sy(p) };
+  return { part: g.part, h, p, x: sx(h), y: sy(p), i, f };
 }
 /** מצב הצבירה בנקודה (h, p) */
 export function phaseAt(h: number, p: number) {
@@ -126,6 +126,9 @@ export function tempAt(s: Ml, part: Part, h: number, p: number) {
   if (ph.k === 'gas') return part === 'cond' ? s.tc + (h - hg(s.tc)) / CPV_HI : s.te + Math.max(0, h - hg(s.te)) / CPV;
   return part === 'valve' ? s.tc - s.sc : s.tc - Math.max(0, hf(s.tc) - h) / CPL;
 }
+
+// מספר נקודה בעיגול: אותו סימון בדיאגרמה ובמעגל
+const badge = (x: number, y: number, n: number) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="10" class="ml-pt"/><text x="${f1(x)}" y="${f1(y + 5)}" class="ml-n" text-anchor="middle">${n}</text>`;
 
 export function draw(s: Ml) {
   const o: string[] = [];
@@ -151,8 +154,9 @@ export function draw(s: Ml) {
   }
   o.push(`<path d="M${left.join('L')}L${right.join('L')}" class="ml-dome"/>`);
   o.push(`<text x="${f1(sx(176))}" y="${f1(sy(25))}" class="ml-reg" text-anchor="middle">נוזל</text>`);
-  o.push(`<text x="${f1(sx(332))}" y="${f1(sy(6.4))}" class="ml-reg" text-anchor="middle">תערובת</text>`);
-  o.push(`<text x="${f1(sx(332))}" y="${f1(sy(6.4) + 17)}" class="ml-reg" text-anchor="middle">נוזל + גז</text>`);
+  const midY = (sy(c.ph) + sy(c.pl)) / 2, tight = sy(c.pl) - sy(c.ph) < 90; // כשהקווים קרובים אין מקום לשורה שנייה
+  o.push(`<text x="${f1(sx(324))}" y="${f1(midY - (tight ? 4 : 8))}" class="ml-reg" text-anchor="middle">תערובת</text>`);
+  if (!tight) o.push(`<text x="${f1(sx(324))}" y="${f1(midY + 10)}" class="ml-reg" text-anchor="middle">נוזל + גז</text>`);
   o.push(`<text x="${f1(sx(448))}" y="${f1(sy(2.3))}" class="ml-reg" text-anchor="middle">גז</text>`);
   // המחזור: כל רכיב בצבע שלו
   const segs = path(s);
@@ -174,27 +178,93 @@ export function draw(s: Ml) {
   o.push(arrow(sx((p3.h + p4.h) / 2), sy(p3.p), 180, PARTS.cond.color));
   o.push(arrow(sx((p6.h + p1.h) / 2), sy(p6.p), 0, PARTS.evap.color));
   o.push(arrow(sx(p5.h), (sy(p5.p) + sy(p6.p)) / 2, 90, PARTS.valve.color));
+  const ca = compAt([p2.h, p2.p], [p3.h, p3.p], 0.72), cb = compAt([p2.h, p2.p], [p3.h, p3.p], 0.74);
+  o.push(arrow(sx(ca[0]), sy(ca[1]), (Math.atan2(sy(cb[1]) - sy(ca[1]), sx(cb[0]) - sx(ca[0])) * 180) / Math.PI, PARTS.comp.color));
   // שמות הרכיבים ליד הקטעים
   const lab = (x: number, y: number, k: Part, anchor: string) => `<text x="${f1(x)}" y="${f1(y)}" class="ml-part${s.sel && s.sel !== k ? ' dim' : ''}" fill="${PARTS[k].color}" text-anchor="${anchor}">${PARTS[k].name}</text>`;
-  o.push(lab((sx(p3.h) + sx(p5.h)) / 2, sy(p3.p) - 9, 'cond', 'middle'));
+  o.push(lab((sx(p3.h) + sx(p5.h)) / 2, sy(p3.p) - 10, 'cond', 'middle'));
   o.push(lab((sx(p6.h) + sx(p2.h)) / 2, sy(p6.p) + 20, 'evap', 'middle'));
-  o.push(lab(sx(p5.h) - 7, (sy(p5.p) + sy(p6.p)) / 2 - 8, 'valve', 'start'));
-  o.push(`<text x="${f1(sx(p5.h) - 7)}" y="${f1((sy(p5.p) + sy(p6.p)) / 2 + 9)}" class="ml-part${s.sel && s.sel !== 'valve' ? ' dim' : ''}" fill="${PARTS.valve.color}" text-anchor="start">(הפלת לחץ)</text>`);
+  o.push(lab(sx(p5.h) - 7, (sy(p5.p) + sy(p6.p)) / 2 - 5, 'valve', 'start').replace(PARTS.valve.name, 'שסתום'));
+  o.push(`<text x="${f1(sx(p5.h) - 7)}" y="${f1((sy(p5.p) + sy(p6.p)) / 2 + 13)}" class="ml-part${s.sel && s.sel !== 'valve' ? ' dim' : ''}" fill="${PARTS.valve.color}" text-anchor="start">התפשטות</text>`);
   const cm = compAt([p2.h, p2.p], [p3.h, p3.p], 0.5);
   o.push(lab(sx(cm[0]) + 8, sy(cm[1]) + 5, 'comp', 'end'));
   // לחץ גבוה / נמוך
-  o.push(`<text x="${f1(sx(c.pts[4].h) - 26)}" y="${f1(sy(c.ph) - 9)}" class="ml-side hi" text-anchor="start">לחץ גבוה</text>`);
+  o.push(`<text x="${f1(sx(c.pts[4].h) - 30)}" y="${f1(sy(c.ph) - 9)}" class="ml-side hi" text-anchor="start">לחץ גבוה</text>`);
   o.push(`<text x="${f1(sx(p1.h) - 40)}" y="${f1(sy(c.pl) - 8)}" class="ml-side lo" text-anchor="middle">לחץ נמוך</text>`);
   // הנקודות
   for (const p of c.pts) {
     const x = sx(p.h), y = sy(p.p);
-    const dx = p.n === 1 ? 0 : p.n === 2 ? 12 : p.n === 3 ? 12 : p.n === 4 ? 0 : p.n === 5 ? -12 : -12;
-    const dy = p.n === 1 || p.n === 2 || p.n === 6 ? 19 : -9;
-    o.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="4.5" class="ml-pt"/>`);
-    o.push(`<text x="${f1(x + dx)}" y="${f1(y + dy)}" class="ml-n" text-anchor="middle">${p.n}</text>`);
+    // המספרים מוסטים לצדדים: 1 ו־2, וגם 4 ו־5, קרובים מאוד על הקו
+    const [dx, dy] = ({ 1: [-13, 17], 2: [13, 17], 3: [13, -15], 4: [13, -17], 5: [-13, -17], 6: [-14, 15] } as Record<number, number[]>)[p.n];
+    o.push(`<path d="M${f1(x)} ${f1(y)}L${f1(x + dx)} ${f1(y + dy)}" class="ml-lead"/><circle cx="${f1(x)}" cy="${f1(y)}" r="4" class="ml-pt"/>`);
+    o.push(badge(x + dx, y + dy, p.n));
   }
   // החלקיק הנע
   const q = particle(s);
   o.push(`<circle cx="${f1(q.x)}" cy="${f1(q.y)}" r="8" class="ml-dot" fill="${PARTS[q.part].color}"/>`);
+  return o.join('');
+}
+
+// ---- מעגל הקירור ----
+// מסודר כמו הדיאגרמה: מעבה למעלה, מאייד למטה, מדחס מימין ושסתום משמאל. אותם צבעים ואותם מספרים.
+export const CW = 420, CH = 254;
+type XY = [number, number];
+const XR = 348, XL = 72, YT = 64, YB = 192, YM = 128, SX = [146, 170, 194, 218, 242, 266, 290];
+// הנתיב של הקרר, קטע לכל קטע של path(): מדחס, מעבה (עד קו הגז, עד 4, עד 5), שסתום, מאייד (עד 1, עד 2)
+const PIPE: XY[][] = [
+  [[XR, YM + 26], [XR, YM - 26]],
+  [[XR, YM - 26], [XR, YT], [SX[6], YT], [SX[6], YT - 18], [SX[5], YT - 18], [SX[5], YT]],
+  [[SX[5], YT], [SX[5], YT + 18], [SX[4], YT + 18], [SX[4], YT - 18], [SX[3], YT - 18], [SX[3], YT + 18], [SX[2], YT + 18], [SX[2], YT - 18], [SX[1], YT - 18], [SX[1], YT]],
+  [[SX[1], YT], [SX[1], YT + 18], [SX[0], YT + 18], [SX[0], YT], [XL, YT], [XL, YM - 18]],
+  [[XL, YM - 18], [XL, YM + 18]],
+  [[XL, YM + 18], [XL, YB], [SX[0], YB], [SX[0], YB + 18], [SX[1], YB + 18], [SX[1], YB - 18], [SX[2], YB - 18], [SX[2], YB + 18], [SX[3], YB + 18], [SX[3], YB - 18], [SX[4], YB - 18], [SX[4], YB + 18], [SX[5], YB + 18], [SX[5], YB]],
+  [[SX[5], YB], [SX[5], YB - 18], [SX[6], YB - 18], [SX[6], YB], [XR, YB], [XR, YM + 26]],
+];
+const SEG: [Part, 'gas' | 'mix' | 'liq'][] = [['comp', 'gas'], ['cond', 'gas'], ['cond', 'mix'], ['cond', 'liq'], ['valve', 'mix'], ['evap', 'mix'], ['evap', 'gas']];
+/** המקום במעגל שמתאים לנקודה שעל הדיאגרמה: אותו קטע ואותו חלק ממנו */
+export function pipeAt(i: number, f: number): XY {
+  const P = PIPE[i], len = P.slice(1).map((b, k) => Math.hypot(b[0] - P[k][0], b[1] - P[k][1]));
+  let d = f * len.reduce((a, b) => a + b, 0), k = 0;
+  while (k < len.length - 1 && d > len[k]) { d -= len[k]; k++; }
+  const u = Math.min(1, d / len[k]), a = P[k], b = P[k + 1];
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+}
+export function drawCircuit(s: Ml) {
+  const o: string[] = [], c = cycle(s), col = (k: Part) => PARTS[k].color;
+  const dim = (k: Part) => (s.sel && s.sel !== k ? ' dim' : '');
+  o.push(`<rect width="${CW}" height="${CH}" class="ml-bg"/>`);
+  // גוף המעבה והמאייד
+  for (const [k, y] of [['cond', YT], ['evap', YB]] as [Part, number][])
+    o.push(`<rect x="130" y="${y - 27}" width="176" height="54" rx="6" class="ml-body${s.sel === k ? ' on' : ''}" stroke="${col(k)}" data-part="${k}"/>`);
+  // הצינורות: צבע לפי הרכיב, והפנים לפי המצב (נוזל מלא, תערובת מקווקוות, גז בנקודות)
+  SEG.forEach(([k, ph], i) => {
+    if (k === 'comp' || k === 'valve') return;
+    const d = 'M' + PIPE[i].map((p) => p.join(' ')).join('L');
+    o.push(`<path d="${d}" class="ml-pipe${dim(k)}" stroke="${col(k)}" data-part="${k}"/>`);
+    if (ph !== 'liq') o.push(`<path d="${d}" class="ml-in ${ph}"/>`);
+  });
+  // מדחס ושסתום
+  o.push(`<g data-part="comp" class="ml-dev${dim('comp')}"><circle cx="${XR}" cy="${YM}" r="26" stroke="${col('comp')}" class="${s.sel === 'comp' ? 'on' : ''}"/><path d="M${XR - 21} ${YM + 15}L${XR - 9} ${YM - 24}M${XR + 21} ${YM + 15}L${XR + 9} ${YM - 24}" stroke="${col('comp')}"/></g>`);
+  o.push(`<g data-part="valve" class="ml-dev${dim('valve')}"><path d="M${XL - 15} ${YM - 18}H${XL + 15}L${XL - 15} ${YM + 18}H${XL + 15}Z" stroke="${col('valve')}" class="${s.sel === 'valve' ? 'on' : ''}"/></g>`);
+  // כיוון הזרימה
+  const arrow = (x: number, y: number, a: number, k: Part) => `<path d="M-7 -8L8 0L-7 8Z" fill="${col(k)}" stroke="#fff" stroke-width="1.5" transform="translate(${x} ${y}) rotate(${a})"/>`;
+  o.push(arrow(322, YT, 180, 'cond'), arrow(106, YT, 180, 'cond'), arrow(106, YB, 0, 'evap'), arrow(322, YB, 0, 'evap'));
+  // חום: יוצא מהמעבה, נכנס למאייד
+  for (const x of [182, 218, 254]) {
+    o.push(`<path d="M${x} 33V16M${x - 5} 20L${x} 13L${x + 5} 20" class="ml-heat" stroke="${col('cond')}"/>`);
+    o.push(`<path d="M${x} 248V229M${x - 5} 233L${x} 226L${x + 5} 233" class="ml-heat" stroke="${col('evap')}"/>`);
+  }
+  const t = (x: number, y: number, str: string, cls: string, k: Part | '', a = 'middle') => `<text x="${x}" y="${y}" class="${cls}" ${k ? `fill="${col(k)}"` : ''} text-anchor="${a}">${str}</text>`;
+  o.push(t(322, 27, 'חום לאוויר החוץ', 'ml-ax', 'cond'), t(331, 246, 'חום מתא הנוסעים', 'ml-ax', 'evap'));
+  o.push(t(218, 109, PARTS.cond.name, 'ml-part' + dim('cond'), 'cond'), t(218, 157, PARTS.evap.name, 'ml-part' + dim('evap'), 'evap'));
+  o.push(t(XR - 32, YM + 5, PARTS.comp.name, 'ml-part' + dim('comp'), 'comp', 'start'));
+  o.push(t(XL + 22, YM - 3, 'שסתום', 'ml-part' + dim('valve'), 'valve', 'end'), t(XL + 22, YM + 15, 'התפשטות', 'ml-part' + dim('valve'), 'valve', 'end'));
+  // מצב הקרר והטמפרטורה בארבעת הצינורות
+  const T = (n: number) => `${Math.round(c.pts[n - 1].T)}°C`.replace('-', '−');
+  const side = (x: number, y: number, str: string, n: number) => t(x, y, str, 'ml-st', '') + `<text x="${x}" y="${y + 18}" class="ml-st ml-ltr" text-anchor="middle">${T(n)}</text>`;
+  o.push(side(391, 78, 'גז חם', 3), side(30, 78, 'נוזל חם', 5), side(30, 172, 'תערובת', 6), side(391, 172, 'גז קר', 2));
+  o.push(badge(XR, 84, 3), badge(SX[1], YT, 4), badge(XL, 88, 5), badge(XL, 169, 6), badge(SX[5], YB, 1), badge(XR, 172, 2));
+  const q = particle(s), [x, y] = pipeAt(q.i, q.f);
+  o.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="9" class="ml-dot" fill="${col(q.part)}"/>`);
   return o.join('');
 }
