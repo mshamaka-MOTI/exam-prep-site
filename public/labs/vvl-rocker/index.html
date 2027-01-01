@@ -168,16 +168,21 @@ const zigH = (x0, x1, y, h, n) => { let d = `M${x0},${y}`; for (let i = 1; i <= 
    ========================================================================= */
 const COL = { low: '#b45309', high: '#7c3aed', oil: '#0369a1', steel: '#64748b', rock: '#cbd5e1' };
 const cv = document.getElementById('cv');
-const AX = 34, RB = 12, KL = 2.2, RH = 40, HT = 184;   // ציר גל הזיזים, רדיוס בסיס, פיקסלים למ"מ, גובה נדנד, פני ראש המנוע
+const AX = 34, RB = 12, KL = 2.2, RH = 40, HT = 194, SEAT = 138;   // ציר גל הזיזים, רדיוס בסיס, פיקסלים למ"מ, גובה נדנד, תקרת תא השריפה, מושב הקפיצים
 const RX = [[16, 108], [112, 204], [208, 300]];        // נדנד ראשי, אמצעי, משני (צמודים, כמו במנוע)
 const CX = RX.map(([a, b]) => (a + b) / 2), BORE = 12, TRAVEL = 30;   // גובה החור, הדרך שהפין עובר
 const K = {};
 (function build() {
-  // ראש המנוע: פתחי יניקה ותושבות
-  el('rect', { x: 18, y: HT, width: 282, height: 48, fill: '#eef1f6' }, cv);
-  [CX[0], CX[2]].forEach((x) => { el('path', { d: `M${x - 27},${HT} V${HT + 20} L${x - 16},${HT + 27} M${x + 27},${HT} V${HT + 20} L${x + 16},${HT + 27}`, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2 }, cv); });
-  el('line', { x1: 18, y1: HT + 48, x2: 300, y2: HT + 48, stroke: '#94a3b8', 'stroke-width': 1.5 }, cv);
-  lbl(cv, CX[1], HT + 43, 'תא השריפה'); lbl(cv, CX[0], HT + 43, 'שסתום יניקה'); lbl(cv, CX[2], HT + 43, 'שסתום יניקה');
+  // ראש המנוע בחתך: תעלת יניקה מעל כל שסתום, ותא השריפה מתחת
+  el('rect', { x: 18, y: HT, width: 282, height: 47, fill: '#f8fafc' }, cv);
+  el('path', { d: `M18,${SEAT} H300 V${HT} H18 Z`, fill: '#cfd6e0', stroke: '#64748b', 'stroke-width': 1.2 }, cv);
+  [CX[0], CX[2]].forEach((x) => el('path', { d: `M${x - 14},${HT + 0.6} V${SEAT + 30} Q${x - 14},${SEAT + 16} ${x},${SEAT + 16} T${x + 14},${SEAT + 30} V${HT + 0.6}`, fill: '#dbeafe', stroke: '#64748b', 'stroke-width': 1.2 }, cv));
+  el('path', { d: `M18,${HT} V${HT + 47} M300,${HT} V${HT + 47}`, stroke: '#64748b', 'stroke-width': 1.5 }, cv);
+  lbl(cv, CX[1], SEAT + 33, 'ראש המנוע', { fill: '#1c2333', halo: false });
+  lbl(cv, CX[1], HT + 42, 'תא השריפה', { fill: '#1c2333' }); lbl(cv, CX[0], HT + 42, 'שסתום יניקה', { fill: '#1c2333' }); lbl(cv, CX[2], HT + 42, 'שסתום יניקה', { fill: '#1c2333' });
+  // אוויר שנכנס: מופיע רק כשהשסתומים פתוחים
+  K.air = el('g', { fill: 'none', stroke: '#0369a1', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, cv);
+  [CX[0], CX[2]].forEach((x) => [-1, 1].forEach((d) => el('path', { d: `M${x + 11 * d},${HT - 12} V${HT - 2} L${x + 27 * d},${HT + 13} m${-8 * d},-1 l${8 * d},1 l${-1 * d},-8` }, K.air)));
   // גל הזיזים
   el('rect', { x: 6, y: AX - 5, width: 304, height: 10, rx: 3, fill: '#94a3b8' }, cv);
   K.lobes = [LOW, HIGH, LOW].map((c, i) => el('rect', { x: CX[i] - 24, y: AX - RB, width: 48, height: 2 * RB, rx: 8, fill: i === 1 ? COL.high : COL.low, opacity: 0.9 }, cv));
@@ -185,8 +190,8 @@ const K = {};
   // קפיצים ושסתומים (מתעדכנים)
   K.vspr = [0, 2].map(() => el('path', { fill: 'none', stroke: '#475569', 'stroke-width': 1.5 }, cv));
   K.mspr = el('path', { fill: 'none', stroke: '#475569', 'stroke-width': 1.5 }, cv);
-  el('rect', { x: CX[1] - 14, y: HT - 4, width: 28, height: 4, fill: '#94a3b8' }, cv);
-  K.valves = [0, 2].map((i) => { const g = el('g', {}, cv); el('rect', { x: CX[i] - 2.5, y: 0, width: 5, height: 98, fill: COL.steel }, g); el('path', { d: `M${CX[i] - 16},100 L${CX[i] + 16},100 L${CX[i] + 4},93 L${CX[i] - 4},93 Z`, fill: COL.steel }, g); el('rect', { x: CX[i] - 11, y: 6, width: 22, height: 3, fill: '#334155' }, g); return g; });
+  
+  K.valves = [0, 2].map((i) => { const g = el('g', {}, cv); el('rect', { x: CX[i] - 2.5, y: 0, width: 5, height: HT - 86, fill: COL.steel }, g); el('path', { d: `M${CX[i] - 16},${HT - 84} L${CX[i] + 16},${HT - 84} L${CX[i] + 4},${HT - 92} L${CX[i] - 4},${HT - 92} Z`, fill: COL.steel }, g); el('rect', { x: CX[i] - 11, y: 6, width: 22, height: 3, fill: '#334155' }, g); return g; });
   // נדנדים, חורים ופין. במנוחה כל חלק של הפין נמצא כולו בתוך הנדנד שלו
   K.rock = RX.map(([a, b], i) => { const g = el('g', {}, cv); el('rect', { x: a, y: 0, width: b - a, height: RH, rx: 5, fill: COL.rock, stroke: '#475569', 'stroke-width': 1.2 }, g); el('rect', { x: a + (i === 0 ? 3 : 0), y: 6, width: b - a - (i === 1 ? 0 : 3), height: BORE, fill: '#f1f5f9', stroke: '#94a3b8', 'stroke-width': 0.8 }, g); lbl(g, (a + b) / 2, 33, ['נדנד ראשי', 'נדנד אמצעי', 'נדנד משני'][i], { fill: '#1c2333', halo: false }); return g; });
   K.oilCh = el('rect', { x: 19, y: 0, width: 2, height: BORE, fill: COL.oil }, cv);
@@ -194,7 +199,7 @@ const K = {};
   K.pinB = el('rect', { x: 110.5, y: 0, width: 95, height: BORE, rx: 2, fill: '#1e293b' }, cv);
   K.stop = el('rect', { x: 207, y: 0, width: 14, height: BORE, rx: 2, fill: '#1e293b' }, cv);
   K.stopSpr = el('path', { fill: 'none', stroke: '#1e293b', 'stroke-width': 1.3 }, cv);
-  K.pinLbl = lbl(cv, 160, 253, '', { size: 13, bold: true });
+  K.pinLbl = lbl(cv, 160, 257, '', { size: 13, bold: true });
   // מחשב, סולנואיד וקו השמן
   const box = (x, y, w, t) => { const r = el('rect', { x, y, width: w, height: 26, rx: 4, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.4 }, cv); lbl(cv, x + w / 2, y + 17.5, t, { bold: true, fill: '#1c2333', halo: false }); return r; };
   K.wire = el('line', { x1: 72, y1: 279, x2: 108, y2: 279, stroke: '#64748b', 'stroke-width': 2 }, cv);
@@ -220,9 +225,10 @@ function drawMech(st, S) {
   // שסתומים וקפיצים
   [0, 2].forEach((i, j) => {
     const y = top[i] + RH; K.valves[j].setAttribute('transform', `translate(0,${(y - 4).toFixed(1)})`);
-    K.vspr[j].setAttribute('d', zig(CX[i], y + 6, HT, 10, 9));
+    K.vspr[j].setAttribute('d', zig(CX[i], y + 6, SEAT, 10, 7));
   });
-  K.mspr.setAttribute('d', zig(CX[1], top[1] + RH, HT - 4, 10, 7));
+  K.mspr.setAttribute('d', zig(CX[1], top[1] + RH, SEAT, 10, 7));
+  K.air.setAttribute('visibility', out > 1.5 ? 'visible' : 'hidden');
   // הפין: כל חלק זז עם הנדנד שהוא נמצא בו (כשנעול כולם באותו גובה)
   const s = TRAVEL * st.p, ya = top[0] + 6, yb = top[1] + 6, yc = top[2] + 6;
   K.pinA.setAttribute('x', 21 + s); K.pinA.setAttribute('y', ya);
@@ -263,8 +269,8 @@ const G = {};
   G.lo = el('path', { d: curve(LOW), fill: 'none', stroke: COL.low, 'stroke-width': 2.4 }, gsvg);
   G.hi = el('path', { d: curve(HIGH), fill: 'none', stroke: COL.high, 'stroke-width': 2.4 }, gsvg);
   G.cur = el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
-  ['זיז גבוה', '10 מ"מ', '270° ארכובה'].forEach((t, i) => lbl(gsvg, 76, 40 + i * 16, t, { size: 12.5, bold: true, fill: COL.high }));
-  ['זיז נמוך', '7 מ"מ', '220° ארכובה'].forEach((t, i) => lbl(gsvg, 260, 40 + i * 16, t, { size: 12.5, bold: true, fill: COL.low }));
+  ['זיז גבוה', 'הרמה 10 מ"מ', 'פתוח 270°', 'של הארכובה'].forEach((t, i) => lbl(gsvg, 72, 34 + i * 15, t, { size: 12.5, bold: true, fill: COL.high }));
+  ['זיז נמוך', 'הרמה 7 מ"מ', 'פתוח 220°', 'של הארכובה'].forEach((t, i) => lbl(gsvg, 258, 34 + i * 15, t, { size: 12.5, bold: true, fill: COL.low }));
   G.dot = el('circle', { r: 4.5, stroke: '#fff', 'stroke-width': 1.5 }, gsvg);
   // פס הסל"ד
   el('rect', { x: RPM.x0, y: RPM.y - 6, width: RPM.x1 - RPM.x0, height: 12, rx: 6, fill: '#eef1f6' }, gsvg);
