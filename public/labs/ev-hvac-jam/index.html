@@ -113,7 +113,7 @@ const SC = [
   { title: 'קיץ: מזגן', kind: 'cool', out: 35, cab: 23, Q: 3.6, cop: 2.5, color: '#2f6fd6', short: 'מזגן',
     info: 'בחוץ 35°C, בפנים 23°C. המדחס החשמלי מוציא כ־3.6 kW חום מהתא, וצורך רק כ־1.4 kW, כי מחזור הקירור "מעביר" חום ולא מייצר קור (מקדם ביצוע כ־2.5 ביום חם). יחד עם מערכות העזר כ־1.7 kW, כלומר כ־14 kWh ב־8 שעות: כ־23% מהסוללה.' },
   { title: 'חורף: גוף PTC', kind: 'ptc', out: 0, cab: 21, Q: 3.6, cop: 1, color: '#c93a20', short: 'PTC',
-    info: 'בחוץ 0°C. גוף החימום PTC הופך חשמל לחום אחד לאחד (COP = 1): כדי לתת 3.6 kW חום הוא צורך 3.6 kW חשמל. יחד עם מערכות העזר כ־3.9 kW, כ־31 kWh ב־8 שעות: יותר ממחצית הסוללה.' },
+    info: 'בחוץ 0°C. גוף החימום PTC הופך חשמל לחום אחד לאחד (⁦COP = 1⁩): כדי לתת 3.6 kW חום הוא צורך 3.6 kW חשמל. יחד עם מערכות העזר כ־3.9 kW, כ־31 kWh ב־8 שעות: יותר ממחצית הסוללה.' },
   { title: 'חורף: משאבת חום', kind: 'hp', out: 0, cab: 21, Q: 3.6, cop: 3, color: '#0b7a55', short: 'משאבת חום',
     info: 'אותו קור ואותו חום לתא, אבל משאבת חום מעבירה חום מהאוויר שבחוץ פנימה (COP כ־3 בדוגמה, וכשקר יותר הוא יורד): היא צורכת רק 1.2 kW. בסוף 8 שעות נשארים בסוללה בערך 60%, לעומת כ־28% עם PTC.' },
 ];
@@ -121,7 +121,7 @@ SC.forEach((S) => { S.P = S.Q / S.cop + BAT.aux; S.I = (S.P * 1000) / BAT.V; });
 const state = (S, h) => { const E = S.P * h, soc = clamp(BAT.soc0 - E / BAT.cap, 0, 1); return { h, E, soc, km: E / BAT.perKm }; };
 const PH = [
   { name: 'מקררים את התא', nick: 'המדחס עובד', color: '#2f6fd6', text: 'המדחס החשמלי מניע את מחזור הקירור: המאייד בתא סופג חום, והמעבה מלפנים פולט אותו החוצה. החשמל מגיע מהסוללה במתח גבוה.' },
-  { name: 'מחממים בגוף PTC', nick: 'חשמל הופך לחום', color: '#c93a20', text: 'גוף החימום PTC הופך כל קילוואט של חשמל לקילוואט אחד של חום (COP = 1). זה פשוט ואמין, אבל יקר בסוללה.' },
+  { name: 'מחממים בגוף PTC', nick: 'חשמל הופך לחום', color: '#c93a20', text: 'גוף החימום PTC הופך כל קילוואט של חשמל לקילוואט אחד של חום (⁦COP = 1⁩). זה פשוט ואמין, אבל יקר בסוללה.' },
   { name: 'מחממים במשאבת חום', nick: 'מעבירים חום מבחוץ', color: '#0b7a55', text: 'משאבת החום היא מחזור הקירור שעובד הפוך: סופגת חום מהאוויר שבחוץ, גם כשקר, ומוסרת אותו בתא. על כל 1 kW חשמל מגיעים לתא כ־3 kW חום.' },
 ];
 
@@ -188,6 +188,9 @@ const PX = 8, UX = 140, UW = 62, UY = 202, UH = 56;      // px לכל 1 kW בר�
   el('rect', { x: UX, y: UY, width: UW, height: UH, rx: 6, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.8 }, s);
   C.ubox = s.lastChild;
   C.u1 = lbl(s, UX + UW / 2, UY + 24, '', { bold: true, fill: '#1c2333', halo: false }); C.u2 = lbl(s, UX + UW / 2, UY + 40, '', { bold: true, fill: '#1c2333', halo: false });
+  // המכוניות השכנות נחתכות במסגרת הנוף גם כשהכרטיס רחב מהציור
+  const clip = el('clipPath', { id: 'frame' }); el('rect', { x: 0, y: 0, width: 340, height: 304 }, clip);
+  const all = el('g', { 'clip-path': 'url(#frame)' }); all.append(...s.childNodes); s.append(clip, all);
 })();
 // חץ מלא ברוחב לפי ההספק, עם נקודות שזזות בכיוון הזרימה
 function bigArrow(p, x1, y1, x2, y2, kw, col) {
@@ -291,7 +294,7 @@ function readouts(S, st) {
   return [
     { label: S.kind === 'cool' ? 'קירור לתא' : 'חום לתא', text: `${S.Q.toFixed(1)} kW` },
     { label: 'הספק חשמלי', text: `${S.P.toFixed(1)} kW` },
-    { label: 'זרם ב־360 V', text: `${S.I.toFixed(1)} A` },
+    { label: 'זרם ב־⁦360 V⁩', text: `${S.I.toFixed(1)} A` },
     { label: 'אנרגיה שנצרכה', text: `${st.E.toFixed(1)} kWh` },
     { label: 'מצב טעינה', text: `${Math.round(st.soc * 100)}%` },
     { label: 'טווח שאבד', text: `${Math.round(st.km)} km` },
