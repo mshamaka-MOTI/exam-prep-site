@@ -28,10 +28,10 @@ import '../../styles/labs.css';
   <Narration lab="compression-ratio" auto />
   <div class="lab-grid">
     <figure class="lab-fig">
-      <svg viewBox="0 -28 310 424" role="img" aria-labelledby="lab-cr-t">
+      <svg viewBox="0 -44 310 440" role="img" aria-labelledby="lab-cr-t">
         <title id="lab-cr-t">צילינדר בחתך: תא השריפה באדום, נפח המהלך בכחול, בוכנה, טלטל, זרוע ארכובה עם משקל נגדי, ושסתומים עם תעלות יניקה ופליטה בראש המנוע. שמות החלקים כתובים לידם כשהמנוע עומד</title>
         <!-- ראש המנוע -->
-        <path d={`M56 -2H204V${TDC}H56Z`} class="cr-metal" />
+        <path d={`M56 -18H204V${TDC}H56Z`} class="cr-metal" />
         <!-- נפח המהלך (מסגרת קבועה בין נמ"ע לנמ"ת) -->
         <rect id="lab-vs" class="lab-vs lab-hot" data-part="vs" x="80" y={TDC} width="100" height={BDC - TDC} />
         <!-- הגז מעל הבוכנה -->
@@ -70,10 +70,10 @@ import '../../styles/labs.css';
         <circle class="lab-pin cr-pin" cx={g.px} cy={g.py} r="8" />
         <circle cx={CX} cy={CY} r="10" class="cr-main" />
         <!-- תוויות -->
-        <text x="82" y="-11" text-anchor="middle" class="lab-t cr-s">יניקה</text>
-        <text x="130" y="-11" text-anchor="middle" class="lab-t cr-s">מצת</text>
-        <text x="178" y="-11" text-anchor="middle" class="lab-t cr-s">פליטה</text>
-        <line x1="172" y1={TDC - 10} x2="214" y2={TDC - 24} class="lab-lead" />
+        <text x="82" y="-26" text-anchor="middle" class="lab-t cr-s">יניקה</text>
+        <text x="130" y="-26" text-anchor="middle" class="lab-t cr-s">מצת</text>
+        <text x="178" y="-26" text-anchor="middle" class="lab-t cr-s">פליטה</text>
+        <line x1="168" y1={TDC - 11} x2="214" y2={TDC - 24} class="lab-lead cr-vc-l" />
         <text x="217" y={TDC - 21} class="lab-t c-vc">Vc</text>
         <line x1="182" y1={(TDC + BDC) / 2} x2="214" y2={(TDC + BDC) / 2} class="lab-lead" />
         <text x="217" y={(TDC + BDC) / 2 + 5} class="lab-t c-vs">Vs</text>
@@ -190,23 +190,26 @@ import '../../styles/labs.css';
     // קו משם החלק אל החלק. הזרוע והמשקל תמיד בצדדים מנוגדים, ולכן גם השמות
     const names = (t: number, g: { px: number; py: number; wy: number }) => {
       const a = ((t % 360) * Math.PI) / 180, side = Math.sin(a) >= -0.001 ? 1 : -1;
-      const at = (r: number) => `${(CX + r * Math.sin(a)).toFixed(1)} ${(CY - r * Math.cos(a)).toFixed(1)}`;
       const set = (k: string, d: string, x?: number) => {
         svg.querySelector(`[data-ld="${k}"]`)!.setAttribute('d', d);
         const n = svg.querySelector(`[data-n="${k}"]`)!;
         if (x !== undefined) { n.setAttribute('x', String(x)); n.setAttribute('text-anchor', x > CX ? 'end' : 'start'); }
       };
-      const ry = g.wy + 0.5 * (g.py - g.wy), rx = CX + 0.5 * (g.px - CX);
+      const ry = g.wy + 0.32 * (g.py - g.wy), rx = CX + 0.32 * (g.px - CX);
       set('rod', `M${rx.toFixed(1)} ${ry.toFixed(1)}L213 ${Math.max(168, ry).toFixed(1)}`);
       svg.querySelector('[data-n="rod"]')!.setAttribute('y', String(Math.max(168, ry) + 5));
       const xr = 306, xl = 2;
-      set('web', `M${at(34)}L${side > 0 ? 262 : 34} 358`, side > 0 ? xr : xl);
-      set('cw', `M${at(-40)}L${side > 0 ? 34 : 262} 358`, side > 0 ? xl : xr);
+      // ליד נמ"ת הטלטל עובר מעל הזרוע והמשקל, ולכן שם הקו נוגע בהם לצד הטלטל
+      const near = Math.cos(a) < 0 && Math.abs(Math.sin(a)) < 0.3 ? side : 0;
+      const at = (r: number, t: number, off = 0) => `${(CX + r * Math.sin(t) + off).toFixed(1)} ${(CY - r * Math.cos(t)).toFixed(1)}`;
+      set('web', `M${at(34, a, 11 * near)}L${side > 0 ? 262 : 34} 358`, side > 0 ? xr : xl);
+      set('cw', `M${at(-42, a - 0.85 * near)}L${side > 0 ? 34 : 262} 358`, side > 0 ? xl : xr);
     };
     const setChamber = (h: number) => {
       chamberH = h;
       svg.querySelector('.cr-head')!.setAttribute('transform', `translate(0 ${28 - h})`);
       svg.querySelector('#lab-vc')!.setAttribute('points', `80,${TDC} 100,${TDC - h} 160,${TDC - h} 180,${TDC}`);
+      svg.querySelector('.cr-vc-l')!.setAttribute('y1', String(TDC - 0.4 * h));
     };
     const setTheta = (t: number) => { theta.value = String(t); draw(t); };
     theta.addEventListener('input', () => draw(Number(theta.value)));
@@ -247,6 +250,7 @@ import '../../styles/labs.css';
         setup: () => setTheta(60),
         check: () => {
           const s = strokeOf(Number(theta.value));
+          if (s === 1 && Number(theta.value) < 196) return [true, 'נכון! כאן מתחיל מהלך הדחיסה: הבוכנה מתחילה לעלות. שסתום היניקה עדיין פתוח ונסגר מעט אחרי נמ"ת, ומשם התערובת נדחסת.'];
           return [s === 1, [
             'עדיין לא. זה <b>מהלך היניקה</b>: שסתום היניקה פתוח והבוכנה יורדת ושואבת תערובת.',
             'נכון! שני השסתומים סגורים והבוכנה עולה ודוחסת את התערובת לתוך תא השריפה.',
