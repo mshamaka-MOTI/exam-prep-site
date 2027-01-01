@@ -3,13 +3,28 @@ import Narration from './Narration.astro';
 import LabPractice from './LabPractice.astro';
 import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: בדיקת בידוד במגר (M11).
-// איור מקורי: סוללה, מהפך ומנוע תלת־פאזי מנותקים. מגר: LINE (אדום) על קוטב או פאזה, EARTH (שחור) על השלדה, ואז TEST.
-// התנגדות הבידוד של כל נקודה מוגדרת במודל; זרם הזליגה = מתח הבדיקה / ההתנגדות.
+// איור מקורי: סוללה, כבל DC, מהפך ומנוע, עם מחבר שאפשר להפריד בין כל שניים. בכל רכיב מצוירת התנגדות הבידוד: מהמוליך למעטפת, ומשם לשלדה.
+// הקריאה במגר = החיבור במקביל של התנגדויות הבידוד של כל מה שמחובר לנקודה. לכן כדי למצוא תקלה מפרידים רכיב אחר רכיב.
+// במהפך הפלוס והמינוס מחוברים דרך הקבל ונגד הפריקה, ובמנוע U V W מחוברות בכוכב: כל אחד מהם הוא נקודה חשמלית אחת.
 import '../../styles/labs.css';
+import { battery, resistor, capacitor, winding } from '../../lib/symbols';
+const P = 164, N = 204, PH = [144, 184, 224];
 const pins: [string, number, number, string][] = [
-  ['bp', 92, 92, 'סוללה HV+'], ['bn', 92, 150, 'סוללה HV−'], ['U', 300, 92, 'מנוע פאזה U'], ['V', 300, 121, 'מנוע פאזה V'],
-  ['W', 300, 150, 'מנוע פאזה W'], ['ch', 180, 214, 'שלדה'],
+  ['bp', P, 84, 'סוללה, קוטב פלוס'], ['bn', N, 84, 'סוללה, קוטב מינוס'],
+  ['kp', P, 118, 'כבל DC, גיד פלוס'], ['kn', N, 118, 'כבל DC, גיד מינוס'],
+  ['ip', P, 200, 'מהפך, כניסת פלוס'], ['in', N, 200, 'מהפך, כניסת מינוס'],
+  ['U', PH[0], 312, 'מנוע, פאזה U'], ['V', PH[1], 312, 'מנוע, פאזה V'], ['W', PH[2], 312, 'מנוע, פאזה W'],
+  ['ch', 330, 412, 'שלדה'],
 ];
+// המוליכים של כל רכיב, והחיבורים במחברים (נדלקים כשמתח הבדיקה מגיע אליהם)
+const wires: [string, string][] = [
+  ['Bp', 'M164 84V32H150'], ['Bn', 'M204 84V62H150'], ['Kp', 'M164 118V166'], ['Kn', 'M204 118V166'],
+  ['I', 'M164 200V242M204 200V242M144 268V278M184 268V278M224 268V278'], ['M', 'M144 312V316M184 312V316M224 312V316M144 356V362H224V356M184 356V362'],
+];
+const joints: [number, string, number][] = [[1, 'M164 84V118M204 84V118', 84], [2, 'M164 166V200M204 166V200', 166], [3, 'M144 278V312M184 278V312M224 278V312', 278]];
+// התנגדות הבידוד: נקודת המוצא על המוליך, הגובה, וגובה הרצועה מהמעטפת לשלדה
+const leaks: [string, number, number, number][] = [['Bp', P, 32, 48], ['Bn', N, 62, 48], ['Kp', P, 130, 142], ['Kn', N, 154, 142], ['I', N, 221, 239], ['M', 224, 362, 346]];
+const boxes: [number, number][] = [[14, 70], [118, 48], [200, 78], [312, 68]];
 ---
 
 <section class="lab card" data-lab="insulation" data-step-title="התנסות: בדיקת בידוד במגר">
@@ -21,34 +36,81 @@ const pins: [string, number, number, string][] = [
   <Narration lab="insulation" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 236" role="img" aria-labelledby="lab-in-t" class="wd ins">
-        <title id="lab-in-t">מערכת מתח גבוה מנותקת: סוללה עם קוטב פלוס ומינוס, כבלים כתומים למהפך, שלוש פאזות U V W למנוע, ושלדת הרכב. נקודות לחיבור פרובי המגר</title>
-        <rect x="14" y="70" width="78" height="100" rx="6" class="hv-pack" />
-        <text x="53" y="116" text-anchor="middle" class="wd-t wd-b">סוללת HV</text>
-        <text x="53" y="132" text-anchor="middle" class="wd-t wd-s">MSD שלוף</text>
-        <text x="100" y="86" class="wd-t wd-b">+</text><text x="100" y="166" class="wd-t wd-b">−</text>
-        <polyline points="92,92 130,92" class="hv-cable" /><polyline points="92,150 130,150" class="hv-cable" />
-        <rect x="130" y="70" width="94" height="100" rx="6" class="wd-box" />
-        <text x="177" y="118" text-anchor="middle" class="wd-t wd-b">מהפך</text>
-        <polyline points="224,92 270,92" class="hv-cable" /><polyline points="224,121 270,121" class="hv-cable" /><polyline points="224,150 270,150" class="hv-cable" />
-        <circle cx="310" cy="121" r="36" class="wd-box ins-motor" />
-        <text x="318" y="126" text-anchor="middle" class="wd-t wd-b">M</text>
-        <text x="282" y="88" class="wd-t wd-s">U</text><text x="282" y="117" class="wd-t wd-s">V</text><text x="282" y="146" class="wd-t wd-s">W</text>
-        <line x1="10" y1="214" x2="350" y2="214" class="vd-body" />
-        <text x="12" y="232" class="wd-t wd-s">שלדת הרכב</text>
-        <!-- המגר: זרם הבדיקה -->
-        <polyline class="ins-path" points="0,0" />
-        <text x="180" y="40" text-anchor="middle" class="wd-t wd-b ins-warn">⚡ 500 V מוזרקים</text>
-        {pins.map(([id, x, y, name]) => (
-          <circle class="wd-pin" data-pin={id} data-name={name} cx={x} cy={y} r="5"><title>{name}</title></circle>
+      <svg viewBox="0 0 360 454" role="img" aria-labelledby="lab-in-t" class="wd inz">
+        <title id="lab-in-t">ארבעה רכיבי מתח גבוה זה מתחת לזה: סוללה שתקע השירות שלה שלוף, כבל DC, מהפך ומנוע, ומחבר שאפשר להפריד בין כל שניים. בכל רכיב מצוירת התנגדות הבידוד בין המוליך למעטפת. כל מעטפת מחוברת לשלדה. למטה המגר: LINE אדום לנקודה שבודקים, EARTH שחור לשלדה</title>
+        <path d="M330 16V424" class="vd-body" />
+        <text x="344" y="200" text-anchor="middle" class="wd-t wd-s" transform="rotate(90 344 200)">שלדת הרכב</text>
+        {boxes.map(([y, h]) => <g><path d={`M304 ${y === 14 ? 48 : y === 118 ? 142 : y === 200 ? 239 : 346}H330`} class="inz-strap" /><rect x="90" y={y} width="214" height={h} rx="5" class="inz-box" /></g>)}
+        <text x="37" y="40" text-anchor="middle" class="wd-t wd-b">סוללת</text><text x="37" y="57" text-anchor="middle" class="wd-t wd-b">מתח גבוה</text><text x="37" y="75" text-anchor="middle" class="wd-t wd-s">תקע שלוף</text>
+        <text x="37" y="146" text-anchor="middle" direction="rtl" class="wd-t wd-b">כבל DC</text>
+        <text x="37" y="243" text-anchor="middle" class="wd-t wd-b">מהפך</text>
+        <text x="37" y="350" text-anchor="middle" class="wd-t wd-b">מנוע</text>
+
+        <!-- נתיב זרם הזליגה, מתחת לקווים -->
+        {wires.map(([id, d]) => <path d={d} class="inz-hot" data-hot={id} />)}
+        {joints.map(([n, d]) => <path d={d} class="inz-hot" data-hot={'j' + n} />)}
+        {leaks.map(([id, x, y, s]) => <path d={`M${x} ${y}H304V${s}H330V412`} class="inz-hot" data-leak={id} />)}
+
+        <!-- מחברים -->
+        {joints.map(([n, d, y]) => (
+          <g class="inz-joint" data-joint={n}>
+            <rect x={n === 3 ? 130 : 150} y={y} width={n === 3 ? 108 : 68} height="34" class="inz-plug" />
+            <path d={d} class="inz-c inz-link" />
+            <text x="244" y={y + 15} class="wd-t wd-b">מחבר {n}</text>
+            <text x="244" y={y + 30} class="wd-t wd-s inz-jt">מחובר</text>
+          </g>
         ))}
-        <circle class="wd-probe" data-probe="red" r="8" cx="-20" cy="-20" />
-        <circle class="wd-probe" data-probe="black" r="8" cx="-20" cy="-20" />
+
+        <!-- סוללה: שני חצאים, תקע השירות שלוף -->
+        <path d="M164 84V32H150M204 84V62H150" class="inz-c" />
+        <path d="M126 32H112V38M126 62H112V56" class="inz-c" /><path d="M112 40V54" class="inz-open" />
+        <g class="inz-sy" transform="translate(276 0) scale(-1 1)" set:html={battery(138, 32)} />
+        <g class="inz-sy" set:html={battery(138, 62)} />
+        <text x="172" y="27" class="wd-t wd-b">+</text><text x="210" y="79" class="wd-t wd-b">−</text>
+        <!-- כבל -->
+        <path d="M164 118V166M204 118V166" class="inz-c" />
+        <!-- מהפך: קבל ונגד פריקה בין הפלוס למינוס -->
+        <path d="M164 200V242M204 200V242" class="inz-c" />
+        <g class="inz-sy"><path d="M164 212H172M196 212H204" stroke="currentColor" stroke-width="2" /><g set:html={capacitor(184, 212) + resistor(184, 231)} /></g>
+        {[[P, 212], [N, 212], [P, 231], [N, 231]].map(([x, y]) => <circle cx={x} cy={y} r="2.8" class="wd-splice" />)}
+        <text x="160" y="216" text-anchor="end" class="wd-t wd-s">קבל</text><text x="160" y="235" text-anchor="end" class="wd-t wd-s">נגד פריקה</text>
+        <rect x="130" y="244" width="108" height="24" rx="3" class="inz-sw" /><text x="184" y="261" text-anchor="middle" class="wd-t wd-s">מתגים</text>
+        <path d="M144 268V278M184 268V278M224 268V278" class="inz-c" />
+        <!-- מנוע: שלושה ליפופים בכוכב -->
+        <path d="M144 312V316M184 312V316M224 312V316M144 356V362H224V356M184 356V362" class="inz-c" />
+        <g class="inz-sy" set:html={PH.map((x) => winding(x, 336, { v: true })).join('')} />
+        <circle cx="184" cy="362" r="3" class="wd-splice" /><circle cx="224" cy="362" r="3" class="wd-splice" />
+        {['U', 'V', 'W'].map((t, i) => <text x={PH[i] - 9} y="341" text-anchor="end" class="wd-t wd-b">{t}</text>)}
+
+        <!-- התנגדות הבידוד של כל רכיב -->
+        {leaks.map(([id, x, y]) => (
+          <g class="inz-r" data-r={id}>
+            <path d={`M${x} ${y}H239M265 ${y}H304`} class="inz-rl" />
+            <rect x="239" y={y - 5.5} width="26" height="11" rx="1" /><path d={`M243 ${y - 9}L261 ${y + 9}M261 ${y - 9}L243 ${y + 9}`} class="inz-x" />
+            {id !== 'M' && <circle cx={x} cy={y} r="2.8" class="wd-splice" />}
+          </g>
+        ))}
+
+        <!-- המגר -->
+        <rect x="90" y="394" width="214" height="54" rx="7" class="inz-meter" />
+        <rect x="146" y="400" width="106" height="24" rx="3" class="inz-lcd" />
+        <text x="199" y="418" text-anchor="middle" class="inz-val" direction="ltr">--- MΩ</text>
+        <text x="199" y="441" text-anchor="middle" class="wd-t inz-mt on-dark inz-vt" direction="ltr">500 V</text>
+        <text x="99" y="441" class="wd-t inz-mt on-dark">LINE</text><text x="296" y="441" text-anchor="end" class="wd-t inz-mt on-dark">EARTH</text>
+        {(['black', 'red'] as const).map((c) => <g data-lead={c} class="inz-lead"><path class="inz-halo" d="" /><path class="inz-wire" d="" /></g>)}
+        <circle cx="90" cy="412" r="5" class="inz-jack" data-c="red" /><circle cx="304" cy="412" r="5" class="inz-jack" data-c="black" />
+
+        {pins.map(([id, x, y, name]) => (
+          <g class="inz-pin" data-pin={id} data-name={name} data-x={x} data-y={y}><circle cx={x} cy={y} r="17" class="inz-hit" /><circle cx={x} cy={y} r="5.5" class="inz-dot" /><title>{name}</title></g>
+        ))}
+        <circle class="wd-probe" data-probe="red" r="8.5" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="black" r="8.5" cx="-20" cy="-20" />
       </svg>
       <figcaption class="lab-cap">
-        <span><b>חיבור:</b> <bdi>EARTH</bdi> (שחור) לשלדה, <bdi>LINE</bdi> (אדום) לקוטב או לפאזה. רק אחרי ניתוק ומדידת 0 V.</span>
-        <span><b>חישוב:</b> <bdi dir="ltr">R = U / I</bdi>. למשל <bdi dir="ltr">500 V / 5 µA = 100 MΩ</bdi>.</span>
-        <span><b>ערך הקבלה לפי היצרן.</b> במעבדה: לפחות <bdi dir="ltr">10 MΩ</bdi> (כמו בטויוטה וניסאן). מערכת תקינה מראה בדרך כלל מאות MΩ ויותר.</span>
+        <span><b>חיבור:</b> <bdi>EARTH</bdi> (שחור) לשלדה, <bdi>LINE</bdi> (אדום) לנקודה שבודקים. רק אחרי ניתוק ומדידת <bdi dir="ltr">0 V</bdi>.</span>
+        <span><b>הנגד המקווקו</b> בכל רכיב הוא הבידוד שלו. המגר שולח מתח, וזרם קטן מאוד דולף דרך הבידוד למעטפת, לשלדה, ובחזרה למגר. <bdi dir="ltr">R = U / I</bdi>. למשל <bdi dir="ltr">500 V / 5 µA = 100 MΩ</bdi>.</span>
+        <span><b>מה נכלל בקריאה:</b> כל מה שמחובר לנקודה. לכן מפרידים מחברים, ובודקים כל רכיב לבד. במהפך הפלוס והמינוס מחוברים דרך הקבל ונגד הפריקה. במנוע <bdi dir="ltr">U, V, W</bdi> מחוברות זו לזו, ולכן תקלה לגוף בפאזה אחת נמדדת כמעט זהה בשלושתן.</span>
+        <span><b>ערך הקבלה לפי היצרן, לכל רכיב בנפרד.</b> במעבדה: לפחות <bdi dir="ltr">10 MΩ</bdi>. בטויוטה פריוס 2010, למשל: סוללה וכבלי DC <bdi dir="ltr">10 MΩ</bdi>, מהפך <bdi dir="ltr">1 MΩ</bdi>, כבלי המנוע <bdi dir="ltr">100 MΩ</bdi>. התקנה <bdi dir="ltr">R100</bdi> קובעת רק מינימום לרכב: <bdi dir="ltr">100 Ω</bdi> לכל וולט במעגל DC, ו־<bdi dir="ltr">500 Ω</bdi> לכל וולט במעגל AC.</span>
       </figcaption>
     </figure>
 
@@ -56,6 +118,7 @@ const pins: [string, number, number, string][] = [
       <div class="meter ins-meter" aria-label="מגר">
         <output class="meter-read" dir="ltr" aria-live="polite">--- MΩ</output>
         <p class="meter-hint ins-sub" dir="ltr"></p>
+        <p class="meter-hint inz-with" aria-live="polite"></p>
         <div class="meter-row">
           <button type="button" class="btn meter-probe" data-use="red" aria-pressed="true"><span class="probe-dot" data-c="red" aria-hidden="true"></span>LINE: <span>לא מחובר</span></button>
           <button type="button" class="btn meter-probe" data-use="black" aria-pressed="false"><span class="probe-dot" data-c="black" aria-hidden="true"></span>EARTH: <span>לא מחובר</span></button>
@@ -65,6 +128,9 @@ const pins: [string, number, number, string][] = [
             <button type="button" class="btn" data-v="250">250 V</button><button type="button" class="btn" data-v="500">500 V</button><button type="button" class="btn" data-v="1000">1000 V</button>
           </span>
           <button type="button" class="btn ins-test">TEST <Icon name="bolt" /></button>
+        </div>
+        <div class="meter-row" role="group" aria-label="מחברים בין הרכיבים">
+          {[1, 2, 3].map((n) => <button type="button" class="btn inz-jb" data-j={n}>מחבר {n}: <b>מחובר</b></button>)}
         </div>
       </div>
       <ol class="lab-dots" aria-label="משימות"></ol>
@@ -96,79 +162,164 @@ const pins: [string, number, number, string][] = [
   }} />
 </section>
 
+<style is:global>
+  .inz-box { fill: #f8fafc; stroke: #475569; stroke-width: 2.4; }
+  .inz-strap { stroke: #64748b; stroke-width: 5; }
+  .inz-c { fill: none; stroke: #c2410c; stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round; }
+  .inz-sy { color: #1f2937; }
+  .inz-sw, .inz-plug { fill: #fff; stroke: #475569; stroke-width: 1.4; }
+  .inz-plug { fill: #ffedd5; stroke: #c2410c; }
+  .inz-joint[data-open] .inz-plug { fill: none; stroke-dasharray: 4 4; }
+  .inz-joint[data-open] .inz-link { display: none; }
+  .inz-open { stroke: #64748b; stroke-width: 2; stroke-dasharray: 2 4; }
+  .inz-rl { fill: none; stroke: #475569; stroke-width: 1.8; stroke-dasharray: 4 3; }
+  .inz-r rect { fill: #fff; stroke: #475569; stroke-width: 1.8; stroke-dasharray: 4 3; }
+  .inz-x { display: none; stroke: #b91c1c; stroke-width: 3; stroke-linecap: round; }
+  .inz-r[data-bad] .inz-x { display: block; }
+  .inz-r[data-bad] rect { stroke: #b91c1c; stroke-width: 2.6; stroke-dasharray: none; }
+  .inz-hot { display: none; fill: none; stroke: #fde047; stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
+  .inz-hot[data-on] { display: block; }
+  .inz-hot[data-leak] { stroke-width: 5; }
+  .inz-hot[data-leak][data-big] { stroke-width: 11; }
+  .inz-meter { fill: #1f2937; }
+  .inz-lcd { fill: #a3b18a; }
+  .inz-val { font: 700 15px ui-monospace, Consolas, monospace; fill: #111; stroke: none; }
+  .inz-mt { fill: #f8fafc; }
+  .inz-halo { fill: none; stroke: #fff; stroke-width: 7; stroke-linejoin: round; }
+  .inz-wire { fill: none; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+  [data-lead='red'] .inz-wire, .inz-jack[data-c='red'] { stroke: #dc2626; }
+  [data-lead='black'] .inz-wire, .inz-jack[data-c='black'] { stroke: #111827; }
+  .inz-jack { fill: #fff; stroke-width: 3; }
+  .inz-hit { fill: transparent; }
+  .inz-dot { fill: #fff; stroke: #1d4ed8; stroke-width: 2; }
+  .inz-pin { cursor: crosshair; outline: none; }
+  .inz-pin:hover .inz-dot { fill: #bfdbfe; }
+  .inz-pin:focus-visible .inz-dot { fill: #1d4ed8; stroke: #facc15; stroke-width: 4; }
+  .inz-run .inz-wire { stroke-dasharray: 9 5; animation: inz-go 0.7s linear 5; }
+  .inz-run [data-lead='black'] .inz-wire { animation-direction: reverse; }
+  @keyframes inz-go { to { stroke-dashoffset: -28; } }
+  .ins-meter .btn { min-height: 44px; }
+  .inz-jb[aria-pressed='true'] { outline: none !important; background: #e2e8f0; border-style: dashed; }
+</style>
+
 <script>
-  import { runLab, near, pick, type Task, type Option } from '../../lib/lab';
+  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
   const root = document.querySelector<HTMLElement>('[data-lab="insulation"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
     const svg = root.querySelector('svg:not(.ico-i)')!;
-    const read = root.querySelector('.meter-read')!, sub = root.querySelector('.ins-sub')!;
-    const POINTS = ['bp', 'bn', 'U', 'V', 'W'];
-    const GOOD: Record<string, number> = { bp: 1200, bn: 1500, U: 800, V: 950, W: 870 };
-    const st = { volt: 500, iso: { ...GOOD } as Record<string, number> };
+    const read = root.querySelector('.meter-read')!, sub = root.querySelector('.ins-sub')!, withEl = root.querySelector('.inz-with')!;
+    // נקודות חשמליות: לכל אחת התנגדות בידוד משלה לשלדה, במגה־אוהם
+    type Node = 'Bp' | 'Bn' | 'Kp' | 'Kn' | 'I' | 'M';
+    const NODES: Node[] = ['Bp', 'Bn', 'Kp', 'Kn', 'I', 'M'];
+    const AT: Record<string, Node> = { bp: 'Bp', bn: 'Bn', kp: 'Kp', kn: 'Kn', ip: 'I', in: 'I', U: 'M', V: 'M', W: 'M' };
+    const LINKS: [number, Node, Node][] = [[1, 'Bp', 'Kp'], [1, 'Bn', 'Kn'], [2, 'Kp', 'I'], [2, 'Kn', 'I'], [3, 'I', 'M']];
+    const PARTS: { id: string; name: string; nodes: Node[] }[] = [
+      { id: 'bat', name: 'הסוללה', nodes: ['Bp', 'Bn'] }, { id: 'cab', name: 'כבל ה־DC', nodes: ['Kp', 'Kn'] },
+      { id: 'inv', name: 'המהפך', nodes: ['I'] }, { id: 'mot', name: 'המנוע', nodes: ['M'] },
+    ];
+    const GOOD: Record<Node, number> = { Bp: 900, Bn: 1100, Kp: 2000, Kn: 1800, I: 300, M: 700 };
+    const st = { volt: 500, iso: { ...GOOD }, open: new Set<number>([1, 2, 3]) };
     const probe: Record<'red' | 'black', string> = { red: '', black: '' };
     let use: 'red' | 'black' = 'red';
-    let result: null | { p: string; r: number } = null; // הקריאה האחרונה (אחרי TEST)
-    const tested = new Set<string>();
-    let bad = 'V';
+    let result: null | { p: string; r: number; on: Set<Node> } = null; // הקריאה האחרונה (אחרי TEST)
+    let lab: ReturnType<typeof runLab>;
+    let bad = 'mot', badNode: Node = 'M', reveal = false;
 
-    const name = (p: string) => svg.querySelector<SVGElement>(`[data-pin="${p}"]`)?.dataset.name ?? 'לא מחובר';
+    /** כל מה שמחובר לנקודה דרך המחברים הסגורים */
+    const joined = (n: Node) => {
+      const on = new Set<Node>([n]);
+      for (let k = 0; k < 4; k++) LINKS.forEach(([j, a, b]) => { if (!st.open.has(j) && (on.has(a) || on.has(b))) { on.add(a); on.add(b); } });
+      return on;
+    };
+    const parallel = (on: Set<Node>) => 1 / [...on].reduce((g, n) => g + 1 / st.iso[n], 0);
+    const pinEl = (p: string) => svg.querySelector<SVGElement>(`[data-pin="${p}"]`);
+    const name = (p: string) => pinEl(p)?.dataset.name ?? 'לא מחובר';
     const fmtR = (r: number) => (r >= 2000 ? '> 2000 MΩ' : r >= 10 ? `${Math.round(r)} MΩ` : `${r.toFixed(2)} MΩ`);
+    // מסלול הכבל של המגר: לשלדה מצד ימין, ולשאר הנקודות במסלול שמשמאל לרכיבים
+    const lead = (c: 'red' | 'black') => {
+      const el = pinEl(probe[c]);
+      if (!el) return '';
+      const x = Number(el.dataset.x), y = Number(el.dataset.y);
+      if (probe[c] === 'ch') return c === 'black' ? 'M304 412H330' : 'M90 412V450H330V412';
+      const lane = c === 'red' ? 81 : 74, mid = y === 84 ? 96 : y - 11;
+      return `M${c === 'red' ? 90 : 304} ${c === 'red' ? '412' : '412V450'}H${lane}V${mid}H${x - 12}L${x} ${y}`;
+    };
     const paint = () => {
       read.textContent = result ? fmtR(result.r) : '--- MΩ';
+      svg.querySelector('.inz-val')!.textContent = result ? fmtR(result.r) : '--- MΩ';
+      svg.querySelector('.inz-vt')!.textContent = `${st.volt} V`;
       sub.textContent = result ? `${st.volt} V · ${(st.volt / result.r).toFixed(2)} µA` : '';
+      withEl.textContent = result ? `הקריאה כוללת את: ${PARTS.filter((p) => p.nodes.some((n) => result!.on.has(n))).map((p) => p.name).join(', ')}.` : 'הקריאה כוללת את כל מה שמחובר לנקודה.';
       (['red', 'black'] as const).forEach((c) => {
         const b = root.querySelector<HTMLElement>(`[data-use="${c}"]`)!;
         b.setAttribute('aria-pressed', String(use === c));
-        b.querySelector('span')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
-        const dot = svg.querySelector(`[data-probe="${c}"]`)!;
-        const pin = svg.querySelector<SVGCircleElement>(`[data-pin="${probe[c]}"]`);
-        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
-        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+        b.querySelector('span:last-child')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
+        const dot = svg.querySelector(`[data-probe="${c}"]`)!, pin = pinEl(probe[c]);
+        dot.setAttribute('cx', pin?.dataset.x ?? '-20');
+        dot.setAttribute('cy', pin?.dataset.y ?? '-20');
+        svg.querySelectorAll(`[data-lead="${c}"] path`).forEach((w) => w.setAttribute('d', lead(c)));
       });
       root.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === st.volt)));
-      svg.querySelector('.ins-warn')!.textContent = `⚡ ${st.volt} V מוזרקים`;
+      [1, 2, 3].forEach((n) => {
+        const open = st.open.has(n), b = root.querySelector<HTMLElement>(`[data-j="${n}"]`)!, g = svg.querySelector(`[data-joint="${n}"]`)!;
+        b.setAttribute('aria-pressed', String(open));
+        b.querySelector('b')!.textContent = g.querySelector('.inz-jt')!.textContent = open ? 'מופרד' : 'מחובר';
+        g.toggleAttribute('data-open', open);
+        svg.querySelector(`[data-hot="j${n}"]`)!.toggleAttribute('data-on', !!result && !open && LINKS.some(([j, a]) => j === n && result!.on.has(a)));
+      });
+      // נתיב הזרם: עבה דרך הרכיב שרוב הזרם עובר בו. במשימת האיתור לא מגלים אותו כל עוד כמה רכיבים מחוברים
+      const tell = result && (result.on.size === 1 || lab?.current().id !== 'find-bad' || reveal);
+      NODES.forEach((n) => {
+        const on = !!result?.on.has(n), leak = svg.querySelector(`[data-leak="${n}"]`)!;
+        svg.querySelector(`[data-hot="${n}"]`)!.toggleAttribute('data-on', on);
+        leak.toggleAttribute('data-on', on);
+        leak.toggleAttribute('data-big', on && !!tell && result!.r / st.iso[n] > 0.5);
+        svg.querySelector(`[data-r="${n}"]`)!.toggleAttribute('data-bad', reveal && n === badNode);
+      });
     };
-    const flash = () => { svg.classList.add('ins-on'); setTimeout(() => svg.classList.remove('ins-on'), 900); };
+    const clear = () => { result = null; svg.classList.remove('inz-run'); paint(); };
     root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paint(); }));
-    root.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.addEventListener('click', () => { st.volt = Number(b.dataset.v); result = null; paint(); }));
+    root.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.addEventListener('click', () => { st.volt = Number(b.dataset.v); clear(); }));
+    root.querySelectorAll<HTMLElement>('[data-j]').forEach((b) => b.addEventListener('click', () => { const n = Number(b.dataset.j); if (!st.open.delete(n)) st.open.add(n); clear(); }));
     root.querySelector('.ins-test')!.addEventListener('click', () => {
-      result = null;
+      clear();
       const { red, black } = probe;
-      if (!red || !black) { lab.feedback(false, 'חברו קודם את שני הפרובים.'); return paint(); }
-      if (black !== 'ch') { lab.feedback(false, red === 'ch' ? 'הפרובים הפוכים: EARTH (שחור) הולך לשלדה, LINE (אדום) לקוטב או לפאזה.' : 'בבדיקת בידוד מודדים בין המתח הגבוה ל<b>שלדה</b>: את EARTH (שחור) מחברים לשלדה.'); return paint(); }
-      if (red === 'ch') { lab.feedback(false, 'שני הפרובים על השלדה. את LINE מחברים לקוטב או לפאזה.'); return paint(); }
-      result = { p: red, r: st.iso[red] };
-      tested.add(red);
-      flash();
+      if (!red || !black) return lab.feedback(false, 'חברו קודם את שני הבדקים.');
+      if (black !== 'ch') return lab.feedback(false, red === 'ch' ? 'הבדקים הפוכים: EARTH (שחור) הולך לשלדה, LINE (אדום) לנקודה שבודקים.' : 'בבדיקת בידוד מודדים בין המתח הגבוה ל<b>שלדה</b>: את EARTH (שחור) מחברים לשלדה.');
+      if (red === 'ch') return lab.feedback(false, 'שני הבדקים על השלדה. את LINE מחברים לקוטב או לפאזה.');
+      const on = joined(AT[red]);
+      result = { p: red, r: parallel(on), on };
+      if (!still()) svg.classList.add('inz-run');
       paint();
     });
-    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+    svg.querySelectorAll<SVGElement>('.inz-pin').forEach((el) => {
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'נקודת חיבור ' + el.dataset.name);
-      const put = (e: Event) => { e.stopPropagation(); probe[use] = el.dataset.pin!; result = null; paint(); };
+      const put = (e: Event) => { e.stopPropagation(); probe[use] = el.dataset.pin!; clear(); };
       el.addEventListener('click', put);
       el.addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); put(e); } });
     });
-    const reset = (iso: Record<string, number> = GOOD) => {
-      st.volt = 500; st.iso = { ...iso };
-      probe.red = ''; probe.black = ''; use = 'red'; result = null; tested.clear();
-      paint();
+    const reset = (iso: Partial<Record<Node, number>> = {}, closed = false) => {
+      st.volt = 500; st.iso = { ...GOOD, ...iso }; st.open = new Set(closed ? [] : [1, 2, 3]);
+      probe.red = ''; probe.black = ''; use = 'red'; reveal = false;
+      clear();
     };
 
     let calc = { u: 500, i: 5 };
     const faultTask: Task = {
       id: 'find-bad', title: 'איפה הבידוד פגום',
       setup: () => {
-        bad = POINTS[pick(0, 4)];
-        reset({ ...GOOD, [bad]: [0.6, 2.4, 4.8][pick(0, 2)] });
-        const opts: Option[] = POINTS.map((p) => ({ t: name(p), ok: p === bad, why: p === bad ? '' : `הבידוד של ${name(p)} תקין. בדקו את כל הנקודות.` }));
-        opts.find((o) => o.ok)!.why = 'נכון! רק בנקודה הזו הבידוד מתחת ל־10 MΩ. לא מחזירים את הרכב לדרך: מפרקים לפי היצרן ובודקים איפה הבעיה (רטיבות במחבר, כבל שנשחק, ליפוף מנוע פגום).';
-        faultTask.options = opts;
+        const part = PARTS[pick(0, 3)];
+        bad = part.id; badNode = part.nodes[pick(0, part.nodes.length - 1)];
+        reset({ [badNode]: [0.4, 0.6, 0.8][pick(0, 2)] }, true);
+        faultTask.options = PARTS.map((p): Option => p.id === bad
+          ? { t: p.name, ok: true, why: 'נכון! רק ברכיב הזה, כשהוא מופרד מהאחרים, הבידוד מתחת ל־10 MΩ. הוא מסומן באיור ב־✕. לא מחזירים את הרכב לדרך: פועלים לפי היצרן ומחפשים את הסיבה (רטיבות במחבר, כבל שנשחק, ליפוף פגום).' }
+          : { t: p.name, why: `הבידוד של ${p.name} תקין. הפרידו את המחברים משני הצדדים שלו, ומדדו אותו לבד. בסוללה ובכבל בודקים גם פלוס וגם מינוס.` });
       },
-      prompt: () => 'הרכב הגיע עם קוד תקלת בידוד. בדקו את <b>כל</b> הקטבים והפאזות ב־500 V, ובחרו איפה הבידוד פגום.',
+      prompt: () => 'הרכב הגיע עם קוד תקלת בידוד. כשהכול מחובר, כל הנקודות מראות כמעט אותו ערך נמוך. <b>הפרידו את המחברים</b>, ומדדו כל רכיב לבד ב־500 V. איזה רכיב פגום?',
       options: [],
     };
 
@@ -187,7 +338,7 @@ const pins: [string, number, number, string][] = [
       {
         id: 'connect', title: 'חיבור ומדידה',
         setup: () => reset(),
-        prompt: () => 'בדקו את הבידוד של <b>קוטב הפלוס</b> של הסוללה ב־<b>500 V</b>: חברו את הפרובים ולחצו TEST. כשיש קריאה, לחצו "בדיקה".',
+        prompt: () => 'בדקו את הבידוד של <b>קוטב הפלוס</b> של הסוללה ב־<b>500 V</b>: המחברים כבר מופרדים. חברו את הבדקים ולחצו TEST. כשיש קריאה, לחצו "בדיקה".',
         check: () => {
           if (!result) return [false, 'אין עדיין קריאה. חברו LINE לקוטב הפלוס ו־EARTH לשלדה, בחרו 500 V ולחצו TEST.'];
           if (result.p !== 'bp') return [false, `מדדתם את ${name(result.p)}. המשימה: קוטב הפלוס של הסוללה.`];
@@ -200,7 +351,7 @@ const pins: [string, number, number, string][] = [
         setup: () => reset(),
         prompt: () => 'המגר מאפשר 250, 500 או 1000 V. היצרן קובע 500 V. מה הבעיה לבדוק ב־1000 V "ליתר ביטחון"?',
         options: [
-          { t: 'מתח גבוה מהנדרש עלול להרוס רכיבים אלקטרוניים במערכת', ok: true, why: 'נכון! בודקים במתח שהיצרן קובע, לא יותר. בחלק מהדגמים זה 1000 V, ובחלק 500 V.' },
+          { t: 'מתח גבוה מהנדרש עלול להרוס רכיבים אלקטרוניים במערכת', ok: true, why: 'נכון! בודקים במתח שהיצרן קובע לכל רכיב, לא יותר. בטסלה, למשל: 250 V למדחס ולגוף החימום, ו־500 V לרוב הרכיבים האחרים.' },
           { t: 'אין בעיה, מתח גבוה יותר תמיד מדויק יותר', why: 'מתח גבוה מהנדרש עלול לפרוץ בידוד תקין או להרוס רכיבים. בודקים לפי היצרן.' },
           { t: 'המגר יראה ערך גבוה מדי ויסתיר תקלה', why: 'הבעיה העיקרית היא נזק לרכיבים. בודקים במתח שהיצרן קובע.' },
           { t: 'ב־1000 V לא צריך כפפות', why: 'הפוך: גם ב־500 V חייבים כפפות, וב־1000 V עוד יותר.' },
@@ -223,9 +374,9 @@ const pins: [string, number, number, string][] = [
         setup: () => reset(),
         prompt: () => 'המערכת מנותקת ונמדד 0 V. למה בכל זאת עובדים עם המגר <b>עם כפפות בידוד</b>?',
         options: [
-          { t: 'המגר מזריק מתח גבוה, והקבלים במערכת עלולים להיטען ממנו ולהתפרק דרך הגוף', ok: true, why: 'נכון! אחרי בדיקה, המגר הטוב פורק את המתח לבד, אבל ממתינים לקריאה של 0 V לפני שמנתקים את הפרובים.' },
+          { t: 'המגר מזריק מתח גבוה, והקבלים במערכת עלולים להיטען ממנו ולהתפרק דרך הגוף', ok: true, why: 'נכון! אחרי בדיקה, המגר הטוב פורק את המתח לבד, אבל ממתינים לקריאה של 0 V לפני שמנתקים את הבדקים.' },
           { t: 'אין צורך, כי המערכת מנותקת', why: 'המגר עצמו מייצר 500–1000 V. המערכת "מנותקת" מהסוללה, לא מהמגר.' },
-          { t: 'כדי לא ללכלך את הפרובים', why: 'הכפפות הן הגנה מהתחשמלות: המגר מזריק מתח גבוה.' },
+          { t: 'כדי לא ללכלך את הבדקים', why: 'הכפפות הן הגנה מהתחשמלות: המגר מזריק מתח גבוה.' },
           { t: 'רק בגלל הנוהל, אין סכנה אמיתית', why: 'הסכנה אמיתית: הקבלים נטענים ממתח הבדיקה.' },
         ],
       },
@@ -243,16 +394,21 @@ const pins: [string, number, number, string][] = [
       {
         id: 'explore', title: 'מדידה חופשית',
         setup: () => reset(),
-        prompt: () => 'בחרו תקלה, מתח בדיקה ונקודה, ובדקו. שימו לב לזרם הזליגה: ככל שהבידוד גרוע, הזרם גדל.',
+        prompt: () => 'בחרו תקלה, הפרידו או חברו מחברים, ומדדו בנקודות שונות. שימו לב לזרם הזליגה: ככל שהבידוד גרוע יותר, הזרם גדול יותר.',
         explore: (box) => {
-          box.innerHTML = `<label class="lab-num">תקלה <select class="ins-s-f"><option value="">אין</option>${POINTS.map((p) => `<option value="${p}">רטיבות ב${name(p)}</option>`).join('')}</select></label>`;
-          box.querySelector('select')!.addEventListener('change', (e) => { const p = (e.target as HTMLSelectElement).value; st.iso = { ...GOOD, ...(p ? { [p]: 0.8 } : {}) }; result = null; paint(); });
+          const F: [Node, string][] = [['Bp', 'הסוללה, צד הפלוס'], ['Bn', 'הסוללה, צד המינוס'], ['Kp', 'כבל DC, גיד פלוס'], ['Kn', 'כבל DC, גיד מינוס'], ['I', 'המהפך'], ['M', 'המנוע, פאזה V']];
+          box.innerHTML = `<label class="lab-num">תקלת בידוד <select class="ins-s-f"><option value="">אין</option>${F.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</select></label>`;
+          box.querySelector('select')!.addEventListener('change', (e) => { const n = (e.target as HTMLSelectElement).value as Node | ''; st.iso = { ...GOOD, ...(n ? { [n]: 0.8 } : {}) }; if (n) badNode = n; reveal = !!n; clear(); });
         },
       },
     ];
-    const lab = runLab(root, 'insulation', tasks, {
+    lab = runLab(root, 'insulation', tasks, {
       onShow: (t) => { if (!t.setup) paint(); },
       speakFix: (s) => s.replace(/MΩ/g, ' מגה אוהם').replace(/µA/g, ' מיקרו אמפר').replace(/Ω/g, ' אוהם'),
+    });
+    // אחרי תשובה נכונה מסמנים באיור את הבידוד הפגום
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (lab.current().id === 'find-bad' && root.querySelector<HTMLElement>('.lab-fb')!.dataset.ok === 'true') { reveal = true; paint(); }
     });
   }
 </script>
