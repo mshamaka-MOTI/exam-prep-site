@@ -227,11 +227,12 @@ function buildGate(G) {
   // זרימת זרם (מסלול נפרד לכל ענף): פס רחב מתחת לחוטים, ומעליהם נקודות שזזות
   const paths = ys.map((y) => `M${xB},${yB0} V${top} H${xL} V${y} H${xR} V${top} H${xLamp} V${bot} H${xB} V${yB0 + 26}`);
   S.glows = paths.map((d) => el('path', { d, fill: 'none', stroke: ON, 'stroke-width': 8, 'stroke-opacity': 0.28, 'stroke-linejoin': 'round' }, gs));
-  const wire = (d) => el('path', { d, fill: 'none', stroke: '#3a4152', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, gs);
-  wire(`M${xB},${yB0} V${top} H${xL}`); wire(`M${xR},${top} H${xLamp} V${yLamp - 14}`); wire(`M${xLamp},${yLamp + 14} V${bot} H${xB} V${yB0 + 26}`);
+  // אדום: מהפלוס עד המגע הראשון. כחול: אחרי המגע. שחור: חזרה למינוס. אותם צבעים כמו בשאר תרשימי האתר
+  const FEED = '#b91c1c', SW = '#1d4ed8', wire = (d, c = '#1f2937') => el('path', { d, fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round' }, gs);
+  wire(`M${xB},${yB0} V${top} H${xL}`, FEED); wire(`M${xR},${top} H${xLamp} V${yLamp - 14}`, SW); wire(`M${xLamp},${yLamp + 14} V${bot} H${xB} V${yB0 + 26}`);
   if (ys.length > 1) {
-    wire(`M${xL},${top} V${ys[1]}`); wire(`M${xR},${top} V${ys[1]}`);
-    [xL, xR].forEach((x) => el('circle', { cx: x, cy: top, r: 3, fill: '#3a4152' }, gs));
+    wire(`M${xL},${top} V${ys[1]}`, FEED); wire(`M${xR},${top} V${ys[1]}`, SW);
+    [[xL, FEED], [xR, SW]].forEach(([x, c]) => el('circle', { cx: x, cy: top, r: 3.2, fill: c }, gs));
   }
   // מצבר: קו ארוך ודק = פלוס, קו קצר ועבה = מינוס
   [[4, 13, 2], [10, 7, 4], [16, 13, 2], [22, 7, 4]].forEach(([dy, w, sw]) => el('line', { x1: xB - w, y1: yB0 + dy, x2: xB + w, y2: yB0 + dy, stroke: INK, 'stroke-width': sw }, gs));
@@ -244,12 +245,12 @@ function buildGate(G) {
   G.br.forEach((cts, k) => {
     const y = ys[k], xs = cts.length === 1 ? [172] : [118, 226];
     let x0 = xL;
-    xs.forEach((cx) => { wire(`M${x0},${y} H${cx - HL}`); x0 = cx + HL; });
-    wire(`M${x0},${y} H${xR}`);
+    xs.forEach((cx, j) => { wire(`M${x0},${y} H${cx - HL}`, j ? SW : FEED); x0 = cx + HL; });
+    wire(`M${x0},${y} H${xR}`, SW);
     cts.forEach(([inp, type], j) => {
       const cx = xs[j];
       const blade = el('line', { x1: cx - HL, y1: y, x2: cx + HL, y2: y, stroke: INK, 'stroke-width': 3.6, 'stroke-linecap': 'round' }, gs);
-      [cx - HL, cx + HL].forEach((x) => el('circle', { cx: x, cy: y, r: 3.4, fill: '#fff', stroke: INK, 'stroke-width': 1.8 }, gs));
+      [cx - HL, cx + HL].forEach((x) => el('circle', { cx: x, cy: y, r: 3, fill: INK }, gs));
       lbl(gs, cx - 24, y - 12, inp, { size: 15, bold: true, fill: INK });
       const st = lbl(gs, cx, y + 21, '', { bold: true });
       const tp = lbl(gs, cx - 24, y + 21, type, { size: 12.5, fill: type === 'NC' ? VIO : '#5b6576', bold: true, anchor: 'end' });
@@ -262,7 +263,7 @@ function buildGate(G) {
   S.lamp = el('circle', { cx: xLamp, cy: yLamp, r: 14, fill: '#fff', stroke: INK, 'stroke-width': 2 }, gs);
   el('path', { d: `M${xLamp - 9.9},${yLamp - 9.9} l19.8,19.8 m0,-19.8 l-19.8,19.8`, stroke: INK, 'stroke-width': 2 }, gs);
   S.lampTxt = lbl(gs, xLamp - 8, 322, '', { anchor: 'end', bold: true });
-  S.flows = paths.map((d) => el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 11.9', opacity: 0 }, gs));
+  S.flows = paths.map((d) => el('path', { d, fill: 'none', stroke: '#f59e0b', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 13.9', opacity: 0 }, gs));
   const types = [...new Set(G.br.flat().map((c) => c[1]))], note = { NO: 'NO: פתוח במנוחה, נסגר כשהכניסה 1', NC: 'NC: סגור במנוחה, נפתח כשהכניסה 1' };
   types.forEach((t, k) => lbl(gs, 170, 371 + k * 18, note[t], { fill: t === 'NC' ? VIO : '#5b6576' }));
   gs.setAttribute('viewBox', `0 0 340 ${types.length > 1 ? 396 : 378}`);
