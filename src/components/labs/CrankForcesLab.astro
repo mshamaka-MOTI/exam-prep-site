@@ -67,7 +67,7 @@ import { draw, LAMBDA, W, H } from '../../lib/crank-forces';
 <script>
   import { icon } from '../../lib/icons';
   import { send } from '../../lib/track';
-  import { mountHelp, noteProbe } from '../../lib/lab';
+  import { mountHelp, noteProbe, isDry } from '../../lib/lab';
   import { draw as drawScene, forces, maxAngle, LAMBDA, type Cf } from '../../lib/crank-forces';
   const root = document.querySelector<HTMLElement>('[data-lab="crank-forces"]');
   if (root) init(root);
@@ -161,7 +161,7 @@ import { draw, LAMBDA, W, H } from '../../lib/crank-forces';
         check: () => {
           const best = maxAngle(LAMBDA);
           const t = Number(theta.value);
-          if (Math.abs(t - best) <= 6) { view.hide = false; view.max = true; draw(t); return [true, `נכון! המרבי בערך ב־${best}°: שם הטלטל כמעט ניצב לזרוע (φ + β ≈ 90°). מעט <b>לפני</b> 90°, כי הטלטל נוטה. הגרף מראה איך המומנט משתנה בכל המהלך.`]; }
+          if (Math.abs(t - best) <= 6) { if (!isDry()) { view.hide = false; view.max = true; draw(t); } return [true, `נכון! המרבי בערך ב־${best}°: שם הטלטל כמעט ניצב לזרוע (φ + β ≈ 90°). מעט <b>לפני</b> 90°, כי הטלטל נוטה. הגרף מראה איך המומנט משתנה בכל המהלך.`]; }
           return [false, t < best ? 'קצת יותר. הכוח המשיקי גדל כל עוד הזווית בין הטלטל לזרוע מתקרבת ל־90°.' : 'עברתם. הכוח המשיקי מתחיל לקטון כשהזווית בין הטלטל לזרוע עוברת 90°.'];
         },
       },

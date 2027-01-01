@@ -333,7 +333,7 @@ const qHref = (id: string, group: string) => {
 </section>
 
 <script>
-  import { runLab, still, near, type Task } from '../../lib/lab';
+  import { runLab, still, near, type Task, isDry } from '../../lib/lab';
   import { diffState, radiusFromSlider, sliderForRadius, FINAL, type Mode } from '../../lib/differential';
   import { bands, drawGears, R_SIDE } from '../../lib/diff-gears';
   const root = document.querySelector<HTMLElement>('[data-lab="differential"]');
@@ -604,7 +604,7 @@ const qHref = (id: string, group: string) => {
           const d = cur();
           const ans = Math.round(2 * d.nC - d.nR);
           const ok = near(v, ans, 3);
-          if (ok) { st.hide = false; paint(); }
+          if (ok && !isDry()) { st.hide = false; paint(); }
           return [ok, ok
             ? `נכון: ${ans} סל"ד. הממוצע של שני הגלגלים = סל"ד הבית, כלומר <bdi dir="ltr">n<sub>L</sub> = 2·${Math.round(d.nC)} − ${Math.round(d.nR)}</bdi>. הגלגל החיצוני "מרוויח" בדיוק מה שהפנימי "מפסיד", והסטליט מסתובב על הציר שלו כדי לאפשר את ההפרש.`
             : `לא בדיוק. השתמשו בכלל <bdi dir="ltr">n<sub>L</sub> + n<sub>R</sub> = 2·n<sub>carrier</sub></bdi>: הבית ${Math.round(d.nC)}, הגלגל הימני ${Math.round(d.nR)}.`];

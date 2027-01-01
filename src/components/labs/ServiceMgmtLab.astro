@@ -240,7 +240,7 @@ const QFIX: Record<string, string> = { do: 'נזילת דלק במוסך', plan:
 </style>
 
 <script>
-  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import { runLab, near, pick, still, type Task, type Option, isDry } from '../../lib/lab';
   import {
     QUADS, quadOf, MX_ITEMS, dayPlan, TIME_WASTERS, NOT_WASTERS, BP_CHAPTERS, BP_ITEMS,
     LESSON_TB, totals, missingAmount, randomTB, applyError, ERRORS, RECRUIT_STEPS, TRAIN_STEPS,
@@ -422,7 +422,7 @@ const QFIX: Record<string, string> = { do: 'נזילת דלק במוסך', plan:
         prompt: () => `במוסך <bdi dir="ltr">${dayQ.techs}</bdi> טכנאים, כל אחד <bdi dir="ltr">${dayQ.hours}</bdi> שעות ביום. משאירים <bdi dir="ltr">${dayQ.margin}%</bdi> מהזמן כמרווח לתקלות לא צפויות. כמה <b>שעות תקן</b> משבצים בלוח העבודה?`,
         check: (x) => {
           const D = dayPlan(dayQ.techs, dayQ.hours, dayQ.margin, 0);
-          if (near(x, D.plan, 0.05)) { st.day.askPlan = false; paint(); return [true, `נכון! זמן זמין <bdi dir="ltr">${dayQ.techs} × ${dayQ.hours} = ${D.available} h</bdi>. מורידים <bdi dir="ltr">${dayQ.margin}%</bdi>: <bdi dir="ltr">${D.available} × ${(100 - dayQ.margin) / 100} = ${hh(D.plan)}</bdi>. השאר נשאר לתקלות.`]; }
+          if (near(x, D.plan, 0.05)) { if (!isDry()) { st.day.askPlan = false; paint(); } return [true, `נכון! זמן זמין <bdi dir="ltr">${dayQ.techs} × ${dayQ.hours} = ${D.available} h</bdi>. מורידים <bdi dir="ltr">${dayQ.margin}%</bdi>: <bdi dir="ltr">${D.available} × ${(100 - dayQ.margin) / 100} = ${hh(D.plan)}</bdi>. השאר נשאר לתקלות.`]; }
           if (near(x, D.available, 0.05)) return [false, 'זה כל הזמן הזמין. בלי מרווח, כל תקלה לא צפויה תדחה רכבים של לקוחות.'];
           if (near(x, D.margin, 0.05)) return [false, 'זה המרווח עצמו. השאלה כמה שעות <b>משבצים</b> לעבודה.'];
           if (near(x, D.available * (1 + dayQ.margin / 100), 0.05)) return [false, 'הוספתם את המרווח במקום להוריד אותו. המרווח נשאר <b>פנוי</b>.'];
@@ -483,7 +483,7 @@ const QFIX: Record<string, string> = { do: 'נזילת דלק במוסך', plan:
         check: (x) => {
           const i = st.tbAsk >= 0 ? st.tbAsk : st.tbHl, a = st.tb[i], m = missingAmount(st.tb, i), T = totals(st.tb);
           const other = a.side === 'd' ? T.credit : T.debit;
-          if (near(x, m, 0.5)) { reset({ view: 'tb', tb: st.tb, tbHl: i }); return [true, `נכון! סכום ה${a.side === 'd' ? 'זכות' : 'חובה'} <bdi dir="ltr">${num(other)}</bdi>, פחות שאר השורות בצד של החשבון: <bdi dir="ltr">${num(m)}</bdi>. עכשיו חובה = זכות.`]; }
+          if (near(x, m, 0.5)) { if (!isDry()) { reset({ view: 'tb', tb: st.tb, tbHl: i }); } return [true, `נכון! סכום ה${a.side === 'd' ? 'זכות' : 'חובה'} <bdi dir="ltr">${num(other)}</bdi>, פחות שאר השורות בצד של החשבון: <bdi dir="ltr">${num(m)}</bdi>. עכשיו חובה = זכות.`]; }
           if (near(x, other, 0.5)) return [false, 'זה סכום הצד השני כולו. מורידים ממנו את שאר השורות שבאותו צד של החשבון החסר.'];
           return [false, 'הכלל: סכום החובה = סכום הזכות. מחשבים את סכום הצד השני, ומורידים ממנו את שאר השורות בצד של החשבון.'];
         },

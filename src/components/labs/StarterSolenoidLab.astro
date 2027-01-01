@@ -327,7 +327,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
 </style>
 
 <script>
-  import { runLab, near, pick, still, type Task, type Option } from '../../lib/lab';
+  import { runLab, near, pick, still, type Task, type Option, isDry } from '../../lib/lab';
   import { stateAt, soundOf, totalRatio, crankRpm, pinionRpm, planetarySpeeds, T_CLOSE, T_OFF, T_END, type Fault, type State } from '../../lib/starter-solenoid';
   import { setFlow } from '../../lib/circuit-kit';
   const root = document.querySelector<HTMLElement>('[data-lab="starter-solenoid"]');
@@ -643,7 +643,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
         prompt: () => `הפחתה פלנטרית <bdi dir="ltr">${gq.pl}:1</bdi>, לגלגל הקטן <b>${gq.pin}</b> שיניים ולגלגל התנופה <b>${gq.fly}</b>. מה היחס הכולל בין מנוע המתנע לגל הארכובה?`,
         check: (x) => {
           const i = totalRatio(gq.pl, gq.fly, gq.pin);
-          if (near(x, i, Math.max(0.1, i * 0.005))) { st.gear.show = true; paint(); return [true, `נכון! <bdi dir="ltr">i = ${gq.pl} · ${gq.fly} / ${gq.pin} ≈ ${i.toFixed(1)}</bdi>. מנוע המתנע מסתובב פי ${i.toFixed(0)} בערך מהר יותר מגל הארכובה, והמומנט גדל באותו יחס (בלי הפסדים).`]; }
+          if (near(x, i, Math.max(0.1, i * 0.005))) { if (!isDry()) { st.gear.show = true; paint(); } return [true, `נכון! <bdi dir="ltr">i = ${gq.pl} · ${gq.fly} / ${gq.pin} ≈ ${i.toFixed(1)}</bdi>. מנוע המתנע מסתובב פי ${i.toFixed(0)} בערך מהר יותר מגל הארכובה, והמומנט גדל באותו יחס (בלי הפסדים).`]; }
           if (near(x, gq.fly / gq.pin, 0.1)) return [false, `זה רק היחס בין הגלגל הקטן לגלגל התנופה (<bdi dir="ltr">${gq.fly} / ${gq.pin}</bdi>). שכחתם את ההפחתה הפלנטרית: כופלים גם ב־${gq.pl}.`];
           if (near(x, gq.pin / gq.fly * gq.pl, 0.02) || near(x, 1 / i, 0.01)) return [false, 'הפכתם את השבר. גלגל התנופה גדול, ולכן מסתובב לאט: שיני גלגל התנופה במונה.'];
           return [false, 'יחס כולל = הפחתה פלנטרית × שיני גלגל התנופה ÷ שיני הגלגל הקטן.'];
@@ -655,7 +655,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
         prompt: () => `מנוע המתנע ב־<bdi dir="ltr">${nf(gq.rpm)}</bdi> סל״ד, הפחתה פלנטרית <bdi dir="ltr">${gq.pl}:1</bdi>, גלגל קטן עם ${gq.pin} שיניים וגלגל תנופה עם ${gq.fly}. באיזה סל״ד מסתובב גל הארכובה?`,
         check: (x) => {
           const n = crankRpm(gq.rpm, gq.pl, gq.fly, gq.pin), zp = pinionRpm(gq.rpm, gq.pl);
-          if (near(x, n, Math.max(2, n * 0.01))) { st.gear.show = true; paint(); return [true, `נכון! הגלגל הקטן: <bdi dir="ltr">${nf(gq.rpm)} / ${gq.pl} = ${nf(zp)}</bdi> סל״ד. גל הארכובה: <bdi dir="ltr">${nf(zp)} / (${gq.fly} / ${gq.pin}) ≈ ${nf(n)}</bdi> סל״ד. בשיעור התחום הדרוש הוא בערך 100–300 סל״ד.`]; }
+          if (near(x, n, Math.max(2, n * 0.01))) { if (!isDry()) { st.gear.show = true; paint(); } return [true, `נכון! הגלגל הקטן: <bdi dir="ltr">${nf(gq.rpm)} / ${gq.pl} = ${nf(zp)}</bdi> סל״ד. גל הארכובה: <bdi dir="ltr">${nf(zp)} / (${gq.fly} / ${gq.pin}) ≈ ${nf(n)}</bdi> סל״ד. בשיעור התחום הדרוש הוא בערך 100–300 סל״ד.`]; }
           if (near(x, zp, 2)) return [false, `זה סל״ד הגלגל הקטן, אחרי התמסורת הפלנטרית. עכשיו מחלקים גם ביחס שבין הגלגל הקטן לגלגל התנופה (<bdi dir="ltr">${gq.fly} / ${gq.pin}</bdi>).`];
           if (near(x, gq.rpm / (gq.fly / gq.pin), 3)) return [false, `שכחתם את ההפחתה הפלנטרית: מחלקים גם ב־${gq.pl}.`];
           return [false, 'סל״ד גל הארכובה = סל״ד המנוע ÷ (הפחתה פלנטרית × שיני גלגל התנופה ÷ שיני הגלגל הקטן).'];

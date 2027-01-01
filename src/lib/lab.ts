@@ -30,7 +30,14 @@ export const near = (x: number, y: number, tol: number) => {
   return Math.abs(x - y) <= tol;
 };
 /** הרמז והפתרון של משימת חישוב, מתוך check (או מ־hint ו־solve של המשימה) */
+let dry = false;
+/** נכון רק כשהרמז והפתרון המודרך מחשבים את התשובה. check שגם מצייר את הפתרון בודק את זה, כדי שלחיצה על "רמז" לא תגלה אותו. */
+export const isDry = () => dry;
 export function helpFor(t: Task): { hint: string; answer: number | null; why: string } {
+  dry = true;
+  try { return helpOf(t); } finally { dry = false; }
+}
+function helpOf(t: Task): { hint: string; answer: number | null; why: string } {
   let hint = t.hint?.() ?? '', answer: number | null = null, why = '';
   if (!t.check) return { hint, answer, why };
   const seen: number[] = [];

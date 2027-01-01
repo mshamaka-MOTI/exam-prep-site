@@ -181,7 +181,7 @@ const RY = (i: number) => 58 + i * 30;
 </style>
 
 <script>
-  import { runLab, near, pick, type Task, type Option } from '../../lib/lab';
+  import { runLab, near, pick, type Task, type Option, isDry } from '../../lib/lab';
   import { LESSON_PARTS, DEMO_PARTS, analyze, summary, laborPrice, quoteTotal, utilization, efficiency, productivity, type Part, type Cls } from '../../lib/paretoAbc';
   const root = document.querySelector<HTMLElement>('[data-lab="pareto-abc"]');
   if (root) init(root);
@@ -287,7 +287,7 @@ const RY = (i: number) => 58 + i * 30;
         check: (x) => {
           const sum = A.rows.slice(0, kk).reduce((s, r) => s + r.value, 0), c = (sum / A.total) * 100;
           const ok = near(x, c, 0.15);
-          if (ok) { st.nocum = false; paint(); }
+          if (ok && !isDry()) { st.nocum = false; paint(); }
           if (ok) return [true, `נכון! <bdi dir="ltr">${A.rows.slice(0, kk).map((r) => r.value.toLocaleString('en-US')).join(' + ')} = ${sum.toLocaleString('en-US')}</bdi>, ו־<bdi dir="ltr">${sum.toLocaleString('en-US')} / ${A.total.toLocaleString('en-US')} = ${pc(c)}</bdi>. הקו המצטבר מוצג עכשיו.`];
           if (near(x, A.rows[kk - 1].share, 0.15)) return [false, 'זה האחוז של שורה אחת בלבד. "מצטבר" = סכום כל השורות מהראשונה עד השורה הזו.'];
           return [false, 'מחברים את הערכים של השורות העליונות, מחלקים בערך הכולל, וכופלים ב־100.'];
@@ -352,7 +352,7 @@ const RY = (i: number) => 58 + i * 30;
         prompt: () => `${st.q.job}: זמן התקן לפי היצרן <bdi dir="ltr">${qx.std} h</bdi>, ומחיר שעת עבודה <bdi dir="ltr">${nis(qx.rate)}</bdi>. מה מחיר העבודה בהצעת המחיר?`,
         check: (x) => {
           const L = laborPrice(qx.std, qx.rate);
-          if (near(x, L, 0.5)) { paint(); return [true, `נכון! מחיר עבודה = זמן תקן × מחיר שעה = <bdi dir="ltr">${qx.std} × ${qx.rate} = ${nis(L)}</bdi>. מחשבים לפי זמן התקן, לא לפי הזמן שהעבודה לקחה בפועל.`]; }
+          if (near(x, L, 0.5)) { if (!isDry()) { paint(); } return [true, `נכון! מחיר עבודה = זמן תקן × מחיר שעה = <bdi dir="ltr">${qx.std} × ${qx.rate} = ${nis(L)}</bdi>. מחשבים לפי זמן התקן, לא לפי הזמן שהעבודה לקחה בפועל.`]; }
           if (near(x, qx.act * qx.rate, 0.5)) return [false, 'חישבתם לפי הזמן <b>בפועל</b>. מחיר העבודה בהצעה נקבע לפי <b>זמן התקן</b>.'];
           return [false, 'מחיר עבודה = זמן תקן (שעות) × מחיר שעת עבודה.'];
         },
@@ -363,7 +363,7 @@ const RY = (i: number) => 58 + i * 30;
         prompt: () => `${st.q.job}: זמן תקן <bdi dir="ltr">${qx.std} h</bdi>, מחיר שעה <bdi dir="ltr">${nis(qx.rate)}</bdi>, וחלקים ב־<bdi dir="ltr">${nis(qx.parts)}</bdi>. מה הסכום הכולל בהצעת המחיר?`,
         check: (x) => {
           const L = laborPrice(qx.std, qx.rate), Tt = quoteTotal(qx.std, qx.rate, qx.parts);
-          if (near(x, Tt, 0.5)) { paint(); return [true, `נכון! <bdi dir="ltr">${qx.std} × ${qx.rate} = ${nis(L)}</bdi> עבודה, ועוד <bdi dir="ltr">${nis(qx.parts)}</bdi> חלקים: <bdi dir="ltr">${nis(Tt)}</bdi>. לפי סעיף 132 ההצעה מפרטת פעולות, שעות עבודה צפויות, חלקים ותשלומים.`]; }
+          if (near(x, Tt, 0.5)) { if (!isDry()) { paint(); } return [true, `נכון! <bdi dir="ltr">${qx.std} × ${qx.rate} = ${nis(L)}</bdi> עבודה, ועוד <bdi dir="ltr">${nis(qx.parts)}</bdi> חלקים: <bdi dir="ltr">${nis(Tt)}</bdi>. לפי סעיף 132 ההצעה מפרטת פעולות, שעות עבודה צפויות, חלקים ותשלומים.`]; }
           if (near(x, L, 0.5)) return [false, 'זה רק מחיר העבודה. מוסיפים את מחיר החלקים.'];
           return [false, 'הצעת מחיר = זמן תקן × מחיר שעה + מחיר החלקים.'];
         },
@@ -392,7 +392,7 @@ const RY = (i: number) => 58 + i * 30;
         check: (x) => {
           const Q = st.q, v = { util: utilization(Q.worked, Q.att), eff: efficiency(Q.done, Q.worked), prod: productivity(Q.done, Q.att) };
           const f = { util: `${Q.worked} / ${Q.att}`, eff: `${Q.done} / ${Q.worked}`, prod: `${Q.done} / ${Q.att}` };
-          if (near(x, v[mk], 0.6)) { paint(); return [true, `נכון! <bdi dir="ltr">${f[mk]} = ${pc(v[mk])}</bdi>. ${mk === 'eff' && v.eff > 100 ? 'מעל 100%: הוא מהיר מזמן התקן.' : mk === 'util' ? 'ניצולת לא יכולה לעבור 100%.' : 'פריון = ניצולת × יעילות.'}`]; }
+          if (near(x, v[mk], 0.6)) { if (!isDry()) { paint(); } return [true, `נכון! <bdi dir="ltr">${f[mk]} = ${pc(v[mk])}</bdi>. ${mk === 'eff' && v.eff > 100 ? 'מעל 100%: הוא מהיר מזמן התקן.' : mk === 'util' ? 'ניצולת לא יכולה לעבור 100%.' : 'פריון = ניצולת × יעילות.'}`]; }
           const other = (Object.keys(v) as (keyof typeof v)[]).find((k) => k !== mk && near(x, v[k], 0.6));
           if (other) return [false, `זה מדד אחר (<bdi dir="ltr">${f[other]}</bdi>). ניצולת = עבודה ÷ נוכחות, יעילות = תקן ÷ עבודה, פריון = תקן ÷ נוכחות.`];
           return [false, 'ניצולת = עבודה על רכבים ÷ נוכחות. יעילות = שעות תקן ÷ עבודה על רכבים. פריון = שעות תקן ÷ נוכחות. כפול 100.'];

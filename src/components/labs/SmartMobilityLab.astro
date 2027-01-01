@@ -385,7 +385,7 @@ const houses = [290, 210, 130, 50];
 </style>
 
 <script>
-  import { runLab, near, fmt, still, type Task, type Option } from '../../lib/lab';
+  import { runLab, near, fmt, still, type Task, type Option, isDry } from '../../lib/lab';
   import { MICRO_VMAX, tripMinutes, cost, breakEven, cheaper, randomTariffs, carpool, energyWh, energyKwh, rangeKm, rcdTrips, perKm, RULES, type Tariff, type RuleId } from '../../lib/smartMobility';
   const root = document.querySelector<HTMLElement>('[data-lab="smart-mobility"]');
   if (root) init(root);
@@ -665,7 +665,7 @@ const houses = [290, 210, 130, 50];
         prompt: () => `ארבעה עובדים גרים קרוב זה לזה. המרחק לעבודה ${B(st.cp.km + ' km')} לכל כיוון, נסיעה עולה ${B(st.cp.price + ' ₪')} לק"מ, ויש 22 ימי עבודה בחודש. בנסיעה משותפת (carpool) כל אחד מסיע רבע מהימים. כמה משלם כל אחד <b>בחודש</b>?`,
         check: (x) => {
           const { km, price, days } = st.cp, c = carpool(km, price, days, 4);
-          if (near(x, c.share, 0.5)) { st.cpShow = true; paint(); return [true, `נכון! לבד: ${B(`2 · ${km} · ${price} · 22 = ${fmt(c.alone)} ₪`)}. ביחד כל אחד משלם רבע: ${B(fmt(c.share) + ' ₪')}, וחוסך ${B(fmt(c.saved) + ' ₪')} בחודש.`]; }
+          if (near(x, c.share, 0.5)) { if (!isDry()) { st.cpShow = true; paint(); } return [true, `נכון! לבד: ${B(`2 · ${km} · ${price} · 22 = ${fmt(c.alone)} ₪`)}. ביחד כל אחד משלם רבע: ${B(fmt(c.share) + ' ₪')}, וחוסך ${B(fmt(c.saved) + ' ₪')} בחודש.`]; }
           if (near(x, c.alone, 0.5)) return [false, 'זו העלות כשנוסעים לבד. כל אחד מסיע רק רבע מהימים, ולכן משלם רבע.'];
           if (near(x, c.share / 2, 0.5)) return [false, 'שכחתם הלוך וחזור: בכל יום נוסעים את המרחק פעמיים.'];
           return [false, 'לבד: מרחק הלוך וחזור · מחיר לק"מ · ימי עבודה. ואז חלקי 4.'];
