@@ -61,6 +61,7 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 @media (min-width: 900px) {
   body:not([data-layout="figure"]) .card svg { max-height: max(300px, calc(100vh - 290px)); }
 }
+.bar .t, .reads dd { unicode-bidi: plaintext; } /* "0.3 s" משמאל לימין, "350 סל"ד" מימין לשמאל */
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ GATES.forEach((G) => { G.rows = G.n === 2 ? [[0, 0], [0, 1], [1, 0], [1, 1]] : [
 // מצב ברגע t: השורה, הכניסות (עם השהיה קצרה בזמן שהמתג זז) והמוצא
 function stateAt(G, t) {
   const r = clamp(Math.floor(t / ROW), 0, G.rows.length - 1), tin = t - r * ROW;
-  const p = (r + G.rows.length - 1) % G.rows.length;
+  const p = r ? r - 1 : 0; // בשורה הראשונה אין שורה קודמת: לא מציגים ערכים של השורה האחרונה
   const [a, b] = G.rows[r], [pa, pb] = G.rows[p];
   const u = sm(0, 0.35, tin), live = tin >= 0.3;
   const ea = live ? a : pa, eb = live ? b : pb;
