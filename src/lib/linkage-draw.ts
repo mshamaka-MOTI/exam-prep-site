@@ -20,10 +20,11 @@ const f1 = (n: number) => (Math.abs(n) < 0.05 ? '0.0' : (n > 0 ? '+' : '−') + 
 // מה מצויר בכל רגע: מצב המתלה במהמורה
 export function state(s: Su) {
   let { zl, zr } = bump(s.t, s.both);
+  const road = zr; // הכביש מתחת לגלגל הימני: המוט המייצב מרים את הגלגל, לא את הכביש
   // מוט מייצב במתלה נפרד: מהמורה בצד אחד מושכת מעט גם את הצד השני (דרך המרכב)
   if (s.bar && independent(s.type) && !s.both) zr += 0.25 * zl;
   const p = poses(s.type, zl, zr);
-  return { zl, zr, ...p, twist: barTwist(zl, zr) };
+  return { zl, zr, road, ...p, twist: barTwist(zl, zr) };
 }
 
 const line = (a: [number, number], b: [number, number], cls: string) => `<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" class="${cls}"/>`;
@@ -200,13 +201,14 @@ export function scene(s: Su): string {
     if (s.names !== false) o += (ax ? '' : `<path d="M192 144V${n1(y - 3)}" class="su-ld"/>`) + `<text x="${ax ? CX : 192}" y="${n1(ax ? y + 17 : 140)}" text-anchor="middle" class="su-lbl">${tw > 1 ? 'מוט מייצב (מתפתל)' : 'מוט מייצב'}</text>`;
   }
   const k = ind ? 2.5 : 1;
-  o += wheel(st.l, -1, st.zl, k) + wheel(st.r, 1, st.zr, k);
+  o += wheel(st.l, -1, st.zl, k) + wheel(st.r, 1, st.road, k);
   if (s.names !== false) o += names(s, st.r, axleY, Rc[1] + 0.06 * S);
+  const lift = st.zr - st.road > 0.01; // המוט מעביר חלק מהתנועה גם לגלגל השני
   // ערכים ליד הגלגלים
   const lab = (sx: 1 | -1, pose: Pose) => `<text x="${CX + sx * 0.72 * S}" y="18" text-anchor="middle" class="su-val">קמבר ${iso(f1(pose.camber) + "°")}</text>`;
   o += lab(-1, st.l) + lab(1, st.r);
   o += `<text x="${CX}" y="18" text-anchor="middle" class="su-lbl">מבט מאחור</text>`;
-  o += `<text x="${CX}" y="${GY + 24}" text-anchor="middle" class="su-lbl">${s.names === false ? 'איזה מתלה זה?' : `${ind ? 'מתלה נפרד (בלתי תלוי)' : s.type === 'twist' ? 'מתלה חצי תלוי' : 'מתלה תלוי'} · כ־${UNSPRUNG[s.type]} ק"ג לא מוקפצים לגלגל`}</text>`;
+  o += `<text x="${CX}" y="${GY + 24}" text-anchor="middle" class="su-lbl">${s.names === false ? 'איזה מתלה זה?' : lift ? 'המוט מרים מעט גם את הגלגל הימני, ומוריד ממנו עומס' : `${ind ? 'מתלה נפרד (בלתי תלוי)' : s.type === 'twist' ? 'מתלה חצי תלוי' : 'מתלה תלוי'} · כ־${UNSPRUNG[s.type]} ק"ג לא מוקפצים לגלגל`}</text>`;
   return o;
 }
 
