@@ -1,6 +1,13 @@
 ---
 // מעבדה: חיישן מהירות גלגל אקטיבי (ABS) מסוג הול בתלת־ממד (public/labs/abs-3d/, מנגנון abs3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+import { resistor, ground } from '../../lib/symbols';
+// התרשים השטוח: הטבעת פרוסה לקו ישר, 60 יחידות לכל קוטב, והחיישן ב־x = 130. v = כמה זוגות קטבים עברו מול החיישן:
+// בחצי הראשון של כל זוג קוטב N מול השבב, ובחצי השני קוטב S, כמו במודל.
+const POLES = Array.from({ length: 9 }, (_, j) => ({ x: (j - 3) * 60, n: j % 2 === 1 }));
+const SIG = 'M-180 244' + POLES.map(({ x, n }) => `V${n ? 212 : 244}H${x + 60}`).join('');
+const up = (x: number) => `M${x} 149V128M${x - 4} 134L${x} 127L${x + 4} 134`, down = (x: number) => `M${x} 125V147M${x - 4} 141L${x} 148L${x + 4} 141`;
 ---
 <Lab3d
   id="abs-3d"
@@ -14,7 +21,7 @@ import Lab3d from './Lab3d.astro';
   sizeKB={205}
   posterW={760}
   posterH={470}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: הטבעת המגנטית במסב הגלגל, עם קטבי N (אדום) ו־S (כחול) לסירוגין, החיישן ושבב ההול שבקצה שלו (בלי מגנט: המגנטים בטבעת), שני החוטים ויחידת ה־ABS, והדיסק והקליפר. בעיגול רואים בהגדלה את שכבת ההול: קוטב N נותן שדה שנכנס למסך (⊗), וקוטב S שדה שיוצא ממנו (⊙). גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: הטבעת המגנטית במסב הגלגל, עם קטבי N (אדום) ו־S (כחול) לסירוגין, החיישן ושבב ההול שבקצה שלו (בלי מגנט: המגנטים בטבעת), שני החוטים ויחידת ה־ABS, והדיסק והקליפר. בעיגול רואים בהגדלה את שכבת ההול: קוטב N נותן שדה שנכנס למסך (⊗), וקוטב S שדה שיוצא ממנו (⊙). אפשר לסובב את המודל עם האצבע או עם העכבר. בטלפון מוצגות בכל שלב רק התוויות של החלקים שמדברים עליהם בשלב הזה."
   question={{
     q: 'הרכב נעצר לגמרי, והגלגל עומד. מה מחשב ה־ABS מקבל מחיישן מהירות גלגל אקטיבי?',
     options: [{ label: 'זרם ברמה אחת קבועה (7 או 14 mA)', ok: true }, { label: 'אין אות בכלל, כמו בחיישן פסיבי', ok: false }],
@@ -57,4 +64,81 @@ import Lab3d from './Lab3d.astro';
       { id: '737913/2024-spring/q02', t: 'ESP ו־ABS: היגוי חסר ויתר' },
     ],
   }}
-/>
+>
+  <Flat3d name="abs" title="מקרוב: הקוטב, השבב והזרם" group="איזה קוטב מול השבב" range={{ label: 'סובבו את הטבעת', min: 0, max: 3, step: 0.01 }}
+    states={[{ b: 'קוטב N מול השבב', v: 0.25 }, { b: 'קוטב S מול השבב', v: 0.75 }]}>
+    <svg viewBox="0 0 360 262" role="img" aria-label="תרשים: טבעת מגנטית עם קטבי N ו־S לסירוגין, פרוסה לקו ישר, עוברת מתחת לחיישן. בקצה החיישן שבב הול. חוט אחד מביא לחיישן הזנה ממחשב ABS, והחוט השני מחזיר את הזרם דרך נגד מדידה להארקה. מתחת לטבעת האות: 14 מיליאמפר מול קוטב N ו־7 מיליאמפר מול קוטב S." direction="rtl">
+      <g class="ab-move">
+        {POLES.map(({ x, n }) => (
+          <g>
+            <rect class={n ? 'ab-n' : 'ab-s'} x={x} y="150" width="60" height="36" />
+            <text class="m ab-l" x={x + 30} y="174">{n ? 'N' : 'S'}</text>
+            <path class="ab-arc" d={`M${x + 32} 149C${x + 40} 129 ${x + 80} 129 ${x + 88} 149`} />
+            <path class="ab-tip" d="M5 0L-4 -4.5V4.5Z" transform={`translate(${x + 60} 134) rotate(${n ? 0 : 180})`} />
+          </g>
+        ))}
+        <path class="ab-sig" d={SIG} />
+      </g>
+      <path class="ab-mid" d="M130 187V254" />
+      <circle class="ab-dot" cx="130" cy="212" r="5.5" />
+      <rect x="302" y="188" width="58" height="74" fill="#fff" />
+      <text x="354" y="217" direction="ltr" text-anchor="end">14 mA</text><text x="354" y="249" direction="ltr" text-anchor="end">7 mA</text>
+      <rect class="ab-clear" x="104" y="124" width="52" height="25" />
+      <g class="ab-f up">{[116, 130, 144].map((x) => <path d={up(x)} />)}</g>
+      <g class="ab-f down">{[116, 130, 144].map((x) => <path d={down(x)} />)}</g>
+      <rect class="ab-body" x="102" y="12" width="56" height="112" rx="5" />
+      <rect class="ab-chip" x="110" y="104" width="40" height="17" rx="2" />
+      <text class="m ab-l" x="130" y="58">חיישן</text>
+      <text class="m" x="50" y="100">שבב הול</text><path class="ld" d="M78 104L110 112" />
+      <rect class="ab-ecu" x="248" y="8" width="104" height="118" rx="6" />
+      <path class="ab-w pos" d="M158 40H270" /><path class="ab-w neg" d="M158 68H276" />
+      <g set:html={resistor(276, 88, { v: true }) + ground(276, 108)} />
+      <path class="ab-i" d="M196 40l10 -6v12Z" /><path class="ab-i" d="M210 68l-10 -6v12Z" />
+      <text class="m" x="300" y="26">מחשב ABS</text>
+      <text class="m" x="305" y="45" direction="ltr">+12 V</text>
+      <text class="m" x="318" y="85">נגד</text><text class="m" x="318" y="101">מדידה</text>
+      <text class="m big ab-v" x="203" y="60" direction="ltr"></text>
+      <text class="m" x="203" y="26">הזנה</text><text class="m" x="203" y="90">אות וחזרה</text>
+    </svg>
+    <p slot="after" class="muted">הטבעת מצוירת כאן פרוסה לקו ישר. הזרם נמדד במחשב כמתח על נגד המדידה. הערכים 7 ו־<bdi dir="ltr">14 mA</bdi> מקובלים בחיישנים אקטיביים עם שני חוטים. איזה קוטב נותן את הזרם הגבוה תלוי בחיישן.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .f3 .ab-n { fill: #dc2626; stroke: #fff; stroke-width: 1.5; }
+  .f3 .ab-s { fill: #2563eb; stroke: #fff; stroke-width: 1.5; }
+  .f3 .ab-l { fill: #fff; font-weight: 800; }
+  .f3 .ab-arc { fill: none; stroke: #a21caf; stroke-width: 1.4; }
+  .f3 .ab-tip { fill: #a21caf; }
+  .f3 .ab-clear { fill: #fff; }
+  .f3 .ab-f path { fill: none; stroke: #a21caf; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .f3 .ab-sig { fill: none; stroke: #15803d; stroke-width: 2.6; stroke-linejoin: round; }
+  .f3 .ab-mid { stroke: #475569; stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .f3 .ab-dot { fill: #15803d; stroke: #fff; stroke-width: 2; }
+  .f3 .ab-body { fill: #475569; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .ab-chip { fill: #93c5fd; stroke: #1f2937; stroke-width: 1.6; }
+  .f3 .ab-ecu { fill: #f1f5f9; stroke: #475569; stroke-width: 1.6; }
+  .f3 .ab-w { fill: none; stroke-width: 2.4; }
+  .f3 .ab-w.pos { stroke: #b91c1c; } .f3 .ab-w.neg { stroke: #1f2937; }
+  .f3 [data-hi='1'] .ab-w { stroke-width: 5; }
+  .f3 .ab-i { fill: #92400e; stroke: #fff; stroke-width: 1; }
+  .f3 .ab-v { fill: #92400e; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  flat3d('abs', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const u = s.v - Math.floor(s.v), b = Math.sin(2 * Math.PI * u), hi = b >= 0;
+    $('.ab-move').setAttribute('transform', `translate(${(130 - u * 120).toFixed(1)} 0)`);
+    $('.ab-dot').setAttribute('cy', hi ? '212' : '244');
+    $('svg').setAttribute('data-hi', hi ? '1' : '0');
+    $('.ab-f.up').setAttribute('opacity', Math.max(0, b).toFixed(2));
+    $('.ab-f.down').setAttribute('opacity', Math.max(0, -b).toFixed(2));
+    $('.ab-clear').setAttribute('opacity', Math.min(1, Math.abs(b) * 1.5).toFixed(2));
+    put($('.ab-v'), hi ? '14 mA' : '7 mA');
+    const now = hi ? 'קוטב N מול השבב: השדה נכנס אל השבב, והזרם הוא \u206614 mA\u2069.' : 'קוטב S מול השבב: השדה הפוך, יוצא מהשבב, והזרם הוא \u20667 mA\u2069.';
+    const more = s.live && s.k === 3 ? ' הגלגל עומד, ולכן האות לא משתנה.' : s.live ? ` תדר האות במציאות: \u2066${s.r('תדר במציאות')}\u2069.` : ' כל זוג קטבים שעובר נותן פולס אחד.';
+    put($('.f3-t'), now + more);
+  }, (sheet) => sheet.mech.flat(sheet.state));
+</script>

@@ -1,0 +1,44 @@
+---
+// תרשים שטוח מתחת למעבדת תלת־ממד (נכנס ל־slot של Lab3d). הציור עצמו מגיע ב־slot, והמצבים מ־states.
+// at: הרגע במודל שהכפתור מעביר אליו (בלי at הכפתורים נעלמים כשהמודל נטען). v: המיקום בתרשים (אם הוא שונה מ־at). ההתנהגות: src/lib/flat3d.ts
+interface Props {
+  name: string;
+  title: string;
+  group: string;      // שם קבוצת הכפתורים, לקורא מסך
+  states: { b: string; at?: number; k?: number; v?: number }[];
+  start?: number;
+  range?: { label: string; min: number; max: number; step: number };
+}
+const { name, title, group, states, start = 0, range } = Astro.props;
+---
+<figure class="f3" data-flat={name} data-start={states[start].k ?? start}>
+  <h3>{title}</h3>
+  <div class="lab-btns f3-btns" role="group" aria-label={group} data-js-only hidden>
+    {states.map((s, k) => <button type="button" class="btn option" data-k={s.k ?? k} data-at={s.at} data-v={s.v} aria-pressed={k === start ? 'true' : 'false'}>{s.b}</button>)}
+  </div>
+  <slot />
+  {range && <label class="f3-range" data-js-only hidden><span>{range.label}</span><input type="range" min={range.min} max={range.max} step={range.step} dir="ltr" /></label>}
+  <p class="f3-t" aria-live="polite"></p>
+  <p class="f3-follow muted" hidden>התרשים עוקב עכשיו אחרי המודל.{states[0].at !== undefined && ' הכפתורים מעבירים את המודל לאותו רגע.'}</p>
+  <slot name="after" />
+</figure>
+
+<style is:global>
+  .f3 { margin: 14px 0 0; }
+  .f3 [hidden] { display: none; }
+  .f3 h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .f3 p { margin: 6px 0 0; }
+  .f3 .muted { font-size: 0.92rem; }
+  .f3 svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 8px auto 0; color: #1f2937; background: #fff; border: 1px solid var(--line); border-radius: var(--r-3); }
+  .f3 .btn { min-height: 44px; }
+  .f3 [aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .f3-range { display: flex; align-items: center; gap: 10px; max-width: 480px; margin: 4px auto 0; font-size: 0.95rem; }
+  .f3-range input { flex: 1; min-height: 44px; margin: 0; }
+  .f3 text { font-size: 13.5px; font-weight: 600; fill: #1f2937; }
+  .f3 .m { text-anchor: middle; }
+  .f3 .b { font-weight: 800; }
+  .f3 .big { font-size: 17px; font-weight: 800; }
+  .f3 .halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .f3 .ld { fill: none; stroke: #64748b; stroke-width: 1.2; }
+  .f3 .off { display: none; }
+</style>
