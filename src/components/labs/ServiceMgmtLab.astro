@@ -12,6 +12,14 @@ const QIDS = Object.keys(QBOX) as QuadId[];
 const TB_ROWS = Array.from({ length: 10 }, (_, i) => i);
 const STEP_ROWS = Array.from({ length: 5 }, (_, i) => i);
 const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
+// לכל רבע ציור קבוע ודוגמה קבועה (לא מתוך המשימות שממיינים, כדי לא לגלות את התשובה)
+const QPIC: Record<string, string> = {
+  do: '<path d="M0 -18L21 18H-21Z"/><path d="M0 -6V6M0 11.5V12"/>',
+  plan: '<rect x="-20" y="-15" width="40" height="33" rx="3"/><path d="M-20 -5H20M-10 -19V-11M10 -19V-11M-11 3H-5M0 3H6M-11 11H-5M0 11H6"/>',
+  deleg: '<circle cx="-24" cy="-9" r="6"/><path d="M-35 17V9a11 9 0 0 1 22 0V17Z"/><circle cx="24" cy="-9" r="6"/><path d="M13 17V9a11 9 0 0 1 22 0V17Z"/><path d="M9 -9H-9M-3 -14L-9 -9L-3 -4"/>',
+  drop: '<path d="M-13 -9L-10 18H10L13 -9ZM-18 -9H18M-6 -9V-15H6V-9M-4 -2V11M4 -2V11"/>',
+};
+const QFIX: Record<string, string> = { do: 'נזילת דלק במוסך', plan: 'סידור מחסן החלקים', deleg: 'קבלת משלוח בשער', drop: 'גלילה ברשתות' };
 ---
 
 <section class="lab card" data-lab="service-mgmt" data-step-title="התנסות: ניהול מרכז שירות">
@@ -39,10 +47,12 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
             return (
               <g class="lab-hot sm-quad" data-part={id} data-sq={id}>
                 <rect x={x} y={y} width="150" height="160" rx="8" class={`sm-q sm-q-${id}`} />
-                <text x={x + 75} y={y + 34} class="wd-t wd-b sm-mid sm-act">{QUADS[id].action}</text>
-                <text x={x + 75} y={y + 70} class="wd-t sm-mid sm-ex">{QUADS[id].ex[0]}</text>
-                <text x={x + 75} y={y + 92} class="wd-t sm-mid sm-ex">{QUADS[id].ex[1]}</text>
-                {id === 'plan' && <text x={x + 75} y={y + 136} class="wd-t sm-mid sm-ex sm-val">כאן רוב הערך</text>}
+                <text x={x + 75} y={y + 24} class="wd-t wd-b sm-mid sm-act">{QUADS[id].action}</text>
+                <g transform={`translate(${x + 75} ${y + 54})`} class="sm-pic" set:html={QPIC[id]} />
+                <text x={x + 75} y={y + 95} class="wd-t sm-mid sm-ex0">{QFIX[id]}</text>
+                <text x={x + 75} y={y + 115} class="wd-t sm-mid sm-ex">{QUADS[id].ex[0]}</text>
+                <text x={x + 75} y={y + 133} class="wd-t sm-mid sm-ex">{QUADS[id].ex[1]}</text>
+                {id === 'plan' && <text x={x + 75} y={y + 153} class="wd-t sm-mid sm-ex sm-val">כאן רוב הערך</text>}
               </g>
             );
           })}
@@ -116,7 +126,7 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
           <rect x="14" y="374" width="332" height="44" rx="8" class="sm-status" data-st="box" />
           <text x="334" y="401" class="wd-t wd-b sm-end" data-st="t">מאוזן</text>
           <text x="26" y="401" class="sm-num" direction="ltr" data-st="n"></text>
-          <text x="340" y="444" class="wd-t wd-s sm-end sm-sm">ממנו מכינים:</text>
+          <text x="340" y="444" class="wd-t wd-s sm-end sm-sm">ממנו מכינים:&rlm;</text>
           <rect x="132" y="428" width="118" height="28" rx="6" class="wd-box" />
           <text x="191" y="447" class="wd-t sm-mid sm-sm">דוח רווח והפסד</text>
           <rect x="14" y="428" width="110" height="28" rx="6" class="wd-box" />
@@ -163,6 +173,7 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
     </figure>
 
     <div class="lab-side" data-js-only hidden>
+      <h3 class="sm-topic"></h3>
       <ol class="lab-dots" aria-label="משימות"></ol>
       <p class="lab-prompt" aria-live="polite"></p>
       <div class="lab-input"></div>
@@ -190,7 +201,10 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
   .sm [hidden] { display: none; }
   .sm .sm-end { text-anchor: end; }
   .sm .sm-mid { text-anchor: middle; }
-  .sm .sm-sm { font-size: 12px; }
+  .sm .sm-sm { font-size: 13px; }
+  .sm .sm-pic { fill: #fff; stroke: #1f2937; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .sm-topic { margin: 0 0 6px; font-size: 1rem; }
+  .lab-dots .sm-first { margin-inline-start: 12px; }
   .sm .sm-num { font: 700 13px ui-monospace, Consolas, monospace; fill: #1f2937; }
   .sm .sm-q { stroke: #1f2937; stroke-width: 1.4; }
   .sm .sm-q-do { fill: #fee2e2; }
@@ -199,9 +213,9 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
   .sm .sm-q-drop { fill: #f1f5f9; }
   .sm .sm-q-hyg { fill: #f1f5f9; }
   .sm .sm-q-mot { fill: #dcfce7; }
-  .sm .sm-ex { font-size: 12.5px; font-weight: 500; }
+  .sm .sm-ex { font-size: 13px; font-weight: 500; }
   .sm .sm-val { fill: #1d4ed8; font-weight: 700; }
-  .sm.sm-noex .sm-ex, .sm.sm-noli .sm-li, .sm.sm-nowhat .sm-what, .sm.sm-nowl [data-wl] { display: none; }
+  .sm.sm-noex .sm-ex, .sm.sm-noli .sm-li, .sm.sm-nowhat .sm-what, .sm.sm-nowl [data-wl], .sm.sm-noval .sm-val { display: none; }
   .sm .sm-quad.sm-hl .sm-q { stroke: #2563eb; stroke-width: 4; }
   .sm .sm-cardbox { fill: #fff; stroke: #2563eb; stroke-width: 2; stroke-dasharray: 6 3; }
   .sm .sm-bar-bg { fill: #e2e8f0; }
@@ -212,7 +226,8 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
   .sm .sm-dot-bad { fill: #dc2626; }
   .sm .sm-row { fill: #f8fafc; stroke: #94a3b8; }
   .sm .sm-badge { fill: #1e3a8a; }
-  .sm .sm-bn { font: 700 12px ui-monospace, Consolas, monospace; fill: #fff; }
+  .sm .sm-bn { font: 700 13px ui-monospace, Consolas, monospace; fill: #fff; stroke: none; }
+  .sm .sm-ex0 { font-size: 13px; font-weight: 600; }
   .sm .sm-trbg { fill: transparent; }
   .sm .sm-odd { fill: #f1f5f9; }
   .sm .sm-tr.sm-hl .sm-trbg { fill: #fef3c7; }
@@ -315,6 +330,7 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
       const hide = st.tbAsk >= 0 || st.tbHideTot !== '' || st.tbHideAll;
       $s('[data-st="box"]').classList.toggle('sm-bad', !hide && !T.balanced);
       $s('[data-st="t"]').textContent = st.tbHideAll ? 'האם המאזן יישאר מאוזן?' : hide ? 'מה היתרה החסרה?' : T.balanced ? 'מאוזן: חובה = זכות' : 'לא מאוזן: טעות ברישום. הפרש:';
+      $s('[data-st="t"]').textContent += '\u200f'; // סימן הפיסוק בצד שמאל
       $s('[data-st="n"]').textContent = hide || T.balanced ? '' : num(Math.abs(T.diff));
       // גיוס והדרכה
       const steps = st.proc === 'recruit' ? RECRUIT_STEPS : TRAIN_STEPS;
@@ -575,7 +591,17 @@ const LIST_ROWS = Array.from({ length: 4 }, (_, i) => i);
       },
     ];
     let bpItem = '', first = true;
-    const lab = runLab(root, 'service-mgmt', tasks);
+    // המשימות מסודרות לפי כלי: כותרת מעל הנקודות, ורווח בין הכלים
+    const TOPICS: [string, string[]][] = [
+      ['סדר עדיפויות', ['mx-sort', 'mx-value', 'delegate']], ['תכנון יום עבודה', ['margin', 'waste']], ['תוכנית עסקית', ['bp-find', 'bp-why']],
+      ['מאזן בוחן', ['tb-missing', 'tb-error']], ['עובדים', ['steps', 'herzberg']], ['ניסוי חופשי', ['explore']],
+    ];
+    const head = root.querySelector<HTMLElement>('.sm-topic')!;
+    const lab = runLab(root, 'service-mgmt', tasks, { onShow: (t) => {
+      const k = TOPICS.findIndex(([, ids]) => ids.includes(t.id)); head.textContent = `נושא ${k + 1} מתוך ${TOPICS.length}: ${TOPICS[k][0]}`;
+      svg.classList.toggle('sm-noval', t.id === 'mx-value');                 // בשאלה הזו לא מגלים באיור איפה רוב הערך
+    } });
+    root.querySelectorAll('.lab-dots li').forEach((li, i) => li.classList.toggle('sm-first', i > 0 && TOPICS.some(([, ids]) => ids[0] === tasks[i].id)));
     // אחרי בדיקה במשימת הטעות במאזן: מחילים את הטעות ומראים את הסכומים
     root.querySelector('.lab-check')!.addEventListener('click', () => {
       if (errAnswered || lab.current().id !== 'tb-error' || !root.querySelector('.lab-opts [data-state="right"]')) return;
