@@ -161,7 +161,7 @@ export const ELECTRIC: IndexBranch[] = [
         at: ['737913/hv-safety > כפפות מבודדות', '737911/hv-safety > ציוד בטיחות חובה', '737919/procedure-146 > מה חובה שיהיה במוסך', '737919/hv-disconnect > בדיקת הכלים לפני העבודה'], q: ['כפפות', 'ציוד מגן', 'ציוד בטיחות'], cur: ['mH:9', 'a13h:1.3.2'] },
       { id: 'electric-shock', title: 'התחשמלות ועזרה ראשונה', syn: 'החייאה|פרפור חדרים|זרם בגוף|CPR|electric shock|first aid|AED',
         at: ['737919/hv-hazards', '737913/hv-safety > עזרה ראשונה בפגיעת מתח גבוה', '737923/e-motorcycle > עזרה ראשונה בפגיעת מתח גבוה', '737913/hv-safety > הזרם בגוף האדם'], labs: ['body-current'], q: ['התחשמל', 'החייאה', 'פרפור', 'עזרה ראשונה', 'גוף האדם'], cur: ['mH:12', 'a14h:1.8'] },
-      { id: 'radiation', title: 'קרינה ושדות מגנטיים', syn: 'קרינה מייננת|קרינה בלתי מייננת|גאמא|EMF|radiation|magnetic field', at: ['737919/radiation'], labs: ['radiation'] },
+      { id: 'radiation', title: 'קרינה ושדות מגנטיים', syn: 'קרינה מייננת|קרינה בלתי מייננת|גאמא|גמא|רנטגן|גל אלקטרומגנטי|ספקטרום|אורך גל|תדר|פוטון|אינפרה אדום|אולטרה סגול|קרינה מרשת החשמל|EMF|radiation|magnetic field|electromagnetic wave|spectrum', at: ['737919/radiation'], labs: ['em-wave', 'em-spectrum', 'em-mains', 'radiation'] },
     ],
   },
   {
