@@ -8,17 +8,17 @@ import Icon from '../Icon.astro';
 import '../../styles/labs.css';
 ---
 
-<section class="lab card" data-lab="charging" data-step-title="התנסות: לחיצת היד בטעינה">
-  <h2>התנסות: העמדה והרכב "מדברים"</h2>
+<section class="lab card" data-lab="charging" data-step-title="תרגול: מעגל ה־CP">
+  <h2>תרגול: מעגל ה־CP בטעינת Type 2</h2>
   <p class="lab-meta">
     <span class="chip">כ־12 דקות</span>
-    בסוף תדעו לקרוא את אות ה־CP בסקופ, לזהות את מצבי הטעינה A, B ו־C, לחשב זרם ממחזור העבודה, ולמצוא תקלה בקו ה־CP.
+    אחרי האנימציה: קוראים את אות ה־CP בסקופ, מזהים את מצבי הטעינה A, B ו־C, מחשבים זרם ממחזור העבודה, ומוצאים תקלות.
   </p>
   <Narration lab="charging" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
       <svg viewBox="0 0 360 262" role="img" aria-labelledby="lab-ch-t" class="wd chg">
-        <title id="lab-ch-t">עמדת טעינה מחוברת בכבל לרכב. בעמדה: מקור PWM של ±12 וולט, נגד 1 קילו־אוהם ומגענים. בתקע: נגד PP. ברכב: דיודה, נגד 2.74 קילו־אוהם, מתג S2 עם נגד 1.3 קילו־אוהם, ומטען OBC. למטה: סקופ שמראה את אות ה־CP</title>
+        <title id="lab-ch-t">עמדת טעינה מחוברת בכבל Type 2 לרכב. בעמדה: מקור PWM של ±12 וולט, נגד 1 קילו־אוהם ומגענים. בתקע: נגד PP. ברכב: דיודה, נגד 2.74 קילו־אוהם, מתג S2 עם נגד 1.3 קילו־אוהם, ומטען OBC. למטה: סקופ שמראה את אות ה־CP</title>
         <rect x="8" y="16" width="112" height="152" rx="6" class="wd-box chg-evse" />
         <text x="64" y="12" text-anchor="middle" class="wd-t wd-b">עמדת טעינה</text>
         <rect x="226" y="16" width="126" height="152" rx="6" class="wd-box chg-car" />
@@ -37,7 +37,7 @@ import '../../styles/labs.css';
         <polyline points="190,134 190,156" class="wd-w" />
         <!-- התקע -->
         <rect x="144" y="62" width="36" height="104" rx="5" class="chg-plug" />
-        <text x="162" y="178" text-anchor="middle" class="wd-t wd-s chg-plug-t">תקע</text>
+        <text x="162" y="178" text-anchor="middle" class="wd-t wd-s chg-plug-t">תקע Type 2</text>
         <!-- רכיבים -->
         <g class="lab-hot" data-part="src"><rect x="16" y="60" width="48" height="36" rx="4" class="wd-box" /><text x="40" y="76" text-anchor="middle" class="wd-t wd-s" dir="ltr">±12V</text><text x="40" y="91" text-anchor="middle" class="wd-t wd-s" dir="ltr">PWM</text></g>
         <g class="lab-hot" data-part="r1"><rect x="70" y="70" width="26" height="16" rx="2" class="wd-box" /><text x="83" y="100" text-anchor="middle" class="wd-t wd-s" dir="ltr">1 kΩ</text></g>
@@ -115,11 +115,14 @@ import '../../styles/labs.css';
       if (!st.plug) return { hi: 12, lo: 12, pwm: false };
       if (st.fault === 'short') return { hi: 0, lo: 0, pwm: false };
       const hi = st.s2 ? 6 : 9;
-      return { hi, lo: st.fault === 'nodiode' ? -8.8 : -12, pwm: true };
+      // בלי דיודה גם החצי השלילי עובר במחלק המתח: 9- בערך במצב B, ו־5.6- במצב C
+      const r = st.s2 ? (2.74 * 1.3) / (2.74 + 1.3) : 2.74;
+      return { hi, lo: st.fault === 'nodiode' ? Math.round((-120 * r) / (1 + r)) / 10 : -12, pwm: true };
     };
     const state = () => (!st.plug ? 'A' : st.fault === 'short' ? 'E' : st.s2 ? 'C' : 'B');
     const evseA = () => Math.round(st.duty * 0.6 * 10) / 10;
     const charging = () => state() === 'C' && st.fault !== 'nodiode';
+    const digital = () => st.duty >= 3 && st.duty <= 7; // 5%: הזרם נקבע בהודעות דיגיטליות, ולא לפי הנוסחה
     const amps = () => (charging() ? Math.min(evseA(), CABLE[st.pp], OBC) : 0);
 
     const Y = (v: number) => 222 - v * 2.35;
@@ -139,7 +142,7 @@ import '../../styles/labs.css';
       const s = state();
       $('.chg-read').textContent = l.pwm ? `CP  +${l.hi} V / ${l.lo} V · 1 kHz · ${st.duty}%` : `CP  ${l.hi > 0 ? '+' : ''}${l.hi} V  DC`;
       const why = st.fault === 'nodiode' && s === 'C' ? ' · העמדה לא מזהה דיודה!' : '';
-      $('.chg-sub').textContent = `מצב ${s} · העמדה: ${evseA()} A · כבל: ${CABLE[st.pp]} A · OBC: ${OBC} A · זרם טעינה: ${amps()} A${why}`;
+      $('.chg-sub').textContent = `מצב ${s} · העמדה: ${digital() ? 'הודעות דיגיטליות' : evseA() + ' A'} · כבל: ${CABLE[st.pp]} A · OBC: ${OBC} A · זרם טעינה: ${amps()} A${why}`;
       svg.querySelector('.chg-state')!.textContent = `מצב ${s}`;
       svg.querySelector('.chg-pp-t')!.textContent = st.pp >= 1000 ? `${st.pp / 1000} kΩ` : `${st.pp} Ω`;
       svg.querySelector('.chg-s2')!.setAttribute('x2', st.s2 ? '318' : '330');
@@ -225,6 +228,17 @@ import '../../styles/labs.css';
         },
       },
       {
+        id: 'five', title: '5% בלבד',
+        setup: () => scene({ plug: true, duty: 5 }),
+        prompt: () => 'חיברתם עמדה מהירה. הסקופ על קו CP מראה פולסים צרים מאוד: <bdi dir="ltr">5%</bdi>. מה זה אומר?',
+        options: [
+          { t: 'העמדה עוברת להודעות דיגיטליות, והזרם ייקבע בהן', ok: true, why: 'נכון! בסביבות 5% הנוסחה D · 0.6 לא חלה. זה הסימן לתקשורת דיגיטלית על אותו קו CP, וכך עובדת טעינת DC ב־CCS.' },
+          { t: 'מותר לקחת 3 A', why: 'הנוסחה D · 0.6 חלה רק מ־10% ומעלה. 5% הוא סימן מיוחד.' },
+          { t: 'קו CP מקוצר להארקה', why: 'בקצר המתח הוא 0 V, בלי פולסים.' },
+          { t: 'הרכב מבקש טעינה', why: 'בקשת טעינה היא 6 V למעלה, מצב C. כאן המתח העליון הוא 9 V.' },
+        ],
+      },
+      {
         id: 'short', title: 'תקלה (1)',
         setup: () => scene({ plug: true, s2: true, fault: 'short' }),
         prompt: () => 'לקוח מתלונן: "הרכב לא נטען בשום עמדה". בסקופ על קו ה־CP אתם רואים את זה. מה המסקנה?',
@@ -240,7 +254,7 @@ import '../../styles/labs.css';
         setup: () => scene({ plug: true, s2: true, fault: 'nodiode' }),
         prompt: () => 'הרכב מבקש טעינה (+6 V), אבל העמדה לא סוגרת מגענים. הסתכלו על <b>החצי השלילי</b> של האות בסקופ. מה התקלה?',
         options: [
-          { t: 'הדיודה ברכב פגומה: החצי השלילי לא מגיע ל־−12 V, והעמדה לא מזהה רכב אמיתי', ok: true, why: 'נכון! בלי הדיודה, הנגדים ברכב "מושכים" גם את החצי השלילי (כאן −8.8 V). העמדה מפרשת את זה כתקלה, ולא נותנת מתח.' },
+          { t: 'הדיודה ברכב פגומה: החצי השלילי לא מגיע ל־−12 V, והעמדה לא מזהה רכב אמיתי', ok: true, why: 'נכון! בלי הדיודה, הנגדים ברכב "מושכים" גם את החצי השלילי (כאן −5.6 V). העמדה מפרשת את זה כתקלה, ולא נותנת מתח.' },
           { t: 'מחזור העבודה נמוך מדי', why: 'מחזור העבודה קובע את הזרם, לא אם הטעינה מתחילה. תסתכלו על החצי השלילי.' },
           { t: 'S2 לא נסגר', why: 'S2 נסגר: המתח העליון ירד ל־6 V. הבעיה בחצי השלילי.' },
           { t: 'הכבל קצר מדי', why: 'אורך הכבל לא משפיע. הבעיה בחצי השלילי של האות.' },

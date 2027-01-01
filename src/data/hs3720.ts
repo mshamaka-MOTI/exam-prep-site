@@ -300,7 +300,7 @@ const ev12: Unit[] = [
   { n: '8', title: 'מצבי טעינה ובלימה רגנרטיבית', hours: [6, 0],
     items: ['מצבי טעינה', 'בלימה רגנרטיבית'],
     lessons: ['737919/charging', '737911/ev-brakes', '737911/hybrid-ev', '737919/hybrid-types'],
-    labs: ['ev-brake-blend', 'charging', 'dc-charge-3d', 'hybrid-flow'],
+    labs: ['ev-brake-blend', 'handshake-ac', 'handshake-dc', 'charging', 'dc-charge-3d', 'hybrid-flow'],
     cover: 'full' },
   { n: '9', title: 'ניהול האנרגיה ברכב', hours: [6, 0],
     items: ['מצב סוללה ומצב בנזין (Battery mode, Gasoline mode)'],

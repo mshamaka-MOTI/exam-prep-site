@@ -1,5 +1,5 @@
 ---
-labs: ["ev-3d", "charging"]
+labs: ["ev-3d", "handshake-ac", "handshake-dc", "charging"]
 quizFrom: ["97006/electric-motors","97006/batteries","97007/hybrid-ev"]
 title: "רכב היברידי וחשמלי וסוללות"
 exam: "737911"
@@ -103,6 +103,10 @@ mustKnow:
 כמו היברידי מלא, עם **סוללה גדולה** ו**שקע טעינה**. נוסעים עשרות ק"מ על חשמל, ומנוע הבעירה נכנס כשהסוללה מתרוקנת.
 
 ## עמדות טעינה ותקשורת עם הרכב
+
+<div data-lab-slot="handshake-ac"></div>
+
+<div data-lab-slot="handshake-dc"></div>
 
 <div data-lab-slot="charging"></div>
 
