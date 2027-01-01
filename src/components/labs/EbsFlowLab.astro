@@ -2,11 +2,52 @@
 import Narration from './Narration.astro';
 import LabPractice from './LabPractice.astro';
 import Icon from '../Icon.astro';
+import { ground } from '../../lib/symbols';
 // מעבדה אינטראקטיבית: EBS במשאית, מצב רגיל מול גיבוי פנאומטי (לפי השיעור 737911/air-brakes-ebs).
-// סכמה מקורית ומפושטת, מבט מלמעלה: דוושה חשמלית, יחידת בקרה, מודולטורים עם חיישן לחץ, חיישני מהירות,
-// חיישן עומס, שסתום גיבוי, מכלים, מודול בקרת נגרר וקווי הנגרר. כתום = פקודה חשמלית, כחול = אוויר.
+// סכמה פנאומטית בסמלי ISO 1219-1, גלגלים משמאל ומימין כמו במבט מלמעלה. כתום = חשמל, כחול = אוויר, כחול מקווקו = אוויר גיבוי.
+// השסתומים זזים כמו בסכמה: הריבוע הפעיל עומד מול החיבורים (setV בסקריפט).
+// מעגל הגיבוי מגיע לשני הסרנים ולמודול הנגרר, ושלושת המעגלים ניזונים משלושה מכלים: US 12447940 (ZF CV Systems), איור 1.
 // המודל ב־src/lib/ebsFlow.ts. לחצי הבלימה בכל מעגל וקצב העלייה להמחשה. 2 bar, 0.5 bar ו־8 bar מהשיעור.
 import '../../styles/labs.css';
+const S = 28; // צלע של ריבוע בשסתום
+const spring = (x: number, y: number, d = 1) => `<path d="M${x} ${y}l${2 * d} -5l${3 * d} 10l${3 * d} -10l${2 * d} 5"/>`;
+const tri = (x: number, y: number, d: number) => `<path class="eb-ex" d="M${x - 5} ${y}H${x + 5}L${x} ${y + 9 * d}Z"/>`; // פליטה לאוויר: משולש ריק
+const head = (x: number, y: number, a: number) => `<path class="eb-hd" d="M0 0L-7 -3.2V3.2Z" transform="translate(${x} ${y}) rotate(${a})"/>`;
+/** מודולטור: שסתום 3/2 פרופורציונלי. d=1: היציאה למעלה, d=-1: היציאה למטה. sup, ex: מיקום האספקה והפליטה. solUp: הסליל בחצי העליון */
+const prop = (y: number, d: 1 | -1, sup: number, ex: number, solUp: boolean) => {
+  const out = d === 1 ? y : y + S, inn = d === 1 ? y + S : y, o = sup - S, e = ex - S, ys = solUp ? y : y + 14, yp = solUp ? y + 14 : y;
+  const ang = (Math.atan2(inn - out, ex - sup) * 180) / Math.PI;
+  return `<rect x="150" y="${y}" width="${S}" height="${S}"/><rect x="178" y="${y}" width="${S}" height="${S}"/><path d="M150 ${y - 3}H206M150 ${y + S + 3}H206" stroke-width="1.1"/>` +
+    `<path d="M${o} ${inn}V${out}"/>${head(o, out + d, d === 1 ? -90 : 90)}<path d="M${e} ${inn}v${-7 * d}m-4 0h8"/>` +
+    `<path d="M${sup} ${out}L${ex} ${inn}"/>${head(ex, inn - d, ang)}<path d="M${sup} ${inn}v${-6 * d}m-3.5 0h7"/>` +
+    `<rect x="128" y="${ys}" width="22" height="14" class="eb-sol"/><path d="M132 ${ys + 14}L146 ${ys}" class="eb-sol"/>` +
+    `<rect x="128" y="${yp}" width="22" height="14" class="eb-pil"/><path d="M135 ${yp + 3}v8l7 -4z" class="eb-pil"/>${spring(206, y + 14)}`;
+};
+const wheels = (y: number) => `<path class="eb-axle" d="M40 ${y}H320"/><rect x="20" y="${y - 25}" width="20" height="50" rx="5" class="eb-wheel"/><rect x="320" y="${y - 25}" width="20" height="50" rx="5" class="eb-wheel"/>`;
+// תא בלימה: צילינדר חד־כיווני. האוויר נכנס מהצד הפנימי, והמוט פונה אל הגלגל
+const chamber = (c: string, y: number) => [1, -1].map((m) => `<g class="eb-chb" transform="translate(${m === 1 ? 48 : 312} ${y}) scale(${m} 1)"><rect width="28" height="18" y="-9"/><rect class="eb-ch" data-ch="${c}" x="22" y="-8" width="5" height="16"/><path class="eb-pist" d="M22 -9V9M22 0H-7"/></g>`).join('');
+const psens = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="10" class="eb-ps"/><text x="${x}" y="${y + 5}" class="eb-pt eb-mid" direction="ltr">P</text>`;
+const dot = (x: number, y: number, c: string) => `<circle cx="${x}" cy="${y}" r="3.4" class="eb-dot ${c}"/>`;
+const L = (k: string, c: string, d: string) => `<path data-fl="${k}" class="eb-l ${c}" d="${d}"/>`;
+const lines =
+  // אספקה מהמכלים
+  L('sf', 'eb-air', 'M262 183H250V142H185V116') + L('sr', 'eb-air', 'M262 243H250V290H185V306') + L('sp', 'eb-air', 'M262 213H240V230H54V212') +
+  L('st', 'eb-air', 'M340 213H352V404H185V420') +
+  // מהמודולטורים לתאי הבלימה
+  L('cf', 'eb-air', 'M185 88V74H76') + L('cf', 'eb-air', 'M185 74H284') + L('cf0', 'eb-air', 'M256 74V86') +
+  L('cr', 'eb-air', 'M185 334V348H76') + L('cr', 'eb-air', 'M185 348H284') + L('cf0', 'eb-air', 'M256 348V336') +
+  // מעגל הגיבוי (קו פיקוד, מקווקו לפי התקן)
+  L('bf', 'eb-bk', 'M54 192V186H106V95H158') + L('bt', 'eb-bk', 'M54 186H8V441H158') + L('br1', 'eb-bk', 'M8 276H58V282') + L('br2', 'eb-bk', 'M58 302V327H158') +
+  // פקודה חשמלית
+  L('ped', 'eb-el', 'M90 245H165V212') + L('ef', 'eb-el', 'M165 168V154H120V109H158') + L('er', 'eb-el', 'M190 212V264H120V313H158') + L('bve', 'eb-el', 'M120 292H74') +
+  L('et', 'eb-el', 'M120 313V427H158') + L('iso', 'eb-el', 'M120 427V607H158') + L('fus', 'eb-el', 'M212 149V168') +
+  // קווי הנגרר
+  L('red', 'eb-red', 'M290 404V480') + L('red2', 'eb-red', 'M290 480V534H214') + L('red2', 'eb-red', 'M290 534V566') +
+  L('yel', 'eb-yel', 'M185 448V520') + L('cf0', 'eb-yel', 'M185 460H256V451') +
+  L('tp', 'eb-bk', 'M185 548V559H104V621H158') + L('tt', 'eb-air', 'M250 577H199V600') + L('te', 'eb-air', 'M199 577V548') +
+  L('tch', 'eb-air', 'M199 628V642H76') + L('tch', 'eb-air', 'M199 642H284');
+const dots = dot(185, 74, 'd-air') + dot(185, 348, 'd-air') + dot(256, 74, 'd-air') + dot(256, 348, 'd-air') + dot(54, 186, 'd-air') + dot(8, 276, 'd-air') + dot(120, 292, 'd-el') + dot(120, 313, 'd-el') + dot(120, 427, 'd-el') +
+  dot(290, 404, 'd-air') + dot(185, 460, 'd-yel') + dot(290, 534, 'd-red') + dot(199, 577, 'd-air') + dot(199, 642, 'd-air');
 ---
 
 <section class="lab card" data-lab="ebs-flow" data-step-title="התנסות: EBS, מצב רגיל מול גיבוי פנאומטי">
@@ -18,146 +59,120 @@ import '../../styles/labs.css';
   <Narration lab="ebs-flow" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-eb-t" class="wd eb">
-        <title id="lab-eb-t">סכמת EBS במשאית, מבט מלמעלה: דוושה חשמלית, יחידת בקרה, מודולטור לכל סרן, מכלי אוויר, שסתום גיבוי, מודול נגרר וקווי הנגרר. קווים כתומים הם פקודה חשמלית, וקווים כחולים הם אוויר</title>
-        <text x="352" y="20" class="wd-t wd-b" text-anchor="end">משאית, מבט מלמעלה</text>
-        <circle class="eb-lamp" cx="18" cy="16" r="8" />
+      <div class="eb-scenes" role="group" aria-label="שני מצבי העבודה" data-js-only hidden>
+        <button type="button" class="btn" data-scene="ebs" aria-pressed="true">מצב רגיל</button>
+        <button type="button" class="btn" data-scene="backup" aria-pressed="false">גיבוי פנאומטי</button>
+      </div>
+      <svg viewBox="0 0 360 696" role="img" aria-labelledby="lab-eb-t" class="wd eb">
+        <title id="lab-eb-t">סכמת EBS במשאית ובנגרר בסמלים פנאומטיים, גלגלים משמאל ומימין. מכל אוויר ומודולטור לכל סרן, דוושה עם שני חיישנים ושסתום אוויר, יחידת בקרה עם נתיך, שסתום גיבוי ומודול נגרר. בנגרר: שסתום חירום, מכל ומודולטור. קווים כתומים הם חשמל, קווים כחולים רצופים הם אוויר, וקווים כחולים מקווקווים הם אוויר של מעגל הגיבוי</title>
+        <circle class="eb-lamp" cx="17" cy="16" r="8" />
         <text x="30" y="21" class="wd-t wd-s">נורית תקלה</text>
-        <text x="352" y="40" class="wd-t eb-mode" text-anchor="end">מצב רגיל: הפקודה בחשמל</text>
+        <text x="352" y="21" class="wd-t eb-mode" text-anchor="end">מצב רגיל: הפקודה בחשמל</text>
+        <rect x="14" y="494" width="332" height="196" rx="8" class="eb-trailer" />
 
-        <!-- קווים: אוויר מהמכלים -->
-        <polyline data-fl="sf" class="eb-air" points="262,144 245,144 245,72 210,72" />
-        <polyline data-fl="sr" class="eb-air" points="262,178 252,178 252,272 210,272" />
-        <polyline data-fl="st" class="eb-air" points="330,190 330,200 344,200 344,345 220,345" />
-        <!-- אוויר מהמודולטורים לתאי הבלימה -->
-        <polyline data-fl="cf" class="eb-air" points="150,88 62,88" />
-        <polyline data-fl="cf" class="eb-air" points="210,88 298,88" />
-        <polyline data-fl="cr" class="eb-air" points="150,288 62,288" />
-        <polyline data-fl="cr" class="eb-air" points="210,288 298,288" />
-        <!-- מעגל הגיבוי מהדוושה -->
-        <polyline data-fl="bf" class="eb-bk" points="58,140 58,120 165,120 165,98" />
-        <polyline data-fl="br1" class="eb-bk" points="58,196 58,232" />
-        <polyline data-fl="br2" class="eb-bk" points="70,241 165,241 165,264" />
-        <polyline data-fl="bt" class="eb-bk" points="16,186 8,186 8,360 140,360" />
-        <!-- פקודה חשמלית -->
-        <polyline data-fl="ped" class="eb-el" points="100,165 140,165" />
-        <polyline data-fl="ef" class="eb-el" points="185,140 185,98" />
-        <polyline data-fl="er" class="eb-el" points="185,190 185,264" />
-        <polyline data-fl="et" class="eb-el" points="220,175 236,175 236,352 220,352" />
-        <polyline data-fl="iso" class="eb-el" points="160,370 160,410" />
-        <!-- קווי הנגרר -->
-        <polyline data-fl="red" class="eb-red" points="196,370 196,410" />
-        <polyline data-fl="yel" class="eb-yel" points="212,370 212,410" />
-        <g class="eb-break"><path d="M188 384 l16 12 M204 384 l-16 12" /></g>
+        <g class="lab-hot" data-part="wheelF" set:html={wheels(56)} />
+        <g class="lab-hot" data-part="wheelR" set:html={wheels(366)} />
+        <g set:html={wheels(660)} />
+        <g class="eb-lines" set:html={lines} />
+        <g class="eb-flows"></g>
+        <g set:html={dots} />
+        <g set:html={chamber('f', 74) + chamber('r', 348) + chamber('t', 642)} />
 
-        <!-- סרן קדמי -->
-        <line x1="46" y1="88" x2="314" y2="88" class="eb-axle" />
-        <g class="lab-hot" data-part="wheelF">
-          <rect x="24" y="66" width="22" height="44" rx="4" class="eb-wheel" />
-          <rect x="314" y="66" width="22" height="44" rx="4" class="eb-wheel" />
-        </g>
-        <circle cx="62" cy="88" r="7" class="eb-ch" data-ch="f" />
-        <circle cx="298" cy="88" r="7" class="eb-ch" data-ch="f" />
+        <!-- מודולטורים: מסגרת נקודה־קו = יחידה אחת -->
         <g class="lab-hot" data-part="modF">
-          <rect x="150" y="64" width="60" height="34" rx="4" class="eb-box eb-mod" />
-          <text x="180" y="86" class="wd-t wd-s eb-mid">מודולטור</text>
-          <circle cx="210" cy="64" r="7" class="eb-ps" /><text x="210" y="68" class="eb-pt eb-mid" direction="ltr">P</text>
+          <rect x="125" y="66" width="149" height="64" rx="3" class="eb-unit" />
+          <g class="eb-v" data-v="f" set:html={prop(88, 1, 185, 199, false)} />
+          <g set:html={tri(199, 117, 1) + psens(256, 96)} />
+          <text x="180" y="45" class="wd-t eb-mid">מודולטור, סרן קדמי</text>
         </g>
-        <text x="180" y="58" class="wd-t wd-s eb-mid">סרן קדמי</text>
+        <g class="lab-hot" data-part="modR">
+          <rect x="125" y="294" width="149" height="62" rx="3" class="eb-unit" />
+          <g class="eb-v" data-v="r" set:html={prop(306, -1, 185, 199, true)} />
+          <g set:html={tri(199, 305, -1) + psens(256, 326)} />
+          <text x="202" y="387" class="wd-t eb-mid">מודולטור, סרן אחורי</text>
+        </g>
 
-        <!-- דוושה -->
+        <!-- דוושה: שני חיישני מהלך, ושסתום אוויר של מעגל הגיבוי -->
         <g class="lab-hot" data-part="pedal">
-          <rect x="16" y="140" width="84" height="56" rx="6" class="eb-box" />
-          <text x="58" y="157" class="wd-t wd-b eb-mid">דוושה</text>
-          <rect x="22" y="164" width="32" height="15" rx="3" class="eb-sens" /><text x="38" y="176" class="eb-pt eb-mid" direction="ltr">S1</text>
-          <rect x="62" y="164" width="32" height="15" rx="3" class="eb-sens" /><text x="78" y="176" class="eb-pt eb-mid" direction="ltr">S2</text>
-          <text x="58" y="192" class="wd-t eb-mid eb-tiny">ומעגל גיבוי</text>
+          <rect x="14" y="160" width="84" height="97" rx="6" class="eb-unit eb-fillhit" />
+          <text x="56" y="177" class="wd-t wd-b eb-mid">דוושה</text>
+          <g class="eb-v" data-v="p" set:html={`<rect x="31" y="192" width="18" height="20"/><rect x="49" y="192" width="18" height="20"/><path d="M36 212V192"/>${head(36, 193, -90)}<path d="M44 212v-5m-3 0h6M54 192L62 212"/>${head(62, 211, 68)}<path d="M54 212v-4m-2.5 0h5"/><path d="M31 202H23M19 194L24 210" stroke-width="2.6"/>${spring(67, 202)}`} />
+          <g set:html={`<path class="eb-ex" d="M58 213H66L62 220Z"/>`} />
+          <rect x="20" y="236" width="33" height="18" rx="3" class="eb-sens" /><text x="36.5" y="250" class="eb-pt eb-mid" direction="ltr">S1</text>
+          <rect x="57" y="236" width="33" height="18" rx="3" class="eb-sens" /><text x="73.5" y="250" class="eb-pt eb-mid" direction="ltr">S2</text>
         </g>
 
-        <!-- יחידת בקרה -->
+        <!-- יחידת בקרה, נתיך והארקה -->
         <g class="lab-hot" data-part="ecu">
-          <rect x="140" y="140" width="80" height="50" rx="6" class="eb-box eb-ecu" />
-          <text x="180" y="161" class="wd-t wd-b eb-mid">יחידת</text>
-          <text x="180" y="178" class="wd-t wd-b eb-mid">בקרה</text>
-          <path d="M146 146 l68 38 M214 146 l-68 38" class="eb-x eb-x-ecu" />
+          <rect x="146" y="168" width="82" height="44" rx="5" class="eb-box eb-ecu" />
+          <text x="187" y="195" class="wd-t wd-b eb-mid">יחידת בקרה</text>
+          <path d="M150 172 l74 36 M224 172 l-74 36" class="eb-x eb-x-ecu" />
         </g>
         <g class="eb-fuse">
-          <rect x="198" y="124" width="16" height="9" rx="2" class="wd-fuse" />
-          <line x1="198" y1="133" x2="214" y2="124" class="wd-w" />
-          <path d="M194 120 l24 16 M218 120 l-24 16" class="eb-x eb-x-fuse" />
+          <g set:html={`<rect x="207.5" y="152" width="9" height="13" rx="1"/><path class="eb-el0" d="M212 152V165"/><circle cx="212" cy="148.5" r="2.2"/>`} />
+          <text x="222" y="163" class="eb-pt" direction="ltr">30</text>
+          <text x="202" y="163" class="wd-t wd-s" text-anchor="end">נתיך</text>
+          <path d="M203 151 l18 15 M221 151 l-18 15" class="eb-x eb-x-fuse" />
         </g>
+        <g set:html={ground(214, 212, { sw: 1.6, cls: 'eb-gnd' })} />
 
         <!-- מכלים -->
         <g class="lab-hot" data-part="tanks">
-          <rect x="262" y="132" width="82" height="24" rx="12" class="eb-tank" />
-          <rect x="262" y="166" width="82" height="24" rx="12" class="eb-tank" />
-          <text x="303" y="149" class="eb-pt eb-mid" direction="ltr">8 bar</text>
-          <text x="303" y="183" class="eb-pt eb-mid" direction="ltr">8 bar</text>
+          <text x="301" y="165" class="wd-t eb-mid">מכלי אוויר</text>
+          {[['קדמי', 183], ['נגרר וגיבוי', 213], ['אחורי', 243]].map(([t, y]) => <g><rect x="262" y={Number(y) - 11} width="78" height="22" rx="11" class="eb-tank" /><text x="301" y={Number(y) + 5} class="wd-t eb-mid">{t}</text></g>)}
         </g>
-        <text x="303" y="206" class="wd-t wd-s eb-mid">מכלי אוויר</text>
 
-        <!-- שסתום גיבוי -->
+        <!-- שסתום גיבוי: 2/2, קפיץ פותח וסליל סוגר -->
         <g class="lab-hot" data-part="bv">
-          <rect x="46" y="232" width="24" height="18" rx="3" class="eb-box eb-bv" />
-          <line x1="50" y1="241" x2="66" y2="241" class="eb-bv-bar" />
+          <rect x="16" y="263" width="90" height="42" class="eb-hit" />
+          <text x="56" y="272" class="wd-t eb-mid">שסתום גיבוי</text>
+          <g class="eb-v" data-v="b" set:html={`<rect x="28" y="282" width="20" height="20"/><rect x="48" y="282" width="20" height="20"/><path d="M38 282V302"/>${head(38, 301, 90)}<path d="M58 282v5m-4 0h8M58 302v-5m-4 0h8"/><rect x="68" y="285" width="16" height="14" class="eb-sol"/><path d="M71 299L81 285" class="eb-sol"/>${spring(28, 292, -1)}`} />
         </g>
-        <text x="14" y="226" class="wd-t wd-s">שסתום גיבוי</text>
 
-        <!-- חיישן עומס -->
+        <!-- חיישן עומס וחיישני מהירות -->
         <g class="lab-hot" data-part="load">
-          <rect x="262" y="226" width="64" height="24" rx="4" class="eb-box eb-load" />
-          <text x="294" y="243" class="wd-t wd-s eb-mid">עומס</text>
+          <rect x="262" y="264" width="78" height="21" rx="4" class="eb-box eb-load" />
+          <text x="301" y="279" class="wd-t eb-mid">חיישן עומס</text>
         </g>
-        <text x="294" y="220" class="wd-t wd-s eb-mid eb-tiny">חיישן במתלה</text>
-
-        <!-- סרן אחורי -->
-        <line x1="46" y1="288" x2="314" y2="288" class="eb-axle" />
-        <g class="lab-hot" data-part="wheelR">
-          <rect x="24" y="266" width="22" height="44" rx="4" class="eb-wheel" />
-          <rect x="314" y="266" width="22" height="44" rx="4" class="eb-wheel" />
-        </g>
-        <circle cx="62" cy="288" r="7" class="eb-ch" data-ch="r" />
-        <circle cx="298" cy="288" r="7" class="eb-ch" data-ch="r" />
-        <g class="lab-hot" data-part="modR">
-          <rect x="150" y="264" width="60" height="34" rx="4" class="eb-box eb-mod" />
-          <text x="180" y="286" class="wd-t wd-s eb-mid">מודולטור</text>
-          <circle cx="210" cy="264" r="7" class="eb-ps" /><text x="210" y="268" class="eb-pt eb-mid" direction="ltr">P</text>
-        </g>
-        <text x="180" y="314" class="wd-t wd-s eb-mid">סרן אחורי</text>
-
-        <!-- חיישני מהירות -->
         <g class="lab-hot" data-part="wss">
-          {[[35, 116], [325, 116], [35, 316], [325, 316]].map(([x, y]) => <g><circle cx={x} cy={y} r="6" class="eb-wss" /><text x={x} y={y + 4} class="eb-pt eb-mid eb-tiny" direction="ltr">S</text></g>)}
+          {[[56, 38], [304, 38], [56, 384], [304, 384]].map(([x, y]) => <g><circle cx={x} cy={y} r="9" class="eb-wss" /><text x={x} y={y + 4.5} class="eb-pt eb-mid" direction="ltr">S</text></g>)}
         </g>
-        <text x="352" y="129" class="wd-t wd-s eb-tiny" text-anchor="end">חיישן מהירות</text>
 
         <!-- מודול נגרר -->
         <g class="lab-hot" data-part="tcm">
-          <rect x="140" y="338" width="80" height="32" rx="5" class="eb-box" />
-          <text x="180" y="359" class="wd-t wd-s eb-mid">מודול נגרר</text>
+          <rect x="125" y="410" width="149" height="58" rx="3" class="eb-unit" />
+          <g class="eb-v" data-v="t" set:html={prop(420, -1, 185, 199, true)} />
+          <g set:html={tri(199, 419, -1) + psens(256, 441)} />
+          <text x="80" y="428" class="wd-t eb-mid">מודול נגרר</text>
         </g>
-        <text x="132" y="404" class="eb-pt" text-anchor="end" direction="ltr">ISO 7638</text>
-        <text x="222" y="404" class="wd-t wd-s eb-tiny">אדום, צהוב</text>
 
-        <!-- נגרר -->
-        <rect x="16" y="410" width="328" height="54" rx="6" class="eb-trailer" />
-        <text x="24" y="428" class="wd-t wd-b">נגרר</text>
+        <!-- ראשי הצימוד -->
+        <g class="eb-coup"><rect x="112" y="474" width="16" height="13" rx="2" class="c-el" /><circle cx="185" cy="481" r="7" class="c-yel" /><circle cx="290" cy="481" r="7" class="c-red" /></g>
+        <text x="106" y="486" class="eb-pt" text-anchor="end" direction="ltr">ISO 7638</text>
+        <text x="197" y="486" class="wd-t">צהוב</text>
+        <text x="302" y="486" class="wd-t">אדום</text>
+        <g class="eb-break"><path d="M281 437 l18 14 M299 437 l-18 14" /></g>
+
+        <!-- נגרר: שסתום חירום, מכל עם שסתום אל־חזור, ומודולטור -->
+        <text x="24" y="514" class="wd-t wd-b">נגרר</text>
         <g class="lab-hot" data-part="prev">
-          <rect x="230" y="418" width="76" height="22" rx="4" class="eb-box" />
-          <text x="268" y="434" class="wd-t wd-s eb-mid">שסתום חירום</text>
+          <rect x="132" y="498" width="146" height="52" class="eb-hit" />
+          <text x="238" y="513" class="wd-t eb-mid">שסתום חירום</text>
+          <g class="eb-v" data-v="e" set:html={`<rect x="150" y="520" width="28" height="28"/><rect x="178" y="520" width="28" height="28"/><path d="M185 520V548"/>${head(185, 547, 90)}<path d="M199 548v-7m-4 0h8M157 520v7m-4 0h8M171 548V535H157V548"/>${head(157, 547, 90)}<rect x="206" y="527" width="18" height="14" class="eb-pil"/><path d="M219 530v8l-7 -4z" class="eb-pil"/>${spring(150, 534, -1)}`} />
         </g>
-        <polyline data-fl="red2" class="eb-red" points="196,410 196,433 230,433" />
-        <polyline data-fl="yel" class="eb-yel" points="212,410 212,424 230,424" />
-        <polyline data-fl="tch" class="eb-air" points="268,440 268,452 69,452" />
-        <polyline data-fl="tch" class="eb-air" points="306,429 326,429 326,445" />
-        <circle cx="62" cy="452" r="7" class="eb-ch" data-ch="t" />
-        <circle cx="326" cy="452" r="7" class="eb-ch" data-ch="t" />
+        <g class="eb-cv"><path d="M290 536V543M282.5 550.5L290 543L297.5 550.5" /><circle cx="290" cy="549" r="4.2" /></g>
+        <rect x="250" y="566" width="80" height="22" rx="11" class="eb-tank" /><text x="290" y="582" class="wd-t eb-mid">מכל הנגרר</text>
+        <rect x="125" y="590" width="149" height="60" rx="3" class="eb-unit" />
+        <g class="eb-v" data-v="a" set:html={prop(600, -1, 199, 185, true)} />
+        <g set:html={tri(185, 599, -1)} />
+        <text x="180" y="682" class="wd-t eb-mid">מודולטור הנגרר</text>
       </svg>
       <figcaption class="lab-cap">
         <span><b>EBS</b> (Electronic Braking System, מערכת בלימה אלקטרונית): הפקודה עוברת <b>בחשמל</b>, והאנרגיה לבלימה נשארת <b>אוויר דחוס</b>.</span>
-        <span><span class="eb-key eb-key-el"></span> פקודה חשמלית. <span class="eb-key eb-key-air"></span> אוויר. <span class="eb-key eb-key-bk"></span> מעגל הגיבוי מהדוושה (באוויר).</span>
-        <span>P = חיישן לחץ במודולטור. S1, S2 = שני חיישני המהלך בדוושה. S = חיישן מהירות גלגל. חיישני המהירות, העומס והלחץ מדווחים ליחידת הבקרה (החוטים שלהם לא מצוירים).</span>
-        <span>מהשיעור: <bdi dir="ltr">8 bar</bdi> במכלים, דחיפת לחץ של כ־<bdi dir="ltr">2 bar</bdi> לנגרר, השוואת בלאי עד <bdi dir="ltr">0.5 bar</bdi>. לחצי הבלימה בכל מעגל וקצב העלייה <b>להמחשה</b>.</span>
+        <span><span class="eb-key eb-key-el"></span> חשמל. <span class="eb-key eb-key-air"></span> אוויר. <span class="eb-key eb-key-bk"></span> אוויר פיקוד של מעגל הגיבוי. קו אפור מקווקו: לא פעיל. נקודות לבנות שזזות בקו: זרימה או פקודה.</span>
+        <span><b>איך קוראים שסתום:</b> כל ריבוע הוא מצב, והריבוע שמול הקווים הוא המצב עכשיו. משולש ריק הוא פליטה לאוויר. מלבן עם אלכסון הוא סליל חשמלי, ומלבן עם משולש הוא פיקוד באוויר.</span>
+        <span>P = חיישן לחץ. S1, S2 = שני חיישני המהלך בדוושה. S = חיישן מהירות גלגל. חיישני המהירות, העומס והלחץ מדווחים ליחידת הבקרה (החוטים שלהם לא מצוירים). בסרן הקדמי ובמודול הנגרר, החסימה של הגיבוי נמצאת בתוך היחידה ולכן לא מצוירת.</span>
+        <span>מהשיעור: <bdi dir="ltr">8 bar</bdi> במכלים, דחיפת לחץ של כ־<bdi dir="ltr">2 bar</bdi> לנגרר, השוואת בלאי עד <bdi dir="ltr">0.5 bar</bdi>. לחצי הבלימה בכל מעגל וקצב העלייה <b>להמחשה</b>. סכמה מפושטת: מספר מעגלי הגיבוי והחיבורים משתנים בין יצרנים.</span>
       </figcaption>
     </figure>
 
@@ -206,49 +221,79 @@ import '../../styles/labs.css';
 </section>
 
 <style>
+  svg.eb { max-width: 520px; margin-inline: auto; }
+  @media (max-width: 700px) { svg.eb { max-width: none; } }
+  .eb-scenes { display: flex; gap: 8px; margin-bottom: 8px; }
+  .eb-scenes .btn { flex: 1; min-height: 44px; }
+  .eb-scenes .btn[aria-pressed='true'] { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
   .eb .eb-mid { text-anchor: middle; }
-  .eb .eb-tiny { font-size: 11px; }
-  .eb .eb-pt { font: 700 12px ui-monospace, Consolas, monospace; fill: #1f2937; }
-  .eb .eb-box { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.4; }
-  .eb .eb-mod { fill: #eff6ff; }
-  .eb .eb-sens { fill: #fff7ed; stroke: #c2410c; }
-  .eb .eb-ps { fill: #fff; stroke: #0369a1; stroke-width: 1.4; }
-  .eb .eb-wss { fill: #fff; stroke: #475569; }
-  .eb .eb-wheel { fill: #334155; }
-  .eb .eb-axle { stroke: #94a3b8; stroke-width: 4; }
-  .eb .eb-tank { fill: #e0f2fe; stroke: #0369a1; stroke-width: 1.4; }
-  .eb .eb-trailer { fill: #f8fafc; stroke: #64748b; stroke-dasharray: 6 4; }
-  .eb .eb-ch { fill: rgb(14, 165, 233); fill-opacity: calc(0.12 + 0.88 * var(--p, 0)); stroke: #0369a1; stroke-width: 1.4; }
+  .eb :global(.eb-pt) { font: 700 13px ui-monospace, Consolas, monospace; fill: #1f2937; }
+  .eb :global(.eb-mid) { text-anchor: middle; }
+  .eb .eb-box { fill: #f8fafc; stroke: #1f2937; stroke-width: 1.5; }
+  .eb .eb-ecu { fill: #fff7ed; }
+  .eb .eb-unit { fill: none; stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 9 3 2 3; pointer-events: all; }
+  .eb .eb-hit { fill: transparent; }
+  .eb .eb-sens { fill: #fff7ed; stroke: #c2410c; stroke-width: 1.4; }
+  .eb :global(.eb-ps) { fill: #fff; stroke: #1f2937; stroke-width: 1.5; }
+  .eb .eb-wss { fill: #fff; stroke: #475569; stroke-width: 1.4; }
+  .eb :global(.eb-wheel) { fill: #475569; }
+  .eb :global(.eb-axle) { stroke: #e2e8f0; stroke-width: 8; }
+  .eb .eb-tank { fill: #e0f2fe; stroke: #0369a1; stroke-width: 1.6; }
+  .eb .eb-trailer { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.4; }
+  .eb :global(.eb-gnd) { color: #1f2937; }
+  /* שסתומים */
+  .eb .eb-v, .eb .eb-cv, .eb .eb-fuse { fill: none; stroke: #1f2937; stroke-width: 1.5; stroke-linejoin: round; }
+  .eb .eb-v :global(rect), .eb .eb-cv circle, .eb .eb-fuse :global(rect) { fill: #fff; }
+  .eb .eb-v :global(.eb-hd) { fill: #1f2937; stroke: none; }
+  .eb .eb-v :global(.eb-sol) { stroke: #c2410c; }
+  .eb .eb-v :global(.eb-pil) { stroke: #0369a1; }
+  .eb .eb-v :global(rect.eb-sol) { fill: #fff7ed; }
+  .eb .eb-v :global(rect.eb-pil) { fill: #e0f2fe; }
+  .eb .eb-fuse text { stroke: none; }
+  .eb :global(.eb-ex) { fill: #fff; stroke: #1f2937; stroke-width: 1.4; stroke-linejoin: round; }
+  .eb :global(.eb-chb rect) { fill: #fff; stroke: #1f2937; stroke-width: 1.5; }
+  .eb :global(.eb-chb .eb-ch) { fill: #38bdf8; stroke: none; }
+  .eb :global(.eb-pist) { fill: none; stroke: #1f2937; stroke-width: 2.4; }
   .eb .eb-lamp { fill: #e2e8f0; stroke: #64748b; }
-  .eb.eb-backup .eb-lamp { fill: #f59e0b; stroke: #92400e; }
-  .eb .eb-mode { font-weight: 700; fill: #15803d; }
-  .eb.eb-backup .eb-mode { fill: #b45309; }
+  .eb.eb-backup .eb-lamp { fill: #f59e0b; stroke: #92400e; stroke-width: 2.5; }
+  .eb .eb-mode { font-weight: 700; fill: #166534; }
+  .eb.eb-backup .eb-mode { fill: #9a3412; }
   .eb .eb-x { stroke: #dc2626; stroke-width: 3; display: none; }
   .eb.f-ecu .eb-x-ecu, .eb.f-fuse .eb-x-fuse { display: inline; }
   .eb.f-ecu .eb-ecu { stroke: #dc2626; }
-  .eb .eb-bv-bar { stroke: #dc2626; stroke-width: 3; }
-  .eb.eb-backup .eb-bv-bar { stroke: #16a34a; transform: rotate(90deg); transform-box: fill-box; transform-origin: center; }
   .eb .eb-break { display: none; }
-  .eb .eb-break path { stroke: #dc2626; stroke-width: 3; }
+  .eb .eb-break path { stroke: #dc2626; stroke-width: 3.5; }
   .eb.f-supply .eb-break { display: inline; }
-  /* קווים: idle = דק ובהיר, held = בלחץ בלי זרימה, on = זרימה, dead = מת */
-  .eb [data-fl] { fill: none; stroke-linejoin: round; stroke-width: 2; opacity: 0.35; }
-  .eb .eb-el { stroke: #ea580c; }
-  .eb .eb-air { stroke: #0284c7; }
-  .eb .eb-bk { stroke: #0284c7; stroke-dasharray: 2 3; }
-  .eb .eb-red { stroke: #dc2626; }
-  .eb .eb-yel { stroke: #ca8a04; }
-  .eb [data-fl].held { opacity: 0.9; stroke-width: 3; }
-  .eb [data-fl].on { opacity: 1; stroke-width: 4; stroke-dasharray: 7 5; animation: eb-run 0.7s linear infinite; }
-  .eb .eb-el.on { stroke-dasharray: 3 4; animation-duration: 0.3s; }
-  .eb [data-fl].dead { opacity: 0.25; stroke: #94a3b8; stroke-dasharray: 3 3; animation: none; }
-  .eb [data-fl].broken { opacity: 1; stroke-dasharray: 10 18 100; }
-  .eb.eb-still [data-fl].on { animation: none; stroke-dasharray: none; }
-  @keyframes eb-run { to { stroke-dashoffset: -24; } }
-  .eb-key { display: inline-block; width: 18px; height: 4px; vertical-align: middle; border-radius: 2px; }
-  .eb-key-el { background: #ea580c; }
-  .eb-key-air { background: #0284c7; }
-  .eb-key-bk { background: repeating-linear-gradient(90deg, #0284c7 0 3px, transparent 3px 6px); }
+  .eb .eb-coup .c-el { fill: #fff; stroke: #c2410c; stroke-width: 2.5; }
+  .eb .eb-coup .c-yel { fill: #fde047; stroke: #854d0e; stroke-width: 2; }
+  .eb .eb-coup .c-red { fill: #fca5a5; stroke: #b91c1c; stroke-width: 2; }
+  /* קווים: במנוחה דקים וברורים, held = בלחץ או תחת מתח, on = זרימה, dead = לא פעיל */
+  .eb :global(.eb-l) { fill: none; stroke-linejoin: round; stroke-width: 2; }
+  .eb :global(.eb-el) { stroke: #d9480f; stroke-width: 1.6; }
+  .eb :global(.eb-el0) { stroke: #d9480f; }
+  .eb :global(.eb-air) { stroke: #0369a1; stroke-width: 2.4; }
+  .eb :global(.eb-bk) { stroke: #0369a1; stroke-dasharray: 6 4; }
+  .eb :global(.eb-red) { stroke: #b91c1c; stroke-width: 2.4; }
+  .eb :global(.eb-yel) { stroke: #a16207; stroke-width: 2.4; }
+  .eb :global(.eb-l.held) { stroke-width: 3.6; }
+  .eb :global(.eb-bk.held) { stroke-width: 2.6; }
+  .eb :global(.eb-el.held) { stroke-width: 2.8; }
+  .eb :global(.eb-l.on) { stroke-width: 5; stroke-dasharray: none; }
+  .eb :global(.eb-el.on) { stroke-width: 4; }
+  .eb :global(.eb-l.dead) { stroke: #94a3b8; stroke-width: 1.6; stroke-dasharray: 3 4; }
+  .eb :global(.eb-run) { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 11.9; animation: eb-run 0.7s linear infinite; display: none; }
+  .eb :global(.eb-run.el) { stroke-width: 2; animation-duration: 0.4s; }
+  .eb :global(.eb-run.on) { display: inline; }
+  .eb.eb-still :global(.eb-run) { animation: none; }
+  .eb :global(.eb-dot) { fill: #0369a1; }
+  .eb :global(.d-el) { fill: #d9480f; }
+  .eb.f-supply :global(.d-red), .eb.eb-backup :global(.d-el) { fill: #94a3b8; }
+  .eb :global(.d-red) { fill: #b91c1c; }
+  .eb :global(.d-yel) { fill: #a16207; }
+  @keyframes -global-eb-run { to { stroke-dashoffset: -12; } }
+  .eb-key { display: inline-block; width: 22px; height: 0; vertical-align: middle; border-top: 4px solid #0369a1; }
+  .eb-key-el { border-top: 2px solid #d9480f; }
+  .eb-key-bk { border-top-style: dashed; border-top-width: 3px; }
   .eb-ctl .meter-row .btn[aria-pressed='true'] { outline: 3px solid #facc15; }
   .eb-scan { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; }
   .eb-scan th, .eb-scan td { padding: 2px 4px; text-align: start; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
@@ -277,20 +322,44 @@ import '../../styles/labs.css';
 
     const target = () => ebs({ pedal: st.pedal, load: st.load, fault: st.fault, worn: st.worn ? 'r' : 'none', t: st.pedal > 0 ? (performance.now() - st.t0) / 1000 : 10 });
 
-    const setFl = (key: string, state: '' | 'held' | 'on' | 'dead' | 'broken') =>
-      svg.querySelectorAll(`[data-fl="${key}"]`).forEach((el) => el.setAttribute('class', el.getAttribute('class')!.replace(/\s*\b(held|on|dead|broken)\b/g, '') + (state ? ' ' + state : '')));
+    // מעל כל קו יש קו של נקודות לבנות, שנראה רק כשיש זרימה או פקודה
+    const flows = svg.querySelector('.eb-flows')!;
+    svg.querySelectorAll('[data-fl]').forEach((el) => {
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      r.setAttribute('d', el.getAttribute('d')!); r.setAttribute('class', 'eb-run' + (el.classList.contains('eb-el') ? ' el' : '')); r.setAttribute('data-run', el.getAttribute('data-fl')!);
+      flows.append(r);
+    });
+    const setFl = (key: string, state: '' | 'held' | 'on' | 'dead') => {
+      svg.querySelectorAll(`[data-fl="${key}"]`).forEach((el) => { el.classList.remove('held', 'on', 'dead'); if (state) el.classList.add(state); });
+      svg.querySelectorAll(`[data-run="${key}"]`).forEach((el) => el.classList.toggle('on', state === 'on'));
+    };
+    /** מזיז את ריבועי השסתום, כך שהמצב הפעיל עומד מול החיבורים */
+    const setV = (v: string, dx: number) => svg.querySelector(`[data-v="${v}"]`)!.setAttribute('transform', `translate(${dx} 0)`);
 
     const paintLines = () => {
-      const brake = st.pedal > 0, backup = O.mode === 'backup';
+      const brake = st.pedal > 0, backup = O.mode === 'backup', cut = st.fault === 'supply';
       const on = brake ? 'on' : 'held';
       ['ped', 'ef', 'er', 'et', 'iso'].forEach((k) => setFl(k, backup ? 'dead' : brake ? 'on' : ''));
+      setFl('bve', backup ? 'dead' : 'held');
+      setFl('fus', st.fault === 'fuse' ? 'dead' : 'held');
       ['sf', 'sr', 'st'].forEach((k) => setFl(k, on));
+      setFl('sp', backup && brake ? 'on' : 'held');
       ['cf', 'cr', 'yel'].forEach((k) => setFl(k, brake ? 'on' : ''));
-      if (backup) ['bf', 'br1', 'br2', 'bt'].forEach((k) => setFl(k, brake ? 'on' : ''));
-      else { ['bf', 'br1', 'bt'].forEach((k) => setFl(k, brake ? 'held' : '')); setFl('br2', 'dead'); }
-      setFl('red', st.fault === 'supply' ? 'broken' : 'held');
-      setFl('red2', st.fault === 'supply' ? 'dead' : 'held');
+      setFl('cf0', brake ? 'held' : '');
+      // הגיבוי: במצב רגיל לחיצה ממלאת את הקו, אבל הוא חסום ואין בו זרימה
+      ['bf', 'br1', 'bt'].forEach((k) => setFl(k, !brake ? '' : backup ? 'on' : 'held'));
+      setFl('br2', backup ? (brake ? 'on' : '') : 'dead');
+      setFl('red', cut ? 'dead' : 'held');
+      setFl('red2', cut ? 'dead' : 'held');
+      setFl('tp', O.trailerAuto || brake ? 'on' : '');
+      setFl('te', O.trailerAuto ? 'on' : 'held');
+      setFl('tt', O.trailerAuto || brake ? 'on' : 'held');
       setFl('tch', O.trailerAuto || brake ? 'on' : '');
+      ['f', 'r', 't'].forEach((v) => setV(v, brake ? 28 : 0));
+      setV('a', brake || O.trailerAuto ? 28 : 0);
+      setV('p', brake ? 18 : 0);
+      setV('b', backup ? 20 : 0);
+      setV('e', O.trailerAuto ? 28 : 0);
     };
 
     const paintText = () => {
@@ -302,6 +371,7 @@ import '../../styles/labs.css';
       const lb = root.querySelector<HTMLElement>('.eb-load-b')!;
       lb.querySelector('b')!.textContent = st.load === 'loaded' ? 'טעונה' : 'ריקה';
       root.querySelector('.eb-wear-b')!.setAttribute('aria-pressed', String(st.worn));
+      root.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === O.mode)));
       root.querySelectorAll<HTMLElement>('[data-fault]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fault === st.fault)));
       const s: string[] = [];
       if (O.mode === 'backup') s.push('<b>גיבוי:</b> הדוושה בולמת באוויר. אין ABS, אין חלוקה לפי עומס, והלחץ עולה לאט יותר. הסורק לא מקבל נתונים מהיחידה.');
@@ -322,10 +392,11 @@ import '../../styles/labs.css';
         const bad = !!O.desired && (Math.abs(O.desired[c] - O.scanner![c]) > 0.3 || Math.abs(O.actual[c] - O.scanner![c]) > 0.3);
         td.forEach((x) => x.classList.toggle('bad', bad));
       });
-      svg.querySelectorAll<SVGCircleElement>('.eb-ch').forEach((ch) => {
+      svg.querySelectorAll<SVGElement>('.eb-ch').forEach((ch) => {
         const c = ch.dataset.ch as Circuit;
-        const p = c === 't' && O.trailerAuto ? 1 : pa[c] / 6.5;
-        ch.style.setProperty('--p', String(Math.max(0, Math.min(1, p))));
+        const p = Math.max(0, Math.min(1, c === 't' && O.trailerAuto ? 1 : pa[c] / 6.5)), x = 22 - 14 * p; // מיקום הבוכנה
+        ch.setAttribute('x', String(x)); ch.setAttribute('width', String(27 - x));
+        ch.nextElementSibling!.setAttribute('d', `M${x} -9V9M${x} 0H-7`);
       });
     };
 
@@ -360,6 +431,13 @@ import '../../styles/labs.css';
     root.querySelector('.eb-load-b')!.addEventListener('click', () => { st.load = st.load === 'loaded' ? 'empty' : 'loaded'; root.querySelector('.eb-load-b')!.setAttribute('aria-pressed', String(st.load === 'loaded')); update(); });
     root.querySelector('.eb-wear-b')!.addEventListener('click', () => { st.worn = !st.worn; update(); });
     root.querySelectorAll<HTMLElement>('[data-fault]').forEach((b) => b.addEventListener('click', () => { st.fault = b.dataset.fault as Fault; update(); }));
+
+    // שתי הסצנות: אותה לחיצה על הדוושה, פעם בחשמל ופעם באוויר בלבד
+    root.querySelectorAll<HTMLElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => {
+      st.fault = b.dataset.scene === 'backup' ? 'fuse' : 'none';
+      if (!st.pedal) { st.pedal = 0.5; st.t0 = performance.now(); ped.value = '50'; }
+      update();
+    }));
 
     const reset = (s: Partial<typeof st> = {}) => {
       Object.assign(st, { pedal: 0, load: 'loaded', fault: 'none', worn: false }, s);
