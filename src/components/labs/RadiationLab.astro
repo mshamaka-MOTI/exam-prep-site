@@ -225,12 +225,13 @@ import '../../styles/labs.css';
     };
     const drawStatic = () => {
       const t = T(), b = slabBox();
+      // פיזור קבוע: כמה חלקיקים מעבר למחסום, לפי החלק שעובר. אלפא ובטא נעצרות ליד הפנים של המחסום
+      const charged = s.ray === 'alpha' || s.ray === 'beta', h = isWave() ? 64 : 36;
       parts.forEach((p, i) => {
-        const pass = i / parts.length < t;
-        const x = 284 - (i * 212) / parts.length;
-        const beyond = x < b.x;
-        place(p, beyond && !pass ? b.x + b.w * 0.5 : x, (isWave() ? 62 : 76) + ((i * 37) % (isWave() ? 64 : 36)));
-        p.el.toggleAttribute('data-dead', beyond && !pass);
+        const x = 284 - (i * 212) / parts.length, y = (isWave() ? 62 : 76) + ((i * 0.618) % 1) * h;
+        const dead = s.mat !== 'none' && x < b.x && (i * 0.618 + 0.5) % 1 >= t;
+        place(p, dead ? b.x + b.w * (charged ? 0.9 : 0.2 + 0.6 * ((i * 0.382) % 1)) : x, y);
+        p.el.toggleAttribute('data-dead', dead);
       });
     };
     const tick = () => {
@@ -371,7 +372,7 @@ import '../../styles/labs.css';
         prompt: () => `גמא דרך עופרת בעובי <bdi dir="ltr">${qN} cm</bdi>. עובי המחצית במעבדה: <bdi dir="ltr">1 cm</bdi>. כמה אחוזים מהקרינה עוברים?`,
         check: (x) => {
           const ans = 100 / 2 ** qN;
-          if (near(x, ans, Math.max(0.1, ans * 0.03))) { s.hide = false; paint(); return [true, `נכון! ${qN} עוביי מחצית: <bdi dir="ltr">(½)<sup>${qN}</sup> = 1/${2 ** qN} ≈ ${Math.round(ans * 100) / 100}%</bdi>. העוצמה יורדת מהר, אבל לא מגיעה לאפס.`]; }
+          if (near(x, ans, Math.max(0.1, ans * 0.03))) return [true, `נכון! ${qN} עוביי מחצית: <bdi dir="ltr">(½)<sup>${qN}</sup> = 1/${2 ** qN} ≈ ${Math.round(ans * 100) / 100}%</bdi>. העוצמה יורדת מהר, אבל לא מגיעה לאפס.`];
           if (near(x, 100 - 50 * qN, 1)) return [false, 'זו הפחתה של 50% בכל ס"מ <b>מהעוצמה המקורית</b>. בחוק ההנחתה כל שכבה מורידה חצי <b>ממה שנשאר</b>.'];
           return [false, 'כל עובי מחצית מוריד בחצי את מה שנשאר: <bdi dir="ltr">100% × (½)<sup>n</sup></bdi>.'];
         },
@@ -382,7 +383,7 @@ import '../../styles/labs.css';
         prompt: () => `רוצים להוריד את קרינת הגמא ל־<bdi dir="ltr">1/${qTarget}</bdi> מהעוצמה. עובי המחצית של העופרת: <bdi dir="ltr">1 cm</bdi>. כמה ס"מ עופרת צריך?`,
         check: (x) => {
           const n = Math.log2(qTarget);
-          if (near(x, n, 0.05)) { set({ x: n }); return [true, `נכון! <bdi dir="ltr">1/${qTarget} = (½)<sup>${n}</sup></bdi>, כלומר ${n} עוביי מחצית = <bdi dir="ltr">${n} cm</bdi>. רואים בגלאי ובגרף.`]; }
+          if (near(x, n, 0.05)) return [true, `נכון! <bdi dir="ltr">1/${qTarget} = (½)<sup>${n}</sup></bdi>, כלומר ${n} עוביי מחצית = <bdi dir="ltr">${n} cm</bdi>. רואים בגלאי ובגרף.`];
           if (near(x, qTarget / 2, 0.05)) return [false, 'העוצמה לא יורדת ליניארית. שאלו: כמה פעמים צריך לחלק ב־2 כדי להגיע ל־1/' + qTarget + '?'];
           return [false, `כמה פעמים חצי? <bdi dir="ltr">½ → ¼ → ⅛ …</bdi> כל פעם זה עוד <bdi dir="ltr">1 cm</bdi>.`];
         },
@@ -404,7 +405,7 @@ import '../../styles/labs.css';
         prompt: () => `מוליך בודד מוביל <bdi dir="ltr">${qI} A</bdi>. מה השדה המגנטי במרחק <bdi dir="ltr">${Math.round(qR * 100)} cm</bdi>, ב־µT? (רמז: <bdi dir="ltr">B = 0.2 · I / r</bdi>, r במטרים)`,
         check: (x) => {
           const b = bSingle(qI, qR);
-          if (near(x, b, b * 0.03)) { s.hide = false; paint(); return [true, `נכון! <bdi dir="ltr">B = 0.2 × ${qI} / ${qR} = ${uT(b)} µT</bdi>. ${b > ICNIRP_50HZ_UT ? 'זה מעל ערך הייחוס, ולכן אף יצרן לא מעביר כבל בודד כזה ליד הנוסעים.' : ''}`]; }
+          if (near(x, b, b * 0.03)) return [true, `נכון! <bdi dir="ltr">B = 0.2 × ${qI} / ${qR} = ${uT(b)} µT</bdi>. ${b > ICNIRP_50HZ_UT ? 'זה מעל ערך הייחוס ל־50 Hz. ברכב מעבירים את שני הכבלים צמודים, ואז השדה קטן בהרבה.' : ''}`];
           if (near(x, 0.2 * qI / (qR * 100), 0.5)) return [false, 'הכנסתם את r בסנטימטרים. בנוסחה r במטרים: <bdi dir="ltr">' + Math.round(qR * 100) + ' cm = ' + qR + ' m</bdi>.'];
           return [false, 'הציבו: <bdi dir="ltr">B = 0.2 × I / r</bdi>, עם I באמפר ו־r במטרים.'];
         },
@@ -426,7 +427,7 @@ import '../../styles/labs.css';
         prompt: () => `זוג כבלים צמוד, <bdi dir="ltr">${qI} A</bdi>. במרחק <bdi dir="ltr">10 cm</bdi> השדה הוא <bdi dir="ltr">${uT(qB10)} µT</bdi>. מה הוא בערך במרחק <bdi dir="ltr">20 cm</bdi>?`,
         check: (x) => {
           const b = bPair(qI, 0.2, D);
-          if (near(x, b, b * 0.1)) { set({ r: 0.2 }); return [true, `נכון! בזוג צמוד השדה יורד עם <b>ריבוע</b> המרחק: פי 2 מרחק → כפי 4 פחות, כ־<bdi dir="ltr">${uT(b)} µT</bdi>.`]; }
+          if (near(x, b, b * 0.1)) return [true, `נכון! בזוג צמוד השדה יורד עם <b>ריבוע</b> המרחק: פי 2 מרחק → כפי 4 פחות, כ־<bdi dir="ltr">${uT(b)} µT</bdi>.`];
           if (near(x, qB10 / 2, qB10 * 0.05)) return [false, 'חצי זה נכון למוליך <b>בודד</b>. בזוג צמוד השדה יורד עם ריבוע המרחק.'];
           return [false, 'בזוג צמוד: <bdi dir="ltr">B ∝ 1/r²</bdi>. פי 2 מרחק → חלקי <bdi dir="ltr">2² = 4</bdi>.'];
         },
@@ -491,6 +492,12 @@ import '../../styles/labs.css';
     lastRay = s.ray;
     paint();
     requestAnimationFrame(tick);
-    runLab(root, 'radiation', tasks);
+    const lab = runLab(root, 'radiation', tasks);
+    // אחרי תשובה נכונה הציור מראה את התוצאה (כאן ולא ב־check, כי גם הרמז קורא ל־check)
+    root.querySelector('.lab-check')!.addEventListener('click', () => {
+      if (!root.querySelector('.lab-fb')!.textContent!.includes('נכון!')) return;
+      const id = lab.current().id;
+      if (id === 'howmany') set({ x: Math.log2(qTarget) }); else if (id === 'double') set({ r: 0.2 }); else if (s.hide) { s.hide = false; paint(); }
+    });
   }
 </script>
