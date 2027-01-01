@@ -119,6 +119,8 @@ const VIS = 0.12;                          // סיבוב הגלגל מואט פ�
 
 const C = { fill: '#0d9488', serv: '#2563eb', fail: '#dc2626', park: '#7c3aed', maxi: '#dc2626', speed: '#475569', spring: '#d98e04', lining: '#8a7560', hot: '#ea580c' };
 
+const LABELS = [[1, 2, 4, 6, 8], [1, 3, 4, 12, 14], [9, 10, 6], [11, 7, 13]];
+
 export default {
   id: 'airbrake3d',
   meta: {
@@ -186,7 +188,8 @@ export default {
   layers: [{ key: 'cut', label: 'חתך', on: true }, { key: 'flow', label: 'זרימת אוויר', on: true }],
   view: { target: [0.45, 0.4, -0.3], dir: [2.6, 1.7, 7], radius: 1.2, radiusCompact: 1.05, radiusFigure: 1.15, minDist: 1.2, maxDist: 20,
     box: [[-0.62, -0.62, -0.9], [1.62, 1.45, 0.34]] },
-  compactCallouts: [1, 2, 6],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   keyStates: [
     { at: 60, label: 'הקפיץ מכווץ' },
     { at: 132, label: 'בלימת שירות' },
@@ -611,18 +614,18 @@ export default {
         if (key === 'flow') flow.visible = on;
       },
       callouts: [
-        { n: 1, name: 'תא בלם שירות', at: (v) => v.set(0.53, YCH + R_S, ZC) },
-        { n: 2, name: 'תא מקסי (תא קפיץ)', at: (v) => v.set(1.3, YCH + R_SP, ZC) },
+        { n: 1, name: 'תא בלם שירות', short: 'תא שירות', at: (v) => v.set(0.53, YCH + R_S, ZC) },
+        { n: 2, name: 'תא מקסי (תא קפיץ)', short: 'תא מקסי', at: (v) => v.set(1.3, YCH + R_SP, ZC) },
         { n: 3, name: 'ממברנה', at: (v) => v.set(X_D - cur.s * 0.5, YCH + 0.21, ZC) },
-        { n: 4, name: 'זרוע הפעלה (מוט דחיפה)', at: (v) => v.set((X_F - L_ARM * Math.sin(cur.psi)) / 2, YCH - 0.01, ZC + 0.02) },
+        { n: 4, name: 'זרוע הפעלה (מוט דחיפה)', short: 'מוט דחיפה', at: (v) => v.set((X_F - L_ARM * Math.sin(cur.psi)) / 2, YCH - 0.01, ZC + 0.02) },
         { n: 5, name: 'קפיץ מחזיר', at: (v) => v.set(X_F + (X_D - cur.s - X_F) * 0.5, YCH - 0.09, ZC + 0.05) },
-        { n: 6, name: 'קפיץ חזק (קפיץ הבלימה)', at: (v) => v.set(1.25, YCH - 0.19, ZC + 0.1) },
+        { n: 6, name: 'קפיץ חזק (קפיץ הבלימה)', short: 'קפיץ חזק', at: (v) => v.set(1.25, YCH - 0.19, ZC + 0.1) },
         { n: 7, name: 'בורג שחרור', at: (v) => v.set(X_R + 0.08, YCH, ZC) },
-        { n: 8, name: 'מגבר (Slack Adjuster)', at: (v) => v.set(-Math.sin(cur.psi) * 0.18, YC + Math.cos(cur.psi) * 0.18, ZC + 0.03) },
-        { n: 9, name: 'מפתח (S־cam)', at: (v) => v.set(0, YC + 0.06, 0.15) },
+        { n: 8, name: 'מגבר (Slack Adjuster)', short: 'מגבר', at: (v) => v.set(-Math.sin(cur.psi) * 0.18, YC + Math.cos(cur.psi) * 0.18, ZC + 0.03) },
+        { n: 9, name: 'מפתח (S־cam)', short: 'מפתח S', at: (v) => v.set(0, YC + 0.06, 0.15) },
         { n: 10, name: 'סנדל ורפידה', at: (v) => { tmp.set(-0.52 + AX, -AY, 0).applyAxisAngle(new THREE.Vector3(0, 0, 1), cur.delta); return v.set(tmp.x - AX, tmp.y + AY, 0.17); } },
         { n: 11, name: 'תוף הבלם', at: (v) => v.set(0.424, -0.396, 0.2) },
-        { n: 12, name: 'שסתום רגל (דוושה)', at: (v) => pedal.localToWorld(v.set(-0.2, 0.03, 0)) },
+        { n: 12, name: 'שסתום רגל (דוושה)', short: 'שסתום רגל', at: (v) => pedal.localToWorld(v.set(-0.2, 0.03, 0)) },
         { n: 14, name: 'מכל אוויר', at: (v) => v.set(0.87, YT + RT, ZT) },
         { n: 13, name: 'ידית מקסי', at: (v) => lever.localToWorld(v.set(0, 0.215, 0)) },
       ],
