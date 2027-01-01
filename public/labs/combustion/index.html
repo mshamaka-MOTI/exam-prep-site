@@ -21,37 +21,46 @@ header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:is(button, input):focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+/* ברוחב מלא: שני הציורים זה ליד זה. בטלפון: הציור, מתחתיו ההפעלה, ואחריו הגרף */
+@media (min-width: 560px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } .card svg { flex: 1 1 0; min-height: 0; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .84rem; }
+svg { display: block; width: 100%; height: auto; flex: none; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 120px; min-height: 44px; accent-color: var(--ink); }
 .bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .78rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
 .reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; }
-@media (max-width: 560px) {
-  #app { padding: 4px; gap: 5px; }
+body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע בדף השיעור, מתחת למודל */
+@media (max-width: 559px) {
+  #app { height: auto; padding: 4px; gap: 5px; }
+  main { display: contents; }
+  .card.fig1 { order: 1; } .bar { order: 2; } .card.fig2 { order: 3; } .reads { order: 4; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
+  .tabs button { padding: 4px 8px; font-size: .84rem; }
+  .card h2 { font-size: .9rem; }
   .reads dd { font-size: .9rem; }
+  body[data-layout="figure"] #app { height: 100%; padding: 2px; }
+  body[data-layout="figure"] .card { padding: 4px 2px; }
+  body[data-layout="figure"] .card svg { min-height: 0; }
+  body[data-layout="figure"] .fig1 { flex: 352 1 0; } body[data-layout="figure"] .fig2 { flex: 372 1 0; }
+  body[data-layout="figure"] .card svg { flex: 1 1 0; }
+  body[data-layout="figure"] .reads { display: none; } /* אותם ערכים מופיעים בדף השיעור, מתחת למודל */
 }
 </style>
 </head>
@@ -68,13 +77,13 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <button role="tab" data-s="3" aria-selected="false"><b>4</b>דיזל</button>
   </nav>
   <main>
-    <section class="card" aria-label="תא השריפה">
+    <section class="card fig1" aria-label="תא השריפה">
       <h2><span id="phaseName"></span><small id="note"></small></h2>
-      <svg id="cv" viewBox="0 0 400 250" role="img" aria-label="תא שריפה עם בוכנה ומצת, ובתוכו מולקולות: שרשראות של דלק, זוגות חמצן אדומים וזוגות חנקן כחולים. אחרי ההצתה הן הופכות ל־CO₂, מים, ולפי התערובת גם CO, עודף חמצן, NO או פיח. מימין מקרא עם מספר המולקולות"></svg>
+      <svg id="cv" viewBox="0 0 360 352" role="img" aria-label="תא שריפה עם בוכנה ומצת או מזרק, ובתוכו מולקולות: שרשראות של דלק, זוגות חמצן אדומים וזוגות חנקן כחולים. אחרי ההצתה הן הופכות ל־CO₂ ולמים, ולפי התערובת גם ל־CO, NO או פיח, ששמם כתוב לידם. מתחת לתא מקרא של המולקולות והמשוואה המאוזנת"></svg>
     </section>
-    <section class="card">
-      <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
-      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף עמודות: כמה מולקולות מכל סוג לפני השריפה ואחריה, ומתחת בדיקת איזון של אטומי פחמן, מימן וחמצן"></svg>
+    <section class="card fig2">
+      <h2><span id="scTitle"></span></h2>
+      <svg id="g" viewBox="0 0 360 372" role="img" aria-label="גרף עמודות: כמה מולקולות מכל סוג לפני השריפה ואחריה, ומתחת בדיקת איזון של האטומים. למטה גרף איכותי למנוע בנזין: CO יורד ככל שהתערובת דלה יותר, ו־NOx מגיע לשיא בתערובת מעט דלה, למבדה של בערך 1.05 עד 1.1"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -109,7 +118,7 @@ const SC = [
   { title: 'שריפה מושלמת, λ = 1', T: 12, fuel: 'oct', lam: 1, afr: 14.7, N2: [12, 12],
     before: { oct: 2, O2: 25 }, after: { CO2: 16, H2O: 18 },
     eq: '2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O',
-    info: 'הדוגמה מהשיעור: שתי מולקולות אוקטן ו־25 מולקולות חמצן, בדיוק כמה שצריך. כל הפחמן הופך ל־CO₂ וכל המימן למים. זה היחס הסטויכיומטרי, בערך 14.7 ק"ג אוויר לכל ק"ג בנזין, כלומר λ = 1. החנקן מהאוויר עובר כמעט בלי שינוי (רק חלק ממנו מצויר).' },
+    info: 'הדוגמה מהשיעור: שתי מולקולות אוקטן ו־25 מולקולות חמצן, בדיוק כמה שצריך. כל הפחמן הופך ל־CO₂ וכל המימן למים. זה היחס הסטויכיומטרי, בערך 14.7 ק"ג אוויר לכל ק"ג בנזין, כלומר λ = 1. החנקן מהאוויר עובר כמעט בלי שינוי (רק חלק ממנו מצויר). במנוע אמיתי השריפה חמה מאוד, ולכן גם ב־λ = 1 נוצר מעט NOx, שלא מצויר כאן.' },
   { title: 'תערובת עשירה, λ < 1', T: 12, fuel: 'oct', lam: 21 / 25, afr: 14.7 * 21 / 25, N2: [12, 12],
     before: { oct: 2, O2: 21 }, after: { CO2: 8, CO: 8, H2O: 18 },
     eq: '2C₈H₁₈ + 21O₂ → 8CO₂ + 8CO + 18H₂O',
@@ -117,7 +126,7 @@ const SC = [
   { title: 'תערובת דלה, λ > 1', T: 12, fuel: 'oct', lam: 30 / 25, afr: 14.7 * 30 / 25, N2: [12, 11],
     before: { oct: 2, O2: 30 }, after: { CO2: 16, H2O: 18, O2: 4, NO: 2 },
     eq: '2C₈H₁₈ + 30O₂ + N₂ → 16CO₂ + 18H₂O + 4O₂ + 2NO',
-    info: '30 מולקולות חמצן (λ = 1.2): יש עודף אוויר. כל הפחמן נשרף ל־CO₂, ונשאר חמצן חופשי בפליטה. בטמפרטורה הגבוהה של השריפה חלק מהחנקן שבאוויר מתחבר לחמצן ונוצר NOx (כאן NO). תערובת דלה מדי גורמת למיסים ול־HC.' },
+    info: '30 מולקולות חמצן (λ = 1.2): יש עודף אוויר. כל הפחמן נשרף ל־CO₂, ונשאר חמצן חופשי בפליטה. בטמפרטורה הגבוהה של השריפה חלק מהחנקן שבאוויר מתחבר לחמצן ונוצר NOx (כאן NO). הכי הרבה NOx נוצר בתערובת מעט דלה, λ של בערך 1.05 עד 1.1. בתערובת דלה יותר השריפה קרה יותר, והכמות יורדת. תערובת דלה מדי גורמת להחטאות הצתה ול־HC.' },
   { title: 'דיזל: עודף אוויר, פיח ו־NOx', T: 12, fuel: 'cet', lam: 70 / 49, afr: 14.5 * 70 / 49, N2: [12, 11],
     before: { cet: 2, O2: 70 }, after: { CO2: 28, H2O: 34, C: 4, O2: 24, NO: 2 },
     eq: '2C₁₆H₃₄ + 70O₂ + N₂ → 28CO₂ + 34H₂O + 4C + 24O₂ + 2NO',
@@ -144,21 +153,26 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13.5, fill: o.fill || '#3f4b5e', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 const fmt = (x, d = 0) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 // צבעי האטומים
 const AC = { C: '#374151', O: '#ef4444', H: '#ffffff', N: '#3b82f6' };
-const atom = (g, x, y, e, r) => el('circle', { cx: x, cy: y, r: r || { C: 3.2, O: 3, H: 1.9, N: 3 }[e], fill: AC[e], stroke: e === 'H' ? '#64748b' : 'none', 'stroke-width': 0.6 }, g);
-// ציור מולקולה סביב (0,0)
+const atom = (g, x, y, e, r) => el('circle', { cx: x, cy: y, r: r || { C: 4, O: 3.8, H: 2.4, N: 3.8 }[e], fill: AC[e], stroke: e === 'H' ? '#475569' : '#fff', 'stroke-width': e === 'H' ? 0.9 : 0.5 }, g);
+// ציור מולקולה סביב (0,0). בדלק: שני אטומי מימן על כל פחמן ושלישי בכל קצה, כלומר 18 באוקטן ו־34 בצטאן
 function glyph(g, k) {
-  if (k === 'O2') { atom(g, -2.6, 0, 'O'); atom(g, 2.6, 0, 'O'); }
-  else if (k === 'N2') { atom(g, -2.6, 0, 'N'); atom(g, 2.6, 0, 'N'); }
-  else if (k === 'CO2') { atom(g, -5, 0, 'O'); atom(g, 0, 0, 'C'); atom(g, 5, 0, 'O'); }
-  else if (k === 'H2O') { atom(g, 0, 0, 'O'); atom(g, -3.6, 2.6, 'H'); atom(g, 3.6, 2.6, 'H'); }
-  else if (k === 'CO') { atom(g, -2.6, 0, 'C'); atom(g, 2.6, 0, 'O'); }
-  else if (k === 'NO') { atom(g, -2.6, 0, 'N'); atom(g, 2.6, 0, 'O'); }
-  else if (k === 'C') { atom(g, -2, -1.5, 'C', 3.4); atom(g, 2.4, -0.6, 'C', 3.4); atom(g, 0, 2.6, 'C', 3.4); atom(g, -3, 2.4, 'C', 2.6); }
-  else { const n = k === 'oct' ? 8 : 16, w = 4.2; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w, y = i % 2 ? 1.8 : -1.8; atom(g, x, y + (i % 2 ? 2.6 : -2.6), 'H', 1.4); atom(g, x, y, 'C', 2.6); } }
+  if (k === 'O2') { atom(g, -3.2, 0, 'O'); atom(g, 3.2, 0, 'O'); }
+  else if (k === 'N2') { atom(g, -3.2, 0, 'N'); atom(g, 3.2, 0, 'N'); }
+  else if (k === 'CO2') { atom(g, -6.4, 0, 'O'); atom(g, 6.4, 0, 'O'); atom(g, 0, 0, 'C'); }
+  else if (k === 'H2O') { atom(g, -4, 3, 'H'); atom(g, 4, 3, 'H'); atom(g, 0, 0, 'O'); }
+  else if (k === 'CO') { atom(g, -3.4, 0, 'C'); atom(g, 3.4, 0, 'O'); }
+  else if (k === 'NO') { atom(g, -3.2, 0, 'N'); atom(g, 3.2, 0, 'O'); }
+  else if (k === 'C') { atom(g, -2.6, -2, 'C', 4); atom(g, 3, -0.8, 'C', 4); atom(g, 0, 3.2, 'C', 4); atom(g, -3.8, 3, 'C', 3); }
+  else {
+    const n = k === 'oct' ? 8 : 16, w = 6.6, X = (i) => (i - (n - 1) / 2) * w, Y = (i) => (i % 2 ? 2 : -2);
+    for (let i = 0; i < n; i++) { const d = i % 2 ? 1 : -1; [-2.2, 2.2].forEach((dx) => atom(g, X(i) + dx, Y(i) + d * 5.2, 'H', 1.9)); }
+    atom(g, X(0) - 5.2, Y(0) + 1.5, 'H', 1.9); atom(g, X(n - 1) + 5.2, Y(n - 1) - 1.5, 'H', 1.9);
+    for (let i = 0; i < n; i++) atom(g, X(i), Y(i), 'C', 3.7);
+  }
 }
 // מספרים פסאודו־אקראיים קבועים
 let seed = 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -167,100 +181,144 @@ let seed = 1; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 21474836
    הציור
    ========================================================================= */
 const cv = document.getElementById('cv');
-const BOX = { x0: 26, x1: 284, top: 46 };
+const BOX = { x0: 14, x1: 346, top: 42, tdc: 196, bdc: 262 };
+const TOX = { CO: 'CO', NO: 'NO', C: 'פיח' };                // מזהמים: השם כתוב ליד המולקולה
 let D = {};
+// מפזרים את המולקולות על רשת תאים, כדי שלא יעלו זו על זו. דלק תופס כמה תאים, ולמזהם תא נוסף לשם
+function places(S) {
+  const big = S.fuel === 'cet', nx = big ? 16 : 11, ny = big ? 7 : 5, span = big ? 6 : 3;
+  const free = (used) => { const f = []; for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) if (!used.has(r * nx + c)) f.push([c, r]); return f; };
+  const jit = (n) => (w0) => (w0 > 1 ? 0 : (rnd() - 0.5) * n), jx = jit(big ? 3 : 9), jy = jit(big ? 2 : 6);
+  const at = (c, r, w = 1) => ({ x: (c + w / 2) / nx, y: (r + 0.5) / ny, dx: jx(w), dy: jy(w) });
+  const fuel = [[1, 1], [nx - span - 1, ny - 2]], uB = new Set();
+  const tip = big ? [] : [Math.floor(nx / 2)], uA = new Set(tip); tip.forEach((i) => uB.add(i));      // התא שליד המצת ריק
+  fuel.forEach(([c, r]) => { for (let i = 0; i < span; i++) { uB.add(r * nx + c + i); if (!big || (i > 0 && i < span - 1)) uB.add((r + 1) * nx + c + i); } }); // ומקום לשם הדלק
+  const take = (used) => { const f = free(used), [c, r] = f[Math.floor(rnd() * f.length)]; used.add(r * nx + c); return [c, r]; };
+  const out = [];
+  const nKeep = S.N2[1];
+  for (let i = 0; i < nKeep; i++) { const [c, r] = take(uB); uA.add(r * nx + c); out.push({ k: 'N2', phase: 'n', ...at(c, r) }); }
+  fuel.forEach(([c, r]) => out.push({ k: S.fuel, phase: 'b', ...at(c, r, span) }));
+  const before = { ...S.before, N2: S.N2[0] - nKeep }; delete before[S.fuel];
+  for (const k in before) for (let i = 0; i < before[k]; i++) out.push({ k, phase: 'b', ...at(...take(uB)) });
+  for (const k in S.after) if (TOX[k]) for (let i = 0; i < S.after[k]; i++) {
+    const ok = free(uA).filter(([c, r]) => r < ny - 1 && !uA.has((r + 1) * nx + c)), [c, r] = ok[Math.floor(rnd() * ok.length)];
+    uA.add(r * nx + c); uA.add((r + 1) * nx + c); out.push({ k, phase: 'a', ...at(c, r) });
+  }
+  for (const k in S.after) if (!TOX[k]) for (let i = 0; i < S.after[k]; i++) out.push({ k, phase: 'a', ...at(...take(uA)) });
+  return out;
+}
 function build() {
   cv.replaceChildren(); D = {};
-  const S = SC[cur];
-  el('rect', { x: 18, y: 36, width: 8, height: 194, fill: '#94a3b8' }, cv); el('rect', { x: 284, y: 36, width: 8, height: 194, fill: '#94a3b8' }, cv);
-  el('rect', { x: 18, y: 28, width: 274, height: 10, fill: '#94a3b8' }, cv);
+  const S = SC[cur], W = BOX.x1 - BOX.x0;
+  D.size = S.fuel === 'cet' ? 0.95 : 1.3;
+  D.glow = el('rect', { x: BOX.x0, y: BOX.top, width: W, height: 150, fill: '#fb923c', opacity: 0 }, cv);
+  el('path', { d: `M10,294 V38 H350 V294`, fill: 'none', stroke: '#94a3b8', 'stroke-width': 8 }, cv);
   // מצת או מזרק
-  el('rect', { x: 148, y: 12, width: 14, height: 22, rx: 2, fill: '#e2e8f0', stroke: '#1c2333' }, cv);
-  lbl(cv, 172, 22, S.fuel === 'cet' ? 'מזרק' : 'מצת', { size: 8.5, bold: true, fill: '#1c2333', anchor: 'start' });
-  D.flash = el('circle', { cx: 155, cy: 60, r: 0, fill: '#fde047', opacity: 0 }, cv);
-  D.glow = el('rect', { x: BOX.x0, y: BOX.top, width: BOX.x1 - BOX.x0, height: 150, fill: '#fb923c', opacity: 0 }, cv);
+  if (S.fuel === 'cet') {
+    el('path', { d: 'M172,4 h16 v28 l-5,8 v6 h-6 v-6 l-5,-8 z', fill: '#e2e8f0', stroke: '#1c2333', 'stroke-width': 1.2 }, cv);
+    D.spray = el('path', { d: 'M178,48 L140,92 M180,48 V98 M182,48 L220,92', stroke: '#a16207', 'stroke-width': 3, 'stroke-dasharray': '4 5', fill: 'none', opacity: 0 }, cv);
+  } else {
+    el('path', { d: 'M174,4 h12 v8 h3 v22 h-5 v12 h-8 v-12 h-5 v-22 h3 z', fill: '#e2e8f0', stroke: '#1c2333', 'stroke-width': 1.2 }, cv);
+    el('path', { d: 'M180,46 v4 M186,46 v9 h-6', fill: 'none', stroke: '#1c2333', 'stroke-width': 2 }, cv);
+  }
+  lbl(cv, 198, 22, S.fuel === 'cet' ? 'מזרק' : 'מצת', { bold: true, fill: '#1c2333', anchor: 'start' });
+  D.flash = el('circle', { cx: 180, cy: 56, r: 0, fill: '#fde047', opacity: 0 }, cv);
   D.piston = el('g', {}, cv);
-  el('rect', { x: 27, y: 0, width: 256, height: 24, rx: 3, fill: '#64748b', stroke: '#1c2333' }, D.piston);
-  el('rect', { x: 140, y: 24, width: 30, height: 12, fill: '#94a3b8', stroke: '#1c2333' }, D.piston);
+  el('rect', { x: 15, y: 0, width: 330, height: 26, rx: 3, fill: '#cbd5e1', stroke: '#475569', 'stroke-width': 1.2 }, D.piston);
+  el('path', { d: 'M15,7 H345 M15,13 H345', stroke: '#475569', 'stroke-width': 1.5 }, D.piston);
+  lbl(D.piston, 180, 24, 'בוכנה', { size: 13, bold: true, halo: false, fill: '#1c2333' });
   // חלקיקים
   seed = 7 + cur * 13;
-  const mk = (k, phase) => { const g = el('g', {}, cv); glyph(g, k); return { g, k, phase, x: rnd(), y: rnd(), a: rnd() * 6.28, w: 0.4 + rnd() * 0.8, rot: rnd() * 360 }; };
-  D.parts = [];
-  for (const k in S.before) for (let i = 0; i < S.before[k]; i++) D.parts.push(mk(k, 'b'));
-  for (let i = 0; i < S.N2[0]; i++) D.parts.push(mk('N2', i < S.N2[1] ? 'n' : 'b'));
-  for (const k in S.after) for (let i = 0; i < S.after[k]; i++) D.parts.push(mk(k, 'a'));
-  // מקרא
-  const keys = [...new Set([...Object.keys(S.before), 'N2', ...Object.keys(S.after)])];
-  D.leg = keys.map((k, i) => {
-    const y = 48 + i * 19, g = el('g', { transform: `translate(310,${y})` }, cv); glyph(g, k);
-    if (k === 'cet') g.setAttribute('transform', `translate(318,${y}) scale(0.55)`);
-    if (k === 'oct') g.setAttribute('transform', `translate(312,${y}) scale(0.8)`);
-    const t = lbl(cv, 396, y + 3, '', { size: 8.5, anchor: 'end', bold: true, fill: '#1c2333' });
-    return { k, t };
+  D.parts = places(S).map((p) => {
+    const g = el('g', {}, cv), m = el('g', {}, g); glyph(m, p.k);
+    if (TOX[p.k]) lbl(g, 0, 20, TOX[p.k], { size: 13, bold: true, fill: '#b42318' });
+    if (p.k === S.fuel) lbl(g, 0, 26, SP[p.k].name, { size: 13, bold: true, fill: '#854d0e' });
+    return { ...p, g, m, a: rnd() * 6.28, w: 0.5 + rnd() * 0.7, rot: p.k === S.fuel ? 0 : rnd() * 360, still: p.k === S.fuel };
   });
-  D.eq = lbl(cv, 155, 248, '', { size: 8.5, bold: true, fill: '#1c2333' });
+  // מקרא בשורה אחת
+  const keys = [...new Set(['O2', 'N2', ...Object.keys(S.after)])], step = 344 / keys.length;
+  keys.forEach((k, i) => {
+    const x = 8 + step * i + (step - 54) / 2, g = el('g', { transform: `translate(${x + 8},${308})` }, cv); glyph(g, k);
+    lbl(cv, x + 21, 313, k === 'C' ? 'פיח' : SP[k].name, { anchor: 'start', bold: true, fill: TOX[k] ? '#b42318' : '#1c2333' });
+  });
+  const [l, rr] = S.eq.split(' → ');
+  lbl(cv, 180, 331, l + ' →', { size: 14.5, bold: true, fill: '#1c2333' });
+  lbl(cv, 180, 349, rr, { size: 14.5, bold: true, fill: '#1c2333' });
 }
 function draw(t) {
   const S = SC[cur];
   const comp = ss(0, 3, t) - ss(4, 8, t);                    // דחיסה ואז התפשטות
-  const pY = lerp(206, 140, comp);
+  const pY = lerp(BOX.bdc, BOX.tdc, comp);
   D.piston.setAttribute('transform', `translate(0,${pY})`);
   const u = ss(3, 4.2, t);                                   // התקדמות התגובה
   const fl = t >= 3 && t < 4 ? 1 - (t - 3) : 0;
-  D.flash.setAttribute('r', 10 + 60 * (1 - fl)); D.flash.setAttribute('opacity', (fl * 0.8).toFixed(2));
-  if (S.fuel === 'cet') D.flash.setAttribute('cy', 90);
+  D.flash.setAttribute('r', 10 + 70 * (1 - fl)); D.flash.setAttribute('opacity', (fl * 0.8).toFixed(2));
+  if (D.spray) { D.flash.setAttribute('cy', 95); D.spray.setAttribute('opacity', (ss(2.4, 2.7, t) - ss(3.2, 3.6, t)).toFixed(2)); }
   D.glow.setAttribute('opacity', (0.28 * (ss(3, 3.6, t) - ss(4.5, 7, t))).toFixed(2)); D.glow.setAttribute('height', Math.max(0, pY - BOX.top));
-  const H = pY - BOX.top - 10;
+  const H = pY - BOX.top - 4, W = BOX.x1 - BOX.x0 - 4;
+  // בדיזל יש בתא רק אוויר עד ההזרקה, ולכן הדלק מופיע רק אז
+  const inj = S.fuel === 'cet' ? ss(2.4, 2.9, t) : 1;
   D.parts.forEach((p) => {
-    const op = p.phase === 'b' ? 1 - u : p.phase === 'a' ? u : 1;
-    const x = BOX.x0 + 10 + (BOX.x1 - BOX.x0 - 20) * ((((p.x + 0.04 * Math.sin(wall * p.w + p.a)) % 1) + 1) % 1);
-    const y = BOX.top + 8 + H * clamp(p.y + 0.04 * Math.cos(wall * p.w * 1.3 + p.a), 0.02, 0.98);
-    const sc = p.phase === 'a' && u < 1 ? 0.6 + 0.4 * u : 1;
-    p.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(p.rot + wall * 20 * p.w).toFixed(0)}) scale(${sc.toFixed(2)})`);
+    const op = p.phase === 'b' ? (1 - u) * (p.still ? inj : 1) : p.phase === 'a' ? u : 1;
+    const x = BOX.x0 + 2 + W * p.x + p.dx + 2 * Math.sin(mot * p.w * 2 + p.a), y = BOX.top + 2 + H * p.y + p.dy + 2 * Math.cos(mot * p.w * 2.6 + p.a);
+    p.g.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    p.m.setAttribute('transform', `rotate(${(p.rot + (p.still ? 4 * Math.sin(mot * p.w) : mot * 25 * p.w)).toFixed(0)}) scale(${D.size})`);
     p.g.setAttribute('opacity', op.toFixed(2));
   });
-  const after = u > 0.5;
-  D.leg.forEach((o) => {
-    const n = o.k === 'N2' ? S.N2[after ? 1 : 0] : (after ? S.after[o.k] : S.before[o.k]) || 0;
-    o.t.textContent = `${SP[o.k].name} ${n}`;
-    o.t.setAttribute('opacity', n ? 1 : 0.3);
-  });
-  D.eq.textContent = S.eq;
-  return { u, after };
+  return { u };
 }
 
 /* =========================================================================
-   הגרף: עמודות לפני ואחרי
+   הגרפים: עמודות לפני ואחרי, ומתחת CO ו־NOx לפי λ
    ========================================================================= */
 const gsvg = document.getElementById('g');
 let G = {};
+const gCO = (l) => 0.03 + 0.97 * clamp((1 - l) / 0.2, 0, 1) ** 0.9 * (l < 1 ? 1 : 0);
+const gNO = (l) => 0.04 + 0.96 * (l < 1.075 ? Math.exp(-(((l - 1.075) / 0.1) ** 2)) : Math.exp(-(((l - 1.075) / 0.11) ** 2)));
 function buildGraph() {
   gsvg.replaceChildren(); G = {};
   const S = SC[cur];
-  document.getElementById('gTitle').textContent = 'מולקולות לפני ואחרי';
   const bars = [...Object.keys(S.before).map((k) => ['b', k, S.before[k]]), ...Object.keys(S.after).map((k) => ['a', k, S.after[k]])];
-  const max = Math.max(...bars.map((b) => b[2])), y0 = 150, hMax = 110;
+  const max = Math.max(...bars.map((b) => b[2])), y0 = 148, hMax = 96;
   const nb = Object.keys(S.before).length, na = Object.keys(S.after).length;
-  const W = 330 / (nb + na + 1), x0 = 50;
-  el('line', { x1: 40, x2: 390, y1: y0, y2: y0, stroke: '#94a3b8' }, gsvg);
-  const col = { oct: '#a16207', cet: '#a16207', O2: '#ef4444', CO2: '#374151', H2O: '#0ea5e9', CO: '#b91c1c', NO: '#7c3aed', C: '#111827' };
+  const W = Math.min(64, 344 / (nb + na + 0.5)), x0 = 180 - W * (nb + na + 0.5) / 2;
+  const col = { oct: '#a16207', cet: '#a16207', O2: '#ef4444', CO2: '#374151', H2O: '#0ea5e9', CO: '#b42318', NO: '#7c3aed', C: '#111827' };
   G.bars = bars.map(([ph, k, n], i) => {
-    const x = x0 + (i + (ph === 'a' ? 1 : 0)) * W, h = hMax * n / max;
-    const r = el('rect', { x: x + W * 0.15, y: y0 - h, width: W * 0.7, height: h, rx: 2, fill: col[k], opacity: 0.85 }, gsvg);
-    lbl(gsvg, x + W / 2, y0 - h - 4, String(n), { size: 9, bold: true, fill: '#1c2333' });
-    lbl(gsvg, x + W / 2, y0 + 12, SP[k].name, { size: 8.5, bold: true, fill: col[k] });
+    const x = x0 + (i + (ph === 'a' ? 0.5 : 0)) * W, h = hMax * n / max;
+    const r = el('rect', { x: x + W * 0.16, y: y0 - h, width: W * 0.68, height: h, rx: 2, fill: col[k] }, gsvg);
+    lbl(gsvg, x + W / 2, y0 - h - 5, String(n), { size: 14.5, bold: true, fill: '#1c2333' });
+    lbl(gsvg, x + W / 2, y0 + 17, k === 'C' ? 'פיח' : SP[k].name, { bold: true, fill: TOX[k] ? '#b42318' : '#1c2333' });
     return { r, ph };
   });
-  lbl(gsvg, x0 + nb * W / 2, 22, 'לפני', { size: 10, bold: true, fill: '#1c2333' });
-  lbl(gsvg, x0 + (nb + 1 + na / 2) * W, 22, 'אחרי', { size: 10, bold: true, fill: '#1c2333' });
-  el('line', { x1: x0 + (nb + 0.5) * W, x2: x0 + (nb + 0.5) * W, y1: 26, y2: y0 + 16, stroke: '#cbd5e1', 'stroke-dasharray': '3 3' }, gsvg);
-  lbl(gsvg, x0 + (nb + 0.5) * W, 88, '→', { size: 16, bold: true, fill: '#94a3b8', halo: false });
-  const A = atoms(S.before, S.N2[0]), B = atoms(S.after, S.N2[1]);
-  const t = el('text', { x: 215, y: 186, 'font-size': 9.5, 'font-weight': 700, fill: '#16a34a', 'text-anchor': 'middle', direction: 'ltr' }, gsvg);
-  t.textContent = `C ${A.C} = ${B.C} · H ${A.H} = ${B.H} · O ${A.O} = ${B.O}` + (S.N2[1] !== S.N2[0] ? ` · N ${A.N} = ${B.N}` : '');
-  lbl(gsvg, 215, 204, 'בדיקת איזון: אותו מספר אטומים משני הצדדים', { size: 8.5 });
+  el('line', { x1: 8, x2: 352, y1: y0, y2: y0, stroke: '#94a3b8', 'stroke-width': 1.5 }, gsvg);
+  G.tb = lbl(gsvg, x0 + nb * W / 2, 18, 'לפני', { size: 15, bold: true, fill: '#1c2333' });
+  G.ta = lbl(gsvg, x0 + (nb + 0.5 + na / 2) * W, 18, 'אחרי', { size: 15, bold: true, fill: '#1c2333' });
+  const xm = x0 + (nb + 0.25) * W;
+  el('line', { x1: xm, x2: xm, y1: 6, y2: y0 + 20, stroke: '#94a3b8', 'stroke-dasharray': '4 4' }, gsvg);
+  // בדיקת איזון: אותו מספר אטומים משני הצדדים
+  const A = atoms(S.before, S.N2[0]), B = atoms(S.after, S.N2[1]), E = ['C', 'H', 'O', ...(S.N2[1] !== S.N2[0] ? ['N'] : [])];
+  lbl(gsvg, 180, 190, 'בדיקת איזון: אותו מספר אטומים לפני ואחרי', { fill: '#1c2333' });
+  E.forEach((e, i) => lbl(gsvg, 180 + (i - (E.length - 1) / 2) * 88, 210, `${e}: ${A[e]} = ${B[e]}`, { size: 14, bold: true, fill: '#15803d' }));
+  // CO ו־NOx לפי λ. צורה בלבד. השיא של NOx ב־λ של 1.05 עד 1.1
+  el('line', { x1: 8, x2: 352, y1: 223, y2: 223, stroke: '#d5dbe5' }, gsvg);
+  lbl(gsvg, 180, 242, 'מנוע בנזין: איך λ משפיעה (צורה בלבד)', { bold: true, fill: '#1c2333' });
+  const X = (l) => 20 + 320 * (l - 0.8) / 0.5, Y = (v) => 336 - 74 * v;
+  el('rect', { x: X(1.05), y: 252, width: X(1.1) - X(1.05), height: 84, fill: '#ede9fe' }, gsvg);
+  const curve = (f, c, d) => { let p = ''; for (let i = 0; i <= 100; i++) { const l = 0.8 + 0.5 * i / 100; p += `${i ? 'L' : 'M'}${X(l).toFixed(1)},${Y(f(l)).toFixed(1)}`; } el('path', { d: p, fill: 'none', stroke: c, 'stroke-width': 3, 'stroke-dasharray': d }, gsvg); };
+  curve(gCO, '#b42318', '7 4'); curve(gNO, '#6d28d9', '');
+  lbl(gsvg, X(0.885), 268, 'CO', { size: 15, bold: true, fill: '#b42318' });
+  lbl(gsvg, X(1.157), 266, 'NOx', { size: 15, bold: true, fill: '#6d28d9' });
+  el('line', { x1: 20, x2: 340, y1: 336, y2: 336, stroke: '#334155', 'stroke-width': 1.5 }, gsvg);
+  [0.8, 0.9, 1, 1.1, 1.2, 1.3].forEach((l) => { el('line', { x1: X(l), x2: X(l), y1: 336, y2: 340, stroke: '#334155' }, gsvg); lbl(gsvg, X(l), 354, l.toFixed(1), { size: 13 }); });
+  lbl(gsvg, 24, 370, 'עשירה', { anchor: 'start', size: 13 }); lbl(gsvg, 336, 370, 'דלה', { anchor: 'end', size: 13 }); lbl(gsvg, X(1), 370, 'λ', { size: 14, bold: true });
+  if (S.fuel === 'oct') {
+    el('line', { x1: X(S.lam), x2: X(S.lam), y1: 250, y2: 336, stroke: '#1c2333', 'stroke-width': 2, 'stroke-dasharray': '3 3' }, gsvg);
+    [[gCO, '#b42318'], [gNO, '#6d28d9']].forEach(([f, c]) => el('circle', { cx: X(S.lam), cy: Y(f(S.lam)), r: 5, fill: c, stroke: '#fff', 'stroke-width': 1.5 }, gsvg));
+  }
 }
-function drawGraph(u) { G.bars.forEach((b) => b.r.setAttribute('opacity', (b.ph === 'b' ? 0.35 + 0.5 * (1 - u) : 0.35 + 0.5 * u).toFixed(2))); }
+function drawGraph(u) {
+  G.bars.forEach((b) => b.r.setAttribute('opacity', (b.ph === 'b' ? 1 - 0.65 * u : 0.35 + 0.65 * u).toFixed(2)));
+}
 
 /* ---------------- מצב, ציור ובקרה ---------------- */
 const q = new URLSearchParams(location.search);
@@ -280,7 +338,7 @@ function show(i) {
   render();
 }
 const reads = document.getElementById('reads');
-let lastPost = -1, wall = 0;
+let lastPost = -1, wall = 0, mot = 0;
 function render() {
   const S = SC[cur], st = draw(time); drawGraph(st.u);
   let P;
@@ -304,14 +362,14 @@ function render() {
   document.getElementById('clock').textContent = `${time.toFixed(1)} s`;
   if (wall - lastPost > 0.25 || lastPost < 0) {
     lastPost = wall;
-    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: P.k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: iso(`${P.text} ${S.title}: ${S.info}`) },
       formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
   }
 }
 let last = performance.now();
 function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.1); last = now; wall += dt;
-  if (playing) { time += dt; if (time > SC[cur].T) time = 0; }
+  if (playing) { mot += dt; time += dt; if (time > SC[cur].T) time = 0; }
   render();
   requestAnimationFrame(loop);
 }
@@ -326,7 +384,7 @@ addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.k
 window.__sheet = {
   setPlaying, setLayer() {},
   jumpTo(t) { time = clamp(+t, 0, SC[cur].T); render(); },
-  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); if (reduce) time = 9; setPlaying(!reduce); render(); } } },
 };
 const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 0);
 if (q.has('t')) time = +q.get('t');
