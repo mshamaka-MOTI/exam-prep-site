@@ -7,13 +7,23 @@ import Icon from '../Icon.astro';
 // מודד וירטואלי: לוחצים על נקודה בתרשים כדי להניח בדק. המתחים מחושבים לפי מצב מתג ההתנעה, הפקודה והתקלה.
 import '../../styles/labs.css';
 import Wire from './Wire.astro';
+import '../../styles/circuit-kit.css';
+import { fuse, coil, contact, ground, round } from '../../lib/symbols';
+import { glows, dots, pin, type Flow } from '../../lib/circuit-kit';
+const L = 70, R = 210, J = 268, V = { v: true };
 const pins: [string, number, number, string][] = [
-  ['F12a', 80, 68, 'F12 כניסה'], ['F12b', 80, 102, 'F12 יציאה'], ['F3a', 200, 76, 'F3 כניסה'], ['F3b', 200, 108, 'F3 יציאה'],
-  ['K30', 80, 140, 'K1/30'], ['K86', 200, 140, 'K1/86'], ['K87', 80, 200, 'K1/87'], ['K85', 200, 200, 'K1/85'],
-  ['M1p', 80, 238, 'M1/1'], ['M1n', 80, 282, 'M1/2'], ['G3', 80, 316, 'הארקה G3'],
-  ['J18', 250, 240, 'J1/A18'], ['J7', 250, 385, 'J1/B7'], ['J22', 250, 405, 'J1/B22'], ['J9', 250, 425, 'J1/B9'],
-  ['B51', 140, 385, 'B5/1'], ['B52', 140, 405, 'B5/2'], ['B53', 140, 425, 'B5/3'], ['S1', 215, 425, 'צומת S1'],
+  ['F12a', L, 62, 'F12 כניסה'], ['F12b', L, 110, 'F12 יציאה'], ['F3a', R, 62, 'F3 כניסה'], ['F3b', R, 110, 'F3 יציאה'],
+  ['K30', L, 160, 'K1/30'], ['K86', R, 160, 'K1/86'], ['K87', L, 240, 'K1/87'], ['K85', R, 240, 'K1/85'],
+  ['M1p', L, 280, 'M1/1'], ['M1n', L, 328, 'M1/2'], ['G3', L, 362, 'הארקה G3'],
+  ['J18', J, 290, 'J1/A18'], ['J7', J, 420, 'J1/B7'], ['J22', J, 450, 'J1/B22'], ['J9', J, 480, 'J1/B9'],
+  ['B51', 120, 420, 'B5/1'], ['B52', 120, 450, 'B5/2'], ['B53', 120, 480, 'B5/3'], ['S1', 236, 480, 'צומת S1'],
 ];
+const flow: Flow[] = [
+  ['p', `M${L} 34V372`, [L, 262, 90]], ['c', `M${R} 34V290H322V330`, [R, 264, 90]],
+];
+// מגע בשני מצבים: פתוח (במנוחה) וסגור
+const arms = (id: string, x: number, y: number) =>
+  `<g data-arm="${id}" data-pos="0">${contact(x, y, { v: true, open: true })}</g><g data-arm="${id}" data-pos="1" hidden>${contact(x, y, { v: true, open: false })}</g>`;
 ---
 
 <section class="lab card" data-lab="wiring" data-step-title="התנסות: תרשים ומדידה">
@@ -25,94 +35,71 @@ const pins: [string, number, number, string][] = [
   <Narration lab="wiring" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-w-t" class="wd">
+      <svg viewBox="0 0 360 530" role="img" aria-labelledby="lab-w-t" class="ck wd">
         <title id="lab-w-t">תרשים חשמל: מעגל משאבת דלק דרך נתיך F12 וממסר K1 שמופעל בהארקה על ידי מחשב המנוע J1, וחיישן לחץ דלק B5 עם מתח ייחוס, אות והארקת חיישן דרך צומת S1</title>
         <!-- פסי הזנה -->
-        <line x1="22" y1="30" x2="130" y2="30" class="wd-w wd-thick" />
-        <text x="4" y="34" class="wd-t wd-b">30</text>
-        <line x1="22" y1="58" x2="232" y2="58" class="wd-w" />
-        <text x="4" y="62" class="wd-t wd-b">15</text>
-        <!-- F12 -->
-        <Wire pts="80,30 80,72" code="rt" thick />
-        <rect x="72" y="72" width="16" height="26" class="wd-fuse lab-hot" data-part="f12" />
-        <line x1="72" y1="98" x2="88" y2="72" class="wd-w" />
-        <text x="94" y="90" class="wd-t">F12 15A</text>
-        <Wire pts="80,98 80,140" code="rt" thick />
-        <text x="86" y="125" class="wd-t wd-c">rt 4.0</text>
-        <!-- F3 -->
-        <Wire pts="200,58 200,80" code="sw/rt" />
-        <rect x="192" y="80" width="16" height="24" class="wd-fuse lab-hot" data-part="f3" />
-        <line x1="192" y1="104" x2="208" y2="80" class="wd-w" />
-        <text x="214" y="96" class="wd-t">F3 5A</text>
-        <Wire pts="200,104 200,140" code="sw/rt" />
-        <text x="206" y="128" class="wd-t wd-c">sw/rt 1.0</text>
+        <path d="M36 34H132M166 34H252" class="ck-w ck-gnd" />
+        <text x="30" y="39" class="ck-t ck-b ck-end">30</text><text x="84" y="22" class="ck-t ck-s ck-mid">מהמצבר</text>
+        <text x="160" y="39" class="ck-t ck-b ck-end">15</text><text x="209" y="22" class="ck-t ck-s ck-mid">ממתג ההתנעה</text>
+        <rect x="36" y="160" width="224" height="80" class="ck-relay lab-hot" data-part="k1" />
+        <rect x={J} y="262" width="84" height="244" rx="4" class="ck-box lab-hot" data-part="j1" />
+        <g set:html={glows(flow)} />
+        <!-- המשאבה: F12, מגע הממסר, M1, הארקה 3 -->
+        <Wire pts={`${L},34 ${L},72`} code="rt" thick /><Wire pts={`${L},100 ${L},184`} code="rt" thick />
+        <Wire pts={`${L},216 ${L},290`} code="rt/ws" thick /><Wire pts={`${L},318 ${L},370`} code="br" thick />
+        <!-- הפיקוד: F3, סליל הממסר, A18 -->
+        <Wire pts={`${R},34 ${R},72`} code="sw/rt" /><Wire pts={`${R},100 ${R},188`} code="sw/rt" />
+        <Wire pts={`${R},212 ${R},290 ${J},290`} code="gn/ge" />
+        <path d={`M${J} 290H322V296`} class="ck-w ck-gnd" />
+        <!-- חיישן -->
+        <Wire pts={`120,420 ${J},420`} code="ge/sw" /><Wire pts={`120,450 ${J},450`} code="bl/ws" /><Wire pts={`120,480 ${J},480`} code="br/gr" />
+        <Wire pts="236,480 236,508" code="br/gr" />
+        <g set:html={dots(flow)} />
+        {[L, R].map((x) => <circle cx={x} cy="34" r="3.5" class="wd-splice" />)}
+        <g class="ck-sy lab-hot" data-part="f12"><rect x={L - 14} y="66" width="28" height="40" fill="transparent" /><g set:html={fuse(L, 86, V)} /></g>
+        <g class="ck-sy lab-hot" data-part="f3"><rect x={R - 14} y="66" width="28" height="40" fill="transparent" /><g set:html={fuse(R, 86, V)} /></g>
+        <text x="88" y="91" class="ck-t">F12 15A</text><text x="228" y="91" class="ck-t">F3 5A</text>
+        <text x="82" y="139" class="wd-t wd-c">rt 4.0</text><text x="222" y="139" class="wd-t wd-c">sw/rt 1.0</text>
         <!-- K1 -->
-        <rect x="60" y="140" width="170" height="60" class="wd-box wd-relay lab-hot" data-part="k1" />
-        <line x1="80" y1="140" x2="80" y2="160" class="wd-w" />
-        <line x1="80" y1="160" x2="94" y2="181" class="wd-w" />
-        <line x1="80" y1="186" x2="80" y2="200" class="wd-w" />
-        <line x1="96" y1="170" x2="190" y2="170" class="wd-link" />
-        <rect x="190" y="156" width="20" height="28" class="wd-coil" />
-        <line x1="200" y1="140" x2="200" y2="156" class="wd-w" />
-        <line x1="200" y1="184" x2="200" y2="200" class="wd-w" />
-        <text x="66" y="153" class="wd-t wd-s">30</text><text x="66" y="196" class="wd-t wd-s">87</text>
-        <text x="214" y="153" class="wd-t wd-s">86</text><text x="214" y="196" class="wd-t wd-s">85</text>
-        <text x="145" y="214" text-anchor="middle" class="wd-t wd-b">K1 ממסר משאבה</text>
+        <g class="ck-sy wd-pass" set:html={arms('K1', L, 200) + coil(R, 200, V)} /><path d="M80 200H198" class="ck-link" />
+        <text x="84" y="177" class="ck-t ck-n">30</text><text x="84" y="233" class="ck-t ck-n">87</text><text x="222" y="177" class="ck-t ck-n">86</text><text x="222" y="233" class="ck-t ck-n">85</text>
+        <text x="153" y="191" class="ck-t ck-b ck-mid">K1</text><text x="153" y="219" class="ck-t ck-mid">ממסר משאבה</text>
         <!-- M1 -->
-        <Wire pts="80,200 80,238" code="rt/ws" thick />
-        <text x="86" y="226" class="wd-t wd-c">rt/ws 2.5</text>
-        <circle cx="80" cy="260" r="22" class="wd-box lab-hot" data-part="m1" />
-        <text x="80" y="265" text-anchor="middle" class="wd-t wd-b">M</text>
-        <text x="108" y="264" class="wd-t">M1 משאבת דלק</text>
-        <Wire pts="80,282 80,316" code="br" thick />
-        <text x="86" y="303" class="wd-t wd-c">br 2.5</text>
-        <g class="lab-hot" data-part="g3">
-          <circle cx="80" cy="327" r="11" class="wd-gnd" />
-          <text x="80" y="331" text-anchor="middle" class="wd-t wd-b">3</text>
-        </g>
-        <!-- פיקוד הממסר -->
-        <Wire pts="200,200 200,240 250,240" code="gn/ge" />
-        <text x="140" y="236" class="wd-t wd-c">gn/ge 0.35</text>
-        <!-- J1 -->
-        <rect x="250" y="150" width="95" height="295" class="wd-box lab-hot" data-part="j1" />
-        <text x="297" y="178" text-anchor="middle" class="wd-t wd-b">J1</text>
-        <text x="297" y="194" text-anchor="middle" class="wd-t">מחשב מנוע</text>
-        <text x="256" y="244" class="wd-t wd-s">A18</text>
-        <text x="256" y="389" class="wd-t wd-s">B7</text>
-        <text x="256" y="409" class="wd-t wd-s">B22</text>
-        <text x="256" y="429" class="wd-t wd-s">B9</text>
+        <text x="82" y="266" class="wd-t wd-c">rt/ws 2.5</text>
+        <g class="ck-sy lab-hot" data-part="m1" set:html={round(L, 304, 'M', { r: 18 })} />
+        <text x="98" y="293" class="ck-t ck-b">M1</text><text x="98" y="309" class="ck-t">משאבת</text><text x="98" y="325" class="ck-t">דלק</text>
+        <text x="82" y="350" class="wd-t wd-c">br 2.5</text>
+        <g class="lab-hot ck-sy" data-part="g3"><g set:html={ground(L, 370)} /><circle cx="98" cy="376" r="11" class="wd-gnd" /><text x="98" y="381" class="ck-t ck-b ck-mid">3</text></g>
+        <!-- המחשב: מפסק פנימי שמאריק את A18 -->
+        <text x="258" y="310" class="wd-t wd-c ck-end">gn/ge 0.35</text>
+        <g class="ck-sy wd-pass" set:html={arms('J1', 322, 312) + ground(322, 328)} />
+        <text x="276" y="283" class="ck-t ck-n">A18</text>
+        <text x="310" y="372" class="ck-t ck-b ck-mid">J1</text><text x="310" y="390" class="ck-t ck-mid">מחשב מנוע</text>
+        <text x="276" y="425" class="ck-t ck-n">B7</text><text x="276" y="455" class="ck-t ck-n">B22</text><text x="276" y="485" class="ck-t ck-n">B9</text>
         <!-- B5 -->
-        <rect x="30" y="370" width="110" height="70" class="wd-box lab-hot" data-part="b5" />
-        <text x="80" y="398" text-anchor="middle" class="wd-t wd-b">B5</text>
-        <text x="80" y="416" text-anchor="middle" class="wd-t wd-s">חיישן לחץ דלק</text>
-        <text x="128" y="389" class="wd-t wd-s">1</text><text x="128" y="409" class="wd-t wd-s">2</text><text x="128" y="429" class="wd-t wd-s">3</text>
-        <Wire pts="140,385 250,385" code="ge/sw" />
-        <text x="148" y="381" class="wd-t wd-c">ge/sw 0.35</text>
-        <Wire pts="140,405 250,405" code="bl/ws" />
-        <text x="148" y="401" class="wd-t wd-c">bl/ws 0.35</text>
-        <Wire pts="140,425 250,425" code="br/gr" />
-        <text x="148" y="421" class="wd-t wd-c">br/gr 0.35</text>
-        <Wire pts="215,425 215,450" code="br/gr" />
-        <circle cx="215" cy="425" r="4.5" class="wd-splice lab-hot" data-part="s1" />
-        <rect x="203" y="450" width="24" height="15" class="wd-ref lab-hot" data-part="ref" />
-        <text x="215" y="461" text-anchor="middle" class="wd-t wd-b">4</text>
-        <!-- נקודות מדידה -->
-        {pins.map(([id, x, y, name]) => (
-          <circle class="wd-pin" data-pin={id} data-name={name} cx={x} cy={y} r="5"><title>{name}</title></circle>
-        ))}
-        <circle class="wd-probe" data-probe="red" r="8" cx="-20" cy="-20" />
-        <circle class="wd-probe" data-probe="black" r="8" cx="-20" cy="-20" />
+        <rect x="12" y="400" width="108" height="98" rx="4" class="ck-box lab-hot" data-part="b5" />
+        <text x="58" y="432" class="ck-t ck-b ck-mid">B5</text><text x="58" y="451" class="ck-t ck-mid">חיישן</text><text x="58" y="468" class="ck-t ck-mid">לחץ דלק</text>
+        <text x="110" y="425" class="ck-t ck-n ck-end">1</text><text x="110" y="455" class="ck-t ck-n ck-end">2</text><text x="110" y="485" class="ck-t ck-n ck-end">3</text>
+        <text x="178" y="411" class="wd-t wd-c ck-mid">ge/sw 0.35</text><text x="178" y="441" class="wd-t wd-c ck-mid">bl/ws 0.35</text><text x="178" y="471" class="wd-t wd-c ck-mid">br/gr 0.35</text>
+        <text x="224" y="499" class="ck-t ck-b ck-end">S1</text>
+        <rect x="224" y="507" width="24" height="18" class="wd-ref lab-hot" data-part="ref" /><text x="236" y="521" class="ck-t ck-b ck-mid">4</text>
+        <!-- נקודות מדידה. הצומת S1 מצויר מלא, כי הוא חיבור -->
+        <g set:html={pins.map(([id, x, y, n]) => pin(id, x, y, n, 15)).join('')} />
+        <g class="lab-hot" data-part="s1"><circle cx="236" cy="480" r="15" class="ck-hit" /><circle cx="236" cy="480" r="5" class="wd-splice" /></g>
+        <circle class="wd-probe" data-probe="red" r="9" cx="-20" cy="-20" />
+        <circle class="wd-probe" data-probe="black" r="9" cx="-20" cy="-20" />
       </svg>
       <figcaption class="lab-cap">
         <span><b>קריאת סימון חוט:</b> <bdi dir="ltr">rt/ws 2.5</bdi> = אדום עם פס לבן, חתך <bdi dir="ltr">2.5 mm²</bdi>.</span>
         <span><bdi>sw</bdi> שחור · <bdi>rt</bdi> אדום · <bdi>ws</bdi> לבן · <bdi>br</bdi> חום · <bdi>bl</bdi> כחול · <bdi>gn</bdi> ירוק · <bdi>ge</bdi> צהוב · <bdi>gr</bdi> אפור</span>
         <span>כמו בתרשימי יצרן, כל חוט מצויר בצבע שלו: צבע הבסיס, ועליו פס בצבע השני.</span>
         <span><b>30</b> פלוס קבוע · <b>15</b> פלוס בהצתה · עיגול עם מספר = נקודת הארקה · נקודה שחורה = צומת · ריבוע עם מספר = המשך במקום אחר בתרשים. קווים שנחצים בלי נקודה לא מחוברים.</span>
+        <span><b>כשהמשאבה עובדת:</b> המחשב סוגר את הדק <bdi>85</bdi> להארקה, הסליל מושך, והמגע בין <bdi>30</bdi> ל־<bdi>87</bdi> נסגר. הנקודות הכתומות מראות את כיוון הזרם.</span>
       </figcaption>
     </figure>
 
     <div class="lab-side" data-js-only hidden>
-      <div class="meter" aria-label="מודד">
+      <div class="meter ck-meter" aria-label="מודד">
         <output class="meter-read" dir="ltr" aria-live="polite">--- V</output>
         <p class="meter-hint">בוחרים בדק, ולוחצים על נקודה בתרשים כדי להניח אותו.</p>
         <div class="meter-row">
@@ -146,8 +133,15 @@ const pins: [string, number, number, string][] = [
   }} />
 </section>
 
+<style is:global>
+  /* לחיצה עוברת דרך הכיתובים והמגעים אל החלק שמתחתם. הצומת S1: נקודת מדידה, ורק במשימת החיפוש חלק שלוחצים עליו */
+  [data-lab='wiring'] .wd-pass, [data-lab='wiring'] svg text, [data-lab='wiring'] .lab-hot[data-part='s1'] { pointer-events: none; }
+  [data-lab='wiring'].lab-finding .lab-hot[data-part='s1'] { pointer-events: auto; }
+</style>
+
 <script>
-  import { runLab, near, type Task } from '../../lib/lab';
+  import { runLab, near, still, type Task } from '../../lib/lab';
+  import { setFlow } from '../../lib/circuit-kit';
   const root = document.querySelector<HTMLElement>('[data-lab="wiring"]');
   if (root) init(root);
 
@@ -188,11 +182,11 @@ const pins: [string, number, number, string][] = [
       (['red', 'black'] as const).forEach((c) => {
         const b = root.querySelector<HTMLElement>(`[data-use="${c}"]`)!;
         b.setAttribute('aria-pressed', String(use === c));
-        b.querySelector('span')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
+        b.querySelector('span:last-child')!.textContent = probe[c] ? name(probe[c]) : 'לא מחובר';
         const dot = svg.querySelector(`[data-probe="${c}"]`)!;
-        const pin = svg.querySelector<SVGCircleElement>(`[data-pin="${probe[c]}"]`);
-        dot.setAttribute('cx', pin ? pin.getAttribute('cx')! : '-20');
-        dot.setAttribute('cy', pin ? pin.getAttribute('cy')! : '-20');
+        const pin = svg.querySelector<SVGElement>(`[data-pin="${probe[c]}"]`);
+        dot.setAttribute('cx', pin?.dataset.x ?? '-20');
+        dot.setAttribute('cy', pin?.dataset.y ?? '-20');
       });
       const sw = (k: 'ign' | 'pump', on: string, off: string) => {
         const b = root.querySelector<HTMLElement>(`[data-sw="${k}"]`)!;
@@ -200,11 +194,17 @@ const pins: [string, number, number, string][] = [
         b.querySelector('b')!.textContent = st[k] ? on : off;
       };
       sw('ign', 'ON', 'כבוי'); sw('pump', 'פועלת', 'כבויה');
-      svg.classList.toggle('wd-run', st.ign && st.pump && st.fault !== 'fuse');
+      // הממסר: הסליל מקבל זרם רק כשיש הצתה והמחשב מאריק את 85. אז המגע נסגר, והמשאבה מקבלת זרם אם הנתיך תקין
+      const arm = (id: string, on: boolean) => svg.querySelectorAll<SVGElement>(`[data-arm="${id}"]`).forEach((el) => el.toggleAttribute('hidden', (el.dataset.pos === '1') !== on));
+      const relay = st.ign && st.pump;
+      arm('K1', relay); arm('J1', relay);
+      setFlow(svg, 'c', relay ? 0.2 : 0);
+      setFlow(svg, 'p', relay && st.fault !== 'fuse' ? (st.fault === 'g3' ? 3 : 8) : 0);
+      svg.classList.toggle('ck-still', still());
     };
     root.querySelectorAll<HTMLElement>('[data-use]').forEach((b) => b.addEventListener('click', () => { use = b.dataset.use as 'red'; paintMeter(); }));
     root.querySelectorAll<HTMLElement>('[data-sw]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.sw as 'ign'; st[k] = !st[k]; paintMeter(); }));
-    svg.querySelectorAll<SVGElement>('.wd-pin').forEach((el) => {
+    svg.querySelectorAll<SVGElement>('.ck-pin').forEach((el) => {
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', 'נקודת מדידה ' + el.dataset.name);
@@ -230,7 +230,7 @@ const pins: [string, number, number, string][] = [
         find: {
           f12: [true, 'נכון! F12 (15A) מזין את מגע הממסר (הדק 30) ומשם את המשאבה. שימו לב לחוט העבה rt 4.0: זרם גדול.'],
           f3: [false, 'F3 מזין את <b>סליל</b> הממסר מהדק 15. הוא קטן (5A), כי הסליל צורך זרם קטן. המשאבה עצמה מוזנת מנתיך אחר.'],
-          k1: [false, 'זה הממסר K1, לא נתיך. נתיך מסומן במלבן קטן עם קו אלכסוני.'],
+          k1: [false, 'זה הממסר K1, לא נתיך. נתיך מסומן במלבן קטן שהחוט עובר לאורכו.'],
           m1: [false, 'זו המשאבה עצמה. עקבו אחורה מהמשאבה דרך הממסר עד הנתיך.'],
         },
       },
