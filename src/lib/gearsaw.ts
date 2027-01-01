@@ -70,7 +70,7 @@ export function draw(s: Gs) {
   }
   for (let v = 0; v <= max; v += step) {
     o.push(`<line x1="${f1(sx(v, max))}" y1="${Y0}" x2="${f1(sx(v, max))}" y2="${Y1}" class="gs-grid"/>`);
-    o.push(`<text x="${f1(sx(v, max))}" y="${Y0 + 18}" class="gs-tick" text-anchor="middle">${v}</text>`);
+    o.push(v === max ? `<text x="${X1 + 10}" y="${Y0 + 18}" class="gs-tick" text-anchor="end">${v}</text>` : `<text x="${f1(sx(v, max))}" y="${Y0 + 18}" class="gs-tick" text-anchor="middle">${v}</text>`);
   }
   o.push(`<path d="M${X0} ${Y1 - 6}V${Y0}H${X1 + 6}" class="gs-axis"/>`);
   o.push(`<text x="6" y="${Y1 - 8}" class="gs-ax" text-anchor="end">סל"ד ×1000</text>`);
@@ -96,9 +96,9 @@ export function draw(s: Gs) {
     const vA = k === 0 ? 0 : sh[k - 1].v;
     const vB = k < sh.length ? sh[k].v : Math.min(vTop(s), max);
     // המספר בתוך ה"שן" (מתחת לקו, מימין), כדי שלא יסתיר את הנקודה הנעה
-    const vm = vA + (vB - vA) * (k === 0 ? 0.55 : 0.62);
+    const vm = vA + (vB - vA) * (k === 0 ? 0.36 : 0.62);
     const nm = rpmAt(vm, i, s.i0, s.r);
-    const cx = sx(vm, max) + 9, cy = sy(nm) + 16;
+    const cx = sx(vm, max) + 9, cy = Math.min(sy(nm) + 16, Y0 - 12);
     o.push(`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="10" fill="${gearColor(k)}" class="gs-gear-c"/>`);
     o.push(`<text x="${f1(cx)}" y="${f1(cy + 5)}" class="gs-gear on-dark" text-anchor="middle">${k + 1}</text>`);
   });
@@ -110,7 +110,7 @@ export function draw(s: Gs) {
       o.push(`<text x="${f1(X)}" y="${f1(sy(x.nAfter) + 18)}" class="gs-drop" text-anchor="middle">−${Math.round(x.drop / 10) * 10}</text>`);
       lastX = X;
     }
-    if (k === 0) o.push(`<text x="${f1(X - 4)}" y="${f1(sy(s.nShift) - 7)}" class="gs-sm" text-anchor="start">החלפה</text>`);
+    if (k === 0) o.push(`<text x="${f1(Math.max(X - 4, X0 + 52))}" y="${f1(sy(s.nShift) - 7)}" class="gs-sm" text-anchor="start">החלפה</text>`);
   });
   o.push(`<text x="${X1 - 4}" y="${f1(sy(2500) - 7)}" class="gs-band-t" text-anchor="start">תחום מומנט גבוה</text>`);
   // הנקודה הנעה: הרכב עכשיו
