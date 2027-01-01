@@ -26,7 +26,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
       <p class="lab-formula" dir="ltr">m · a = −k · x − c · v + F</p>
       <ul>
         <li><bdi dir="ltr">m · a</bdi>: מסת המרכב כפול התאוצה שהנוסע מרגיש.</li>
-        <li><bdi dir="ltr">k · x</bdi>: כוח הקפיץ. ככל שנדחס יותר (<bdi dir="ltr">x</bdi>), הוא דוחף חזק יותר.</li>
+        <li><bdi dir="ltr">k · x</bdi>: כוח הקפיץ. <bdi dir="ltr">x</bdi> הוא השינוי באורך הקפיץ: כשהקפיץ נמתח <bdi dir="ltr">x</bdi> חיובי, וכשהוא נדחס <bdi dir="ltr">x</bdi> שלילי. ככל שהוא נדחס יותר, הוא דוחף את המרכב למעלה חזק יותר.</li>
         <li><bdi dir="ltr">c · v</bdi>: כוח הבולם. תלוי ב<b>מהירות</b> התנועה בין המרכב לגלגל. בחצי־אקטיבי המחשב משנה את <bdi dir="ltr">c</bdi>.</li>
         <li><bdi dir="ltr">F</bdi>: כוח המפעיל. קיים רק במתלה אקטיבי; באחרים <bdi dir="ltr">F = 0</bdi>.</li>
       </ul>
@@ -36,7 +36,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
   <Narration lab="suspension" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 440" role="img" aria-labelledby="lab-sus-t" class="sus">
+      <svg viewBox="0 0 420 452" role="img" aria-labelledby="lab-sus-t" class="sus">
         <title id="lab-sus-t">שני מתלים זה ליד זה על אותו כביש: מרכב, קפיץ, בולם וגלגל. מתחתיהם גרף של תנועת המרכב וגרף של עומס הצמיג על הכביש</title>
         <defs>
           {rigs.map((r) => <clipPath id={`sus-clip-${r.id}`}><rect x={r.cx - 96} y="26" width="192" height="216" rx="8" /></clipPath>)}
@@ -45,7 +45,9 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
         {rigs.map((r) => (
           <g class={`sus-rig sus-${r.id}`} data-rig={r.id}>
             <text x={r.cx} y="17" text-anchor="middle" class="sus-name">{r.id === 'a' ? 'פסיבי (בולם תקין)' : 'אקטיבי'}</text>
+            <path d={`M${r.cx - 95} 12H${r.cx - 69}`} class={`sus-tr sus-tr-${r.id}`} />
             <rect x={r.cx - 96} y="26" width="192" height="216" rx="8" class="sus-bg" />
+            <g class="sus-parts"><text x={r.cx - 68} y="152" text-anchor="middle">קפיץ</text><text x={r.cx + 66} y="158" text-anchor="middle">בולם</text></g>
             <g clip-path={`url(#sus-clip-${r.id})`}>
               <line x1={r.cx - 96} x2={r.cx + 96} y1="84" y2="84" class="sus-ref" />
               <g class="sus-wheel lab-hot" data-part="tire">
@@ -69,9 +71,9 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
                 <rect x={r.cx - 54} y="68" width="108" height="32" rx="6" />
                 <text x={r.cx} y="89" text-anchor="middle" class="sus-m" direction="ltr">350 kg</text>
               </g>
-              <g class="sus-force" visibility="hidden"><line x1={r.cx + 70} x2={r.cx + 70} y1="84" y2="84" /><path d="" /><text x={r.cx + 70} y="122" text-anchor="middle">כוח</text><text x={r.cx + 70} y="134" text-anchor="middle">מפעיל</text></g>
+              <g class="sus-force" visibility="hidden"><line x1={r.cx + 70} x2={r.cx + 70} y1="84" y2="84" /><path d="" /><text x={r.cx + 70} y="119" text-anchor="middle">כוח</text><text x={r.cx + 70} y="135" text-anchor="middle">מפעיל</text></g>
               <path class="sus-road" d={`M${r.cx - 96} 223 H${r.cx + 96} V242 H${r.cx - 96} Z`} />
-              <text x={r.cx - 62} y="212" text-anchor="middle" class="sus-air" visibility="hidden">באוויר</text>
+              <text x={r.cx - 62} y="212" text-anchor="middle" class="sus-air" visibility="hidden">מקפץ</text>
             </g>
           </g>
         ))}
@@ -83,6 +85,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
             <g clip-path="url(#sus-clip-ch)"><path class={`sus-tr sus-tr-a sus-${c.id}-a`} d="" /><path class={`sus-tr sus-tr-b sus-${c.id}-b`} d="" /></g>
           </g>
         ))}
+        <text x="408" y="448" text-anchor="start" direction="rtl" class="lab-t">הזמן מתקדם ימינה →</text>
       </svg>
       <div class="meter sus-meter" data-js-only hidden>
         <div class="sus-row">
@@ -144,6 +147,12 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
     ],
   }} />
 </section>
+
+<style is:global>
+  [data-lab="suspension"] .sus-tr-b { stroke-dasharray: 7 3; }
+  [data-lab="suspension"] .sus-parts { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
+  [data-lab="suspension"] .sus-quiz .sus-parts { display: none; }
+</style>
 
 <script>
   import { icon } from '../../lib/icons';
@@ -298,6 +307,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
     document.addEventListener('visibilitychange', sync);
 
     const set = (a: Kind, b: Kind, r: Road) => {
+      $('svg.sus').classList.remove('sus-quiz'); // השמות מוסתרים רק במשימה שמבקשת למצוא את הבולם
       st.kind.a = a; st.kind.b = b; st.road = r; st.slow = r === 'rough'; st.p = { ...DEF };
       roadSel.value = r;
       st.play = !still();
@@ -332,7 +342,7 @@ const charts = [{ y: 266, t: 'תנועת המרכב (ס"מ)', id: 'zs', ticks: [
       },
       {
         id: 'find-damper', title: 'מי מרסן',
-        setup: () => set('passive', 'worn', 'bump'),
+        setup: () => { set('passive', 'worn', 'bump'); $('svg.sus').classList.add('sus-quiz'); },
         prompt: () => 'לחצו באיור על החלק ש<b>הופך את תנודת הקפיץ לחום</b> ועוצר את הקפיצות. (אפשר לעצור את האנימציה קודם.)',
         find: {
           damper: [true, 'נכון! זה <b>הבולם</b>. בוכנה דוחפת שמן דרך פתחים קטנים, וההתנגדות הופכת את אנרגיית התנודה לחום. כשהוא בלוי, המרכב ממשיך לקפוץ אחרי הפס.'],
