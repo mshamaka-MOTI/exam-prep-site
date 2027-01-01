@@ -238,6 +238,8 @@ function build() {
     arrow(vv, `M${V[b][1] - 53},${V[b][2]} H${V[a][1] + 55}`, { 'marker-end': 'url(#av)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
     if (i < 2) lbl(vv, 170, V[a][2] - 5, 'בודקת את', {});
   });
+  // גם האינטגרציה נבדקת מול הארכיטקטורה: איך הרכיבים אמורים להתחבר
+  arrow(vv, `M${V[5][1] - 53},${V[5][2]} H${V[1][1] + 30} V${V[1][2] + 17}`, { 'marker-end': 'url(#av)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
   D.vn = V.map(([n, x, y], i) => {
     const on = S.v.includes(i), real = S.realC;
     const r = el('rect', { x: x - 51, y: y - 15, width: 102, height: 30, rx: 6, fill: on ? (real ? '#ffedd5' : '#dbeafe') : '#fff', stroke: on ? (real ? REALC : SIMC) : '#64748b', 'stroke-width': on ? 3 : 1.3 }, vv);
@@ -252,7 +254,7 @@ function build() {
   [['הבקר', S.ctrl, S.realC, 212], ['הרכב', S.plant, S.realP, 76]].forEach(([, n, real, x]) => {
     lbl(vv, x, 247, n, { size: 13, bold: true, fill: INK, halo: false }); badge(vv, x, 269, real);
   });
-  vv.setAttribute('aria-label', `מודל V. בצד שמאל יורדים שלבי התכנון: דרישות, ארכיטקטורה, תכנון רכיבים. למטה הקוד. בצד ימין עולים שלבי הבדיקה: בדיקת רכיב, אינטגרציה, בדיקת מערכת, קבלה. כל בדיקה בודקת את שלב התכנון שמולה. מודגשים עכשיו: ${S.v.map((i) => V[i][0]).join(' ו')}. בתחתית: ${S.ctrl} ${S.realC ? 'אמיתי' : 'מדומה'}, ${S.plant} ${S.realP ? 'אמיתי' : 'מדומה'}`);
+  vv.setAttribute('aria-label', `מודל V. בצד שמאל יורדים שלבי התכנון: דרישות, ארכיטקטורה, תכנון רכיבים. למטה הקוד. בצד ימין עולים שלבי הבדיקה: בדיקת רכיב, אינטגרציה, בדיקת מערכת, קבלה. כל בדיקה בודקת את שלב התכנון שמולה, והאינטגרציה נבדקת גם היא מול הארכיטקטורה. מודגשים עכשיו: ${S.v.map((i) => V[i][0]).join(' ו')}. בתחתית: ${S.ctrl} ${S.realC ? 'אמיתי' : 'מדומה'}, ${S.plant} ${S.realP ? 'אמיתי' : 'מדומה'}`);
   document.getElementById('vTitle').textContent = iso('השלב המודגש: ' + (S.aeb ? 'הקבלה' : S.tag));
 }
 function draw(t) {
