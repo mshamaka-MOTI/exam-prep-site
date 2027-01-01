@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מתלה ממוחשב: פסיבי, חצי־אקטיבי, אקטיבי ומתלה אוויר</title>
-<meta name="description" content="אנימציה של רבע רכב שעובר על פס האטה, בור וגלים: גוף הרכב (מסה מקופצת), הגלגל (מסה לא מקופצת), הקפיץ והבולם. ארבעה תרחישים: מתלה פסיבי רך או קשה, חצי־אקטיבי (Skyhook), אקטיבי עם מפעיל, ומתלה אוויר עם בקרת גובה.">
+<meta name="description" content="אנימציה של רבע רכב שעובר על פס האטה, בור וגלים: גוף הרכב (מסה מוקפצת), הגלגל (מסה לא מוקפצת), הקפיץ והבולם. ארבעה תרחישים: מתלה פסיבי רך או קשה, חצי־אקטיבי (Skyhook), אקטיבי עם מפעיל, ומתלה אוויר עם בקרת גובה.">
 <style>
 /* =========================================================================
    מתלה ממוחשב ברבע רכב. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
@@ -84,11 +84,11 @@ body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע ב�
   <main>
     <section class="card fig1" aria-label="פינה של רכב מהצד">
       <h2><span id="phaseName">כביש ישר</span><small id="note"></small></h2>
-      <svg id="car" viewBox="0 0 340 300" role="img" aria-label="הפינה הקדמית של רכב מהצד, החזית משמאל: למעלה גוף הרכב (מסה מקופצת) עם בית הגלגל, למטה הגלגל (מסה לא מקופצת), וביניהם הבולם משמאל והקפיץ מימין. הכביש זז מתחת לגלגל. מימין יחידת הבקרה, ובמתלה האוויר גם מדחס, מייבש, מכל ושסתומים"></svg>
+      <svg id="car" viewBox="0 0 340 300" role="img" aria-label="הפינה הקדמית של רכב מהצד, החזית משמאל: למעלה גוף הרכב (מסה מוקפצת) עם בית הגלגל, למטה הגלגל (מסה לא מוקפצת), וביניהם הבולם משמאל והקפיץ מימין. הכביש זז מתחת לגלגל. מימין יחידת הבקרה, ובמתלה האוויר גם מדחס, מייבש, מכל ושסתומים"></svg>
     </section>
     <section class="card fig2">
       <h2><span id="scTitle"></span><small id="gNote">תזוזה (cm) לאורך הזמן</small></h2>
-      <svg id="g" viewBox="0 0 340 232" role="img" aria-label="גרף לאורך הזמן: הקו הכחול הוא תזוזת הגוף, הקו האפור הוא תזוזת הגלגל, והשטח הבהיר הוא הכביש. קו מקווקו להשוואה. בפס התחתון: כוח השיכוך, כוח המפעיל או מצב המדחס"></svg>
+      <svg id="g" viewBox="0 0 340 232" role="img" aria-label="גרף לאורך הזמן: הקו הכחול הוא תזוזת הגוף, הקו האפור הוא תזוזת הגלגל, והשטח הבהיר הוא הכביש. קו מקווקו להשוואה. בפס התחתון: מקדם השיכוך, כוח המפעיל או מצב המדחס"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -105,7 +105,7 @@ body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע ב�
 <script>
 'use strict';
 /* ---------------- רבע הרכב לדוגמה ---------------- */
-// ms: מסה מקופצת (רבע גוף) · mu: מסה לא מקופצת (גלגל, צמיג, תושבת) · k: קפיץ · kt: קשיחות הצמיג
+// ms: מסה מוקפצת (רבע גוף) · mu: מסה לא מוקפצת (גלגל, צמיג, תושבת) · k: קפיץ · kt: קשיחות הצמיג
 // cSoft / cHard: בולם פסיבי רך / קשה · cMin..cMax: טווח הבולם המשתנה · cSky: מקדם Skyhook · fMax: כוח מרבי של המפעיל
 const Q = { ms: 300, mu: 40, k: 20000, kt: 200000, g: 9.81, cSoft: 1000, cHard: 3500, cMin: 500, cMax: 4000, cSky: 4000, cAct: 500, kSkyA: 6000, kHold: 18000, fMax: 2500 };
 const DT = 0.02, V1 = 30 / 3.6;
@@ -198,7 +198,7 @@ const SC = [
   { key: 'passive', title: 'מתלה פסיבי', T: 10,
     info: 'קפיץ ובולם קבועים, בלי חיישנים ובלי מחשב. בחרו בולם רך או קשה (הכפתור ליד ההפעלה) והשוו: הקו המקווקו בגרף הוא הבולם השני. רך: נוח בגלים קצרים, אבל הגוף מתנדנד אחרי בור ובגלים ארוכים. קשה: הגוף רגוע יותר בגלים ארוכים, אבל כל בליטה קטנה מגיעה לנוסעים.' },
   { key: 'semi', title: 'מתלה חצי־אקטיבי', T: 10,
-    info: 'יחידת הבקרה קוראת את חיישן התאוצה בגוף ואת חיישן הגובה ליד הגלגל, ומשנה את כוח השיכוך כל רגע דרך הסולנואיד בבולם (PWM). Skyhook: כשהבולם יכול לרסן את תנועת הגוף, המחשב מקשיח. כשהבולם רק היה מעביר את המכה לגוף, הוא מרכך. הבולם רק בולם תנועה, הוא לא יוצר אותה. המקווקו: פסיבי רך.' },
+    info: 'יחידת הבקרה קוראת את חיישן התאוצה בגוף ואת חיישן הגובה ליד הגלגל, ומשנה את מקדם השיכוך (כמה הבולם קשה) בכל רגע דרך הסולנואיד בבולם (PWM). Skyhook: כשהבולם יכול לרסן את תנועת הגוף, המחשב מקשיח. כשהבולם רק היה מעביר את המכה לגוף, הוא מרכך. הבולם רק בולם תנועה, הוא לא יוצר אותה. המקווקו: פסיבי רך.' },
   { key: 'active', title: 'מתלה אקטיבי', T: 10,
     info: 'במקום בולם רגיל יש מפעיל (בוכנה הידראולית או מנוע חשמלי) שדוחף ומושך את הגוף. המחשב מחשב את הכוח בכל רגע, כאילו הגוף תלוי בשמיים, והגוף כמעט לא זז. המחיר: המפעיל מכניס אנרגיה, וצריכת ההספק גבוהה. המקווקו: פסיבי רך.' },
   { key: 'air', title: 'מתלה אוויר', T: AIR.T,
@@ -317,7 +317,7 @@ const box = (p, x, y, w, h, fill, stroke, rx = 3) => el('rect', { x, y, width: w
   C.body = el('g', {}, s);
   el('path', { d: 'M12,46 V0 C12,-16 20,-24 38,-28 L120,-41 L200,-47 H246 L241,-22 L250,4 L241,30 L246,58 H200 V22 C200,8 194,0 182,0 H58 C47,0 41,8 41,20 V46 Z', fill: '#dbe6fa', stroke: '#2f6fd6', 'stroke-width': 2, 'stroke-linejoin': 'round' }, C.body);
   el('path', { d: 'M15,-4 C16,-14 22,-20 32,-22 L30,-6 Z', fill: '#fffbe6', stroke: '#6b86b8', 'stroke-width': 1 }, C.body);
-  lbl(C.body, 128, -12, 'גוף הרכב (מסה מקופצת)', { fill: '#1e4fa3', bold: true, halo: false });
+  lbl(C.body, 128, -12, 'גוף הרכב (מסה מוקפצת)', { fill: '#1e4fa3', bold: true, halo: false });
   lbl(C.body, 222, 8, 'תאוצה', { halo: false, fill: '#1c2333' });
   el('rect', { x: 205, y: 14, width: 34, height: 11, rx: 2, fill: '#fff', stroke: '#5b6576', 'stroke-width': 1.2 }, C.body);
   C.accBar = el('rect', { x: 206, y: 15, height: 9, rx: 1, fill: '#2f6fd6' }, C.body);
@@ -351,7 +351,7 @@ const box = (p, x, y, w, h, fill, stroke, rx = 3) => el('rect', { x, y, width: w
   C.ad = Array.from({ length: 9 }, () => el('circle', { r: 2, fill: '#fff' }, C.airG));
   C.exhArr = arrow(C.airG, '#6d28d9', 2.4);
   // תוויות
-  lbl(s, 160, 222, 'גלגל', { anchor: 'start', fill: '#1c2333', bold: true }); lbl(s, 160, 237, 'מסה לא מקופצת', { anchor: 'start', fill: '#1c2333' });
+  lbl(s, 160, 222, 'גלגל', { anchor: 'start', fill: '#1c2333', bold: true }); lbl(s, 160, 237, 'מסה לא מוקפצת', { anchor: 'start', fill: '#1c2333' });
   el('rect', { x: 4, y: 4, width: 74, height: 20, rx: 10, fill: '#1c2333' }, s);
   C.speedT = lbl(s, 41, 18.5, '', { fill: '#fff', bold: true, halo: false });
   lbl(s, 84, 18.5, '← כיוון הנסיעה', { anchor: 'start', fill: '#3f4b5e' });
@@ -501,7 +501,7 @@ function buildGraph() {
     let d = `M${X(0)},${GW.s0}`; D.forEach((s, i) => { if (i % 2 === 0) d += `L${SX(s).toFixed(1)},${SY(s.c).toFixed(1)}`; }); d += `L${X(T)},${GW.s0} Z`;
     el('path', { d, fill: '#fca5a5', stroke: '#b42318', 'stroke-width': 1 }, gsvg);
     lbl(gsvg, GW.x0 - 4, GW.s1 + 19, 'שיכוך', { anchor: 'end', halo: false });
-    lbl(gsvg, GW.x0 + 2, GW.s1 - 6, S.key === 'semi' ? 'כוח השיכוך שהמחשב בוחר (עד 4000 Ns/m)' : 'שיכוך קבוע', { anchor: 'start', halo: false });
+    lbl(gsvg, GW.x0 + 2, GW.s1 - 6, S.key === 'semi' ? 'מקדם השיכוך שהמחשב בוחר (עד 4000 Ns/m)' : 'שיכוך קבוע', { anchor: 'start', halo: false });
   } else if (S.key === 'active') {
     const fm = Math.ceil(Math.max(...D.map((s) => Math.abs(s.fa))) / 500) * 500 || 500;
     const mid = (GW.s0 + GW.s1) / 2, SY = (f) => mid - (GW.s0 - GW.s1) / 2 * f / fm;
@@ -518,14 +518,14 @@ function buildGraph() {
     lbl(gsvg, GW.x0 - 4, GW.s0 - 2, 'km/h', { anchor: 'end', halo: false });
     lbl(gsvg, GW.x0 + 2, GW.s1 - 6, 'מהירות. פס ירוק: מילוי, פס סגול: פריקה', { anchor: 'start', halo: false });
   }
-  const cur1 = el('line', { y1: GW.y1, y2: GW.s0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);
+  const cur1 = el('path', { d: `M0 ${GW.y1}V${GW.y0 + 6}M0 ${GW.s1}V${GW.s0}`, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg);   // בשני קטעים, כדי לא לחצות את הכותרת של הפס התחתון
   const dot = el('circle', { r: 3.5, fill: '#2f6fd6', stroke: '#fff', 'stroke-width': 1 }, gsvg);
   const dotW = el('circle', { r: 3, fill: '#6b7280', stroke: '#fff', 'stroke-width': 1 }, gsvg);
   G = { X, Y, cur: cur1, dot, dotW, lo, hi, air };
 }
 function drawGraph(s) {
   const x = G.X(s.t);
-  G.cur.setAttribute('x1', x); G.cur.setAttribute('x2', x);
+  G.cur.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
   G.dot.setAttribute('cx', x); G.dot.setAttribute('cy', G.Y(clamp((G.air ? s.zs - s.zu : s.zs) * 100, G.lo, G.hi)));
   G.dotW.setAttribute('cx', x); G.dotW.setAttribute('cy', G.Y(clamp(s.zu * 100, G.lo, G.hi)));
 }
