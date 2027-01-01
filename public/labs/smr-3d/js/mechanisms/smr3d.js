@@ -9,6 +9,7 @@
      90–220   נסגר ממסר הטעינה המוקדמת (ב־90°): זרם קטן דרך הנגד, הקבלים נטענים לאט.
      220–290  המתח בקבלים קרוב למתח הסוללה: נסגר ממסר הפלוס (ב־220°), וממסר הטעינה המוקדמת נפתח (ב־255°).
      290–360  READY: הזרם לנסיעה עובר רק דרך שני הממסרים הראשיים.
+   בתרחיש הטעינה המוקדמת תמיד נמשכת 130° (4.33τ). הזמן האמיתי, שתלוי בנגד, מוצג בגרף.
    הערכים לדוגמה בלבד.
    ========================================================================= */
 import { mod } from 'inkworks/kit.js';
@@ -38,6 +39,55 @@ function current(phi, R = curR) {
   return I_DRIVE * clamp((phi - 290) / 20);
 }
 const tauMs = (R = curR) => R * CAP * 1000;
+/* הגרף בזמן אמיתי (ms, 0 = סגירת ממסר הטעינה המוקדמת). בטעינה המוקדמת 30° בתרחיש הם τ אחד, ולכן הקצב תלוי בנגד.
+   בשאר השלבים 1° = 1 ms (לדוגמה). הנסיעה (מ־290°) לא בסולם הזמן: היא מצוירת בחלון נפרד. */
+const msOf = (phi, R = curR) => (phi <= T_PRE ? phi - T_PRE : phi <= T_P ? ((phi - T_PRE) / TAU_DEG) * tauMs(R) : msOf(T_P, R) + (phi - T_P));
+function drawRealTime(ctx, W, H, s) {
+  const SANS = '"IBM Plex Sans Hebrew", "Segoe UI", Arial, sans-serif', MONO = '"IBM Plex Mono", Consolas, monospace';
+  const INK = 'rgba(22,27,38,.85)', T0 = -100, T1 = 600, VMAX = 400, IMAX = 160;   // 200 V ו־80 A באותו גובה: שני הסולמות על אותם קווי רשת
+  const L = 46, Rt = 46, top = 20, bot = 18, dw = Math.max(44, W * 0.14), x1 = W - Rt - dw - 10, d0 = W - Rt - dw, d1 = W - Rt;
+  const X = (ms) => L + (x1 - L) * (ms - T0) / (T1 - T0), XD = (phi) => d0 + dw * (phi - 290) / 70;
+  const Y = (f) => H - bot - (H - bot - top) * f;
+  const text = (t, x, y, { al = 'center', c = INK, f = `600 12px ${SANS}`, dir = 'rtl' } = {}) => {
+    ctx.font = f; ctx.textAlign = al; ctx.direction = dir; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(248,249,251,.95)'; ctx.setLineDash([]);
+    ctx.strokeText(t, x, y); ctx.fillStyle = c; ctx.fillText(t, x, y);
+  };
+  const line = (x0, y0, xx, yy, c, w = 1, dash = []) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xx, yy); ctx.stroke(); ctx.setLineDash([]); };
+  ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'middle';
+  // רשת: מתח משמאל, זרם מימין
+  for (const v of [0, 200, 400]) {
+    line(L, Y(v / VMAX), x1, Y(v / VMAX), 'rgba(22,27,38,.18)'); line(d0, Y(v / VMAX), d1, Y(v / VMAX), 'rgba(22,27,38,.18)');
+    text(`${v} V`, L - 5, Y(v / VMAX), { al: 'right', c: '#8a5a00', f: `600 12px ${MONO}`, dir: 'ltr' });
+    text(`${v * IMAX / VMAX} A`, d1 + 5, Y(v / VMAX), { al: 'left', c: '#b42318', f: `600 12px ${MONO}`, dir: 'ltr' });
+  }
+  for (const ms of W < 520 ? [0, 200, 400] : [0, 100, 200, 300, 400, 500]) { line(X(ms), Y(0), X(ms), Y(0) + 4, INK); text(ms ? String(ms) : '0', X(ms), H - bot / 2 + 1, { f: `600 12px ${MONO}`, dir: 'ltr' }); }
+  text('ms', x1, H - bot / 2 + 1, { al: 'right', f: `600 12px ${MONO}`, dir: 'ltr' });
+  text('נסיעה', (d0 + d1) / 2, H - bot / 2 + 1);
+  // הפסקה בציר הזמן לפני חלון הנסיעה
+  for (const k of [0, 5]) line(x1 + k, Y(0) + 4, x1 + k + 5, Y(0) - 4, INK, 1.4);
+  const tP = msOf(T_P);
+  line(X(0), Y(0), X(0), top - 2, 'rgba(22,27,38,.45)', 1, [2, 3]); line(X(tP), Y(0), X(tP), top - 2, 'rgba(22,27,38,.45)', 1, [2, 3]);
+  // העקומות: קו רציף למתח, מקווקו לזרם. אחרי READY הערכים נשארים עד סוף הציר
+  const curve = (f, c, dash) => {
+    ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(X(T0), Y(0));
+    for (let p = 0; p < 290; p += 0.5) { const x = X(msOf(p)), y = Y(f(p)); if (p === T_PRE) ctx.lineTo(x, Y(f(p - 0.5))); ctx.lineTo(x, y); }
+    ctx.lineTo(x1, Y(f(289.9))); ctx.moveTo(d0, Y(f(290)));
+    for (let p = 290; p <= 360; p += 2) ctx.lineTo(XD(p), Y(f(Math.min(p, 359.9))));
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  curve((p) => vCap(p) / VMAX, C.V, []);
+  curve((p) => current(p) / IMAX, C.I, [6, 4]);
+  text('טעינה', X(0) - 3, 8, { al: 'right' });
+  text('פלוס', X(tP) + 3, 8, { al: 'left' });
+  const peak = VB / curR;
+  text(`זרם, שיא \u2066${fmt(peak)} A\u2069`, X(0) + 26, Math.min(Y(peak / IMAX), Y(0.14)) - 1 - (peak > 40 ? -8 : 2), { al: 'left', c: '#b42318', f: `700 12px ${SANS}` });
+  text(W < 520 ? 'מתח הקבלים' : 'מתח הקבלים, עד \u2066360 V\u2069', x1 - 3, Y(0.9) + 12, { al: 'right', c: '#8a5a00', f: `700 12px ${SANS}` });
+  // הסמן
+  const phi = mod(s.theta, 360), x = phi >= 290 ? XD(phi) : X(msOf(phi));
+  line(x, top, x, Y(0), '#161b26', 1.6);
+  ctx.fillStyle = '#161b26'; ctx.beginPath(); ctx.moveTo(x - 5, top - 1); ctx.lineTo(x + 5, top - 1); ctx.lineTo(x, top + 6); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'inherit';
+}
 
 const C = { off: '#7b8494', neg: '#2f7de1', pre: '#d98e04', main: '#e5482f', ready: '#16a34a', V: '#d98e04', I: '#e5482f', hv: '#f97316' };
 
@@ -58,7 +108,6 @@ export default {
     prev: 'שלב קודם', next: 'שלב הבא',
     time: 'זמן',
     valueText: (phase, deg) => `${phase}, קבלים ${Math.round(vCap(deg))} וולט`,
-    chartAria: 'גרף מתח הקבלים והזרם מהסוללה לאורך ההפעלה. גררו כדי לזוז בזמן',
   },
   cycle: 360,
   start: 20,
@@ -78,7 +127,7 @@ export default {
   instances: { count: 1, label: 'סוללה', short: 'סוללה', offset: [0] },
   driver: {
     inputLabel: 'נגד הטעינה המוקדמת',
-    inputHint: 'נגד קטן: טעינה מהירה אבל זרם התחלתי גדול. נגד גדול: זרם קטן אבל טעינה איטית.',
+    inputHint: 'נגד קטן: טעינה מהירה אבל זרם התחלתי גדול. נגד גדול: זרם קטן אבל טעינה איטית. ראו בגרף: ציר הזמן אמיתי.',
     input: (40 - 5) / 95,
     start: 40,
     target: (x) => 5 + 95 * x,
@@ -92,20 +141,10 @@ export default {
     value: (s) => vCap(mod(s.phi[0], 360)), readout: (v) => Math.round(v) },
   chart: {
     label: 'מתח וזרם',
-    aria: 'גרף מתח הקבלים והזרם מהסוללה לאורך ההפעלה. גררו כדי לזוז בזמן',
-    note: 'גררו על הגרף כדי לזוז בזמן. כתום: מתח הקבלים, עולה לאט בטעינה המוקדמת. אדום: הזרם מהסוללה, גבוה ברגע הראשון ויורד ככל שהקבלים מתמלאים. בסגירת ממסר הפלוס כמעט אין זרם, ובנסיעה הזרם עובר דרך הממסרים הראשיים.',
-    lift: {
-      range: [0, 1],
-      tick: 60,
-      tickLabel: (d) => `${Math.round(d / 12)}`,
-      labelAt: 330,
-      first: { label: 'זמן בתרחיש (שניות)' },
-      marks: [{ at: T_PRE, label: 'טעינה' }, { at: T_P, label: 'פלוס' }],
-      curves: [
-        { label: 'מתח הקבלים', color: C.V, dash: [], f: (t) => 0.04 + 0.86 * vCap(Math.min(t, 359.9)) / 400, labelAt: 180 },
-        { label: 'זרם', color: C.I, dash: [6, 4], f: (t) => { const p = Math.min(t, 359.9); const i = current(p); return 0.04 + 0.86 * clamp((p >= 290 ? i / I_DRIVE * 0.5 : i / 40)); }, labelAt: 110 },
-      ],
-    },
+    aria: 'גרף מתח הקבלים והזרם מהסוללה בזמן אמיתי, באלפיות שנייה. כשמקטינים את הנגד, המתח עולה מהר יותר והזרם ההתחלתי גדול יותר',
+    note: 'הזמן בגרף אמיתי, באלפיות שנייה (ms), ואפס הוא הרגע שבו נסגר ממסר הטעינה המוקדמת. כתום: מתח הקבלים, הסולם משמאל. אדום מקווקו: הזרם מהסוללה, הסולם מימין, אותו סולם לכל הגרף. שנו את הנגד: נגד קטן טוען מהר ובזרם גדול, נגד גדול טוען לאט ובזרם קטן. זרם הנסיעה, 120 אמפר לדוגמה, מצויר בחלון נפרד בלי סולם זמן. כדי לזוז בזמן השתמשו במחוון הזמן.',
+    key: [{ label: 'מתח הקבלים', color: C.V }, { label: 'זרם', color: C.I, dash: true }],
+    draw: drawRealTime,
   },
   layers: [{ key: 'box', label: 'מארזים', on: true }, { key: 'flow', label: 'זרם', on: true }],
   view: { target: [0, 0.1, 0.1], dir: [0.15, 1.1, 1.3], radius: 1.25, radiusCompact: 1.6, radiusFigure: 0.78, minDist: 0.8, maxDist: 12,
@@ -318,4 +357,4 @@ export default {
   },
 };
 
-export { vCap, current };
+export { vCap, current, msOf, drawRealTime };

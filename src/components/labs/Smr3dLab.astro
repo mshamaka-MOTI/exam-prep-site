@@ -2,6 +2,19 @@
 // מעבדה: הפעלת סוללת מתח גבוה, ממסרי SMR וטעינה מוקדמת, בתלת־ממד (public/labs/smr-3d/, מנגנון smr3d.js). הכול דרך Lab3d.
 // המספרים תואמים למודל: סוללה 360 V, קבלים 1 mF, נגד 40 Ω (ברירת מחדל) → זרם התחלתי 9 A, τ = 40 ms.
 import Lab3d from './Lab3d.astro';
+import { battery, capacitor, contact, resistor } from '../../lib/symbols';
+// התרשים הדו־ממדי: סוללה משמאל, קבל המהפך מימין, ושלושת המגעים ביניהם. לפני שהמודל נטען בוחרים שלב בכפתורים, ואחרי כן הוא עוקב אחרי המודל.
+// המספרים של כל שלב: אותם רגעים ואותו חישוב כמו ב־smr3d.js (R = 40 Ω, τ = 40 ms): ברגע "טעינה מוקדמת" עברו 1.33τ → 265 V, 2.4 A.
+const STAGES = [
+  { b: 'כבוי', on: '', v: 0, i: '0', t: 'שלושת המגעים פתוחים. אין מעגל סגור ואין זרם.' },
+  { b: 'מינוס', on: 'n', v: 0, i: '0', t: 'מגע המינוס סגור. צד הפלוס עוד פתוח, ולכן המעגל לא סגור ואין זרם.' },
+  { b: 'טעינה מוקדמת', on: 'n r', v: 265, i: '2.4', t: 'הזרם עובר מהפלוס של הסוללה דרך מגע הטעינה המוקדמת והנגד אל הקבל, וחוזר דרך מגע המינוס. הנגד מגביל אותו.' },
+  { b: 'פלוס', on: 'n r p', v: 360, i: '0', t: 'מגע הפלוס נסגר ועוקף את הנגד. הקבל כבר טעון, ולכן כמעט אין זרם. מיד אחר כך מגע הטעינה המוקדמת נפתח.' },
+  { b: 'READY', on: 'n p', v: 360, i: '120', t: 'הנגד מנותק. הזרם עובר דרך מגע הפלוס ומגע המינוס אל המהפך והמנוע, והקבל נשאר טעון.' },
+];
+const START = 2;
+const ar = (x: number, y: number, a: number) => `<path class="sm3-ar" d="M6 0L-5 -6V6Z" transform="translate(${x} ${y}) rotate(${a})"/>`;
+const sw = (k: string, x: number, y: number) => `<g class="sm3-sw" data-sw="${k}"><g class="op">${contact(x, y)}</g><g class="cl">${contact(x, y, { open: false, sw: 4 })}</g></g>`;
 ---
 <Lab3d
   id="smr-3d"
@@ -22,7 +35,7 @@ import Lab3d from './Lab3d.astro';
     right: 'נכון. קבל ריק מתנהג כמו קצר: הזרם מוגבל רק בהתנגדות של הכבלים והמגעים, בערך 360 ÷ 0.05 = 7200 A. מגעי הממסר יתרתכו (יידבקו), והממסר לא יוכל לנתק את הסוללה. לכן קודם טוענים דרך נגד. הפעילו וראו.',
     wrong: 'לא. קבל ריק מתנהג כמו קצר: הזרם מוגבל רק בהתנגדות של הכבלים והמגעים, בערך 360 ÷ 0.05 = 7200 A. מגעי הממסר יתרתכו, והממסר לא יוכל לנתק את הסוללה. לכן קודם טוענים דרך נגד. הפעילו וראו.',
   }}
-  motionText={'הפעילו ועקבו אחרי הממסרים: כחול = סגור. קודם נסגר ממסר המינוס, ואין זרם. אחר כך ממסר הטעינה המוקדמת: הזרם עובר דרך הנגד (שמתחמם), ומתח הקבל עולה בהדרגה. כשהמתח קרוב ל־360 V נסגר ממסר הפלוס, ממסר הטעינה המוקדמת נפתח ונורית READY נדלקת. שנו את הנגד במחוון: נגד קטן נותן זרם התחלתי גדול וטעינה מהירה.'}
+  motionText={'הפעילו ועקבו אחרי הממסרים: כחול = סגור. קודם נסגר ממסר המינוס, ואין זרם. אחר כך ממסר הטעינה המוקדמת: הזרם עובר דרך הנגד (שמתחמם), ומתח הקבל עולה בהדרגה. כשהמתח קרוב ל־360 V נסגר ממסר הפלוס, ממסר הטעינה המוקדמת נפתח ונורית READY נדלקת. שנו את הנגד במחוון: נגד קטן נותן זרם התחלתי גדול וטעינה מהירה. הגרף מתחת למודל הוא בזמן אמיתי, באלפיות שנייה, ולכן העקומה מתקצרת.'}
   keysTitle="חמישה רגעים"
   keys={[
     { at: 20, label: 'כבוי', note: 'כל הממסרים פתוחים' },
@@ -46,4 +59,111 @@ import Lab3d from './Lab3d.astro';
       { id: '737913/2024-spring/q13', t: 'מבנה סוללת מתח גבוה' },
     ],
   }}
-/>
+>
+  <figure class="sm3" data-stages={JSON.stringify(STAGES)}>
+    <h3>התרשים החשמלי</h3>
+    <div class="lab-btns sm3-btns" role="group" aria-label="שלב בהפעלה" data-js-only hidden>
+      {STAGES.map((s, k) => <button type="button" class="btn option" data-k={k} aria-pressed={k === START ? 'true' : 'false'}>{s.b}</button>)}
+    </div>
+    <svg viewBox="0 0 360 262" role="img" aria-label="תרשים: מהפלוס של הסוללה יוצאים שני מסלולים מקבילים אל הקבל שבמהפך. מסלול אחד דרך מגע הפלוס הראשי, והשני דרך מגע הטעינה המוקדמת ונגד בטור. במקביל לקבל מחובר המהפך, שמזין את המנוע. שני אלה חוזרים דרך מגע המינוס אל המינוס של הסוללה." direction="rtl">
+      <rect class="sm3-box" x="214" y="76" width="140" height="156" rx="6" />
+      <path class="sm3-w pos" d="M28 138V92H115M58 92V44H80M112 44H144M184 44H204V92M147 92H332V134M288 92V140" />
+      <path class="sm3-w neg" d="M332 170V212H147M288 164V212M115 212H28V162" />
+      <g class="sm3-live pre" set:html={`<path d="M28 138V92H58V44H204V92H288V140M288 164V212H28V162"/>${ar(58, 70, -90)}${ar(128, 44, 0)}${ar(194, 44, 0)}${ar(288, 120, 90)}${ar(288, 190, 90)}`} />
+      <g class="sm3-live main" set:html={`<path d="M28 138V92H332V134M332 170V212H28V162"/>${ar(90, 92, 0)}${ar(178, 92, 0)}${ar(314, 92, 0)}${ar(332, 118, 90)}${ar(332, 190, 90)}${ar(310, 212, 180)}`} />
+      <g class="sm3-live pre main" set:html={`${ar(28, 116, -90)}${ar(242, 92, 0)}${ar(230, 212, 180)}${ar(72, 212, 180)}${ar(28, 188, -90)}`} />
+      {[[58, 92], [204, 92], [288, 92], [288, 212]].map(([x, y]) => <circle class:list={['sm3-node', { neg: y > 200 }]} cx={x} cy={y} r="4" />)}
+      <g set:html={battery(28, 150, { v: true, cells: 3 })} />
+      <g class="sm3-res" set:html={resistor(164, 44)} />
+      <g set:html={capacitor(288, 152, { v: true })} />
+      {/* סמל ממיר: זרם ישר נכנס, זרם חילופין יוצא אל המנוע */}
+      <path class="sm3-conv" d="M316 134H348V170H316ZM316 170L348 134M320 142H329M320 146H329M334 163q3 -5 5.5 0t5.5 0" />
+      <g set:html={sw('r', 96, 44) + sw('p', 131, 92) + sw('n', 131, 212)} />
+      <text class="m" x="94" y="24">טעינה מוקדמת</text><text class="m st" x="96" y="66" data-st="r"></text>
+      <text class="m" x="172" y="24">נגד <tspan class="sm3-r">{'\u206640 Ω\u2069'}</tspan></text>
+      <text class="m" x="131" y="114">{'פלוס (\u2066SMR-P\u2069)'}</text><text class="m st" x="131" y="130" data-st="p"></text>
+      <text class="m" x="131" y="236">{'מינוס (\u2066SMR-N\u2069)'}</text><text class="m st" x="131" y="252" data-st="n"></text>
+      <text class="m" x="68" y="146">סוללה</text><text class="m" x="68" y="162" direction="ltr">360 V</text>
+      <text class="m" x="46" y="134" direction="ltr">+</text><text class="m" x="46" y="178" direction="ltr">−</text>
+      <text class="m" x="284" y="68">המהפך (אל המנוע)</text>
+      <text class="m" x="246" y="130">קבל <tspan>{'\u20661 mF\u2069'}</tspan></text>
+      <text class="m big sm3-v" x="246" y="160" direction="ltr"></text>
+      <text class="m big sm3-i" x="131" y="176"></text>
+    </svg>
+    <p class="sm3-t" aria-live="polite"></p>
+    <p class="sm3-follow muted" hidden>התרשים עוקב עכשיו אחרי המודל: המגעים, הזרם, המתח והנגד.</p>
+    <p class="muted">הסדר שכאן, מינוס ראשון, הוא דוגמה. יש יצרנים שסוגרים קודם את הפלוס, ומטעינים דרך נגד בצד המינוס (למשל טויוטה טונדרה היברידית, <bdi dir="ltr">2022</bdi>). הכלל לא משתנה: קודם טוענים את הקבל דרך נגד, ורק אז סוגרים את הממסר שעוקף אותו. בעבודה הולכים לפי ספר הרכב.</p>
+  </figure>
+</Lab3d>
+
+<style is:global>
+  .sm3 { margin: 14px 0 0; }
+  .sm3 [hidden] { display: none; }
+  .sm3 h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .sm3 p { margin: 6px 0 0; }
+  .sm3 .muted { font-size: 0.92rem; }
+  .sm3 svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; color: #1f2937; background: #fff; border: 1px solid var(--line); border-radius: var(--r-3); }
+  .sm3 .btn { min-height: 44px; }
+  .sm3 [aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .sm3 text { font-size: 13px; font-weight: 600; fill: #1f2937; }
+  .sm3 .m { text-anchor: middle; }
+  .sm3 .big { font-size: 16px; font-weight: 800; }
+  .sm3 .st { fill: #475569; }
+  .sm3 .st.on { fill: #1d4ed8; font-weight: 800; }
+  .sm3-v { fill: #92400e !important; }
+  .sm3-i { fill: #b91c1c !important; }
+  .sm3-box { fill: #f8fafc; stroke: #64748b; stroke-dasharray: 5 4; }
+  .sm3-w { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+  .sm3-w.pos { stroke: #b91c1c; }
+  .sm3-w.neg { stroke: #1f2937; }
+  .sm3-node { fill: #b91c1c; }
+  .sm3-node.neg { fill: #1f2937; }
+  .sm3-conv { fill: none; stroke: #1f2937; stroke-width: 1.8; stroke-linejoin: round; }
+  .sm3-live { display: none; }
+  .sm3-live path { fill: none; stroke: #f59e0b; stroke-width: 6; stroke-linejoin: round; }
+  .sm3-live path.sm3-ar { fill: #7f1d1d; stroke: #fff; stroke-width: 1; }
+  .sm3[data-flow='pre'] .sm3-live.pre, .sm3[data-flow='main'] .sm3-live.main { display: inline; }
+  .sm3[data-flow='pre'] .sm3-res rect { fill: #fdba74; }
+  .sm3-sw .cl { display: none; color: #1d4ed8; }
+  .sm3-sw.on .cl { display: inline; }
+  .sm3-sw.on .op { display: none; }
+</style>
+
+<script>
+  // התרשים של ממסרי ה־SMR. set: המצב המוצג. אחרי שהמודל נטען, הערכים מגיעים מהודעות המודל (postMessage מאותו מקור).
+  document.querySelectorAll<HTMLElement>('.sm3').forEach((fig) => {
+    const $ = <T extends Element>(s: string) => fig.querySelector<T>(s)!;
+    const stages: { on: string; v: number; i: string; t: string }[] = JSON.parse(fig.dataset.stages!);
+    const btns = [...fig.querySelectorAll<HTMLButtonElement>('[data-k]')];
+    const put = (el: Element, s: string) => { if (el.textContent !== s) el.textContent = s; };
+    function set(k: number, on: string[], v: string, i: string) {
+      for (const s of ['n', 'r', 'p']) {
+        const c = on.includes(s), t = $(`[data-st="${s}"]`);
+        $(`[data-sw="${s}"]`).classList.toggle('on', c);
+        t.classList.toggle('on', c);
+        put(t, c ? 'סגור' : 'פתוח');
+      }
+      const flows = on.includes('n') && parseFloat(i) >= 0.05;
+      fig.dataset.flow = !flows ? '' : on.includes('p') ? 'main' : on.includes('r') ? 'pre' : '';
+      put($('.sm3-v'), `${v} V`);
+      put($('.sm3-i'), flows ? `זרם \u2066${i} A\u2069` : 'אין זרם');
+      put($('.sm3-t'), stages[k].t);
+      btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+    }
+    const show = (k: number) => set(k, stages[k].on.split(' '), String(stages[k].v), stages[k].i);
+    btns.forEach((b, k) => b.addEventListener('click', () => show(k)));
+    show(btns.findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
+    const lab = fig.closest('.lab')!;
+    window.addEventListener('message', (e) => {
+      const f = lab.querySelector('iframe');
+      if (e.origin !== location.origin || !f || e.source !== f.contentWindow || e.data?.type !== 'inkworks') return;
+      const r = (label: string): string => e.data.readouts.find((x: { label: string }) => x.label === label)?.text ?? '';
+      const on = [['n', 'SMR-N'], ['r', 'טעינה מוקדמת'], ['p', 'SMR-P']].filter(([, l]) => r(l) === 'סגור').map(([s]) => s);
+      set(e.data.phase.k, on, r('מתח הקבלים').replace(' V', ''), r('זרם').replace(' A', ''));
+      const ohm = (f.contentWindow as any).__sheet?.state.rate;
+      if (ohm) put($('.sm3-r'), `\u2066${Math.round(ohm)} Ω\u2069`);
+      $<HTMLElement>('.sm3-btns').hidden = true;
+      $<HTMLElement>('.sm3-follow').hidden = false;
+    });
+  });
+</script>
