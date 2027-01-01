@@ -34,6 +34,8 @@ const decode = (s: string) =>
   s.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
 const posterOf = (dir: string) =>
   fs.existsSync(path.join(process.cwd(), 'public', 'labs', dir, 'poster.webp')) ? `/labs/${dir}/poster.webp` : undefined;
+/** תלת־ממד רק כשדף המעבדה טוען מודל (תיקיית js/mechanisms). גם מעבדות שטוחות משתמשות בעטיפה Lab3d. */
+const is3d = (dir: string) => fs.existsSync(path.join(process.cwd(), 'public', 'labs', dir, 'js', 'mechanisms'));
 const plain = (s: string) => decode(s.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 const attr = (src: string, name: string) => src.match(new RegExp('(?:^|\\s)' + name + '="([^"]*)"'))?.[1];
 
@@ -50,7 +52,7 @@ function parseLab(src: string): Meta | null {
       title: plain(attr(block, 'stepTitle') ?? id),
       goal: plain(attr(block, 'goal') ?? ''),
       minutes: Number(block.match(/minutes=\{(\d+)\}/)?.[1]) || undefined,
-      kind: '3d',
+      kind: is3d(dir) ? '3d' : '2d',
       poster: posterOf(dir),
       posterW: Number(block.match(/posterW=\{(\d+)\}/)?.[1]) || undefined,
       posterH: Number(block.match(/posterH=\{(\d+)\}/)?.[1]) || undefined,
