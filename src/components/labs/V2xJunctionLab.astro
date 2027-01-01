@@ -6,10 +6,9 @@ import Icon from '../Icon.astro';
 // רכב A מתקרב לצומת. ארבעה תרחישים: רכב B מאחורי בניין (V2V), רמזור שמתחלף (V2I), הולך רגל מאחורי משאית (V2P), רכב חירום (V2V ו־V2I).
 // החישובים ב־src/lib/v2xJunction.ts. המהירויות, הטווחים, ההשהיה, התאוטה וזמן התגובה להמחשה בלבד.
 import '../../styles/labs.css';
-// מטרים → פיקסלים: מרכז הצומת ב־(180,110), 3 פיקסלים למטר
-const X = (x: number) => 180 + 3 * x;
-const Y = (y: number) => 110 - 3 * y;
-const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
+import { X, Y } from '../../lib/v2xJunction';
+// הציור סכמטי (v2xJunction.ts, X ו־Y): הצומת, הרכבים והרמזור מוגדלים, והרחובות מקוצרים. הנקודה של כל רכב היא החזית שלו.
+const zebra = Array.from({ length: 6 }, (_, i) => X(-6) + 3 + i * 10);
 ---
 
 <section class="lab card" data-lab="v2x-junction" data-step-title="התנסות: צומת עם V2X">
@@ -22,96 +21,108 @@ const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
   <Narration lab="v2x-junction" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 360 470" role="img" aria-labelledby="lab-vx-t" class="vx">
-        <title id="lab-vx-t">צומת במבט מלמעלה: רכב A מתקרב מדרום בין שני בניינים. רכב B, הולך רגל ורכב חירום מתקרבים מאחורי הבניינים, ורמזור בצד הצפוני</title>
+      <svg viewBox="0 0 340 492" role="img" aria-labelledby="lab-vx-t" class="vx">
+        <title id="lab-vx-t">צומת במבט מלמעלה: רכב A מתקרב מדרום בין שני בניינים. רכב B, הולך רגל ורכב חירום מתקרבים מאחורי הבניינים, ורמזור בצד הצפוני. מקרא: קו ירוק, קו ראייה פתוח. קו אדום מקווקו, קו ראייה חסום. שטח כחול, מה שהחיישנים רואים</title>
         <defs>
-          <mask id="vx-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="470">
+          <mask id="vx-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="492">
             <polygon class="vx-cone-m" points="0,0 0,0 0,0" fill="#fff" />
             <polygon class="vx-sh-m" data-sh="0" points="0,0" fill="#000" />
             <polygon class="vx-sh-m" data-sh="1" points="0,0" fill="#000" />
             <polygon class="vx-sh-m" data-sh="2" points="0,0" fill="#000" />
           </mask>
         </defs>
-        <rect x="0" y="0" width="360" height="470" class="vx-ground" />
+        <rect x="0" y="0" width="340" height="492" class="vx-ground" />
         <!-- כבישים -->
-        <rect x={X(-6)} y="0" width="36" height="470" class="vx-road" />
-        <rect x="0" y={Y(6)} width="360" height="36" class="vx-road" />
+        <rect x={X(-6)} y="0" width={X(6) - X(-6)} height="492" class="vx-road" />
+        <rect x="0" y={Y(6)} width="340" height={Y(-6) - Y(6)} class="vx-road" />
         <line x1={X(0)} y1="0" x2={X(0)} y2={Y(6)} class="vx-lane" />
-        <line x1={X(0)} y1={Y(-12)} x2={X(0)} y2="470" class="vx-lane" />
+        <line x1={X(0)} y1={Y(-12)} x2={X(0)} y2="492" class="vx-lane" />
         <line x1="0" y1={Y(0)} x2={X(-6)} y2={Y(0)} class="vx-lane" />
-        <line x1={X(6)} y1={Y(0)} x2="360" y2={Y(0)} class="vx-lane" />
-        {zebra.map((x) => <rect x={x} y={Y(-8.2)} width="3.5" height="7" class="vx-zebra" />)}
+        <line x1={X(6)} y1={Y(0)} x2="340" y2={Y(0)} class="vx-lane" />
+        {zebra.map((x) => <rect x={x} y={Y(-7.4)} width="5" height="12" class="vx-zebra" />)}
         <line x1={X(0)} y1={Y(-12)} x2={X(6)} y2={Y(-12)} class="vx-stop" />
         <!-- שדה הראייה של החיישנים (מצלמה ומכ"ם): מוסתר מאחורי הבניינים -->
-        <rect x="0" y="0" width="360" height="470" class="vx-cone" mask="url(#vx-mask)" />
+        <rect x="0" y="0" width="340" height="492" class="vx-cone" mask="url(#vx-mask)" />
         <!-- בניינים -->
         <rect x="0" y="0" width={X(-10)} height={Y(10)} class="vx-bld vx-bld-n" />
-        <rect x={X(10)} y="0" width={360 - X(10)} height={Y(10)} class="vx-bld vx-bld-n" />
+        <rect x={X(10)} y="0" width={340 - X(10)} height={Y(10)} class="vx-bld vx-bld-n" />
         <g class="lab-hot" data-part="bldSW">
-          <rect x="0" y={Y(-10)} width={X(-10)} height={470 - Y(-10)} class="vx-bld" />
-          <text x="75" y="250" class="wd-t vx-mid">בניין</text>
+          <rect x="0" y={Y(-10)} width={X(-10)} height={492 - Y(-10)} class="vx-bld" />
+          <text x="60" y="300" class="wd-t vx-mid">בניין</text>
         </g>
         <g class="lab-hot" data-part="bldSE">
-          <rect x={X(10)} y={Y(-10)} width={360 - X(10)} height={470 - Y(-10)} class="vx-bld" />
-          <text x="285" y="250" class="wd-t vx-mid">בניין</text>
+          <rect x={X(10)} y={Y(-10)} width={340 - X(10)} height={492 - Y(-10)} class="vx-bld" />
+          <text x="280" y="300" class="wd-t vx-mid">בניין</text>
+        </g>
+        <!-- מקרא -->
+        <g class="vx-key">
+          <rect x="224" y="370" width="112" height="82" rx="6" />
+          <line x1="304" y1="382" x2="330" y2="382" class="vx-los clear" /><text x="262" y="386.5">רואים</text>
+          <line x1="304" y1="401" x2="330" y2="401" class="vx-los blocked" /><text x="262" y="405.5">מוסתר</text>
+          <rect x="304" y="413" width="26" height="13" rx="2" class="vx-key-cone" /><text x="262" y="424.5">שדה ראייה</text>
+          <circle cx="317" cy="439" r="8" class="vx-ring" /><circle cx="317" cy="439" r="3.5" class="vx-ring" /><text x="262" y="443.5">הודעת רדיו</text>
         </g>
         <g class="vx-truck lab-hot" data-part="truck">
-          <rect x={X(6.5)} y={Y(-12)} width="9" height="42" rx="1.5" class="vx-truck-b" />
-          <rect x={X(6.5) + 1} y={Y(-12) + 1} width="7" height="9" class="vx-truck-c" />
+          <rect x={X(6.5) - 1.5} y={Y(-12)} width="18" height={Y(-26) - Y(-12)} rx="2" class="vx-truck-b" />
+          <rect x={X(6.5)} y={Y(-12) + 1.5} width="15" height="11" rx="1.5" class="vx-truck-c" />
         </g>
         <!-- רמזור בצד הרחוק של הצומת -->
         <g class="lab-hot" data-part="light">
-          <line x1="204" y1="90" x2="204" y2="84" class="wd-w" />
-          <rect x="198" y="50" width="12" height="34" rx="3" class="vx-lt-box" />
-          <circle cx="204" cy="58" r="4" class="vx-lt" data-lt="r" />
-          <circle cx="204" cy="67" r="4" class="vx-lt" data-lt="y" />
-          <circle cx="204" cy="76" r="4" class="vx-lt" data-lt="g" />
+          <line x1="217" y1="86" x2="217" y2="72" class="wd-w" />
+          <rect x="204" y="4" width="26" height="70" rx="5" class="vx-lt-box" />
+          <circle cx="217" cy="17" r="8.5" class="vx-lt" data-lt="r" />
+          <circle cx="217" cy="39" r="8.5" class="vx-lt" data-lt="y" />
+          <circle cx="217" cy="61" r="8.5" class="vx-lt" data-lt="g" />
         </g>
         <!-- נקודת המפגש -->
-        <circle class="vx-conf" r="9" cx="-50" cy="-50" />
+        <circle class="vx-conf" r="12" cx="-50" cy="-50" />
         <!-- קו ראייה מהחיישנים אל הסכנה -->
-        <line class="vx-los" x1="0" y1="0" x2="0" y2="0" />
+        <line class="vx-los vx-sight" x1="0" y1="0" x2="0" y2="0" />
         <!-- גלי רדיו של V2X -->
         <circle class="vx-ring" data-ring="0" r="0" cx="-50" cy="-50" />
         <circle class="vx-ring" data-ring="1" r="0" cx="-50" cy="-50" />
         <!-- רכב B -->
         <g class="vx-obj lab-hot" data-part="carB" data-o="car">
-          <rect x="-11" y="-5" width="22" height="10" rx="2.5" class="vx-car-b" />
-          <rect x="3" y="-4" width="4" height="8" class="vx-glass" />
+          <rect x="-42" y="-9.5" width="42" height="19" rx="5" class="vx-car-b" />
+          <rect x="-14" y="-7.5" width="6" height="15" rx="1.5" class="vx-glass" />
+          <text x="-25" y="5" class="vx-let" direction="ltr">B</text>
         </g>
         <!-- רכב חירום -->
         <g class="vx-obj lab-hot" data-part="ems" data-o="ems">
-          <rect x="-13" y="-5.5" width="26" height="11" rx="2" class="vx-ems-b" />
-          <rect x="-2" y="-5.5" width="4" height="11" class="vx-ems-x" />
-          <rect x="-9" y="-3" width="3" height="6" class="vx-siren" />
+          <rect x="0" y="-10" width="46" height="20" rx="4" class="vx-ems-b" />
+          <rect x="8" y="-8" width="6" height="16" rx="1.5" class="vx-glass" />
+          <path d="M31,-6.5V6.5M24.5,0H37.5" class="vx-ems-x" />
+          <rect x="17" y="-7" width="4" height="14" rx="1" class="vx-siren" />
         </g>
         <!-- הולך רגל -->
         <g class="vx-obj lab-hot" data-part="ped" data-o="ped">
-          <circle r="6" class="vx-ped-halo" />
-          <circle r="3.2" class="vx-ped" />
+          <circle r="11" class="vx-ped-halo" />
+          <ellipse rx="4" ry="8" class="vx-ped" />
+          <circle r="4.2" class="vx-ped-head" />
         </g>
         <!-- רכב A -->
         <g class="vx-a lab-hot" data-part="carA">
-          <rect x="-5" y="-11" width="10" height="22" rx="2.5" class="vx-car-a" />
-          <rect x="-4" y="-8" width="8" height="4" class="vx-glass" />
-          <rect x="-4.5" y="9" width="3" height="2" class="vx-brake" />
-          <rect x="1.5" y="9" width="3" height="2" class="vx-brake" />
+          <rect x="-9.5" y="0" width="19" height="42" rx="5" class="vx-car-a" />
+          <rect x="-7.5" y="8" width="15" height="6" rx="1.5" class="vx-glass" />
+          <rect x="-8" y="38.5" width="5" height="3.5" class="vx-brake" />
+          <rect x="3" y="38.5" width="5" height="3.5" class="vx-brake" />
         </g>
-        <text class="wd-t vx-a-lbl" x="0" y="0" direction="ltr">A</text>
+        <text class="vx-let vx-a-lbl" x="0" y="0" direction="ltr">A</text>
         <!-- בועות הודעה -->
         <g class="vx-bub" data-bub="0"><rect rx="5" /><text class="vx-bt vx-bt-l" direction="ltr" /><text class="vx-bt" /><text class="vx-bt vx-bt-n" direction="ltr" /></g>
         <g class="vx-bub" data-bub="1"><rect rx="5" /><text class="vx-bt vx-bt-l" direction="ltr" /><text class="vx-bt" /><text class="vx-bt vx-bt-n" direction="ltr" /></g>
         <g class="vx-bub vx-warn" data-bub="w"><rect rx="5" /><text class="vx-bt vx-bt-l" direction="ltr" /><text class="vx-bt" /><text class="vx-bt vx-bt-n" direction="ltr" /></g>
         <!-- שורת מצב -->
-        <rect x="6" y="436" width="150" height="28" rx="6" class="vx-mode-bg" />
-        <text x="81" y="455" class="wd-t vx-mid vx-mode-t on-dark"></text>
-        <rect x="204" y="436" width="150" height="28" rx="6" class="vx-out-bg" />
-        <text x="279" y="455" class="wd-t vx-mid vx-out-t on-dark"></text>
+        <rect x="5" y="456" width="132" height="28" rx="6" class="vx-mode-bg" />
+        <text x="71" y="475" class="wd-t vx-mid vx-mode-t on-dark"></text>
+        <rect x="203" y="456" width="132" height="28" rx="6" class="vx-out-bg" />
+        <text x="269" y="475" class="wd-t vx-mid vx-out-t on-dark"></text>
       </svg>
       <figcaption class="lab-cap">
         <span><b>V2X</b> (Vehicle to Everything, רכב לכול): <b>V2V</b> רכב לרכב, <b>V2I</b> רכב לתשתית (רמזורים, שלטים), <b>V2P</b> רכב להולכי רגל, <b>V2N</b> רכב לרשת הסלולרית.</span>
         <span><b>רק חיישנים:</b> הקו מהרכב אל הסכנה ירוק כשיש קו ראייה, ואדום מקווקו כשבניין או משאית חוסמים. האזור הכחול הוא מה שהחיישנים רואים.</span>
         <span><b>דרך בזמן נתון:</b> <bdi dir="ltr">S = v · t</bdi>. <b>דרך עצירה:</b> <bdi dir="ltr">s = v · t<sub>r</sub> + v² / (2a)</bdi>.</span>
+        <span>הציור סכמטי: הצומת, הרכבים והרמזור מוגדלים, והרחובות מקוצרים. המרחקים האמיתיים כתובים במטרים.</span>
         <span>להמחשה: זמן תגובה <bdi dir="ltr">t<sub>r</sub> = 1 s</bdi>, תאוטה <bdi dir="ltr">a = 7 m/s²</bdi>, השהיה <bdi dir="ltr">0.1 s</bdi>, טווח חיישנים <bdi dir="ltr">100 m</bdi>, ושאר המהירויות והמרחקים. לא נתוני תקן.</span>
       </figcaption>
     </figure>
@@ -166,9 +177,9 @@ const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
   .vx [hidden] { display: none; }
   .vx .vx-ground { fill: #eef2f6; }
   .vx .vx-road { fill: #9ca3af; }
-  .vx .vx-lane { stroke: #f8fafc; stroke-width: 1.2; stroke-dasharray: 7 6; }
+  .vx .vx-lane { stroke: #f8fafc; stroke-width: 2; stroke-dasharray: 10 8; }
   .vx .vx-zebra { fill: #f8fafc; }
-  .vx .vx-stop { stroke: #f8fafc; stroke-width: 2.5; }
+  .vx .vx-stop { stroke: #f8fafc; stroke-width: 4; }
   .vx .vx-cone { fill: #2563eb; opacity: 0.16; pointer-events: none; }
   .vx .vx-bld { fill: #cbd5e1; stroke: #64748b; stroke-width: 1.2; }
   .vx .vx-bld-n { fill: #dbe3ec; }
@@ -179,51 +190,55 @@ const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
   .vx .vx-lt.on[data-lt='r'] { fill: #ef4444; }
   .vx .vx-lt.on[data-lt='y'] { fill: #facc15; }
   .vx .vx-lt.on[data-lt='g'] { fill: #22c55e; }
-  .vx .vx-conf { fill: none; stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 3 2; }
-  .vx .vx-los { stroke-width: 2; pointer-events: none; }
-  .vx .vx-los.clear { stroke: #16a34a; }
-  .vx .vx-los.blocked { stroke: #dc2626; stroke-dasharray: 5 4; }
-  .vx .vx-ring { fill: none; stroke: #7c3aed; stroke-width: 1.5; pointer-events: none; }
+  .vx .vx-conf { fill: none; stroke: #dc2626; stroke-width: 2.4; stroke-dasharray: 5 3; }
+  .vx .vx-los { stroke-width: 3; pointer-events: none; }
+  .vx .vx-los.clear { stroke: #15803d; }
+  .vx .vx-los.blocked { stroke: #dc2626; stroke-dasharray: 8 5; }
+  .vx .vx-ring { fill: none; stroke: #6d28d9; stroke-width: 2.4; pointer-events: none; }
   .vx .vx-car-a { fill: #2563eb; stroke: #1e3a8a; }
-  .vx .vx-car-b { fill: #ea580c; stroke: #7c2d12; }
+  .vx .vx-car-b { fill: #c2410c; stroke: #7c2d12; }
+  .vx .vx-let { font: 700 14px "IBM Plex Sans Hebrew", sans-serif; fill: #fff; text-anchor: middle; pointer-events: none; }
   .vx .vx-glass { fill: #bfdbfe; }
   .vx .vx-brake { fill: #7f1d1d; }
   .vx .vx-a.braking .vx-brake { fill: #ef4444; }
   .vx .vx-ems-b { fill: #f8fafc; stroke: #b91c1c; stroke-width: 1.2; }
-  .vx .vx-ems-x { fill: #dc2626; }
+  .vx .vx-ems-x { fill: none; stroke: #dc2626; stroke-width: 4.5; }
   .vx .vx-siren { fill: #2563eb; }
   .vx .vx-siren.blink { fill: #ef4444; }
   .vx .vx-ped-halo { fill: #fde68a; opacity: 0.7; }
   .vx .vx-ped { fill: #7c2d12; }
-  .vx .vx-a-lbl { font-weight: 700; }
+  .vx .vx-ped-head { fill: #1f2937; }
+  .vx .vx-key > rect:first-child { fill: #f8fafc; stroke: #64748b; }
+  .vx .vx-key text { font: 600 13px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; text-anchor: middle; }
+  .vx .vx-key-cone { fill: #2563eb; opacity: 0.35; }
+  .vx .vx-key { pointer-events: none; }
   .vx .vx-mid { text-anchor: middle; }
   .vx .vx-bub rect { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 1.3; }
   .vx .vx-warn rect { fill: #fef2f2; stroke: #dc2626; }
-  .vx .vx-bt { font: 600 11.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; text-anchor: middle; }
-  .vx .vx-bt-l { font: 700 12px ui-monospace, Consolas, monospace; fill: #6d28d9; }
+  .vx .vx-bt { font: 600 13px "IBM Plex Sans Hebrew", sans-serif; fill: #1f2937; text-anchor: middle; }
+  .vx .vx-bt-l { font: 700 13px ui-monospace, Consolas, monospace; fill: #6d28d9; }
   .vx .vx-warn .vx-bt-l { fill: #b91c1c; }
-  .vx .vx-bt-n { font: 700 11.5px ui-monospace, Consolas, monospace; }
+  .vx .vx-bt-n { font: 700 13px ui-monospace, Consolas, monospace; }
   .vx .vx-mode-bg { fill: #1e3a8a; }
   .vx .vx-out-bg { fill: #475569; }
   .vx .vx-out-bg.ok { fill: #15803d; }
   .vx .vx-out-bg.bad { fill: #b91c1c; }
   .vx .vx-mode-t, .vx .vx-out-t { fill: #fff; font-size: 13px; }
   .vx-speed { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
-  .vx-speed select { font: inherit; }
+  .vx-speed select { font: inherit; min-height: 44px; }
   .vx-meter .btn[data-vx-scn][aria-pressed='true'] { outline: 3px solid #facc15; }
   .vx-read { min-height: 3.2em; }
 </style>
 
 <script>
   import { runLab, near, still, type Task, type Option } from '../../lib/lab';
-  import { P, ms, distIn, stopDist, detect, carA, hazardAt, lightAt, conflictY, losClear, blockers, LANE, type Scn, type Mode } from '../../lib/v2xJunction';
+  import { P, ms, distIn, stopDist, detect, carA, hazardAt, lightAt, conflictY, losClear, blockers, LANE, X, Y, type Scn, type Mode } from '../../lib/v2xJunction';
   const root = document.querySelector<HTMLElement>('[data-lab="v2x-junction"]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
     const svg = root.querySelector<SVGSVGElement>('svg.vx')!;
     const q = <T extends Element = SVGElement>(s: string) => svg.querySelector<T>(s)!;
-    const X = (x: number) => 180 + 3 * x, Y = (y: number) => 110 - 3 * y;
     const NAME: Record<Scn, string> = { car: 'רכב מוסתר', light: 'רמזור', ped: 'הולך רגל', ems: 'רכב חירום' };
     const st = { scn: 'car' as Scn, mode: 'v2x' as Mode, v: 50, t: 0, playing: false, all: false };
     const T_END = P.T + 2.5;
@@ -234,15 +249,15 @@ const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
       g.toggleAttribute('hidden', !show);
       if (!show) return;
       const lines = [lbl, he, num].filter(Boolean).length;
-      const w = Math.max(lbl.length * 8, he.length * 6.3, num.length * 7.5) + 14, h = lines * 14 + 8;
-      const bx = Math.max(4, Math.min(356 - w, x - w / 2)), by = Math.max(4, Math.min(430 - h, y - h));
+      const w = Math.max(lbl.length * 8.4, he.length * 7.2, num.length * 8) + 14, h = lines * 16 + 8;
+      const bx = Math.max(4, Math.min(336 - w, x - w / 2)), by = Math.max(4, Math.min(450 - h, y - h));
       const r = g.querySelector('rect')!;
       r.setAttribute('x', String(bx)); r.setAttribute('y', String(by)); r.setAttribute('width', String(w)); r.setAttribute('height', String(h));
       const [tl, th, tn] = Array.from(g.querySelectorAll('text'));
-      let yy = by + 15;
+      let yy = by + 16.5;
       for (const [el, s] of [[tl, lbl], [th, he], [tn, num]] as const) {
         el.textContent = s; el.toggleAttribute('hidden', !s);
-        if (s) { el.setAttribute('x', String(bx + w / 2)); el.setAttribute('y', String(yy)); yy += 14; }
+        if (s) { el.setAttribute('x', String(bx + w / 2)); el.setAttribute('y', String(yy)); yy += 16; }
       }
     };
     const place = (sel: string, x: number, y: number, rot = 0) => q(sel).setAttribute('transform', `translate(${X(x).toFixed(1)} ${Y(y).toFixed(1)}) rotate(${rot})`);
@@ -274,7 +289,7 @@ const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
       const a = carA(st.scn, st.v, st.mode, t);
       place('.vx-a', LANE, a.y);
       q('.vx-a').classList.toggle('braking', a.braking);
-      const lbl = q('.vx-a-lbl'); lbl.setAttribute('x', String(X(LANE) + 9)); lbl.setAttribute('y', String(Math.min(466, Y(a.y) + 4)));
+      const lbl = q('.vx-a-lbl'); lbl.setAttribute('x', String(X(LANE))); lbl.setAttribute('y', String(Y(a.y) + 31));
       // הסכנות
       const objs: [string, Scn][] = [['car', 'car'], ['ems', 'ems'], ['ped', 'ped']];
       for (const [o, s] of objs) {
@@ -282,7 +297,7 @@ const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
         const g = q(`[data-o="${o}"]`);
         g.toggleAttribute('hidden', !show);
         if (!show) continue;
-        const h = st.all ? { car: { x: -20, y: -LANE }, ems: { x: 40, y: LANE }, ped: { x: 14, y: -9.5 } }[s as 'car'] : hazardAt(s, t);
+        const h = st.all ? { car: { x: -20, y: -LANE }, ems: { x: 30, y: LANE }, ped: { x: 14, y: -9.5 } }[s as 'car'] : hazardAt(s, t);
         place(`[data-o="${o}"]`, h.x, h.y);
       }
       q('.vx-siren').classList.toggle('blink', !still() && Math.floor(st.t * 4) % 2 === 1);
@@ -293,38 +308,39 @@ const zebra = Array.from({ length: 6 }, (_, i) => 164 + i * 6);
       const conf = q('.vx-conf');
       conf.setAttribute('cx', String(X(LANE))); conf.setAttribute('cy', String(st.all ? -50 : Y(conflictY[st.scn])));
       // שדה הראייה וקו הראייה
-      const ax = X(LANE), ay = Y(a.y) - 11;
+      const ax = X(LANE), ay = Y(a.y);
       q('.vx-cone-m').setAttribute('points', `${ax},${ay} ${ax - 520},${ay - 300} ${ax + 520},${ay - 300}`);
       const rs = blockers(st.all ? 'ped' : st.scn);
       svg.querySelectorAll<SVGPolygonElement>('.vx-sh-m').forEach((p, i) => p.setAttribute('points', rs[i] ? shadow(ax, ay, rs[i]) : '0,0'));
-      const los = q('.vx-los');
+      const los = q('.vx-sight');
       if (st.scn !== 'light' && !st.all) {
         const h = hazardAt(st.scn, t), clear = losClear(LANE, a.y, h.x, h.y, rs);
         los.removeAttribute('hidden');
         los.setAttribute('x1', String(ax)); los.setAttribute('y1', String(ay)); los.setAttribute('x2', String(X(h.x))); los.setAttribute('y2', String(Y(h.y)));
-        los.setAttribute('class', 'vx-los ' + (clear ? 'clear' : 'blocked'));
+        los.setAttribute('class', 'vx-los vx-sight ' + (clear ? 'clear' : 'blocked'));
       } else los.setAttribute('hidden', '');
       // הודעות V2X
       const v2x = st.mode === 'v2x' && !st.all && t >= d.tV2x;
-      const src = st.scn === 'light' ? { x: 8, y: 14 } : hazardAt(st.scn, t);
-      const rings = svg.querySelectorAll<SVGCircleElement>('.vx-ring');
+      const src = hazardAt(st.scn === 'light' ? 'car' : st.scn, t), sx = st.scn === 'light' ? 217 : X(src.x), sy = st.scn === 'light' ? 39 : Y(src.y);
+      const rings = svg.querySelectorAll<SVGCircleElement>('.vx-ring[data-ring]');
       rings.forEach((c, i) => {
         const on = v2x && !still() && t < P.T;
         c.toggleAttribute('hidden', !on);
         if (!on) return;
         const ph = ((st.t + i * 0.35) % 0.7) / 0.7;
-        c.setAttribute('cx', String(X(src.x))); c.setAttribute('cy', String(Y(src.y))); c.setAttribute('r', String(6 + ph * 40)); c.style.opacity = String(1 - ph);
+        c.setAttribute('cx', String(sx)); c.setAttribute('cy', String(sy)); c.setAttribute('r', String(12 + ph * 50)); c.style.opacity = String(1 - ph);
       });
       const toChange = Math.max(0, P.T - P.lightLead - t);
       if (v2x && t < P.T + 0.5) {
-        if (st.scn === 'car') bub('0', true, X(src.x) + 30, Y(src.y) - 10, 'V2V', 'מיקום ומהירות');
-        else if (st.scn === 'ped') bub('0', true, X(src.x) + 10, Y(src.y) - 10, 'V2P', 'הולך רגל קרוב');
-        else if (st.scn === 'ems') bub('0', true, X(Math.min(src.x, 50)) - 10, Y(src.y) - 12, 'V2V', 'רכב חירום מתקרב');
-        else bub('0', true, 290, 70, 'V2I', toChange > 0 ? 'מתחלף לצהוב בעוד' : 'שלב: צהוב ואדום', toChange > 0 ? `${f1(toChange)} s` : '');
-        if (st.scn === 'ems') bub('1', true, 290, 40, 'V2I', 'עדיפות לרכב חירום'); else bub('1', false);
+        const far = `${Math.round(Math.abs(src.x - LANE))} m`;                     // מרחק עד נקודת המפגש, חלק מהמידע שבהודעה
+        if (st.scn === 'car') bub('0', true, sx - 10, sy - 14, 'V2V', 'מיקום ומהירות', `${P.vB} km/h, ${far}`);
+        else if (st.scn === 'ped') bub('0', true, sx + 60, sy + 84, 'V2P', 'הולך רגל קרוב', far);
+        else if (st.scn === 'ems') bub('0', true, Math.min(sx, 300) + 10, sy + 76, 'V2V', 'רכב חירום מתקרב', `${P.vE} km/h, ${far}`);
+        else bub('0', true, 292, 70, 'V2I', toChange > 0 ? 'צהוב בעוד' : 'צהוב ואז אדום', toChange > 0 ? `${f1(toChange)} s` : '');
+        if (st.scn === 'ems') bub('1', true, 292, 62, 'V2I', 'עדיפות לחירום'); else bub('1', false);
       } else { bub('0', false); bub('1', false); }
       const warned = !st.all && t >= tWarn;
-      if (warned && t < T_END) bub('w', true, X(LANE) - 52, Y(a.y) + 4, st.mode === 'v2x' ? 'V2X' : '', 'אזהרה: בולמים', '');
+      if (warned && t < T_END) bub('w', true, X(LANE) - 68, Y(a.y) + 42, st.mode === 'v2x' ? 'V2X' : '', 'אזהרה: בולמים', '');
       else bub('w', false);
       // שורת מצב ותוצאה
       q('.vx-mode-t').textContent = st.mode === 'v2x' ? 'עם תקשורת' : 'רק חיישנים'; // בלי לערבב עברית ולטינית באותו text
