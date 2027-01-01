@@ -21,37 +21,46 @@ header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:is(button, input):focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+/* ברוחב מלא: שני הציורים זה ליד זה. בטלפון: הציור, מתחתיו ההפעלה, ואחריו הגרף */
+@media (min-width: 560px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } .card svg { flex: 1 1 0; min-height: 0; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .84rem; }
+svg { display: block; width: 100%; height: auto; flex: none; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 120px; min-height: 44px; accent-color: var(--ink); }
 .bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .78rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
 .reads dd.hi { color: #b42318; } .reads dd.ok { color: #16a34a; } .reads dd.mid { color: #c2410c; }
-@media (max-width: 560px) {
-  #app { padding: 4px; gap: 5px; }
+body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע בדף השיעור, מתחת למודל */
+@media (max-width: 559px) {
+  #app { height: auto; padding: 4px; gap: 5px; }
+  main { display: contents; }
+  .card.fig1 { order: 1; } .bar { order: 2; } .card.fig2 { order: 3; } .reads { order: 4; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
+  .tabs button { padding: 4px 8px; font-size: .84rem; }
+  .card h2 { font-size: .9rem; }
   .reads dd { font-size: .9rem; }
+  body[data-layout="figure"] #app { height: 100%; padding: 2px; }
+  body[data-layout="figure"] .card { padding: 4px 2px; }
+  body[data-layout="figure"] .card svg { min-height: 0; }
+  body[data-layout="figure"] .fig1 { flex: 356 1 0; } body[data-layout="figure"] .fig2 { flex: 262 1 0; }
+  body[data-layout="figure"] .card svg { flex: 1 1 0; }
+  body[data-layout="figure"] .reads { display: none; } /* אותם ערכים מופיעים בדף השיעור, מתחת למודל */
 }
 </style>
 </head>
@@ -68,13 +77,13 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <button role="tab" data-s="3" aria-selected="false"><b>4</b>תערובת עשירה</button>
   </nav>
   <main>
-    <section class="card" aria-label="הממיר">
+    <section class="card fig1" aria-label="הממיר">
       <h2><span id="phaseName"></span><small id="note"></small></h2>
-      <svg id="cv" viewBox="0 0 400 236" role="img" aria-label="חתך של ממיר קטליטי: משמאל צינור מהמנוע, באמצע גוף הממיר עם תעלות של חלת דבש, ומימין צינור אל המפלט. נקודות צבעוניות הן מולקולות של גזים שזורמות דרכו ומשתנות בתוך התעלות. למטה שתי הריאקציות: חיזור של תחמוצות חנקן וחמצון של פחמן חד־חמצני ופחמימנים"></svg>
+      <svg id="cv" viewBox="0 0 360 356" role="img" aria-label="חתך של ממיר קטליטי: משמאל צינור מהמנוע, באמצע גוף הממיר עם ארבע תעלות של חלת דבש, ומימין צינור אל המפלט. עיגולים עם שם החומר הם מולקולות של גזים. בתוך התעלות חלק מהן משתנות: NOx הופך ל־N₂, CO הופך ל־CO₂, ו־HC הופך ל־CO₂ ולמים. למטה המשוואות המאוזנות של החיזור ושל החמצון, עם אחוז ההמרה"></svg>
     </section>
-    <section class="card">
+    <section class="card fig2">
       <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
-      <svg id="g" viewBox="0 0 400 214" role="img" aria-label="גרף אחוז ההמרה של שלושת המזהמים: אדום תחמוצות חנקן, אפור פחמן חד־חמצני, חום פחמימנים. ציר אופקי הוא λ, או הטמפרטורה בתרחיש ההתנעה הקרה. הפס הירוק הוא החלון שבו שלושתם מומרים היטב"></svg>
+      <svg id="g" viewBox="0 0 360 262" role="img" aria-label="גרף אחוז ההמרה של שלושת המזהמים: קו אדום רציף תחמוצות חנקן, קו אפור רציף פחמן חד־חמצני, קו חום מקווקו פחמימנים. ציר אופקי הוא λ, או הטמפרטורה בתרחיש ההתנעה הקרה. הפס הירוק הוא החלון שבו שלושתם מומרים היטב"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -91,11 +100,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 /* ---------------- המודל (איכותי) ----------------
    המרה = גורם טמפרטורה × גורם λ.  גורם טמפרטורה: עקומת S סביב כ־300°C ("טמפרטורת ההצתה" של הממיר, הערכה).
    CO ו־HC צריכים חמצן: בתערובת עשירה (λ < 1) חסר חמצן והם יוצאים. NOx צריך חומר מחזר (CO, HC, H₂): בתערובת רזה (λ > 1)
-   יש עודף חמצן, והחנקן לא מחוזר. רק בחלון צר סביב λ = 1 שלושתם מומרים היטב. */
+   יש עודף חמצן, והחנקן לא מחוזר. גם בתערובת עשירה חלק מ־CO ומ־HC מגיב, כי NOx לוקח אותם לחיזור. רק בחלון צר סביב λ = 1 שלושתם מומרים היטב. */
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sig = (x) => 1 / (1 + Math.exp(-x));
 const fT = (T) => sig((T - 300) / 22);
-const eff = (lam, T) => { const t = fT(T); return { nox: 0.97 * t * sig((1.016 - lam) / 0.005), co: 0.98 * t * sig((lam - 0.982) / 0.005), hc: 0.96 * t * sig((lam - 0.980) / 0.005) }; };
+const eff = (lam, T) => { const t = fT(T); return { nox: 0.97 * t * (0.03 + 0.97 * sig((1.016 - lam) / 0.005)), co: 0.98 * t * (0.2 + 0.8 * sig((lam - 0.982) / 0.005)), hc: 0.96 * t * (0.25 + 0.75 * sig((lam - 0.980) / 0.005)) }; };
 const SC = [
   { title: 'התנעה קרה', T: 60, lam: () => 1, temp: (t) => 20 + 430 * (1 - Math.exp(-t / 22)), x: 'T',
     info: 'ממיר קר לא עובד: הריאקציות על המתכות היקרות צריכות חום. בדקות הראשונות אחרי התנעה קרה רוב המזהמים יוצאים כמו שהם. מעל כ־300°C (טמפרטורת ההצתה של הממיר, הערכה) ההמרה קופצת. לכן הממיר קרוב לסעפת, ולכן ניהול המנוע מאחר הצתה בהתנעה קרה כדי לחמם אותו מהר.' },
@@ -133,102 +142,122 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13.5, fill: o.fill || '#3f4b5e', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 
 /* =========================================================================
-   הממיר: חתך, חלת דבש, מולקולות וריאקציות
+   הממיר: חתך, ארבע תעלות, מולקולות וריאקציות
    ========================================================================= */
-const SP = { NO: '#e0482d', CO: '#5b6576', HC: '#8a5a2b', O2: '#2f6fd6', N2: '#16a34a', CO2: '#b8c0cc', H2O: '#7cc4e8' };
+// צבע, צבע הכיתוב ושם החומר. השם כתוב בתוך העיגול, ולמזהמים יש גם מסגרת עבה
+const SP = {
+  NO: ['#d92d20', '#fff', 'NOx'], CO: ['#4b5563', '#fff', 'CO'], HC: ['#854d0e', '#fff', 'HC'], O2: ['#1d4ed8', '#fff', 'O₂'],
+  N2: ['#15803d', '#fff', 'N₂'], CO2: ['#d5dbe5', '#1c2333', 'CO₂'], H2O: ['#a5dff5', '#1c2333', 'H₂O'],
+};
+const BAD = { NO: 1, CO: 1, HC: 1 };
 const cv = document.getElementById('cv');
-const C = { x0: 150, x1: 300, y0: 34, y1: 126 };
+const C = { x0: 100, x1: 260, yc: 112, ch: 33 };               // חלת הדבש: ארבע תעלות בגובה 33
+const Y0 = C.yc - 2 * C.ch, Y1 = C.yc + 2 * C.ch, P = { x0: 44, x1: 316, h: 43 };
 const K = {};
 (function build() {
-  // צינורות וגוף
-  el('path', { d: `M0,66 H112 L${C.x0},${C.y0} H${C.x1} L338,66 H400 M0,96 H112 L${C.x0},${C.y1} H${C.x1} L338,96 H400`, fill: 'none', stroke: '#5b6576', 'stroke-width': 2 }, cv);
-  el('path', { d: `M112,66 L${C.x0},${C.y0} H${C.x1} L338,66 V96 L${C.x1},${C.y1} H${C.x0} L112,96 Z`, fill: '#eef1f6' }, cv);
-  el('rect', { x: 0, y: 66, width: 112, height: 30, fill: '#eef1f6' }, cv); el('rect', { x: 338, y: 66, width: 62, height: 30, fill: '#eef1f6' }, cv);
-  K.core = el('rect', { x: C.x0, y: C.y0, width: C.x1 - C.x0, height: C.y1 - C.y0, fill: '#f3e3c3', stroke: '#8a7350' }, cv);
-  for (let y = C.y0 + 8; y < C.y1; y += 8) el('line', { x1: C.x0, y1: y, x2: C.x1, y2: y, stroke: '#c9b48c', 'stroke-width': 1.2 }, cv);
-  K.glow = el('rect', { x: C.x0, y: C.y0, width: C.x1 - C.x0, height: C.y1 - C.y0, fill: '#ff8a3d', opacity: 0 }, cv);
-  lbl(cv, 56, 58, 'מהמנוע', { size: 8.5, bold: true, fill: '#1c2333' });
-  lbl(cv, 370, 58, 'למפלט', { size: 8.5, bold: true, fill: '#1c2333' });
-  lbl(cv, (C.x0 + C.x1) / 2, C.y0 - 8, 'חלת דבש קרמית, מצופה פלטינה, פלדיום ורודיום', { size: 8, fill: '#1c2333' });
-  K.temp = lbl(cv, (C.x0 + C.x1) / 2, C.y1 + 13, '', { size: 8.5, bold: true, fill: '#c2410c' });
-  K.mols = [];
-  // המקרא
-  const lg = [['NO', 'NOx'], ['CO', 'CO'], ['HC', 'HC'], ['O2', 'O₂'], ['N2', 'N₂'], ['CO2', 'CO₂'], ['H2O', 'H₂O']];
-  lg.forEach(([k, t], j) => { const x = 18 + j * 54; el('circle', { cx: x, cy: 152, r: 4, fill: SP[k], stroke: '#1c2333', 'stroke-width': 0.4 }, cv); el('text', { x: x + 7, y: 155, 'font-size': 8.5, fill: '#1c2333' }, cv, t); });
+  const hull = `M-4,${C.yc - P.h} H${P.x0} L${C.x0},${Y0 - 5} H${C.x1} L${P.x1},${C.yc - P.h} H364 V${C.yc + P.h} H${P.x1} L${C.x1},${Y1 + 5} H${C.x0} L${P.x0},${C.yc + P.h} H-4 Z`;
+  el('path', { d: hull, fill: '#f1f4f8', stroke: '#475569', 'stroke-width': 3, 'stroke-linejoin': 'round' }, cv);
+  K.glow = el('rect', { x: C.x0, y: Y0, width: C.x1 - C.x0, height: Y1 - Y0, fill: '#fed7aa', opacity: 0 }, cv);
+  for (let i = 0; i <= 4; i++) {                               // דופן קרמית, ועליה משני הצדדים ציפוי המתכות
+    const y = Y0 + i * C.ch;
+    el('path', { d: `M${C.x0},${y} H${C.x1}`, stroke: '#b45309', 'stroke-width': 6 }, cv);
+    el('path', { d: `M${C.x0},${y} H${C.x1}`, stroke: '#f3e3c3', 'stroke-width': 2.6 }, cv);
+  }
+  lbl(cv, 180, 16, 'חלת דבש קרמית, הציפוי:', { bold: true, fill: '#1c2333' });
+  lbl(cv, 180, 34, 'פלטינה, פלדיום ורודיום', { bold: true, fill: '#92400e' });
+  lbl(cv, 4, 60, 'מהמנוע', { bold: true, fill: '#1c2333', anchor: 'start' });
+  lbl(cv, 356, 60, 'למפלט', { bold: true, fill: '#1c2333', anchor: 'end' });
+  [[12, 170], [322, 170]].forEach(([x, y]) => el('path', { d: `M${x},${y} h24 m-7,-5 l7,5 l-7,5`, fill: 'none', stroke: '#1c2333', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cv));
+  K.mols = el('g', {}, cv);
+  K.temp = lbl(cv, 180, 204, '', { size: 14, bold: true, fill: '#9a3412' });
   // הריאקציות
-  const box = (y, he, col) => { const g = el('g', {}, cv); const r = el('rect', { x: 6, y, width: 388, height: 34, rx: 7, fill: '#fff', stroke: col, 'stroke-width': 1.5 }, g); lbl(g, 388, y + 13, he, { size: 8.5, bold: true, fill: col, anchor: 'end' }); return { g, r }; };
-  K.red = box(164, 'חיזור (בעיקר רודיום): החנקן מאבד את החמצן', '#b42318');
-  el('text', { x: 14, y: 192, 'font-size': 9.5, fill: '#1c2333', 'font-weight': 700 }, K.red.g, '2NO + 2CO → N₂ + 2CO₂');
-  K.redPct = lbl(K.red.g, 388, 192, '', { size: 8.5, anchor: 'end', bold: true });
-  K.ox = box(200, 'חמצון (פלטינה ופלדיום): CO ו־HC מקבלים חמצן', '#2f6fd6');
-  el('text', { x: 14, y: 228, 'font-size': 9.5, fill: '#1c2333', 'font-weight': 700 }, K.ox.g, '2CO + O₂ → 2CO₂ · HC + O₂ → CO₂ + H₂O');
-  K.oxPct = lbl(K.ox.g, 388, 228, '', { size: 8.5, anchor: 'end', bold: true });
+  const box = (y, h, he, col) => { const g = el('g', {}, cv), r0 = el('rect', { x: 4, y, width: 352, height: h, rx: 8, fill: '#fff', stroke: col, 'stroke-width': 1.5 }, g); lbl(g, 348, y + 18, he, { bold: true, fill: col, anchor: 'end' }); return { g, r: r0 }; };
+  const eq = (g, y, t) => lbl(g, 12, y, t, { size: 14.5, bold: true, fill: '#1c2333', anchor: 'start' });
+  const pct = (g, y) => lbl(g, 348, y, '', { size: 14, bold: true, anchor: 'end' });
+  K.red = box(212, 46, 'חיזור, בעיקר על רודיום: NOx מאבד חמצן', '#b42318');
+  eq(K.red.g, 250, '2NO + 2CO → N₂ + 2CO₂'); K.pNox = pct(K.red.g, 250);
+  K.ox = box(264, 88, 'חמצון, על פלטינה ופלדיום: CO ו־HC מקבלים חמצן', '#1d4ed8');
+  eq(K.ox.g, 302, '2CO + O₂ → 2CO₂'); K.pCo = pct(K.ox.g, 302);
+  eq(K.ox.g, 323, '2C₃H₆ + 9O₂ → 6CO₂ + 6H₂O'); K.pHc = pct(K.ox.g, 323);
+  lbl(K.ox.g, 348, 343, 'C₃H₆ (פרופילן) הוא דוגמה אחת ל־HC', { size: 13, anchor: 'end' });
 })();
-let mols = [], spawnAcc = 0;
+// המולקולות נכנסות במרווח קבוע ובסדר נתיבים קבוע, ולכן הן לא עולות זו על זו
+const V = 42, GAP = 27, LANES = [0, 2, 1, 3], RM = 15;
+let mols = [], spawnAcc = 0, turn = 0;
 function mix(lam) {                                                // הרכב הכניסה (לתצוגה בלבד)
   const lean = clamp((lam - 1) * 20, -1, 1);
-  return [['NO', 0.22 + 0.06 * Math.max(0, lean)], ['CO', 0.26 - 0.1 * lean], ['HC', 0.18 - 0.05 * lean], ['O2', 0.2 + 0.2 * lean]];
+  return [['NO', 0.24 + 0.06 * Math.max(0, lean)], ['CO', 0.26 - 0.1 * lean], ['HC', 0.2 - 0.05 * lean], ['O2', 0.2 + 0.2 * lean]];
 }
-function spawn(lam) {
+function paint(m) { const [c, t, n] = SP[m.sp]; m.c.setAttribute('fill', c); m.c.setAttribute('stroke', BAD[m.sp] ? '#1c2333' : '#64748b'); m.c.setAttribute('stroke-width', BAD[m.sp] ? 2.2 : 1); m.t.setAttribute('fill', t); m.t.textContent = n; }
+function spawn(lam, x) {
   const m = mix(lam), tot = m.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot, sp = 'NO';
   for (const [k, w] of m) { if ((r -= w) <= 0) { sp = k; break; } }
-  const dot = el('circle', { r: 3.2, fill: SP[sp], stroke: '#1c2333', 'stroke-width': 0.4 }, cv);
-  mols.push({ x: -4, y: 70 + Math.random() * 22, sp, conv: C.x0 + 10 + Math.random() * (C.x1 - C.x0 - 20), done: false, dot, vy: 0 });
+  const g = el('g', {}, K.mols), o = { x, lane: LANES[turn++ % 4], sp, g, c: el('circle', { r: RM }, g), t: el('text', { y: 4.8, 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle' }, g), conv: C.x0 + 25 + Math.random() * (C.x1 - C.x0 - 55) };
+  paint(o); mols.push(o);
 }
 function stepMols(dt, lam, T) {
   const E = eff(lam, T);
-  spawnAcc += dt * 26; while (spawnAcc > 1) { spawnAcc--; spawn(lam); }
+  spawnAcc += dt * V; while (spawnAcc >= GAP) { spawnAcc -= GAP; spawn(lam, -18 + spawnAcc); }
   for (const m of mols) {
-    m.x += dt * 70;
-    // התפשטות לגובה הממיר ובחזרה
-    const yc = 81, half = m.x < 112 || m.x > 338 ? 13 : m.x < C.x0 ? 13 + (m.x - 112) / 38 * 32 : m.x > C.x1 ? 45 - (m.x - C.x1) / 38 * 32 : 45;
-    if (m.ry === undefined) m.ry = (m.y - yc) / 13;
-    m.y = yc + m.ry * half;
+    m.x += dt * V;
     if (!m.done && m.x >= m.conv) {
       m.done = true;
       const p = m.sp === 'NO' ? E.nox : m.sp === 'CO' ? E.co : m.sp === 'HC' ? E.hc : m.sp === 'O2' ? (E.co + E.hc) / 2 * (lam > 1.01 ? 0.4 : 1) : 0;
       if (Math.random() < p) {
-        const to = m.sp === 'NO' ? 'N2' : m.sp === 'CO' ? 'CO2' : m.sp === 'HC' ? (Math.random() < 0.5 ? 'CO2' : 'H2O') : 'consumed';
-        if (to === 'consumed') { m.dead = true; } else { m.sp = to; m.dot.setAttribute('fill', SP[to]); m.flash = 0.35; }
+        if (m.sp === 'O2') m.dead = true;                      // החמצן נצרך בחמצון
+        else { m.sp = m.sp === 'NO' ? 'N2' : m.sp === 'CO' ? 'CO2' : Math.random() < 0.5 ? 'CO2' : 'H2O'; paint(m); m.flash = 0.5; }
       }
     }
-    if (m.flash > 0) { m.flash -= dt; m.dot.setAttribute('r', 3.2 + m.flash * 8); } else m.dot.setAttribute('r', 3.2);
-    m.dot.setAttribute('cx', m.x.toFixed(1)); m.dot.setAttribute('cy', m.y.toFixed(1));
+    if (m.flash > 0) { m.flash -= dt; m.c.setAttribute('r', (RM + Math.max(0, m.flash) * 4).toFixed(1)); } else m.c.setAttribute('r', RM);
+    if (m.dead) m.fade = (m.fade ?? 1) - dt * 2.5;
+    place(m);
   }
-  mols = mols.filter((m) => { if (m.x > 404 || m.dead) { m.dot.remove(); return false; } return true; });
+  mols = mols.filter((m) => { if (m.x > 380 || m.fade <= 0) { m.g.remove(); return false; } return true; });
+}
+function place(m) {                                                // בצינור הנתיבים צפופים, ובממיר כל נתיב בתעלה שלו
+  const u = clamp((m.x - 52) / 40, 0, 1) - clamp((m.x - 268) / 40, 0, 1), k = C.ch * (0.5 + 0.5 * u);
+  m.g.setAttribute('transform', `translate(${m.x.toFixed(1)},${(C.yc + (m.lane - 1.5) * k).toFixed(1)})`);
+  m.g.setAttribute('opacity', (m.fade ?? 1).toFixed(2));
 }
 function drawCat(lam, T) {
   const E = eff(lam, T), a = fT(T);
-  K.glow.setAttribute('opacity', (0.05 + 0.3 * a).toFixed(2));
-  K.temp.textContent = `טמפרטורת הממיר ${Math.round(T)}°C · ⁦λ = ${lam.toFixed(3)}⁩`;
+  K.glow.setAttribute('opacity', (0.15 + 0.85 * a).toFixed(2));
+  K.temp.textContent = `טמפרטורת הממיר ⁦${Math.round(T)}°C⁩, ⁦λ = ${lam.toFixed(2)}⁩`;
   K.red.r.setAttribute('fill', E.nox > 0.8 ? '#fdecea' : '#fff'); K.ox.r.setAttribute('fill', Math.min(E.co, E.hc) > 0.8 ? '#e8f0fc' : '#fff');
-  K.redPct.textContent = `NOx ${Math.round(E.nox * 100)}%`; K.redPct.setAttribute('fill', E.nox > 0.8 ? '#16a34a' : '#b42318');
-  K.oxPct.textContent = `CO ${Math.round(E.co * 100)}% · HC ${Math.round(E.hc * 100)}%`; K.oxPct.setAttribute('fill', Math.min(E.co, E.hc) > 0.8 ? '#16a34a' : '#b42318');
+  [[K.pNox, 'NOx', E.nox], [K.pCo, 'CO', E.co], [K.pHc, 'HC', E.hc]].forEach(([t, n, e]) => { t.textContent = `⁦${n} ${Math.round(e * 100)}% ${e > 0.8 ? '✓' : '✗'}⁩`; t.setAttribute('fill', e > 0.8 ? '#15803d' : '#b42318'); });
 }
 
 /* =========================================================================
    הגרף: אחוז ההמרה לפי λ, או לפי הטמפרטורה
    ========================================================================= */
 const gsvg = document.getElementById('g');
-const GW = { x0: 40, x1: 372, y0: 182, y1: 24 };
+const GW = { x0: 46, x1: 344, y0: 212, y1: 34 };
 let G = {};
 function buildGraph(S) {
   gsvg.replaceChildren();
   const byT = S.x === 'T', lo = byT ? 0 : 0.94, hi = byT ? 500 : 1.06;
   const X = (v) => GW.x0 + (GW.x1 - GW.x0) * (v - lo) / (hi - lo), Y = (p) => GW.y0 - (GW.y0 - GW.y1) * p;
-  if (!byT) { el('rect', { x: X(0.993), y: GW.y1, width: X(1.007) - X(0.993), height: GW.y0 - GW.y1, fill: '#dcfce7' }, gsvg); lbl(gsvg, X(1), GW.y1 + 10, 'חלון', { size: 7.5, fill: '#16a34a', bold: true }); }
-  else { el('line', { x1: X(300), y1: GW.y1, x2: X(300), y2: GW.y0, stroke: '#c2410c', 'stroke-dasharray': '4 3' }, gsvg); lbl(gsvg, X(300) + 4, GW.y1 + 10, 'כ־300°C', { size: 7.5, fill: '#c2410c', anchor: 'start', bold: true }); }
-  for (let p = 0; p <= 1.001; p += 0.25) { el('line', { x1: GW.x0, y1: Y(p), x2: GW.x1, y2: Y(p), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, Y(p) + 3, `${Math.round(p * 100)}%`, { size: 7.5, anchor: 'end', halo: false }); }
+  if (!byT) el('rect', { x: X(0.99), y: GW.y1, width: X(1.01) - X(0.99), height: GW.y0 - GW.y1, fill: '#dcfce7' }, gsvg);
+  for (let p = 0; p <= 1.001; p += 0.25) { el('line', { x1: GW.x0, y1: Y(p), x2: GW.x1, y2: Y(p), stroke: '#dbe1ea' }, gsvg); lbl(gsvg, GW.x0 - 5, Y(p) + 5, `${Math.round(p * 100)}%`, { size: 13, anchor: 'end', halo: false }); }
   const ticks = byT ? [0, 100, 200, 300, 400, 500] : [0.94, 0.96, 0.98, 1, 1.02, 1.04, 1.06];
-  ticks.forEach((v) => lbl(gsvg, X(v), GW.y0 + 11, byT ? `${v}` : v.toFixed(2), { size: 7.5, halo: false }));
-  lbl(gsvg, GW.x1, GW.y0 + 23, byT ? '°C' : 'λ', { size: 9, anchor: 'end', bold: true });
-  const ser = [['nox', '#e0482d', 'NOx'], ['co', '#5b6576', 'CO'], ['hc', '#8a5a2b', 'HC']];
-  ser.forEach(([k, col]) => { let d = ''; for (let i = 0; i <= 200; i++) { const v = lo + (hi - lo) * i / 200, e = byT ? eff(1, v) : eff(v, 460); d += `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(e[k]).toFixed(1)}`; } el('path', { d, fill: 'none', stroke: col, 'stroke-width': 2.2 }, gsvg); });
-  ser.forEach(([, col, t], j) => { const x = GW.x1 - 4 - j * 50; el('rect', { x: x - 10, y: 6, width: 10, height: 8, rx: 2, fill: col }, gsvg); el('text', { x: x - 14, y: 13.5, 'font-size': 8, fill: '#5b6576', 'text-anchor': 'end' }, gsvg, t); });
-  G = { X, Y, byT, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg), dots: ser.map(([k, col]) => [k, el('circle', { r: 3.5, fill: col, stroke: '#fff', 'stroke-width': 1.3 }, gsvg)]) };
+  ticks.forEach((v) => lbl(gsvg, X(v), GW.y0 + 18, byT ? `${v}` : v.toFixed(2), { size: 13, halo: false }));
+  const ser = [['nox', '#d92d20', 'NOx', ''], ['co', '#4b5563', 'CO', ''], ['hc', '#b45309', 'HC', '7 6']];
+  ser.forEach(([k, col, , dash]) => { let d = ''; for (let i = 0; i <= 200; i++) { const v = lo + (hi - lo) * i / 200, e = byT ? eff(1, v) : eff(v, 460); d += `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(e[k]).toFixed(1)}`; } el('path', { d, fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-dasharray': dash }, gsvg); });
+  ser.forEach(([, col, t, dash], j) => { const x = 62 + j * 96; el('path', { d: `M${x},14 h26`, stroke: col, 'stroke-width': 3.5, 'stroke-dasharray': dash }, gsvg); lbl(gsvg, x + 32, 19, t, { size: 14, bold: true, fill: col === '#b45309' ? '#92400e' : col, anchor: 'start' }); });
+  if (byT) {
+    el('line', { x1: X(300), y1: GW.y1, x2: X(300), y2: GW.y0, stroke: '#9a3412', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, gsvg);
+    lbl(gsvg, X(300) - 8, GW.y1 + 42, 'כאן הממיר', { fill: '#9a3412', anchor: 'end', bold: true }); lbl(gsvg, X(300) - 8, GW.y1 + 60, 'מתחיל לעבוד', { fill: '#9a3412', anchor: 'end', bold: true });
+    lbl(gsvg, 195, GW.y0 + 40, 'טמפרטורת הממיר (⁦°C⁩)', { bold: true });
+  } else {
+    lbl(gsvg, GW.x0, GW.y0 + 40, 'עשירה', { bold: true, anchor: 'start' }); lbl(gsvg, X(1), GW.y0 + 40, 'λ', { size: 15, bold: true }); lbl(gsvg, GW.x1, GW.y0 + 40, 'רזה', { bold: true, anchor: 'end' });
+  }
+  G = { X, Y, byT, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-width': 2, 'stroke-dasharray': '3 3' }, gsvg), dots: ser.map(([k, col]) => [k, el('circle', { r: 5, fill: col, stroke: '#fff', 'stroke-width': 1.5 }, gsvg)]) };
+  if (!byT) { // מעל קו הסמן, כדי שייקרא
+    lbl(gsvg, X(1), Y(0.5) - 4, 'חלון', { size: 14, fill: '#166534', bold: true }); lbl(gsvg, X(1), Y(0.5) + 14, 'העבודה', { size: 14, fill: '#166534', bold: true });
+  }
   document.getElementById('gTitle').textContent = byT ? 'אחוז המרה לפי טמפרטורה' : 'אחוז המרה לפי λ';
 }
 function drawGraph(lam, T) {
@@ -245,7 +274,7 @@ let time = 0, playing = !(q.get('still') === '1' || reduce), cur = -1;
 function show(i) {
   if (i === cur) return;
   cur = i; time = 0;
-  mols.forEach((m) => m.dot.remove()); mols = [];
+  clearMols();
   buildGraph(SC[i]);
   document.getElementById('time').max = SC[i].T;
   document.getElementById('scTitle').textContent = SC[i].title;
@@ -253,14 +282,15 @@ function show(i) {
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.s === i)));
   prefill(); render();
 }
-function prefill() { const S = SC[cur]; for (let k = 0; k < 120; k++) stepMols(0.05, S.lam(time), S.temp(time)); }
+function clearMols() { mols.forEach((m) => m.g.remove()); mols = []; spawnAcc = 0; }
+function prefill() { const S = SC[cur]; for (let k = 0; k < 200; k++) stepMols(0.05, S.lam(time), S.temp(time)); }
 const reads = document.getElementById('reads');
 let lastPost = -1, wall = 0;
 function render() {
   const S = SC[cur], lam = S.lam(time), T = S.temp(time), E = eff(lam, T);
   drawCat(lam, T); drawGraph(lam, T);
-  const k = phaseOf(lam, T), P = PH[k];
-  document.getElementById('phaseName').textContent = P.name; document.getElementById('phaseName').style.color = P.color;
+  const k = phaseOf(lam, T), ph = PH[k];
+  document.getElementById('phaseName').textContent = ph.name; document.getElementById('phaseName').style.color = ph.color;
   document.getElementById('note').textContent = S.title;
   const cls = (e) => (e > 0.8 ? 'ok' : e > 0.4 ? 'mid' : 'hi');
   const r = [
@@ -277,7 +307,7 @@ function render() {
   if (wall - lastPost > 0.25 || lastPost < 0) {
     lastPost = wall;
     const formula = `λ = ${lam.toFixed(3)} (AFR ${(14.7 * lam).toFixed(1)}:1) · T = ${Math.round(T)}°C → NOx ${Math.round(E.nox * 100)}% · CO ${Math.round(E.co * 100)}% · HC ${Math.round(E.hc * 100)}%`;
-    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: P.name, nick: P.nick, color: P.color, text: `${P.text} ${S.title}: ${S.info}` },
+    parent !== window && parent.postMessage({ type: 'inkworks', phase: { k: k * 10 + cur, name: ph.name, nick: ph.nick, color: ph.color, text: `${ph.text} ${S.title}: ${S.info}` },
       formulaHtml: `<span dir="ltr" class="formula">${formula}</span>`, readouts: r }, location.origin);
   }
 }
@@ -292,18 +322,18 @@ function loop(now) {
 const playBtn = document.getElementById('play');
 function setPlaying(p) { playing = p; playBtn.textContent = p ? '❚❚ עצירה' : '▶ הפעלה'; playBtn.setAttribute('aria-label', p ? 'עצירה' : 'הפעלה'); }
 playBtn.onclick = () => setPlaying(!playing);
-document.getElementById('time').oninput = (e) => { time = +e.target.value; mols.forEach((m) => m.dot.remove()); mols = []; prefill(); render(); };
+document.getElementById('time').oninput = (e) => { time = +e.target.value; clearMols(); prefill(); render(); };
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => show(+b.dataset.s)));
 addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '4') show(+e.key - 1); });
 
 // ממשק לדף השיעור (Lab3d): הפעלה, עצירה, קפיצה לרגע ובחירת תרחיש
 window.__sheet = {
   setPlaying, setLayer() {},
-  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); mols.forEach((m) => m.dot.remove()); mols = []; prefill(); render(); },
-  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(true); } } },
+  jumpTo(t) { time = clamp(+t, 0, SC[cur].T); clearMols(); prefill(); render(); },
+  model: { command(c) { const m = /^s([1-4])$/.exec(c); if (m) { show(+m[1] - 1); setPlaying(!reduce); } } },
 };
 const start = q.get('s'); show(start ? clamp(+start - 1, 0, 3) : 1);
-if (q.has('t')) { time = +q.get('t'); mols.forEach((m) => m.dot.remove()); mols = []; prefill(); }
+if (q.has('t')) { time = +q.get('t'); clearMols(); prefill(); }
 setPlaying(playing);
 render();
 requestAnimationFrame(loop);
