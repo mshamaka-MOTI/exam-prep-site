@@ -51,12 +51,15 @@ body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע ב�
   main { display: contents; }
   .card.fig1 { order: 1; } .bar { order: 2; } .card.fig2 { order: 3; } .reads { order: 4; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .84rem; }
+  /* השמות מלאים, בשתי שורות, ולא נחתכים בקצה המסך */
+  .tabs { display: grid; gap: 4px; overflow: visible; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tabs button { padding: 3px 4px; font-size: .84rem; line-height: 1.2; white-space: normal; }
+  .tabs button { grid-column: span 2; } .tabs button:nth-child(n+4) { grid-column: span 3; }
   .card h2 { font-size: .9rem; }
   .reads dd { font-size: .9rem; }
-  body[data-layout="figure"] #app { height: 100%; padding: 2px; }
+  body[data-layout="figure"] #app { min-height: 100%; padding: 2px; }
   body[data-layout="figure"] .card { padding: 4px 2px; }
-  body[data-layout="figure"] .fig1 { flex: 430 1 0; } body[data-layout="figure"] .fig2 { flex: 228 1 0; }
+  body[data-layout="figure"] .fig1 { flex: 430 1 0; min-height: 368px; } body[data-layout="figure"] .fig2 { flex: 228 1 0; min-height: 200px; }   /* במסגרת נמוכה גוללים, והכיתוב לא קטן מדי */
   body[data-layout="figure"] .card svg { flex: 1 1 0; min-height: 0; }
   body[data-layout="figure"] .reads { display: none; } /* אותם ערכים מופיעים בדף השיעור, מתחת למודל */
 }
@@ -271,7 +274,8 @@ const arrow = (x, y, a) => el('path', { d: 'M-4,-3.6 L4,0 L-4,3.6 Z', transform:
   D.bypState = lbl(s, 130, 78, '', { bold: true });
   // תעלה ראשית
   lbl(s, 252, 141, 'תעלה ראשית', { bold: true, fill: '#1c2333' });
-  D.pTxt = lbl(s, 278, 175, '', { bold: true, fill: '#c2410c' });
+  D.pTxt = lbl(s, 278, 174, '', { size: 15, bold: true, fill: '#c2410c' });     // המספר והיחידה בשתי שורות, כי המרווח בין הצינורות צר
+  lbl(s, 278, 188, 'bar', {});
   // גל זיזים
   el('line', { x1: 214, y1: 34, x2: 322, y2: 34, stroke: '#7b8494', 'stroke-width': 7, 'stroke-linecap': 'round' }, s);
   D.lobes = [268].map((x) => el('ellipse', { cx: x, cy: 34, rx: 6, ry: 12, fill: '#9aa3b2', stroke: INK, 'stroke-width': 1.2 }, s));
@@ -379,7 +383,7 @@ function drawSys(s, S) {
   D.sw.setAttribute('d', lampOn ? 'M307,112 V116 H299' : 'M307,112 V114 L312,122 M305,122 H302 V116 H299');
   D.lampTxt.textContent = lampOn ? 'נורית דולקת' : 'נורית כבויה';
   D.lampTxt.setAttribute('fill', lampOn ? '#b42318' : '#1c2333');
-  D.pTxt.textContent = `${s.pGal.toFixed(1)} bar`;
+  D.pTxt.textContent = s.pGal.toFixed(1);
   D.pTxt.setAttribute('fill', lampOn ? '#b42318' : '#c2410c');
 }
 
@@ -403,7 +407,9 @@ function buildGraph(i) {
   lbl(gsvg, X(800), GW.y0 + 15, 'סרק 800', { size: 12 });
   el('path', { d: curve(SC[0], 1, 1), fill: 'none', stroke: '#64748b', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }, gsvg);
   G.cur = el('path', { d: '', fill: 'none', stroke: '#c2410c', 'stroke-width': 2.6 }, gsvg);
-  G.knee = lbl(gsvg, 0, 0, '', { anchor: 'middle', fill: '#9a3412' });
+  // נקודת הפתיחה של שסתום פורק הלחץ: הכיתוב מעל כל הקווים, וקו דק מצביע ממנו אל הנקודה
+  G.kLine = el('path', { d: '', fill: 'none', stroke: '#9a3412', 'stroke-width': 1.4 }, gsvg);
+  G.knee = lbl(gsvg, 0, Y(6) - 3, '', { fill: '#9a3412' });
   // מקרא: קו לכל גרף
   [['#c2410c', '', 'התרחיש', 316], ['#64748b', '6 4', 'מנוע תקין', 238], ['#b42318', '2 3', `סף נורית ${P_LAMP}`, 148]].forEach(([c, dash, t, x]) => { el('line', { x1: x - 18, x2: x, y1: 11, y2: 11, stroke: c, 'stroke-width': 2.4, 'stroke-dasharray': dash }, gsvg); lbl(gsvg, x - 22, 15, t, { size: 12, anchor: 'end' }); });
   G.dot = el('circle', { r: 5, fill: '#c2410c', stroke: '#fff', 'stroke-width': 1.5 }, gsvg);
@@ -414,8 +420,8 @@ function drawGraph(s, S) {
   if (key !== G.key) {
     G.key = key; G.cur.setAttribute('d', curve(S, s.visc, s.level));
     let rk = null; for (let r = 100; r <= RMAX; r += 50) if (solve(r, s.visc, S, s.level).rel > 1e-3) { rk = r; break; }
-    if (rk != null) { const pk = Math.min(PMAX, solve(rk, s.visc, S, s.level).pGal); G.knee.setAttribute('x', clamp(X(rk), 130, 226)); G.knee.setAttribute('y', Math.max(Y(pk) - 9, GW.y1 + 10)); G.knee.textContent = rk < 300 ? 'שסתום פורק הלחץ פתוח כבר בסרק' : 'כאן נפתח שסתום פורק הלחץ'; }
-    else G.knee.textContent = '';
+    if (rk != null) { const pk = Math.min(PMAX, solve(rk, s.visc, S, s.level).pGal); const kx = X(rk); G.knee.setAttribute('x', clamp(kx, 130, 226)); G.kLine.setAttribute('d', `M${kx},${Y(6) + 1} V${Y(pk) - 3}`); G.knee.textContent = rk < 300 ? 'שסתום פורק הלחץ פתוח כבר בסרק' : 'כאן נפתח שסתום פורק הלחץ'; }
+    else { G.knee.textContent = ''; G.kLine.setAttribute('d', ''); }
   }
   G.dot.setAttribute('cx', X(s.rpm)); G.dot.setAttribute('cy', Y(Math.min(PMAX, s.pGal)));
   G.dot.setAttribute('fill', s.lamp && s.rpm > 1 ? '#b42318' : '#c2410c');

@@ -72,6 +72,14 @@ body[data-layout="figure"] .info { display: none; }
   body:not([data-layout="figure"]) main { flex: none; grid-template-rows: none; }
   body:not([data-layout="figure"]) .card svg { flex: none; }
 }
+/* מחשב ומקרן: מודל V, חוג הבדיקה והגרף זה ליד זה, כל אחד ברוחב מלא של הטור שלו, כדי שהכיתוב יישאר קריא */
+@media (min-width: 900px) {
+  #app { max-width: 1400px; min-height: 620px; }
+  main { flex: 0 1 auto; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  #gCard { grid-column: auto; }
+  .card svg { flex: 0 1 auto; margin: auto 0; }
+  #gCard svg { margin: 0; }
+}
 .bar .t, .reads dd { unicode-bidi: plaintext; } /* "0.3 s" משמאל לימין, "350 סל"ד" מימין לשמאל */
 </style>
 </head>
@@ -299,9 +307,13 @@ function draw(t) {
    ========================================================================= */
 const gsvg = document.getElementById('g');
 let GR = {}, MIL = [];
-const X0 = 34, X1 = 332, Y0 = 138, Y1 = 22;
+const X0 = 34, X1 = 332, Y1 = 22;
+const wide = matchMedia('(min-width: 900px)');      // במסך רחב הגרף בטור צר וגבוה
+wide.addEventListener('change', () => { buildGraph(); render(); });
+let Y0 = 138;
 function buildGraph() {
   gsvg.replaceChildren(); GR = {};
+  Y0 = wide.matches ? 216 : 138; gsvg.setAttribute('viewBox', `0 0 340 ${Y0 + 34}`);
   const S = SC[cur];
   const vmin = S.aeb ? 0 : 60, vmax = S.aeb ? 60 : 110;
   const xT = (t) => X0 + (X1 - X0) * t / S.T, yV = (v) => Y0 - (Y0 - Y1) * (v - vmin) / (vmax - vmin);

@@ -316,7 +316,13 @@ function buildLog() {
     return;
   }
   // כרטיס לכל הודעה: הסימן, מי שלח ומה, ומתחת התוצאה
-  G.empty = lbl(gsvg, 170, 34, 'היומן ריק. ההודעה הראשונה בדרך.', {});
+  // מקום שמור לכל הודעה שעוד לא הגיעה, כדי שהיומן לא ייראה ריק
+  G.ghost = S.ev.map((e, i) => {
+    const y = 4 + i * 56, g = el('g', {}, gsvg);
+    el('rect', { x: 4, y, width: 332, height: 50, rx: 6, fill: '#fff', stroke: '#aab3c0', 'stroke-dasharray': '5 4' }, g);
+    lbl(g, 320, y + 30, `הודעה ${i + 1}`, { anchor: 'end', bold: true, halo: false });
+    return { g, e, st: lbl(g, 12, y + 30, '', { anchor: 'start', halo: false }) };
+  });
   G.rows = S.ev.map((e, i) => {
     const y = 4 + i * 56, ok = e.kind === 'ok', c = ok ? GRN : S.gw ? AMB : RED, g = el('g', { opacity: 0 }, gsvg);
     el('rect', { x: 4, y, width: 332, height: 50, rx: 6, fill: ok ? '#f0fdf4' : S.gw ? '#fffbeb' : '#fef2f2', stroke: '#d5dbe5' }, g);
@@ -332,9 +338,9 @@ function drawLog(t, st) {
   const S = SC[cur];
   if (S.relay) { G.bars[0].setAttribute('opacity', st.uwb ? 0.85 : 0.25); G.bars[1].setAttribute('opacity', st.uwb && st.done ? 0.85 : 0.25); return; }
   G.rows.forEach((r) => r.g.setAttribute('opacity', t >= r.e.t + DUR ? 1 : 0));
-  G.empty.style.display = t >= S.ev[0].t + DUR ? 'none' : '';
-  G.sum.textContent = t < S.ev[1].t + DUR ? '' : !S.gw ? 'אין שכבת הגנה: ההודעות המזויפות בוצעו' : S.tap ? 'SecOC: המקבל בודק MAC ומונה, והזיוף נדחה' : 'השער חוסם כל מה שלא ברשימה הלבנה';
-  G.sum.setAttribute('fill', !S.gw ? '#b91c1c' : '#15803d');
+  G.ghost.forEach((r) => { r.g.setAttribute('opacity', t >= r.e.t + DUR ? 0 : 1); r.st.textContent = t >= r.e.t ? 'בדרך' : 'עוד לא נשלחה'; });
+  G.sum.textContent = t < S.ev[1].t + DUR ? 'לכל הודעה נרשם מי שלח אותה ומה קרה לה' : !S.gw ? 'אין שכבת הגנה: ההודעות המזויפות בוצעו' : S.tap ? 'SecOC: המקבל בודק MAC ומונה, והזיוף נדחה' : 'השער חוסם כל מה שלא ברשימה הלבנה';
+  G.sum.setAttribute('fill', t < S.ev[1].t + DUR ? '#5b6576' : !S.gw ? '#b91c1c' : '#15803d');
 }
 
 /* ---------------- מצב, ציור ובקרה ---------------- */

@@ -25,6 +25,7 @@ body[data-layout="figure"] header { display: none; }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
+.tabs button i { display: none; font-style: normal; }
 main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
 @media (min-width: 680px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } .card svg { flex: 0 1 auto; } .card { gap: 6px; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
@@ -52,9 +53,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   #app { padding: 4px; gap: 5px; }
   body[data-layout="figure"] .reads { display: none; }   /* בשיעור הערכים מופיעים ליד המודל */
   .flow { font-size: .8rem; }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .tabs button span { display: none; }
-  .tabs button[aria-selected="true"] span { display: inline; }
+  /* שם קצר לכל מסך, כדי שכל החמישה ייכנסו בשורה אחת */
+  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .tabs button { padding: 4px 1px; font-size: .8rem; }
+  .tabs button b { margin-inline-end: 3px; }
+  .tabs button span { display: none; } .tabs button i { display: inline; }
   .info { font-size: .78rem; }
   #car { max-height: 30vh; }
   body[data-layout="figure"] .info { display: none; }   /* בשיעור ההסבר מופיע ליד המודל */
@@ -78,11 +81,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <p>רכב לדוגמה: 1800 ק"ג, סוללה 400 V, מנוע 8 קטבים, תמסורת 9:1. בחרו מסך: כולם מראים את אותה נסיעה.</p>
   </header>
   <nav class="tabs" role="tablist" aria-label="מסכים">
-    <button role="tab" aria-label="1: מנוע" data-s="0" aria-selected="true"><b>1</b><span>מנוע</span></button>
-    <button role="tab" aria-label="2: ממיר" data-s="1" aria-selected="false"><b>2</b><span>ממיר</span></button>
-    <button role="tab" aria-label="3: תא סוללה" data-s="2" aria-selected="false"><b>3</b><span>תא סוללה</span></button>
-    <button role="tab" aria-label="4: מהירות, הספק וזרם" data-s="3" aria-selected="false"><b>4</b><span>מהירות, הספק וזרם</span></button>
-    <button role="tab" aria-label="5: מומנט מול סל&quot;ד" data-s="4" aria-selected="false"><b>5</b><span>מומנט מול סל"ד</span></button>
+    <button role="tab" aria-label="1: מנוע" data-s="0" aria-selected="true"><b>1</b><span>מנוע</span><i>מנוע</i></button>
+    <button role="tab" aria-label="2: ממיר" data-s="1" aria-selected="false"><b>2</b><span>ממיר</span><i>ממיר</i></button>
+    <button role="tab" aria-label="3: תא סוללה" data-s="2" aria-selected="false"><b>3</b><span>תא סוללה</span><i>סוללה</i></button>
+    <button role="tab" aria-label="4: מהירות, הספק וזרם" data-s="3" aria-selected="false"><b>4</b><span>מהירות, הספק וזרם</span><i>הספק</i></button>
+    <button role="tab" aria-label="5: מומנט מול סל&quot;ד" data-s="4" aria-selected="false"><b>5</b><span>מומנט מול סל"ד</span><i>מומנט</i></button>
   </nav>
   <main>
     <section class="card" aria-label="הרכב מלמעלה">
@@ -506,7 +509,7 @@ SCREENS.push({
   aria: 'גרף לאורך הנסיעה: מהירות בקו כחול מקווקו, הספק הסוללה בקו אדום רציף, והזרם בציר הימני. הפס הירוק הוא הזמן שבו הסוללה נטענת. קו אנכי מראה את הרגע הנוכחי',
   info: 'בהאצה ההספק והזרם עולים מאוד. בשיוט מספיק הספק קטן נגד גרר האוויר והתנגדות הגלגול. ברגנרציה ההספק והזרם שליליים: הסוללה נטענת. הזרם בציר הימני: I = P ÷ U.',
   build(g) {
-    const X0 = 36, X1 = 284, Y0 = 62, Y1 = 226, BL = '#1d4ed8', RD = '#c2410c', VI = '#6d28d9';
+    const X0 = 40, X1 = 278, Y0 = 66, Y1 = 222, BL = '#1d4ed8', RD = '#c2410c', VI = '#6d28d9';
     Object.assign(this, { X0, X1, Y0, Y1 });
     const pTop = Math.ceil(PBmax / 20000) * 20, pBot = Math.floor(PBmin / 20000) * 20;
     this.pTop = pTop; this.pBot = pBot;
@@ -525,13 +528,13 @@ SCREENS.push({
     el('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, fill: 'none', stroke: '#d5dbe5' }, g);
     for (let kw = pBot; kw <= pTop; kw += 20) {
       el('line', { x1: X0, y1: yP(kw), x2: X1, y2: yP(kw), stroke: kw === 0 ? '#9aa5b6' : '#eef1f5' }, g);
-      lbl(g, X0 - 4, yP(kw) + 4.4, String(kw), { anchor: 'end', size: 12, fill: RD, attrs: LTR });
-      lbl(g, X1 + 4, yP(kw) + 4.4, String(Math.round(kw * 1000 / CAR.voc)), { anchor: 'start', size: 12, fill: VI, attrs: LTR });
+      lbl(g, X0 - 9, yP(kw) + 4.4, String(kw), { anchor: 'end', size: 12, fill: RD, attrs: LTR });
+      lbl(g, X1 + 9, yP(kw) + 4.4, String(Math.round(kw * 1000 / CAR.voc)), { anchor: 'start', size: 12, fill: VI, attrs: LTR });
     }
-    for (let t = 0; t <= T; t += 4) lbl(g, xT(t), Y1 + 14, String(t), { size: 12 });
-    lbl(g, (X0 + X1) / 2, Y1 + 30, 'זמן (שניות)', {});
-    lbl(g, X0 - 4, Y0 - 8, 'kW', { fill: RD, anchor: 'end', bold: true });
-    lbl(g, X1 + 4, Y0 - 8, 'A', { fill: VI, anchor: 'start', bold: true });
+    for (let t = 0; t <= T; t += 4) lbl(g, xT(t), Y1 + 17, String(t), { size: 12 });
+    lbl(g, (X0 + X1) / 2, Y1 + 33, 'זמן (שניות)', {});
+    lbl(g, X0 - 9, Y0 - 12, 'kW', { fill: RD, anchor: 'end', bold: true });
+    lbl(g, X1 + 21, Y0 - 12, 'A', { fill: VI, bold: true });
     const charge = lbl(g, xT(17.8), Y0 + 14, 'הסוללה נטענת', { size: 12, bold: true, fill: '#166534', attrs: { stroke: '#dcfce7', 'stroke-width': 3, 'paint-order': 'stroke' } });
     let dv = '', dp = '';
     for (let j = 0; j < N; j += 2) {
@@ -564,7 +567,7 @@ SCREENS.push({
   aria: 'גרף מומנט מול סל"ד: מומנט קבוע עד מהירות הבסיס, ואחריה הספק קבוע ומומנט יורד. החצי התחתון הוא אזור הגנרטור. נקודה מראה את מצב המנוע עכשיו',
   info: 'עד מהירות הבסיס המנוע יכול לתת מומנט מרבי קבוע, כי הוא מוגבל בזרם. מעליה ההספק מוגבל, ולכן המומנט יורד (T = P ÷ ω). בחצי התחתון המנוע עובד כגנרטור (רגנרציה). הגלגל מסתובב לאט פי 9 מהמנוע. ברוב הרכבים החשמליים אין תיבת הילוכים: הילוך אחד מכסה את כל התחום.',
   build(g) {
-    const X0 = 38, X1 = 298, Y0 = 56, Y1 = 226, NMAX = 12000, TM = 320;
+    const X0 = 44, X1 = 298, Y0 = 56, Y1 = 226, NMAX = 12000, TM = 320;
     const xN = (n) => X0 + n / NMAX * (X1 - X0), yT = (t) => (Y0 + Y1) / 2 - t / TM * (Y1 - Y0) / 2;
     Object.assign(this, { xN, yT });
     const env = (n, tmax, pmax) => Math.min(tmax, n > 1 ? pmax / (n * 2 * Math.PI / 60) : tmax);
@@ -580,7 +583,7 @@ SCREENS.push({
     el('path', { d: ed, fill: 'none', stroke: '#15803d', 'stroke-width': 1.8, 'stroke-dasharray': '5 3' }, g);
     el('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, fill: 'none', stroke: '#d5dbe5' }, g);
     el('line', { x1: X0, y1: yT(0), x2: X1, y2: yT(0), stroke: '#9aa5b6' }, g);
-    for (const t of [-300, -150, 0, 150, 300]) lbl(g, X0 - 4, yT(t) + 4.4, String(t), { anchor: 'end', size: 12, attrs: LTR });
+    for (const t of [-300, -150, 0, 150, 300]) lbl(g, X0 - 9, yT(t) + 4.4, String(t), { anchor: 'end', size: 12, attrs: LTR });
     for (let n = 0; n <= NMAX; n += 3000) lbl(g, xN(n), Y1 + 14, String(n), { size: 12 });
     lbl(g, (X0 + X1) / 2, Y1 + 30, 'מהירות המנוע (סל"ד)');
     lbl(g, 6, Y0 - 8, 'N·m', { anchor: 'start', bold: true, attrs: LTR });

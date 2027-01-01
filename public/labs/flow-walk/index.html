@@ -57,7 +57,14 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 }
 /* מסך מלא במחשב ובמקרן: הציור נכנס לגובה המסך, וכפתורי ההפעלה נשארים גלויים */
 @media (min-width: 900px) {
-  body:not([data-layout="figure"]) .card svg { max-height: max(300px, calc(100vh - 290px)); }
+  /* הכרטיסים באותו גובה, והציורים מתכווצים למה שנשאר אחרי הכותרת, ההסבר, סרגל ההפעלה והמספרים */
+  body:not([data-layout="figure"]) #app { height: 100%; min-height: 620px; }
+  body:not([data-layout="figure"]) main { flex: 0 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  body:not([data-layout="figure"]) .card { display: flex; flex-direction: column; min-height: 0; }
+  body:not([data-layout="figure"]) .card svg { flex: 0 1 auto; min-height: 0; }
+  /* "כל התרשים": התרשים נחלק לשתי עמודות, והכרטיס שלו רחב יותר, כדי שהכיתוב יישאר קריא */
+  main.split { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  main.split #cv { max-width: none; }
 }
 .bar .t, .reads dd { unicode-bidi: plaintext; } /* "0.3 s" משמאל לימין, "350 סל"ד" מימין לשמאל */
 </style>
@@ -81,7 +88,7 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     </section>
     <section class="card">
       <h2><span id="scTitle"></span><small id="gTitle"></small></h2>
-      <svg id="g" viewBox="0 0 330 288" role="img" aria-label="דף בדיקות: כל בדיקה שנעשתה, הכלי, התוצאה, ההחלטה והזמן בערך, ובסוף הממצא"></svg>
+      <svg id="g" viewBox="0 0 330 288" role="img" aria-label="דף בדיקות: שש הבדיקות לפי הסדר. לבדיקה שנעשתה כתובים הכלי, התוצאה, ההחלטה והזמן בערך, ובדיקה שלא נעשתה נשארת אפורה. בסוף כתוב הממצא"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -164,35 +171,56 @@ const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13
    ========================================================================= */
 const cv = document.getElementById('cv');
 const GREY = '#64748b', YES = '#15803d', NO = '#b91c1c', AMB = '#b45309', INK = '#1c2333';
-let D = {}, full = false;
+let D = {}, full = false, root = cv;     // root: הקבוצה שבה מצויר התרשים
 // קו עם ראש חץ. dir: d = למטה, l = שמאלה
 function link(x1, y1, x2, y2) {
-  const g = el('g', {}, cv), l = y1 === y2;
+  const g = el('g', {}, root), l = y1 === y2;
   const line = el('path', { d: `M${x1} ${y1}L${l ? x2 + 9 : x2} ${l ? y2 : y2 - 9}`, 'stroke-width': 2, fill: 'none' }, g);
   const head = el('path', { d: l ? `M${x2} ${y2}l11 -6.5v13z` : `M${x2} ${y2}l-6.5 -11h13z` }, g);
   return (c, on) => { line.setAttribute('stroke', c); line.setAttribute('stroke-width', on ? 4 : 2); head.setAttribute('fill', c); };
 }
 function build() {
-  cv.replaceChildren(); D = { side: {}, shape: {}, yes: {}, no: {}, res: {}, q: {} };
+  cv.replaceChildren(); split = false; root = el('g', { id: 'all' }, cv);
+  D = { side: {}, shape: {}, yes: {}, no: {}, res: {}, q: {} };
   ORDER.forEach((k, i) => {
     const n = N[k], next = N[ORDER[i + 1]];
     if (next) D.yes[k] = link(CX, n.y + n.h, CX, next.y - next.h - 1);
     if (n.no) {
       D.no[k] = link(CX - HW, n.y, SX + 1, n.y);
-      lbl(cv, (CX - HW + SX) / 2 + 6, n.y - 10, 'לא', { size: 15, bold: true, fill: NO });
-      lbl(cv, CX + 12, n.y + HH + 25, 'כן', { size: 15, bold: true, fill: YES, anchor: 'start' });
-      const r = el('rect', { x: 3, y: n.y - 30, width: SX - 3, height: 60, rx: 5 }, cv);
-      n.no.forEach((t, j) => lbl(cv, 48, n.y - 12 + j * 17, t, { size: 12.5, bold: j === 0, fill: INK, halo: false }));
-      if (n.conn) { el('circle', { cx: 13, cy: n.y - 30, r: 10.5, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, cv); lbl(cv, 13, n.y - 25.5, n.conn, { bold: true, fill: INK, halo: false }); }
+      lbl(root, (CX - HW + SX) / 2 + 6, n.y - 10, 'לא', { size: 15, bold: true, fill: NO });
+      lbl(root, CX + 12, n.y + HH + 25, 'כן', { size: 15, bold: true, fill: YES, anchor: 'start' });
+      const r = el('rect', { x: 3, y: n.y - 30, width: SX - 3, height: 60, rx: 5 }, root);
+      n.no.forEach((t, j) => lbl(root, 48, n.y - 12 + j * 17, t, { size: 12.5, bold: j === 0, fill: INK, halo: false }));
+      if (n.conn) { el('circle', { cx: 13, cy: n.y - 38, r: 10.5, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, root); lbl(root, 13, n.y - 33.5, n.conn, { bold: true, fill: INK, halo: false }); }
       D.side[k] = r;
-      D.shape[k] = el('path', { d: `M${CX},${n.y - HH} L${CX + HW},${n.y} L${CX},${n.y + HH} L${CX - HW},${n.y} Z` }, cv);
-    } else D.shape[k] = el('rect', { x: CX - 104, y: n.y - n.h, width: 208, height: 2 * n.h, rx: n.kind === 'end' ? 16 : 4 }, cv);
+      D.shape[k] = el('path', { d: `M${CX},${n.y - HH} L${CX + HW},${n.y} L${CX},${n.y + HH} L${CX - HW},${n.y} Z` }, root);
+    } else D.shape[k] = el('rect', { x: CX - 104, y: n.y - n.h, width: 208, height: 2 * n.h, rx: n.kind === 'end' ? 16 : 4 }, root);
   });
-  D.tok = el('circle', { r: 8, fill: '#f59e0b', stroke: '#7c2d12', 'stroke-width': 2 }, cv);
+  D.tok = el('circle', { r: 8, fill: '#f59e0b', stroke: '#7c2d12', 'stroke-width': 2 }, root);
   for (const k of ORDER) {
-    D.q[k] = lbl(cv, CX, N[k].y + 4.5, N[k].t, { bold: true, fill: INK, halo: false });
-    D.res[k] = lbl(cv, CX, N[k].y + 15, '', { bold: true, halo: false });
+    D.q[k] = lbl(root, CX, N[k].y + 4.5, N[k].t, { bold: true, fill: INK, halo: false });
+    D.res[k] = lbl(root, CX, N[k].y + 15, '', { bold: true, halo: false });
   }
+}
+// "כל התרשים" במסך רחב: שתי עמודות, שההמשך ביניהן מסומן במחבר A. העמודה הימנית היא תחילת התרשים
+const big = matchMedia('(min-width: 900px)');
+let split = false;
+function setSplit(on) {
+  split = on; cv.parentElement.parentElement.classList.toggle('split', on);
+  cv.querySelectorAll('.col').forEach((e) => e.remove());
+  root.remove();
+  if (!on) { cv.appendChild(root); return; }
+  const defs = el('defs', { class: 'col' }, cv); defs.appendChild(root);
+  el('line', { class: 'col', x1: 340, x2: 340, y1: 6, y2: 368, stroke: '#cbd2dc', 'stroke-width': 1.2 }, cv);
+  [[350, 2, 364.5, 'ממשיכים ב־A'], [0, 349, 360, 'המשך מ־A']].forEach(([x, y, cy, t], i) => {
+    const s = el('svg', { class: 'col', x, y: 0, width: 330, height: 374, viewBox: `0 ${y} 330 374` }, cv);
+    el('use', { href: '#all' }, s);
+    el('rect', { x: CX - 12, y: i ? y : cy, width: i ? 50 : 24, height: i ? 22 : 13, fill: '#fff' }, s);
+    if (!i) el('rect', { x: 0, y: 367, width: 26, height: 10, fill: '#fff' }, s);   // קצה הענף שכבר שייך לעמודה השנייה
+    el('circle', { cx: CX, cy, r: 10.5, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, s);
+    lbl(s, CX, cy + 4.5, 'A', { bold: true, fill: INK, halo: false });
+    lbl(s, CX - 17, cy + 4.5, t, { anchor: 'end' });
+  });
 }
 // נקודה על קו שבור לפי חלק מהאורך
 function along(P, u) {
@@ -221,7 +249,7 @@ function draw(t) {
     s.setAttribute('fill', now ? '#fef3c7' : been ? '#f1f5f9' : '#fff');
     s.setAttribute('stroke', now ? AMB : INK); s.setAttribute('stroke-width', now ? 3.5 : 1.6);
     if (k === 'end' && S.stop === 'mech' && hit === false && st.k === 'mech' && st.exitU > 0.9) s.setAttribute('fill', '#fef3c7');
-    const passed = been && !now || (now && k !== S.stop && st.mv > 0) || (k === 'mech' && st.exitU > 0);
+    const passed = been && !now || (now && k !== S.stop && st.mv > 0) || (k === 'mech' && now && st.exitU > 0);
     D.yes[k] && D.yes[k](passed ? YES : GREY, passed);
     if (D.side[k]) {
       D.no[k](k === S.stop && st.exitU > 0 ? NO : GREY, k === S.stop && st.exitU > 0);
@@ -233,6 +261,8 @@ function draw(t) {
     D.res[k].setAttribute('fill', k === S.stop || (S.stop === 'rpm' && k === 'scan') ? NO : YES);
   });
   // המצלמה: השלב הנוכחי ושכניו. "כל התרשים" מראה הכול
+  if (split !== (full && big.matches)) setSplit(!split);
+  if (split) { cv.setAttribute('viewBox', '0 0 680 374'); return st; }
   const h = full ? HV : wide.matches ? 372 : 300;
   const y = full ? -4 : clamp(st.focus - h / 2, -6, HV - h);
   cv.setAttribute('viewBox', `0 ${y.toFixed(1)} ${WV} ${h}`);
@@ -251,7 +281,15 @@ function buildSheet() {
   document.getElementById('gTitle').textContent = 'דף בדיקות';
   [[326, 'בדיקה וכלי'], [202, 'תוצאה'], [84, 'החלטה']].forEach(([x, t]) => lbl(gsvg, x, 16, t, { bold: true, fill: INK, anchor: 'end' }));
   el('line', { x1: 2, x2: 328, y1: 23, y2: 23, stroke: '#94a3b8', 'stroke-width': 1.5 }, gsvg);
+  // כל שש הבדיקות מופיעות מההתחלה באפור. בדיקה שנעשתה מתמלאת, ומה שאחרי התקלה נשאר אפור: לא היה צורך בו
   const steps = path(S).filter((k) => TEST[k]);
+  G.ghost = Object.keys(TEST).map((k, i) => {
+    const y = 28 + i * 35, g = el('g', {}, gsvg), c = '#5b6576';
+    el('rect', { x: 2.5, y: y + 0.5, width: 325, height: 31, rx: 4, fill: '#fff', stroke: '#cbd2dc', 'stroke-dasharray': '4 3' }, g);
+    lbl(g, 324, y + 14, TEST[k].short, { anchor: 'end', fill: c, halo: false });
+    lbl(g, 324, y + 28, TEST[k].tool, { size: 12, anchor: 'end', fill: c, halo: false });
+    return { g, k, t: lbl(g, 84, y + 20, '', { size: 12.5, anchor: 'end', fill: c, halo: false }) };
+  });
   G.rows = steps.map((k, i) => {
     const y = 28 + i * 35, g = el('g', { opacity: 0 }, gsvg);
     const stop = k === S.stop;
@@ -270,6 +308,7 @@ function drawSheet(st) {
   let tot = 0, n = 0;
   G.rows.forEach((r) => { const j = st.p.indexOf(r.k); const on = j < st.i || (j === st.i && st.res); r.g.setAttribute('opacity', on ? 1 : 0); if (on) { tot += TEST[r.k].min; n++; } });
   const fin = st.done && st.exitU > 0.9;
+  G.ghost.forEach((r) => { const live = G.rows.find((x) => x.k === r.k); r.g.setAttribute('opacity', live && live.g.getAttribute('opacity') === '1' ? 0 : 1); r.t.textContent = fin ? 'אין צורך' : 'טרם נבדק'; });
   G.find.textContent = fin ? SC[cur].find : '';
   G.tot.textContent = `${n} בדיקות · בערך ${tot} דקות (לדוגמה)`;
   return { tot, n, fin };
