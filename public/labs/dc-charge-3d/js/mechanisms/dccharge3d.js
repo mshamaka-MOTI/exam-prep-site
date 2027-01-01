@@ -5,10 +5,11 @@
    התרחיש (המשתנה היחיד theta = זמן, 12° = דקה, 360° = 30 דקות):
      0–20      מחברים את התקע: נעילה, PP ו־CP, בדיקת בידוד, תקשורת בין הרכב לעמדה.
      20–40     המגענים נסגרים והזרם עולה.
-     40–Ttaper הספק מרבי: מוגבל ע"י העמדה (350 kW), הכבל (500 A) או הרכב.
+     40–Ttaper הספק מרבי: מוגבל ע"י העמדה (350 kW), הכבל (500 A) או הרכב (260 kW).
      Ttaper–Tstop הסוללה מתמלאת, והרכב מבקש פחות זרם.
      Tstop–360 80%: הזרם נעצר, המגענים נפתחים, התקע משתחרר.
-   הערכים לדוגמה בלבד: בכל רכב ובכל עמדה הם שונים.
+   מה יוצא מזה: סוללה 400 V: הכבל מגביל, 500 A, כ־184–204 kW. סוללה 800 V: הרכב מגביל, 260 kW, כ־350–325 A.
+   גבולות העמדה (500 A, 350 kW): דרגה HPC350 של CharIN. השאר לדוגמה בלבד: בכל רכב ובכל עמדה הם שונים.
    ========================================================================= */
 import { D2R, mod } from 'inkworks/kit.js';
 
@@ -35,19 +36,63 @@ function makeTable(Vn) {
     }
     if (soc >= SOC_END && tStop === 360) tStop = Math.min(t, 345);
     if (t > 40) { if (P > pPeak) pPeak = P; if (tTaper == null && P < 0.96 * pPeak) tTaper = t; }
-    const I = (P * 1000) / V;
+    const I = (P * 1000) / V, car = pcar(soc);
     soc = Math.min(1, soc + (P * dtm) / 60 / E_KWH);
     kwh += (P * dtm) / 60;
-    rows.push({ t, soc, V, P, I, kwh, lim });
+    rows.push({ t, soc, V, P, I, kwh, lim, car });
   }
   tTaper = Math.max(60, Math.min(tTaper ?? tStop - 40, tStop - 20));
-  return { rows, tStop, tTaper };
+  const peak = (k) => Math.round(Math.max(...rows.map((r) => r[k])));
+  return { rows, tStop, tTaper, maxI: peak('I'), maxP: peak('P') };
 }
 let curV = vnomOf(0), T = makeTable(curV);
 const rowAt = (phi) => T.rows[Math.round(mod(phi, 360) * 4)];
 
 const C = { plug: '#7b8494', start: '#d98e04', max: '#e5482f', taper: '#2f7de1', done: '#16a34a',
   I: '#e5482f', P: '#d98e04', soc: '#16a34a', dcp: '#dc2626', dcm: '#1f2937', pe: '#65a30d', sig: '#7c3aed', ac: '#94a3b8', cool: '#38bdf8', hv: '#f97316' };
+
+/* שני גרפים זה מעל זה עם סולם אמיתי: זרם (A) מול גבול הכבל, והספק (kW) מול גבול העמדה וגבול הרכב */
+function drawLimits(ctx, W, H, s) {
+  const SANS = '"IBM Plex Sans Hebrew", "Segoe UI", Arial, sans-serif', MONO = '"IBM Plex Mono", Consolas, monospace', INK = 'rgba(22,27,38,.85)';
+  const L = 54, Rt = 8, top = 6, bot = 34, gap = 17, h = (H - top - bot - gap) / 2, n = T.rows.length - 2;
+  const X = (t) => L + (W - L - Rt) * t / 360;
+  const text = (t, x, y, { al = 'center', c = INK, f = `600 12px ${SANS}`, dir = 'rtl' } = {}) => {
+    ctx.font = f; ctx.textAlign = al; ctx.direction = dir; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(248,249,251,.95)'; ctx.setLineDash([]);
+    ctx.strokeText(t, x, y); ctx.fillStyle = c; ctx.fillText(t, x, y);
+  };
+  const line = (x0, y0, x1, y1, c, w = 1, dash = []) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]); };
+  ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'middle';
+  const panel = (y0, max, key, color, dark, unit, peak, limits) => {
+    const Y = (v) => y0 + h - h * v / max;
+    for (let m = 0; m <= 30; m += 5) line(X(m * DPM), y0, X(m * DPM), y0 + h, 'rgba(22,27,38,.10)');
+    line(L, Y(0), W - Rt, Y(0), 'rgba(22,27,38,.5)');
+    text('0', L - 5, Y(0), { al: 'right', f: `600 12px ${MONO}`, dir: 'ltr' });
+    text(`${limits[0][0]} ${unit}`, L - 5, Y(limits[0][0]), { al: 'right', f: `600 12px ${MONO}`, dir: 'ltr' });
+    for (const [v, name, dy] of limits) { line(L, Y(v), W - Rt, Y(v), '#475569', 1.4, [5, 4]); text(name, W - Rt - 2, Y(v) + dy, { al: 'right', c: '#334155' }); }
+    if (key === 'P') {
+      // גבול הרכב לא קבוע: הוא יורד כשהסוללה מתמלאת
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.beginPath();
+      for (let t = 0; t < T.tStop; t += 1) { const q = T.rows[t * 4]; t ? ctx.lineTo(X(t), Y(q.car)) : ctx.moveTo(X(t), Y(q.car)); }
+      ctx.stroke(); ctx.setLineDash([]); text('גבול הרכב', X(T.tTaper + 32), Y(P_CAR) + 3, { al: 'left', c: '#334155' });
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let k = 0; k <= n; k += 2) { const r = T.rows[k]; k ? ctx.lineTo(X(r.t), Y(r[key])) : ctx.moveTo(X(r.t), Y(r[key])); }
+    ctx.stroke();
+    text(`${key === 'I' ? 'זרם' : 'הספק'} \u2066${peak} ${unit}\u2069`, X(48), Y(peak) + 10, { al: 'left', c: dark, f: `700 12px ${SANS}` });
+  };
+  panel(top, 540, 'I', C.I, '#b42318', 'A', T.maxI, [[I_MAX, 'גבול הכבל', 9]]);
+  panel(top + h + gap, 378, 'P', C.P, '#8a5a00', 'kW', T.maxP, [[P_CH, 'גבול העמדה', -8]]);
+  // ציר הזמן בדקות, ומתחתיו מצב הטעינה באותו רגע
+  const y1 = top + 2 * h + gap;
+  for (const m of [0, 10, 20, 30]) {
+    const al = m === 30 ? 'right' : 'center', r = T.rows[m * DPM * 4];
+    text(String(m), X(m * DPM), y1 + 9, { al, f: `600 12px ${MONO}`, dir: 'ltr' }); text(`${Math.round(r.soc * 100)}%`, X(m * DPM), y1 + 24, { al, c: '#166534', f: `600 12px ${MONO}`, dir: 'ltr' });
+  }
+  text('דקות', X(5 * DPM), y1 + 9); text('טעינה', X(5 * DPM), y1 + 24, { c: '#166534' });
+  const x = X(mod(s.theta, 360));
+  line(x, top, x, y1, '#161b26', 1.6); ctx.fillStyle = '#161b26'; ctx.beginPath(); ctx.moveTo(x - 5, top - 5); ctx.lineTo(x + 5, top - 5); ctx.lineTo(x, top + 2); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'inherit';
+}
 
 export default {
   id: 'dccharge3d',
@@ -66,18 +111,17 @@ export default {
     prev: 'שלב קודם', next: 'שלב הבא',
     time: 'זמן',
     valueText: (phase, deg) => `${phase}, דקה ${Math.round(deg / DPM)}`,
-    chartAria: 'גרף הזרם, ההספק ומצב הטעינה לאורך 30 דקות של טעינה מהירה. גררו כדי לזוז בזמן',
   },
   cycle: 360,
   start: 120,
   bounds: () => [0, 20, 40, T.tTaper, T.tStop],
   phases: [
     { name: 'חיבור ובדיקות', nick: 'עוד אין זרם', list: 'חיבור', short: 'חיבור', key: 'נעילה ותקשורת', color: C.plug,
-      text: 'מכניסים את התקע. פין PP מודיע לרכב שתקע מחובר, והרכב נועל אותו. דרך פין CP העמדה והרכב מתחילים לדבר (בטעינת DC התקשורת דיגיטלית, על גבי קו ה־CP). העמדה בודקת את הבידוד של הכבל ושל הרכב. רק אחרי שהכול תקין עוברים לשלב הבא. בפיני ה־AC העליונים (L1, L2, L3, N) לא משתמשים בטעינת DC.' },
+      text: 'מכניסים את התקע. פין PP מודיע לרכב שתקע מחובר, והרכב נועל אותו. דרך פין CP העמדה והרכב מתחילים לדבר (בטעינת DC התקשורת דיגיטלית, על גבי קו ה־CP). העמדה בודקת את הבידוד של הכבל ושל הרכב. רק אחרי שהכול תקין עוברים לשלב הבא. בפיני ה־AC העליונים (L1, L2, L3, N) לא משתמשים בטעינת DC, ובתקע של עמדת DC הם בדרך כלל חסרים.' },
     { name: 'פתיחת הזרם', nick: 'המגענים נסגרים', list: 'פתיחה', short: 'פתיחה', key: 'הזרם עולה', color: C.start,
       text: 'הרכב סוגר את המגענים שמחברים את הסוללה לשקע, ומבקש מהעמדה זרם. העמדה מעלה את הזרם בהדרגה. בארון שליד העמדה מודולי מיישר הופכים את זרם החילופין מהרשת (400 V AC) לזרם ישר במתח של הסוללה.' },
     { name: 'הספק מרבי', nick: 'הגבול: עמדה, כבל או רכב', list: 'מרבי', short: 'מרבי', key: 'I = P ÷ V', color: C.max,
-      text: 'הטעינה בהספק הכי גבוה. משהו תמיד מגביל: העמדה (350 kW), הכבל (500 A) או הרכב. בסוללה של 400 V, הכבל מגביל: 500 A × 400 V זה רק כ־200 kW. בסוללה של 800 V, באותו זרם נכנס פי שניים הספק. הזרם עובר בכבל עבה בקירור נוזל: נוזל קירור זורם סביב המוליכים ומוציא את החום.' },
+      text: 'הטעינה בהספק הכי גבוה. משהו תמיד מגביל: העמדה (350 kW), הכבל (500 A) או הרכב (260 kW בדוגמה). בסוללה של 400 V הכבל מגביל: 500 A × 400 V זה רק כ־200 kW. בסוללה של 800 V הכבל היה מאפשר כ־400 kW, ולכן הרכב מגביל: 260 kW, בזרם של כ־350 A בלבד. הזרם עובר בכבל עבה בקירור נוזל: נוזל קירור זורם סביב המוליכים ומוציא את החום.' },
     { name: 'הזרם יורד', nick: 'הסוללה מתמלאת', list: 'יורד', short: 'יורד', key: 'מעל 50%', color: C.taper,
       text: 'ככל שהסוללה מתמלאת, מערכת ניהול הסוללה (BMS) מבקשת פחות זרם, כדי לא להעמיס על התאים ולא לחמם אותם. לכן 10%–50% נטען מהר, ו־80%–100% לאט מאוד. זה דומה לטעינה בזרם קבוע ואחר כך במתח קבוע (CC-CV).' },
     { name: 'סיום', nick: '80%', list: 'סיום', short: 'סיום', key: 'המגענים נפתחים', color: C.done,
@@ -86,7 +130,7 @@ export default {
   instances: { count: 1, label: 'טעינה', short: 'טעינה', offset: [0] },
   driver: {
     inputLabel: 'מתח הסוללה',
-    inputHint: 'רוב הרכבים עם סוללה של כ־400 V. ברכבים חדשים יש 800 V. באותו זרם של 500 A, סוללה של 800 V מקבלת פי שניים הספק, ולכן נטענת מהר יותר.',
+    inputHint: 'רוב הרכבים עם סוללה של כ־400 V. ברכבים חדשים יש 800 V. ב־400 V הכבל מגביל (500 A, כ־200 kW). ב־800 V מגביל הרכב: הזרם יורד לכ־350 A, ההספק עולה לכ־260 kW, והטעינה קצרה יותר.',
     input: 0,
     start: vnomOf(0),
     target: (x) => vnomOf(x),
@@ -100,21 +144,10 @@ export default {
     value: (s) => rowAt(s.phi[0]).I, readout: (v) => Math.round(v) },
   chart: {
     label: 'זרם, הספק ומצב טעינה',
-    aria: 'גרף הזרם, ההספק ומצב הטעינה לאורך 30 דקות של טעינה מהירה. גררו כדי לזוז בזמן',
-    note: 'גררו על הגרף כדי לזוז בזמן. אדום: הזרם (עד 500 A). כתום: ההספק (עד 350 kW). ירוק: מצב הטעינה של הסוללה. העבירו את המחוון ל־800 V: הזרם כמעט לא משתנה, אבל ההספק כמעט מוכפל והטעינה נגמרת מוקדם יותר.',
-    lift: {
-      range: [0, 1],
-      tick: 60,
-      tickLabel: (d) => `${Math.round(d / DPM)}`,
-      labelAt: 300,
-      first: { label: 'זמן (דקות)' },
-      marks: [{ at: 20, label: 'זרם' }],
-      curves: [
-        { label: 'זרם', color: C.I, dash: [], f: (t) => 0.04 + 0.82 * rowAt(Math.min(t, 359.9)).I / I_MAX, labelAt: 70 },
-        { label: 'הספק', color: C.P, dash: [6, 4], f: (t) => 0.04 + 0.82 * rowAt(Math.min(t, 359.9)).P / P_CH, labelAt: 120 },
-        { label: 'מצב טעינה', color: C.soc, dash: [2, 3], f: (t) => 0.04 + 0.82 * rowAt(Math.min(t, 359.9)).soc, labelAt: 330 },
-      ],
-    },
+    aria: 'שני גרפים לאורך 30 דקות: למעלה הזרם, עם הגבול של הכבל, 500 אמפר. למטה ההספק, עם הגבול של העמדה, 350 קילוואט, ושל הרכב, 260 קילוואט. בסוללה של 400 וולט הזרם נוגע בגבול הכבל, ובסוללה של 800 וולט ההספק נוגע בגבול הרכב',
+    note: 'למעלה הזרם, למטה ההספק. הקווים המקווקווים הם הגבולות. הקו המלא נוגע באחד מהם, והוא זה שמגביל. ב־400 V הזרם נוגע בגבול הכבל: 500 A, וההספק רק כ־200 kW. העבירו את המחוון ל־800 V: הזרם יורד לכ־350 A וההספק עולה ל־260 kW, גבול הרכב. הטעינה נגמרת כ־3 דקות מוקדם יותר. כשהסוללה מתמלאת, הרכב מוריד את הגבול שלו, והזרם יורד. כדי לזוז בזמן השתמשו במחוון הזמן.',
+    key: [{ label: 'זרם', color: C.I }, { label: 'הספק', color: C.P }, { label: 'גבול', color: '#475569', dash: true }],
+    draw: drawLimits,
   },
   layers: [{ key: 'zoom', label: 'הגדלות', on: true }, { key: 'body', label: 'גוף הרכב', on: true }, { key: 'flow', label: 'זרימה', on: true }],
   view: { target: [-0.9, 0.85, 0.2], dir: [1.2, 1.1, 7], radius: 1.75, radiusCompact: 2.3, radiusFigure: 1.45, minDist: 3, maxDist: 25,
@@ -336,4 +369,4 @@ export default {
   },
 };
 
-export { makeTable, rowAt, vnomOf };
+export { makeTable, rowAt, vnomOf, drawLimits };

@@ -1,27 +1,38 @@
 ---
 // מעבדה: טעינה מהירה בזרם ישר במחבר CCS2 בתלת־ממד (public/labs/dc-charge-3d/, מנגנון dccharge3d.js). הכול דרך Lab3d.
 import Lab3d from './Lab3d.astro';
+import { battery, contact } from '../../lib/symbols';
+// התרשים הדו־ממדי: רשת ← מיישר ← כבל ← מגענים ← סוללה. לפני שהמודל נטען בוחרים מצב בכפתורים, ואחרי כן הוא עוקב אחרי המודל.
+// המספרים לפי makeTable ב־dccharge3d.js, במצב טעינה של 30%: 384 V · 500 A = 192 kW (הכבל מגביל), 768 V · 339 A = 260 kW (הרכב מגביל).
+const STAGES = [
+  { b: 'לפני הטעינה', on: false, v: 384, i: 0, p: 0, lim: '' },
+  { b: 'סוללה של 400 V', on: true, v: 384, i: 500, p: 192, lim: 'cable' },
+  { b: 'סוללה של 800 V', on: true, v: 768, i: 339, p: 260, lim: 'car' },
+];
+const START = 1;
+const ar = (x: number, y: number, a: number) => `<path class="dc3-ar" d="M6 0L-5 -6V6Z" transform="translate(${x} ${y}) rotate(${a})"/>`;
+const sw = (x: number, y: number) => `<g class="op">${contact(x, y)}</g><g class="cl">${contact(x, y, { open: false, sw: 4 })}</g>`;
 ---
 <Lab3d
   id="dc-charge-3d"
   dir="dc-charge-3d"
   stepTitle="התנסות: טעינה מהירה במחבר CCS2"
   minutes={7}
-  goal="בסוף תדעו לזהות את <b>תשעת המגעים</b> של מחבר CCS2 ולמה כל אחד משמש, לחשב את <b>זרם הטעינה</b> מההספק ומהמתח (I = P ÷ V), להסביר <b>מי מגביל</b> את הטעינה (העמדה, הכבל או הרכב), ולמה סוללה של <b>800 V</b> נטענת מהר יותר."
+  goal="בסוף תדעו לזהות את <b>תשעת המגעים</b> של מחבר CCS2 ולמה כל אחד משמש, לחשב את <b>זרם הטעינה</b> מההספק ומהמתח (I = P ÷ V), להסביר <b>מי מגביל</b> את הטעינה (העמדה, הכבל או הרכב), ולמה באותה עמדה סוללה של <b>800 V</b> יכולה להיטען מהר יותר."
   caption="טעינה מהירה של 30 דקות, מ־10% עד 80%, מוצגת ב־30 שניות. ארון המיישרים הופך AC מהרשת ל־DC, והזרם עובר בכבל בקירור נוזל אל שני הפינים הגדולים של מחבר CCS2. כתום: זרם הטעינה. תכלת: נוזל הקירור בכבל. למעלה: הגדלה של פני המחבר וחתך של הכבל."
   alt="מודל תלת־ממדי של טעינה מהירה: ארון מיישרים, עמדת טעינה, כבל בקירור נוזל, תקע CCS2 בשקע הרכב, יחידת ניתוק עם מגענים וסוללת מתח גבוה ברצפת הרכב. בהגדלה: פני מחבר CCS2 עם PP ו־CP, L1, L2, L3, N ו־PE, ומתחתם DC+ ו־DC−. בחתך: שני מוליכי נחושת עם נוזל קירור, לצד כבל של שקע ביתי באותו קנה מידה"
   frameTitle="מודל תלת־ממדי של טעינה מהירה בזרם ישר במחבר CCS2"
   sizeKB={210}
   posterW={760}
   posterH={286}
-  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: ארון המיישרים שמקבל AC מהרשת, עמדת הטעינה, הכבל העבה, התקע בשקע הרכב, יחידת הניתוק עם המגענים והסוללה ברצפה. בהגדלה של המחבר: שני פינים קטנים למעלה (PP ו־CP), חמשת פיני ה־AC וההארקה של Type 2, ושני הפינים הגדולים למטה (DC+ ו־DC−). בחתך הכבל: מוליכי נחושת שנוזל קירור זורם סביבם. גררו את המודל כדי לסובב אותו."
+  partsText="המודל עומד במקום. מצאו כל חלק לפי התווית שלו: ארון המיישרים שמקבל AC מהרשת, עמדת הטעינה, הכבל העבה, התקע בשקע הרכב, יחידת הניתוק עם המגענים והסוללה ברצפה. בהגדלה של המחבר: שני פינים קטנים למעלה (PP ו־CP), חמשת פיני ה־AC וההארקה של Type 2 (יש אותם בשקע הרכב, אבל בתקע של עמדת DC פיני ה־AC בדרך כלל חסרים), ושני הפינים הגדולים למטה (DC+ ו־DC−). בחתך הכבל: מוליכי נחושת שנוזל קירור זורם סביבם. גררו את המודל כדי לסובב אותו."
   question={{
     q: 'עמדה מהירה מוגבלת ל־500 A בכבל. רכב אחד עם סוללה של 400 V, ורכב שני עם סוללה של 800 V. איזה רכב יקבל יותר הספק מאותה עמדה?',
     options: [{ label: 'הרכב של 800 V', ok: true }, { label: 'אותו הספק לשניהם', ok: false }],
-    right: 'נכון. P = V · I. באותו זרם של 500 A, ב־400 V נכנסים רק כ־200 kW, וב־800 V אפשר עד פי שניים. לכן ברכבים עם 800 V הכבל כבר לא מגביל, והטעינה מהירה יותר. נסו במחוון למטה.',
-    wrong: 'לא בדיוק. ההספק הוא מתח כפול זרם: P = V · I. הזרם מוגבל ל־500 A בשניהם, אבל ב־800 V כל אמפר מביא פי שניים הספק. ב־400 V נכנסים רק כ־200 kW, גם אם העמדה מסוגלת ל־350 kW. נסו במחוון למטה.',
+    right: 'נכון. P = V · I. באותו זרם של 500 A, ב־400 V הכבל מגביל, ונכנסים רק כ־200 kW. ב־800 V אותו זרם היה נותן פי שניים, ולכן הכבל כבר לא מגביל. מגביל הרכב עצמו: במודל 260 kW, בזרם של כ־350 A בלבד. נסו במחוון המתח שבמודל.',
+    wrong: 'לא בדיוק. ההספק הוא מתח כפול זרם: P = V · I. הזרם מוגבל ל־500 A בשניהם, אבל ב־800 V כל אמפר מביא פי שניים הספק. ב־400 V נכנסים רק כ־200 kW, גם אם העמדה מסוגלת ל־350 kW. נסו במחוון המתח שבמודל.',
   }}
-  motionText={'הפעילו ועקבו אחרי הגרף. בשתי הדקות הראשונות אין זרם: התקע ננעל, העמדה והרכב מדברים ובודקים בידוד. אחר כך המגענים נסגרים והזרם (אדום) עולה ל־500 A: הכבל מגביל. מעל 50% הסוללה מבקשת פחות זרם, ובסוף, ב־80%, הזרם יורד לאפס ורק אז המגענים נפתחים. שימו לב שפיני ה־AC בהגדלה נשארים אפורים: בטעינת DC לא משתמשים בהם. העבירו את מתח הסוללה ל־800 V והשוו את ההספק ואת זמן הטעינה.'}
+  motionText={'הפעילו ועקבו אחרי שני הגרפים: למעלה הזרם, למטה ההספק. בשתי הדקות הראשונות אין זרם: התקע ננעל, העמדה והרכב מדברים ובודקים בידוד. אחר כך המגענים נסגרים והזרם (אדום) עולה ל־500 A: הכבל מגביל. כשהסוללה מתמלאת הרכב מבקש פחות זרם, ובסוף, ב־80%, הזרם יורד לאפס ורק אז המגענים נפתחים. שימו לב שפיני ה־AC בהגדלה נשארים אפורים: בטעינת DC לא משתמשים בהם. העבירו את מתח הסוללה ל־800 V: הזרם יורד לכ־350 A, ההספק עולה לכ־260 kW, והטעינה נגמרת כ־3 דקות מוקדם יותר.'}
   keysTitle="ארבעה רגעים"
   keys={[
     { at: 10, label: 'חיבור ובדיקות', note: 'נעילה, תקשורת ובדיקת בידוד' },
@@ -39,4 +50,129 @@ import Lab3d from './Lab3d.astro';
       { id: '737923/2025-spring/q15', t: 'טעינה ב־AC מול DC, ולמה מודדים עד 80%' },
     ],
   }}
-/>
+>
+  <figure class="dc3" data-stages={JSON.stringify(STAGES)}>
+    <h3>התרשים החשמלי: מי מגביל?</h3>
+    <div class="lab-btns dc3-btns" role="group" aria-label="מצב בתרשים" data-js-only hidden>
+      {STAGES.map((s, k) => <button type="button" class="btn option" data-k={k} aria-pressed={k === START ? 'true' : 'false'}>{s.b}</button>)}
+    </div>
+    <svg viewBox="0 0 360 226" role="img" aria-label="תרשים: שלוש פאזות מהרשת נכנסות למיישר שבעמדה. מהמיישר יוצאים שני מוליכים של זרם ישר, פלוס ומינוס, דרך הכבל ומחבר CCS2 אל הרכב. ברכב יש מגען בכל מוליך, ואחריהם הסוללה. מתחת לכל חלק כתובה המגבלה שלו: העמדה עד 350 קילוואט, הכבל עד 500 אמפר, הרכב עד 260 קילוואט." direction="rtl">
+      <rect class="dc3-box" x="62" y="34" width="68" height="122" rx="6" />
+      <rect class="dc3-box" x="208" y="34" width="146" height="122" rx="6" />
+      <path class="dc3-w ac" d="M36 82H76M40 92H76M36 102H76" />
+      <path class="dc3-w pos" d="M116 72H232M264 72H324V78" />
+      <path class="dc3-w neg" d="M116 112H232M264 112H324V106" />
+      <g class="dc3-live" set:html={`<path class="a" d="M36 82H76M40 92H76M36 102H76"/><path d="M116 72H324V80M324 104V112H116"/>${ar(142, 72, 0)}${ar(214, 72, 0)}${ar(290, 72, 0)}${ar(290, 112, 180)}${ar(214, 112, 180)}${ar(142, 112, 180)}`} />
+      <circle class="dc3-part" cx="26" cy="92" r="14" /><path class="dc3-sym" d="M18 92q4 -8 8 0t8 0" />
+      <path class="dc3-part" d="M76 62H116V122H76Z" /><path class="dc3-sym" d="M76 122L116 62M83 76q3.5 -6 7 0t7 0M98 106H110M98 111H110" />
+      <rect class="dc3-plug" x="180" y="58" width="14" height="68" rx="4" />
+      <g class="dc3-sw" set:html={sw(248, 72) + sw(248, 112)} />
+      <g set:html={battery(324, 92, { v: true, cells: 3 })} />
+      <text class="m b" x="26" y="26">הרשת</text><text class="m b" x="96" y="26">העמדה</text><text class="m b" x="165" y="26">הכבל</text><text class="m b" x="281" y="26">הרכב</text>
+      <text class="m" x="26" y="124" direction="ltr">AC</text><text class="m" x="96" y="146">מיישר</text>
+      <text class="m" x="158" y="96.5" direction="ltr">DC</text><text class="m" x="187" y="146">CCS2</text>
+      <text class="m" x="252" y="146">מגענים</text><text class="m" x="324" y="146">סוללה</text>
+      <text class="m" x="158" y="64" direction="ltr">+</text><text class="m" x="158" y="130" direction="ltr">−</text>
+      {([['station', 96, '350 kW'], ['cable', 167, '500 A'], ['car', 281, '260 kW']] as const).map(([k, x, t]) => (
+        <g class="dc3-lim" data-lim={k}>
+          <rect x={x - 35} y="162" width="70" height="22" rx="5" />
+          <text class="m" x={x} y="177.5">עד <tspan>{`\u2066${t}\u2069`}</tspan></text>
+          <text class="m who" x={x} y="199">מגביל</text>
+        </g>
+      ))}
+      <text class="m big dc3-eq" x="180" y="219" direction="ltr"></text>
+    </svg>
+    <p class="dc3-t" aria-live="polite"></p>
+    <p class="dc3-follow muted" hidden>התרשים עוקב עכשיו אחרי המודל.</p>
+    <div class="dc3-wrap"><table>
+      <caption>אותה עמדה, שתי סוללות, במצב טעינה של <bdi dir="ltr">30%</bdi></caption>
+      <thead><tr><th scope="col">ההספק שכל גבול מאפשר</th><th scope="col">סוללה <bdi dir="ltr">400 V</bdi></th><th scope="col">סוללה <bdi dir="ltr">800 V</bdi></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">הכבל: <bdi dir="ltr">500 A</bdi></th><td class="min"><bdi dir="ltr">500 × 384 V = 192 kW</bdi> <b>מגביל</b></td><td><bdi dir="ltr">500 × 768 V = 384 kW</bdi></td></tr>
+        <tr><th scope="row">העמדה</th><td><bdi dir="ltr">350 kW</bdi></td><td><bdi dir="ltr">350 kW</bdi></td></tr>
+        <tr><th scope="row">הרכב</th><td><bdi dir="ltr">260 kW</bdi></td><td class="min"><bdi dir="ltr">260 kW</bdi> <b>מגביל</b></td></tr>
+        <tr><th scope="row">מה נכנס בפועל</th><td><bdi dir="ltr">192 kW, 500 A</bdi></td><td><bdi dir="ltr">260 kW, 339 A</bdi></td></tr>
+        <tr><th scope="row">זמן טעינה, <bdi dir="ltr">10%</bdi> עד <bdi dir="ltr">80%</bdi></th><td>כ־21 דקות</td><td>כ־18 דקות</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted">גבולות העמדה הם של הדרגה <bdi dir="ltr">HPC350</bdi> בהגדרות של ארגון <bdi dir="ltr">CharIN</bdi>: עד <bdi dir="ltr">500 A</bdi> ועד <bdi dir="ltr">350 kW</bdi>. גבול הרכב וגודל הסוללה הם דוגמה. ברכב של <bdi dir="ltr">800 V</bdi> שמקבל יותר, העמדה תהיה זו שמגבילה.</p>
+  </figure>
+</Lab3d>
+
+<style is:global>
+  .dc3 { margin: 14px 0 0; }
+  .dc3 [hidden] { display: none; }
+  .dc3 h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .dc3 p { margin: 6px 0 0; }
+  .dc3 .muted { font-size: 0.92rem; }
+  .dc3 svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; color: #1f2937; background: #fff; border: 1px solid var(--line); border-radius: var(--r-3); }
+  .dc3 .btn { min-height: 44px; }
+  .dc3 [aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .dc3 text { font-size: 13px; font-weight: 600; fill: #1f2937; }
+  .dc3 .m { text-anchor: middle; }
+  .dc3 .b { font-weight: 800; }
+  .dc3 .big { font-size: 16px; font-weight: 800; fill: #b91c1c; }
+  .dc3-box { fill: #f8fafc; stroke: #64748b; stroke-dasharray: 5 4; }
+  .dc3-part { fill: #fff; stroke: #1f2937; stroke-width: 1.8; }
+  .dc3-sym { fill: none; stroke: #1f2937; stroke-width: 1.8; stroke-linecap: round; }
+  .dc3-plug { fill: #475569; stroke: #1f2937; stroke-width: 1.5; }
+  .dc3-w { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+  .dc3-w.pos { stroke: #b91c1c; }
+  .dc3-w.neg, .dc3-w.ac { stroke: #1f2937; }
+  .dc3-live { display: none; }
+  .dc3.on .dc3-live { display: inline; }
+  .dc3-live path { fill: none; stroke: #f59e0b; stroke-width: 6; stroke-linejoin: round; }
+  .dc3-live path.a { stroke-width: 4.5; }
+  .dc3-live path.dc3-ar { fill: #7f1d1d; stroke: #fff; stroke-width: 1; }
+  .dc3-sw .cl { display: none; color: #1d4ed8; }
+  .dc3.closed .dc3-sw .cl { display: inline; }
+  .dc3.closed .dc3-sw .op { display: none; }
+  .dc3-lim rect { fill: #fff; stroke: #94a3b8; }
+  .dc3-lim .who { display: none; fill: #b91c1c; font-weight: 800; }
+  .dc3-lim.on rect { fill: #fef2f2; stroke: #b91c1c; stroke-width: 2.4; }
+  .dc3-lim.on .who { display: inline; }
+  .dc3-wrap { overflow-x: auto; margin-top: 10px; }
+  .dc3 table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .dc3 caption { text-align: start; font-weight: 700; padding-bottom: 4px; }
+  .dc3 th, .dc3 td { border: 1px solid var(--line); padding: 5px 8px; text-align: start; }
+  .dc3 td.min { background: #fef2f2; }
+  .dc3 td.min b { color: #b91c1c; }
+</style>
+
+<script>
+  // התרשים של הטעינה המהירה. set: המצב המוצג. אחרי שהמודל נטען, הערכים מגיעים מהודעות המודל (postMessage מאותו מקור).
+  type Stage = { on: boolean; v: number; i: number; p: number; lim: string };
+  const WHY: Record<string, string> = {
+    '': 'המגענים ברכב פתוחים, ואין זרם.',
+    cable: 'הכבל מגביל את הזרם ל־500 אמפר. ההספק תלוי במתח של הסוללה.',
+    station: 'העמדה מגבילה את ההספק ל־350 קילוואט.',
+    car: 'הרכב מגביל. הוא מבקש מהעמדה פחות מ־500 אמפר, והכבל לא מגיע לגבול שלו.',
+  };
+  document.querySelectorAll<HTMLElement>('.dc3').forEach((fig) => {
+    const $ = <T extends Element>(s: string) => fig.querySelector<T>(s)!;
+    const stages: Stage[] = JSON.parse(fig.dataset.stages!);
+    const btns = [...fig.querySelectorAll<HTMLButtonElement>('[data-k]')];
+    const put = (el: Element, s: string) => { if (el.textContent !== s) el.textContent = s; };
+    function set(s: Stage) {
+      const flows = s.i >= 1;
+      fig.classList.toggle('closed', s.on);
+      fig.classList.toggle('on', flows);
+      fig.querySelectorAll<SVGGElement>('[data-lim]').forEach((g) => g.classList.toggle('on', flows && g.dataset.lim === s.lim));
+      put($('.dc3-eq'), flows ? `${s.i} A × ${s.v} V ≈ ${s.p} kW` : '0 A');
+      put($('.dc3-t'), flows ? WHY[s.lim] ?? '' : s.on ? 'המגענים סגורים, ועדיין אין זרם.' : WHY['']);
+    }
+    const show = (k: number) => { set(stages[k]); btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k))); };
+    btns.forEach((b, k) => b.addEventListener('click', () => show(k)));
+    show(btns.findIndex((b) => b.getAttribute('aria-pressed') === 'true'));
+    const lab = fig.closest('.lab')!;
+    window.addEventListener('message', (e) => {
+      const f = lab.querySelector('iframe');
+      if (e.origin !== location.origin || !f || e.source !== f.contentWindow || e.data?.type !== 'inkworks') return;
+      const r = (label: string): string => e.data.readouts.find((x: { label: string }) => x.label === label)?.text ?? '';
+      const who = r('מה מגביל עכשיו');
+      set({ on: r('מגענים') === 'סגורים', v: parseFloat(r('מתח הסוללה')), i: parseFloat(r('זרם')), p: parseFloat(r('הספק')), lim: who.startsWith('הכבל') ? 'cable' : who.startsWith('העמדה') ? 'station' : who.startsWith('הרכב') ? 'car' : '' });
+      $<HTMLElement>('.dc3-btns').hidden = true;
+      $<HTMLElement>('.dc3-follow').hidden = false;
+    });
+  });
+</script>
