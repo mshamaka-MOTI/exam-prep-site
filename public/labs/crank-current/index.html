@@ -9,7 +9,7 @@
 <style>
 /* =========================================================================
    זרם ומתח בהתנעה. ציור מקורי לאתר מוטיטק (SVG ו־JavaScript, בלי ספריות).
-   למעלה: מצבר, כבלים, מתנע וגלגל תנופה, ומנוע בעל ארבעה צילינדרים בשורה (סדר הצתה 1-3-4-2).
+   למעלה: מצבר, מתנע עם סולנואיד (הדקים 30, 50, M), גלגל תנופה ומנוע בעל ארבעה צילינדרים, הכול במבט מהצד (סדר הצתה 1-3-4-2).
    למטה: זרם (אדום) ומתח (כחול) לאורך הזמן. המספרים לדוגמה בלבד.
    ========================================================================= */
 :root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --I:#d62d20; --V:#2f6fd6; }
@@ -20,7 +20,7 @@ header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
@@ -31,12 +31,13 @@ main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap:
 .card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
 svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+.flow { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 9.9; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 110px; min-height: 32px; accent-color: var(--ink); }
 .bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
@@ -46,6 +47,9 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 @media (max-width: 560px) {
   #app { padding: 4px; gap: 5px; }
   .reads { grid-template-columns: repeat(3, 1fr); }
+  body[data-layout="figure"] .reads { grid-template-columns: repeat(4, 1fr); }
+  body[data-layout="figure"] .reads div:nth-child(n+5) { display: none; } /* הצילינדר שבדחיסה כתוב בציור, וההתנגדות בנוסחה */
+  .reads div { padding: 2px; }
   .tabs button { padding: 4px 8px; font-size: .82rem; }
   .info { font-size: .78rem; }
   body[data-layout="figure"] .info { display: none; }
@@ -68,11 +72,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   <main>
     <section class="card" aria-label="מעגל ההתנעה">
       <h2><span id="phaseName">מנוחה</span><small id="note"></small></h2>
-      <svg id="sys" viewBox="0 0 400 200" role="img" aria-label="מצבר משמאל, כבל פלוס אדום אל המתנע וכבל הארקה שחור אל גוף המנוע. המתנע משלב גלגל שיניים בגלגל התנופה, ומימין מנוע בעל ארבעה צילינדרים בשורה עם בוכנות שזזות. הצילינדר שנמצא בדחיסה צבוע"></svg>
+      <svg id="sys" viewBox="0 0 340 208" role="img" aria-label="משמאל מצבר. כבל פלוס אדום עולה אל הדק 30 של הסולנואיד, ומתג ההצתה מחבר מתח להדק 50. כשהמגע סגור הזרם עובר מהדק 30 להדק M ואל המתנע, וחוזר למינוס המצבר דרך גוף המנוע וכבל ההארקה השחור. המתנע משלב גלגל שיניים בגלגל התנופה, שמחובר לגל הארכובה של מנוע עם ארבעה צילינדרים. הצילינדר שנמצא בדחיסה נצבע בכחול"></svg>
     </section>
     <section class="card">
-      <h2><span id="scTitle"></span><small>זרם (A) ומתח (V) לאורך הזמן</small></h2>
-      <svg id="g" viewBox="0 0 400 220" role="img" aria-label="גרף: הקו האדום הוא זרם המתנע באמפר, הקו הכחול הוא מתח המצבר בוולט. ברגע ההפעלה יש שיא זרם, ואחריו גלים, גל אחד לכל דחיסה של צילינדר"></svg>
+      <h2><span id="scTitle"></span><small>לאורך הזמן</small></h2>
+      <svg id="g" viewBox="0 0 340 186" role="img" aria-label="גרף: הקו האדום הוא זרם המתנע באמפר, הקו הכחול הוא מתח המצבר בוולט. ברגע ההפעלה יש שיא זרם, ואחריו גלים, גל אחד לכל דחיסה של צילינדר"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -90,29 +94,29 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 /* ---------------- המודל ----------------
    מתח המצבר: V = E − I · R (R: התנגדות פנימית של המצבר והכבלים, לדוגמה).
    זרם המתנע: זרם בסיס + תוספת בכל מהלך דחיסה (הבוכנה מתנגדת, המתנע צורך יותר).
-   ברגע ההפעלה המתנע עומד ואין בו כוח אלקטרו־מניע נגדי, ולכן הזרם קופץ לשיא ודועך תוך שבריר שנייה. */
+   ברגע ההפעלה המתנע עומד ואין בו כוח אלקטרו־מניע נגדי, ולכן הזרם קופץ לשיא (V / (R + Rm), כש־Rm ≈ 18 mΩ) ודועך תוך שבריר שנייה. */
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const TDC = [0, 540, 180, 360];                 // נקודת מת עליונה בדחיסה לצילינדרים 1, 2, 3, 4 (סדר הצתה 1-3-4-2)
 const SC = [
   { title: 'התנעה תקינה', T: 4, E: 12.6, R: 0.01, peak: 450, base: 85, bump: 105, rpm: 200, comp: [1, 1, 1, 1], start: 1.9,
-    info: 'מסובבים את המפתח ב־0.3 s. הזרם קופץ לכ־450 A ודועך, ואז נע סביב 150 A עם גל לכל דחיסה. המתח יורד לכ־11 V. אחרי כ־1.6 s המנוע מותנע, הזרם מהמצבר הופך לשלילי (האלטרנטור טוען) והמתח עולה ל־14.2 V.' },
+    info: 'מסובבים את המפתח ב־0.3 s. הזרם קופץ לכ־450 A ודועך, ואז נע בין כ־90 ל־190 A, עם גל לכל דחיסה. ברגע השיא המתח יורד לכ־8 V, ובזמן הסיבוב הוא כ־11 V. את הסף 9.6 V בודקים בזמן הסיבוב, אחרי השיא. אחרי כ־1.6 s המנוע מותנע, הזרם מהמצבר הופך לשלילי (האלטרנטור טוען) והמתח עולה ל־14.2 V.' },
   { title: 'בדיקת דחיסה יחסית', T: 3, E: 12.6, R: 0.01, peak: 450, base: 85, bump: 105, rpm: 200, comp: [1, 1, 0.4, 1], start: null,
     info: 'ההזרקה מנותקת, והמנוע רק מסתובב במתנע. כל שיא בגרף הוא דחיסה של צילינדר אחד. בצילינדר 3 הדחיסה נמוכה: הבוכנה מתנגדת פחות, והשיא שלו נמוך מהאחרים. זו בדיקה יחסית: משווה בין צילינדרים, לא נותנת לחץ בבר.' },
-  { title: 'מצבר חלש', T: 6, E: 12.2, R: 0.024, peak: 320, base: 85, bump: 95, rpm: 120, comp: [1, 1, 1, 1], start: 4.6,
-    info: 'מצבר חלש (או מגעים וכבלים עם התנגדות): ההתנגדות הפנימית גבוהה, ולכן באותו זרם המתח נופל הרבה יותר, מתחת ל־9.6 V. המתנע מסתובב לאט (כ־120 סל"ד), הגלים רחוקים זה מזה, וההתנעה ארוכה.' },
+  { title: 'מצבר חלש', T: 6, E: 12.2, R: 0.024, peak: 290, base: 85, bump: 95, rpm: 120, comp: [1, 1, 1, 1], start: 4.6,
+    info: 'מצבר חלש (או מגעים וכבלים עם התנגדות): ההתנגדות הפנימית גבוהה, ולכן המתח נופל הרבה יותר. גם בזמן הסיבוב הוא כ־9 V, מתחת לסף 9.6 V. המתנע מסתובב לאט (כ־120 סל"ד), הגלים רחוקים זה מזה, וההתנעה ארוכה.' },
 ];
-const ON = 0.3;
+const ON = 0.3, RISE = 0.02;                     // הזרם מגיע לשיא בתוך כ־20 אלפיות השנייה
 function simulate(S) {
   const DT = 0.005, n = Math.round(S.T / DT) + 1, out = [];
   let th = 30, rpm = 0;
   for (let j = 0; j < n; j++) {
     const t = j * DT, tc = t - ON, running = S.start != null && t >= S.start;
-    let c = 0, which = -1, best = 0;
+    let c = 0, which = -1;
     for (let k = 0; k < 4; k++) {
       let ph = ((th - TDC[k]) % 720 + 720) % 720; if (ph > 360) ph -= 720;         // −360..360, 0 = נקודת מת עליונה בדחיסה
       const g = Math.exp(-(((ph + 30) / 42) ** 2)) * S.comp[k];
-      c += g; if (g > best) { best = g; which = k; }
+      c += g; if (ph > -180 && ph <= 0) which = k;                                   // תמיד צילינדר אחד נמצא בדחיסה
     }
     let I = 0, V = S.E, target = 0;
     if (running) {
@@ -122,22 +126,22 @@ function simulate(S) {
       V = 14.2 - 1.2 * Math.exp(-u / 0.15);
     } else if (tc > 0) {
       const run = S.base + S.bump * c;
-      I = run + (S.peak - run) * Math.exp(-tc / 0.07);
+      I = tc < RISE ? S.peak * tc / RISE : run + (S.peak - run) * Math.exp(-(tc - RISE) / 0.07);
       target = S.rpm * sm(0, 0.35, tc) * (1 - 0.18 * (c - 0.5));
       V = S.E - I * S.R;
     }
     rpm += (target - rpm) * Math.min(1, DT / 0.05);
-    out.push({ t, I, V, P: Math.max(0, V * I), rpm, th, which: tc > 0 && !running ? which : -1, cBest: best, running, cranking: tc > 0 && !running });
+    out.push({ t, I, V, P: Math.max(0, V * I), rpm, th, which: tc > 0 && !running ? which : -1, running, cranking: tc > 0 && !running });
     th = (th + rpm * 6 * DT) % 720;
   }
   return out;
 }
 const TABS = SC.map(simulate);
 const PH = [
-  { name: 'מנוחה', nick: 'המתנע לא פועל', color: '#7b8494', text: 'המתנע לא פועל. המצבר במנוחה, כ־12.6 V, ואין זרם.' },
+  { name: 'מנוחה', nick: 'המתנע לא פועל', color: '#5b6576', text: 'המתנע לא פועל. המצבר במנוחה, כ־12.6 V, ואין זרם.' },
   { name: 'שיא זרם', nick: 'רגע ההפעלה', color: '#d62d20', text: 'המגע הראשי נסגר. המתנע עדיין עומד, אין בו כוח אלקטרו־מניע נגדי, ולכן הזרם קופץ לשיא של מאות אמפר. המתח נופל באותו רגע.' },
   { name: 'סיבוב במתנע', nick: 'גל לכל דחיסה', color: '#b45309', text: 'המתנע מסובב את המנוע. בכל מהלך דחיסה הבוכנה מתנגדת יותר, המתנע צורך יותר זרם והמתח יורד מעט. גל אחד לכל צילינדר.' },
-  { name: 'המנוע הותנע', nick: 'האלטרנטור טוען', color: '#16a34a', text: 'המנוע מסתובב בכוחות עצמו. המתנע מנותק, האלטרנטור טוען את המצבר: הזרם שלילי והמתח כ־14.2 V.' },
+  { name: 'המנוע הותנע', nick: 'האלטרנטור טוען', color: '#15803d', text: 'המנוע מסתובב בכוחות עצמו. המתנע מנותק, האלטרנטור טוען את המצבר: הזרם שלילי והמתח כ־14.2 V.' },
 ];
 const phaseOf = (s) => (s.running ? 3 : !s.cranking ? 0 : s.t - ON < 0.18 ? 1 : 2);
 
@@ -160,121 +164,145 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 
 /* =========================================================================
    המעגל: מצבר, כבלים, מתנע, גלגל תנופה ומנוע
    ========================================================================= */
 const sys = document.getElementById('sys');
 const D = {};
+const INK = '#1c2333', RED = '#c0261a', BLUE = '#2563eb', CU = '#b45309';
+const CY = 144, CR = 14, ROD = 76, FR = 44;             // גל הארכובה: גובה הציר, רדיוס הארכובה, אורך הטלטל. FR: רדיוס גלגל התנופה
+const CX = [202, 239, 276, 313];                        // מרכזי הצילינדרים
 (function build() {
-  const s = sys;
+  const s = sys, line = (d, c, w, p = s) => el('path', { d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, p);
+  const wire = (d, c, w) => ({ w, p: line(d, c, w), f: el('path', { d, class: 'flow' }, s) });     // מוליך, ומעליו נקודות שזזות עם הזרם
+  // גוף המנוע (הארקה)
+  el('rect', { x: 84, y: 190, width: 252, height: 10, fill: '#aab2c0', stroke: INK, 'stroke-width': 1.2 }, s);
+  el('rect', { x: 180, y: 25, width: 154, height: 165, rx: 4, fill: '#eef1f6', stroke: INK, 'stroke-width': 1.4 }, s);
   // מצבר
-  el('rect', { x: 14, y: 96, width: 70, height: 56, rx: 4, fill: '#eef1f6', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  for (let k = 0; k < 6; k++) el('rect', { x: 20 + k * 10.5, y: 104, width: 8, height: 40, rx: 1.5, fill: '#cfd6e2' }, s);
-  el('rect', { x: 22, y: 88, width: 12, height: 8, fill: '#d62d20' }, s); el('rect', { x: 64, y: 88, width: 12, height: 8, fill: '#1c2333' }, s);
-  lbl(s, 28, 84, '+', { size: 11, bold: true, fill: '#d62d20' }); lbl(s, 70, 84, '−', { size: 11, bold: true, fill: '#1c2333' });
-  lbl(s, 49, 166, 'מצבר 12 V', { size: 8.5, bold: true, fill: '#1c2333' });
-  D.batV = lbl(s, 49, 128, '', { size: 11, bold: true, fill: '#2f6fd6' });
-  D.batR = lbl(s, 49, 178, '', { size: 7.5 });
-  // כבלים
-  D.plus = el('path', { d: 'M28,88 C28,40 120,36 150,70 L150,118', fill: 'none', stroke: '#d62d20', 'stroke-width': 4, 'stroke-linecap': 'round' }, s);
-  D.gnd = el('path', { d: 'M70,88 C70,66 112,62 118,82 L242,82', fill: 'none', stroke: '#1c2333', 'stroke-width': 4, 'stroke-linecap': 'round' }, s);
-  D.dots = Array.from({ length: 8 }, () => el('circle', { r: 2, fill: '#fff', stroke: '#d62d20', 'stroke-width': 0.8 }, s));
-  lbl(s, 92, 40, 'כבל פלוס', { size: 7.5, fill: '#b42318' });
-  lbl(s, 152, 77, 'הארקה', { size: 7.5, fill: '#1c2333' });
-  // מתנע
-  el('rect', { x: 128, y: 118, width: 46, height: 26, rx: 6, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
-  el('rect', { x: 134, y: 108, width: 30, height: 11, rx: 3, fill: '#e2e6ee', stroke: '#3a4152', 'stroke-width': 1 }, s);
-  lbl(s, 151, 135, 'M', { size: 10, bold: true, fill: '#1c2333', halo: false });
-  lbl(s, 151, 156, 'מתנע', { size: 8 });
+  el('rect', { x: 6, y: 128, width: 64, height: 46, rx: 4, fill: '#eef1f6', stroke: INK, 'stroke-width': 1.4 }, s);
+  el('rect', { x: 11, y: 121, width: 12, height: 7, fill: RED }, s); el('rect', { x: 52, y: 121, width: 12, height: 7, fill: INK }, s);
+  lbl(s, 29, 126, '+', { size: 15, bold: true, fill: RED }); lbl(s, 45, 126, '−', { size: 15, bold: true, fill: INK });
+  D.batV = lbl(s, 38, 156, '', { size: 15, bold: true, halo: false });
+  lbl(s, 38, 188, 'מצבר', { bold: true, fill: INK });
+  // מוליכים: פיקוד (כחול), ראשי (אדום), חזרה (שחור). הכיוון: מהפלוס אל המינוס
+  D.ctl = [wire('M17,46 V22 H48', BLUE, 2), wire('M70,22 H106 V40', BLUE, 2)];
+  D.plus = wire('M17,121 V46 H78', RED, 4);
+  D.strap = wire('M80,62 V80', CU, 4);
+  D.leg = wire('M92,112 V195', INK, 3);
+  D.gnd = wire('M92,195 H77 V114 H58 V121', INK, 4);
+  el('circle', { cx: 17, cy: 46, r: 3.5, fill: INK }, s); el('circle', { cx: 92, cy: 195, r: 3.5, fill: INK }, s);
+  // מתג הצתה
+  el('circle', { cx: 48, cy: 22, r: 2.6, fill: INK }, s); el('circle', { cx: 70, cy: 22, r: 2.6, fill: INK }, s);
+  D.key = el('line', { x1: 48, y1: 22, x2: 68, y2: 13, stroke: INK, 'stroke-width': 3, 'stroke-linecap': 'round' }, s);
+  lbl(s, 76, 15, 'מתג הצתה', { anchor: 'start', fill: INK });
+  lbl(s, 25, 72, 'כבל', { anchor: 'start', fill: RED }); lbl(s, 25, 87, 'פלוס', { anchor: 'start', fill: RED });
+  lbl(s, 124, 183, 'הארקה', { fill: INK });
+  // סולנואיד: הדקים 30 ו־M, המגע הראשי ביניהם, הדק 50 למעלה
+  el('rect', { x: 84, y: 40, width: 44, height: 28, rx: 3, fill: '#e2e6ee', stroke: INK, 'stroke-width': 1.2 }, s);
+  el('rect', { x: 101, y: 36, width: 10, height: 6, fill: BLUE }, s);
+  D.disc = el('rect', { x: 95, y: 43, width: 5, height: 22, rx: 1, fill: CU, stroke: '#78350f', 'stroke-width': 0.8 }, s);
+  el('rect', { x: 76, y: 42, width: 14, height: 8, fill: CU, stroke: '#78350f' }, s); el('rect', { x: 76, y: 58, width: 14, height: 8, fill: CU, stroke: '#78350f' }, s);
+  lbl(s, 72, 41, '30', { bold: true, fill: INK, anchor: 'end' }); lbl(s, 73, 67, 'M', { bold: true, fill: INK, anchor: 'end' });
+  lbl(s, 114, 36, '50', { bold: true, fill: INK, anchor: 'start' });
+  lbl(s, 154, 42, 'סולנואיד', { fill: INK });
+  // מתנע, ציר, גלגל שיניים וידית
+  line('M122,92 H166', '#8a93a3', 5);
+  el('rect', { x: 78, y: 74, width: 46, height: 38, rx: 5, fill: '#cfd5df', stroke: INK, 'stroke-width': 1.3 }, s);
+  lbl(s, 101, 98, 'מתנע', { bold: true, fill: INK, halo: false });
+  // גלגל תנופה מהצד, מחובר לגל הארכובה
+  el('rect', { x: 149, y: CY - FR, width: 15, height: 2 * FR, rx: 1.5, fill: '#dfe4ec', stroke: INK, 'stroke-width': 1.4 }, s);
+  D.fly = [0, 1, 2, 3].map((k) => line('M150,0 H163', k ? '#7a8495' : '#d62d20', k ? 1.8 : 6));
+  lbl(s, 145, 142, 'גלגל', { anchor: 'end', fill: INK }); lbl(s, 145, 157, 'תנופה', { anchor: 'end', fill: INK });
   D.pinion = el('g', {}, s);
-  el('circle', { cx: 182, cy: 131, r: 6, fill: '#8a93a3', stroke: '#3a4152' }, D.pinion);
-  for (let k = 0; k < 8; k++) el('rect', { x: 181, y: 123, width: 2, height: 3, fill: '#3a4152', transform: `rotate(${k * 45} 182 131)` }, D.pinion);
-  // גלגל תנופה
-  D.fly = el('g', {}, s);
-  el('circle', { cx: 212, cy: 131, r: 24, fill: '#e2e6ee', stroke: '#3a4152', 'stroke-width': 1.4 }, D.fly);
-  for (let k = 0; k < 24; k++) el('rect', { x: 211, y: 105, width: 2, height: 4, fill: '#3a4152', transform: `rotate(${k * 15} 212 131)` }, D.fly);
-  el('line', { x1: 212, y1: 131, x2: 212, y2: 112, stroke: '#d62d20', 'stroke-width': 2 }, D.fly);
-  el('circle', { cx: 212, cy: 131, r: 4, fill: '#3a4152' }, s);
-  lbl(s, 212, 168, 'גלגל תנופה', { size: 8 });
-  // מנוע: ארבעה צילינדרים
-  el('rect', { x: 240, y: 44, width: 150, height: 108, rx: 6, fill: '#f1f3f7', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  D.cyl = [0, 1, 2, 3].map((k) => {
-    const x = 250 + k * 35;
-    const bore = el('rect', { x, y: 52, width: 28, height: 70, fill: '#fff', stroke: '#5b6576', 'stroke-width': 1 }, s);
-    const gas = el('rect', { x: x + 1, y: 53, width: 26, height: 10, fill: '#2f6fd6', opacity: 0 }, s);
-    const pis = el('rect', { x: x + 2, width: 24, height: 14, rx: 2, fill: '#9aa3b2', stroke: '#3a4152', 'stroke-width': 0.8 }, s);
-    const rod = el('line', { x1: x + 14, x2: x + 14, y2: 140, stroke: '#5b6576', 'stroke-width': 3 }, s);
-    const num = lbl(s, x + 14, 49, `${k + 1}`, { size: 9, bold: true, fill: '#1c2333' });
-    return { x, bore, gas, pis, rod, num };
+  el('rect', { x: 149, y: 82, width: 14, height: 20, rx: 1.5, fill: '#fcd9a8', stroke: '#92400e', 'stroke-width': 1.3 }, D.pinion);
+  D.pin = [0, 1, 2].map(() => line('M150,0 H162', '#92400e', 1.8, D.pinion));
+  el('rect', { x: 143, y: 84, width: 6, height: 16, fill: '#5b6576' }, D.pinion);
+  D.fork = el('line', { x1: 131, y1: 54, x2: 146, y2: 86, stroke: INK, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, s);
+  D.core = line('M0,54 H10', INK, 5);
+  // מנוע: צילינדרים, גל ארכובה, טלטלים ובוכנות
+  D.cyl = CX.map((x, k) => {
+    const bore = el('rect', { x: x - 15, y: 42, width: 30, height: 66, fill: '#fff', stroke: '#5b6576', 'stroke-width': 1.2 }, s);
+    const gas = el('rect', { x: x - 14, y: 43, width: 28, height: 10, fill: '#2f6fd6', opacity: 0 }, s);
+    const num = lbl(s, x, 39, `${k + 1}`, { bold: true, fill: INK });
+    return { x, bore, gas, num };
   });
-  el('line', { x1: 250, y1: 140, x2: 382, y2: 140, stroke: '#3a4152', 'stroke-width': 2 }, s);
-  lbl(s, 315, 166, 'סדר הצתה 1-3-4-2', { size: 8 });
-  D.compTxt = lbl(s, 315, 178, '', { size: 8, bold: true, fill: '#2f6fd6' });
-  D.state = el('g', {}, s);
-  D.stateBg = el('rect', { x: 130, y: 6, width: 140, height: 18, rx: 9, fill: '#eef1f6', stroke: '#c9ced8' }, D.state);
-  D.stateTxt = lbl(D.state, 200, 18.5, '', { size: 8.5, bold: true, fill: '#1c2333', halo: false });
-  D.altTxt = lbl(s, 49, 194, '', { size: 7.5, bold: true, fill: '#16a34a' });
+  D.crank = line('', INK, 4.5);
+  D.cyl.forEach((c) => {
+    c.rod = el('line', { x1: c.x, x2: c.x, stroke: '#6b7586', 'stroke-width': 5, 'stroke-linecap': 'round' }, s);
+    c.pin = el('circle', { cx: c.x, r: 3.4, fill: '#fff', stroke: INK, 'stroke-width': 1.5 }, s);
+    c.pis = el('rect', { x: c.x - 13, width: 26, height: 16, rx: 2, fill: '#9aa3b2', stroke: INK, 'stroke-width': 1 }, s);
+  });
+  lbl(s, 257, 184, 'סדר הצתה 1-3-4-2', { fill: INK });
+  D.compTxt = lbl(s, 257, 16, '', { bold: true });
 })();
 let wall = 0;
+/** עובי הקו ותנועת הנקודות לפי הזרם. הנקודות הן סימן נוסף מלבד הצבע */
+function flow(c, i, big) {
+  const k = Math.abs(i);
+  c.p.setAttribute('stroke-width', big && k > 2 ? clamp(c.w + 1 + k / 110, 5, 8) : k > 2 ? c.w + 2 : c.w);
+  c.f.style.display = k > 2 ? '' : 'none';
+  c.f.setAttribute('stroke-width', big ? clamp(2.2 + k / 200, 2.2, 4) : 2.2);
+  c.f.setAttribute('stroke-dashoffset', (-Math.sign(i) * wall * clamp(k / 5, 12, 50)) % 10);
+}
 function drawSys(s, S) {
   D.batV.textContent = `${s.V.toFixed(1)} V`;
-  D.batV.setAttribute('fill', s.V < 9.6 ? '#b42318' : '#2f6fd6');
-  D.batR.textContent = `R = ${(S.R * 1000).toFixed(0)} mΩ`;
-  const k = Math.abs(s.I);
-  D.plus.setAttribute('stroke-width', 3 + clamp(k / 90, 0, 4));
-  D.dots.forEach((d, i) => {
-    const L = D.plus.getTotalLength();
-    const dir = s.I >= 0 ? 1 : -1, u = ((i / 8 + dir * wall * clamp(k / 300, 0.08, 1.6)) % 1 + 1) % 1;
-    const p = D.plus.getPointAtLength(u * L);
-    d.setAttribute('cx', p.x); d.setAttribute('cy', p.y); d.style.display = k > 2 ? '' : 'none';
-    d.setAttribute('stroke', s.I >= 0 ? '#d62d20' : '#16a34a');
+  D.batV.setAttribute('fill', s.V < 9.6 ? '#b42318' : '#1d4ed8');
+  const Im = s.cranking ? s.I : 0, eng = s.cranking ? 1 : s.running ? 1 - sm(0, 0.1, s.t - S.start) : sm(ON - 0.15, ON, s.t), key = s.cranking || eng === 1 || (!s.running && s.t > ON - 0.15);
+  D.ctl.forEach((c) => flow(c, key ? 12 : 0)); flow(D.plus, s.I, true); flow(D.strap, Im, true); flow(D.leg, Im, true); flow(D.gnd, s.I, true);
+  D.key.setAttribute('x2', key ? 70 : 68); D.key.setAttribute('y2', key ? 22 : 13);
+  // הליבה, הידית, גלגל השיניים והמגע הראשי
+  D.disc.setAttribute('x', 95 - 5 * eng);
+  D.core.setAttribute('transform', `translate(${126 - 5 * eng} 0)`);
+  D.fork.setAttribute('x1', 135 - 5 * eng); D.fork.setAttribute('x2', 130 + 16 * eng);
+  D.pinion.setAttribute('transform', `translate(${-16 * (1 - eng)} 0)`);
+  // גלגל התנופה מחובר לגל הארכובה, ולכן מסתובב בדיוק באותה זווית. במבט מהצד רואים רק את החצי הקדמי
+  D.fly.forEach((l, k) => {
+    const a = (s.th + k * 90) * Math.PI / 180;
+    l.style.display = Math.sin(a) > 0.1 ? '' : 'none'; l.setAttribute('transform', `translate(0 ${(CY - (FR - 3) * Math.cos(a)).toFixed(1)})`);
   });
-  D.fly.setAttribute('transform', `rotate(${(s.th / 2) % 360} 212 131)`);
-  D.pinion.setAttribute('transform', `rotate(${(-s.th * 5) % 360} 182 131)`);
-  D.pinion.style.opacity = s.running ? 0.35 : 1;
+  D.pin.forEach((l, k) => {
+    const a = (-s.th * 5 + k * 120) * Math.PI / 180;      // בציור גלגל השיניים קטן כפי 5. ברכב היחס הוא כ־10
+    l.style.display = Math.sin(a) > 0.1 ? '' : 'none'; l.setAttribute('transform', `translate(0 ${(92 - 9 * Math.cos(a)).toFixed(1)})`);
+  });
+  let d = `M164,${CY}`;
   D.cyl.forEach((c, i) => {
     const a = ((s.th - TDC[i]) * Math.PI) / 180;                   // זווית הארכובה ביחס לנקודת המת העליונה של הצילינדר
-    const y = 62 + 26 * (1 - Math.cos(a)) + 3 * Math.sin(a) ** 2;
-    c.pis.setAttribute('y', y); c.rod.setAttribute('y1', y + 14);
+    const py = CY - CR * Math.cos(a), y = py - Math.sqrt(ROD ** 2 - (CR * Math.sin(a)) ** 2);
+    d += `H${c.x - 9}V${py.toFixed(1)}H${c.x + 9}V${CY}`;
+    c.pis.setAttribute('y', y - 8); c.rod.setAttribute('y1', y + 6); c.rod.setAttribute('y2', py); c.pin.setAttribute('cy', py);
     let ph = ((s.th - TDC[i]) % 720 + 720) % 720; if (ph > 360) ph -= 720;
-    const inComp = s.cranking && ph > -170 && ph < 5;
-    c.gas.setAttribute('height', Math.max(0, y - 54));
-    c.gas.setAttribute('opacity', inComp ? 0.15 + 0.45 * S.comp[i] * clamp((ph + 170) / 170, 0, 1) : 0);
-    c.num.setAttribute('fill', s.which === i ? '#2f6fd6' : '#1c2333');
-    c.bore.setAttribute('stroke', S.comp[i] < 1 ? '#b42318' : '#5b6576');
+    const inComp = s.which === i;
+    c.gas.setAttribute('height', Math.max(0, y - 8 - 43));
+    c.gas.setAttribute('opacity', inComp ? 0.25 + 0.5 * S.comp[i] * clamp((ph + 180) / 180, 0, 1) : 0);
+    c.num.setAttribute('fill', s.which === i ? '#1d4ed8' : INK);
+    c.bore.setAttribute('stroke', S.comp[i] < 1 ? '#b42318' : '#5b6576'); c.bore.setAttribute('stroke-width', S.comp[i] < 1 ? 2.4 : 1.2);
   });
-  D.compTxt.textContent = s.which >= 0 ? `בדחיסה: צילינדר ${s.which + 1}${S.comp[s.which] < 1 ? ' (דחיסה נמוכה)' : ''}` : '';
-  const P = PH[phaseOf(s)];
-  D.stateTxt.textContent = P.name + ' · ' + P.nick;
-  D.stateBg.setAttribute('stroke', P.color);
-  D.altTxt.textContent = s.running ? 'האלטרנטור טוען' : '';
+  D.crank.setAttribute('d', d + 'H330');
+  const low = s.which >= 0 && S.comp[s.which] < 1;
+  D.compTxt.textContent = s.running ? 'האלטרנטור טוען את המצבר' : s.which >= 0 ? `צילינדר ${s.which + 1}${low ? ': דחיסה נמוכה' : ' בדחיסה'}` : '';
+  D.compTxt.setAttribute('fill', s.running ? '#15803d' : low ? '#b42318' : '#1d4ed8');
 }
 
 /* =========================================================================
    הגרף: זרם (אדום) ומתח (כחול)
    ========================================================================= */
 const gsvg = document.getElementById('g');
-const GW = { x0: 40, x1: 360, y0: 186, y1: 24 };
+const GW = { x0: 32, x1: 314, y0: 160, y1: 24 };
 let G = {};
 function buildGraph(i) {
   gsvg.replaceChildren();
-  const S = SC[i], tab = TABS[i];
+  const S = SC[i], tab = TABS[i], RI = '#c0261a', BV = '#1d4ed8';
   const X = (t) => GW.x0 + (GW.x1 - GW.x0) * t / S.T, YI = (a) => GW.y0 - (GW.y0 - GW.y1) * (a + 50) / 550, YV = (v) => GW.y0 - (GW.y0 - GW.y1) * v / 16;
-  for (let a = 0; a <= 500; a += 100) { el('line', { x1: GW.x0, y1: YI(a), x2: GW.x1, y2: YI(a), stroke: '#e3e7ee' }, gsvg); lbl(gsvg, GW.x0 - 4, YI(a) + 3, `${a}`, { size: 7.5, anchor: 'end', fill: '#d62d20', halo: false }); }
-  for (let v = 0; v <= 16; v += 4) lbl(gsvg, GW.x1 + 4, YV(v) + 3, `${v}`, { size: 7.5, anchor: 'start', fill: '#2f6fd6', halo: false });
-  for (let t = 0; t <= S.T + 1e-9; t += S.T > 4 ? 1 : 0.5) lbl(gsvg, X(t), GW.y0 + 11, `${t}`, { size: 7.5, halo: false });
-  lbl(gsvg, GW.x1, GW.y0 + 22, 's', { size: 8, anchor: 'end' });
-  lbl(gsvg, GW.x0 - 4, GW.y1 - 8, 'A', { size: 8, anchor: 'end', fill: '#d62d20', bold: true });
-  lbl(gsvg, GW.x1 + 4, GW.y1 - 8, 'V', { size: 8, anchor: 'start', fill: '#2f6fd6', bold: true });
-  el('line', { x1: GW.x0, y1: YI(0), x2: GW.x1, y2: YI(0), stroke: '#9aa3b2' }, gsvg);
-  el('line', { x1: GW.x0, y1: YV(9.6), x2: GW.x1, y2: YV(9.6), stroke: '#2f6fd6', 'stroke-dasharray': '3 3', opacity: 0.7 }, gsvg);
-  lbl(gsvg, GW.x1 - 2, YV(9.6) + 10, 'סף בדיקה נפוץ 9.6 V', { size: 7.5, anchor: 'end', fill: '#2f6fd6' });
+  for (let a = 0; a <= 500; a += 100) { el('line', { x1: GW.x0, y1: YI(a), x2: GW.x1, y2: YI(a), stroke: a ? '#e3e7ee' : '#8a93a3' }, gsvg); lbl(gsvg, GW.x0 - 4, YI(a) + 4.5, `${a}`, { anchor: 'end', fill: RI, halo: false }); }
+  for (let v = 0; v <= 16; v += 4) lbl(gsvg, GW.x1 + 5, YV(v) + 4.5, `${v}`, { anchor: 'start', fill: BV, halo: false });
+  for (let t = 0; t <= S.T + 1e-9; t += S.T > 4 ? 1 : 0.5) lbl(gsvg, X(t), GW.y0 + 16, t === S.T ? `${t} s` : `${t}`, { halo: false, fill: INK });
+  el('line', { x1: GW.x0, y1: YV(9.6), x2: GW.x1, y2: YV(9.6), stroke: BV, 'stroke-width': 1.3, 'stroke-dasharray': '5 4' }, gsvg);
   let pi = '', pv = '';
   tab.forEach((s, j) => { if (j % 2) return; pi += `${j ? 'L' : 'M'}${X(s.t).toFixed(1)},${YI(s.I).toFixed(1)}`; pv += `${j ? 'L' : 'M'}${X(s.t).toFixed(1)},${YV(s.V).toFixed(1)}`; });
-  el('path', { d: pv, fill: 'none', stroke: '#2f6fd6', 'stroke-width': 1.6 }, gsvg);
-  el('path', { d: pi, fill: 'none', stroke: '#d62d20', 'stroke-width': 1.6 }, gsvg);
+  el('path', { d: pv, fill: 'none', stroke: BV, 'stroke-width': 1.8 }, gsvg);
+  el('path', { d: pi, fill: 'none', stroke: RI, 'stroke-width': 2.2 }, gsvg);
   // מספרי הצילינדרים מעל כל גל (רק בבדיקת הדחיסה)
   if (i === 1) {
     let last = -1;
@@ -283,13 +311,16 @@ function buildGraph(i) {
       const p = tab[j - 1], n = tab[j + 1];
       if (p && n && s.I > p.I && s.I >= n.I && s.which !== last) {
         last = s.which;
-        lbl(gsvg, X(s.t), YI(s.I) - 4, `${s.which + 1}`, { size: 7.5, bold: true, fill: SC[i].comp[s.which] < 1 ? '#b42318' : '#1c2333' });
+        lbl(gsvg, X(s.t), YI(s.I) - 4, `${s.which + 1}`, { bold: true, fill: SC[i].comp[s.which] < 1 ? '#b42318' : INK });
       }
     });
   }
-  lbl(gsvg, X(ON + 0.1) + 4, YI(S.peak) + 3, `שיא ${S.peak} A`, { size: 7.5, anchor: 'start', fill: '#d62d20' });
-  const lg = [['#d62d20', 'זרם'], ['#2f6fd6', 'מתח']];
-  lg.forEach(([c, t], k) => { const x = GW.x1 - 8 - k * 60; el('rect', { x: x - 2, y: 6, width: 10, height: 8, rx: 2, fill: c }, gsvg); lbl(gsvg, x - 6, 13.5, t, { size: 8, anchor: 'end' }); });
+  // השיא: הנקודה הגבוהה ביותר בקו עצמו
+  const top = tab.reduce((a, b) => (b.I > a.I ? b : a));
+  lbl(gsvg, X(top.t) + 6, YI(top.I) - 6, `שיא ${Math.round(top.I)} A`, { anchor: 'start', bold: true, fill: RI });
+  // מקרא
+  const key = (x, c, t, dash) => { el('line', { x1: x, y1: 9, x2: x - 18, y2: 9, stroke: c, 'stroke-width': dash ? 1.6 : 3, 'stroke-dasharray': dash || 'none' }, gsvg); lbl(gsvg, x - 22, 13.5, t, { anchor: 'end', fill: INK }); };
+  key(GW.x1 + 16, RI, 'זרם (A)'); key(GW.x1 - 65, BV, 'מתח (V)'); key(GW.x1 - 149, BV, 'סף בדיקה 9.6 V', '5 4');
   G = { X, YI, YV, cur: el('line', { y1: GW.y1, y2: GW.y0, stroke: '#1c2333', 'stroke-dasharray': '3 2' }, gsvg),
     dI: el('circle', { r: 3.2, fill: '#d62d20', stroke: '#fff' }, gsvg), dV: el('circle', { r: 3.2, fill: '#2f6fd6', stroke: '#fff' }, gsvg) };
 }
