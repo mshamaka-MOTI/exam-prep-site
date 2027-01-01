@@ -239,7 +239,7 @@ export default {
     handle.rotation.x = -0.5;
     plug.add(handle);
 
-    /* ---------- הגדלה 1: פני מחבר CCS2 ---------- */
+    /* ---------- הגדלה 1: פני שקע CCS2 שברכב, במבט מלפנים ---------- */
     const zoom = new THREE.Group();
     root.add(zoom);
     const Z1 = V3(-0.2, 1.75, 0.4);
@@ -249,7 +249,7 @@ export default {
     const disk = (r, x, y, z, mat, d = 0.02) => { const m = part(zCyl(r, d, 40), mat, { edges: 50 }); m.position.set(x, y, z); face.add(m); return m; };
     // החלק העליון (Type 2): עיגול עם חלק עליון ישר; החלק התחתון: שני פינים גדולים ל־DC
     const top = new THREE.Shape();
-    top.absarc(0, 0.06, 0.3, Math.PI * 0.18, Math.PI * 0.82, true);
+    top.absarc(0, 0.06, 0.3, Math.PI * 0.275, Math.PI * 0.725, true);   // הקו הישר מעל PP ו־CP, כמו ב־handshake-ac/js/parts.js
     const topGeo = new THREE.ExtrudeGeometry(top, { depth: 0.03, bevelEnabled: false, curveSegments: 40 });
     topGeo.translate(0, 0, -0.03);
     face.add(part(topGeo, toon('#1f2937'), { edges: 40 }));
@@ -261,13 +261,15 @@ export default {
     face.add(part(dcGeo, toon('#1f2937'), { edges: 40 }));
     const pinMat = (hex) => toon(hex);
     const acMat = pinMat(C.ac), dcpMat = pinMat(C.dcp), dcmMat = pinMat('#475569'), peMat = pinMat(C.pe), sigMat = pinMat(C.sig);
+    // השקע שברכב, במבט מלפנים. DC+ מתחת ל־N ו־DC− מתחת ל־L1 (שרטוטי הפינים של Phoenix Contact לשקעי CCS2, 1720095 ו־1211220; וכך גם ב־handshake-dc)
     const PINS = {
       PP: [-0.08, 0.22, 0.035, sigMat], CP: [0.08, 0.22, 0.035, sigMat],
       L1: [-0.18, 0.06, 0.05, acMat], PE: [0, 0.06, 0.05, peMat], N: [0.18, 0.06, 0.05, acMat],
       L2: [-0.1, -0.1, 0.05, acMat], L3: [0.1, -0.1, 0.05, acMat],
-      'DC+': [-0.13, -0.42, 0.08, dcpMat], 'DC−': [0.13, -0.42, 0.08, dcmMat],
+      'DC−': [-0.13, -0.42, 0.08, dcmMat], 'DC+': [0.13, -0.42, 0.08, dcpMat],
     };
     for (const [, [x, y, r, mat]] of Object.entries(PINS)) disk(r, x, y, 0.005, mat);
+    for (const x of [-0.13, 0.13]) disk(0.095, x, -0.42, -0.002, toon('#e2e8f0'));   // טבעת בהירה, כדי שהפין השחור ייראה על הרקע הכהה
     const r1 = inkRing(0.62, 0, ghostLine, 64); r1.rotation.x = Math.PI / 2; r1.position.set(Z1.x, Z1.y - 0.12, Z1.z); r1.computeLineDistances(); zoom.add(r1);
     const lead1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(-1.02, 0.68, 0.6), V3(Z1.x - 0.4, Z1.y - 0.55, Z1.z)]), ghostLine);
     lead1.computeLineDistances();
@@ -349,7 +351,7 @@ export default {
         { n: 6, name: 'יחידת ניתוק: מגענים ונתיך', at: (v) => v.set(-0.95, 0.47, 0.18) },
         { n: 7, name: 'CP ו־PP: תקשורת וזיהוי תקע', at: at(face, 0, 0.22) },
         { n: 8, name: 'PE: הארקה', at: at(face, 0, 0.06) },
-        { n: 9, name: '\u2066DC+\u2069 ו־\u2066DC−\u2069: זרם הטעינה', at: at(face, 0, -0.42) },
+        { n: 9, name: '\u2066DC−\u2069 (שחור) ו־\u2066DC+\u2069 (אדום)', at: at(face, 0, -0.42) },
         { n: 10, name: 'L1, L2, L3, N: רק לטעינת AC', at: at(face, -0.18, 0.06) },
         { n: 11, name: 'מוליכי נחושת ונוזל קירור', at: at(cut, 0.11, 0.04) },
         { n: 12, name: 'כבל של שקע ביתי 16 A (אותו קנה מידה)', at: at(home, 0, 0.05) },
