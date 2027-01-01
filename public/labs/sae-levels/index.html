@@ -109,9 +109,9 @@ const SC = [
   { title: 'רמה 4: עצירה בטוחה בלי נהג', T: 12, lvl: 4, driver: false, oddEnd: 4.5, rain: 4.5,
     rows: [[[0, 12, 's']], [[0, 12, 's']], [[0, 12, 's']]],
     info: 'ברמה 4 המערכת נוהגת לבד בתוך ה־ODD, גם בלי נהג. כאן מתחיל גשם חזק שלא נמצא ב־ODD שלה. אין את מי לבקש לקחת שליטה, אז המערכת עצמה היא הגיבוי: היא מאטה, יורדת לשוליים ועוצרת בבטחה (Minimal Risk Condition).' },
-  { title: 'ODD: התנאים שבהם המערכת מתוכננת לעבוד', T: 12, lvl: 4, driver: false, oddEnd: 7, odd: true,
+  { title: 'ODD: התנאים שבהם המערכת מתוכננת לעבוד', T: 12, lvl: 4, driver: true, oddEnd: 7, odd: true,
     rows: null,
-    info: 'ODD (Operational Design Domain) הוא רשימת התנאים שבהם המערכת מתוכננת לנהוג: סוג כביש, אזור, מהירות, מזג אוויר ושעות. ה־ODD כאן לדוגמה: כביש מהיר באזור מוגדר, עד 100 km/h, ביום, בלי גשם חזק. ביציאה מהכביש המהיר אחד התנאים כבר לא מתקיים, והמערכת לא אמורה להמשיך לנהוג לבד.' },
+    info: 'ODD (Operational Design Domain) הוא רשימת התנאים שבהם המערכת מתוכננת לנהוג: סוג כביש, אזור, מהירות, מזג אוויר ושעות. ה־ODD כאן לדוגמה: כביש מהיר באזור מוגדר, עד 100 km/h, ביום, בלי גשם חזק. ביציאה מהכביש המהיר אחד התנאים כבר לא מתקיים, והמערכת לא אמורה להמשיך לנהוג לבד. כאן יש נהג ברכב, והוא לקח שליטה לפני היציאה.' },
   { title: 'שש הרמות לפי SAE J3016', T: 12, all: true, driver: true, oddEnd: null, rows: null,
     info: 'שש הרמות לפי התקן SAE J3016, מהדורת 2021. ברמות 0 עד 2 הנהג נוהג או מפקח כל הזמן, גם כשהמערכת עוזרת. מרמה 3 המערכת נוהגת ומפקחת על הדרך. ברמה 3 הגיבוי הוא עדיין הנהג, וברמות 4 ו־5 הגיבוי הוא המערכת. ברמה 5 אין הגבלת ODD.' },
 ];
@@ -187,7 +187,7 @@ function person(p, x, shirt, pose) {
   P(h, 'M4,-11.5 A12,12 0 1 0 -9,8 Q-5,-4 4,-11.5Z', { fill: '#4a3426' });                            // שיער
   P(h, 'M11.5,-2 L15,2 L11,4', { fill: skin, stroke: '#1c2333', 'stroke-width': 1.2 });               // אף: מראה לאן פונים הפנים
   el('circle', { cx: 6.5, cy: -2, r: 1.6, fill: '#1c2333' }, h);
-  const arm = (d) => { limb(d, '#7c2d12', 9.5); limb(d, shirt === DRV ? '#dd6b2c' : shirt, 7.5); };
+  const arm = (d) => { limb(d, shirt === DRV ? '#7c2d12' : '#334155', 9.5); limb(d, shirt === DRV ? '#dd6b2c' : shirt, 7.5); };
   if (pose === 'drive') { arm('M-9,-70 L8,-58 L29,-69'); el('circle', { cx: 31, cy: -70, r: 4.5, fill: skin, stroke: '#1c2333', 'stroke-width': 1 }, g); }
   if (pose === 'phone') { arm('M-9,-70 L4,-54 L17,-62'); el('rect', { x: 15, y: -76, width: 8, height: 15, rx: 1.5, fill: '#1c2333', transform: 'rotate(18 19 -68)' }, g); el('circle', { cx: 18, cy: -62, r: 4.5, fill: skin, stroke: '#1c2333', 'stroke-width': 1 }, g); }
   if (pose === 'read') { arm('M-9,-70 L4,-52 L15,-59'); P(g, 'M10,-58 L22,-64 L34,-58 L34,-71 L22,-77 L10,-71Z', { fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.4 }); P(g, 'M22,-77 V-64', { stroke: '#1c2333', 'stroke-width': 1.2 }); el('circle', { cx: 15, cy: -58, r: 4.5, fill: skin, stroke: '#1c2333', 'stroke-width': 1 }, g); }
@@ -265,7 +265,8 @@ function draw(t) {
     const inside = ODD_CHECKS.every(([, f]) => f(t));
     msg = inside ? 'כל תנאי ה־ODD מתקיימים' : 'תנאי לא מתקיים: מחוץ ל־ODD';
     col = inside ? '#86efac' : '#fca5a5';
-    who = inside ? 'המערכת רשאית לנהוג' : 'המערכת לא אמורה לנהוג לבד';
+    who = inside ? 'המערכת רשאית לנהוג' : 'המערכת לא ממשיכה לנהוג. הנהג נוהג';
+    pose = t < 5.5 ? 'read' : 'drive'; sys = inside;              // הנהג מפסיק לקרוא ולוקח שליטה לפני סוף ה־ODD
   }
   for (const k in D.pose) on(D.pose[k], k === pose);
   on(D.pax, pose === 'none');
