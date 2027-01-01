@@ -74,7 +74,7 @@ body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע ב�
 <div id="app">
   <header>
     <h1>צינור צר יותר, זרימה מהירה יותר, לחץ נמוך יותר</h1>
-    <p>משוואת הרציפות A₁·v₁ = A₂·v₂ וחוק ברנולי p + ½ρv² = קבוע. שנו את הספיקה ואת קוטר הצוואר.</p>
+    <p>משוואת הרציפות ⁦A₁·v₁ = A₂·v₂⁩ וחוק ברנולי ⁦p + ½ρv²⁩ = קבוע. שנו את הספיקה ואת קוטר הצוואר.</p>
   </header>
   <nav class="tabs" role="tablist" aria-label="תרחישים">
     <button role="tab" data-s="0" aria-selected="true"><b>1</b>צינור ונטורי (מים)</button>
@@ -113,7 +113,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const G0 = 9.81;
 const SC = [
   { title: 'צינור ונטורי', fluid: 'מים', rho: 1000, D1: 40, p1: 60000, q: [0.5, 2.5, 0.1, 1.5], d: [18, 40, 1, 20], pxV: 19,
-    info: 'מים בצינור של 40 mm, לחץ בכניסה 60 kPa. בצוואר השטח קטן, ולכן המהירות גדלה (רציפות) והלחץ יורד (ברנולי). אחרי ההצרה הצינור מתרחב, המהירות חוזרת והלחץ עולה בחזרה. בזרימה אידאלית, בלי חיכוך, p₃ = p₁. הערכים לדוגמה.' },
+    info: 'מים בצינור של 40 mm, לחץ בכניסה 60 kPa. בצוואר השטח קטן, ולכן המהירות גדלה (רציפות) והלחץ יורד (ברנולי). אחרי ההצרה הצינור מתרחב, המהירות חוזרת והלחץ עולה בחזרה. בזרימה אידאלית, בלי חיכוך, ⁦p₃ = p₁⁩. הערכים לדוגמה.' },
   { title: 'מאייד (קרבורטור)', fluid: 'אוויר', rho: 1.2, D1: 32, p1: 0, q: [2, 35, 1, 20], d: [20, 28, 1, 24], pxV: 1.9, rhoF: 740, lift: 0.015,
     info: 'אוויר מהמסנן עובר במאייד בדרך לסעפת היניקה. בצוואר האוויר מהיר ותת־הלחץ גדול, והוא יונק דלק מתא המצוף דרך הפייה. בספיקה נמוכה (סרק) תת־הלחץ קטן מדי ולא נשאב דלק, ולכן במאייד יש מעגל סרק נפרד. מצויר אופקית לנוחות. הערכים לדוגמה.' },
 ];
@@ -338,8 +338,8 @@ function buildGraph() {
   for (let v = 0; v <= vTop; v += vStep) { el('line', { x1: PX0, y1: YV(v), x2: PX1, y2: YV(v), stroke: '#efe6d8' }, gsvg); lbl(gsvg, PX0 - 4, YV(v) + 4, `${v}`, { size: 12, anchor: 'end', fill: ORG, halo: false }); }
   for (let p = pLo; p <= pHi + 1; p += pStep) { el('line', { x1: PX0, y1: YP(p), x2: PX1, y2: YP(p), stroke: '#e2e9f6' }, gsvg); lbl(gsvg, PX0 - 4, YP(p) + 4, `${p / (cur === 0 ? 1000 : 100)}`.replace('-', '−'), { size: 12, anchor: 'end', fill: BLUE, halo: false }); }
   lbl(gsvg, PX1, 16, 'מהירות v, ⁦m/s⁩', { anchor: 'end', fill: ORG, bold: true });
-  lbl(gsvg, PX1, 134, cur === 0 ? 'לחץ p, ⁦kPa⁩' : 'לחץ ביחס לאטמוספרה, ⁦mbar⁩', { anchor: 'end', fill: BLUE, bold: true });
-  [X1, X2, X3].forEach((x, i) => { const X = mapX(x); el('line', { x1: X, y1: 24, x2: X, y2: 210, stroke: '#aab3c2', 'stroke-dasharray': '3 3' }, gsvg); lbl(gsvg, X, 226, `${i + 1}`, { bold: true, fill: INK }); });
+  lbl(gsvg, PX1, 130, cur === 0 ? 'לחץ p, ⁦kPa⁩' : 'לחץ ביחס לאטמוספרה, ⁦mbar⁩', { size: 12, anchor: 'end', fill: BLUE, bold: true });
+  [X1, X2, X3].forEach((x, i) => { const X = mapX(x); el('path', { d: `M${X},24 V90 M${X},97 V119 M${X},140 V210`, fill: 'none', stroke: '#aab3c2', 'stroke-dasharray': '3 3' }, gsvg);   /* לא עוברים על שם הציר */ lbl(gsvg, X, 226, `${i + 1}`, { bold: true, fill: INK }); });
   lbl(gsvg, (PX0 + PX1) / 2, 244, 'חתך לאורך הצינור', { size: 12 });
   Gr = { YV, YP, pv: el('path', { fill: 'none', stroke: ORG, 'stroke-width': 2.8 }, gsvg), pp: el('path', { fill: 'none', stroke: BLUE, 'stroke-width': 2.8 }, gsvg),
     sil: el('path', { fill: '#e7ebf1', stroke: '#9aa3b2' }, gsvg) };
@@ -387,7 +387,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let playing = !(q.get('still') === '1' || reduce);
 const PH = [
   { name: 'צינור ישר', nick: 'בלי הצרה', color: '#5b6576', text: 'הצוואר רחב כמו הצינור. השטח זהה בכל מקום, ולכן גם המהירות והלחץ זהים בשלושת החתכים.' },
-  { name: 'ונטורי', nick: 'מהיר יותר בצוואר, לחץ נמוך יותר', color: '#2f6fd6', text: 'בצוואר השטח קטן, ולכן המהירות גדלה (A₁·v₁ = A₂·v₂). האנרגיה הכוללת קבועה, ולכן מה שנוסף ללחץ הדינמי ½ρv² יורד מהלחץ הסטטי (ברנולי).' },
+  { name: 'ונטורי', nick: 'מהיר יותר בצוואר, לחץ נמוך יותר', color: '#2f6fd6', text: 'בצוואר השטח קטן, ולכן המהירות גדלה (⁦A₁·v₁ = A₂·v₂⁩). האנרגיה הכוללת קבועה, ולכן מה שנוסף ללחץ הדינמי ½ρv² יורד מהלחץ הסטטי (ברנולי).' },
   { name: 'אין יניקת דלק', nick: 'תת־לחץ קטן מדי', color: '#b42318', text: 'ספיקת האוויר נמוכה, תת־הלחץ בצוואר לא מספיק כדי להרים את הדלק מתא המצוף עד הפייה. לכן במאייד יש מעגל סרק נפרד.' },
   { name: 'הדלק נשאב', nick: 'תת־לחץ בצוואר', color: '#15803d', text: 'האוויר המהיר בצוואר יוצר תת־לחץ. הלחץ האטמוספרי בתא המצוף דוחף את הדלק דרך הפייה אל זרם האוויר. יותר אוויר = יותר תת־לחץ = יותר דלק.' },
 ];
