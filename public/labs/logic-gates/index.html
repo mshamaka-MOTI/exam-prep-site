@@ -13,46 +13,49 @@
    משמאל: טבלת האמת שמתמלאת שורה אחרי שורה, ודיאגרמת זמנים של A, B ו־Q.
    המעגלים מפושטים להמחשה. ברכב מודרני ההיגיון כתוב לרוב בתוכנה של יחידת הבקרה.
    ========================================================================= */
-:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --on:#ea580c; --off:#9aa3b2; }
+:root { --ink:#1c2333; --muted:#5b6576; --line:#d5dbe5; --bg:#f4f6fa; --card:#fff; --on:#cc4a06; --off:#9aa3b2; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
-#app { display: flex; flex-direction: column; height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
+#app { display: flex; flex-direction: column; min-height: 100%; max-width: 1200px; margin: 0 auto; padding: 8px; gap: 8px; }
 header h1 { margin: 0; font-size: 1.15rem; }
-header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 body[data-layout="figure"] header { display: none; }
-.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
-.tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-.tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; } }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.tabs button { min-height: 44px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; font-size: .9rem; line-height: 1.2; cursor: pointer; color: var(--ink); }
+.tabs button b { margin-inline-end: 4px; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+button:focus-visible, input:focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+main { display: grid; gap: 8px; align-items: start; }
+@media (min-width: 600px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 0; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .82rem; }
+svg { display: block; width: 100%; height: auto; direction: ltr; }
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
-.info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
+.info { margin: 4px 4px 0; font-size: .9rem; color: var(--ink); }
 .ov { text-decoration: overline; }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); padding: 0 10px; white-space: nowrap; }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
-.bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
-.reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; min-width: 0; }
-.reads dt { font-size: .72rem; color: var(--muted); }
-.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar input[type=range] { flex: 1; min-width: 80px; min-height: 44px; accent-color: var(--ink); }
+.bar .t { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; min-width: 3.6em; direction: ltr; text-align: center; }
+.reads { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0; }
+.reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; }
+.reads dt { font-size: .8rem; color: var(--muted); }
+.reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: plaintext; }
 .reads dd.on { color: var(--on); } .reads dd.off { color: #6b7280; }
-@media (max-width: 560px) {
+@media (max-width: 599px) {
   #app { padding: 4px; gap: 5px; }
-  .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
-  .reads dd { font-size: .9rem; }
+  main { gap: 5px; }
+  .card { padding: 4px; }
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tabs button { padding: 3px 2px; font-size: .84rem; }
+  .card h2 { font-size: .9rem; }
+  .reads { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bar button.primary { padding: 0 10px; }
+  /* בתוך השיעור ההסבר והמספרים מופיעים ממילא מתחת למודל */
+  body[data-layout="figure"] .info, body[data-layout="figure"] .reads { display: none; }
 }
 </style>
 </head>
@@ -73,11 +76,11 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
   <main>
     <section class="card" aria-label="השער והמעגל">
       <h2><span id="phaseName"></span><small id="note"></small></h2>
-      <svg id="gs" viewBox="0 0 400 294" role="img" aria-label="למעלה: סמל השער הלוגי עם הכניסות A ו־B משמאל והמוצא Q מימין. חוט כתום הוא 1, חוט אפור הוא 0. למטה: מעגל ברכב עם מצבר, מתגים A ו־B ונורה, שמתנהג בדיוק כמו השער. כשהמעגל סגור הזרם זורם והנורה דולקת"></svg>
+      <svg id="gs" viewBox="0 0 340 378" role="img" aria-label="למעלה: סמל השער הלוגי עם הכניסות A ו־B משמאל והמוצא Q מימין. חוט כתום הוא 1, חוט אפור הוא 0. למטה: מעגל ברכב עם מצבר, מתגים A ו־B ונורה, שמתנהג בדיוק כמו השער. כשהמעגל סגור הזרם זורם והנורה דולקת"></svg>
     </section>
     <section class="card">
       <h2><span id="scTitle"></span><small>טבלת אמת ודיאגרמת זמנים</small></h2>
-      <svg id="g" viewBox="0 0 400 270" role="img" aria-label="למעלה: טבלת האמת של השער, שמתמלאת שורה אחרי שורה. למטה: דיאגרמת זמנים, שלושה קווים של A, B ו־Q שעולים ל־1 ויורדים ל־0 לאורך הזמן, עם קו שמסמן את הרגע הנוכחי"></svg>
+      <svg id="g" viewBox="0 0 340 292" role="img" aria-label="למעלה: טבלת האמת של השער, שמתמלאת שורה אחרי שורה. למטה: דיאגרמת זמנים, שלושה קווים של A, B ו־Q שעולים ל־1 ויורדים ל־0 לאורך הזמן, עם קו שמסמן את הרגע הנוכחי"></svg>
       <p class="info" id="scInfo"></p>
     </section>
   </main>
@@ -158,13 +161,13 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 9, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
-const ON = '#ea580c', OFF = '#9aa3b2', LAMP = '#facc15';
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 13, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
+const ON = '#cc4a06', OFF = '#6b7686', LAMP = '#facc15', INK = '#1c2333', VIO = '#6d28d9';
 // נוסחה עם קו היפוך מעל חלקים ממנה
 function formulaSvg(p, x, y, fx, size) {
   const t = el('text', { x, y, 'font-size': size, fill: '#1c2333', 'text-anchor': 'middle', 'font-weight': 700 }, p);
-  el('tspan', {}, t).textContent = 'Q = ';
-  fx.forEach(([s, ov]) => { const ts = el('tspan', ov ? { 'text-decoration': 'overline', style: 'text-decoration:overline' } : {}, t); ts.textContent = s; });
+  el('tspan', {}, t).textContent = 'Q =';
+  fx.forEach(([c, ov], k) => { const ts = el('tspan', { dx: k === 0 || c.trim() === '+' || (k && fx[k - 1][0].trim() === '+') ? 5 : 0, ...(ov ? { 'text-decoration': 'overline', style: 'text-decoration:overline' } : {}) }, t); ts.textContent = c.trim(); });
   return t;
 }
 const formulaHtml = (fx) => 'Q = ' + fx.map(([s, ov]) => (ov ? `<span class="ov">${s}</span>` : s)).join('');
@@ -177,94 +180,101 @@ let S = {};
 function buildGate(G) {
   gs.replaceChildren();
   S = { G };
-  const two = G.n === 2, yA = two ? 38 : 60, yB = 82, cy = 60;
+  const two = G.n === 2, cy = 74, yA = two ? cy - 16 : cy, yB = cy + 16;
   // כניסות
   const inBox = (y, name) => {
     const g = el('g', {}, gs);
-    const box = el('rect', { x: 10, y: y - 12, width: 30, height: 24, rx: 6, fill: OFF }, g);
-    const v = el('text', { x: 25, y: y + 5, 'font-size': 14, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, g, '0');
-    lbl(gs, 50, y + 4, name, { size: 11, bold: true, fill: '#1c2333', anchor: 'start' });
+    const box = el('rect', { x: 8, y: y - 13, width: 30, height: 26, rx: 6, fill: OFF }, g);
+    const v = el('text', { x: 23, y: y + 6, 'font-size': 16, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, g, '0');
+    lbl(gs, 43, y + 5, name, { size: 14, bold: true, fill: INK, anchor: 'start' });
     return { box, v };
   };
   S.inA = inBox(yA, 'A');
   if (two) S.inB = inBox(yB, 'B');
   // גוף השער
-  const body = { stroke: '#1c2333', 'stroke-width': 2.2, fill: '#fff', 'stroke-linejoin': 'round' };
+  const gb = el('g', { transform: 'translate(-16 0)' }, gs), body = { stroke: '#1c2333', 'stroke-width': 2.2, fill: '#fff', 'stroke-linejoin': 'round' };
   let inX = 150, outX = 222;
-  if (G.id === 'AND' || G.id === 'NAND') { el('path', { d: `M150,${cy - 32} H186 A32,32 0 0 1 186,${cy + 32} H150 Z`, ...body }, gs); outX = 218; }
+  if (G.id === 'AND' || G.id === 'NAND') { el('path', { d: `M150,${cy - 32} H186 A32,32 0 0 1 186,${cy + 32} H150 Z`, ...body }, gb); outX = 218; }
   if (G.id === 'OR' || G.id === 'NOR' || G.id === 'XOR') {
-    el('path', { d: `M144,${cy - 32} Q188,${cy - 32} 228,${cy} Q188,${cy + 32} 144,${cy + 32} Q162,${cy} 144,${cy - 32} Z`, ...body }, gs);
+    el('path', { d: `M144,${cy - 32} Q188,${cy - 32} 228,${cy} Q188,${cy + 32} 144,${cy + 32} Q162,${cy} 144,${cy - 32} Z`, ...body }, gb);
     inX = 154; outX = 228;
-    if (G.id === 'XOR') { el('path', { d: `M134,${cy - 32} Q152,${cy} 134,${cy + 32}`, fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2 }, gs); }
+    if (G.id === 'XOR') { el('path', { d: `M134,${cy - 32} Q152,${cy} 134,${cy + 32}`, fill: 'none', stroke: '#1c2333', 'stroke-width': 2.2 }, gb); }
   }
-  if (G.id === 'NOT') { el('path', { d: `M156,${cy - 28} L212,${cy} L156,${cy + 28} Z`, ...body }, gs); inX = 156; outX = 212; }
-  if (G.id === 'NAND' || G.id === 'NOR' || G.id === 'NOT') { el('circle', { cx: outX + 6, cy, r: 6, ...body }, gs); outX += 12; }
-  lbl(gs, 182 + (G.id === 'NOT' ? -8 : 0), cy + 4, G.id, { size: G.id.length > 3 ? 9 : 10, bold: true, fill: '#1c2333', halo: false });
+  if (G.id === 'NOT') { el('path', { d: `M156,${cy - 28} L212,${cy} L156,${cy + 28} Z`, ...body }, gb); inX = 156; outX = 212; }
+  if (G.id === 'NAND' || G.id === 'NOR' || G.id === 'NOT') { el('circle', { cx: outX + 6, cy, r: 6, ...body }, gb); outX += 12; }
+  lbl(gb, 184 + (G.id === 'NOT' ? -10 : G.id.length < 4 && G.id !== 'AND' ? 3 : 0), cy + 5, G.id, { size: 13, bold: true, fill: '#1c2333', halo: false });
   // חוטים
-  const wA = el('path', { d: `M40,${yA} H${G.id === 'XOR' ? 132 : inX}`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
+  const wA = el('path', { d: `M58,${yA} H${(G.id === 'XOR' ? 142 : inX) - 16}`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
   S.wA = wA;
-  if (two) S.wB = el('path', { d: `M40,${yB} H${G.id === 'XOR' ? 132 : inX}`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
-  S.wQ = el('path', { d: `M${outX},${cy} H318`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
+  if (two) S.wB = el('path', { d: `M58,${yB} H${(G.id === 'XOR' ? 142 : inX) - 16}`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
+  S.wQ = el('path', { d: `M${outX - 16},${cy} H276`, fill: 'none', 'stroke-width': 3, stroke: OFF }, gs);
   gs.insertBefore(wA, gs.firstChild); if (S.wB) gs.insertBefore(S.wB, gs.firstChild); gs.insertBefore(S.wQ, gs.firstChild);
   // משמעות הכניסות והמוצא ברכב
-  lbl(gs, 92, yA - 8, G.A, { size: 9.5 });
-  if (two) lbl(gs, 92, yB + 17, G.B, { size: 9.5 });
-  S.glow = el('circle', { cx: 334, cy, r: 20, fill: LAMP, opacity: 0 }, gs);
-  S.led = el('circle', { cx: 334, cy, r: 13, fill: OFF, stroke: '#1c2333', 'stroke-width': 1.5 }, gs);
-  S.qv = el('text', { x: 334, y: cy + 5, 'font-size': 14, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, gs, '0');
-  lbl(gs, 360, cy + 4, 'Q', { size: 11, bold: true, fill: '#1c2333', anchor: 'start' });
-  lbl(gs, 330, cy + 33, G.Q, { size: 9.5 });
-  formulaSvg(gs, 270, 16, G.fx, 11);
+  lbl(gs, 8, cy - 40, G.A, { anchor: 'start', fill: INK });
+  if (two) lbl(gs, 8, cy + 50, G.B, { anchor: 'start', fill: INK });
+  S.glow = el('circle', { cx: 291, cy, r: 22, fill: LAMP, opacity: 0 }, gs);
+  S.led = el('circle', { cx: 291, cy, r: 15, fill: OFF, stroke: INK, 'stroke-width': 1.8 }, gs);
+  S.qv = el('text', { x: 291, y: cy + 6, 'font-size': 16, 'font-weight': 700, fill: '#fff', 'text-anchor': 'middle' }, gs, '0');
+  lbl(gs, 317, cy + 5, 'Q', { size: 14, bold: true, fill: INK, anchor: 'start' });
+  lbl(gs, 334, cy + 50, G.Q, { anchor: 'end', fill: INK });
+  formulaSvg(gs, 238, 22, G.fx, 15);
 
-  // ---------- מעגל המתגים ----------
-  const top = 170, bot = 266, xL = 92, xR = 300, xB = 34, xLamp = 350;
-  el('line', { x1: 6, y1: 128, x2: 394, y2: 128, stroke: '#e3e7ee' }, gs);
-  lbl(gs, 200, 146, `אותו היגיון במעגל: ${G.rule}`, { size: 9, bold: true, fill: '#1c2333' });
-  const ys = G.br.length === 1 ? [top] : [top, top + 46];
-  const wire = (d) => el('path', { d, fill: 'none', stroke: '#8792a5', 'stroke-width': 2, 'stroke-linejoin': 'round' }, gs);
-  wire(`M${xB},206 V${top} H${xL}`); wire(`M${xR},${top} H${xLamp} V${206 - 13}`); wire(`M${xLamp},${206 + 13} V${bot} H${xB} V220`);
-  if (ys.length > 1) { wire(`M${xL},${top} V${ys[1]}`); wire(`M${xR},${top} V${ys[1]}`); }
-  // מצבר
-  el('line', { x1: xB - 12, y1: 206, x2: xB + 12, y2: 206, stroke: '#1c2333', 'stroke-width': 2.5 }, gs);
-  el('line', { x1: xB - 6, y1: 213, x2: xB + 6, y2: 213, stroke: '#1c2333', 'stroke-width': 4 }, gs);
-  el('line', { x1: xB - 12, y1: 220, x2: xB + 12, y2: 220, stroke: '#1c2333', 'stroke-width': 2.5 }, gs);
-  lbl(gs, xB + 16, 202, '+', { size: 10, bold: true, fill: '#1c2333' });
-  lbl(gs, xB, 238, 'מצבר', { size: 9 });
-  lbl(gs, 200, bot - 4, 'שלדה (−)', { size: 8 });
+  // ---------- מעגל המתגים: מהפלוס דרך המגעים והצרכן, וחזרה בשלדה למינוס ----------
+  const top = 214, bot = 332, xL = 62, xR = 282, xB = 26, xLamp = 312, yB0 = 254, yLamp = 264, HL = 20;
+  el('line', { x1: 6, y1: 142, x2: 334, y2: 142, stroke: '#d5dbe5' }, gs);
+  lbl(gs, 170, 163, G.rule, { size: 13.5, bold: true, fill: INK });
+  const ys = G.br.length === 1 ? [top] : [top, top + 64];
+  // זרימת זרם (מסלול נפרד לכל ענף): פס רחב מתחת לחוטים, ומעליהם נקודות שזזות
+  const paths = ys.map((y) => `M${xB},${yB0} V${top} H${xL} V${y} H${xR} V${top} H${xLamp} V${bot} H${xB} V${yB0 + 26}`);
+  S.glows = paths.map((d) => el('path', { d, fill: 'none', stroke: ON, 'stroke-width': 8, 'stroke-opacity': 0.28, 'stroke-linejoin': 'round' }, gs));
+  const wire = (d) => el('path', { d, fill: 'none', stroke: '#3a4152', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, gs);
+  wire(`M${xB},${yB0} V${top} H${xL}`); wire(`M${xR},${top} H${xLamp} V${yLamp - 14}`); wire(`M${xLamp},${yLamp + 14} V${bot} H${xB} V${yB0 + 26}`);
+  if (ys.length > 1) {
+    wire(`M${xL},${top} V${ys[1]}`); wire(`M${xR},${top} V${ys[1]}`);
+    [xL, xR].forEach((x) => el('circle', { cx: x, cy: top, r: 3, fill: '#3a4152' }, gs));
+  }
+  // מצבר: קו ארוך ודק = פלוס, קו קצר ועבה = מינוס
+  [[4, 13, 2], [10, 7, 4], [16, 13, 2], [22, 7, 4]].forEach(([dy, w, sw]) => el('line', { x1: xB - w, y1: yB0 + dy, x2: xB + w, y2: yB0 + dy, stroke: INK, 'stroke-width': sw }, gs));
+  wire(`M${xB},${yB0} v4 M${xB},${yB0 + 22} v4`);
+  lbl(gs, xB - 11, yB0 - 3, '+', { size: 16, bold: true, fill: '#b42318' });
+  lbl(gs, xB + 8, 322, 'מצבר', { anchor: 'start', fill: INK });
+  lbl(gs, 172, bot + 16, 'חזרה דרך השלדה (−)', {});
   // ענפים ומגעים
   S.contacts = []; S.branchY = ys;
   G.br.forEach((cts, k) => {
-    const y = ys[k], xs = cts.length === 1 ? [196] : [160, 236];
+    const y = ys[k], xs = cts.length === 1 ? [172] : [118, 226];
     let x0 = xL;
-    xs.forEach((cx) => { wire(`M${x0},${y} H${cx - 15}`); x0 = cx + 15; });
+    xs.forEach((cx) => { wire(`M${x0},${y} H${cx - HL}`); x0 = cx + HL; });
     wire(`M${x0},${y} H${xR}`);
     cts.forEach(([inp, type], j) => {
       const cx = xs[j];
-      el('circle', { cx: cx - 15, cy: y, r: 2.6, fill: '#1c2333' }, gs);
-      el('circle', { cx: cx + 15, cy: y, r: 2.6, fill: '#fff', stroke: '#1c2333', 'stroke-width': 1.4 }, gs);
-      const blade = el('line', { x1: cx - 15, y1: y, x2: cx + 14, y2: y, stroke: '#1c2333', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, gs);
-      lbl(gs, cx, y - 12, inp, { size: 10, bold: true, fill: '#1c2333' });
-      lbl(gs, cx, y + 13, type, { size: 7.5, fill: type === 'NC' ? '#7c3aed' : '#5b6576', bold: true });
-      S.contacts.push({ inp, type, cx, y, blade, k });
+      const blade = el('line', { x1: cx - HL, y1: y, x2: cx + HL, y2: y, stroke: INK, 'stroke-width': 3.6, 'stroke-linecap': 'round' }, gs);
+      [cx - HL, cx + HL].forEach((x) => el('circle', { cx: x, cy: y, r: 3.4, fill: '#fff', stroke: INK, 'stroke-width': 1.8 }, gs));
+      lbl(gs, cx - 24, y - 12, inp, { size: 15, bold: true, fill: INK });
+      const st = lbl(gs, cx, y + 21, '', { bold: true });
+      const tp = lbl(gs, cx - 24, y + 21, type, { size: 12.5, fill: type === 'NC' ? VIO : '#5b6576', bold: true, anchor: 'end' });
+      tp.setAttribute('x', cx - 22);
+      S.contacts.push({ inp, type, cx, y, blade, k, st, hl: HL });
     });
   });
   // נורה
-  S.lglow = el('circle', { cx: xLamp, cy: 206, r: 22, fill: LAMP, opacity: 0 }, gs);
-  S.lamp = el('circle', { cx: xLamp, cy: 206, r: 13, fill: '#fff', stroke: '#1c2333', 'stroke-width': 2 }, gs);
-  el('path', { d: `M${xLamp - 9},197 L${xLamp + 9},215 M${xLamp + 9},197 L${xLamp - 9},215`, stroke: '#1c2333', 'stroke-width': 1.6 }, gs);
-  lbl(gs, xLamp + 2, 238, 'צרכן Q', { size: 9 });
-  // זרימת זרם (מסלול נפרד לכל ענף)
-  S.flows = ys.map((y) => el('path', { d: `M${xB},206 V${top} H${xL} V${y} H${xR} V${top} H${xLamp} V193 M${xLamp},219 V${bot} H${xB} V220`, fill: 'none', stroke: ON, 'stroke-width': 2.6, 'stroke-dasharray': '4 8', opacity: 0 }, gs));
-  lbl(gs, 300, 288, 'NO: פתוח במנוחה, נסגר כשהכניסה 1', { size: 8.5 });
-  lbl(gs, 100, 288, 'NC: סגור במנוחה, נפתח כשהכניסה 1', { size: 8.5, fill: '#7c3aed' });
+  S.lglow = el('circle', { cx: xLamp, cy: yLamp, r: 21, fill: LAMP, opacity: 0 }, gs);
+  S.lamp = el('circle', { cx: xLamp, cy: yLamp, r: 14, fill: '#fff', stroke: INK, 'stroke-width': 2 }, gs);
+  el('path', { d: `M${xLamp - 9.9},${yLamp - 9.9} l19.8,19.8 m0,-19.8 l-19.8,19.8`, stroke: INK, 'stroke-width': 2 }, gs);
+  S.lampTxt = lbl(gs, xLamp - 8, 322, '', { anchor: 'end', bold: true });
+  S.flows = paths.map((d) => el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 11.9', opacity: 0 }, gs));
+  const types = [...new Set(G.br.flat().map((c) => c[1]))], note = { NO: 'NO: פתוח במנוחה, נסגר כשהכניסה 1', NC: 'NC: סגור במנוחה, נפתח כשהכניסה 1' };
+  types.forEach((t, k) => lbl(gs, 170, 371 + k * 18, note[t], { fill: t === 'NC' ? VIO : '#5b6576' }));
+  gs.setAttribute('viewBox', `0 0 340 ${types.length > 1 ? 396 : 378}`);
 }
 let wall = 0;
 function drawGate(s) {
   const G = S.G, col = (v) => (v ? ON : OFF);
+  const live = (w, v) => { w.setAttribute('stroke', col(v)); w.setAttribute('stroke-width', v ? 5 : 2.4); };   // 1 = עבה וכתום, 0 = דק ואפור
   const box = (b, v) => { b.box.setAttribute('fill', col(v)); b.v.textContent = String(v); };
-  box(S.inA, s.ea); S.wA.setAttribute('stroke', col(s.ea));
-  if (S.inB) { box(S.inB, s.eb); S.wB.setAttribute('stroke', col(s.eb)); }
-  S.wQ.setAttribute('stroke', col(s.q));
+  box(S.inA, s.ea); live(S.wA, s.ea);
+  if (S.inB) { box(S.inB, s.eb); live(S.wB, s.eb); }
+  live(S.wQ, s.q);
   S.led.setAttribute('fill', s.q ? LAMP : OFF); S.qv.textContent = String(s.q); S.qv.setAttribute('fill', s.q ? '#1c2333' : '#fff');
   S.glow.setAttribute('opacity', s.q ? 0.35 + 0.1 * Math.sin(wall * 5) : 0);
   // מגעים: הזווית עוברת בהדרגה ממצב השורה הקודמת למצב החדש
@@ -275,14 +285,16 @@ function drawGate(s) {
     const angOf = (v) => (conducts(c.type, v) ? 0 : -30);
     const ang = angOf(vOld) + (angOf(vNew) - angOf(vOld)) * s.u;
     const rad = ang * Math.PI / 180;
-    c.blade.setAttribute('x2', (c.cx - 15 + 29 * Math.cos(rad)).toFixed(1));
-    c.blade.setAttribute('y2', (c.y + 29 * Math.sin(rad)).toFixed(1));
+    c.blade.setAttribute('x2', (c.cx - c.hl + (2 * c.hl - 2) * Math.cos(rad)).toFixed(1));
+    c.blade.setAttribute('y2', (c.y + (2 * c.hl - 2) * Math.sin(rad)).toFixed(1));
     const ok = conducts(c.type, c.inp === 'A' ? s.ea : s.eb);
-    c.blade.setAttribute('stroke', ok ? ON : '#1c2333');
+    c.blade.setAttribute('stroke', ok ? ON : INK);
+    c.st.textContent = ok ? 'סגור' : 'פתוח'; c.st.setAttribute('fill', ok ? ON : '#5b6576');
     closedNow[c.k] = (closedNow[c.k] ?? true) && ok;
   });
-  S.flows.forEach((f, k) => { const on = closedNow[k]; f.setAttribute('opacity', on ? 0.95 : 0); f.setAttribute('stroke-dashoffset', (-wall * 30).toFixed(1)); });
+  S.flows.forEach((f, k) => { const on = closedNow[k]; f.setAttribute('opacity', on ? 1 : 0); S.glows[k].setAttribute('opacity', on ? 1 : 0); f.setAttribute('stroke-dashoffset', (-wall * 30).toFixed(1)); });
   S.lamp.setAttribute('fill', s.q ? LAMP : '#fff');
+  S.lampTxt.textContent = s.q ? 'הצרכן פועל' : 'הצרכן כבוי'; S.lampTxt.setAttribute('fill', s.q ? ON : '#5b6576');
   S.lglow.setAttribute('opacity', s.q ? 0.4 + 0.1 * Math.sin(wall * 5) : 0);
 }
 
@@ -293,30 +305,30 @@ const gsvg = document.getElementById('g');
 let TB = {};
 function buildTable(G) {
   gsvg.replaceChildren();
-  const two = G.n === 2, cols = two ? ['A', 'B', 'Q'] : ['A', 'Q'], cw = 64, rh = 22;
-  const x0 = 200 - (cols.length * cw) / 2, y0 = 8;
+  const two = G.n === 2, cols = two ? ['A', 'B', 'Q'] : ['A', 'Q'], cw = two ? 76 : 100, rh = 25;
+  const x0 = 162 - (cols.length * cw) / 2, y0 = 4;
   TB = { G, rows: [], hl: el('rect', { x: x0, width: cols.length * cw, height: rh, fill: '#fff1e6', opacity: 0 }, gsvg) };
   el('rect', { x: x0, y: y0, width: cols.length * cw, height: rh, fill: '#1c2333', rx: 3 }, gsvg);
-  cols.forEach((c, i) => lbl(gsvg, x0 + cw * i + cw / 2, y0 + 15, c === 'Q' ? `Q (${G.id})` : c, { size: 10, bold: true, fill: '#fff', halo: false }));
+  cols.forEach((c, i) => lbl(gsvg, x0 + cw * i + cw / 2, y0 + 17.5, c === 'Q' ? `Q (${G.id})` : c, { size: 14, bold: true, fill: '#fff', halo: false }));
   G.rows.forEach((row, j) => {
     const y = y0 + rh * (j + 1);
     el('rect', { x: x0, y, width: cols.length * cw, height: rh, fill: 'none', stroke: '#d5dbe5' }, gsvg);
-    const cells = cols.map((c, i) => el('text', { x: x0 + cw * i + cw / 2, y: y + 15.5, 'font-size': 12, 'font-weight': 700, 'text-anchor': 'middle', fill: '#1c2333' }, gsvg, ''));
+    const cells = cols.map((c, i) => el('text', { x: x0 + cw * i + cw / 2, y: y + 18, 'font-size': 15, 'font-weight': 700, 'text-anchor': 'middle', fill: '#1c2333' }, gsvg, ''));
     TB.rows.push({ y, cells, vals: two ? [row[0], row[1], G.f(row[0], row[1])] : [row[0], G.f(row[0])] });
   });
   for (let i = 1; i < cols.length; i++) el('line', { x1: x0 + cw * i, y1: y0 + rh, x2: x0 + cw * i, y2: y0 + rh * (G.rows.length + 1), stroke: '#d5dbe5' }, gsvg);
-  TB.arrow = lbl(gsvg, x0 - 10, 0, '◀', { size: 10, fill: ON, anchor: 'end', halo: false });
-  TB.side = lbl(gsvg, x0 + cols.length * cw + 8, 0, '', { size: 8.5, anchor: 'start', fill: ON, bold: true });
+  TB.arrow = el('path', { d: 'M-16,-7 L-4,0 L-16,7 Z', fill: ON }, gsvg); TB.ax = x0;
+  TB.side = lbl(gsvg, x0 + cols.length * cw + 6, 0, '', { size: 13, anchor: 'start', fill: ON, bold: true });
   // דיאגרמת זמנים
-  const tx0 = 62, tx1 = 388, sig = two ? ['A', 'B', 'Q'] : ['A', 'Q'];
-  const ty0 = 136, gap = two ? 42 : 56, hh = 16;
-  lbl(gsvg, 200, ty0 - 4, 'דיאגרמת זמנים: 1 למעלה, 0 למטה', { size: 8.5, fill: '#5b6576' });
+  const tx0 = 44, tx1 = 332, sig = two ? ['A', 'B', 'Q'] : ['A', 'Q'];
+  const ty0 = two ? 154 : 104, gap = 41, hh = 20;
+  lbl(gsvg, 170, ty0, 'דיאגרמת זמנים: 1 למעלה, 0 למטה', { fill: INK, bold: true });
   const X = (t) => tx0 + (tx1 - tx0) * t / G.T;
   for (let j = 0; j <= G.rows.length; j++) el('line', { x1: X(j * ROW), y1: ty0 + 6, x2: X(j * ROW), y2: ty0 + 8 + gap * sig.length - 14, stroke: '#e3e7ee', 'stroke-dasharray': '2 2' }, gsvg);
   sig.forEach((name, i) => {
     const yb = ty0 + 8 + gap * i + 26, yh = yb - hh;
-    lbl(gsvg, tx0 - 22, yb - 4, name, { size: 11, bold: true, fill: '#1c2333' });
-    lbl(gsvg, tx0 - 6, yh + 3, '1', { size: 7.5, anchor: 'end', halo: false }); lbl(gsvg, tx0 - 6, yb + 3, '0', { size: 7.5, anchor: 'end', halo: false });
+    lbl(gsvg, 12, yb - 5, name, { size: 15, bold: true, fill: '#1c2333' });
+    lbl(gsvg, tx0 - 6, yh + 5, '1', { size: 12.5, anchor: 'end', halo: false }); lbl(gsvg, tx0 - 6, yb + 5, '0', { size: 12.5, anchor: 'end', halo: false });
     let d = '';
     G.rows.forEach((row, j) => {
       const v = name === 'A' ? row[0] : name === 'B' ? row[1] : G.f(row[0], row[1]);
@@ -324,11 +336,12 @@ function buildTable(G) {
       d += (j ? `L${xa.toFixed(1)},${y}` : `M${tx0},${y} L${xa.toFixed(1)},${y}`) + ` L${Math.min(xb, tx1).toFixed(1)},${y}`;
     });
     el('line', { x1: tx0, y1: yb, x2: tx1, y2: yb, stroke: '#eef1f5' }, gsvg);
-    el('path', { d, fill: 'none', stroke: name === 'Q' ? ON : '#1c2333', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, gsvg);
+    el('path', { d, fill: 'none', stroke: name === 'Q' ? ON : INK, 'stroke-width': name === 'Q' ? 3.4 : 2.4, 'stroke-linejoin': 'round' }, gsvg);
   });
-  G.rows.forEach((row, j) => lbl(gsvg, X(j * ROW + ROW / 2), ty0 + 8 + gap * sig.length - 2, `שורה ${j + 1}`, { size: 7.5, halo: false }));
+  G.rows.forEach((row, j) => lbl(gsvg, X(j * ROW + ROW / 2), ty0 + 8 + gap * sig.length + 4, `שורה ${j + 1}`, { size: 12.5, halo: false }));
   TB.X = X;
-  TB.cur = el('line', { y1: ty0 + 4, y2: ty0 + 8 + gap * sig.length - 12, stroke: '#1c2333', 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }, gsvg);
+  TB.cur = el('line', { y1: ty0 + 4, y2: ty0 + 8 + gap * sig.length - 12, stroke: '#1c2333', 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }, gsvg);
+  gsvg.setAttribute('viewBox', `0 0 340 ${ty0 + 22 + gap * sig.length}`);
 }
 function drawTable(s) {
   const G = TB.G;
@@ -341,9 +354,9 @@ function drawTable(s) {
   });
   const R = TB.rows[s.r];
   TB.hl.setAttribute('y', R.y); TB.hl.setAttribute('opacity', 1);
-  TB.arrow.setAttribute('y', R.y + 15);
-  TB.side.setAttribute('y', R.y + 14.5);
-  TB.side.textContent = s.shownQ ? (s.q ? 'פועל' : 'לא פועל') : '';
+  TB.arrow.setAttribute('transform', `translate(${TB.ax} ${R.y + 12.5})`);
+  TB.side.setAttribute('y', R.y + 17.5);
+  TB.side.setAttribute('fill', s.q ? ON : '#5b6576'); TB.side.textContent = s.shownQ ? (s.q ? 'פועל' : 'כבוי') : '';
   const x = TB.X(time);
   TB.cur.setAttribute('x1', x); TB.cur.setAttribute('x2', x);
 }
