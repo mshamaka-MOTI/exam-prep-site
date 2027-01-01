@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { START as GS, speedKmh, rpmAt, shifts, gearAt } from '../src/lib/gearsaw.ts';
 import { kin, aTdc, aBdc, vMaxAngle, halfAngle, vMean } from '../src/lib/piston.ts';
 import { START as ML, cycle, psi, tempAt, particle, phaseAt, pipeAt } from '../src/lib/mollier.ts';
-import { PINS, reading, decode } from '../src/lib/obd.ts';
+import { PINS, reading, decode, behind } from '../src/lib/obd.ts';
 
 // מעבדות מיקוד אביב תשפ"ז: החישובים זהים לדוגמאות שבשיעורים
 const close = (a: number, b: number, tol: number, msg = '') => assert.ok(Math.abs(a - b) <= tol, `${msg} ${a} ≠ ${b}`);
@@ -97,4 +97,11 @@ for (const [f, id] of LABS) test('תרגול ומיקום: ' + f, () => {
     }
   }
   assert.ok(n >= 1);
+});
+
+test('שקע האבחון: התרשים שמאחורי כל פין', () => {
+  for (const p of PINS) { const b = behind(p.n); assert.ok(b.svg.includes(`>${p.n}</text>`) && b.text.length > 20, `פין ${p.n}`); }
+  const ohm = (f: 'none' | 'term1') => (behind(6, f).svg.match(/120 Ω/g) ?? []).length;
+  assert.equal(ohm('none'), 2); assert.equal(ohm('term1'), 1);
+  assert.ok(behind(16).text.includes('נתיך') && behind(16, 'fuse').svg.includes('0 V'));
 });
