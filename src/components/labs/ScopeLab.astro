@@ -4,9 +4,16 @@ import LabPractice from './LabPractice.astro';
 import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: אוסצילוסקופ וירטואלי (M11).
 // מחולל אותות מקורי: חיישן השראתי, Hall, PWM בפיקוד הארקה, מזרק וחיישן חמצן. מכוונים V/div ו־Time/div וקוראים את התמונה.
+import { fuse, winding, ground, contact } from '../../lib/symbols';
 import '../../styles/labs.css';
 const VDIV = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
 const TDIV = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
+// גלגל שיניים לחיישני הסיבוב: gap = שתי שיניים חסרות (הציור סכמטי, בפחות שיניים מהגלגל האמיתי)
+const gear = (cx: number, cy: number, n: number, gap: number) => {
+  const p = (r: number, a: number) => `${(cx + r * Math.sin(a)).toFixed(1)} ${(cy - r * Math.cos(a)).toFixed(1)}`; let d = '';
+  for (let i = 0; i < n; i++) { const a = (2 * Math.PI * (i + 1.75)) / n, s = Math.PI / n, r = i >= n - gap ? 21 : 28; d += `${i ? 'L' : 'M'}${p(r, a)}L${p(r, a + s)}L${p(21, a + s)}L${p(21, a + 2 * s)}`; }
+  return d + 'Z';
+};
 const grid = Array.from({ length: 11 }, (_, i) => i);
 ---
 
@@ -19,16 +26,71 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
   <Narration lab="scope" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 340" role="img" aria-labelledby="lab-s-t" class="scope">
-        <title id="lab-s-t">מסך אוסצילוסקופ: 10 משבצות זמן לרוחב, 8 משבצות מתח לגובה, ואות של חיישן</title>
+      <svg viewBox="0 0 420 508" role="img" aria-labelledby="lab-s-t" class="scope">
+        <title id="lab-s-t">מסך אוסצילוסקופ: 10 משבצות זמן לרוחב, 8 משבצות מתח לגובה, ואות של חיישן. מתחת למסך ציור של הרכיב שנבדק ושל יחידת הבקרה: הבדק של הסקופ מחובר לחוט האות, וההארקה של הסקופ מחוברת להארקה</title>
         <defs><clipPath id="scope-clip"><rect x="10" y="10" width="400" height="320" /></clipPath></defs>
         <rect x="10" y="10" width="400" height="320" class="scope-bg" />
         {grid.map((i) => <line x1={10 + i * 40} y1="10" x2={10 + i * 40} y2="330" class="scope-grid" />)}
         {grid.slice(0, 9).map((i) => <line x1="10" y1={10 + i * 40} x2="410" y2={10 + i * 40} class="scope-grid" />)}
         <line x1="10" y1="290" x2="410" y2="290" class="scope-zero" />
-        <text x="14" y="286" class="scope-t scope-zero-t">0 V</text>
         <g clip-path="url(#scope-clip)"><polyline class="scope-trace" points="10,290 410,290" /></g>
+        <text x="14" y="286" class="scope-t scope-zero-t">0 V</text>
+        <g class="scope-per" hidden><path d="" /><text y="39" text-anchor="middle" class="scope-t">T</text></g>
         <text x="404" y="26" text-anchor="end" class="scope-t scope-read"></text>
+
+        <!-- מאיפה האות מגיע: הרכיב משמאל, יחידת הבקרה מימין, והבדק על חוט האות -->
+        <g class="sc-wire">
+          <rect x="308" y="372" width="108" height="128" rx="6" class="sc-ecu" />
+          <text x="362" y="494" text-anchor="middle" class="sc-t">יחידת בקרה</text>
+          <!-- Hall -->
+          <g data-src="hall">
+            <path d={gear(66, 453, 12, 0)} class="sc-gear" /><circle cx="66" cy="453" r="5" class="sc-hole" />
+            <rect x="44" y="384" width="46" height="36" rx="3" class="sc-body" /><text x="67" y="407" text-anchor="middle" class="sc-t">Hall</text>
+            <path d="M90 403H142V430H308" class="sc-plus" /><path d="M90 414H126V465H308" class="sc-gnd" />
+            <text x="160" y="424" class="sc-t sc-l">5 V</text><text x="160" y="459" direction="rtl" text-anchor="end" class="sc-t">הארקה</text>
+            <path d="M308 465H336" class="sc-gnd" /><g class="sc-blk" set:html={ground(336, 465)} /><text x="318" y="435" class="sc-t sc-l">5 V</text>
+            <text x="82" y="501" text-anchor="middle" direction="rtl" class="sc-t sc-b">חיישן Hall</text>
+          </g>
+          <!-- השראתי -->
+          <g data-src="ind" hidden>
+            <path d={gear(66, 453, 12, 1)} class="sc-gear" /><circle cx="66" cy="453" r="5" class="sc-hole" />
+            <rect x="42" y="380" width="50" height="40" rx="3" class="sc-body" />
+            <g class="sc-blk" set:html={winding(67, 402)} /><path d="M47 402V390H92M87 402V412H92" class="sc-in" />
+            <path d="M92 412H126V465H308" class="sc-gnd" /><text x="160" y="459" direction="rtl" text-anchor="end" class="sc-t">הארקה</text>
+            <path d="M308 465H336" class="sc-gnd" /><g class="sc-blk" set:html={ground(336, 465)} />
+            <text x="82" y="501" text-anchor="middle" direction="rtl" class="sc-t sc-b">חיישן השראתי</text>
+          </g>
+          <!-- מזרק או שסתום: 12 V קבוע בצד אחד, ויחידת הבקרה סוגרת להארקה בצד השני -->
+          <g data-src="pwm inj" hidden>
+            <rect x="46" y="402" width="44" height="56" rx="5" class="sc-body" /><path d="M46 420H36L30 426V434L36 440H46Z" class="sc-body sc-noz" />
+            <g class="sc-blk" set:html={winding(68, 430, { v: true })} /><path d="M68 410V392H92" class="sc-sig sc-main" />
+            <path d="M68 450V470H132M168 470H212" class="sc-plus" /><g class="sc-red" set:html={fuse(150, 470)} />
+            <text x="150" y="459" text-anchor="middle" direction="rtl" class="sc-t">נתיך</text><text x="217" y="475" class="sc-t sc-l sc-b">+12 V</text>
+            <path d="M308 392H344V402" class="sc-sig sc-main" /><g class="sc-blk" set:html={contact(344, 418, { v: true })} /><path d="M344 434V440" class="sc-gnd" /><g class="sc-blk" set:html={ground(344, 440)} />
+            <text x="362" y="471" text-anchor="middle" direction="rtl" class="sc-t">סוגרת להארקה</text>
+            <text x="82" y="501" text-anchor="middle" direction="rtl" class="sc-t sc-b sc-name"></text>
+          </g>
+          <!-- חמצן -->
+          <g data-src="o2" hidden>
+            <rect x="32" y="436" width="108" height="46" class="sc-pipe" /><path d="M32 436H140M32 482H140" class="sc-in" />
+            <text x="134" y="475" text-anchor="start" direction="rtl" class="sc-t">אגזוז</text>
+            <path d="M50 384H76V424H82V436H74V458Q74 464 63 464T52 458V436H44V424H50Z" class="sc-body" />
+            <path d="M76 392H92" class="sc-sig sc-main" /><path d="M76 412H156V465H308" class="sc-gnd" /><text x="176" y="459" direction="rtl" text-anchor="end" class="sc-t">הארקה</text>
+            <path d="M308 465H336" class="sc-gnd" /><g class="sc-blk" set:html={ground(336, 465)} />
+            <text x="86" y="501" text-anchor="middle" direction="rtl" class="sc-t sc-b">חיישן חמצן</text>
+          </g>
+          <!-- שאלת זיהוי -->
+          <g data-src="?" hidden>
+            <rect x="40" y="384" width="52" height="60" rx="5" class="sc-body" /><text x="66" y="422" text-anchor="middle" class="sc-q">?</text>
+            <text x="70" y="468" text-anchor="middle" direction="rtl" class="sc-t sc-b">איזה רכיב?</text>
+          </g>
+          <!-- חוט האות והבדק -->
+          <path class="sc-sig sc-main" d="M90 392H308" /><text x="288" y="385" text-anchor="middle" direction="rtl" class="sc-t sc-sigt">אות</text>
+          <path d="M210 330V378" class="sc-probe" /><path d="M205 374H215L212 388H208Z" class="sc-tip" /><circle cx="210" cy="392" r="4.5" class="sc-dot" />
+          <text x="218" y="352" text-anchor="end" direction="rtl" class="sc-t sc-b">בדק הסקופ</text>
+          <path d="M16 330V478" class="sc-glead" /><g class="sc-blk" set:html={ground(16, 478)} />
+          <text x="24" y="352" text-anchor="end" direction="rtl" class="sc-t sc-b">הארקת הסקופ</text>
+        </g>
       </svg>
       <div class="scope-ctl" data-js-only hidden>
         <label>וולט למשבצת <select class="s-vdiv">{VDIV.map((v) => <option value={v}>{v} V</option>)}</select></label>
@@ -41,6 +103,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
       </div>
       <figcaption class="lab-cap">
         <span>הציר האנכי הוא מתח, והאופקי הוא זמן. המסך רחב 10 משבצות וגבוה 8.</span>
+        <span><b>T</b> על המסך הוא זמן מחזור אחד. מתחת למסך: מאיזה חוט מגיע האות.</span>
         <span>תדר: <bdi dir="ltr">f = 1 / T</bdi> · מחזור עבודה: <bdi dir="ltr">D = t<sub>on</sub> / T · 100%</bdi></span>
       </figcaption>
     </figure>
@@ -117,6 +180,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
         }
       }
     };
+    let hideSrc = false; // בשאלת הזיהוי לא מציירים את הרכיב
     const draw = () => {
       // באות שעובר מתחת לאפס (חיישן השראתי) קו האפס באמצע המסך
       const span = st.tdiv * 10, N = 1200, zero = st.sig === 'ind' ? 170 : 290, pts: string[] = [];
@@ -129,6 +193,20 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
         pts.push(`${(10 + (400 * i) / N).toFixed(1)},${Math.max(-50, Math.min(400, y)).toFixed(1)}`);
       }
       trace.setAttribute('points', pts.join(' '));
+      // סימון זמן המחזור: בין שתי נקודות זהות באות. מוסתר כשהמחזור צפוף מדי, לא נכנס למסך, או כשאין מחזור
+      const per = ({ hall: [60000 / (st.rpm * HALL_N), 0.5], ind: [60000 / (st.rpm * IND_N), 1], pwm: [st.pwmP, st.pwmOn / st.pwmP], inj: [120000 / st.rpm, 0], o2: [1100, 0.5] } as Record<Sig, [number, number]>)[st.sig];
+      const X = (t: number) => 10 + (400 * t) / span, t0 = per[0] * per[1] + (st.sig === 'inj' ? 1 : 0), x0 = X(t0), x1 = X(t0 + per[0]);
+      const pg = root.querySelector('.scope-per')!, show = x1 <= 410.1 && x1 - x0 >= 20 && !(st.sig === 'o2' && st.fault);
+      pg.toggleAttribute('hidden', !show);
+      if (show) {
+        pg.querySelector('path')!.setAttribute('d', `M${x0.toFixed(1)} 42V${zero}M${x1.toFixed(1)} 42V${zero}M${x0.toFixed(1)} 48H${x1.toFixed(1)}`);
+        pg.querySelector('text')!.setAttribute('x', ((x0 + x1) / 2).toFixed(1));
+      }
+      // הציור שמתחת למסך
+      const src = hideSrc ? '?' : st.sig;
+      root.querySelectorAll<SVGElement>('[data-src]').forEach((g) => g.toggleAttribute('hidden', !g.dataset.src!.split(' ').includes(src)));
+      root.querySelector('.sc-name')!.textContent = st.sig === 'inj' ? 'מזרק' : 'שסתום PWM';
+      root.querySelector('.sc-noz')!.toggleAttribute('hidden', st.sig !== 'inj');
       readout.textContent = `${st.vdiv} V/div · ${st.tdiv} ms/div`;
       vSel.value = String(st.vdiv); tSel.value = String(st.tdiv);
       rpmIn.value = String(st.rpm); rpmOut.textContent = `${st.rpm}`;
@@ -139,6 +217,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
     sigSel.addEventListener('change', () => { st.sig = sigSel.value as Sig; draw(); });
     faultSel.addEventListener('change', () => { st.fault = faultSel.value === 'on'; draw(); });
     const set = (s: Partial<typeof st>, rpm = false) => {
+      hideSrc = false;
       Object.assign(st, { fault: false }, s);
       q<HTMLElement>('.s-rpm-l').hidden = !rpm;
       draw();
@@ -198,7 +277,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
       },
       {
         id: 'identify', title: 'איזה חיישן',
-        setup: () => set({ sig: 'ind', vdiv: 1, tdiv: 2, rpm: 800 }),
+        setup: () => { set({ sig: 'ind', vdiv: 1, tdiv: 2, rpm: 800 }); hideSrc = true; draw(); },
         prompt: () => 'זהו את האות שעל המסך. מאיזה רכיב הוא מגיע?',
         options: [
           { t: 'חיישן סל"ד השראתי עם שיניים חסרות', ok: true, why: 'נכון! גל דמוי סינוס שעובר מעל ומתחת לאפס, ו"חור" במקום שתי השיניים החסרות שמסמן את נקודת הייחוס של גל הארכובה.' },
@@ -223,7 +302,7 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
         setup: () => set({ sig: 'inj', vdiv: 10, tdiv: 1, rpm: 800, fault: true }),
         prompt: () => 'זה האות בצד ההארקה של מזרק (פיקוד בהארקה). במזרק תקין רואים קוץ של 60 עד 80 V בסגירה. מה התקלה?',
         options: [
-          { t: 'סליל המזרק קצור (אין קוץ בסגירה)', ok: true, why: 'נכון! הקוץ נוצר מהשדה המגנטי של הסליל כשהזרם נקטע. סליל קצור כמעט לא אוגר אנרגיה, ולכן אין קוץ.' },
+          { t: 'סליל המזרק קצור (אין קוץ בסגירה)', ok: true, why: 'נכון! הקוץ נוצר מהשדה המגנטי של הסליל כשהזרם נקטע. סליל קצור כמעט לא אוגר אנרגיה, ולכן אין קוץ. בקצר חלקי נשאר קוץ, אבל נמוך.' },
           { t: 'המזרק תקין', why: 'בתמונה תקינה יש קוץ חד מעל 60 V מיד אחרי סוף ההזרקה. כאן האות חוזר ישר ל־12 V.' },
           { t: 'אין הזנה למזרק', why: 'בלי הזנה לא היה 12 V לפני ההזרקה ואחריה. כאן ה־12 V תקין.' },
           { t: 'המחשב לא מפעיל את המזרק', why: 'המחשב כן מפעיל: רואים את הירידה ל־0 V בזמן ההזרקה.' },
@@ -258,3 +337,15 @@ const grid = Array.from({ length: 11 }, (_, i) => i);
     });
   }
 </script>
+
+<style is:global>
+  .lab-fig svg.scope { background: var(--figure-bg, #fff); } .scope [hidden] { display: none; }
+  .scope .scope-t { font-size: 16px; }
+  .scope-per path { stroke: #fbbf24; stroke-width: 1.6; fill: none; stroke-dasharray: 4 3; } .scope .scope-per text { fill: #fbbf24; font-weight: 700; }
+  .sc-t { font: 600 15.5px "IBM Plex Sans Hebrew", sans-serif; fill: #1e293b; } .sc-b { font-weight: 700; } .sc-q { font: 700 34px sans-serif; fill: #1e293b; }
+  .sc-ecu { fill: #e2e8f0; stroke: #334155; stroke-width: 1.6; } .sc-body { fill: #fff; stroke: #334155; stroke-width: 1.6; }
+  .sc-gear { fill: #b8c0cc; stroke: #475569; stroke-width: 1.2; } .sc-hole { fill: #fff; stroke: #475569; } .sc-pipe { fill: #e2e8f0; } .sc-in { fill: none; stroke: #334155; stroke-width: 2; }
+  .sc-plus, .sc-gnd, .sc-sig { fill: none; stroke-width: 2.2; stroke-linejoin: round; } .sc-plus { stroke: #c62828; } .sc-gnd { stroke: #1e293b; } .sc-sig { stroke: #1d4ed8; } .sc-main { stroke-width: 3.4; }
+  .sc-blk { color: #1e293b; } .sc-red { color: #c62828; } .scope .sc-sigt { fill: #1d4ed8; font-weight: 700; }
+  .sc-probe { stroke: #15803d; stroke-width: 4; fill: none; } .sc-tip { fill: #15803d; } .sc-dot { fill: #1d4ed8; stroke: #fff; stroke-width: 1.5; } .sc-glead { stroke: #1e293b; stroke-width: 3; stroke-dasharray: 7 3; }
+</style>
