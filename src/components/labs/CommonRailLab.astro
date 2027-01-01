@@ -18,7 +18,8 @@ const SH0 = shots(INP, S0.P);
 const X = (d: number) => 40 + ((d + 40) / 130) * 360;
 const Y = (v: number) => 446 - v * 110;
 const PATH0 = ratePath(SH0, S0.P, INP.type, X, Y);
-const INJ = [70, 112, 154, 196]; // מיקום המזרקים (צילינדרים 1–4)
+const INJ = [118, 172, 226, 280]; // מיקום המזרקים (צילינדרים 1–4)
+const KEYS = [['cr-pipe cr-hp', 'לחץ גבוה'], ['cr-pipe cr-low', 'לחץ נמוך'], ['cr-pipe cr-ret', 'החזר למכל'], ['cr-sig', 'אות ופיקוד']];
 const TICKS = [-30, -15, 0, 15, 30, 45, 60, 75, 90];
 const NAME = { pilot: 'מקדימה', main: 'ראשית', post: 'מאוחרת' } as const;
 const flow = url('/topic/97007/flowcharts/');
@@ -33,62 +34,70 @@ const flow = url('/topic/97007/flowcharts/');
   <Narration lab="common-rail" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 492" role="img" aria-labelledby="lab-cr-t" class="cr">
-        <title id="lab-cr-t">מערכת מסילה משותפת: מכל עם משאבת הזנה, מסנן סולר עם מפריד מים, משאבת לחץ גבוה עם שסתום מינון, מסילה עם חיישן לחץ ושסתום בקרת לחץ, ארבעה מזרקים, קו החזר (עודפים) מהמשאבה, מהמסילה ומהמזרקים, מחשב מנוע, וגרף קצב הזרקה לפי זווית ארכובה עם הזרקה מקדימה, ראשית ומאוחרת</title>
-        <!-- צנרת: לחץ נמוך (כחול), לחץ גבוה (אדום), החזר (אפור) -->
-        <path id="cr-p-ret" d="M64 66 H400 V212" class="cr-pipe cr-ret" />
-        <path d="M287 50 V66" class="cr-pipe cr-ret" />
-        <path d="M246 82 V66" class="cr-pipe cr-ret" />
-        <path id="cr-p-low" d="M350 226 V99 H306" class="cr-pipe cr-low" />
-        <path id="cr-p-hp" d="M262 82 V52" class="cr-pipe cr-hp" />
-        {INJ.map((x) => <path d={`M${x} 52 V60`} class="cr-pipe cr-hp cr-feed" />)}
-        <!-- קווי אות ופיקוד -->
-        <path d="M36 52 V196" class="cr-sig cr-sig-in" />
-        <path d="M102 208 H226 V84 H202" class="cr-sig" />
-        <path d="M102 226 H299 V106" class="cr-sig" />
+      <svg viewBox="0 0 420 688" role="img" aria-labelledby="lab-cr-t" class="cr">
+        <title id="lab-cr-t">מעגל מסילה משותפת. הסולר עולה מהמכל: משאבת הזנה, מסנן עם מפריד מים, שסתום מינון, משאבת לחץ גבוה, מסילה, וממנה צינור לכל אחד מארבעת המזרקים. קו החזר אפור חוזר למכל משלושה מקומות: מהמזרקים, משסתום בקרת הלחץ שבקצה המסילה וממשאבת הלחץ הגבוה. מחשב המנוע מקבל אות מחיישן הלחץ שבמסילה, ושולח פיקוד לשסתום המינון, לשסתום בקרת הלחץ ולכל מזרק בנפרד. למטה גרף קצב הזרקה לפי זווית ארכובה עם הזרקה מקדימה, ראשית ומאוחרת</title>
+        <!-- צנרת: לחץ נמוך (כחול), לחץ גבוה (אדום), החזר (אפור). איפה שקווים רק חוצים: גשר. איפה שמתחברים: נקודה -->
+        <path data-flow="low" d="M330 436 V252" class="cr-pipe cr-low" />
+        <path data-flow="hp" d="M330 220 V70" class="cr-pipe cr-hp" />
+        {INJ.map((x) => <path data-flow="hp" d={`M${x} 70 V112`} class="cr-pipe cr-hp cr-feed" />)}
+        <path data-flow="ret" d="M362 62 H396 V422" class="cr-pipe cr-ret" />
+        <path data-flow="ret" d={`M${INJ[0]} 120 h14 V92 ${[...INJ.slice(1), 330].map((x) => `H${x - 8} a8 8 0 0 1 16 0`).join(' ')} H396`} class="cr-pipe cr-ret" />
+        {INJ.slice(1).map((x) => <path d={`M${x} 120 h14 V92`} class="cr-pipe cr-ret" />)}
+        <path data-flow="ret" d="M368 238 H396" class="cr-pipe cr-ret" />
+        {[...INJ.slice(1).map((x) => [x + 14, 92]), [396, 92], [396, 238]].map(([x, y]) => <circle cx={x} cy={y} r="4" class="cr-join" />)}
+        <!-- חשמל: אות מהחיישן אל המחשב, ופיקוד מהמחשב אל שני השסתומים ואל כל מזרק -->
+        <path d="M30 62 H24 V272 H38" class="cr-sig" /><path d="M36 267 l8 5 l-8 5 Z" class="cr-arr" />
+        <path d="M44 290 H10 V12 H353 V38" class="cr-sig cr-sig-pcv" /><path d="M348 36 l5 8 l5 -8 Z" class="cr-arr" />
+        <path d="M266 282 H298" class="cr-sig cr-sig-mu" /><path d="M296 277 l8 5 l-8 5 Z" class="cr-arr" />
+        {INJ.map((x, i) => <g class="cr-wire" data-i={i}><path d={`M${x - 27} 262 V132 H${x - 14}`} class="cr-sig" /><path d={`M${x - 15} 127 l8 5 l-8 5 Z`} class="cr-arr" /></g>)}
         <!-- מכל ומשאבת הזנה -->
-        <g class="lab-hot" data-part="tank"><rect x="320" y="212" width="90" height="44" rx="6" class="cr-tank" /><rect x="321" y="234" width="88" height="21" rx="5" class="cr-fuel" /><text x="392" y="228" text-anchor="middle" class="cr-s">מכל</text></g>
-        <g class="lab-hot" data-part="lift"><circle cx="350" cy="236" r="9" class="cr-lift" /><path d="M345 236 h10 M350 231 v10" class="cr-lift-x" /></g>
-        <text x="350" y="272" text-anchor="middle" class="cr-s">משאבת הזנה</text>
+        <g class="lab-hot" data-part="tank"><rect x="288" y="412" width="124" height="50" rx="6" class="cr-tank" /><rect x="289" y="428" width="122" height="33" rx="5" class="cr-fuel" /><text x="378" y="451" text-anchor="middle" class="cr-s">מכל</text></g>
+        <path d="M330 436 V412 M396 412 V424" class="cr-dip" />
+        <g class="lab-hot" data-part="lift"><circle cx="330" cy="442" r="12" class="cr-lift" /><path d="M330 434 L337 446 H323 Z" class="cr-lift-x" /></g>
+        <text x="236" y="448" text-anchor="middle" class="cr-s">משאבת הזנה</text>
         <!-- מסנן עם מפריד מים -->
-        <g class="lab-hot" data-part="filter"><rect x="333" y="126" width="34" height="50" rx="5" class="cr-filter" /><path d="M338 134 H362 M338 141 H362 M338 148 H362 M338 155 H362" class="cr-pleat" /><rect x="334" y="163" width="32" height="12" rx="3" class="cr-water" /></g>
-        <text x="350" y="194" text-anchor="middle" class="cr-s">מסנן + מפריד מים</text>
+        <g class="lab-hot" data-part="filter"><rect x="311" y="346" width="38" height="48" rx="5" class="cr-filter" /><path d="M317 354 H343 M317 361 H343 M317 368 H343 M317 375 H343" class="cr-pleat" /><rect x="312" y="381" width="36" height="12" rx="3" class="cr-water" /></g>
+        <text x="242" y="372" text-anchor="middle" class="cr-s">מסנן סולר</text>
+        <text x="242" y="390" text-anchor="middle" class="cr-s">ומפריד מים</text>
+        <text x="256" y="340" text-anchor="middle" class="cr-s">צינור שקוף</text><path d="M300 335 H323" class="cr-lead" />
         <g class="cr-bubbles"></g>
-        <!-- משאבת לחץ גבוה ושסתום מינון -->
-        <g class="lab-hot" data-part="pump"><rect x="232" y="82" width="60" height="44" rx="6" class="cr-pump" /><text x="262" y="101" text-anchor="middle" class="cr-s cr-b">משאבת</text><text x="262" y="114" text-anchor="middle" class="cr-s">לחץ גבוה</text></g>
-        <g class="lab-hot" data-part="mu"><rect x="292" y="92" width="14" height="14" rx="2" class="cr-mu" /><rect x="294" y="98" width="10" height="3" class="cr-mu-gap" /></g>
-        <text x="335" y="84" text-anchor="middle" class="cr-s">שסתום מינון (MU)</text>
+        <!-- משאבת לחץ גבוה ושסתום מינון בכניסה אליה -->
+        <g class="lab-hot" data-part="pump"><rect x="292" y="218" width="76" height="42" rx="6" class="cr-pump" /><text x="330" y="236" text-anchor="middle" class="cr-s cr-b">משאבת</text><text x="330" y="253" text-anchor="middle" class="cr-s cr-b">לחץ גבוה</text></g>
+        <g class="lab-hot" data-part="mu"><rect x="300" y="266" width="50" height="34" fill="transparent" /><rect x="316" y="271" width="28" height="23" rx="2" class="cr-mu" /><rect x="329" y="272" width="2" height="21" class="cr-mu-gap" /><rect x="304" y="274" width="12" height="16" class="cr-coil" /><path d="M304 290 L316 274" class="cr-coil" /></g>
+        <text x="243" y="317" text-anchor="middle" class="cr-s">שסתום מינון MU</text>
         <!-- מסילה, חיישן, שסתום בקרת לחץ -->
-        <g class="lab-hot" data-part="rail"><rect x="44" y="36" width="236" height="16" rx="8" class="cr-rail" /></g>
+        <g class="lab-hot" data-part="rail"><rect x="44" y="51" width="302" height="22" rx="8" class="cr-rail" /></g>
         <g class="cr-dots"></g>
-        <text x="130" y="26" text-anchor="middle" class="cr-s cr-b">מסילה משותפת</text>
-        <text x="222" y="27" text-anchor="middle" class="cr-pv" dir="ltr">{Math.round(S0.P)} bar</text>
-        <g class="lab-hot" data-part="rps"><circle cx="36" cy="44" r="8" class="cr-rps" /><text x="36" y="47" text-anchor="middle" class="cr-xs" dir="ltr">P</text></g>
-        <text x="4" y="13" text-anchor="end" class="cr-s">חיישן לחץ (RPS)</text>
-        <text x="16" y="66" class="cr-xs cr-volt" dir="ltr">{rpsVolt(S0.P).toFixed(2)} V</text>
-        <g class="lab-hot" data-part="pcv"><rect x="280" y="38" width="14" height="12" rx="2" class="cr-pcv" /></g>
-        <text x="335" y="20" text-anchor="middle" class="cr-s">שסתום בקרת לחץ (PCV)</text>
-        <text x="362" y="60" text-anchor="middle" class="cr-s">החזר (leak-off)</text>
+        <text x="200" y="68" text-anchor="middle" class="cr-pv" dir="ltr">{Math.round(S0.P)} bar</text>
+        <text x="92" y="38" text-anchor="middle" class="cr-s cr-b">מסילה משותפת</text>
+        <g class="lab-hot" data-part="rps"><circle cx="41" cy="62" r="11" class="cr-rps" /><text x="41" y="67.5" text-anchor="middle" class="cr-xs" dir="ltr">P</text></g>
+        <text x="59" y="100" text-anchor="middle" class="cr-s">חיישן</text>
+        <text x="59" y="118" text-anchor="middle" class="cr-s">לחץ RPS</text>
+        <text x="59" y="138" text-anchor="middle" class="cr-xs cr-volt" dir="ltr">{rpsVolt(S0.P).toFixed(2)} V</text>
+        <g class="lab-hot" data-part="pcv"><rect x="338" y="38" width="32" height="38" fill="transparent" /><rect x="344" y="51" width="18" height="22" rx="2" class="cr-pcv" /><path d="M347 56 L354 62 L347 68 M354 57 V67" class="cr-seat" /><rect x="345" y="44" width="16" height="8" class="cr-coil" /></g>
+        <text x="262" y="38" text-anchor="middle" class="cr-s">שסתום בקרת לחץ PCV</text>
+        <text x="366" y="150" text-anchor="middle" class="cr-s">החזר</text>
+        <text x="366" y="168" text-anchor="middle" class="cr-s">למכל</text>
         <!-- צילינדרים ומזרקים -->
-        <rect x="48" y="112" width="170" height="48" rx="5" class="cr-head" />
-        {INJ.map((x, i) => <text x={x} y="154" text-anchor="middle" class="cr-xs">{i + 1}</text>)}
+        {INJ.map((x, i) => <g><path d={`M${x - 17} 160 V214 H${x + 17} V160`} class="cr-head" /><rect x={x - 16} y="190" width="32" height="23" class="cr-piston" /><text x={x} y="207" text-anchor="middle" class="cr-xs cr-b">{i + 1}</text></g>)}
         <g class="lab-hot" data-part="inj">
           {INJ.map((x, i) => (
             <g class="cr-inj" data-i={i}>
-              <path d={`M${x} 116 L${x - 13} 142 M${x} 116 L${x - 5} 145 M${x} 116 L${x + 5} 145 M${x} 116 L${x + 13} 142`} class="cr-spray" />
-              <rect x={x - 6} y="60" width="12" height="48" rx="3" class="cr-body" />
-              <rect x={x - 5} y="70" width="10" height="12" rx="2" class="cr-act" />
-              <path d={`M${x - 3} 108 L${x} 116 L${x + 3} 108 Z`} class="cr-tip" />
+              <path d={`M${x} 164 L${x - 13} 184 M${x} 164 L${x - 5} 187 M${x} 164 L${x + 5} 187 M${x} 164 L${x + 13} 184`} class="cr-spray" />
+              <rect x={x - 7} y="108" width="14" height="48" rx="3" class="cr-body" />
+              <rect x={x - 5} y="125" width="10" height="14" rx="2" class="cr-act" />
+              <path d={`M${x - 3} 156 L${x} 164 L${x + 3} 156 Z`} class="cr-tip" />
             </g>
           ))}
         </g>
-        <text x="133" y="176" text-anchor="middle" class="cr-s cr-injname">מזרקים (סולנואיד)</text>
+        <text x="59" y="186" text-anchor="middle" class="cr-s">מזרקים</text>
+        <text x="59" y="204" text-anchor="middle" class="cr-s cr-injname">סולנואיד</text>
         <!-- מחשב -->
-        <g class="lab-hot" data-part="ecu"><rect x="10" y="196" width="92" height="46" rx="6" class="cr-ecu" /><text x="56" y="215" text-anchor="middle" class="cr-s cr-b">מחשב מנוע</text><text x="56" y="230" text-anchor="middle" class="cr-s" dir="ltr">ECU</text></g>
-        <text x="4" y="258" text-anchor="end" class="cr-xs">סל"ד · דוושה · טמפ' · MAF</text>
-        <text x="164" y="220" text-anchor="middle" class="cr-xs cr-sigl">פיקוד מזרקים</text>
-        <text x="200" y="240" text-anchor="middle" class="cr-xs cr-sigl">פיקוד MU</text>
+        <g class="lab-hot" data-part="ecu"><rect x="44" y="262" width="222" height="38" rx="6" class="cr-ecu" /><text x="155" y="287" text-anchor="middle" class="cr-s cr-b">מחשב מנוע ECU</text></g>
+        <!-- מקרא: סוגי הקווים -->
+        {KEYS.map(([c, t], i) => <g transform={`translate(0 ${352 + i * 24})`}><path d="M172 -5 H148" class={c} /><text x="140" y="0" class="cr-s">{t}</text></g>)}
         <!-- מסך: גרף קצב הזרקה או מבחנות בדיקת החזר -->
+        <g transform="translate(0 194)">
         <rect x="8" y="280" width="404" height="208" rx="8" class="cr-scr" />
         <text x="404" y="296" class="cr-s cr-b cr-scr-t">קצב הזרקה · צילינדר 1</text>
         <text x="120" y="296" text-anchor="middle" class="cr-s cr-msg"></text>
@@ -100,7 +109,7 @@ const flow = url('/topic/97007/flowcharts/');
           {TICKS.map((t) => t === 0 ? <text x={X(t)} y="460" text-anchor="middle" class="cr-xs cr-tdcl">נמ"ע</text> : <text x={X(t)} y="460" text-anchor="middle" class="cr-xs" dir="ltr">{t}</text>)}
           <text x="404" y="480" class="cr-xs">מעלות ארכובה (°CA) · לפני נמ"ע ← → אחרי</text>
           <path class="cr-rate" d={PATH0} />
-          <g class="cr-lbl">{SH0.map((s) => <text x={X(s.soi + s.dur / 2)} y={Y(peak(s, Math.sqrt(S0.P / 2000))) - 6} text-anchor="middle" class="cr-xs cr-b">{NAME[s.kind]}</text>)}</g>
+          <g class="cr-lbl">{SH0.map((s) => <text x={X(s.soi + s.dur / 2) + { pilot: -30, main: 0, post: 34 }[s.kind]} y={Y(peak(s, Math.sqrt(S0.P / 2000))) - 6} text-anchor="middle" class="cr-xs cr-b">{NAME[s.kind]}</text>)}</g>
           <line x1="0" x2="0" y1="300" y2="446" class="cr-cur" />
         </g>
         <g class="cr-tubes">
@@ -114,11 +123,12 @@ const flow = url('/topic/97007/flowcharts/');
             </g>
           ))}
         </g>
+        </g>
       </svg>
       <figcaption class="lab-cap">
-        <span><b>שני צדדים:</b> משאבת ההזנה (lift pump) מביאה סולר בלחץ נמוך דרך המסנן ומפריד המים. משאבת הלחץ הגבוה מונעת מהמנוע ודוחסת את הסולר למסילה. <b>שסתום המינון</b> (MU, Metering Unit) קובע כמה סולר נכנס למשאבה, וכך את הלחץ.</span>
+        <span><b>שני צדדים:</b> משאבת ההזנה (lift pump) מביאה סולר בלחץ נמוך (בערך <bdi dir="ltr">4–5 bar</bdi>) דרך המסנן ומפריד המים. משאבת הלחץ הגבוה מונעת מהמנוע ודוחסת את הסולר למסילה: בערך <bdi dir="ltr">300 bar</bdi> בסרק ועד <bdi dir="ltr">2000 bar</bdi> בעומס מלא. <b>שסתום המינון</b> (MU, Metering Unit) קובע כמה סולר נכנס למשאבה, וכך את הלחץ.</span>
         <span><b>המחשב סוגר מעגל:</b> חיישן לחץ המסילה (RPS, Rail Pressure Sensor) מדווח בערך 0.5–4.5 V. המחשב משווה ללחץ הרצוי ומתקן ב־MU. <b>שסתום בקרת הלחץ</b> (PCV, Pressure Control Valve) מחזיר סולר למכל כשצריך להוריד לחץ מהר. <b>קו ההחזר</b> (אפור) אוסף עודפים משלושה מקומות: ממשאבת הלחץ הגבוה (סולר שגם מקרר ומשמן אותה), מהמסילה דרך ה־PCV, ומהמזרקים (leak-off).</span>
-        <span><b>הזרקות:</b> הלחץ במסילה לא תלוי בסל"ד, ולכן המחשב יכול להזריק כמה פעמים במחזור. מזרק <b>פייזו</b> נפתח ונסגר מהר יותר מ<b>סולנואיד</b>, ולכן אפשר הזרקות קטנות וצפופות יותר. ההדמיה מואטת, והערכים לדוגמה.</span>
+        <span><b>הזרקות:</b> הלחץ במסילה לא תלוי בסל"ד, ולכן המחשב יכול להזריק כמה פעמים במחזור. מזרק <b>פייזו</b> נפתח ונסגר מהר יותר מ<b>סולנואיד</b>, ולכן אפשר הזרקות קטנות וצפופות יותר. ההדמיה מואטת, והערכים לדוגמה. באיור: נקודה מסמנת חיבור בין צינורות, וגשר מסמן קו שעובר מעל צינור בלי להתחבר אליו.</span>
       </figcaption>
       <div class="meter cr-ctl" aria-label="פקדים">
         <label class="cr-row">עומס (דוושה) <input type="range" min="0" max="100" value="30" class="cr-load lab-theta"> <b class="cr-loadv" dir="ltr">30%</b></label>
@@ -182,7 +192,7 @@ const flow = url('/topic/97007/flowcharts/');
     const svg = root.querySelector<SVGSVGElement>('svg.cr')!;
     const q = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const NAME = { pilot: 'מקדימה', main: 'ראשית', post: 'מאוחרת' } as const;
-    const INJ = [70, 112, 154, 196];
+    const DX = { pilot: -30, main: 0, post: 34 } as const;
     const TDC = [0, 540, 180, 360]; // סדר הצתה 1-3-4-2: נמ"ע של כל צילינדר במחזור של 720°
     const X = (d: number) => 40 + ((d + 40) / 130) * 360;
     const Y = (v: number) => 446 - v * 110;
@@ -193,6 +203,7 @@ const flow = url('/topic/97007/flowcharts/');
       test: -1, testDone: false, t: 0, msg: '',
     };
     const inputs = (): Inputs => ({ load: st.crank ? 0 : st.load, rpm: st.crank ? 200 : st.rpm, fault: st.fault, bad: st.bad, type: st.type, regen: st.regen });
+    const wires = svg.querySelectorAll<SVGGElement>('.cr-wire');
     st.P = steady(inputs()).P;
     const rel = (a: number, i = 0) => ((a - TDC[i] + 360 + 7200) % 720) - 360; // זווית יחסית לנמ"ע של צילינדר i
 
@@ -244,13 +255,11 @@ const flow = url('/topic/97007/flowcharts/');
         svg.querySelector('.cr-rate')!.setAttribute('d', ratePath(list, P, st.type, X, Y));
         svg.querySelector('.cr-cmd')!.innerHTML = list.map((x) => `<rect x="${X(x.cmd).toFixed(1)}" y="305" width="${Math.max(1.5, X(x.cmd + x.cmdDur) - X(x.cmd)).toFixed(1)}" height="8"/>`).join('');
         const h = Math.sqrt(P / 2000);
-        let lastX = -99, lastY = 0;
-        svg.querySelector('.cr-lbl')!.innerHTML = list.map((x) => {
-          const lx = Math.min(392, Math.max(52, X(x.soi + x.dur / 2)));
-          let ly = Y(peak(x, h)) - 6;
-          if (lx - lastX < 40 && Math.abs(ly - lastY) < 12) ly = lastY - 12; // תוויות צפופות: לא על אותו גובה
-          lastX = lx; lastY = ly;
-          return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="cr-xs cr-b">${NAME[x.kind]}</text>`;
+        // תווית אחת לכל סוג: המקדימה משמאל לראשית והמאוחרת מימין, כדי שלא יעלו זו על זו
+        const np = list.filter((x) => x.kind === 'pilot').length;
+        svg.querySelector('.cr-lbl')!.innerHTML = list.filter((x, i) => list.findIndex((z) => z.kind === x.kind) === i).map((x) => {
+          const lx = Math.min(380, Math.max(52, X(x.soi + x.dur / 2) + DX[x.kind]));
+          return `<text x="${lx.toFixed(1)}" y="${(Y(peak(x, h)) - 6).toFixed(1)}" text-anchor="middle" class="cr-xs cr-b">${x.kind === 'pilot' && np > 1 ? 'שתי מקדימות' : NAME[x.kind]}</text>`;
         }).join('');
       }
       // סמן הזווית (רק כשהוא בתחום הגרף)
@@ -265,33 +274,35 @@ const flow = url('/topic/97007/flowcharts/');
         const cmd = list.some((x) => a >= x.cmd && a <= x.cmd + x.cmdDur);
         g.classList.toggle('on', on && !still());
         g.classList.toggle('cmd', cmd && !still());
+        wires[i].classList.toggle('on', cmd && !still());
         g.classList.toggle('bad', st.fault === 'inj' && i === st.bad && st.test >= 0);
       });
       // מסילה וחיישן
       const rail = svg.querySelector<SVGRectElement>('.cr-rail')!;
-      rail.style.fill = `hsl(0 ${50 + 40 * clamp(P / 2000)}% ${92 - 40 * clamp(P / 2000)}%)`;
+      rail.style.fill = `hsl(0 ${50 + 40 * clamp(P / 2000)}% ${92 - 30 * clamp(P / 2000)}%)`;
       svg.querySelector('.cr-pv')!.textContent = `${Math.round(P)} bar`;
       svg.querySelector('.cr-volt')!.textContent = `${rpsVolt(P).toFixed(2)} V`;
       const mu = st.crank ? 100 : s.mu;
-      svg.querySelector('.cr-mu-gap')!.setAttribute('width', String(1 + 9 * mu / 100));
-      svg.querySelector('.cr-injname')!.textContent = st.type === 'piezo' ? 'מזרקים (פייזו)' : 'מזרקים (סולנואיד)';
-      // בועות אוויר בצד הנמוך
-      const low = svg.querySelector<SVGPathElement>('#cr-p-low')!, L = low.getTotalLength();
+      const gap = svg.querySelector('.cr-mu-gap')!, gw = 2 + 12 * mu / 100;
+      gap.setAttribute('width', gw.toFixed(1)); gap.setAttribute('x', (330 - gw / 2).toFixed(1));
+      svg.querySelector('.cr-injname')!.textContent = st.type === 'piezo' ? 'פייזו' : 'סולנואיד';
+      // בועות אוויר: רק בקטעי הצינור הגלויים של הצד הנמוך, מתחת למסנן ומעליו
       let b = '';
-      if (st.fault === 'air') for (let k = 0; k < 7; k++) {
-        const pt = low.getPointAtLength((k * L / 7 + (still() ? 0 : st.t * 22)) % L);
-        b += `<circle cx="${(pt.x + (k % 2 ? 1.5 : -1.5)).toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${k % 3 ? 2.2 : 3}"/>`;
+      if (st.fault === 'air') for (let k = 0; k < 9; k++) {
+        const y = 432 - ((k * 18 + (still() ? 0 : st.t * 22)) % 136);
+        if ((y > 398 && y < 410) || (y > 299 && y < 342)) b += `<circle cx="${330 + (k % 2 ? 2 : -2)}" cy="${y.toFixed(1)}" r="${k % 3 ? 2.6 : 3.4}"/>`;
       }
       svg.querySelector('.cr-bubbles')!.innerHTML = b;
-      // זרימה בצנרת
+      // זרימה בצנרת: נקודות מהמקור אל היעד
       let d = '';
       if (!still()) {
         const run = !st.crank || P > 20;
-        for (const [id, cls, sp] of [['cr-p-low', 'cr-dl', 18], ['cr-p-hp', 'cr-dh', 30], ['cr-p-ret', 'cr-dr', 10]] as const) {
-          if (!run && id !== 'cr-p-low') continue;
-          const p = svg.querySelector<SVGPathElement>('#' + id)!, LL = p.getTotalLength();
-          const v = sp * (st.crank ? 0.3 : 0.4 + st.rpm / 3000);
-          for (let k = 0; k < Math.max(2, LL / 24); k++) {
+        const SP = { low: ['cr-dl', 18], hp: ['cr-dh', 30], ret: ['cr-dr', 10] } as const;
+        for (const p of svg.querySelectorAll<SVGPathElement>('[data-flow]')) {
+          const id = p.dataset.flow as keyof typeof SP, [cls, sp] = SP[id];
+          if ((!run && id !== 'low') || (id === 'low' && st.fault === 'air')) continue;
+          const LL = p.getTotalLength(), v = sp * (st.crank ? 0.3 : 0.4 + st.rpm / 3000);
+          for (let k = 0; k < Math.max(1, Math.floor(LL / 24)); k++) {
             const pt = p.getPointAtLength((k * 24 + st.t * v) % LL);
             d += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="2" class="${cls}"/>`;
           }
@@ -313,6 +324,9 @@ const flow = url('/topic/97007/flowcharts/');
       }
       svg.querySelector('.cr-msg')!.textContent = testing ? '' : st.msg;
       svg.classList.toggle('cr-bad', /לא מניע/.test(st.msg));
+      // הודעת התנעה ארוכה: באמצע הגרף, שריק כשאין הזרקה
+      const bad = !testing && svg.classList.contains('cr-bad'), msg = svg.querySelector('.cr-msg')!;
+      msg.setAttribute('x', bad ? '220' : '120'); msg.setAttribute('y', bad ? '385' : '296');
       // נתונים חיים
       const main = list.find((x) => x.kind === 'main');
       q('.cr-v-des').textContent = `${s.D} bar`;
@@ -501,19 +515,25 @@ const flow = url('/topic/97007/flowcharts/');
 <style is:global>
   .cr text:not([dir="ltr"]) { direction: rtl; }
   .cr .cr-pipe { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .cr .cr-low { stroke: #bfdbfe; stroke-width: 7; }
-  .cr .cr-hp { stroke: #fca5a5; stroke-width: 6; }
-  .cr .cr-feed { stroke-width: 4; }
-  .cr .cr-ret { stroke: #cbd5e1; stroke-width: 4; stroke-dasharray: 6 4; }
+  .cr .cr-low { stroke: #93c5fd; stroke-width: 8; }
+  .cr .cr-hp { stroke: #f87171; stroke-width: 6; }
+  .cr .cr-feed { stroke-width: 5; }
+  .cr .cr-ret { stroke: #94a3b8; stroke-width: 4; }
+  .cr .cr-lead { stroke: #64748b; stroke-width: 1.2; }
+  .cr .cr-join { fill: #64748b; }
+  .cr .cr-dip { fill: none; stroke: #94a3b8; stroke-width: 4; }
   .cr .cr-sig { fill: none; stroke: #6d28d9; stroke-width: 1.5; stroke-dasharray: 4 3; }
-  .cr .cr-sig-in { stroke: #7c3aed; }
-  .cr .cr-sigl { fill: #5b21b6; }
-  .cr .cr-dl { fill: #1d4ed8; } .cr .cr-dh { fill: #991b1b; } .cr .cr-dr { fill: #475569; }
+  .cr .cr-arr { fill: #6d28d9; }
+  .cr .cr-wire.on .cr-sig { stroke-width: 3.5; stroke-dasharray: none; }
+  .cr .cr-coil { fill: #ede9fe; stroke: #6d28d9; stroke-width: 1.3; }
+  .cr .cr-seat { fill: none; stroke: #7c2d12; stroke-width: 1.6; }
+  .cr .cr-piston { fill: #cbd5e1; stroke: #64748b; }
+  .cr .cr-dl { fill: #1d4ed8; } .cr .cr-dh { fill: #7f1d1d; } .cr .cr-dr { fill: #1e293b; }
   .cr .cr-bubbles circle { fill: #fff; stroke: #1d4ed8; stroke-width: 1.2; }
   .cr .cr-tank { fill: #f1f5f9; stroke: #475569; stroke-width: 1.5; }
   .cr .cr-fuel { fill: #fde68a; opacity: 0.7; }
   .cr .cr-lift { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.5; }
-  .cr .cr-lift-x { stroke: #1d4ed8; stroke-width: 1.5; }
+  .cr .cr-lift-x { fill: #1d4ed8; }
   .cr .cr-filter { fill: #fefce8; stroke: #475569; stroke-width: 1.5; }
   .cr .cr-pleat { stroke: #a16207; stroke-width: 1; }
   .cr .cr-water { fill: #7dd3fc; }
@@ -523,7 +543,7 @@ const flow = url('/topic/97007/flowcharts/');
   .cr .cr-rail { fill: #fecaca; stroke: #b91c1c; stroke-width: 2; }
   .cr .cr-rps { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; }
   .cr .cr-pcv { fill: #fef3c7; stroke: #b45309; stroke-width: 1.5; }
-  .cr .cr-head { fill: #e2e8f0; stroke: #64748b; }
+  .cr .cr-head { fill: #f8fafc; stroke: #64748b; stroke-width: 2; }
   .cr .cr-body { fill: #cbd5e1; stroke: #334155; stroke-width: 1.5; }
   .cr .cr-act { fill: #94a3b8; }
   .cr .cr-tip { fill: #334155; }
@@ -535,7 +555,7 @@ const flow = url('/topic/97007/flowcharts/');
   .cr .cr-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #334155; }
   .cr .cr-xs { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #3f4b5e; }
   .cr .cr-b { font-weight: 700; fill: #0f172a; }
-  .cr .cr-pv { font: 700 16px ui-monospace, Consolas, monospace; fill: #991b1b; }
+  .cr .cr-pv { font: 700 16px ui-monospace, Consolas, monospace; fill: #450a0a; }
   .cr .cr-volt { font-family: ui-monospace, Consolas, monospace; fill: #5b21b6; }
   .cr .cr-scr { fill: #f8fafc; stroke: #cbd5e1; }
   .cr .cr-axis { stroke: #475569; stroke-width: 1.5; }

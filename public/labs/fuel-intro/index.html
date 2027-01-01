@@ -21,39 +21,48 @@ header h1 { margin: 0; font-size: 1.15rem; }
 header p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 body[data-layout="figure"] header { display: none; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.tabs button { flex: 1 0 auto; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.tabs button { flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; color: var(--ink); }
 .tabs button b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #e7ebf1; margin-inline-end: 4px; font-size: .85em; }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected="true"] b { background: #fff; color: var(--ink); }
-main { flex: 1; min-height: 0; display: grid; grid-template-rows: auto auto; gap: 8px; }
-@media (min-width: 900px) { main { grid-template-columns: 1.55fr 1fr; grid-template-rows: 1fr; } }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:is(button, input):focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
+/* ברוחב מלא: שני הציורים זה ליד זה. בטלפון: קודם מעגל הדלק, מתחתיו ההפעלה, ואחריה הצילינדר */
+@media (min-width: 560px) { main { grid-template-columns: 1.15fr 1fr; grid-template-rows: minmax(0, 1fr); } .card svg { flex: 1 1 0; min-height: 0; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-height: 0; display: flex; flex-direction: column; }
 .card h2 { margin: 0 4px 2px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.card h2 small { color: var(--muted); font-weight: 400; font-size: .78rem; }
-svg { display: block; width: 100%; height: auto; flex: 1; min-height: 0; direction: ltr; }
+.card h2 small { color: var(--muted); font-weight: 400; font-size: .84rem; }
+svg { display: block; width: 100%; height: auto; flex: none; direction: ltr; }
+#cyl { transition: opacity .3s; } .wait #cyl { opacity: .55; } /* עד שהמנה מגיעה למזרק, הצילינדר מעומעם: רעיון אחד בכל פעם */
 svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
 .halo { paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
 .info { margin: 2px 4px 0; font-size: .84rem; color: var(--muted); }
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.bar button { min-height: 40px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+.bar button { min-height: 44px; min-width: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
 .bar button.primary { background: var(--ink); color: #fff; border-color: var(--ink); padding: 0 14px; }
-.bar input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ink); }
+.bar input[type=range] { flex: 1; min-width: 120px; min-height: 44px; accent-color: var(--ink); }
 .bar .t { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; min-width: 4.5em; }
 .reads { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; }
 .reads div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; text-align: center; min-width: 0; }
-.reads dt { font-size: .72rem; color: var(--muted); }
+.reads dt { font-size: .78rem; color: var(--muted); }
 .reads dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; overflow-wrap: anywhere; }
 .reads dd.P { color: #b45309; } .reads dd.E { color: var(--el); }
-@media (min-width: 900px) { #sys { max-height: 100%; } }
-@media (max-width: 560px) {
-  #app { padding: 4px; gap: 5px; }
+body[data-layout="figure"] .info { display: none; } /* ההסבר מופיע בדף השיעור, מתחת למודל */
+@media (max-width: 559px) {
+  #app { height: auto; padding: 4px; gap: 5px; }
+  main { display: contents; }
+  .card.fig1 { order: 1; } .bar { order: 2; } .card.fig2 { order: 3; } .reads { order: 4; }
   .reads { grid-template-columns: repeat(3, 1fr); }
-  .tabs button { padding: 4px 8px; font-size: .82rem; }
-  .info { font-size: .78rem; }
-  body[data-layout="figure"] .info { display: none; }
-  .card h2 { font-size: .88rem; }
-  .reads dd { font-size: .86rem; }
+  .tabs button { padding: 4px 8px; font-size: .84rem; }
+  .card h2 { font-size: .9rem; }
+  .reads dd { font-size: .88rem; }
+  body[data-layout="figure"] #app { height: 100%; padding: 2px; }
+  body[data-layout="figure"] .card { padding: 4px 2px; }
+  body[data-layout="figure"] .fig1 { flex: 344 1 0; } body[data-layout="figure"] .fig2 { flex: 321 1 0; }
+  body[data-layout="figure"] .card svg { flex: 1 1 0; min-height: 0; }
+  body[data-layout="figure"] .reads { display: none; } /* אותם ערכים מופיעים בדף השיעור, מתחת למודל */
 }
+@media (prefers-reduced-motion: reduce) { #cyl { transition: none; } }
 </style>
 </head>
 <body>
@@ -68,14 +77,14 @@ svg text { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
     <button role="tab" data-s="2" aria-selected="false"><b>3</b>בלי חזרה, אלקטרונית</button>
   </nav>
   <main>
-    <section class="card" aria-label="מערכת הדלק">
+    <section class="card fig1" aria-label="מערכת הדלק">
       <h2><span id="phaseName">מכל</span><small id="note"></small></h2>
-      <svg id="sys" viewBox="0 0 420 232" role="img" aria-label="משמאל למטה מכל דלק ובתוכו משאבה חשמלית עם מסננת. צינור כתום עולה מהמשאבה אל מסנן הדלק ומשם אל מסילת הדלק שמעל המנוע. ארבעה מזרקים יורדים מהמסילה אל המנוע. מחשב המנוע שולט במזרקים. בתצורה הראשונה וסת הלחץ בקצה המסילה וקו חזרה מחזיר את העודפים למכל, בשנייה הווסת בתוך המסנן, ובשלישית אין וסת: חיישן לחץ במסילה ומודול שמשנה את מהירות המשאבה."></svg>
+      <svg id="sys" viewBox="0 0 330 318" role="img" aria-label="משמאל למטה מכל דלק ובתוכו משאבה חשמלית עם מסננת. צינור כתום עולה מהמשאבה אל מסנן הדלק ומשם אל מסילת הדלק. ארבעה מזרקים יורדים מהמסילה, כל אחד אל תעלת היניקה של צילינדר אחד, וקו פיקוד נפרד מחבר כל מזרק למחשב המנוע. ליד כל נקודה כתוב הלחץ, והתחנה הפעילה מסומנת במספר ובשם. בתצורה הראשונה וסת הלחץ בקצה המסילה וקו חזרה מחזיר את העודפים למכל, בשנייה הווסת בתוך המסנן, ובשלישית אין וסת: חיישן לחץ במסילה ומודול שמשנה את מהירות המשאבה."></svg>
       <p class="info" id="scInfo"></p>
     </section>
-    <section class="card" aria-label="בתוך הצילינדר">
+    <section class="card fig2" id="cylCard" aria-label="בתוך הצילינדר">
       <h2><span id="cylTitle">צילינדר 1</span><small id="stroke"></small></h2>
-      <svg id="cyl" viewBox="0 0 240 232" role="img" aria-label="צילינדר אחד בחתך: משמאל צינור היניקה ומזרק שמרסס טיפות אל שסתום היניקה. הטיפות מתאדות ונכנסות עם האוויר לצילינדר. בדחיסה התערובת נדחסת, המצת מצית, הגזים הבוערים דוחפים את הבוכנה למטה, והטלטל מסובב את גל הארכובה. בפליטה הגזים יוצאים מימין."></svg>
+      <svg id="cyl" viewBox="0 0 240 214" role="img" aria-label="צילינדר אחד בחתך: משמאל צינור היניקה ומזרק שמרסס טיפות אל שסתום היניקה. הטיפות מתאדות ונכנסות עם האוויר לצילינדר. בדחיסה התערובת נדחסת, המצת מצית, הגזים הבוערים דוחפים את הבוכנה למטה, והטלטל מסובב את גל הארכובה. בפליטה הגזים יוצאים מימין."></svg>
     </section>
   </main>
   <div class="bar">
@@ -155,106 +164,112 @@ Object.defineProperty(SVGTextElement.prototype, 'textContent', {
     tcd.set.call(this, v);
   },
 });
-const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 8, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
-const pathPt = (p, u) => p.getPointAtLength(clamp(u, 0, 1) * p.getTotalLength());
+const lbl = (p, x, y, s, o = {}) => el('text', { x, y, 'font-size': o.size || 12.5, fill: o.fill || '#5b6576', 'text-anchor': o.anchor || 'middle', 'font-weight': o.bold ? 700 : 400, class: o.halo === false ? '' : 'halo' }, p, s);
 
 /* =========================================================================
    מערכת הדלק
    ========================================================================= */
 const sys = document.getElementById('sys');
 const D = {};
-const INJ = [284, 312, 340, 368];
+const INJ = [199, 228, 257, 286], INK = '#3a4152', EL = '#6d28d9';
+// צינור: דופן, דלק בפנים, וקווקוו שזז בכיוון הזרימה
+function pipe(p, d, color, w = 7) {
+  el('path', { d, fill: 'none', stroke: '#64748b', 'stroke-width': w + 3, 'stroke-linejoin': 'round' }, p);
+  el('path', { d, fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round' }, p);
+  return el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': w * 0.4, 'stroke-dasharray': '5 8', 'stroke-linecap': 'round' }, p);
+}
+const wire = (p, d) => el('path', { d, fill: 'none', stroke: EL, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, p);
+const head = (p, x, y, a, c = EL) => el('path', { d: 'M-5,-3.5 L2,0 L-5,3.5 Z', transform: `translate(${x} ${y}) rotate(${a})`, fill: c }, p);
+// כיתוב התחנה הפעילה: מקום הכיתוב, ונקודה שאליה מוביל הקו כשהכיתוב רחוק מהרכיב
+const TAG = [
+  { name: 'מכל', x: 94, y: 299 }, { name: 'משאבה', x: 94, y: 244, to: [53, 244] }, { name: 'מסנן', x: 130, y: 190 },
+  { name: 'מסילה', x: 218, y: 46 }, { name: 'מזרק', x: 88, y: 66, to: [193, 90] }, { name: 'צילינדר', x: 82, y: 96, to: [190, 150] },
+];
 (function build() {
   const s = sys;
-  D.hl = el('rect', { rx: 8, fill: 'none', stroke: '#b45309', 'stroke-width': 2, 'stroke-dasharray': '5 3' }, s);
   // מכל
-  el('rect', { x: 12, y: 112, width: 124, height: 92, rx: 12, fill: '#f7f8fb', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
-  el('path', { d: 'M13,146 Q40,142 74,146 T135,146 V192 Q135,203 124,203 H24 Q13,203 13,192 Z', fill: '#f6d27a', opacity: 0.85 }, s);
-  lbl(s, 100, 182, 'מכל דלק', { size: 8.5, bold: true, fill: '#1c2333' });
-  D.pTank = lbl(s, 100, 140, '', { size: 9, bold: true, fill: '#1c2333' });
-  // צינורות: הזנה, ושלושה קווי חזרה אפשריים
-  D.feed = el('path', { d: 'M49,186 V96 H240 V47 H300', fill: 'none', stroke: '#e0912f', 'stroke-width': 4, 'stroke-linejoin': 'round' }, s);
-  D.ret = [
-    el('path', { d: 'M403,36 V18 H22 V112', fill: 'none', stroke: '#e9b949', 'stroke-width': 3.4, 'stroke-linejoin': 'round' }, s),
-    el('path', { d: 'M186,88 V80 H22 V112', fill: 'none', stroke: '#e9b949', 'stroke-width': 3.4, 'stroke-linejoin': 'round' }, s),
-  ];
+  el('rect', { x: 10, y: 200, width: 122, height: 112, rx: 12, fill: '#f7f8fb', stroke: INK, 'stroke-width': 1.8 }, s);
+  el('path', { d: 'M11,228 Q40,223 72,228 T131,228 V300 Q131,311 120,311 H22 Q11,311 11,300 Z', fill: '#f6d27a', opacity: 0.85 }, s);
+  D.pTank = lbl(s, 100, 219, '', { bold: true, fill: '#1c2333' });
+  // צינורות: שני קווי חזרה אפשריים, והזנה
+  D.ret = [el('g', {}, s), el('g', {}, s)];
+  D.retD = [pipe(D.ret[0], 'M312,60 V26 H20 V222', '#f5d565', 5), pipe(D.ret[1], 'M92,150 V128 H20 V222', '#f5d565', 5)];
+  head(D.ret[0], 130, 26, 180, '#1c2333'); head(D.ret[0], 20, 150, 90, '#1c2333'); head(D.ret[1], 54, 128, 180, '#1c2333'); head(D.ret[1], 20, 180, 90, '#1c2333');
+  D.feed = pipe(s, 'M40,290 V160 H156 V70 H190', '#ee9a35');
+  head(s, 40, 182, -90, '#1c2333'); head(s, 66, 160, 0, '#1c2333'); head(s, 156, 112, -90, '#1c2333');
   // משאבה ומסננת
-  el('rect', { x: 36, y: 184, width: 26, height: 11, rx: 3, fill: '#fff', stroke: '#5b6576' }, s);
-  for (let k = 0; k < 6; k++) el('line', { x1: 39 + k * 4, y1: 185, x2: 39 + k * 4, y2: 194, stroke: '#9aa3b2', 'stroke-width': 0.8 }, s);
-  el('rect', { x: 40, y: 130, width: 18, height: 52, rx: 5, fill: '#cfd5df', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
+  el('rect', { x: 26, y: 289, width: 28, height: 13, rx: 3, fill: '#fff', stroke: INK, 'stroke-width': 1.2 }, s);
+  for (let k = 0; k < 6; k++) el('line', { x1: 30 + k * 4, y1: 291, x2: 30 + k * 4, y2: 300, stroke: '#64748b' }, s);
+  el('rect', { x: 28, y: 234, width: 24, height: 53, rx: 6, fill: '#cfd5df', stroke: INK, 'stroke-width': 1.6 }, s);
+  lbl(s, 40, 249, 'M', { bold: true, fill: '#1c2333', halo: false });
   D.rotor = el('g', {}, s);
-  el('circle', { cx: 49, cy: 160, r: 6, fill: '#eef1f6', stroke: '#3a4152', 'stroke-width': 0.8 }, D.rotor);
-  for (let k = 0; k < 3; k++) el('line', { x1: 49, y1: 160, x2: 49, y2: 155, stroke: '#3a4152', 'stroke-width': 1.2, transform: `rotate(${k * 120} 49 160)` }, D.rotor);
-  lbl(s, 49, 143, 'M', { size: 8, bold: true, fill: '#1c2333', halo: false });
-  lbl(s, 64, 158, 'משאבה', { size: 7.5, anchor: 'start', fill: '#1c2333' });
-  lbl(s, 66, 194, 'מסננת', { size: 7, anchor: 'start' });
-  D.pPump = lbl(s, 100, 108, '', { size: 9, bold: true, fill: '#b45309' });
-  // מסנן
-  el('rect', { x: 166, y: 88, width: 40, height: 16, rx: 6, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.2 }, s);
-  for (let k = 0; k < 7; k++) el('line', { x1: 172 + k * 4.6, y1: 90, x2: 172 + k * 4.6, y2: 102, stroke: '#9aa3b2', 'stroke-width': 0.8 }, s);
-  D.filtSpring = el('path', { d: 'M178,96 l3,-4 l3,8 l3,-8 l3,8 l3,-8 l3,4', fill: 'none', stroke: '#c2410c', 'stroke-width': 1.3 }, s);
-  lbl(s, 186, 115, 'מסנן דלק', { size: 7.5, fill: '#1c2333' });
-  D.filtReg = lbl(s, 186, 125, 'וסת בתוך המסנן', { size: 7, fill: '#c2410c' });
-  D.pFilt = lbl(s, 216, 84, '', { size: 9, bold: true, fill: '#b45309' });
-  // מנוע ומזרקים
-  el('rect', { x: 262, y: 72, width: 130, height: 56, rx: 6, fill: '#eef1f6', stroke: '#3a4152', 'stroke-width': 1.3 }, s);
+  el('circle', { cx: 40, cy: 266, r: 9, fill: '#eef1f6', stroke: INK }, D.rotor);
+  for (let k = 0; k < 3; k++) el('line', { x1: 40, y1: 266, x2: 40, y2: 258.5, stroke: INK, 'stroke-width': 1.8, transform: `rotate(${k * 120} 40 266)` }, D.rotor);
+  D.pPump = lbl(s, 50, 193, '', { bold: true, fill: '#b45309', anchor: 'start' });
+  // מסנן, ובתצורה 2 וסת בתוכו
+  el('rect', { x: 82, y: 146, width: 54, height: 28, rx: 8, fill: '#fff', stroke: INK, 'stroke-width': 1.8 }, s);
+  el('path', { d: 'M104,150 L108,170 L112,150 L116,170 L120,150 L124,170 L128,150', fill: 'none', stroke: '#8894a8', 'stroke-width': 1.8 }, s);
+  D.filtReg = el('g', {}, s);
+  el('path', { d: 'M92,150 V154 l-4,2 l8,3 l-8,3 l8,3 l-4,2 V170', fill: 'none', stroke: '#c2410c', 'stroke-width': 1.8 }, D.filtReg);
+  D.filtRegTxt = lbl(s, 110, 190, 'וסת', { fill: '#b83a0b' });
+  D.pFilt = lbl(s, 126, 141, '', { bold: true, fill: '#b45309' });
+  // מסילה
+  el('rect', { x: 184, y: 60, width: 120, height: 20, rx: 6, fill: '#f0a24a', stroke: '#7c2d12', 'stroke-width': 1.6 }, s);
+  D.pRail = lbl(s, 246, 74.5, '', { size: 13, bold: true, fill: '#3b1204', halo: false });
+  // צילינדרים, מזרקים וקו פיקוד לכל מזרק
+  D.wires = INJ.map((x) => { const g = el('g', {}, s); wire(g, `M${x - 14.5},196 V94 H${x - 9}`); head(g, x - 6, 94, 0); return g; });
   D.cylC = INJ.map((x, k) => {
-    const c = el('circle', { cx: x, cy: 102, r: 11, fill: '#fff', stroke: '#5b6576' }, s);
-    lbl(s, x, 105, `${k + 1}`, { size: 8, bold: true, fill: '#1c2333', halo: false });
+    // הזרקה לפתח: המזרק מרסס לתעלת היניקה (תכלת), ומשם דרך השסתום אל הצילינדר
+    el('rect', { x: x - 10, y: 105, width: 20, height: 23, fill: '#dbeafe', stroke: INK, 'stroke-width': 1.4 }, s);
+    const c = el('rect', { x: x - 10, y: 130, width: 20, height: 36, fill: '#f8fafc', stroke: INK, 'stroke-width': 1.6 }, s);
+    el('path', { d: `M${x},121 V128 M${x - 6},130 H${x + 6}`, stroke: INK, 'stroke-width': 2.4 }, s);
+    el('rect', { x: x - 9, y: 146, width: 18, height: 19, fill: '#cbd5e1' }, s);
+    lbl(s, x, 160, `${k + 1}`, { bold: true, fill: '#1c2333', halo: false });
     return c;
   });
-  lbl(s, 327, 124, 'מנוע', { size: 7.5, halo: false });
-  D.bus = el('path', { d: 'M244,160 H254 V64 H368', fill: 'none', stroke: '#7c3aed', 'stroke-width': 1, 'stroke-dasharray': '3 2' }, s);
-  D.spray = INJ.map((x) => el('path', { d: `M${x},70 L${x - 6},84 Q${x},88 ${x + 6},84 Z`, fill: '#f2c14e', opacity: 0 }, s));
+  D.spray = INJ.map((x) => el('path', { d: `M${x},107 L${x - 8},120 Q${x},125 ${x + 8},120 Z`, fill: '#d98e04', opacity: 0 }, s));
   INJ.forEach((x) => {
-    el('rect', { x: x - 4, y: 53, width: 8, height: 15, rx: 2, fill: '#dfe4ec', stroke: '#3a4152', 'stroke-width': 1 }, s);
-    el('rect', { x: x - 1.5, y: 67, width: 3, height: 4, fill: '#3a4152' }, s);
-    el('circle', { cx: x, cy: 64, r: 1.6, fill: '#7c3aed' }, s);
+    el('rect', { x: x - 5, y: 80, width: 10, height: 21, rx: 2, fill: '#dfe4ec', stroke: INK, 'stroke-width': 1.4 }, s);
+    el('path', { d: `M${x - 2.5},101 L${x},108 L${x + 2.5},101 Z`, fill: INK }, s);
   });
-  lbl(s, 250, 114, 'מזרקים', { size: 7.5, anchor: 'end', fill: '#7c3aed' });
-  // מסילה
-  el('rect', { x: 256, y: 40, width: 140, height: 14, rx: 5, fill: '#c2410c', stroke: '#7c2d12', 'stroke-width': 1 }, s);
-    lbl(s, 300, 34, 'מסילת דלק', { size: 7.5, fill: '#1c2333' });
-  // וסת בקצה המסילה (תצורה 1)
+  // תצורה 1: וסת בקצה המסילה, עם צינור ואקום מהסעפת
   D.regRail = el('g', {}, s);
-  el('rect', { x: 396, y: 36, width: 14, height: 22, rx: 4, fill: '#dfe4ec', stroke: '#3a4152', 'stroke-width': 1.1 }, D.regRail);
-  el('path', { d: 'M400,52 l6,-2 l-6,-2 l6,-2 l-6,-2 l6,-2', fill: 'none', stroke: '#c2410c', 'stroke-width': 1.1 }, D.regRail);
-  el('path', { d: 'M410,52 C418,58 414,70 392,78', fill: 'none', stroke: '#5b6576', 'stroke-width': 1, 'stroke-dasharray': '2 2' }, D.regRail);
-  lbl(D.regRail, 372, 34, 'וסת לחץ', { size: 7.5, fill: '#c2410c' });
-  lbl(D.regRail, 414, 92, 'ואקום', { size: 6.5, anchor: 'end' });
-  // חיישן לחץ, מודול משאבה וחיווט (תצורה 3)
+  el('path', { d: 'M314,84 V116 H296', fill: 'none', stroke: '#475569', 'stroke-width': 1.8, 'stroke-dasharray': '2 3' }, D.regRail);
+  el('rect', { x: 303, y: 55, width: 18, height: 30, rx: 4, fill: '#dfe4ec', stroke: INK, 'stroke-width': 1.6 }, D.regRail);
+  el('path', { d: 'M304,68 H320 M312,68 V71 l-4,1.5 l8,2.5 l-8,2.5 l8,2.5 l-4,1.5 V84', fill: 'none', stroke: '#c2410c', 'stroke-width': 1.5 }, D.regRail);
+  lbl(D.regRail, 283, 49, 'וסת לחץ', { fill: '#b83a0b' });
+  lbl(D.regRail, 330, 142, 'סעפת', { size: 11.9, anchor: 'end', fill: '#1c2333' });
+  // תצורה 3: חיישן לחץ, מודול משאבה וחיווט
   D.elec = el('g', {}, s);
-  el('path', { d: 'M388,40 V24 H222 V150', fill: 'none', stroke: '#7c3aed', 'stroke-width': 1, 'stroke-dasharray': '3 2' }, D.elec);
-  el('rect', { x: 382, y: 30, width: 12, height: 10, rx: 2, fill: '#ede9fe', stroke: '#7c3aed' }, D.elec);
-  lbl(D.elec, 372, 20, 'חיישן לחץ', { size: 7, fill: '#7c3aed' });
-  el('path', { d: 'M196,150 V138 M150,127 H64 V140 H58', fill: 'none', stroke: '#7c3aed', 'stroke-width': 1, 'stroke-dasharray': '3 2' }, D.elec);
-  el('rect', { x: 150, y: 117, width: 64, height: 20, rx: 4, fill: '#ede9fe', stroke: '#7c3aed' }, D.elec);
-  lbl(D.elec, 182, 130, 'מודול משאבה', { size: 7, fill: '#5b21b6', halo: false });
-  D.volt = lbl(D.elec, 100, 124, '', { size: 8.5, bold: true, fill: '#7c3aed' });
+  wire(D.elec, 'M312,70 H323 V210 H318'); head(D.elec, 316, 210, 180);
+  el('rect', { x: 302, y: 62, width: 13, height: 16, rx: 2, fill: '#ede9fe', stroke: EL, 'stroke-width': 1.5 }, D.elec);
+  lbl(D.elec, 284, 49, 'חיישן לחץ', { fill: '#5b21b6' });
+  wire(D.elec, 'M246,224 V240'); head(D.elec, 246, 243, 90);
+  wire(D.elec, 'M182,262 H58'); head(D.elec, 54, 262, 180);
+  el('rect', { x: 182, y: 246, width: 130, height: 30, rx: 6, fill: '#ede9fe', stroke: EL, 'stroke-width': 1.5 }, D.elec);
+  lbl(D.elec, 247, 265.5, 'מודול משאבה', { bold: true, fill: '#4c1d95', halo: false });
+  D.volt = lbl(D.elec, 157, 256, '', { bold: true, fill: '#5b21b6' });
   // מחשב
-  el('rect', { x: 168, y: 150, width: 76, height: 32, rx: 6, fill: '#1c2333' }, s);
-  lbl(s, 206, 164, 'מחשב המנוע', { size: 7.5, bold: true, fill: '#fff', halo: false });
-  lbl(s, 206, 175, 'ECU', { size: 7, fill: '#c9ced8', halo: false });
-  // תוויות קו חזרה ומצב
-  D.retTxt = lbl(s, 210, 14, '', { size: 8, bold: true, fill: '#a16207' });
-  D.load = lbl(s, 327, 142, '', { size: 8.5, bold: true, fill: '#1c2333' });
-  // נקודות זרימה ומנת דלק מודגשת
-  D.fdots = Array.from({ length: 16 }, () => el('circle', { r: 1.5, fill: '#fff' }, s));
-  D.rdots = Array.from({ length: 12 }, () => el('circle', { r: 1.3, fill: '#fff' }, s));
+  el('rect', { x: 180, y: 196, width: 134, height: 28, rx: 6, fill: '#1c2333' }, s);
+  lbl(s, 247, 214.5, 'מחשב מנוע ECU', { bold: true, fill: '#fff', halo: false });
+  // קו חזרה, ומצב הדוושה
+  D.retTxt = lbl(s, 0, 0, '', { fill: '#854d0e', bold: true });
+  D.load = lbl(s, 238, 301, '', { bold: true, fill: '#1c2333' });
+  // מנת דלק מודגשת, וכיתוב התחנה הפעילה
   D.pk = el('g', {}, s);
-  el('circle', { r: 6, fill: '#f2c14e', stroke: '#b45309', 'stroke-width': 1.6 }, D.pk);
-  el('circle', { r: 2, fill: '#fff' }, D.pk);
-  D.pRail = lbl(s, 352, 51, '', { size: 9, bold: true, fill: '#fff', halo: false });
-  // מקרא
-  const lg = [['#e0912f', 'דלק בלחץ', ''], ['#e9b949', 'עודפים חוזרים', ''], ['#7c3aed', 'חשמל', '3 2']];
-  lg.forEach(([c, t, dash], k) => { const x = 412 - k * 66; el('line', { x1: x - 14, y1: 222, x2: x, y2: 222, stroke: c, 'stroke-width': dash ? 1.4 : 3.4, 'stroke-dasharray': dash }, s); lbl(s, x - 18, 225, t, { size: 7, anchor: 'end' }); });
-  lbl(s, 150, 225, 'מספרים לדוגמה', { size: 7, anchor: 'end' });
-  D.state = el('g', {}, s);
-  D.stateBg = el('rect', { x: 268, y: 192, width: 140, height: 18, rx: 9, fill: '#eef1f6', stroke: '#c9ced8' }, D.state);
-  D.stateTxt = lbl(D.state, 338, 204.5, '', { size: 8, bold: true, fill: '#1c2333', halo: false });
+  el('circle', { r: 7.5, fill: '#ffd54a', stroke: '#7c2d12', 'stroke-width': 2.2 }, D.pk);
+  D.tag = TAG.map((t, k) => {
+    const g = el('g', {}, s), w = t.name.length * 7 + 32, c = ST[k].color;
+    if (t.to) { const x0 = t.to[0] > t.x ? t.x + w / 2 : t.x - w / 2; el('path', { d: `M${x0},${t.y} L${t.to[0]},${t.to[1]}`, stroke: '#fff', 'stroke-width': 4.5 }, g); el('path', { d: `M${x0},${t.y} L${t.to[0]},${t.to[1]}`, stroke: c, 'stroke-width': 1.8 }, g); el('circle', { cx: t.to[0], cy: t.to[1], r: 2.6, fill: c }, g); }
+    el('rect', { x: t.x - w / 2, y: t.y - 10, width: w, height: 20, rx: 10, fill: '#fff', stroke: c, 'stroke-width': 1.8 }, g);
+    el('circle', { cx: t.x + w / 2 - 10, cy: t.y, r: 7.6, fill: c }, g);
+    lbl(g, t.x + w / 2 - 10, t.y + 4.2, `${k + 1}`, { size: 12, bold: true, fill: '#fff', halo: false });
+    lbl(g, t.x - 8, t.y + 4.4, t.name, { bold: true, fill: '#1c2333', halo: false });
+    return g;
+  });
 })();
 // מסלול מנת הדלק, תחנה אחרי תחנה
-const WP = [[96, 182], [49, 190], [49, 150], [49, 96], [166, 96], [206, 96], [240, 96], [240, 47], [284, 47], [284, 70], [284, 82]];
+const WP = [[112, 262], [40, 296], [40, 262], [40, 160], [82, 160], [136, 160], [156, 160], [156, 70], [199, 70], [199, 100], [199, 140]];
 const SEG = [[0, 1], [1, 3], [3, 5], [5, 8], [8, 10]];
 function along(a, b, u) {
   let L = 0; const ls = [];
@@ -263,7 +278,6 @@ function along(a, b, u) {
   for (let k = a; k < b; k++) { const d = ls[k - a]; if (r <= d) { const f = d ? r / d : 0; return [WP[k][0] + (WP[k + 1][0] - WP[k][0]) * f, WP[k][1] + (WP[k + 1][1] - WP[k][1]) * f]; } r -= d; }
   return WP[b];
 }
-const HL = [[8, 108, 132, 100], [32, 124, 34, 74], [160, 82, 52, 28], [250, 28, 166, 32], [272, 50, 110, 40], [258, 68, 138, 64]];
 const inject = (th, k) => { const ph = ((th - k * 180) % 720 + 720) % 720; return ph > 20 && ph < 150; };   // סדר 1-3-4-2 (מקורב)
 const ORDER = [0, 3, 1, 2];                       // היסט של כל צילינדר בחצאי סיבוב לפי סדר ההצתה 1-3-4-2
 function drawSys(s, S, i) {
@@ -275,26 +289,29 @@ function drawSys(s, S, i) {
   D.ret[0].style.display = i === 0 ? '' : 'none';
   D.ret[1].style.display = i === 1 ? '' : 'none';
   D.regRail.style.display = i === 0 ? '' : 'none';
-  D.filtSpring.style.display = D.filtReg.style.display = i === 1 ? '' : 'none';
+  D.filtReg.style.display = D.filtRegTxt.style.display = i === 1 ? '' : 'none';
   D.elec.style.display = i === 2 ? '' : 'none';
   D.volt.textContent = i === 2 ? `${f(s.volt)} V` : '';
-  D.retTxt.setAttribute('x', i === 0 ? 210 : 104); D.retTxt.setAttribute('y', i === 0 ? 13 : 75);
-  D.retTxt.textContent = s.ret > 0 ? `חזרה למכל: ${s.ret.toFixed(0)} L/h · ≈0 bar` : '';
-  D.load.textContent = s.load > 0.5 ? `לוחצים על הדוושה · ${s.rpm.toFixed(0)} rpm` : s.load > 0.02 ? `${s.rpm.toFixed(0)} rpm` : `סרק · ${s.rpm.toFixed(0)} rpm`;
-  // משאבה מסתובבת לפי הספיקה
-  D.rotor.setAttribute('transform', `rotate(${(s.fd * 900) % 360} 49 160)`);
-  D.fdots.forEach((d, k) => { const p = pathPt(D.feed, ((k / 16 + s.fd) % 1 + 1) % 1); d.setAttribute('cx', p.x); d.setAttribute('cy', p.y); });
-  const rp = i === 0 ? D.ret[0] : D.ret[1];
-  D.rdots.forEach((d, k) => { const on = s.ret > 0; d.style.display = on ? '' : 'none'; if (!on) return; const p = pathPt(rp, ((k / 12 + s.rt) % 1 + 1) % 1); d.setAttribute('cx', p.x); d.setAttribute('cy', p.y); });
-  D.spray.forEach((sp, k) => sp.setAttribute('opacity', inject(s.th, ORDER[k]) ? 0.35 + 0.5 * (0.4 + 0.6 * s.load) : 0));
-  D.cylC.forEach((c, k) => c.setAttribute('fill', s.st === 5 && k === 0 ? '#fde2c8' : '#fff'));
-  // מנת הדלק המודגשת
+  D.retTxt.setAttribute('x', i === 0 ? 150 : 58); D.retTxt.setAttribute('y', i === 0 ? 15 : 119);
+  D.retTxt.textContent = i < 2 ? (i === 0 ? `חוזר למכל ${s.ret.toFixed(0)} L/h` : `חוזר ${s.ret.toFixed(0)} L/h`) : '';
+  D.load.textContent = s.load > 0.5 ? `דוושה לחוצה · ${s.rpm.toFixed(0)} rpm` : s.load > 0.02 ? `${s.rpm.toFixed(0)} rpm` : `סרק · ${s.rpm.toFixed(0)} rpm`;
+  // המשאבה מסתובבת והקווקוו זז לפי הספיקה
+  D.rotor.setAttribute('transform', `rotate(${(s.fd * 900) % 360} 40 266)`);
+  D.feed.setAttribute('stroke-dashoffset', -(s.fd * 325) % 1300);
+  D.retD.forEach((d) => d.setAttribute('stroke-dashoffset', -(s.rt * 325) % 1300));
+  INJ.forEach((_, k) => {                            // מזרק פתוח: ריסוס, וקו הפיקוד שלו מודגש
+    const on = inject(s.th, ORDER[k]), p = D.wires[k].firstChild;
+    D.spray[k].setAttribute('opacity', on ? 0.5 + 0.5 * s.load : 0);
+    p.setAttribute('stroke-width', on ? 3.2 : 1.6); p.setAttribute('stroke-dasharray', on ? 'none' : '4 3');
+  });
+  D.cylC.forEach((c, k) => c.setAttribute('fill', s.st === 5 && k === 0 ? '#fdd9c0' : '#f8fafc'));
+  // מנת הדלק המודגשת וכיתוב התחנה
   const st = s.st, u = (s.t - st * STN) / STN;
   if (st < 5) { const [x, y] = along(SEG[st][0], SEG[st][1], sm(0.1, 0.9, u)); D.pk.setAttribute('transform', `translate(${x} ${y}) scale(${st === 4 && u > 0.6 ? 1 - (u - 0.6) * 1.5 : 1})`); D.pk.style.display = ''; }
   else D.pk.style.display = 'none';
-  const h = HL[st]; D.hl.setAttribute('x', h[0]); D.hl.setAttribute('y', h[1]); D.hl.setAttribute('width', h[2]); D.hl.setAttribute('height', h[3]);
-  const P = ST[st]; D.hl.setAttribute('stroke', P.color);
-  D.stateTxt.textContent = `שלב ${st + 1} מתוך 6 · ${P.name}`; D.stateBg.setAttribute('stroke', P.color);
+  D.tag.forEach((g, k) => { g.style.display = k === st ? '' : 'none'; });
+  D.filtRegTxt.style.display = i === 1 && st !== 2 ? '' : 'none';
+  document.getElementById('cylCard').classList.toggle('wait', st < 4);
 }
 
 /* =========================================================================
@@ -312,8 +329,8 @@ const CX = 120, CY = TOP + 11 + R + L;            // מרכז גל הארכוב�
   el('path', { d: 'M6,38 H92 L100,56 M6,54 H90', fill: 'none', stroke: '#9aa3b2', 'stroke-width': 0.8 }, s);
   C.intakeAir = el('path', { d: 'M6,40 H92 L100,56 H90 L86,52 H6 Z', fill: '#dbeafe', opacity: 0.8 }, s);
   C.exhGas = el('path', { d: 'M234,40 H148 L140,56 H150 L154,52 H234 Z', fill: '#9aa3b2', opacity: 0 }, s);
-  lbl(s, 28, 50, 'אוויר', { size: 7.5, fill: '#2f6fd6' });
-  lbl(s, 204, 30, 'פליטה', { size: 7.5 });
+  lbl(s, 28, 50, 'אוויר', { size: 9.4, fill: '#2f6fd6' });
+  lbl(s, 204, 30, 'פליטה', { size: 9.4 });
   // צילינדר
   el('rect', { x: 78, y: 58, width: 84, height: 82, fill: '#fff', stroke: '#3a4152', 'stroke-width': 1.4 }, s);
   C.gas = el('rect', { x: 79, y: 59, width: 82, height: 10, fill: '#f6d27a', opacity: 0 }, s);
@@ -324,12 +341,12 @@ const CX = 120, CY = TOP + 11 + R + L;            // מרכז גל הארכוב�
   C.vEx = el('path', { d: '', fill: '#5b6576' }, s);
   el('rect', { x: 115, y: 20, width: 10, height: 36, rx: 2, fill: '#f1f3f7', stroke: '#3a4152' }, s);
   el('rect', { x: 117, y: 12, width: 6, height: 9, fill: '#3a4152' }, s);
-  lbl(s, 128, 16, 'מצת', { size: 7, anchor: 'start' });
+  lbl(s, 128, 16, 'מצת', { size: 9.4, anchor: 'start' });
   C.spark = el('path', { d: 'M120,58 l-6,7 l5,-1 l-3,8 l9,-10 l-5,1 l4,-6 z', fill: '#facc15', stroke: '#b45309', 'stroke-width': 0.6, opacity: 0 }, s);
   // מזרק בתעלת היניקה
   el('path', { d: 'M40,8 L52,8 L66,34 L58,38 Z', fill: '#dfe4ec', stroke: '#3a4152', 'stroke-width': 1 }, s);
   el('circle', { cx: 47, cy: 13, r: 1.8, fill: '#7c3aed' }, s);
-  lbl(s, 36, 12, 'מזרק', { size: 7, anchor: 'end', fill: '#7c3aed' });
+  lbl(s, 36, 12, 'מזרק', { size: 9.4, anchor: 'end', fill: '#7c3aed' });
   C.drops = Array.from({ length: 16 }, () => el('circle', { r: 1.4, fill: '#d97706', opacity: 0 }, s));
   // בוכנה, טלטל וארכובה
   C.crank = el('g', {}, s);
@@ -346,9 +363,9 @@ const CX = 120, CY = TOP + 11 + R + L;            // מרכז גל הארכוב�
   C.rot = el('path', { d: `M${CX + 30},${CY - 12} A32,32 0 0 1 ${CX + 22},${CY + 23}`, fill: 'none', stroke: '#1c2333', 'stroke-width': 1.3, 'marker-end': 'url(#ah)' }, s);
   const defs = el('defs', {}, s); const m = el('marker', { id: 'ah', viewBox: '0 0 6 6', refX: 3, refY: 3, markerWidth: 5, markerHeight: 5, orient: 'auto' }, defs);
   el('path', { d: 'M0,0 L6,3 L0,6 Z', fill: '#1c2333' }, m);
-  lbl(s, CX + 36, CY + 36, 'גל ארכובה', { size: 7.5, anchor: 'start' });
-  C.cap1 = lbl(s, 120, 226, '', { size: 7.5, bold: true, fill: '#1c2333' });
-  C.dropTxt = lbl(s, 20, 76, '', { size: 7, anchor: 'start', fill: '#b45309' });
+  lbl(s, CX + 38, CY + 34, 'גל ארכובה', { size: 9.4, anchor: 'start' });
+  C.cap1 = lbl(s, 120, 208, '', { size: 9.4, bold: true, fill: '#1c2333' });
+  C.dropTxt = lbl(s, 14, 76, '', { size: 9.4, anchor: 'start', fill: '#b45309' });
 })();
 const STROKES = [
   { name: 'יניקה', text: 'שסתום היניקה פתוח והבוכנה יורדת. אוויר נכנס, והטיפות מהמזרק מתאדות בדרך ונכנסות איתו.' },
@@ -447,7 +464,7 @@ function render() {
   drawSys(s, S, cur);
   const k = drawCyl(s);
   const P = ST[s.st];
-  document.getElementById('phaseName').textContent = P.name;
+  document.getElementById('phaseName').textContent = `שלב ${s.st + 1} מתוך 6: ${P.name}`;
   document.getElementById('phaseName').style.color = P.color;
   document.getElementById('note').textContent = S.title;
   document.getElementById('stroke').textContent = `מהלך ${STROKES[k].name} · מואט מאוד`;
