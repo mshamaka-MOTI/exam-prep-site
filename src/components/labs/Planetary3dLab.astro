@@ -3,6 +3,28 @@
 // מצבי המפתח הם פקודות (cmd) ולא זוויות: המנגנון קופץ ישר לצירוף של כניסה, יציאה ובלם (model.command).
 // יחסי ההעברה מחושבים במודל ממספרי השיניים (planetary-math.js), והמספרים כאן תואמים להם: שמש 30, טבעת 78.
 import Lab3d from './Lab3d.astro';
+import Flat3d from './Flat3d.astro';
+import { MODES } from '../../lib/planetary-flat';
+import { Z, TC, meshExternal, meshInternal } from '../../../public/labs/planetary-3d/js/planetary-math.js';
+// התרשים השטוח: מבט מלפנים וחתך סכמטי, כמו שמציירים בבחינה. זוויות נמדדות מלמעלה נגד כיוון השעון, כמו במבט על המודל מצד הצירים.
+const M = 2.7, CX = 180, CY = 126, OUT = 122;            // מודול השן בציור, מרכז, ורדיוס חיצוני של הטבעת
+const A = (M * (Z.s + Z.p)) / 2, PL = [0, 120, 240];     // מרחק המזלות מהמרכז והזוויות שלהם
+const at = (r: number, deg: number, x = CX, y = CY) => `${(x - r * Math.sin((deg * Math.PI) / 180)).toFixed(1)} ${(y - r * Math.cos((deg * Math.PI) / 180)).toFixed(1)}`;
+/** גלגל שיניים: z שיניים, מרכז השן ב־TC של הפסיעה (כמו במודל). inner: שיניים פנימיות */
+const gear = (z: number, beta: number, x = CX, y = CY, inner = false) => {
+  const r = (M * z) / 2, p = 360 / z, q = inner ? -1 : 1, root = r - q * 1.2 * M, tip = r + q * 0.9 * M;
+  return 'M' + Array.from({ length: z }, (_, k) => { const c = beta + (k + TC) * p; return [[root, -0.3], [tip, -0.13], [tip, 0.13], [root, 0.3]].map(([rr, f]) => at(rr, c + f * p, x, y)).join('L'); }).join('L') + 'Z';
+};
+const sun = gear(Z.s, 0), pb = PL.map((a) => meshExternal(a, Z.s, Z.p, 0));
+const ring = `M${CX - OUT} ${CY}a${OUT} ${OUT} 0 1 0 ${2 * OUT} 0a${OUT} ${OUT} 0 1 0 ${-2 * OUT} 0Z` + gear(Z.r, meshInternal(0, Z.p, Z.r, pb[0]), CX, CY, true);
+const pc = PL.map((a) => at(A, a).split(' ').map(Number));
+const LB = { s: [315, 18, 'שמש', Z.s], c: [47, 18, 'נושא', ''], r: [318, 207, 'טבעת', Z.r] } as const;
+const SD = { s: [330, 110, 156], c: [306, 184, 201], r: [48, 112, 156] } as const;
+// בלם: הקו מבית התיבה, הלחי, והמקום שבו היא נוגעת באלמנט. ואחר כך החצים בקצות הצירים: [x, y, כיוון החוצה]
+const BR = { r: [150, 47], c: [215, 79], s: [285, 79] } as const;
+const AR = { s: [334, 130, 1], c: [243, 187, 1], r: [26, 130, -1] } as const;
+const K = ['s', 'c', 'r'] as const, NM = { s: 'שמש', c: 'נושא', r: 'טבעת' };
+const both = (d: (y: (v: number) => number) => string) => d((v) => 130 - v) + d((v) => 130 + v); // החצי העליון והתחתון של החתך
 ---
 <Lab3d
   id="planetary-3d"
@@ -56,4 +78,134 @@ import Lab3d from './Lab3d.astro';
       { id: '737919/practice/typ-05', t: 'מפצל הספק' },
     ],
   }}
-/>
+>
+  <Flat3d name="planetary" title="כך מציירים את הממסרה בבחינה" group="מצב הממסרה" states={MODES.map((m) => ({ b: m.b }))}>
+    <div class="pg-two">
+      <div>
+        <p class="pg-h">מבט מלפנים</p>
+        <svg viewBox="0 0 360 252" role="img" direction="rtl" aria-label="ממסרה פלנטרית במבט מלפנים: גלגל שמש במרכז, שלושה מזלות סביבו על הפינים של נושא המזלות, וטבעת עם שיניים פנימיות מסביב. חצים מראים את כיוון הסיבוב של כל אלמנט, וחץ ארוך יותר הוא מהירות גבוהה יותר. אלמנט בלום מסומן בקווים אלכסוניים אדומים.">
+          <defs><pattern id="pg-hx" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H7V7H0Z" fill="#fff" fill-opacity="0.7" /><path d="M0 0V7" stroke="#dc2626" stroke-width="5" /></pattern></defs>
+          <path class="pg-r" fill-rule="evenodd" d={ring} />
+          <circle class="pg-c" cx={CX} cy={CY} r={A + 11} />
+          <path class="pg-held off" data-h="r" fill-rule="evenodd" d={ring} /><circle class="pg-held off" data-h="c" cx={CX} cy={CY} r={A + 11} />
+          <path class="pg-s" d={sun} /><path class="pg-held off" data-h="s" d={sun} />
+          <circle class="pg-sh" cx={CX} cy={CY} r="9" />
+          {pc.map(([x, y], k) => <><path class="pg-p" d={gear(Z.p, pb[k], x, y)} /><circle class="pg-pin" cx={x} cy={y} r="6.5" /><path class="pg-a p" data-p={k} data-x={x} data-y={y} /></>)}
+          {K.map((k) => <path class={`pg-a ${k}`} data-a={k} />)}
+          <path class="pg-ld w" d={`M${at(133, 300)}L${at(33, 300)}M${at(133, 60)}L${at(60, 60)}M62 196L92 177M288 192L277 184`} /><path class="pg-ld" d={`M${at(133, 300)}L${at(33, 300)}M${at(133, 60)}L${at(60, 60)}M62 196L92 177M288 192L277 184`} />
+          {K.map((k) => <g data-l={k}>
+            <text class="m b" x={LB[k][0]} y={LB[k][1]}>{NM[k]}{LB[k][3] && ` · ${LB[k][3]}`}</text>
+            <text class="m b pg-role" x={LB[k][0]} y={LB[k][1] + 17}></text>
+            <text class="m pg-n" x={LB[k][0]} y={LB[k][1] + 34}></text>
+            <path class="pg-fix off" d="M-7 0H7M-6 0L-10 6M0 0L-4 6M6 0L2 6" transform={`translate(${LB[k][0] - 35} ${LB[k][1] + 10})`} />
+          </g>)}
+          <text class="m b" x="44" y="212">3 מזלות</text><text class="m" x="44" y="229">{`${Z.p} שיניים`}</text>
+        </svg>
+      </div>
+      <div>
+        <p class="pg-h">חתך צד סכמטי</p>
+        <svg viewBox="0 0 360 226" role="img" direction="rtl" aria-label="חתך צד סכמטי של הממסרה הפלנטרית: ציר השמש יוצא ימינה, סביבו הציר החלול של נושא המזלות, וציר הטבעת יוצא שמאלה. לכל אלמנט יש בלם שמחבר אותו לבית התיבה. הבלם הסגור אדום ונוגע באלמנט. בממסרה היברידית אין בלמים. חצים מראים איפה ההספק נכנס ואיפה הוא יוצא.">
+          <g class="pg-bk"><path class="pg-hs" d={'M60 22H312' + Array.from({ length: 25 }, (_, k) => `M${62 + k * 10} 22l8 -10`).join('')} /><text class="m" x="86" y="39">בית התיבה</text>
+            <path class="pg-l s" d="M285 130V84M272 84H298" /><path class="pg-l c" d="M215 120V84M202 84H228" />
+            {K.map((k) => <g class="pg-br" data-b={k}><path class="pg-rod" /><path class="pg-pad" d="M-14 0H14" /><text class="m b off" x={BR[k][0] + 24} y="44">בלם</text></g>)}
+          </g>
+          <path class="pg-ax" d="M4 130H356" />
+          <path class="pg-l r" d={both((y) => `M164 ${y(77.5)}H95V${y(0)}`) + 'M95 130H50'} />
+          <path class="pg-l p" d={both((y) => `M138 ${y(72.5)}H162M138 ${y(29.5)}H162M150 ${y(72.5)}V${y(29.5)}`)} />
+          <path class="pg-l s" d={both((y) => `M138 ${y(24.5)}H162M150 ${y(24.5)}V${y(0)}`) + 'M150 130H312'} />
+          <path class="pg-l c" d={both((y) => `M143 ${y(51)}H185V${y(10)}H240`) + 'M215 140V187H220'} />
+          <text class="m b" x="117" y="84">מזל</text>
+          <g class="pg-cl off"><path d="M240 112V148M246 112V148" /><text class="m b" x="251" y="106">מצמד</text></g>
+          {K.map((k) => <g data-d={k}>
+            <text class="m b" x={SD[k][0]} y={SD[k][1]}>{NM[k]}</text><text class="m b pg-role" x={SD[k][0]} y={SD[k][2]}></text>
+            <path class="pg-f in" d="M-18 -3.5H2V-9L18 0L2 9V3.5H-18Z" transform={`translate(${AR[k][0]} ${AR[k][1]}) scale(${-AR[k][2]} 1)`} />
+            <path class="pg-f out" d="M-18 -3.5H2V-9L18 0L2 9V3.5H-18Z" transform={`translate(${AR[k][0]} ${AR[k][1]}) scale(${AR[k][2]} 1)`} />
+          </g>)}
+        </svg>
+      </div>
+    </div>
+    <div class="pg-eq" dir="ltr"><p>n<sub>s</sub>·Z<sub>s</sub> + n<sub>r</sub>·Z<sub>r</sub> = n<sub>c</sub>·(Z<sub>s</sub> + Z<sub>r</sub>)</p><p class="pg-e"></p><p class="pg-i"></p></div>
+    <p slot="after" class="muted">המספר ליד השם הוא מספר השיניים. חץ ארוך יותר: סיבוב מהיר יותר, ועל המזל: סיבוב סביב הפין שלו. בחתך: חץ ירוק הוא כניסת הספק, חץ כחול יציאה, ובלם אפור משוחרר. במשוואה <bdi dir="ltr">n</bdi> הוא סל"ד ו־<bdi dir="ltr">Z</bdi> מספר שיניים: <bdi dir="ltr">s</bdi> שמש, <bdi dir="ltr">r</bdi> טבעת, <bdi dir="ltr">c</bdi> נושא. הסל"ד הוא לדוגמה.</p>
+  </Flat3d>
+</Lab3d>
+
+<style is:global>
+  .pg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 14px; }
+  .f3 .pg-h { text-align: center; font-weight: 700; }
+  .f3 .pg-two svg { margin-top: 4px; }
+  .f3 .pg-r { fill: #6b7f99; stroke: #1f2937; stroke-width: 1.1; }
+  .f3 .pg-c { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
+  .f3 .pg-s { fill: #e9a11b; stroke: #1f2937; stroke-width: 1.1; }
+  .f3 .pg-p { fill: #cbd8ea; stroke: #1f2937; stroke-width: 1.1; }
+  .f3 .pg-pin { fill: #2f7de1; stroke: #1f2937; stroke-width: 1.2; }
+  .f3 .pg-sh { fill: #e2e8f0; stroke: #1f2937; stroke-width: 1.4; }
+  .f3 .pg-held { fill: url(#pg-hx); stroke: #dc2626; stroke-width: 2.4; }
+  .f3 .pg-a { fill: none; stroke: #1f2937; stroke-width: 4; stroke-linejoin: round; }
+  .f3 .pg-a.r { stroke: #fff; stroke-width: 3; } .f3 .pg-a.c { stroke: #1d4ed8; } .f3 .pg-a.p { stroke: #475569; stroke-width: 2.4; }
+  .f3 .pg-ld { fill: none; stroke: #1f2937; stroke-width: 1.3; } .f3 .pg-ld.w { stroke: #fff; stroke-width: 4; }
+  .f3 .pg-fix { fill: none; stroke: #b91c1c; stroke-width: 1.8; }
+  .f3 .pg-role[data-c='in'] { fill: #15803d; } .f3 .pg-role[data-c='out'] { fill: #1d4ed8; } .f3 .pg-role[data-c='held'] { fill: #b91c1c; }
+  .f3 .pg-role[data-c='free'] { fill: #475569; } .f3 .pg-role[data-c='lock'], .f3 .pg-role[data-c='mg'] { fill: #6d28d9; }
+  .f3 .pg-hs { fill: none; stroke: #334155; stroke-width: 1.8; }
+  .f3 .pg-ax { stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 12 4 2 4; }
+  .f3 .pg-l { fill: none; stroke-width: 4; stroke-linejoin: round; }
+  .f3 .pg-l.r { stroke: #5b6e87; } .f3 .pg-l.s { stroke: #d98e04; } .f3 .pg-l.c { stroke: #2f7de1; } .f3 .pg-l.p { stroke: #1f2937; stroke-width: 3; }
+  .f3 .pg-br path { fill: none; stroke: #94a3b8; stroke-width: 2.4; } .f3 .pg-br .pg-pad { stroke-width: 5; }
+  .f3 .pg-br.on path { stroke: #dc2626; stroke-width: 4; } .f3 .pg-br.on .pg-pad { stroke-width: 7; } .f3 .pg-br text { fill: #b91c1c; }
+  .f3 .pg-cl path { stroke: #7c3aed; stroke-width: 5; } .f3 .pg-cl text { fill: #6d28d9; }
+  .f3 .pg-f { stroke: #fff; stroke-width: 1; } .f3 .pg-f.in { fill: #15803d; } .f3 .pg-f.out { fill: #1d4ed8; }
+  .f3 .pg-eq { margin: 10px auto 0; padding: 6px 8px; max-width: 480px; text-align: center; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-2); font-variant-numeric: tabular-nums; }
+  .f3 .pg-eq p { margin: 2px 0; } .f3 .pg-e, .f3 .pg-i { font-weight: 700; }
+</style>
+
+<script>
+  import { flat3d, put } from '../../lib/flat3d';
+  import { MODES, view, rpm, type Pick, type Member } from '../../lib/planetary-flat';
+  const K: Member[] = ['s', 'c', 'r'];
+  // חץ על קשת: האורך לפי המהירות. חיובי = נגד כיוון השעון, כמו במבט על המודל מצד הצירים
+  const arc = (x: number, y: number, r: number, mid: number, len: number, dir: number) => {
+    const P = (rr: number, a: number) => `${(x - rr * Math.sin(a)).toFixed(1)} ${(y - rr * Math.cos(a)).toFixed(1)}`;
+    const h = Math.min(4.3, Math.PI * 1.45, len / r) / 2, m = (mid * Math.PI) / 180, a = m - dir * h, b = m + dir * h, w = r > 100 ? 5 : Math.min(7, r * 0.3), c = b - (dir * w * 1.1) / r;
+    return `M${P(r, a)}A${r} ${r} 0 ${h * 2 > Math.PI ? 1 : 0} ${dir > 0 ? 0 : 1} ${P(r, b)}M${P(r - w, c)}L${P(r, b)}L${P(r + w, c)}`;
+  };
+  const AT: Record<Member, [number, number]> = { s: [25, 0], c: [73, 180], r: [115.5, 0] }; // רדיוס החץ ומקומו
+  const PAD = { r: [150, 47], c: [215, 79], s: [285, 79] };
+
+  // הבחירה של התלמיד במודל: כל צירוף חופשי, וגם הסל"ד והמחוון של MG1
+  let pick: Pick | null = null, key = '', ver = 0;
+  const read = (sheet: any) => {
+    const m = sheet.state.mech, r = Math.round(sheet.state.rate);
+    const p: Pick = m.mode === 'ths' ? { mode: 'ths', mg1: m.mg1, off: m.engineOff, rpm: r } : { mode: 'gear', input: m.input, output: m.output, third: m.third, rpm: r };
+    const k = JSON.stringify(p);
+    if (k !== key) { key = k; pick = p; ver++; }
+    return ver;
+  };
+  flat3d('planetary', (fig, s) => {
+    const $ = <T extends Element>(q: string) => fig.querySelector<T>(q)!;
+    const v = view((s.live && pick) || MODES[s.k].p), max = Math.max(...K.map((k) => Math.abs(v.n[k])), 1);
+    const len = (n: number) => (Math.abs(n) < 1 ? 0 : Math.max(20, (72 * Math.abs(n)) / max));
+    for (const k of K) {
+      const held = v.held === k, l = len(v.n[k]), r = v.role[k];
+      $(`[data-a="${k}"]`).setAttribute('d', l ? arc(180, 126, AT[k][0], AT[k][1], l, Math.sign(v.n[k])) : '');
+      $(`[data-h="${k}"]`).classList.toggle('off', !held);
+      $(`[data-l="${k}"] .pg-fix`).classList.toggle('off', !held);
+      fig.querySelectorAll(`[data-l="${k}"] .pg-role, [data-d="${k}"] .pg-role`).forEach((t) => { put(t, r.t); t.setAttribute('data-c', r.c); });
+      put($(`[data-l="${k}"] .pg-n`), rpm(v.n[k]));
+      for (const f of ['in', 'out']) $(`[data-d="${k}"] .pg-f.${f}`).classList.toggle('off', v.flow[k] !== f);
+      const b = $(`[data-b="${k}"]`), [x, y] = PAD[k], py = held ? y : y - 9;
+      b.classList.toggle('on', held);
+      b.querySelector('text')!.classList.toggle('off', !held);
+      b.querySelector('.pg-rod')!.setAttribute('d', `M${x} 22V${py}`);
+      b.querySelector('.pg-pad')!.setAttribute('transform', `translate(${x} ${py})`);
+    }
+    fig.querySelectorAll<SVGElement>('[data-p]').forEach((p) => {
+      const l = len(v.spin);
+      p.setAttribute('d', l ? arc(Number(p.dataset.x), Number(p.dataset.y), 17, 0, l, Math.sign(v.spin)) : '');
+    });
+    $('.pg-bk').classList.toggle('off', v.role.s.c === 'mg'); // בממסרה ההיברידית אין בלמים
+    $('.pg-cl').classList.toggle('off', !v.lock);
+    $('.pg-e').innerHTML = v.eq;
+    $('.pg-i').innerHTML = v.i;
+    put($('.f3-t'), v.text);
+  }, read);
+</script>

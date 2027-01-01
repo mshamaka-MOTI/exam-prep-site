@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Z, PLANETS, solve, stateOf, table, ths, phases, meshExternal, meshInternal, planetSpin } from '../public/labs/planetary-3d/js/planetary-math.js';
+import { MODES, view } from '../src/lib/planetary-flat.ts';
 
 const near = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} ≠ ${b}`);
 const wrapNear = (a: number, b: number, p: number) => { const d = (((a - b) % p) + p) % p; assert.ok(d < 1e-6 || p - d < 1e-6, `${a} ≠ ${b} (מודולו ${p})`); };
@@ -53,5 +54,22 @@ test('השיניים נשארות שלובות בכל שלושת המזלות, �
       wrapNear(bp, meshExternal(psi, Z.s, Z.p, ts), 360 / Z.p);
       wrapNear(ph.ring + tr, meshInternal(psi, Z.p, Z.r, bp), 360 / Z.r);
     }
+  }
+});
+
+test('התרשים השטוח: אותם יחסים כמו במודל, והמשוואה עם המספרים של המצב', () => {
+  const [low, od, rev, direct, neutral, hyb] = MODES.map((m) => view(m.p));
+  assert.equal(low.eq, '1,000·30 + 0·78 ≈ 278·108');
+  assert.match(low.i, /= 1 \+ 78\/30 = 3\.6$/);
+  assert.match(od.i, /= 78\/108 ≈ 0\.72$/); near(od.n.r, 1000 * 108 / 78);
+  assert.match(rev.i, /= −78\/30 = −2\.6$/); assert.ok(rev.n.r < 0 && rev.held === 'c');
+  assert.match(direct.i, /= 1$/); near(direct.spin, 0);
+  assert.equal(neutral.held, ''); assert.deepEqual(neutral.flow, { s: '', c: '', r: '' });
+  near(hyb.n.r, (2000 * 108 - 1000 * 30) / 78);
+  // כל צירוף שהתלמיד יכול לבחור במודל: היחס ממספרי השיניים שווה ליחס המהירויות
+  for (const { held, input, output, ratio } of table() as any[]) {
+    const v = view({ mode: 'gear', input, output, third: 'held', rpm: 1000 });
+    const byTeeth = v.i.split(' = ')[2].split(' ≈ ')[0].replace('−', '-');
+    near(eval(byTeeth), ratio); near(v.n[input as 's'] / v.n[output as 's'], ratio); assert.equal(v.held, held);
   }
 });
