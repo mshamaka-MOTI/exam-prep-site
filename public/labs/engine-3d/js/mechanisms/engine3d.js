@@ -61,6 +61,8 @@ function pressure(phi, thr) {
 // צבעים כמו ב־labs.css של האתר: יניקה כחול, פליטה כתום־אדום, חפיפה סגול
 const C = { in: '#2563eb', co: '#0d9488', pw: '#b91c1c', ex: '#ea580c', ov: '#7c3aed' };
 
+const LABELS = [[4, 6, 1, 3], [10, 11, 12, 1], [9, 1, 2, 3], [5, 7, 8, 1]];
+
 export default {
   id: 'engine3d',
   meta: {
@@ -122,7 +124,8 @@ export default {
   layers: [{ key: 'casing', label: 'גוף המנוע', on: true }, { key: 'flow', label: 'זרימת גזים', on: true }],
   view: { target: [0.12, 1.35, 0], dir: [6.4, 3.6, -9.0], radius: 2.75, radiusCompact: 3.45, radiusFigure: 2.45, minDist: 5, maxDist: 24,
     box: [[-0.95, -1.0, -2.3], [1.05, 3.75, 1.9]] },
-  compactCallouts: [1, 3, 6, 7, 11, 12],
+  // התוויות שמוצגות בטלפון: בכל שלב רק אלה שמדברים עליהן. לוח התוויות קורא את הרשימה בכל ציור
+  get compactCallouts() { const s = globalThis.__sheet; return LABELS[s ? s.api.phaseOf(s.state.phi[s.state.focus]) : 0]; },
   // מקשים חשובים לשיעור: פתיחת יניקה, סוף יניקה, הצתה, חפיפה
   keyStates: [
     { at: VALVES.in.open + 1, label: 'פתיחת יניקה' },
