@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { diffState, radiusFromSlider, sliderForRadius, STATES, T_ICE } from '../src/lib/differential.ts';
+import { spinOf, spider, R_SIDE, R_SPIDER } from '../src/lib/diff-gears.ts';
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
 
@@ -42,4 +43,15 @@ test('ארבעה מצבים מרכזיים', () => {
   assert.equal(STATES.length, 4);
   const spider = STATES.map((s) => Math.abs(diffState(s.input).nS));
   assert.equal(Math.max(...spider), spider[2]); // הכי מהר: קרח בדיפרנציאל פתוח
+});
+
+test('גלגלי השיניים: השיניים נפגשות, והסטליט עומד על צירו בלי הפרש', () => {
+  // הגלגלים יחד עם הבית: אין סיבוב עצמי. הימני מהיר יותר: הסטליט מסתובב עם הצד הימני קדימה (למעלה)
+  assert.equal(spinOf(1.2, 1.2), 0);
+  near(spinOf(-0.5, 0.5), 0.5 * 1.6);
+  // מהירות בנקודת המגע: רדיוס הסטליט × סיבובו = רדיוס הפלנטור × ההפרש מהבית
+  near(R_SPIDER * spinOf(-0.5, 0.5), R_SIDE * 0.5, 1e-9);
+  // בזווית הבית 0 הסטליט מולנו ובמרכז; ברבע סיבוב הוא למעלה ורואים אותו מהצד
+  const a = spider(0, 0), b = spider(Math.PI / 2, 0);
+  assert.ok(a.near); near(a.cy, 0); near(b.cy, -R_SIDE, 1e-9); near(b.c, 0);
 });
