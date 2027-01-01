@@ -127,6 +127,7 @@ body[data-layout="figure"] .info { display: none; }
     <button id="slow" aria-label="הילוך איטי" title="הילוך איטי">½×</button>
   </div>
   <dl class="reads" id="reads"></dl>
+<div class="motitek-mark" aria-hidden="true" style="font:600 10px/1.2 system-ui,Arial,sans-serif;color:#6b7280;user-select:none;direction:rtl;unicode-bidi:isolate;text-align:left;padding:0 4px">© מוטיטק · מוטי מרדכי שמכה</div>
 </div>
 
 <script>
@@ -637,6 +638,18 @@ render();
 requestAnimationFrame(loop);
 parent !== window && parent.postMessage({ type: 'inkworks-ready' }, location.origin);
 </script>
-<div class="motitek-mark" aria-hidden="true" style="position:fixed;left:6px;bottom:4px;z-index:2147483000;font:600 10px/1.2 system-ui,Arial,sans-serif;color:rgba(120,120,120,.7);pointer-events:none;user-select:none;direction:rtl;unicode-bidi:isolate">© מוטיטק · מוטי מרדכי שמכה</div>
+<script>
+/* מספר ויחידה לטינית בתוך משפט עברי: נשארים בסדר הנכון ("0.3 s") ולא נשברים בין שורות */
+(() => {
+  const RE = /(^|[^\u2066\w.,])([≈~]?[-+−]?\d[\d.,]*(?:[–-]\d[\d.,]*)?)[ \u00A0]?(mbar|kPa|MPa|Pa|bar|mV|kV|V|mA|A|kWh|Wh|kW|W|kΩ|mΩ|Ω|mm²|cm²|cm³|mm|cm|km\/h|km|kg|kN\/m|kN|N·m|N\/mm|Ns\/m|N|m\/s²|m\/s|m|µm|g|kHz|Hz|rpm|ms|s|h|min|°C|Ah|L\/min|L\/h|L\/s|K)(?![A-Za-z\u2069·/²³])/g;
+  const SEL = 'header, .info, .card h2, .reads dt, .steps';
+  const fix = (n) => { const t = n.data, v = t.replace(RE, '$1\u2066$2\u00A0$3\u2069'); if (v !== t && /[א-ת]/.test(n.parentElement.closest(SEL).textContent)) n.data = v; };
+  const scan = (root) => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); while (w.nextNode()) fix(w.currentNode); };
+  document.querySelectorAll(SEL).forEach((e) => {
+    scan(e);
+    new MutationObserver(() => scan(e)).observe(e, { childList: true, characterData: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
