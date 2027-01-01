@@ -21,6 +21,8 @@ const flowSc: Flow[] = [
   ['bat', 'M24 344V270H110', [66, 270, 0]], ['i50', 'M110 270V322'], ['c30', 'M110 270H250V322', [180, 270, 0]],
   ['pull', 'M110 322H250', [222, 322, 0]], ['hold', 'M110 322V410', [110, 394, 90]], ['mot', 'M250 322V410H110', [250, 394, 90]], ['bat', 'M110 410H24V344', [64, 410, 180]],
 ];
+// קווי השיניים במבט מהצד: 9 בגלגל הקטן, ומגלגל התנופה (135) רק אלה שבחלק שרואים
+const PIN = Array.from({ length: 9 }), FLY = Array.from({ length: 9 });
 const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
 ---
 
@@ -38,14 +40,12 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
 
         <!-- א. הסולנואיד -->
         <g class="ss-v" data-v="A">
-          <!-- גלגל תנופה -->
+          <!-- גלגל תנופה, מהצד: הציר שלו מקביל לציר המתנע, ורואים רק את החלק העליון -->
           <g class="lab-hot" data-part="flywheel">
-            <g class="ss-fly">
-              <circle cx="-62" cy="168" r="108" class="ss-fly-disc" />
-              <circle cx="-62" cy="168" r="104" class="ss-fly-teeth" />
-            </g>
+            <path d="M40 180H61V220L55 226 47 218 40 224Z" class="ss-fly-disc" />
+            <g class="ss-fly">{FLY.map(() => <line x1="40" x2="61" class="ss-fly-teeth" />)}</g>
           </g>
-          <text x="4" y="72" class="ck-t ck-s">גלגל תנופה</text><path d="M26 77L22 104" class="ss-lead" />
+          <text x="4" y="138" class="ck-t ck-s">גלגל תנופה</text><path d="M30 143V190H39" class="ss-lead" />
           <!-- מצבר, כבל ראשי אל 30, ומ־M אל המנוע -->
           <g set:html={glows(flowTop)} />
           <path d="M24 2V-20H350V46H322" class="ck-w ck-feed ss-cab" />
@@ -103,17 +103,17 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
             <g class="ss-arm"><circle cx="178" cy="168" r="14" class="ss-arm-c" /><line x1="164" y1="168" x2="192" y2="168" class="ss-arm-l" /></g>
           </g>
           <text x="240" y="173" text-anchor="middle" class="ck-t ck-b ck-mid">מנוע המתנע</text>
-          <line x1="150" y1="168" x2="48" y2="168" class="ss-shaft" />
+          <line x1="150" y1="168" x2="38" y2="168" class="ss-shaft" />
           <!-- גלגל קטן, מצמד וטבעת -->
           <g class="ss-pin">
             <rect x="128" y="158" width="6" height="20" class="ss-collar" />
             <rect x="104" y="160" width="24" height="16" rx="2" class="ss-clutch" />
             <g class="lab-hot" data-part="pinion">
               <rect x="84" y="154" width="20" height="28" rx="2" class="ss-pinion" />
-              <path d="M86 152 h4 M93 152 h4 M100 152 h3 M86 184 h4 M93 184 h4 M100 184 h3" class="ss-pin-teeth" />
+              {PIN.map(() => <line x1="84" x2="104" class="ss-pin-teeth" />)}
             </g>
           </g>
-          <text x="88" y="206" class="ck-t ck-s ck-mid">גלגל קטן</text>
+          <text x="98" y="206" class="ck-t ck-s ck-mid">גלגל קטן</text>
 
           <!-- המעגל: שני מגעים יורדים מהפלוס. בין 50 ל־M סליל המשיכה, ומ־50 לגוף סליל ההחזקה -->
           <rect y="228" width="360" height="372" style="fill:var(--figure-bg,#fff)" /><path d="M0 228H360" class="ss-sep" />
@@ -294,9 +294,9 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
   .ss .ss-collar { fill: #64748b; }
   .ss .ss-clutch { fill: #cbd5e1; stroke: #475569; }
   .ss .ss-pinion { fill: #9ca3af; stroke: #374151; }
-  .ss .ss-pin-teeth { stroke: #374151; stroke-width: 3; }
+  .ss .ss-pin-teeth { stroke: #1f2937; stroke-width: 1.8; }
   .ss .ss-fly-disc { fill: #e5e7eb; stroke: #6b7280; }
-  .ss .ss-fly-teeth { fill: none; stroke: #6b7280; stroke-width: 8; stroke-dasharray: 4 3; }
+  .ss .ss-fly-teeth { stroke: #6b7280; stroke-width: 1.6; }
   .ss .ss-sound { font: 800 16px "IBM Plex Sans Hebrew", sans-serif; fill: #b91c1c; }
   .ss .ss-sep { stroke: #cbd5e1; stroke-dasharray: 4 3; }
   .ss .ss-volt { font: 700 13px ui-monospace, Consolas, monospace; fill: #1e3a8a; }
@@ -342,7 +342,7 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
       reveal: true, // להציג את שם השלב (במשימת אבחון: רק מה שרואים ושומעים)
       volt: null as null | { u50: number; uM: number }, // מתחים קבועים למשימת החישוב
       gear: { pl: 4, fly: 135, pin: 9, rpm: 10000, show: true },
-      sun: 0, fly: 0, arm: 0,
+      sun: 0, fly: 0, pin: 0, arm: 0,
     };
     const SLOW = 3; // הילוך איטי: שנייה במודל = 3 שניות על המסך
     const X0 = 70, XW = 282;
@@ -427,7 +427,17 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
       // סמן זמן
       qs('.ss-cursor').forEach((l) => { l.setAttribute('x1', xt(st.t).toFixed(1)); l.setAttribute('x2', xt(st.t).toFixed(1)); });
       q<SVGGElement>('.ss-arm').setAttribute('transform', `rotate(${st.arm.toFixed(1)} 178 168)`);
-      q<SVGGElement>('.ss-fly').setAttribute('transform', `rotate(${st.fly.toFixed(2)} -62 168)`);
+      // השיניים במבט מהצד: בחזית הגלגל הקטן הן עולות, ובחזית גלגל התנופה יורדות (היחס 135 ל־9)
+      qs('.ss-pin-teeth').forEach((l, k) => {
+        const a = (k * 40 + st.pin) * (Math.PI / 180), y = (168 - 14 * Math.sin(a)).toFixed(1);
+        l.toggleAttribute('hidden', Math.cos(a) < 0.15);
+        l.setAttribute('y1', y); l.setAttribute('y2', y);
+      });
+      const pitch = 360 / 135;
+      qs('.ss-fly-teeth').forEach((l, k) => {
+        const a = (11.5 + k * pitch + (st.fly % pitch)) * (Math.PI / 180), y = (180 + 210 * (1 - Math.cos(a))).toFixed(1);
+        l.setAttribute('y1', y); l.setAttribute('y2', y);
+      });
       q('.ss-phase').textContent = phaseText(s);
       q('.ss-obs').textContent = obsText(s);
       q<HTMLInputElement>('.ss-t').value = String(st.t);
@@ -471,7 +481,9 @@ const WIND = Array.from({ length: 12 }, (_, k) => 164 + k * 8);
         const s = stateAt(st.t, st.fault);
         const sp = s.crank === 'full' ? 900 : s.crank === 'weak' ? 120 : s.crank === 'slow' && s.motor > 0 ? 160 : 0;
         st.arm += (sp * dt) / SLOW * 2;
-        if (s.plunger > 0.9 && (s.crank === 'full' || s.crank === 'weak')) st.fly -= (sp / 15) * dt / SLOW * 2;
+        const dPin = sp / 4 * dt / SLOW * 2; // אחרי ההפחתה הפלנטרית
+        st.pin += dPin;
+        if (s.plunger > 0.9 && (s.crank === 'full' || s.crank === 'weak')) st.fly += dPin / 15;
         if (st.t >= T_END) st.playing = false;
       }
       if (st.v === 'B' && st.spin) st.sun += 120 * dt;
