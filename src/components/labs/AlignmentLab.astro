@@ -5,8 +5,10 @@ import Icon from '../Icon.astro';
 // מעבדה אינטראקטיבית: זוויות כיוון גלגלים (קמבר, קסטר, סטייה ו־KPI) והשפעתן על בלאי, משיכה לצד וחזרת ההגה.
 // איור מקורי. החישובים והרכבים לתרגול: src/lib/alignment.ts. מבט לאורך הרכב מאחור, כדי ששמאל וימין יתאימו לנהג.
 import '../../styles/labs.css';
-const ws = [{ s: 'l', cx: 92, out: 34, kx: 154, t: 'שמאל' }, { s: 'r', cx: 328, out: 386, kx: 266, t: 'ימין' }];
-const tops: [string, number][] = [['l', 166], ['r', 254]];
+// הזווית שמזיזים עכשיו מצוירת גדול למעלה, ושתי האחרות קטנות בשורה התחתונה, ליד הנסיעה וההגה. לחיצה על איור קטן מגדילה אותו.
+const ws = [{ s: 'l', cx: 112, kx: 178, vx: 4, va: 'start', t: 'שמאל' }, { s: 'r', cx: 308, kx: 242, vx: 416, va: 'end', t: 'ימין' }] as const;
+const tops: [string, number][] = [['l', 112], ['r', 308]];
+const THUMB: [string, string, string][] = [['camber', 'קמבר', 'קמבר ו־KPI, מבט מאחור'], ['caster', 'קסטר', 'קסטר, מבט מהצד'], ['toe', 'סטייה (Toe)', 'סטייה, מבט מלמעלה']];
 ---
 
 <section class="lab card" data-lab="alignment" data-step-title="התנסות: כיוון גלגלים">
@@ -28,99 +30,126 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
         <li><b>מעלה אחת = 60 דקות.</b> למשל <bdi dir="ltr">0°30′</bdi> הוא חצי מעלה.</li>
       </ul>
     </details>
-    <p class="muted">באיור הזוויות מוגדלות כדי שיראו אותן; הערך האמיתי כתוב ליד כל זווית. המבט הוא מאחורי הרכב, כמו שהנהג יושב: שמאל משמאל. זה רכב לדוגמה. ברכב אמיתי עובדים לפי נתוני היצרן.</p>
+    <p class="muted">הזווית שמזיזים עכשיו מוצגת גדול, והאחרות קטנות. לחיצה על איור קטן מגדילה אותו. באיור הזוויות מוגדלות כדי שיראו אותן; הערך האמיתי כתוב ליד כל זווית. המבט הוא מאחורי הרכב, כמו שהנהג יושב: שמאל משמאל. זה רכב לדוגמה. ברכב אמיתי עובדים לפי נתוני היצרן.</p>
   </div>
   <Narration lab="alignment" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 372" role="img" aria-labelledby="lab-al-t" class="al">
-        <title id="lab-al-t">ארבעה מבטים על הסרן הקדמי: לאורך הרכב (קמבר ו־KPI), מהצד (קסטר), מלמעלה (סטייה), ורכב נוסע בכביש שמראה אם הוא נמשך לצד</title>
+      <svg viewBox="0 0 420 358" role="img" aria-labelledby="lab-al-t" class="al">
+        <title id="lab-al-t">הסרן הקדמי בשלושה מבטים: מאחור (קמבר ו־KPI), מהצד (קסטר) ומלמעלה (סטייה). הזווית שמזיזים עכשיו מוצגת גדול, והאחרות קטנות מתחתיה. לידן רכב נוסע בכביש, שמראה אם הוא נמשך לצד, וגלגל הגה</title>
         <defs>
-          <clipPath id="al-cl-a"><rect x="2" y="20" width="416" height="138" rx="8" /></clipPath>
-          <clipPath id="al-cl-d"><rect x="284" y="182" width="134" height="186" rx="8" /></clipPath>
-          {ws.map((w) => <clipPath id={`al-cl-${w.s}`}><rect x={w.cx - 18} y="44" width="36" height="88" rx="8" /></clipPath>)}
+          <clipPath id="al-cl-d"><rect x="108" y="242" width="98" height="114" rx="8" /></clipPath>
+          {ws.map((w) => <clipPath id={`al-cl-${w.s}`}><rect x={w.cx - 23} y="48" width="46" height="118" rx="10" /></clipPath>)}
         </defs>
-        <text x="418" y="16" text-anchor="start" direction="rtl" class="al-h">קמבר (שפיעת אופן) ו־KPI (צידוד): מבט לאורך הרכב</text>
-        <rect x="2" y="20" width="416" height="138" rx="8" class="sus-bg" />
-        <g clip-path="url(#al-cl-a)">
-          <rect x="2" y="132" width="416" height="30" class="al-ground" />
-          <path d="M150 112 V82 Q152 74 164 72 L176 58 Q178 54 184 54 H236 Q242 54 244 58 L256 72 Q268 74 270 82 V112 Z" class="al-car" />
-          <text x="210" y="93" text-anchor="middle" direction="rtl" class="al-lbl">מאחור</text>
-          <line x1="106" x2="314" y1="106" y2="106" class="al-axle" />
+        <text x="418" y="16" text-anchor="start" direction="rtl" class="al-h al-title">קמבר (שפיעת אופן) ו־KPI (צידוד): מבט מאחור</text>
+        <rect x="2" y="24" width="416" height="194" rx="8" class="sus-bg" />
+
+        <!-- גדול: מבט מאחור -->
+        <g data-big="camber">
+          <path d="M2 166H418V210Q418 218 410 218H10Q2 218 2 210Z" class="al-ground" />
+          <path d="M160 142V112Q162 103 174 100L184 84Q187 78 194 78H226Q233 78 236 84L246 100Q258 103 260 112V142Z" class="al-car" />
+          <text x="210" y="196" text-anchor="middle" direction="rtl" class="al-side">מאחור</text>
+          <line x1="130" x2="290" y1="130" y2="130" class="al-axle" />
           {ws.map((w) => (
             <g data-w={w.s}>
-              <text x={w.cx} y="150" text-anchor="middle" direction="rtl" class="al-side">{w.t}</text>
-              <line x1={w.cx} x2={w.cx} y1="26" y2="132" class="al-v" />
-              <g class="al-wheel">
-                <rect x={w.cx - 18} y="44" width="36" height="88" rx="8" class="sus-tire" />
+              <text x={w.cx} y="196" text-anchor="middle" direction="rtl" class="al-side">{w.t}</text>
+              <g data-rot={`camber-${w.s}`} data-c={`${w.cx} 107`}>
+                <rect x={w.cx - 23} y="48" width="46" height="118" rx="10" class="sus-tire" />
                 <g clip-path={`url(#al-cl-${w.s})`}>
-                  {[-6, 6].map((d) => <line x1={w.cx + d} x2={w.cx + d} y1="44" y2="132" class="al-groove" />)}
-                  <rect class="al-w-l" x={w.cx - 18} y="44" width="12" height="88" /><rect class="al-w-r" x={w.cx + 6} y="44" width="12" height="88" />
-                  <g class="al-feather">{Array.from({ length: 12 }, (_, i) => <path d={`M${w.cx - 18} ${46 + i * 8} l12 -5 v5 l12 -5 v5 l12 -5`} />)}</g>
+                  {[-8, 8].map((d) => <line x1={w.cx + d} x2={w.cx + d} y1="48" y2="166" class="al-groove" />)}
+                  <rect class="al-w-l" x={w.cx - 23} y="48" width="15" height="118" /><rect class="al-w-r" x={w.cx + 8} y="48" width="15" height="118" />
+                  <g class="al-feather">{Array.from({ length: 12 }, (_, i) => <path d={`M${w.cx - 23} ${51 + i * 10.5} l15 -6 v6 l16 -6 v6 l15 -6`} />)}</g>
                 </g>
-                <rect x={w.cx - 18} y="44" width="36" height="88" rx="8" class="al-sel" />
+                <rect x={w.cx - 23} y="48" width="46" height="118" rx="10" class="al-sel" />
               </g>
               <g class="lab-hot" data-part="camber">
-                <path class="al-hit" d={`M${w.cx - 20} 22 h40 v24 h-40 z M${w.out - 30} 54 h60 v42 h-60 z`} />
-                <line class="al-l1" x1={w.cx} x2={w.cx} y1="88" y2="28" /><path class="al-l1 al-arc al-arc1" d="" />
-                {/* צמוד לשולי האיור (בעברית: start = הקצה הימני), כדי שהכיתוב לא ייחתך ולא יעלה על הצמיג */}
-                <text x={w.s === 'l' ? 3 : 417} y="64" text-anchor={w.s === 'l' ? 'end' : 'start'} direction="rtl" class="al-c1 al-n">קמבר</text><text x={w.s === 'l' ? 3 : 417} y="79" text-anchor={w.s === 'l' ? 'end' : 'start'} direction="rtl" class="al-c1 al-sm">שפיעת אופן</text><text x={w.s === 'l' ? 3 : 417} y="95" text-anchor={w.s === 'l' ? 'start' : 'end'} direction="ltr" dir="ltr" class="al-c1 al-val al-v-camber"></text>
+                <path class="al-hit" d={`M${w.cx - 24} 26h48v34h-48z M${w.s === 'l' ? 3 : 353} 80h64v50h-64z`} />
+                <line x1={w.cx} x2={w.cx} y1="28" y2="166" class="al-v" />
+                <line class="al-l1" x1={w.cx} x2={w.cx} y1="107" y2="30" data-rot={`camber-${w.s}`} data-c={`${w.cx} 107`} /><path class="al-l1 al-arc al-arc1" d="" />
+                <text x={w.vx} y="98" text-anchor={w.s === 'l' ? 'end' : 'start'} direction="rtl" class="al-c1 al-n">קמבר</text><text x={w.vx} y="118" text-anchor={w.va} direction="ltr" dir="ltr" class="al-c1 al-val al-v-camber"></text>
               </g>
               <g class="lab-hot" data-part="kpi">
-                <path class="al-hit" d={`M${w.kx - 26} 22 h52 v30 h-52 z`} />
-                <line class="al-l4" x1={w.cx} x2={w.cx} y1="32" y2="132" />
-                <text x={w.kx} y="34" text-anchor="middle" direction="rtl" class="al-c4 al-n">צידוד KPI</text><text x={w.kx} y="48" text-anchor="middle" dir="ltr" class="al-c4 al-val al-v-kpi"></text>
+                <path class="al-hit" d={`M${w.kx - 28} 28h56v42h-56z`} />
+                <line class="al-l4" x1={w.cx} x2={w.cx} y1="40" y2="166" />
+                <text x={w.kx} y="44" text-anchor="middle" direction="ltr" dir="ltr" class="al-c4 al-n">KPI</text><text x={w.kx} y="63" text-anchor="middle" direction="ltr" dir="ltr" class="al-c4 al-val al-v-kpi"></text>
               </g>
             </g>
           ))}
         </g>
 
-        <text x="136" y="176" text-anchor="start" direction="rtl" class="al-h">קסטר (קדם אופן)</text>
-        <rect x="2" y="182" width="134" height="186" rx="8" class="sus-bg" />
-        <rect x="3" y="276" width="132" height="6" class="al-ground" />
-        <circle cx="72" cy="240" r="36" class="sus-tire" /><circle cx="72" cy="240" r="24" class="sus-rim" />
-        <g class="al-spin sus-spin">{[0, 72, 144, 216, 288].map((a) => <line x1="72" y1="240" x2={(72 + 21 * Math.sin((a * Math.PI) / 180)).toFixed(1)} y2={(240 - 21 * Math.cos((a * Math.PI) / 180)).toFixed(1)} />)}<rect x="68" y="206" width="8" height="27" rx="3" class="rot-mark" /></g>
-        <g class="lab-hot" data-part="caster">
-          <rect class="al-hit" x="4" y="184" width="130" height="92" />
-          <line x1="72" x2="72" y1="188" y2="276" class="al-v" />
-          <line class="al-l2 al-cast" x1="72" x2="72" y1="190" y2="276" /><path class="al-l2 al-arc al-arc2" d="" /><line class="al-trail" x1="72" x2="72" y1="279" y2="279" />
-          <text x="32" y="197" text-anchor="middle" dir="ltr" class="al-c2 al-val al-v-caster"></text>
+        <!-- גדול: מבט מהצד -->
+        <g data-big="caster" hidden>
+          <path d="M2 176H418V210Q418 218 410 218H10Q2 218 2 210Z" class="al-ground" />
+          <circle cx="200" cy="108" r="68" class="sus-tire" /><circle cx="200" cy="108" r="46" class="sus-rim" />
+          <g class="al-spin sus-spin" data-c="200 108">{[0, 72, 144, 216, 288].map((a) => <line x1="200" y1="108" x2={(200 + 42 * Math.sin((a * Math.PI) / 180)).toFixed(1)} y2={(108 - 42 * Math.cos((a * Math.PI) / 180)).toFixed(1)} />)}<rect x="195" y="44" width="10" height="20" rx="4" class="rot-mark" /></g>
+          <g class="lab-hot" data-part="caster">
+            <rect class="al-hit" x="110" y="28" width="180" height="146" />
+            <line x1="200" x2="200" y1="28" y2="176" class="al-v al-von" />
+            <line class="al-l2 al-cast" x1="200" x2="200" y1="30" y2="176" /><path class="al-l2 al-arc al-arc2" d="" /><line class="al-trail" x1="200" x2="200" y1="179" y2="179" />
+            <text x="414" y="48" text-anchor="start" direction="rtl" class="al-c2 al-n">קסטר</text>
+            <text x="414" y="70" text-anchor="start" direction="rtl" class="al-c2 al-n al-cst-l"></text><text x="414" y="91" text-anchor="start" direction="rtl" class="al-c2 al-n al-cst-r"></text>
+          </g>
+          <text x="10" y="48" text-anchor="end" direction="rtl" class="al-lbl">חזית ←</text>
+          <text x="10" y="70" text-anchor="end" direction="rtl" class="al-lbl al-cst-w"></text>
+          <path d="M200 184v9" class="al-mk" /><text x="209" y="203" text-anchor="end" direction="rtl" class="al-side al-s15">מגע הצמיג</text>
+          <text class="al-side al-s15 al-hitx" x="180" y="203" text-anchor="start" direction="rtl">הציר פוגע בכביש</text>
         </g>
-        <text x="4" y="296" text-anchor="end" direction="rtl" class="al-lbl">חזית ←</text><text x="133" y="296" text-anchor="start" direction="rtl" class="al-lbl">מבט מהצד</text>
-        <g class="al-sw">
-          <circle cx="72" cy="326" r="24" class="al-rim" /><path d="M50 322 H94 M72 326 V348" class="al-spoke" /><circle cx="72" cy="326" r="6" class="al-hubc" /><rect x="67" y="297" width="10" height="12" rx="2.5" class="rot-mark" />
-        </g>
-        <text x="116" y="348" text-anchor="middle" direction="rtl" class="al-lbl">הגה</text>
 
-        <text x="277" y="176" text-anchor="start" direction="rtl" class="al-h">סטייה (Toe)</text>
-        <rect x="143" y="182" width="134" height="186" rx="8" class="sus-bg" />
-        <path d="M184 300 V214 Q186 196 210 194 Q234 196 236 214 V300" class="al-car" />
-        <line x1="166" x2="254" y1="250" y2="250" class="al-axle" />
-        <path d="M210 232 v-20 m-5 7 l5 -8 l5 8" class="al-dir" />
-        <g class="lab-hot" data-part="toe">
-          <rect class="al-hit" x="145" y="184" width="130" height="146" />
-          {tops.map(([s, x]) => (
-            <g data-t={s}>
-              <line x1={x} x2={x} y1="196" y2="300" class="al-v" />
-              <g class="al-tw"><rect x={x - 8} y="224" width="16" height="52" rx="5" class="sus-tire" /><line x1={x} x2={x} y1="192" y2="286" class="al-l3" /></g>
-              <text x={x + (s === 'l' ? 8 : -8)} y="316" text-anchor="middle" dir="ltr" class="al-c3 al-val al-v-toe"></text>
-            </g>
-          ))}
+        <!-- גדול: מבט מלמעלה -->
+        <g data-big="toe" hidden>
+          <path d="M152 150V58Q156 34 210 30Q264 34 268 58V150" class="al-car" />
+          <line x1="112" x2="308" y1="98" y2="98" class="al-axle" />
+          <path d="M210 76V46m-7 10l7 -11l7 11" class="al-dir" /><text x="210" y="128" text-anchor="middle" direction="rtl" class="al-lbl">מלמעלה</text>
+          <g class="lab-hot" data-part="toe">
+            <rect class="al-hit" x="4" y="28" width="412" height="186" />
+            {tops.map(([s, x]) => (
+              <g data-t={s}>
+                <line x1={x} x2={x} y1="28" y2="164" class="al-v" />
+                <g data-rot={`toe-${s}`} data-c={`${x} 98`}><rect x={x - 13} y="56" width="26" height="84" rx="7" class="sus-tire" /><line x1={x} x2={x} y1="30" y2="160" class="al-l3" /></g>
+                <text x={s === 'l' ? 6 : 414} y="103" text-anchor={s === 'l' ? 'start' : 'end'} direction="ltr" dir="ltr" class="al-c3 al-val al-v-toe"></text>
+                <text x={s === 'l' ? 6 : 414} y="84" text-anchor={s === 'l' ? 'end' : 'start'} direction="rtl" class="al-lbl">{s === 'l' ? 'שמאל' : 'ימין'}</text>
+              </g>
+            ))}
+          </g>
+          <text x="210" y="186" text-anchor="middle" direction="rtl" class="al-c3 al-n al-toe-t"></text>
+          <text x="210" y="206" text-anchor="middle" direction="rtl" class="al-lbl al-toe-s"></text>
         </g>
-        <text x="210" y="344" text-anchor="middle" direction="rtl" class="al-c3 al-n al-toe-t"></text>
-        <text x="210" y="360" text-anchor="middle" direction="rtl" class="al-lbl al-toe-s"></text>
 
-        <text x="418" y="176" text-anchor="start" direction="rtl" class="al-h">הנסיעה</text>
-        <rect x="284" y="182" width="134" height="186" rx="8" class="sus-bg" />
+        <!-- קטנים: שתי הזוויות האחרות -->
+        {THUMB.map(([k, n, full]) => (
+          <g class="al-thumb" data-th={k} data-show={k} hidden={k === 'camber'} transform={`translate(${k === 'toe' ? 214 : 320} 0)`}>
+            <title>{full}. לחיצה מגדילה</title>
+            <text x="49" y="236" text-anchor="middle" direction="rtl" class="al-h al-s15">{n}</text>
+            <rect x="0" y="242" width="98" height="114" rx="8" class="sus-bg" />
+            {k === 'camber' && <g><path d="M4 308H94" class="al-gline" /><path d="M24 290H74" class="al-axle al-thin" />
+              {[['l', 24], ['r', 74]].map(([sd, x]) => <g data-w={sd}><g data-rot={`camber-${sd}`} data-c={`${x} 282`}><rect x={Number(x) - 9} y="258" width="18" height="48" rx="4" class="sus-tire" /><line x1={x} x2={x} y1="282" y2="249" class="al-l1" /></g></g>)}</g>}
+            {k === 'caster' && <g><path d="M4 308H94" class="al-gline" /><circle cx="49" cy="280" r="27" class="sus-tire" /><circle cx="49" cy="280" r="18" class="sus-rim" />
+              <line x1="49" x2="49" y1="247" y2="308" class="al-l2" data-rot="caster" data-c="49 280" /></g>}
+            {k === 'toe' && <g><path d="M24 280H74" class="al-axle al-thin" /><path d="M49 276V256m-5 7l5 -8l5 8" class="al-dir" />
+              {[['l', 24], ['r', 74]].map(([sd, x]) => <g data-rot={`toe-${sd}`} data-c={`${x} 280`}><rect x={Number(x) - 6} y="262" width="12" height="36" rx="4" class="sus-tire" /><line x1={x} x2={x} y1="248" y2="308" class="al-l3" /></g>)}</g>}
+            <text x="49" y="328" text-anchor="middle" direction="ltr" dir="ltr" class={`al-val al-tv1 al-c${k === 'camber' ? 1 : k === 'caster' ? 2 : 3}`}></text>
+            <text x="93" y="347" text-anchor="end" direction="ltr" dir="ltr" class={`al-val al-tv2 al-c${k === 'camber' ? 1 : k === 'caster' ? 2 : 3}`}></text>
+            <rect x="0" y="222" width="98" height="134" class="al-hit lab-hot" data-part={k} data-zoom={k} />
+          </g>
+        ))}
+
+        <text x="157" y="236" text-anchor="middle" direction="rtl" class="al-h al-s15">הנסיעה</text>
+        <rect x="108" y="242" width="98" height="114" rx="8" class="sus-bg" />
         <g clip-path="url(#al-cl-d)">
-          <rect x="300" y="182" width="102" height="186" class="al-road" />
-          <line x1="306" x2="306" y1="182" y2="368" class="al-edge" /><line x1="396" x2="396" y1="182" y2="368" class="al-edge" />
-          <line x1="351" x2="351" y1="160" y2="390" class="al-dash" />
+          <rect x="114" y="242" width="86" height="114" class="al-road" />
+          <line x1="118" x2="118" y1="242" y2="356" class="al-edge" /><line x1="196" x2="196" y1="242" y2="356" class="al-edge" />
+          <line x1="157" x2="157" y1="220" y2="380" class="al-dash" />
           <g class="al-drive">
             <path class="al-path" d="" />
-            <g class="al-mini"><rect x="339" y="232" width="24" height="46" rx="7" /><path d="M342 246 q9 -5 18 0 v7 h-18 z M343 270 h16" /></g>
-            <rect x="290" y="345" width="122" height="19" rx="5" class="al-tag" /><text x="351" y="359" text-anchor="middle" direction="rtl" class="al-n al-pull"></text>
+            <g class="al-mini"><rect x="147" y="262" width="20" height="38" rx="6" /><path d="M150 274q7 -4 14 0v6h-14z M150 294h14" /></g>
+            <rect x="108" y="334" width="98" height="22" class="al-tag" /><text x="157" y="350" text-anchor="middle" direction="rtl" class="al-n al-pull"></text>
           </g>
+        </g>
+
+        <text x="51" y="236" text-anchor="middle" direction="rtl" class="al-h al-s15">ההגה</text>
+        <rect x="2" y="242" width="98" height="114" rx="8" class="sus-bg" />
+        <g class="al-sw" data-c="51 300">
+          <circle cx="51" cy="300" r="32" class="al-rim" /><path d="M21 295H81M51 300V330" class="al-spoke" /><circle cx="51" cy="300" r="8" class="al-hubc" /><rect x="45" y="262" width="12" height="15" rx="3" class="rot-mark" />
         </g>
       </svg>
       <div class="meter al-meter" data-js-only hidden>
@@ -189,18 +218,28 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
       Math.abs(deg) < 1.5 ? '' : `M${cx} ${cy - r} A${r} ${r} 0 0 ${deg > 0 ? 1 : 0} ${(cx + r * Math.sin(rad(deg))).toFixed(1)} ${(cy - r * Math.cos(rad(deg))).toFixed(1)}`;
 
     // ---- ציור הזוויות (מוגדלות) ----
+    let view: Key = 'camber'; // הזווית שמוצגת גדול
+    const TITLE: Record<Key, string> = { camber: 'קמבר (שפיעת אופן) ו־KPI (צידוד): מבט מאחור', caster: 'קסטר (קדם אופן): מבט מהצד', toe: 'סטייה (Toe), במבט מלמעלה' };
+    const all = (c: string) => root.querySelectorAll<SVGElement>(c);
+    const rot = (k: string, deg: number) => all(`[data-rot="${k}"]`).forEach((e) => e.setAttribute('transform', `rotate(${deg.toFixed(1)} ${e.dataset.c})`));
+    const zoom = (k: Key) => {
+      view = k;
+      $('.al-title').textContent = TITLE[k];
+      all('[data-big]').forEach((g) => g.toggleAttribute('hidden', g.dataset.big !== k));
+      const rest = (['camber', 'caster', 'toe'] as Key[]).filter((x) => x !== k);
+      all('[data-th]').forEach((g) => { const i = rest.indexOf(g.dataset.th as Key); g.toggleAttribute('hidden', i < 0); if (i >= 0) g.setAttribute('transform', `translate(${i ? 214 : 320} 0)`); });
+    };
     const paint = () => {
       for (const s of SIDES) {
-        const w = car[s], g = $(`[data-w="${s}"]`), cx = s === 'l' ? 92 : 328, out = s === 'l' ? -1 : 1;
+        const w = car[s], g = $(`[data-big="camber"] [data-w="${s}"]`), cx = s === 'l' ? 112 : 308, out = s === 'l' ? -1 : 1;
         const q = (c: string) => g.querySelector<SVGElement>(c)!;
         const tilt = out * (w.camber / 60) * 4;
-        q('.al-wheel').setAttribute('transform', `rotate(${tilt.toFixed(1)} ${cx} 88)`);
-        q('line.al-l1').setAttribute('transform', `rotate(${tilt.toFixed(1)} ${cx} 88)`);
-        q('.al-arc1').setAttribute('d', arc(cx, 88, 57, tilt));
+        rot(`camber-${s}`, tilt);
+        q('.al-arc1').setAttribute('d', arc(cx, 107, 72, tilt));
         // ציר ההיגוי עובר דרך צד הגלגל הפנימי, ונוטה פנימה
         const px = cx - out * 14, k = Math.tan(rad(kpi(w) / 60)), l4 = q('.al-l4');
-        l4.setAttribute('x1', (px - out * 56 * k).toFixed(1));
-        l4.setAttribute('x2', (px + out * 44 * k).toFixed(1));
+        l4.setAttribute('x1', (px - out * 68 * k).toFixed(1));
+        l4.setAttribute('x2', (px + out * 58 * k).toFixed(1));
         const we = wear(car, s), L = s === 'l' ? we.out : we.in, R = s === 'l' ? we.in : we.out;
         q('.al-w-l').style.opacity = (L * 0.9).toFixed(2);
         q('.al-w-r').style.opacity = (R * 0.9).toFixed(2);
@@ -208,17 +247,27 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
         q('.al-v-camber').textContent = dm(w.camber);
         q('.al-v-kpi').textContent = dm(kpi(w), false);
         $(`[data-t="${s}"] .al-v-toe`).textContent = dm(w.toe);
-        g.classList.toggle('al-on', sel.length === 1 && sel[0] === s);
+        $(`.al-cst-${s}`).textContent = `${HE[s]} \u2066${dm(w.caster)}\u2069`;
+        all(`[data-w="${s}"]`).forEach((e) => e.classList.toggle('al-on', sel.length === 1 && sel[0] === s));
       }
-      const c = car[sel[0]].caster, a = (c / 60) * 2, x = 72 - 36 * Math.tan(rad(a)), cl = $('.al-cast');
-      cl.setAttribute('x1', (72 + 50 * Math.tan(rad(a))).toFixed(1));
+      // קסטר: מצויר הגלגל שבחרו
+      const c = car[sel[0]].caster, a = (c / 60) * 2, x = 200 - 68 * Math.tan(rad(a)), cl = $('.al-cast');
+      cl.setAttribute('x1', (200 + 78 * Math.tan(rad(a))).toFixed(1));
       cl.setAttribute('x2', x.toFixed(1));
-      $('.al-arc2').setAttribute('d', arc(72, 240, 45, a));
+      rot('caster', a);
+      $('.al-arc2').setAttribute('d', arc(200, 108, 74, a));
       $('.al-trail').setAttribute('x2', x.toFixed(1));
-      $('.al-v-caster').textContent = dm(c);
+      $('.al-hitx').setAttribute('x', (Math.min(x, 196) - 4).toFixed(1));
+      $('.al-cst-w').textContent = sel.length > 1 ? 'שני הגלגלים' : `גלגל ${HE[sel[0]]}`;
       const tot = car.l.toe + car.r.toe;
       $('.al-toe-t').textContent = tot > 0 ? 'התכנסות אופנים' : tot < 0 ? 'התבדרות אופנים' : 'מקבילים';
       $('.al-toe-s').textContent = `${tot > 0 ? "Toe-in, " : tot < 0 ? "Toe-out, " : ""}סה"כ ⁦${dm(tot)}⁩`;
+      // האיורים הקטנים: ערך אחד כששני הצדדים שווים, ושניים (שמאל למעלה, ימין למטה) כשהם שונים
+      (['camber', 'caster', 'toe'] as Key[]).forEach((k) => {
+        const g = $(`[data-th="${k}"]`), t1 = g.querySelector('.al-tv1')!, t2 = g.querySelector('.al-tv2')!, same = car.l[k] === car.r[k];
+        t1.textContent = dm(car.l[k]); t1.setAttribute('x', same ? '49' : '5'); t1.setAttribute('text-anchor', same ? 'middle' : 'start');
+        t1.setAttribute('y', same ? '336' : '328'); t2.textContent = same ? '' : dm(car.r[k]);
+      });
       status();
       move();
     };
@@ -247,17 +296,16 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
       const p = pull(car);
       // סוטה לאט לצד, נשאר רגע, וחוזר להתחלה
       const cyc = still() ? 0.7 : (t % 6) / 6, k = cyc < 0.6 ? cyc / 0.6 : 1;
-      const dx = Math.sign(p) * Math.min(32, 14 + 9 * Math.abs(p)) * k * k;
+      const dx = Math.sign(p) * Math.min(24, 11 + 7 * Math.abs(p)) * k * k;
       const mini = $('.al-mini');
-      mini.setAttribute('transform', `translate(${dx.toFixed(1)} 0) rotate(${(Math.sign(p) * (k < 1 ? 7 * k : 0)).toFixed(1)} 351 255)`);
+      mini.setAttribute('transform', `translate(${dx.toFixed(1)} 0) rotate(${(Math.sign(p) * (k < 1 ? 7 * k : 0)).toFixed(1)} 157 281)`);
       mini.style.opacity = p && cyc > 0.9 ? (1 - (cyc - 0.9) * 10).toFixed(2) : '1';
-      $('.al-path').setAttribute('d', p ? `M351 344 Q351 305 ${(351 + dx).toFixed(1)} 280` : 'M351 344 V280');
+      $('.al-path').setAttribute('d', p ? `M157 334 Q157 316 ${(157 + dx).toFixed(1)} 302` : 'M157 334 V302');
       $('.al-dash').style.strokeDashoffset = String(-((t * 70) % 26));
-      $('.al-spin').setAttribute('transform', `rotate(${(-(t * 110) % 360).toFixed(1)} 72 240)`);
-      $('.al-sw').setAttribute('transform', `rotate(${(steer + offCenter(car)).toFixed(1)} 72 326)`);
+      $('.al-spin').setAttribute('transform', `rotate(${(-(t * 110) % 360).toFixed(1)} 200 108)`);
+      $('.al-sw').setAttribute('transform', `rotate(${(steer + offCenter(car)).toFixed(1)} 51 300)`);
       for (const s of SIDES) {
-        const x = s === 'l' ? 166 : 254, toe = (s === 'l' ? 1 : -1) * (car[s].toe / 60) * 14;
-        $(`[data-t="${s}"] .al-tw`).setAttribute('transform', `rotate(${(toe + steer / 5).toFixed(1)} ${x} 250)`);
+        rot(`toe-${s}`, (s === 'l' ? 1 : -1) * (car[s].toe / 60) * 14 + steer / 5);
       }
     };
     const turnBtn = $<HTMLButtonElement>('.al-turn'), play = $<HTMLButtonElement>('.sus-play');
@@ -291,10 +339,14 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
     document.addEventListener('visibilitychange', sync);
 
     const load = (c: Car, side: Side[] = ['l', 'r'], quiz = false) => {
+      zoom('camber');
       car = c; sel = side; steer = 0; hold = 0;
       root.classList.toggle('al-quiz', quiz); // בשאלת משיכה: התוצאה מוסתרת עד הבדיקה
       paint(); sync();
     };
+
+    // לחיצה על איור קטן מגדילה אותו (במשימת "לחצו באיור" הלחיצה היא התשובה)
+    all('[data-zoom]').forEach((e) => e.addEventListener('click', () => { if (!root.classList.contains('lab-finding') && !root.querySelector('.lab-finding')) zoom(e.dataset.zoom as Key); }));
 
     // ---- תרגיל: כיוון לפי דו"ח ----
     let fi = -1;
@@ -319,7 +371,7 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
       box.querySelectorAll<HTMLButtonElement>('[data-d]').forEach((b) => b.addEventListener('click', () => {
         const td = b.closest<HTMLElement>('[data-k]')!, k = td.dataset.k as Key, s = td.dataset.s as Side;
         car[s][k] = Math.max(LIM[k][0], Math.min(LIM[k][1], car[s][k] + Number(b.dataset.d) * STEP[k]));
-        sel = [s];
+        sel = [s]; zoom(k);
         show(); paint();
       }));
       box.querySelector('.al-done')!.addEventListener('click', () => {
@@ -377,6 +429,7 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
       box.querySelectorAll<HTMLButtonElement>('[data-side]').forEach((b) => b.addEventListener('click', () => { sel = b.dataset.side!.split('') as Side[]; show(); paint(); }));
       box.querySelectorAll<HTMLInputElement>('[data-p]').forEach((i) => i.addEventListener('input', () => {
         lastK = i.dataset.p!;
+        zoom(lastK === 'kpi' ? 'camber' : (lastK as Key));
         for (const s of sel) if (lastK === 'kpi') car[s].inc = Number(i.value) + car[s].camber; else car[s][lastK as Key] = Number(i.value);
         show(); paint();
       }));
@@ -437,3 +490,11 @@ const tops: [string, number][] = [['l', 166], ['r', 254]];
     const lab = runLab(root, 'alignment', tasks, { speakFix: (s) => s.replace(/KPI/g, 'קיי פי איי').replace(/−(?=\d)/g, 'מינוס ').replace(/°/g, ' מעלות ').replace(/′/g, ' דקות') });
   }
 </script>
+
+<style is:global>
+  .al [hidden] { display: none; }
+  .al .al-s15, .al .al-n, .al .al-lbl, .al .al-val { font-size: 15.5px; }
+  .al .al-thin { stroke-width: 3; } .al-gline { stroke: #475569; stroke-width: 3; }
+  .al-mk { stroke: #fff; stroke-width: 2; } .al .al-von { stroke: #cbd5e1; }
+  .al-thumb { cursor: pointer; } .al-thumb:hover .sus-bg { stroke: var(--accent); }
+</style>
