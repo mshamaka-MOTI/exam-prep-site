@@ -6,7 +6,8 @@ import Icon from '../Icon.astro';
 // חיישן לחץ הפרשי, ריגנרציה פסיבית, אקטיבית וכפויה, ושלבי הנורית בלוח המחוונים.
 // המודל מואץ (שנייה במסך ≈ כמה דקות נסיעה). הספים, הלחצים והטמפרטורות לדוגמה בלבד: בכל רכב הם שונים.
 import '../../styles/labs.css';
-const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
+// חתך במסנן: חמש תעלות, זוגיות = כניסה (סגורות מימין), אי־זוגיות = יציאה (סגורות משמאל). אותם מספרים בסקריפט.
+const CH = [0, 1, 2, 3, 4], X0 = 126, X1 = 382, Y = (i: number) => 96 + i * 37, H = 28, WALL = 9, PLUG = 10;
 ---
 
 <section class="lab card" data-lab="dpf" data-step-title="התנסות: מסנן חלקיקים (DPF)">
@@ -18,64 +19,79 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
   <Narration lab="dpf" auto />
   <div class="lab-grid lab-grid-wide">
     <figure class="lab-fig">
-      <svg viewBox="0 0 420 380" role="img" aria-labelledby="lab-dpf-t" class="dp">
-        <title id="lab-dpf-t">צינור פליטה של מנוע דיזל: ממיר חמצון, מסנן חלקיקים עם תעלות סגורות לסירוגין, חיישן טמפרטורה, חיישן לחץ הפרשי עם שני צינורות, ולוח מחוונים עם נורית DPF</title>
-        <!-- צינור -->
-        <path d="M6 88 H40 M6 156 H40 M392 88 H414 M392 156 H414" class="dp-pipe" />
-        <rect x="40" y="76" width="60" height="92" rx="6" class="dp-doc" />
-        <text x="70" y="126" text-anchor="middle" class="lab-t" dir="ltr">DOC</text>
-        <text x="70" y="186" text-anchor="middle" class="dp-s">ממיר חמצון</text>
-        <path d="M100 88 H132 M100 156 H132" class="dp-pipe" />
-        <!-- המסנן: תעלות כניסה (פתוחות משמאל) ויציאה (פתוחות מימין) לסירוגין -->
-        <rect x="132" y="70" width="260" height="104" rx="8" class="dp-can" />
-        {CH.map((k) => {
-          const y = 78 + k * 15, inlet = k % 2 === 0;
-          return (
-            <g class={inlet ? 'dp-in' : 'dp-out'}>
-              <rect x="140" y={y} width="244" height="13" class="dp-ch" />
-              {inlet ? <rect x="378" y={y} width="6" height="13" class="dp-plug" /> : <rect x="140" y={y} width="6" height="13" class="dp-plug" />}
-              {inlet && <rect x="146" y={y + 1} width="0" height="11" class="dp-soot" />}
-              {inlet && <rect x="378" y={y + 1} width="0" height="11" class="dp-ash" />}
-            </g>
-          );
-        })}
-        <text x="262" y="191" text-anchor="middle" class="dp-s">מסנן חלקיקים: הגזים עוברים דרך הדפנות</text>
-        <text x="262" y="206" text-anchor="middle" class="dp-s">והפיח נשאר בתעלות הכניסה</text>
+      <svg viewBox="0 0 420 504" role="img" aria-labelledby="lab-dpf-t" class="dp">
+        <title id="lab-dpf-t">חתך במסנן חלקיקים של מנוע דיזל. הגז עובר בממיר החמצון ונכנס לתעלות שפתוחות בצד הכניסה וסגורות בפקק בצד השני. הוא חוצה את הדפנות הנקבוביות ויוצא דרך התעלות השכנות. הפיח נשאר כשכבה על הדפנות, והאפר מצטבר ליד הפקקים. חיישן לחץ הפרשי מחובר בשני צינורות, לפני המסנן ואחריו. מתחת: לוח מחוונים עם נורית, כמות פיח ואפר וקודי תקלה</title>
+        <defs>
+          <pattern id="dp-por" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect width="6" height="6" class="dp-wall-bg" /><circle cx="1.5" cy="1.5" r="1" class="dp-pore" /><circle cx="4.5" cy="4.5" r="1" class="dp-pore" />
+          </pattern>
+        </defs>
+        <!-- צינור, ממיר חמצון ובית המסנן -->
+        <path d="M0 160 H92 L120 88 H388 L406 160 H420 V208 H406 L388 280 H120 L92 208 H0 Z" class="dp-gasway" />
+        <path d="M0 160 H92 L120 88 H388 L406 160 H420 M0 208 H92 L120 280 H388 L406 208 H420" class="dp-pipe" />
+        <text x="44" y="250" text-anchor="middle" class="dp-s">ממיר</text>
+        <text x="44" y="268" text-anchor="middle" class="dp-s">חמצון</text>
+        <!-- תעלות, דפנות נקבוביות ופקקים -->
+        <rect x={X0} y={Y(0) - 5} width={X1 - X0} height={Y(4) + H - Y(0) + 10} class="dp-skin" />
+        {CH.map((i) => <rect x={X0} y={Y(i)} width={X1 - X0} height={H} class={i % 2 ? 'dp-ch dp-ch-out' : 'dp-ch'} />)}
+        {CH.slice(1).map((i) => <rect x={X0} y={Y(i) - WALL} width={X1 - X0} height={WALL} fill="url(#dp-por)" />)}
+        {CH.map((i) => <rect x={i % 2 ? X0 : X1 - PLUG} y={Y(i)} width={PLUG} height={H} class="dp-plug" />)}
+        <!-- שכבת פיח על הדופן, רק בצד של תעלת הכניסה; אפר ליד הפקק -->
+        {CH.filter((i) => i % 2 === 0).map((i) => <>
+          {i > 0 && <rect x={X0} y={Y(i)} width="0" height="0" class="dp-soot" />}
+          {i < 4 && <rect x={X0} y={Y(i) + H} width="0" height="0" class="dp-soot" data-base={Y(i) + H} />}
+          <rect x={X1 - PLUG} y={Y(i)} width="0" height={H} class="dp-ash dp-ash-in" />
+        </>)}
+        <g class="dp-crack"><path d="M219 111 H237 V133 H219 Z" class="dp-gap" /><path d="M219 112 L215 118 L222 123 L216 128 L220 134 M237 112 L241 118 L234 123 L240 128 L236 134" /><path d="M298 76 L244 114" class="dp-lead" /></g>
+        <path class="dp-arrows dp-halo" d="" /><path class="dp-arrows" d="" />
         <g class="dp-flow"></g>
-        <!-- חיישן טמפרטורה וחיישן לחץ הפרשי -->
-        <rect x="116" y="60" width="8" height="30" class="dp-sen" />
-        <text x="120" y="54" text-anchor="middle" class="dp-s dp-temp" dir="ltr"></text>
-        <path d="M150 70 V40 H230" class="dp-hose dp-hose-a" />
-        <path d="M376 70 V40 H300" class="dp-hose" />
-        <rect x="230" y="26" width="70" height="26" rx="5" class="dp-dps" />
-        <text x="265" y="44" text-anchor="middle" class="dp-s dp-dpv" dir="ltr"></text>
-        <text x="265" y="18" text-anchor="middle" class="dp-s">חיישן לחץ הפרשי</text>
+        <rect x="20" y="136" width="48" height="96" rx="6" class="dp-doc" />
+        <text x="44" y="190" text-anchor="middle" class="dp-s" dir="ltr">DOC</text>
+        <!-- חיישן טמפרטורה וחיישן לחץ הפרשי: צינור אחד לפני המסנן ואחד אחריו -->
+        <path d="M80 146 V178" class="dp-sen" />
+        <text x="64" y="128" text-anchor="middle" class="dp-s dp-temp" dir="ltr"></text>
+        <path d="M108 120 V40 H184" class="dp-hose dp-hose-a" />
+        <path d="M108 120 V100 M184 40 H140 Q128 40 126 54" class="dp-hose dp-hose-off" />
+        <path d="M397 124 V40 H284" class="dp-hose" />
+        <rect x="184" y="26" width="100" height="28" rx="5" class="dp-dps" />
+        <text x="234" y="46" text-anchor="middle" class="dp-s dp-dpv" dir="ltr"></text>
+        <text x="234" y="18" text-anchor="middle" class="dp-s">חיישן לחץ הפרשי</text>
+        <text x="144" y="76" text-anchor="middle" class="dp-s dp-before">לפני</text>
+        <text x="368" y="76" text-anchor="middle" class="dp-s">אחרי</text>
+        <text x="312" y="74" text-anchor="middle" class="dp-s dp-crack-t">סדק</text>
+        <!-- מקרא -->
+        <rect x="392" y="294" width="13" height="13" fill="url(#dp-por)" class="dp-key" /><text x="386" y="306" class="dp-s">דופן נקבובית</text>
+        <rect x="272" y="294" width="13" height="13" class="dp-plug" /><text x="266" y="306" class="dp-s">פקק</text>
+        <rect x="208" y="294" width="13" height="13" class="dp-key-soot" /><text x="202" y="306" class="dp-s dp-soot-t">פיח</text>
+        <rect x="92" y="294" width="13" height="13" class="dp-ash" /><text x="86" y="306" class="dp-s">אפר</text>
+        <text x="210" y="330" text-anchor="middle" class="dp-s dp-cap"></text>
         <!-- לוח מחוונים -->
-        <rect x="10" y="210" width="400" height="160" rx="12" class="dp-dash" />
-        <g class="dp-lamp" transform="translate(30 228)">
+        <rect x="6" y="342" width="408" height="156" rx="12" class="dp-dash" />
+        <g class="dp-lamp" transform="translate(328 352)">
           <rect x="0" y="0" width="74" height="54" rx="8" class="dp-lamp-bg" />
           <path d="M8 27 H18 M56 27 H66 M18 12 H56 V42 H18 Z" class="dp-icon" />
           <g class="dp-icon-dots">{[0, 1, 2, 3].map((i) => [0, 1, 2].map((j) => <circle cx={25 + i * 8} cy={19 + j * 8} r="2.2" />))}</g>
         </g>
-        {/* בעברית text-anchor="end" הוא הקצה השמאלי: הכיתוב מתחיל מימין לנורה ונמשך ימינה */}
-        <text x="120" y="244" text-anchor="end" class="dp-dash-t dp-state"></text>
-        <text x="120" y="264" text-anchor="end" class="dp-dash-s dp-hint"></text>
-        <text x="22" y="306" text-anchor="end" class="dp-dash-s">פיח</text>
-        <rect x="70" y="296" width="240" height="12" rx="6" class="dp-bar-bg" />
-        <rect x="70" y="296" width="0" height="12" rx="6" class="dp-bar dp-bar-soot" />
-        <text x="320" y="306" class="dp-dash-s dp-sootv" dir="ltr"></text>
-        <text x="22" y="330" text-anchor="end" class="dp-dash-s">אפר</text>
-        <rect x="70" y="320" width="240" height="12" rx="6" class="dp-bar-bg" />
-        <rect x="70" y="320" width="0" height="12" rx="6" class="dp-bar dp-bar-ash" />
-        <text x="320" y="330" class="dp-dash-s dp-ashv" dir="ltr"></text>
-        <text x="22" y="356" text-anchor="end" class="dp-dash-s dp-km"></text>
-        <text x="398" y="356" text-anchor="end" class="dp-dash-s dp-dtc" dir="ltr"></text>
-        {[75, 95].map((v) => <line x1={70 + v * 2.4} x2={70 + v * 2.4} y1="292" y2="312" class="dp-th" />)}
+        {/* בעברית text-anchor="start" הוא הקצה הימני */}
+        <text x="316" y="367" class="dp-dash-t dp-state"></text>
+        <text x="316" y="387" class="dp-dash-s dp-hint"></text>
+        <text x="402" y="442" class="dp-dash-s">פיח</text>
+        <rect x="116" y="431" width="240" height="12" rx="6" class="dp-bar-bg" />
+        <rect x="356" y="431" width="0" height="12" rx="6" class="dp-bar dp-bar-soot" />
+        <text x="104" y="442" text-anchor="end" class="dp-dash-s dp-sootv" dir="ltr"></text>
+        <text x="402" y="465" class="dp-dash-s">אפר</text>
+        <rect x="116" y="454" width="240" height="12" rx="6" class="dp-bar-bg" />
+        <rect x="356" y="454" width="0" height="12" rx="6" class="dp-bar dp-bar-ash" />
+        <text x="104" y="465" text-anchor="end" class="dp-dash-s dp-ashv" dir="ltr"></text>
+        {[75, 95].map((v) => <><line x1={356 - v * 2.4} x2={356 - v * 2.4} y1="428" y2="446" class="dp-th" /><text x={356 - v * 2.4} y="425" text-anchor="middle" class="dp-dash-s" dir="ltr">{v}%</text></>)}
+        <text x="402" y="489" class="dp-dash-s dp-km"></text>
+        <text x="18" y="489" text-anchor="start" class="dp-dash-s dp-dtc" dir="ltr"></text>
       </svg>
       <figcaption class="lab-cap">
         <span><b>ריגנרציה פסיבית:</b> בנסיעה מהירה הפליטה חמה (כ־350–450°C) והפיח נשרף לאט מעצמו, בעזרת NO₂ שנוצר בממיר החמצון.</span>
         <span><b>ריגנרציה אקטיבית:</b> כשהמסנן מלא (כאן מעל 75%) המחשב מזריק דלק נוסף אחרי הבעירה. הדלק נשרף בממיר החמצון ומחמם את המסנן לכ־600°C, והפיח נשרף. צריך לשם כך נסיעה רציפה של 15–20 דקות.</span>
         <span><b>אפר</b> (משמן המנוע) לא נשרף. הוא מצטבר לאורך שנים, ובסוף מנקים או מחליפים את המסנן.</span>
+        <span>הלחצים, האחוזים והקצב לדוגמה. בכל רכב הם שונים.</span>
       </figcaption>
       <div class="meter dp-ctl" aria-label="פקדים">
         <div class="meter-row" role="group" aria-label="אופן נסיעה">
@@ -122,7 +138,7 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
     const $ = (s: string) => svg.querySelector(s)!;
     type Mode = 'idle' | 'city' | 'hwy';
     type Fault = 'none' | 'hose' | 'crack';
-    const st = { mode: 'idle' as Mode, soot: 20, ash: 10, km: 0, regen: '' as '' | 'active' | 'forced', temp: 120, fault: 'none' as Fault, paused: false, done: 0, t: 0 };
+    const st = { mode: 'idle' as Mode, soot: 20, ash: 10, km: 0, regen: '' as '' | 'active' | 'forced', temp: 120, fault: 'none' as Fault, paused: false, done: 0, ph: 0 };
     const FLOW: Record<Mode, number> = { idle: 0.35, city: 0.7, hwy: 1 };
     const TEMP: Record<Mode, number> = { idle: 140, city: 230, hwy: 400 };
 
@@ -143,12 +159,13 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
       if (st.soot >= 95) return { lamp: 'red', t: 'סתימה קריטית: מצב חירום', h: 'הספק מוגבל. רק ריגנרציה כפויה במוסך, או פירוק וניקוי.' };
       if (st.soot >= 75) return { lamp: 'amber', t: 'ריגנרציה נדרשת', h: st.mode === 'hwy' ? 'מחכים לתנאים: נסיעה רציפה מעל כ־60 קמ"ש.' : 'סעו 15–20 דקות בכביש מהיר.' };
       if (st.soot >= 50) return { lamp: 'off', t: 'פיח בעלייה', h: 'אין עדיין צורך בפעולה.' };
+      if (st.ash >= 70) return { lamp: 'off', t: 'מעט פיח במסנן', h: 'הלחץ ההפרשי עדיין גבוה יחסית.' };
       return { lamp: 'off', t: 'המסנן תקין', h: '' };
     };
 
     const step = (dt: number) => {
       if (st.paused) return;
-      st.t += dt;
+      st.ph += dt * 90 * FLOW[st.mode === 'idle' && st.regen ? 'city' : st.mode];
       const target = st.regen ? 620 : TEMP[st.mode];
       st.temp += (target - st.temp) * Math.min(1, dt * 0.8);
       if (st.mode !== 'idle') st.km += dt * (st.mode === 'hwy' ? 3 : 1);
@@ -164,13 +181,37 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
       st.soot = Math.max(0, Math.min(100, st.soot));
     };
 
+    // אותו חתך כמו בציור: תעלות זוגיות = כניסה, אי־זוגיות = יציאה
+    const X0 = 126, X1 = 382, H = 28, PLUG = 10, CRACK = 228, Y = (i: number) => 96 + i * 37, mid = (i: number) => Y(i) + H / 2;
+    const WAYS = [[0, 1], [2, 1], [2, 3], [4, 3]]; // מאיזו תעלת כניסה לאיזו תעלת יציאה
     const flow = $('.dp-flow');
+    // חץ קצר: קו וראש
+    const arrow = (x: number, y: number, dx: number, dy: number) => {
+      const X = x + dx, Yy = y + dy, l = Math.hypot(dx, dy), u = (dx / l) * 5, v = (dy / l) * 5;
+      return `M${x} ${y}L${X} ${Yy}M${X - u - v} ${Yy - v + u}L${X} ${Yy}L${X - u + v} ${Yy - v - u}`;
+    };
+    // מסלול חלקיק: צינור, תעלת כניסה, דרך הדופן, תעלת יציאה, צינור. פיח נעצר על הדופן, אלא אם הוא מגיע לסדק
+    const along = (pts: number[][], s: number) => {
+      for (let i = 1; i < pts.length; i++) {
+        const [x, y] = pts[i - 1], [X, Yy] = pts[i], l = Math.hypot(X - x, Yy - y);
+        if (s <= l) return [x + ((X - x) * s) / l, y + ((Yy - y) * s) / l];
+        s -= l;
+      }
+      return null;
+    };
+    const bar = (sel: string, v: number) => { const r = $(sel); r.setAttribute('width', String(2.4 * v)); r.setAttribute('x', String(356 - 2.4 * v)); };
     const paint = () => {
-      svg.querySelectorAll<SVGRectElement>('.dp-soot').forEach((r) => r.setAttribute('width', String(2.3 * st.soot)));
-      svg.querySelectorAll<SVGRectElement>('.dp-ash').forEach((r) => { const w = 0.6 * st.ash; r.setAttribute('width', String(w)); r.setAttribute('x', String(378 - w)); });
+      const th = 0.11 * st.soot, ash = 1.1 * st.ash, xa = X1 - PLUG - ash; // עובי שכבת הפיח, אורך גוש האפר
+      svg.querySelectorAll<SVGRectElement>('.dp-soot').forEach((r) => { r.setAttribute('width', String(xa - X0)); r.setAttribute('height', String(th)); if (r.dataset.base) r.setAttribute('y', String(Number(r.dataset.base) - th)); });
+      svg.querySelectorAll<SVGRectElement>('.dp-ash-in').forEach((r) => { r.setAttribute('width', String(ash)); r.setAttribute('x', String(xa)); });
       svg.classList.toggle('dp-hot', st.temp > 520);
       svg.classList.toggle('dp-hoseoff', st.fault === 'hose');
       svg.classList.toggle('dp-cracked', st.fault === 'crack');
+      svg.classList.toggle('dp-burn', !!st.regen);
+      const burning = !!st.regen && st.temp > 520;
+      $('.dp-soot-t').textContent = burning ? 'פיח נשרף' : 'פיח';
+      $('.dp-cap').textContent = st.fault === 'crack' ? 'דרך הסדק הגז עובר בלי סינון, והפיח יוצא איתו' : burning ? 'המסנן חם מאוד: שכבת הפיח נשרפת ונעלמת' : 'הגז עובר דרך הדפנות, והפיח נשאר בתעלות הכניסה';
+      $('.dp-before').textContent = st.fault === 'hose' ? 'מנותק' : 'לפני';
       $('.dp-temp').textContent = `${Math.round(st.temp)} °C`;
       $('.dp-dpv').textContent = `${dpRead().toFixed(1)} kPa`;
       const s = stage();
@@ -179,25 +220,43 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
       const hint = $('.dp-hint');
       const lines: string[] = [];
       for (const w of s.h.split(' ')) { const last = lines[lines.length - 1]; if (last !== undefined && (last + ' ' + w).length <= 34) lines[lines.length - 1] = last + ' ' + w; else lines.push(w); }
-      hint.replaceChildren(...lines.filter(Boolean).map((ln, i) => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t.setAttribute('x', '120'); if (i) t.setAttribute('dy', '17'); t.textContent = ln; return t; }));
+      hint.replaceChildren(...lines.filter(Boolean).map((ln, i) => { const t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t.setAttribute('x', '316'); if (i) t.setAttribute('dy', '18'); t.textContent = ln; return t; }));
       const lamp = $('.dp-lamp');
       lamp.setAttribute('data-l', s.lamp);
-      $('.dp-bar-soot').setAttribute('width', String(2.4 * st.soot));
+      bar('.dp-bar-soot', st.soot);
       $('.dp-bar-soot').classList.toggle('hi', st.soot >= 75);
-      $('.dp-bar-ash').setAttribute('width', String(2.4 * st.ash));
+      bar('.dp-bar-ash', st.ash);
       $('.dp-sootv').textContent = `${Math.round(st.soot)}%`;
       $('.dp-ashv').textContent = `${Math.round(st.ash)}%`;
       $('.dp-km').textContent = `נסיעה: ${Math.round(st.km)} ק"מ`;
-      $('.dp-dtc').textContent = codes().join(' ') || 'אין קודים';
+      const c = codes();
+      $('.dp-dtc').textContent = c.join(' ') || 'אין קודים';
+      svg.classList.toggle('dp-bad', c.length > 0);
       root.querySelectorAll<HTMLElement>('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
-      // חלקיקים: נכנסים לתעלות הכניסה, רק גז נקי יוצא (במסנן סדוק גם פיח יוצא)
+      // חצים קבועים: כניסה לתעלות, מעבר דרך הדפנות (לא באזור שהאפר חסם), יציאה
+      let ar = arrow(3, 184, 13, 0) + arrow(404, 184, 13, 0);
+      for (const i of [0, 2, 4]) ar += arrow(128, mid(i), 20, 0);
+      if (st.fault === 'crack') ar += arrow(CRACK, 106, 0, 38);
+      for (const i of [1, 3]) ar += arrow(358, mid(i), 20, 0);
+      for (const [i, o] of WAYS) for (const x of [168, 262, 330]) {
+        // חצים קצרים; מלמעלה ומלמטה לא באותו מקום, כדי שלא ייפגשו בתעלת היציאה
+        const X = x + (o < i ? 24 : 0), s = Math.sign(o - i);
+        if (X < xa - 8 && !(st.fault === 'crack' && o === 1 && i === 0 && X > 200 && X < 290)) ar += arrow(X, mid(i) + 3 * s, 0, 30 * s);
+      }
+      svg.querySelectorAll('.dp-arrows').forEach((p) => p.setAttribute('d', ar));
+      // חלקיקים: גז (כחול) חוצה את הדופן, פיח (שחור) נעצר עליה. במסנן סדוק חלק מהפיח יוצא דרך הסדק
       let d = '';
-      const n = st.mode === 'idle' ? 6 : 14;
+      const n = st.mode === 'idle' && !st.regen ? 12 : 26, LEN = 520;
       for (let k = 0; k < n; k++) {
-        const x = (k * 47 + st.t * 60 * FLOW[st.mode]) % 410 + 4, y = 92 + ((k * 31) % 58);
-        const soot = k % 2 === 0;
-        if (soot && x > 150 && st.fault !== 'crack') continue;
-        d += `<circle cx="${x.toFixed(1)}" cy="${y}" r="2.6" class="${soot ? 'dp-pm' : 'dp-gas'}"/>`;
+        const viaCrack = st.fault === 'crack' && k % 4 < 2, soot = k % 2 === 0;
+        const [i, o] = viaCrack ? WAYS[0] : WAYS[(k * 3 + (k >> 2)) % 4];
+        const x = viaCrack ? CRACK : X0 + 30 + ((k * 61) % 97) / 97 * (xa - X0 - 44), side = o > i ? 1 : -1;
+        const yp = 172 + ((k * 7) % 25), yw = (side > 0 ? Y(i) + H - th : Y(i) + th) - side * 2;
+        const pts = [[0, yp], [92, yp], [X0, mid(i)], [x, mid(i)]];
+        if (soot && !viaCrack) pts.push([x, yw]);
+        else pts.push([x, mid(o)], [X1, mid(o)], [406, yp], [420, yp]);
+        const pt = along(pts, (k * (LEN / n) + st.ph) % LEN);
+        if (pt) d += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${soot ? 3 : 2.6}" class="${soot ? 'dp-pm' : 'dp-gas'}"/>`;
       }
       flow.innerHTML = d;
     };
@@ -253,7 +312,7 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
       },
       {
         id: 'stop', title: 'ריגנרציה שנקטעת',
-        setup: () => reset({ mode: 'hwy', soot: 80 }),
+        setup: () => reset({ mode: 'hwy', soot: 80, regen: 'active', temp: 560 }),
         prompt: () => 'הריגנרציה התחילה, והנהג הגיע הביתה וכיבה את הרכב. זה קורה לו כל יום. מה הסכנה?',
         options: [
           { t: 'המסנן ממשיך להתמלא, ודלק שהוזרק לריגנרציה מדלל את שמן המנוע', ok: true, why: 'נכון. כל ריגנרציה שנקטעת משאירה פיח, ועם הזמן מגיעים לסתימה. בנוסף, חלק מהדלק שהוזרק אחרי הבעירה מגיע לשמן ומעלה את המפלס. לכן בודקים מפלס ואיכות שמן ברכב עם בעיות DPF.' },
@@ -307,24 +366,39 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
 </script>
 
 <style is:global>
+  .dp-ctl .btn { min-height: 44px; }
   .dp text:not([dir="ltr"]) { direction: rtl; }
-  .dp .dp-pipe { stroke: #64748b; stroke-width: 3; fill: none; }
-  .dp .dp-doc { fill: #fef3c7; stroke: #a16207; }
-  .dp .dp-can { fill: #e2e8f0; stroke: #64748b; }
-  .dp .dp-ch { fill: #f8fafc; stroke: #cbd5e1; }
-  .dp .dp-out .dp-ch { fill: #ecfeff; }
+  .dp .dp-gasway { fill: #f1f5f9; }
+  .dp .dp-pipe { stroke: #475569; stroke-width: 3; fill: none; stroke-linejoin: round; }
+  .dp .dp-doc { fill: #fef3c7; stroke: #a16207; stroke-width: 1.5; }
+  .dp.dp-burn .dp-doc { fill: #fdba74; stroke: #c2410c; stroke-width: 3; }
+  .dp .dp-skin { fill: #94a3b8; }
+  .dp.dp-hot .dp-skin { fill: #f97316; }
+  .dp .dp-ch { fill: #fff; }
+  .dp .dp-ch-out { fill: #e0f2fe; }
+  .dp .dp-wall-bg { fill: #e7d3b1; } .dp .dp-pore { fill: #8a6d3b; }
+  .dp .dp-key { stroke: #8a6d3b; }
   .dp .dp-plug { fill: #475569; }
-  .dp .dp-soot { fill: #1f2937; opacity: 0.85; transition: fill 0.4s; }
-  .dp.dp-hot .dp-soot { fill: #ea580c; }
-  .dp .dp-ash { fill: #a8a29e; }
-  .dp .dp-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #3f4b5e; }
-  .dp .dp-sen { fill: #b45309; }
-  .dp .dp-hose { fill: none; stroke: #0f766e; stroke-width: 3; }
-  .dp.dp-hoseoff .dp-hose-a { stroke-dasharray: 4 6; stroke: #dc2626; }
-  .dp.dp-cracked .dp-can { stroke: #dc2626; stroke-dasharray: 6 3; }
-  .dp .dp-dps { fill: #ccfbf1; stroke: #0f766e; }
-  .dp .dp-pm { fill: #111827; }
-  .dp .dp-gas { fill: #93c5fd; }
+  .dp .dp-soot, .dp .dp-key-soot { fill: #1f2937; }
+  .dp.dp-hot .dp-soot, .dp.dp-hot .dp-key-soot { fill: #ea580c; }
+  .dp .dp-ash { fill: #a8a29e; stroke: #57534e; }
+  .dp .dp-arrows { fill: none; stroke: #1d4ed8; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dp .dp-halo { stroke: #fff; stroke-width: 4; }
+  .dp .dp-crack { display: none; fill: none; stroke: #dc2626; stroke-width: 2; }
+  .dp .dp-crack .dp-gap { fill: #fff; stroke: none; }
+  .dp .dp-crack .dp-lead { stroke-width: 1.5; }
+  .dp .dp-crack-t { display: none; fill: #b91c1c; }
+  .dp.dp-cracked .dp-crack, .dp.dp-cracked .dp-crack-t { display: inline; }
+  .dp .dp-s { font-family: "IBM Plex Sans Hebrew", sans-serif; font-size: 16px; font-weight: 600; fill: #334155; }
+  .dp .dp-sen { stroke: #b45309; stroke-width: 6; stroke-linecap: round; }
+  .dp .dp-hose { fill: none; stroke: #0f766e; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .dp .dp-hose-off { display: none; stroke: #dc2626; }
+  .dp.dp-hoseoff .dp-hose-a { display: none; }
+  .dp.dp-hoseoff .dp-hose-off { display: inline; }
+  .dp.dp-hoseoff .dp-before { fill: #b91c1c; }
+  .dp .dp-dps { fill: #ccfbf1; stroke: #0f766e; stroke-width: 1.5; }
+  .dp .dp-pm { fill: #111827; stroke: #fff; stroke-width: 0.8; }
+  .dp .dp-gas { fill: #2563eb; stroke: #fff; stroke-width: 0.8; }
   .dp .dp-dash { fill: #0b1220; }
   .dp .dp-lamp-bg { fill: #111827; stroke: #334155; }
   .dp .dp-icon { fill: none; stroke: #334155; stroke-width: 3; stroke-linejoin: round; }
@@ -335,14 +409,14 @@ const CH = [0, 1, 2, 3, 4, 5]; // תעלות במסנן
   .dp .dp-lamp[data-l="red"] .dp-icon-dots circle { fill: #ef4444; }
   .dp .dp-lamp[data-l="blink"] { animation: dp-blink 1s steps(2) infinite; }
   @keyframes dp-blink { 50% { opacity: 0.3; } }
-  .dp .dp-dash-t { font: 700 16px "IBM Plex Sans Hebrew", sans-serif; fill: #f8fafc; stroke: #0f172a; }
-  .dp .dp-dash-s { font: 600 15px "IBM Plex Sans Hebrew", sans-serif; fill: #e2e8f0; stroke: #0f172a; }
-  .dp .dp-dtc { font-family: ui-monospace, Consolas, monospace; fill: #fca5a5; }
+  .dp .dp-dash-t { font-family: "IBM Plex Sans Hebrew", sans-serif; font-size: 17px; font-weight: 700; fill: #f8fafc; stroke: #0b1220; }
+  .dp .dp-dash-s { font-family: "IBM Plex Sans Hebrew", sans-serif; font-size: 16px; font-weight: 600; fill: #e2e8f0; stroke: #0b1220; }
+  .dp.dp-bad .dp-dtc { font-family: ui-monospace, Consolas, monospace; font-weight: 700; fill: #fca5a5; }
   .dp .dp-bar-bg { fill: #1e293b; }
   .dp .dp-bar-soot { fill: #94a3b8; }
   .dp .dp-bar-soot.hi { fill: #f59e0b; }
   .dp .dp-bar-ash { fill: #a8a29e; }
   .dp .dp-th { stroke: #f8fafc; stroke-dasharray: 2 2; }
   @media (prefers-reduced-motion: reduce) { .dp .dp-lamp[data-l="blink"] { animation: none; } }
-  @media (min-width: 900px) { .lab-on[data-lab="dpf"] .lab-grid { min-height: 640px; } }
+  @media (min-width: 900px) { .lab-on[data-lab="dpf"] .lab-grid { min-height: 660px; } }
 </style>
